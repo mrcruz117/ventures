@@ -134,7 +134,7 @@ test('webhook signature rejects stale timestamps', () => {
 test('public pages, extract endpoint and static safety', async () => {
   const { call, close } = await start();
   try {
-    for (const p of ['/', '/tools/coi-checker', '/tools/coi-request-letter', '/guides/how-to-read-an-acord-25', '/app/', '/sitemap.xml', '/robots.txt']) {
+    for (const p of ['/', '/tools/coi-checker', '/tools/coi-request-letter', '/guides/how-to-read-an-acord-25', '/guides/certificate-holder-vs-additional-insured', '/app/', '/sitemap.xml', '/robots.txt']) {
       assert.equal((await call('GET', p)).status, 200, p);
     }
     assert.equal((await call('GET', '/nope')).status, 404);
@@ -142,5 +142,45 @@ test('public pages, extract endpoint and static safety', async () => {
     const r = await call('POST', '/api/extract', pdf('low-limits.pdf'), { 'content-type': 'application/pdf' });
     assert.equal(r.json.fields.gl_occ, 500000);
     assert.equal((await call('POST', '/api/extract', Buffer.from('not a pdf'), { 'content-type': 'application/pdf' })).status, 400);
+  } finally { close(); }
+});
+
+test('vendor upload link: no-login upload, isolation, regenerate', async () => {
+  const { call, close } = await start();
+  try {
+    await call('POST', '/api/signup', { email: 'gc@example.com', password: 'longenough', company: 'Rivera Builders' });
+    const v = (await call('POST', '/api/vendors', { name: 'Quick Paint' })).json;
+    const { url } = (await call('POST', `/api/vendors/${v.id}/upload-link`, {})).json;
+    const token = url.split('/u/')[1];
+    assert.ok(token.length >= 20);
+    assert.equal((await call('POST', `/api/vendors/${v.id}/upload-link`, {})).json.url, url, 'stable unless regenerated');
+    const detail = (await call('GET', `/api/vendors/${v.id}`)).json;
+    assert.equal(detail.uploadUrl, url);
+    assert.equal(detail.upload_token, undefined);
+    await call('POST', '/api/logout');
+
+    // anonymous vendor
+    assert.equal((await call('GET', '/u/' + token)).status, 200);
+    const info = (await call('GET', '/api/upload/' + token)).json;
+    assert.deepEqual([info.company, info.vendor], ['Rivera Builders', 'Quick Paint']);
+    assert.equal(info.requirements.gl_occ, 1000000);
+    assert.equal((await call('GET', '/api/upload/not-a-real-token-xxxxxxxx')).status, 404);
+    assert.equal((await call('POST', '/api/upload/' + token, Buffer.from('nope'), { 'content-type': 'application/pdf' })).status, 400);
+    const up = (await call('POST', '/api/upload/' + token, pdf('low-limits.pdf'), { 'content-type': 'application/pdf', 'x-filename': 'paint.pdf' })).json;
+    assert.equal(up.received, true);
+    assert.equal(up.status, 'noncompliant');
+    assert.ok(up.issues.some(i => /\$500,000/.test(i)));
+    const blank = (await call('POST', '/api/upload/' + token, pdf('blank.pdf'), { 'content-type': 'application/pdf' })).json;
+    assert.equal(blank.status, 'unreadable');
+
+    // owner sees it as an unreviewed vendor upload
+    await call('POST', '/api/login', { email: 'gc@example.com', password: 'longenough' });
+    const d2 = (await call('GET', `/api/vendors/${v.id}`)).json;
+    assert.equal(d2.history.length, 2);
+    assert.equal(d2.history[0].source, 'vendor');
+    assert.equal(d2.cert.reviewed, false);
+    const fresh = (await call('POST', `/api/vendors/${v.id}/upload-link`, { regenerate: true })).json.url;
+    assert.notEqual(fresh, url);
+    assert.equal((await call('GET', '/api/upload/' + token)).status, 404, 'old link dead');
   } finally { close(); }
 });

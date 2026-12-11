@@ -31,5 +31,12 @@ export function openDb(file) {
     );
     CREATE INDEX IF NOT EXISTS certs_vendor ON certs(vendor_id, id);
   `);
+  const cols = db.prepare('PRAGMA table_info(vendors)').all().map(c => c.name);
+  if (!cols.includes('upload_token')) {
+    db.exec('ALTER TABLE vendors ADD COLUMN upload_token TEXT');
+    db.exec('CREATE UNIQUE INDEX IF NOT EXISTS vendors_token ON vendors(upload_token)');
+  }
+  const ccols = db.prepare('PRAGMA table_info(certs)').all().map(c => c.name);
+  if (!ccols.includes('source')) db.exec("ALTER TABLE certs ADD COLUMN source TEXT NOT NULL DEFAULT 'owner'");
   return db;
 }

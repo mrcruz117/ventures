@@ -15,7 +15,7 @@ export function requirementLines(reqIn) {
 
 /**
  * kind: 'request' (no cert on file), 'renewal' (expired/expiring), 'deficiency' (doesn't meet requirements)
- * opts: { vendorName, contactName, company, holderName, project, dueDate, issues: [msg], req, sender }
+ * opts: { uploadUrl, vendorName, contactName, company, holderName, project, dueDate, issues: [msg], req, sender }
  */
 export function draftEmail(kind, o) {
   const company = o.company || 'our company';
@@ -46,7 +46,8 @@ export function draftEmail(kind, o) {
   lines.push('');
   lines.push(`Certificate holder:\n${holder}`);
   lines.push('');
-  lines.push('Your agent can email it straight to me. Thank you!');
+  if (o.uploadUrl) lines.push(`You or your agent can upload it here, no account needed:\n${o.uploadUrl}`, '', 'Or your agent can email it straight to me. Thank you!');
+  else lines.push('Your agent can email it straight to me. Thank you!');
   if (o.sender) lines.push('', o.sender);
   const body = lines.join('\n');
   return { subject, body };

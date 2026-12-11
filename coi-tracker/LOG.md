@@ -1,5 +1,26 @@
 # Log (newest first)
 
+## 2026-12-11 · Iteration 2: vendor upload link + second guide
+
+Shipped
+- Vendor upload link (`/u/<token>`): a sub or their agent uploads a renewed certificate with no
+  account. The page shows the company's requirements; after upload it tells the vendor what looks
+  short so they can go straight back to their agent. Rate limited (10/day per link), regenerable
+  (old link dies), the token is never exposed in API output. The owner sees "New upload: review".
+- Email drafts automatically include the vendor's upload link.
+- New sourced guide: "Certificate holder vs additional insured" (sitemap + footer links).
+- Landing page mentions the upload link. Tests: 23 unit/API + e2e (desktop + 390px) incl. the
+  vendor upload flow, all passing.
+
+Next
+- Expiration digest: owner-facing email/summary of what expires in the next N days (needs an email
+  provider; build the digest + "copy all requests" view first).
+- Bulk import vendors from CSV (people already have a spreadsheet); downloadable COI tracking
+  spreadsheet template as an SEO page.
+- Per-project requirements; endorsement attachments.
+- Parser hardening against real ACORD 25 variants (needs real samples; see NEEDS-YOU #1).
+- Vendor dialog: put the certificate section above the vendor form for existing vendors.
+
 ## 2026-12-11 · Iteration 1: plan + working MVP
 
 Shipped

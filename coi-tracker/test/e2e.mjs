@@ -10,9 +10,11 @@ import { createApp } from '../src/app.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 for (const k of ['STRIPE_SECRET_KEY', 'STRIPE_PRICE_ID', 'ANTHROPIC_API_KEY', 'AI_MODEL']) delete process.env[k];
-const server = http.createServer(createApp({ db: openDb(':memory:'), today: () => '2026-12-11' }));
+let base;
+const server = http.createServer((req, res) => app(req, res));
 await new Promise(r => server.listen(0, r));
-const base = `http://127.0.0.1:${server.address().port}`;
+base = `http://127.0.0.1:${server.address().port}`;
+const app = createApp({ db: openDb(':memory:'), today: () => '2026-12-11', baseUrl: base });
 const shots = process.env.SHOTS;
 if (shots) fs.mkdirSync(shots, { recursive: true });
 const fx = n => path.join(here, 'fixtures', n);
@@ -30,7 +32,7 @@ for (const [label, viewport] of [['desktop', { width: 1280, height: 900 }], ['ph
   const noHScroll = async name => check(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), `${label}: no horizontal scroll on ${name}`);
   const shot = async name => { if (shots) await page.screenshot({ path: path.join(shots, `${label}-${name}.png`), fullPage: true }); };
 
-  for (const p of ['/', '/guides/how-to-read-an-acord-25']) {
+  for (const p of ['/', '/guides/how-to-read-an-acord-25', '/guides/certificate-holder-vs-additional-insured']) {
     await page.goto(base + p); await noHScroll(p); await shot(p === '/' ? 'home' : 'guide');
   }
 
@@ -71,12 +73,36 @@ for (const [label, viewport] of [['desktop', { width: 1280, height: 900 }], ['ph
   check((await page.textContent('#vStatus')).includes('Expired'), `${label}: vendor shows expired`);
   await shot('review');
   await page.click('#draftBtn');
+  await page.waitForSelector('#letterDlg[open]');
   check((await page.inputValue('#l_subject')).includes('Updated certificate'), `${label}: renewal draft opened`);
   check((await page.getAttribute('#l_mailto', 'href')).startsWith('mailto:office%40example.com'), `${label}: mailto addressed to vendor`);
+  check((await page.inputValue('#l_body')).includes('/u/'), `${label}: draft includes vendor upload link`);
   await shot('letter-dialog');
   await page.click('#letterDlg [data-close]');
+  await page.click('#linkBtn');
+  const link = await page.inputValue('#linkInput');
+  const vp = await ctx.newPage();
+  await vp.goto(link);
+  await vp.waitForSelector('#content:not(.hidden)');
+  check((await vp.textContent('#intro')).includes('Rivera Builders'), `${label}: upload page names the company`);
+  await vp.setInputFiles('#file', fx('low-limits.pdf'));
+  await vp.waitForSelector('#msg .pill');
+  check((await vp.textContent('#msg')).includes('$500,000'), `${label}: vendor sees what to fix`);
+  check(await vp.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), `${label}: no horizontal scroll on upload page`);
+  if (shots) await vp.screenshot({ path: path.join(shots, `${label}-vendor-upload.png`), fullPage: true });
+  await vp.close();
+  // owner's latest certificate is now the vendor upload; re-open the owner's expired one for the rest of the flow
+  await page.click('#vendorDlg [data-close]');
+  await page.waitForSelector('#vbody tr');
+  check((await page.textContent('#vbody')).includes('New upload: review'), `${label}: dashboard flags vendor upload`);
+  await page.click('[data-open]');
+  await page.waitForSelector('#certSection:not(.hidden)');
+  await page.click('#editCert');
   // Fix the dates as if a renewal arrived
   for (const k of ['gl_exp', 'auto_exp', 'wc_exp']) await page.fill('#rf_' + k, '2027-06-01');
+  for (const k of ['gl_occ', 'auto_csl', 'wc_el']) await page.fill('#rf_' + k, '1000000');
+  await page.fill('#rf_gl_agg', '2000000');
+  await page.check('[name=gl_addl]');
   await page.click('#reviewSave');
   await page.waitForFunction(() => document.querySelector('#vStatus')?.textContent.includes('Compliant'));
   check(true, `${label}: corrected certificate becomes compliant`);

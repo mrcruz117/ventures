@@ -89,7 +89,7 @@ function render() {
     const probs = v.issues.filter(i => i.level !== 'note');
     return `<tr>
       <td><strong>${esc(v.name)}</strong>${v.trade ? `<br><span class="muted">${esc(v.trade)}</span>` : ''}</td>
-      <td data-label="Status"><span class="pill s-${v.status}">${STATUS_LABEL[v.status]}</span></td>
+      <td data-label="Status"><span class="pill s-${v.status}">${STATUS_LABEL[v.status]}</span>${v.cert && !v.cert.reviewed ? '<br><span class="pill s-expiring" style="margin-top:4px">New upload: review</span>' : ''}</td>
       <td data-label="Next expiration">${fmtDate(v.nextExpiry)}</td>
       <td>${probs.length ? `<ul class="issues">${probs.slice(0, 3).map(i => `<li class="${i.level}">${esc(i.msg)}</li>`).join('')}${probs.length > 3 ? `<li class="note">+${probs.length - 3} more</li>` : ''}</ul>` : '<span class="muted">No problems found</span>'}</td>
       <td><button class="btn small secondary" data-open="${v.id}">Open</button></td></tr>`;
@@ -131,8 +131,11 @@ function renderVendorStatus() {
     ${v.issues.length ? `<ul class="issues">${v.issues.map(i => `<li class="${i.level}">${esc(i.msg)}</li>`).join('')}</ul>` : ''}`;
   const kind = v.status === 'missing' ? 'request' : (v.status === 'expired' || v.status === 'expiring') ? 'renewal' : v.status === 'noncompliant' ? 'deficiency' : null;
   $('#vActions').innerHTML = (kind ? `<button class="btn" id="draftBtn">Draft ${kind === 'request' ? 'request' : kind === 'renewal' ? 'renewal' : 'fix-it'} email</button>` : '<button class="btn ghost" id="draftBtn">Draft an email</button>')
-    + (v.cert ? `<button class="btn ghost" id="editCert">Edit certificate details</button>` : '');
+    + (v.cert ? `<button class="btn ghost" id="editCert">${v.cert.reviewed ? 'Edit' : 'Review'} certificate details</button>` : '')
+    + `<button class="btn ghost" id="linkBtn">Vendor upload link</button>`;
+  $('#linkBtn').onclick = showLink;
   $('#draftBtn').onclick = () => openLetter(kind || 'request');
+  if (v.cert && !v.cert.reviewed) $('#vStatus').insertAdjacentHTML('beforeend', `<p class="warn-box">${v.cert.source === 'vendor' ? 'The vendor uploaded this certificate.' : 'This certificate hasn\'t been reviewed.'} Check the details against the PDF and save.</p>`);
   if ($('#editCert')) $('#editCert').onclick = () => showReview(v.cert.id, v.cert.fields, [], v.cert.method);
   $('#history').innerHTML = v.history?.length ? `<h4>Certificates on file</h4><ul>${v.history.map(c => `<li>${esc(c.filename || 'Entered by hand')} <span class="muted">· uploaded ${esc(c.uploaded.slice(0, 10))}${c.reviewed ? '' : ' · not reviewed yet'}</span>${c.has_pdf ? ` · <a href="/api/certs/${c.id}/pdf" target="_blank" rel="noopener">View PDF</a>` : ''}</li>`).join('')}</ul>` : '';
 }
@@ -212,15 +215,28 @@ $('#reviewForm').onsubmit = async e => {
 };
 $('#manualLink').onclick = e => { e.preventDefault(); showReview(null, { insured: current.name }, []); currentCertId = null; };
 
+// ---------- upload link ----------
+async function ensureLink(regenerate = false) {
+  const { url } = await api(`/api/vendors/${current.id}/upload-link`, { method: 'POST', body: { regenerate } });
+  current.uploadUrl = url; return url;
+}
+async function showLink() {
+  const url = await ensureLink();
+  $('#upMsg').innerHTML = `<span class="notice" style="display:block">Send this link to ${esc(current.name)} or their insurance agent. They can upload the certificate without an account, and it shows them your requirements.<br><input id="linkInput" readonly value="${esc(url)}" style="margin:8px 0"><button class="btn small" id="copyLink">Copy link</button> <button class="btn ghost small" id="regenLink">Make a new link</button></span>`;
+  $('#copyLink').onclick = () => navigator.clipboard.writeText($('#linkInput').value).then(() => { $('#copyLink').textContent = 'Copied'; }).catch(() => $('#linkInput').select());
+  $('#regenLink').onclick = async () => { if (confirm('The old link will stop working. Continue?')) { await ensureLink(true); showLink(); } };
+}
+
 // ---------- letters ----------
 const ldlg = $('#letterDlg');
-function openLetter(kind) {
+async function openLetter(kind) {
+  if (!current.uploadUrl) await ensureLink().catch(() => {});
   $('#l_kind').value = kind; fillLetter(); ldlg.showModal();
 }
 function fillLetter() {
   const v = current;
   const issues = v.issues.filter(i => i.level !== 'note').map(i => i.msg);
-  const d = draftEmail($('#l_kind').value, { vendorName: v.name, contactName: v.contact, company: me.company, holderName: me.company, issues: $('#l_kind').value === 'request' ? [] : issues, req: me.requirements });
+  const d = draftEmail($('#l_kind').value, { uploadUrl: v.uploadUrl, vendorName: v.name, contactName: v.contact, company: me.company, holderName: me.company, issues: $('#l_kind').value === 'request' ? [] : issues, req: me.requirements });
   $('#l_subject').value = d.subject; $('#l_body').value = d.body; syncMailto();
 }
 function syncMailto() { $('#l_mailto').href = mailtoLink(current.email, { subject: $('#l_subject').value, body: $('#l_body').value }); }

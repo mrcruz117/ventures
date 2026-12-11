@@ -51,8 +51,8 @@ export function createApp({ db, today = () => new Date().toISOString().slice(0, 
     session: db.prepare('SELECT a.* FROM sessions s JOIN accounts a ON a.id = s.account_id WHERE s.token = ?'),
     vendors: db.prepare('SELECT * FROM vendors WHERE account_id = ? ORDER BY name COLLATE NOCASE'),
     vendor: db.prepare('SELECT * FROM vendors WHERE id = ? AND account_id = ?'),
-    latestCert: db.prepare('SELECT id, vendor_id, fields, method, filename, reviewed, uploaded FROM certs WHERE vendor_id = ? ORDER BY id DESC LIMIT 1'),
-    certs: db.prepare('SELECT id, vendor_id, fields, method, filename, reviewed, uploaded, pdf IS NOT NULL AS has_pdf FROM certs WHERE vendor_id = ? ORDER BY id DESC'),
+    latestCert: db.prepare('SELECT id, vendor_id, fields, method, filename, reviewed, uploaded, source FROM certs WHERE vendor_id = ? ORDER BY id DESC LIMIT 1'),
+    certs: db.prepare('SELECT id, vendor_id, fields, method, filename, reviewed, uploaded, source, pdf IS NOT NULL AS has_pdf FROM certs WHERE vendor_id = ? ORDER BY id DESC'),
     cert: db.prepare('SELECT * FROM certs WHERE id = ? AND account_id = ?'),
     vendorCount: db.prepare('SELECT COUNT(*) AS n FROM vendors WHERE account_id = ?'),
   };
@@ -74,12 +74,12 @@ export function createApp({ db, today = () => new Date().toISOString().slice(0, 
     const c = q.latestCert.get(v.id);
     const fields = c ? JSON.parse(c.fields) : null;
     const ev = evaluate(fields, reqsFor(acct), today());
-    return { ...v, cert: c ? { id: c.id, fields, method: c.method, filename: c.filename, reviewed: !!c.reviewed, uploaded: c.uploaded } : null, ...ev };
+    return { ...v, cert: c ? { id: c.id, fields, method: c.method, filename: c.filename, reviewed: !!c.reviewed, uploaded: c.uploaded, source: c.source } : null, ...ev, upload_token: undefined, uploadUrl: v.upload_token ? `${baseUrl}/u/${v.upload_token}` : null };
   }
 
-  function saveCert(acct, vendorId, fields, method, filename, pdf) {
-    const r = db.prepare('INSERT INTO certs (vendor_id, account_id, fields, method, filename, pdf) VALUES (?, ?, ?, ?, ?, ?)')
-      .run(vendorId, acct.id, JSON.stringify(fields), method, filename || null, pdf || null);
+  function saveCert(acct, vendorId, fields, method, filename, pdf, source = 'owner') {
+    const r = db.prepare('INSERT INTO certs (vendor_id, account_id, fields, method, filename, pdf, source) VALUES (?, ?, ?, ?, ?, ?, ?)')
+      .run(vendorId, acct.id, JSON.stringify(fields), method, filename || null, pdf || null, source);
     return Number(r.lastInsertRowid);
   }
 
@@ -237,6 +237,44 @@ export function createApp({ db, today = () => new Date().toISOString().slice(0, 
     return undefined;
   });
 
+
+  // ---- vendor upload links: a sub (or their agent) uploads a renewed certificate without an account ----
+  const uploadRate = new Map();
+  route('POST', '/api/vendors/:id/upload-link', true, async (req, res, acct, p) => {
+    const v = getVendor(p.id, acct);
+    const { regenerate } = await readJson(req);
+    let token = v.upload_token;
+    if (!token || regenerate) {
+      token = crypto.randomBytes(18).toString('base64url');
+      db.prepare('UPDATE vendors SET upload_token = ? WHERE id = ?').run(token, v.id);
+    }
+    return { url: `${baseUrl}/u/${token}` };
+  });
+  const byToken = token => {
+    const v = /^[\w-]{20,40}$/.test(token) ? db.prepare('SELECT * FROM vendors WHERE upload_token = ?').get(token) : null;
+    if (!v) throw new HttpError(404, 'This upload link is not valid. Ask the company that sent it for a new one.');
+    return { v, acct: q.accountById.get(v.account_id) };
+  };
+  route('GET', '/api/upload/:token', false, (req, res, _a, p) => {
+    const { v, acct } = byToken(p.token);
+    return { company: acct.company || 'The company that sent you this link', vendor: v.name, requirements: reqsFor(acct) };
+  });
+  route('POST', '/api/upload/:token', false, async (req, res, _a, p) => {
+    const { v, acct } = byToken(p.token);
+    const now = Date.now();
+    const hits = (uploadRate.get(v.id) || []).filter(t => now - t < 86400_000);
+    if (hits.length >= 10) throw new HttpError(429, 'Too many uploads today for this link. Try again tomorrow.');
+    hits.push(now); uploadRate.set(v.id, hits);
+    const buf = await readBody(req, MAX_PDF);
+    if (!isPdf(buf)) throw new HttpError(400, 'That file is not a PDF. Please upload the certificate as a PDF.');
+    const r = await extractWithAi(buf, limitsFor(acct).ai);
+    const name = String(req.headers['x-filename'] || 'certificate.pdf').replace(/[^\w.\- ]/g, '_').slice(0, 120);
+    saveCert(acct, v.id, r.fields, r.method, name, buf, 'vendor');
+    const ev = evaluate(r.missingCore.length >= 3 ? null : r.fields, reqsFor(acct), today());
+    // Tell the uploader what we could see, without exposing anything else in the account.
+    return { received: true, readable: r.missingCore.length < 3, status: r.missingCore.length >= 3 ? 'unreadable' : ev.status, issues: ev.issues.filter(i => i.level !== 'note').map(i => i.msg) };
+  });
+
   route('GET', '/api/export.csv', true, (req, res, acct) => {
     const cols = ['insured', 'gl_exp', 'gl_occ', 'gl_agg', 'gl_addl', 'gl_subr', 'auto_exp', 'auto_csl', 'umb_exp', 'umb_occ', 'wc_exp', 'wc_el'];
     const esc = v => { const s = v == null ? '' : String(v); return /[",\n]/.test(s) || /^[=+\-@]/.test(s) ? '"' + s.replace(/^([=+\-@])/, "'$1").replace(/"/g, '""') + '"' : s; };
@@ -278,6 +316,7 @@ export function createApp({ db, today = () => new Date().toISOString().slice(0, 
 
   function serveStatic(req, res, pathname) {
     let p = decodeURIComponent(pathname);
+    if (/^\/u\/[\w-]+$/.test(p)) p = '/upload.html';
     if (p.endsWith('/')) p += 'index.html';
     const file = path.resolve(WEB, '.' + p);
     if (!file.startsWith(WEB + path.sep) || file.startsWith(path.join(WEB, '_src'))) { res.writeHead(403); return res.end('Forbidden'); }
