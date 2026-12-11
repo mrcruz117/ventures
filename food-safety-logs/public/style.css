@@ -116,3 +116,5 @@ td.cell.none { color: #cbd5e1; }
 .faq p { margin: 8px 0 0; }
 li.cool.due { border-color: var(--warn); background: var(--warnbg); }
 li.cool .next { flex-basis: 100%; }
+.kbar-links { display: flex; gap: 14px; }
+.kbar .lang { font-weight: 600; color: var(--muted); }

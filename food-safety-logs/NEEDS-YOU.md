@@ -30,3 +30,5 @@ Things only MC can do. Ordered by unblock value.
 9. **Email provider (for alerts).** Code is built for Postmark (free developer tier). Create a server,
    verify the sending domain, then set `POSTMARK_TOKEN`, `EMAIL_FROM` (e.g. alerts@yourdomain) and
    `BASE_URL` on the host. Nothing sends until both are set. (Prefer Resend or SES? Say so; it's a small swap.)
+10. **Spanish check (10 min).** Ask a Spanish-speaking cook to tap through the kitchen pages in Español
+    (toggle at top right) and flag anything that reads oddly. Kitchen Spanish varies by region.

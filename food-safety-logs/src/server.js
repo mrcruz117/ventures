@@ -8,6 +8,7 @@ import { billingConfig, canLog, createCheckout, createPortal, verifyWebhook, app
 import { localDate, startOfLocalDay, addDays } from './time.js';
 import * as V from './views.js';
 import { termsPage, privacyPage } from './legal.js';
+import { tr } from './i18n.js';
 import { emailConfig, postmarkSender, runAlerts } from './alerts.js';
 import { freeLogsIndex, guidesIndex, logPage, guidePage, sitemap } from './seo.js';
 import { page, html } from './html.js';
@@ -225,10 +226,18 @@ export function createApp({ dbPath = ':memory:', env = process.env, now = () => 
     if ((km = /^\/k\/([\w-]+)(\/.*)?$/.exec(path))) {
       const ip = req.socket.remoteAddress || '';
       if (tooManyMisses(ip, t)) return send(res, 429, 'Too many attempts. Try again in a few minutes.', { 'Content-Type': 'text/plain' });
-      const loc = db.locationByToken(km[1]);
+      let loc = db.locationByToken(km[1]);
       if (!loc) { recordMiss(ip, t); return notFound(res); }
+      loc = { ...loc, _lang: cookies.lang === 'es' ? 'es' : 'en' };
+      const T = tr(loc);
       const k = formatCode(loc.kitchen_token);
       const sub = km[2] || '/';
+      if (method === 'GET' && sub === '/lang') {
+        const to = url.searchParams.get('to') === 'es' ? 'es' : 'en';
+        const back = url.searchParams.get('back') || '';
+        const safe = /^(\/[\w-]+)*$/.test(back) ? back : '';
+        return redirect(res, `/k/${k}${safe}`, { 'Set-Cookie': cookie('lang', to, 365 * 86400) });
+      }
       const allowed = canLog(loc, billing, t);
       const remember = (initials) => cookie('initials', initials, 180 * 86400);
       if (method === 'GET' && sub === '/') {
@@ -274,7 +283,7 @@ export function createApp({ dbPath = ':memory:', env = process.env, now = () => 
             const note = String(f.note || '').trim().slice(0, 300);
             if (f.corrective_action === 'other') ca = note ? 'Other' : '';
             if (r.status === 'fail' && !ca) {
-              if (sync) return json(422, { error: 'Out of range: needs a corrective action' });
+              if (sync) return json(422, { error: T('Out of range: record a corrective action before saving.') });
               return send(res, 422, V.logForm({ loc, k, type, equipment, values, error: 'Out of range: record a corrective action before saving.', result: r }));
             }
             db.addEntry(loc.id, {
@@ -286,12 +295,12 @@ export function createApp({ dbPath = ':memory:', env = process.env, now = () => 
             }, createdAt);
             const what = eq ? eq.name : (f.item || V.LOG_TYPES[type].label);
             const reading = type === 'sanitizer' ? `${f.ppm} ppm` : showT(f.temp, u);
-            const msg = `Saved: ${what} ${reading} (${r.status === 'ok' ? 'OK' : r.status === 'warn' ? 'check' : 'out of range, action recorded'})`;
+            const msg = `${T('Saved')}: ${what} ${reading} ${T(r.status === 'ok' ? '(OK)' : r.status === 'warn' ? '(check)' : '(out of range, action recorded)')}`;
             const cookies2 = [remember(initials), flashCookie(msg, r.status)];
             if (sync) return json(200, { ok: true, status: r.status, message: msg, redirect: `/k/${k}` }, { 'Set-Cookie': cookies2 });
             return redirect(res, `/k/${k}`, { 'Set-Cookie': cookies2 });
           } catch (e) {
-            if (sync) return json(400, { error: e.message });
+            if (sync) return json(400, { error: T(e.message) });
             return send(res, 400, V.logForm({ loc, k, type, equipment, values, error: e.message }));
           }
         }
@@ -317,7 +326,7 @@ export function createApp({ dbPath = ':memory:', env = process.env, now = () => 
           db.addEntry(loc.id, { type: 'cleaning', item: n, status: 'ok', initials, client_id: cid, synced_at: syncedAt }, createdAt);
           saved++;
         });
-        const cookies2 = [remember(initials), flashCookie(`Saved ${picked.length} cleaning task(s)`)];
+        const cookies2 = [remember(initials), flashCookie(loc._lang === 'es' ? `${picked.length} ${T('cleaning task(s) saved')}` : `Saved ${picked.length} cleaning task(s)`)];
         if (sync) return json(200, { ok: true, duplicate: saved === 0, redirect: `/k/${k}` }, { 'Set-Cookie': cookies2 });
         return redirect(res, `/k/${k}`, { 'Set-Cookie': cookies2 });
       }
@@ -358,7 +367,7 @@ export function createApp({ dbPath = ':memory:', env = process.env, now = () => 
         let to = `/k/${k}/cooling/${b.id}`; let cookies2 = [remember(initials)];
         if (st.status === 'done') {
           db.closeCooling(b.id, 'done', null, null, t);
-          to = `/k/${k}`; cookies2 = [remember(initials), flashCookie(`Cooling done: ${b.item} reached 41°F in time`)];
+          to = `/k/${k}`; cookies2 = [remember(initials), flashCookie(`${T('Cooling done')}: ${b.item} ${T('reached 41°F in time')}`)];
         }
         if (sync) return json(200, { ok: true, redirect: to }, { 'Set-Cookie': cookies2 });
         return redirect(res, to, { 'Set-Cookie': cookies2 });

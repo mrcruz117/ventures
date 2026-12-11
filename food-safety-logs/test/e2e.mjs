@@ -109,6 +109,20 @@ async function run(name, viewport, email) {
   await page.waitForSelector('#verdict.fail');
   await noHorizontalScroll(page, `${name} receive`);
   await page.screenshot({ path: `${SHOTS}/${name}-receive.png`, fullPage: true });
+  // Spanish
+  await page.goto(kurl);
+  await page.click('a.lang');
+  await page.waitForSelector('html[lang=es]');
+  await page.click('text=Mantener frío (comida)');
+  await page.fill('input[name=item]', 'Salsa');
+  await page.fill('#temp', '45');
+  await page.waitForSelector('#verdict.fail');
+  assert.match(await page.textContent('#verdict'), /FUERA DE RANGO/);
+  await noHorizontalScroll(page, `${name} spanish form`);
+  await page.screenshot({ path: `${SHOTS}/${name}-es-form.png`, fullPage: true });
+  await page.click('a.lang');
+  await page.waitForSelector('html[lang=en]');
+
   // Offline: entry is queued on the phone, then synced when the connection returns.
   await page.goto(kurl);
   await page.evaluate(() => navigator.serviceWorker.ready);

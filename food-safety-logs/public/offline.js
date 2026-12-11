@@ -44,6 +44,11 @@ export async function sync() {
   } finally { syncing = false; render(); }
 }
 
+const ES = document.documentElement.lang === 'es';
+const L = ES
+  ? { waiting: (n) => `📶 ${n} registro${n === 1 ? '' : 's'} guardado${n === 1 ? '' : 's'} en este teléfono, esperando señal.`, retry: 'Intentar ahora', failed: 'No se pudo guardar', dismiss: 'Quitar', nostore: 'Sin señal y este teléfono no puede guardar el registro. Anótalo en papel y regístralo después.' }
+  : { waiting: (n) => `📶 ${n} entr${n === 1 ? 'y' : 'ies'} saved on this phone, waiting for signal.`, retry: 'Try now', failed: "Couldn't save", dismiss: 'Dismiss', nostore: "No signal and this phone can't store the entry. Write it down and enter it later." };
+
 function esc(s) { return String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
 
 export function render() {
@@ -54,8 +59,8 @@ export function render() {
   const failed = q.filter((i) => i.error);
   if (!q.length) { el.innerHTML = ''; el.hidden = true; return; }
   el.hidden = false;
-  el.innerHTML = (waiting.length ? `<div class="flash warn">📶 ${waiting.length} entr${waiting.length === 1 ? 'y' : 'ies'} saved on this phone, waiting for signal. <button type="button" class="linkish" data-act="retry">Try now</button></div>` : '')
-    + failed.map((i, n) => `<div class="flash fail">Couldn't save “${esc(i.label)}”: ${esc(i.error)} <button type="button" class="linkish" data-act="discard" data-n="${n}">Dismiss</button></div>`).join('');
+  el.innerHTML = (waiting.length ? `<div class="flash warn">${L.waiting(waiting.length)} <button type="button" class="linkish" data-act="retry">${L.retry}</button></div>` : '')
+    + failed.map((i, n) => `<div class="flash fail">${L.failed} “${esc(i.label)}”: ${esc(i.error)} <button type="button" class="linkish" data-act="discard" data-n="${n}">${L.dismiss}</button></div>`).join('');
 }
 
 document.addEventListener('click', (e) => {
@@ -102,7 +107,7 @@ for (const form of document.querySelectorAll('form[data-offline]')) {
     if (r.network && r.status < 400 && r.data.ok) { location.href = r.data.redirect; return; }
     if (r.network && r.status < 500) { form.dataset.native = '1'; form.submit(); return; } // show the server's error page
     if (queueEntry(url, body, describe(form))) location.href = kitchenHome();
-    else { if (btn) btn.disabled = false; alert('No signal and this phone can\'t store the entry. Write it down and enter it later.'); }
+    else { if (btn) btn.disabled = false; alert(L.nostore); }
   });
 }
 

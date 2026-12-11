@@ -1,5 +1,24 @@
 # Build log (newest first)
 
+## 2026-12-11 · Iteration 9: Spanish for staff
+
+Shipped
+- **Español / English toggle** on every kitchen (staff) page, remembered per phone (cookie).
+  Translated: tiles, forms, food categories, corrective actions, cooling screens, badges, live
+  pass/fail, offline banner, error and saved messages, local-code note.
+- **Records stay in English**: corrective actions are submitted as English values with Spanish labels,
+  so the owner's report and CSV are unchanged for the inspector.
+- English output is byte-for-byte unchanged (English strings are the translation keys).
+- Open-redirect guard on the language toggle's `back` parameter.
+- Tests: 40 unit/integration + e2e Spanish flow at desktop and 390px. All green.
+- Note for MC: the Spanish was written by me, not a native speaker review. Worth a quick read by a
+  Spanish-speaking cook before marketing it (added to NEEDS-YOU).
+
+Next
+- Report: list of days with no cooler/freezer check; letter-size print check.
+- Owner dashboard in Spanish? (Lower priority: owners filling settings are fewer.)
+- Spanish versions of 2–3 printable logs (SEO: "registro de temperatura de alimentos").
+
 ## 2026-12-11 · Iteration 8: polish (cooling hints, report summary, landing copy)
 
 Shipped

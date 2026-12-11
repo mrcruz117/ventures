@@ -3,6 +3,7 @@ import { OVERRIDE_BOUNDS, COOK_CATEGORIES, REHEAT_CATEGORIES, RECEIVING_CATEGORI
 import { fmtTime, fmtDateTime } from './time.js';
 import { refTable } from './seo.js';
 import { formatCode } from './db.js';
+import { tr, langOf } from './i18n.js';
 
 export const unitsOf = (loc) => { try { return JSON.parse(loc.settings || '{}').units === 'C' ? 'C' : 'F'; } catch { return 'F'; } };
 export const locLimits = (loc) => { try { return JSON.parse(loc.settings || '{}').limits || {}; } catch { return {}; } };
@@ -18,6 +19,8 @@ export const LOG_TYPES = {
 };
 export const TYPE_LABEL = { cooler: 'Cooler', freezer: 'Freezer', hot_hold: 'Hot holding', cold_hold: 'Cold holding', cook: 'Cooking', reheat: 'Reheating', sanitizer: 'Sanitizer', receive: 'Receiving', cleaning: 'Cleaning' };
 
+const verdictText = (T, r) => (T('OK') === 'OK' && T('Save') === 'Save' ? r.message : T({ ok: 'Within limit', warn: 'Check this reading', fail: 'Out of range' }[r.status]));
+const coolText = (T, st) => (T('Save') === 'Save' ? st.message : T({ in_progress: 'Still cooling', done: 'Reached 41°F in time', fail: 'Did not cool in time' }[st.status]));
 const flashBox = (f) => (f ? html`<div class="flash ${f.kind || 'ok'}" role="status">${f.text}</div>` : '');
 
 export function landing(base, billingEnabled) {
@@ -69,16 +72,16 @@ export function authPage(kind, { error, values = {} } = {}) {
   });
 }
 
-function coolingCard(b, tz, k, now, u) {
+function coolingCard(b, tz, k, now, u, T = (x) => x) {
   const st = coolingStatus({ startedAt: b.started_at, startTemp: b.start_temp, ambient: !!b.ambient, readings: b.readings.map((r) => ({ at: r.at, temp: r.temp })) }, now);
   const last = b.readings[b.readings.length - 1];
   const next = nextCoolingCheck({ startedAt: b.started_at, ambient: !!b.ambient, readings: b.readings }, now);
   return html`<li class="cool ${st.status}${next?.overdue ? ' due' : ''}"><a href="/k/${k}/cooling/${b.id}">
-    <strong>${b.item}</strong> ${statusBadge(st.status)}
-    ${next ? html`<span class="next">${next.overdue ? html`<b>Reading due now</b>` : html`Next reading by <b>${fmtTime(next.due, tz)}</b>`}</span>` : ''}
-    <span>Last: ${showT(last.temp, u)} at ${fmtTime(last.at, tz)}</span>
-    ${st.stage1Deadline ? html`<span>≤70°F by <b>${fmtTime(st.stage1Deadline, tz)}</b></span>` : ''}
-    <span>≤41°F by <b>${fmtTime(st.finalDeadline, tz)}</b></span></a></li>`;
+    <strong>${b.item}</strong> ${statusBadge(st.status, T)}
+    ${next ? html`<span class="next">${next.overdue ? html`<b>${T('Reading due now')}</b>` : html`${T('Next reading by')} <b>${fmtTime(next.due, tz)}</b>`}</span>` : ''}
+    <span>${T('Last:')} ${showT(last.temp, u)} ${T('at')} ${fmtTime(last.at, tz)}</span>
+    ${st.stage1Deadline ? html`<span>≤70°F ${T('by')} <b>${fmtTime(st.stage1Deadline, tz)}</b></span>` : ''}
+    <span>≤41°F ${T('by')} <b>${fmtTime(st.finalDeadline, tz)}</b></span></a></li>`;
 }
 
 export function kitchenHome({ loc, k, equipment, todayEntries, cooling, flash, locked, now }) {
@@ -86,142 +89,153 @@ export function kitchenHome({ loc, k, equipment, todayEntries, cooling, flash, l
   for (const e of todayEntries) if (e.equipment_id) lastByEq.set(e.equipment_id, e);
   const units = equipment.filter((e) => e.kind !== 'hot_hold');
   const fails = todayEntries.filter((e) => e.status === 'fail').length;
+  const T = tr(loc);
   return page({
+    lang: langOf(loc),
     title: `${loc.name} | ${BRAND}`, nav: false, head: cooling.length ? '<meta http-equiv="refresh" content="180">' : '',
-    body: String(html`<header class="kbar"><span>${loc.name}</span><a href="/k/${k}/today">Today's log</a></header>
+    body: String(html`<header class="kbar"><span>${loc.name}</span><span class="kbar-links">${langLink(loc, k, '')}<a href="/k/${k}/today">${T("Today's log")}</a></span></header>
     ${flashBox(flash)}
     <div id="offline-status" hidden></div>
-    ${locked ? html`<div class="flash fail">This kitchen's trial has ended. The owner can turn logging back on from their account. Past records are still available.</div>` : ''}
-    <nav class="grid">${Object.entries(LOG_TYPES).map(([t, v]) => html`<a class="tile" href="/k/${k}/log/${t}"><span class="ico">${v.icon}</span>${v.label}</a>`)}
-      <a class="tile" href="/k/${k}/cooling/new"><span class="ico">⏱️</span>Start cooling</a>
-      <a class="tile" href="/k/${k}/cleaning"><span class="ico">🧽</span>Cleaning checklist</a></nav>
-    <section><h2>Cooling in progress</h2>
-      ${cooling.length ? html`<ul class="list">${cooling.map((b) => coolingCard(b, loc.tz, k, now, unitsOf(loc)))}</ul>` : html`<p class="muted">Nothing cooling right now.</p>`}</section>
-    <section><h2>Units checked today</h2><ul class="list">${units.map((u) => {
+    ${locked ? html`<div class="flash fail">${T("This kitchen's trial has ended. The owner can turn logging back on from their account. Past records are still available.")}</div>` : ''}
+    <nav class="grid">${Object.entries(LOG_TYPES).map(([t, v]) => html`<a class="tile" href="/k/${k}/log/${t}"><span class="ico">${v.icon}</span>${T(v.label)}</a>`)}
+      <a class="tile" href="/k/${k}/cooling/new"><span class="ico">⏱️</span>${T('Start cooling')}</a>
+      <a class="tile" href="/k/${k}/cleaning"><span class="ico">🧽</span>${T('Cleaning checklist')}</a></nav>
+    <section><h2>${T('Cooling in progress')}</h2>
+      ${cooling.length ? html`<ul class="list">${cooling.map((b) => coolingCard(b, loc.tz, k, now, unitsOf(loc), T))}</ul>` : html`<p class="muted">${T('Nothing cooling right now.')}</p>`}</section>
+    <section><h2>${T('Units checked today')}</h2><ul class="list">${units.map((u) => {
       const e = lastByEq.get(u.id);
-      return html`<li class="unit"><span>${u.name}</span>${e ? html`<span>${showT(e.temp, unitsOf(loc))} · ${fmtTime(e.created_at, loc.tz)} ${statusBadge(e.status)}</span>` : html`<span class="badge none">NOT CHECKED</span>`}</li>`;
+      return html`<li class="unit"><span>${u.name}</span>${e ? html`<span>${showT(e.temp, unitsOf(loc))} · ${fmtTime(e.created_at, loc.tz)} ${statusBadge(e.status, T)}</span>` : html`<span class="badge none">${T('NOT CHECKED')}</span>`}</li>`;
     })}</ul>
-    <p class="muted">${todayEntries.length} entries today${fails ? html`, <strong class="red">${fails} out of range</strong>` : ''}.</p></section>
+    <p class="muted">${todayEntries.length} ${T('entries today')}${fails ? html`, <strong class="red">${fails} ${T('out of range')}</strong>` : ''}.</p></section>
     <script type="module" src="/offline.js"></script>`),
   });
 }
 
-function caFields(type, values, required) {
+function caFields(type, values, required, T = (x) => x) {
   const opts = type === 'equipment' ? [...new Set([...CORRECTIVE_ACTIONS.cooler, ...CORRECTIVE_ACTIONS.freezer])] : (CORRECTIVE_ACTIONS[type] || []);
-  return html`<fieldset id="ca" class="ca ${required ? '' : 'hidden'}"><legend>Corrective action (required when out of range)</legend>
-    <select name="corrective_action" id="ca_select"><option value="">Choose what you did…</option>
-      ${opts.map((o) => html`<option ${values.corrective_action === o ? raw('selected') : ''}>${o}</option>`)}<option value="other" ${values.corrective_action === 'other' ? raw('selected') : ''}>Other (describe below)</option></select>
-    <label>Notes<textarea name="note" rows="2" maxlength="300">${values.note || ''}</textarea></label></fieldset>`;
+  return html`<fieldset id="ca" class="ca ${required ? '' : 'hidden'}"><legend>${T('Corrective action (required when out of range)')}</legend>
+    <select name="corrective_action" id="ca_select"><option value="">${T('Choose what you did…')}</option>
+      ${opts.map((o) => html`<option value="${o}" ${values.corrective_action === o ? raw('selected') : ''}>${T(o)}</option>`)}<option value="other" ${values.corrective_action === 'other' ? raw('selected') : ''}>${T('Other (describe below)')}</option></select>
+    <label>${T('Notes')}<textarea name="note" rows="2" maxlength="300">${values.note || ''}</textarea></label></fieldset>`;
 }
 
-function initialsField(values) {
-  return html`<label>Your initials<input name="initials" required maxlength="4" autocomplete="off" autocapitalize="characters" value="${values.initials || ''}" class="initials"></label>`;
+function initialsField(values, T = (x) => x) {
+  return html`<label>${T('Your initials')}<input name="initials" required maxlength="4" autocomplete="off" autocapitalize="characters" value="${values.initials || ''}" class="initials"></label>`;
 }
 
 export function logForm({ loc, k, type, equipment, values = {}, error, result }) {
   const t = LOG_TYPES[type];
   const caType = type;
+  const T = tr(loc);
+  const U = unitsOf(loc);
   let fields;
   if (type === 'equipment') {
     const units = equipment.filter((e) => e.kind !== 'hot_hold');
-    fields = html`<label>Unit<select name="equipment_id" id="unit" required>${units.map((u) => html`<option value="${u.id}" data-kind="${u.kind}" ${String(values.equipment_id) === String(u.id) ? raw('selected') : ''}>${u.name}</option>`)}</select></label>
-      ${tempField(values, unitsOf(loc))}`;
+    fields = html`<label>${T('Unit')}<select name="equipment_id" id="unit" required>${units.map((u) => html`<option value="${u.id}" data-kind="${u.kind}" ${String(values.equipment_id) === String(u.id) ? raw('selected') : ''}>${u.name}</option>`)}</select></label>
+      ${tempField(values, U, T)}`;
   } else if (type === 'hot_hold' || type === 'cold_hold') {
-    fields = html`<label>Food item<input name="item" required maxlength="80" value="${values.item || ''}" placeholder="${type === 'hot_hold' ? 'Rice, beans…' : 'Salsa, sliced tomatoes…'}"></label>
-      ${tempField(values, unitsOf(loc))}
-      ${type === 'hot_hold' ? html`<label class="check"><input type="checkbox" name="roast" value="1" ${values.roast ? raw('checked') : ''}> Whole roast cooked per §3-401.11(B) (130°F allowed)</label>` : ''}`;
+    fields = html`<label>${T('Food item')}<input name="item" required maxlength="80" value="${values.item || ''}" placeholder="${T(type === 'hot_hold' ? 'Rice, beans…' : 'Salsa, sliced tomatoes…')}"></label>
+      ${tempField(values, U, T)}
+      ${type === 'hot_hold' ? html`<label class="check"><input type="checkbox" name="roast" value="1" ${values.roast ? raw('checked') : ''}> ${T('Whole roast cooked per §3-401.11(B) (130°F allowed)')}</label>` : ''}`;
   } else if (type === 'cook' || type === 'reheat') {
     const cats = type === 'cook' ? COOK_CATEGORIES : REHEAT_CATEGORIES;
-    fields = html`<label>Food item<input name="item" required maxlength="80" value="${values.item || ''}" placeholder="Chicken thighs"></label>
-      <label>Type of food<select name="category" required>${Object.entries(cats).map(([key, c]) => html`<option value="${key}" ${values.category === key ? raw('selected') : ''}>${c.label}: ${c.min}°F</option>`)}</select></label>
-      ${tempField(values, unitsOf(loc))}`;
+    fields = html`<label>${T('Food item')}<input name="item" required maxlength="80" value="${values.item || ''}" placeholder="${T('Chicken thighs')}"></label>
+      <label>${T('Type of food')}<select name="category" required>${Object.entries(cats).map(([key, c]) => html`<option value="${key}" ${values.category === key ? raw('selected') : ''}>${catLabel(T, key, c.label)}: ${c.min}°F</option>`)}</select></label>
+      ${tempField(values, U, T)}`;
   } else if (type === 'receive') {
-    fields = html`<label>Food item<input name="item" required maxlength="80" value="${values.item || ''}" placeholder="Chicken breast, 2 cases"></label>
-      <label>Supplier (optional)<input name="supplier" maxlength="60" value="${values.supplier || ''}"></label>
-      <label>Type of food<select name="category" required>${Object.entries(RECEIVING_CATEGORIES).map(([key, c]) => html`<option value="${key}" ${values.category === key ? raw('selected') : ''}>${c.label}</option>`)}</select></label>
-      ${tempField(values, unitsOf(loc))}
-      <label class="check"><input type="checkbox" name="intact" value="1" ${(values._posted ? values.intact === '1' : true) ? raw('checked') : ''}> Packaging intact, no signs of thawing, leaks or temperature abuse</label>`;
+    fields = html`<label>${T('Food item')}<input name="item" required maxlength="80" value="${values.item || ''}" placeholder="${T('Chicken breast, 2 cases')}"></label>
+      <label>${T('Supplier (optional)')}<input name="supplier" maxlength="60" value="${values.supplier || ''}"></label>
+      <label>${T('Type of food')}<select name="category" required>${Object.entries(RECEIVING_CATEGORIES).map(([key, c]) => html`<option value="${key}" ${values.category === key ? raw('selected') : ''}>${catLabel(T, key, c.label)}</option>`)}</select></label>
+      ${tempField(values, U, T)}
+      <label class="check"><input type="checkbox" name="intact" value="1" ${(values._posted ? values.intact === '1' : true) ? raw('checked') : ''}> ${T('Packaging intact, no signs of thawing, leaks or temperature abuse')}</label>`;
   } else if (type === 'sanitizer') {
-    fields = html`<label>Where<input name="item" maxlength="60" value="${values.item || ''}" placeholder="3-compartment sink, bucket at prep line"></label>
-      <label>Sanitizer<select name="chemical" id="chemical">${[['chlorine', 'Chlorine (bleach)'], ['quat', 'Quat (quaternary ammonium)'], ['iodine', 'Iodine']].map(([v, l]) => html`<option value="${v}" ${values.chemical === v ? raw('selected') : ''}>${l}</option>`)}</select></label>
-      <label>Test strip reading (ppm)<input name="ppm" type="number" inputmode="decimal" step="any" required value="${values.ppm ?? ''}" class="temp"></label>
-      <label>Water temperature °${unitsOf(loc)} (optional)<input name="waterTemp" type="number" inputmode="decimal" step="any" value="${values.waterTemp ?? ''}"></label>
-      <div id="quatlabel" class="row ${values.chemical === 'quat' ? '' : 'hidden'}"><label>Label min ppm<input name="labelMin" type="number" value="${values.labelMin ?? 200}"></label><label>Label max ppm<input name="labelMax" type="number" value="${values.labelMax ?? 400}"></label></div>`;
+    fields = html`<label>${T('Where')}<input name="item" maxlength="60" value="${values.item || ''}" placeholder="${T('3-compartment sink, bucket at prep line')}"></label>
+      <label>${T('Sanitizer')}<select name="chemical" id="chemical">${[['chlorine', 'Chlorine (bleach)'], ['quat', 'Quat (quaternary ammonium)'], ['iodine', 'Iodine']].map(([v, l]) => html`<option value="${v}" ${values.chemical === v ? raw('selected') : ''}>${T(l)}</option>`)}</select></label>
+      <label>${T('Test strip reading (ppm)')}<input name="ppm" type="number" inputmode="decimal" step="any" required value="${values.ppm ?? ''}" class="temp"></label>
+      <label>${T('Water temperature')} °${U} ${T('(optional)')}<input name="waterTemp" type="number" inputmode="decimal" step="any" value="${values.waterTemp ?? ''}"></label>
+      <div id="quatlabel" class="row ${values.chemical === 'quat' ? '' : 'hidden'}"><label>${T('Label min ppm')}<input name="labelMin" type="number" value="${values.labelMin ?? 200}"></label><label>${T('Label max ppm')}<input name="labelMax" type="number" value="${values.labelMax ?? 400}"></label></div>`;
   }
   return page({
-    title: `${t.label} | ${loc.name}`, nav: false,
-    body: String(html`<header class="kbar"><a href="/k/${k}">← ${loc.name}</a></header>
-    <h1>${t.icon} ${t.label}</h1>
-    ${error ? html`<div class="flash fail">${error}</div>` : ''}
-    <form method="post" class="stack" id="logform" data-offline="1" data-type="${type}" data-limits="${JSON.stringify(locLimits(loc))}" data-units="${unitsOf(loc)}">
+    lang: langOf(loc),
+    title: `${T(t.label)} | ${loc.name}`, nav: false,
+    body: String(html`<header class="kbar"><a href="/k/${k}">← ${loc.name}</a>${langLink(loc, k, `/log/${type}`)}</header>
+    <h1>${t.icon} ${T(t.label)}</h1>
+    ${error ? html`<div class="flash fail">${T(error)}</div>` : ''}
+    <form method="post" class="stack" id="logform" data-offline="1" data-type="${type}" data-limits="${JSON.stringify(locLimits(loc))}" data-units="${U}" data-lang="${langOf(loc)}">
       ${fields}
-      <div id="verdict" class="verdict ${result ? result.status : 'hidden'}" aria-live="polite">${result ? html`${statusBadge(result.status)} ${result.message}<small>Limit: ${result.limit} · ${result.cite}</small>` : ''}</div>
-      ${caFields(caType, values, result && result.status !== 'ok')}
-      ${initialsField(values)}
+      <div id="verdict" class="verdict ${result ? result.status : 'hidden'}" aria-live="polite">${result ? html`${statusBadge(result.status, T)} ${verdictText(T, result)}<small>${T('Limit')}: ${result.limit} · ${result.cite}</small>` : ''}</div>
+      ${caFields(caType, values, result && result.status !== 'ok', T)}
+      ${initialsField(values, T)}
       <input type="hidden" name="client_id" value="${values.client_id || ''}"><input type="hidden" name="recorded_at" value="">
-      <button class="btn big" type="submit">Save</button>
+      <button class="btn big" type="submit">${T('Save')}</button>
     </form>
-    <p class="source">${LOCAL_NOTE}</p>
+    <p class="source">${T(LOCAL_NOTE)}</p>
     <script type="module" src="/form.js"></script>`),
   });
 }
 
-function tempField(values, u = 'F') {
-  return html`<label>Temperature °${u}<input name="temp" id="temp" type="number" inputmode="decimal" step="any" required value="${values.temp ?? ''}" class="temp" autofocus></label>`;
+function tempField(values, u = 'F', T = (x) => x) {
+  return html`<label>${T('Temperature')} °${u}<input name="temp" id="temp" type="number" inputmode="decimal" step="any" required value="${values.temp ?? ''}" class="temp" autofocus></label>`;
 }
 
 export function cleaningForm({ loc, k, tasks, doneToday, values = {}, error }) {
+  const T = tr(loc);
   return page({
-    title: `Cleaning | ${loc.name}`, nav: false,
-    body: String(html`<header class="kbar"><a href="/k/${k}">← ${loc.name}</a></header><h1>🧽 Cleaning checklist</h1>
-    ${error ? html`<div class="flash fail">${error}</div>` : ''}
+    lang: langOf(loc),
+    title: `${T('Cleaning checklist')} | ${loc.name}`, nav: false,
+    body: String(html`<header class="kbar"><a href="/k/${k}">← ${loc.name}</a>${langLink(loc, k, '/cleaning')}</header><h1>🧽 ${T('Cleaning checklist')}</h1>
+    ${error ? html`<div class="flash fail">${T(error)}</div>` : ''}
     <form method="post" class="stack" data-offline="1">
       ${tasks.map((t) => {
         const d = doneToday.get(t.name);
-        return html`<label class="check task"><input type="checkbox" name="task" value="${t.name}"> ${t.name} ${d ? html`<small class="muted">done ${fmtTime(d.created_at, loc.tz)} by ${d.initials}</small>` : ''}</label>`;
+        return html`<label class="check task"><input type="checkbox" name="task" value="${t.name}"> ${t.name} ${d ? html`<small class="muted">${T('done')} ${fmtTime(d.created_at, loc.tz)} ${T('By').toLowerCase()} ${d.initials}</small>` : ''}</label>`;
       })}
-      ${initialsField(values)}
-      <button class="btn big" type="submit">Save checked tasks</button></form>
+      ${initialsField(values, T)}
+      <button class="btn big" type="submit">${T('Save checked tasks')}</button></form>
     <script type="module" src="/offline.js"></script>`),
   });
 }
 
 export function coolingNew({ loc, k, values = {}, error }) {
+  const T = tr(loc);
   return page({
-    title: `Start cooling | ${loc.name}`, nav: false,
-    body: String(html`<header class="kbar"><a href="/k/${k}">← ${loc.name}</a></header><h1>⏱️ Start cooling</h1>
-    ${error ? html`<div class="flash fail">${error}</div>` : ''}
-    <p>Start the clock when cooked food is at or just below ${COOLING.startMin}°F. You'll get both deadlines.</p>
+    lang: langOf(loc),
+    title: `${T('Start cooling')} | ${loc.name}`, nav: false,
+    body: String(html`<header class="kbar"><a href="/k/${k}">← ${loc.name}</a>${langLink(loc, k, '/cooling/new')}</header><h1>⏱️ ${T('Start cooling')}</h1>
+    ${error ? html`<div class="flash fail">${T(error)}</div>` : ''}
+    <p>${T(`Start the clock when cooked food is at or just below ${COOLING.startMin}°F. You'll get both deadlines.`)}</p>
     <form method="post" class="stack">
-      <label>Food item<input name="item" required maxlength="80" value="${values.item || ''}" placeholder="Chili, 4-inch hotel pan"></label>
-      <label>Starting temperature °${unitsOf(loc)}<input name="temp" type="number" inputmode="decimal" step="any" required value="${values.temp ?? ''}" class="temp"></label>
-      <label class="check"><input type="checkbox" name="ambient" value="1" ${values.ambient ? raw('checked') : ''}> Made from room-temperature ingredients (one stage: 41°F within 4 hours)</label>
-      ${initialsField(values)}
-      <button class="btn big" type="submit">Start timer</button></form>
-    <p class="source">${EDITION} §3-501.14. ${LOCAL_NOTE}</p>`),
+      <label>${T('Food item')}<input name="item" required maxlength="80" value="${values.item || ''}" placeholder="${T('Chili, 4-inch hotel pan')}"></label>
+      <label>${T('Starting temperature')} °${unitsOf(loc)}<input name="temp" type="number" inputmode="decimal" step="any" required value="${values.temp ?? ''}" class="temp"></label>
+      <label class="check"><input type="checkbox" name="ambient" value="1" ${values.ambient ? raw('checked') : ''}> ${T('Made from room-temperature ingredients (one stage: 41°F within 4 hours)')}</label>
+      ${initialsField(values, T)}
+      <button class="btn big" type="submit">${T('Start timer')}</button></form>
+    <p class="source">${EDITION} §3-501.14. ${T(LOCAL_NOTE)}</p>`),
   });
 }
 
 export function coolingView({ loc, k, b, st, values = {}, error, now }) {
   const closed = b.status !== 'in_progress';
   const needCA = !closed && st.status === 'fail';
+  const T = tr(loc);
   return page({
+    lang: langOf(loc),
     title: `Cooling: ${b.item} | ${loc.name}`, nav: false,
     head: closed ? '' : '<meta http-equiv="refresh" content="120">',
-    body: String(html`<header class="kbar"><a href="/k/${k}">← ${loc.name}</a></header>
-    <h1>⏱️ ${b.item} ${statusBadge(closed ? b.status : st.status)}</h1>
-    ${error ? html`<div class="flash fail">${error}</div>` : ''}
+    body: String(html`<header class="kbar"><a href="/k/${k}">← ${loc.name}</a>${langLink(loc, k, `/cooling/${b.id}`)}</header>
+    <h1>⏱️ ${b.item} ${statusBadge(closed ? b.status : st.status, T)}</h1>
+    ${error ? html`<div class="flash fail">${T(error)}</div>` : ''}
     <dl class="deadlines">
-      <dt>Started</dt><dd>${fmtTime(b.started_at, loc.tz)} at ${showT(b.start_temp, unitsOf(loc))} (${b.initials})</dd>
-      ${st.stage1Deadline ? html`<dt>Stage 1: ≤ 70°F by</dt><dd class="${now > st.stage1Deadline ? 'past' : ''}"><b>${fmtTime(st.stage1Deadline, loc.tz)}</b></dd>` : ''}
-      <dt>${b.ambient ? 'Must be' : 'Stage 2:'} ≤ 41°F by</dt><dd class="${now > st.finalDeadline ? 'past' : ''}"><b>${fmtTime(st.finalDeadline, loc.tz)}</b></dd>
+      <dt>${T('Started')}</dt><dd>${fmtTime(b.started_at, loc.tz)} ${T('at')} ${showT(b.start_temp, unitsOf(loc))} (${b.initials})</dd>
+      ${st.stage1Deadline ? html`<dt>${T('Stage 1: ≤ 70°F by')}</dt><dd class="${now > st.stage1Deadline ? 'past' : ''}"><b>${fmtTime(st.stage1Deadline, loc.tz)}</b></dd>` : ''}
+      <dt>${T(b.ambient ? 'Must be ≤ 41°F by' : 'Stage 2: ≤ 41°F by')}</dt><dd class="${now > st.finalDeadline ? 'past' : ''}"><b>${fmtTime(st.finalDeadline, loc.tz)}</b></dd>
     </dl>
-    <p>${st.message}. <small class="muted">${st.cite}</small></p>
-    <table class="readings"><thead><tr><th>Time</th><th>Temp</th><th>By</th></tr></thead><tbody>
+    <p>${coolText(T, st)}. <small class="muted">${st.cite}</small></p>
+    <table class="readings"><thead><tr><th>${T('Time')}</th><th>${T('Temp')}</th><th>${T('By')}</th></tr></thead><tbody>
       ${b.readings.map((r) => html`<tr><td>${fmtTime(r.at, loc.tz)}</td><td>${showT(r.temp, unitsOf(loc))}</td><td>${r.initials}</td></tr>`)}</tbody></table>
-    ${closed ? html`<p class="muted">Closed ${fmtDateTime(b.closed_at, loc.tz)}${b.corrective_action ? html`. Corrective action: ${b.corrective_action}${b.note ? ` (${b.note})` : ''}` : ''}.</p>`
-      : needCA ? html`<form method="post" action="/k/${k}/cooling/${b.id}/close" class="stack"><div class="flash fail">Cooling deadline missed. Record what you did.</div>${caFields('cooling', values, true)}${initialsField(values)}<button class="btn big">Close batch</button></form>`
-      : html`<form method="post" class="stack" data-offline="1"><label>New temperature °${unitsOf(loc)}<input name="temp" type="number" inputmode="decimal" step="any" required class="temp" autofocus></label>${initialsField(values)}<button class="btn big">Add reading</button></form>`}
+    ${closed ? html`<p class="muted">${T('Closed')} ${fmtDateTime(b.closed_at, loc.tz)}${b.corrective_action ? html`. ${T('Corrective action')}: ${T(b.corrective_action)}${b.note ? ` (${b.note})` : ''}` : ''}.</p>`
+      : needCA ? html`<form method="post" action="/k/${k}/cooling/${b.id}/close" class="stack"><div class="flash fail">${T('Cooling deadline missed. Record what you did.')}</div>${caFields('cooling', values, true, T)}${initialsField(values, T)}<button class="btn big">${T('Close batch')}</button></form>`
+      : html`<form method="post" class="stack" data-offline="1"><label>${T('New temperature')} °${unitsOf(loc)}<input name="temp" type="number" inputmode="decimal" step="any" required class="temp" autofocus></label>${initialsField(values, T)}<button class="btn big">${T('Add reading')}</button></form>`}
     <script type="module" src="/offline.js"></script>`),
   });
 }
@@ -413,4 +427,10 @@ function unitSummary(entries, u) {
   return html`<h2>Coolers and freezers</h2><table class="report summary-table"><thead><tr><th>Unit</th><th>Readings</th><th>Lowest</th><th>Highest</th><th>Out of range</th></tr></thead><tbody>
     ${[...by.values()].map((r) => html`<tr class="${r.fails ? 'fail' : ''}"><td>${r.name}</td><td>${r.n}</td><td>${showT(r.min, u)}</td><td>${showT(r.max, u)}</td><td>${r.fails ? `${r.fails} (${r.fixed} with corrective action)` : '0'}</td></tr>`)}
   </tbody></table>`;
+}
+
+function catLabel(T, key, english) { const x = T(`cat:${key}`); return x.startsWith('cat:') ? english : x; }
+function langLink(loc, k, back) {
+  const es = langOf(loc) === 'es';
+  return html`<a class="lang" href="/k/${k}/lang?to=${es ? 'en' : 'es'}&back=${encodeURIComponent(back)}" lang="${es ? 'en' : 'es'}">${es ? 'English' : 'Español'}</a>`;
 }

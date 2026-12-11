@@ -17,9 +17,9 @@ export function html(strings, ...vals) {
   return raw(out);
 }
 
-export function page({ title, description = '', body, nav = true, canonical = '', bodyClass = '', head = '' }) {
+export function page({ title, description = '', body, nav = true, canonical = '', bodyClass = '', head = '', lang = 'en' }) {
   return `<!doctype html>
-<html lang="en"><head>
+<html lang="${lang === 'es' ? 'es' : 'en'}"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
 ${description ? `<meta name="description" content="${esc(description)}">` : ''}
@@ -37,4 +37,4 @@ ${nav ? `<footer class="no-print"><p>${BRAND} is a record-keeping tool, not lega
 </body></html>`;
 }
 
-export const statusBadge = (s) => raw(`<span class="badge ${esc(s)}">${{ ok: 'OK', warn: 'CHECK', fail: 'OUT OF RANGE', done: 'DONE', in_progress: 'COOLING' }[s] || esc(s)}</span>`);
+export const statusBadge = (s, T = (x) => x) => raw(`<span class="badge ${esc(s)}">${esc(T({ ok: 'OK', warn: 'CHECK', fail: 'OUT OF RANGE', done: 'DONE', in_progress: 'COOLING' }[s] || s))}</span>`);

@@ -331,3 +331,31 @@ test('report has per-unit summary; kitchen home shows next cooling reading; OG t
   const land = await s.req('/');
   assert.match(land.text, /property="og:title"/);
 });
+
+test('Spanish staff pages: toggle, labels, translated errors; records stay English', async () => {
+  const s = await start();
+  const { k } = await signup(s);
+  let r = await s.req(`/k/${k}/lang?to=es&back=/log/cold_hold`);
+  assert.equal(r.status, 303);
+  assert.match(r.location, new RegExp(`/k/${k}/log/cold_hold$`));
+  r = await s.req(`/k/${k}`);
+  assert.match(r.text, /<html lang="es">/);
+  assert.match(r.text, /Empezar enfriamiento/);
+  assert.match(r.text, /SIN REVISAR/);
+  assert.match(r.text, />English</);
+  r = await s.req(`/k/${k}/log/cold_hold`);
+  assert.match(r.text, /Tus iniciales/);
+  assert.match(r.text, /data-lang="es"/);
+  r = await s.req(`/k/${k}/log/cold_hold`, { method: 'POST', form: { item: 'Salsa', temp: '50', initials: 'A' } });
+  assert.equal(r.status, 422);
+  assert.match(r.text, /Fuera de rango: anota una acción correctiva/);
+  assert.match(r.text, /<option value="Discarded" >La tiré<\/option>|<option value="Discarded">La tiré<\/option>/);
+  r = await s.req(`/k/${k}/log/cold_hold`, { method: 'POST', form: { item: 'Salsa', temp: '50', initials: 'A', corrective_action: 'Discarded' } });
+  assert.equal(r.status, 303);
+  const rep = await s.req('/app/report');
+  assert.match(rep.text, /<td>Discarded/);
+  assert.match(rep.text, /Above 41°F cold holding limit|OUT OF RANGE/);
+  // open redirect guard
+  r = await s.req(`/k/${k}/lang?to=en&back=//evil.example`);
+  assert.match(r.location, new RegExp(`/k/${k}$`));
+});

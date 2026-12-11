@@ -14,7 +14,9 @@ if (form) {
   const quat = document.getElementById('quatlabel');
   const unit = document.getElementById('unit');
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const label = { ok: 'OK', warn: 'CHECK', fail: 'OUT OF RANGE' };
+  const es = form.dataset.lang === 'es';
+  const label = es ? { ok: 'OK', warn: 'REVISAR', fail: 'FUERA DE RANGO' } : { ok: 'OK', warn: 'CHECK', fail: 'OUT OF RANGE' };
+  const generic = { ok: 'Cumple el límite', warn: 'Revisa esta lectura', fail: 'No cumple el límite' };
 
   function update() {
     const f = Object.fromEntries(new FormData(form));
@@ -26,7 +28,7 @@ if (form) {
     let r;
     try { r = evaluate(t, { ...f, temp: toF(f.temp, units), waterTemp: toF(f.waterTemp, units), roast: f.roast === '1', intact: f.intact === '1' }, limits); } catch { verdict.classList.add('hidden'); return; }
     verdict.className = `verdict ${r.status}`;
-    verdict.innerHTML = `<span class="badge ${r.status}">${label[r.status]}</span> ${esc(r.message)}<small>Limit: ${esc(r.limit)} · ${esc(r.cite)}</small>`;
+    verdict.innerHTML = `<span class="badge ${r.status}">${label[r.status]}</span> ${esc(es ? generic[r.status] : r.message)}<small>${es ? 'Límite' : 'Limit'}: ${esc(r.limit)} · ${esc(r.cite)}</small>`;
     const bad = r.status !== 'ok';
     ca.classList.toggle('hidden', !bad);
     caSelect.required = r.status === 'fail';
