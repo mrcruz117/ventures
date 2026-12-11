@@ -1,5 +1,23 @@
 # Build log (newest first)
 
+## 2026-12-11 · Iteration 8: polish (cooling hints, report summary, landing copy)
+
+Shipped
+- **"Next reading by 12:01 AM" / "Reading due now"** on each cooling batch on the kitchen home:
+  hourly, but never later than 15 minutes before the next deadline. Batch turns amber when a reading is
+  due. Kitchen home auto-refreshes every 3 minutes while anything is cooling.
+- **Report: per-unit summary** at the top: readings, lowest, highest, out-of-range (with how many
+  have corrective actions). This is the table an inspector reads first.
+- **Landing copy**: concrete outcome (report in ten seconds), who it's for (food trucks, caterers,
+  cafés, one-location restaurants), offline works, price contrast ($19 vs $100+).
+- Open Graph / Twitter card tags on every page for link previews in groups and chats.
+- Tests: 39 unit/integration + e2e. All green.
+
+Next
+- Spanish for staff pages (kitchen home, forms, cooling): language toggle remembered per phone.
+- Report: "days with no cooler check" list, and print layout check at letter size.
+- Revisit pricing page copy after MC's two conversations (NEEDS-YOU #1).
+
 ## 2026-12-11 · Iteration 7: offline cooling + cleaning, manager alerts, production checklist
 
 Shipped

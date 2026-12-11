@@ -23,7 +23,9 @@ export function page({ title, description = '', body, nav = true, canonical = ''
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
 ${description ? `<meta name="description" content="${esc(description)}">` : ''}
-${canonical ? `<link rel="canonical" href="${esc(canonical)}">` : ''}
+${canonical ? `<link rel="canonical" href="${esc(canonical)}"><meta property="og:url" content="${esc(canonical)}">` : ''}
+<meta property="og:type" content="website"><meta property="og:site_name" content="${BRAND}"><meta property="og:title" content="${esc(title)}">
+${description ? `<meta property="og:description" content="${esc(description)}">` : ''}<meta name="twitter:card" content="summary">
 <meta name="theme-color" content="#0f766e">
 <link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg" type="image/svg+xml"><meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="/style.css">

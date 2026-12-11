@@ -114,3 +114,5 @@ td.cell.none { color: #cbd5e1; }
 .faq details { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; margin: 8px 0; }
 .faq summary { font-weight: 600; cursor: pointer; }
 .faq p { margin: 8px 0 0; }
+li.cool.due { border-color: var(--warn); background: var(--warnbg); }
+li.cool .next { flex-basis: 100%; }

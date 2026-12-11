@@ -253,6 +253,19 @@ export function coolingStatus({ startedAt, startTemp, ambient = false, readings 
   return { status, stage1Deadline, finalDeadline, cite, message, startTemp };
 }
 
+// When should the next cooling reading be taken? Hourly, and no later than 15 min before the
+// next deadline. Returns null when the batch is finished or already failed.
+export function nextCoolingCheck(batch, now = Date.now()) {
+  const st = coolingStatus(batch, now);
+  if (st.status !== 'in_progress') return null;
+  const readings = [...(batch.readings || [])].sort((a, b) => a.at - b.at);
+  const lastAt = readings.length ? readings[readings.length - 1].at : batch.startedAt;
+  const s1met = !batch.ambient && readings.some((r) => r.temp <= COOLING.stage1Max && r.at <= st.stage1Deadline);
+  const target = !batch.ambient && !s1met ? st.stage1Deadline : st.finalDeadline;
+  const due = Math.min(lastAt + 3600_000, target - 15 * 60_000);
+  return { due, overdue: now >= due, target, stage: !batch.ambient && !s1met ? 1 : 2 };
+}
+
 // Reference table rendered on guide pages and printable logs.
 export function referenceRows() {
   return [

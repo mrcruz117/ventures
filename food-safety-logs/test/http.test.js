@@ -314,3 +314,20 @@ test('settings: extra alert emails validated', async () => {
   dash = await s.req('/app');
   assert.match(dash.text, /Not a valid email: nope/);
 });
+
+test('report has per-unit summary; kitchen home shows next cooling reading; OG tags', async () => {
+  const s = await start();
+  const { k } = await signup(s);
+  const unit = /<option value="(\d+)" data-kind="cooler"/.exec((await s.req(`/k/${k}/log/equipment`)).text)[1];
+  for (const temp of ['36', '39', '44']) await s.req(`/k/${k}/log/equipment`, { method: 'POST', form: { equipment_id: unit, temp, initials: 'A', corrective_action: 'Called for repair' } });
+  const rep = await s.req('/app/report');
+  assert.match(rep.text, /<td>Walk-in cooler<\/td><td>3<\/td><td>36°F<\/td><td>44°F<\/td><td>1 \(1 with corrective action\)<\/td>/);
+  await s.req(`/k/${k}/cooling/new`, { method: 'POST', form: { item: 'Beans', temp: '140', initials: 'A' } });
+  let home = await s.req(`/k/${k}`);
+  assert.match(home.text, /Next reading by <b>10:00\s?AM<\/b>/);
+  s.advance(61 * 60_000);
+  home = await s.req(`/k/${k}`);
+  assert.match(home.text, /Reading due now/);
+  const land = await s.req('/');
+  assert.match(land.text, /property="og:title"/);
+});

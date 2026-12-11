@@ -1,5 +1,5 @@
 import { html, raw, page, statusBadge, BRAND } from './html.js';
-import { OVERRIDE_BOUNDS, COOK_CATEGORIES, REHEAT_CATEGORIES, RECEIVING_CATEGORIES, CORRECTIVE_ACTIONS, EDITION, LOCAL_NOTE, COOLING, coolingStatus, fmtF, showT } from './rules.js';
+import { OVERRIDE_BOUNDS, COOK_CATEGORIES, REHEAT_CATEGORIES, RECEIVING_CATEGORIES, CORRECTIVE_ACTIONS, EDITION, LOCAL_NOTE, COOLING, coolingStatus, nextCoolingCheck, fmtF, showT } from './rules.js';
 import { fmtTime, fmtDateTime } from './time.js';
 import { refTable } from './seo.js';
 import { formatCode } from './db.js';
@@ -28,7 +28,8 @@ export function landing(base, billingEnabled) {
     body: String(html`
 <section class="hero">
   <h1>Ditch the clipboard. Keep the inspector happy.</h1>
-  <p class="lead">Temperature, cooling, holding and sanitizer logs your whole crew can fill in from their own phones, with FDA Food Code limits built in and an inspection-ready report on demand.</p>
+  <p class="lead">Food-safety logs your crew fills in from their own phones: cooler temps, cooking, cooling, holding, sanitizer. Every reading is checked against the FDA Food Code as it's typed, and you can hand the inspector a complete report in ten seconds.</p>
+  <p>Built for food trucks, caterers, cafés and one-location restaurants. Works in the walk-in with no signal. <strong>$19/month</strong>, not $100+.</p>
   <p><a class="btn big" href="/signup">Start free, 30 days</a> <a class="btn ghost" href="/free-logs">Get free printable logs</a></p>
   <p class="muted">No card needed. No app to install. No sensors to buy.</p>
 </section>
@@ -71,8 +72,10 @@ export function authPage(kind, { error, values = {} } = {}) {
 function coolingCard(b, tz, k, now, u) {
   const st = coolingStatus({ startedAt: b.started_at, startTemp: b.start_temp, ambient: !!b.ambient, readings: b.readings.map((r) => ({ at: r.at, temp: r.temp })) }, now);
   const last = b.readings[b.readings.length - 1];
-  return html`<li class="cool ${st.status}"><a href="/k/${k}/cooling/${b.id}">
+  const next = nextCoolingCheck({ startedAt: b.started_at, ambient: !!b.ambient, readings: b.readings }, now);
+  return html`<li class="cool ${st.status}${next?.overdue ? ' due' : ''}"><a href="/k/${k}/cooling/${b.id}">
     <strong>${b.item}</strong> ${statusBadge(st.status)}
+    ${next ? html`<span class="next">${next.overdue ? html`<b>Reading due now</b>` : html`Next reading by <b>${fmtTime(next.due, tz)}</b>`}</span>` : ''}
     <span>Last: ${showT(last.temp, u)} at ${fmtTime(last.at, tz)}</span>
     ${st.stage1Deadline ? html`<span>≤70°F by <b>${fmtTime(st.stage1Deadline, tz)}</b></span>` : ''}
     <span>≤41°F by <b>${fmtTime(st.finalDeadline, tz)}</b></span></a></li>`;
@@ -84,7 +87,7 @@ export function kitchenHome({ loc, k, equipment, todayEntries, cooling, flash, l
   const units = equipment.filter((e) => e.kind !== 'hot_hold');
   const fails = todayEntries.filter((e) => e.status === 'fail').length;
   return page({
-    title: `${loc.name} | ${BRAND}`, nav: false,
+    title: `${loc.name} | ${BRAND}`, nav: false, head: cooling.length ? '<meta http-equiv="refresh" content="180">' : '',
     body: String(html`<header class="kbar"><span>${loc.name}</span><a href="/k/${k}/today">Today's log</a></header>
     ${flashBox(flash)}
     <div id="offline-status" hidden></div>
@@ -309,6 +312,7 @@ export function reportPage({ loc, from, to, entries, batches, generatedAt }) {
     <h1>${loc.name}: food safety records</h1>
     <p>${from === to ? from : `${from} to ${to}`} · generated ${fmtDateTime(generatedAt, loc.tz)} (${loc.tz})</p>
     <p class="summary">${entries.length} log entries · ${fails.length} out of range · ${fixed} with corrective action recorded · ${batches.length} cooling batches</p>
+    ${unitSummary(entries, unitsOf(loc))}
     <h2>Log entries</h2>${entriesTable(entries, loc.tz, true, unitsOf(loc))}
     <h2>Cooling</h2>
     ${batches.length ? html`<table class="report"><thead><tr><th>Started</th><th>Food</th><th>Readings</th><th>Result</th><th>Corrective action</th></tr></thead><tbody>
@@ -393,4 +397,20 @@ function faqSection() {
   const ld = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: FAQ.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) };
   return html`<section class="faq"><h2>Questions</h2>${FAQ.map(([q, a]) => html`<details><summary>${q}</summary><p>${a}</p></details>`)}
   <script type="application/ld+json">${raw(JSON.stringify(ld).replace(/</g, '\\u003c'))}</script></section>`;
+}
+
+// Report header: one row per cooler/freezer with count, min, max and out-of-range readings.
+function unitSummary(entries, u) {
+  const by = new Map();
+  for (const e of entries) {
+    if (!e.equipment_id || e.temp == null) continue;
+    const r = by.get(e.equipment_id) || { name: e.equipment_name, type: e.type, n: 0, min: Infinity, max: -Infinity, fails: 0, fixed: 0 };
+    r.n++; r.min = Math.min(r.min, e.temp); r.max = Math.max(r.max, e.temp);
+    if (e.status === 'fail') { r.fails++; if (e.corrective_action) r.fixed++; }
+    by.set(e.equipment_id, r);
+  }
+  if (!by.size) return '';
+  return html`<h2>Coolers and freezers</h2><table class="report summary-table"><thead><tr><th>Unit</th><th>Readings</th><th>Lowest</th><th>Highest</th><th>Out of range</th></tr></thead><tbody>
+    ${[...by.values()].map((r) => html`<tr class="${r.fails ? 'fail' : ''}"><td>${r.name}</td><td>${r.n}</td><td>${showT(r.min, u)}</td><td>${showT(r.max, u)}</td><td>${r.fails ? `${r.fails} (${r.fixed} with corrective action)` : '0'}</td></tr>`)}
+  </tbody></table>`;
 }

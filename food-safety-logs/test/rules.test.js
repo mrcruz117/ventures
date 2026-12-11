@@ -133,3 +133,19 @@ test('local overrides change the limit and label the citation', async () => {
   assert.throws(() => cleanOverrides({ coldMax: 50 }), /between 32 and 45/);
   assert.throws(() => cleanOverrides({ hotMin: 'x' }), /between/);
 });
+
+test('next cooling check: hourly, but 15 min before the next deadline', async () => {
+  const { nextCoolingCheck } = await import('../src/rules.js');
+  const H = 3600_000; const M = 60_000;
+  const b = { startedAt: 0, readings: [{ at: 0, temp: 140 }] };
+  let n = nextCoolingCheck(b, 10 * M);
+  assert.equal(n.due, H); assert.equal(n.stage, 1); assert.equal(n.overdue, false);
+  const b2 = { startedAt: 0, readings: [{ at: 0, temp: 140 }, { at: 1.5 * H, temp: 90 }] };
+  n = nextCoolingCheck(b2, 1.6 * H);
+  assert.equal(n.due, 2 * H - 15 * M, 'capped before the 2 h deadline');
+  assert.equal(nextCoolingCheck(b2, 1.8 * H).overdue, true);
+  const b3 = { startedAt: 0, readings: [{ at: 0, temp: 140 }, { at: 1.5 * H, temp: 65 }] };
+  n = nextCoolingCheck(b3, 1.6 * H);
+  assert.equal(n.stage, 2); assert.equal(n.due, 2.5 * H);
+  assert.equal(nextCoolingCheck(b, 2 * H + 1), null, 'failed batch: no hint');
+});
