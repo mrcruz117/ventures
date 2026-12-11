@@ -25,6 +25,8 @@ const KNOWN = {
   DE: { kind: 'state', manual: 'Delaware MUTCD (Delaware edition)' },
   VA: { kind: 'state', manual: 'Virginia MUTCD' },
   CO: { kind: 'supplement', manual: 'national MUTCD 11th edition with the Colorado State Supplement (effective Jan 18, 2026)' },
+  NY: { kind: 'supplement', manual: 'national MUTCD with the New York State Supplement',
+        extra: 'In New York City, lane closures follow NYC DOT (OCMC) stipulations and MPT plans.' },
   OR: { kind: 'supplement', manual: 'national MUTCD 11th edition with the Oregon Supplement' },
 };
 

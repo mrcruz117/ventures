@@ -2,6 +2,20 @@
 
 Newest first. Each loop iteration: what shipped, what's next.
 
+## 2026-12-11 — iteration 10
+Shipped
+- City permit page now covers nine cities: added New York City, San Diego, Austin, Dallas,
+  San Antonio (30 links to the cities' own pages). Fixed a phone overflow in its city list.
+- State picker: New York (national MUTCD + NY State Supplement; NYC OCMC note).
+- Siblings all green: COI 36, CrewTalk 72, TempLog 40, Locate 35.
+
+Next (in order)
+0. Once mutcd.fhwa.dot.gov is reachable: read Part 6 and the FHWA state info page; close VERIFY.md.
+1. Fill the state list (one sourced state DOT page per state) and flag known Part 6 differences.
+2. Buffer space table page; pilot car option for long TA-10 zones.
+3. Split the city page into one page per city once each has enough to say.
+4. Map mode: place the layout on the real street.
+
 ## 2026-12-11 — iteration 9
 Shipped
 - State picker: the plan names your state's manual (own edition or supplement) in its notes and
