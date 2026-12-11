@@ -1,4 +1,5 @@
 import { plan, SPEEDS, defaultSetting, SETTINGS } from './engine.js';
+import { manualFor, STATE_NAMES } from './states.js';
 
 // Paid mode is switched on by the server (/api/config) once Stripe is set up. Until a plan is
 // bought, its sheet carries a watermark and the print button becomes a buy button.
@@ -11,9 +12,10 @@ const errorsEl = document.getElementById('errors');
 const speedSel = form.elements.speed;
 
 for (const s of SPEEDS) speedSel.add(new Option(`${s} mph`, s));
+for (const [code, name] of Object.entries(STATE_NAMES)) form.elements.state.add(new Option(name, code));
 speedSel.value = '35';
 
-const FIELDS = ['setting', 'speed', 'road', 'closure', 'detour', 'walkwayInRoad', 'minorStreet', 'encroach', 'side', 'laneWidth', 'shoulderWidth', 'workLength', 'night', 'company', 'location', 'dates', 'permit', 'phone'];
+const FIELDS = ['state', 'setting', 'speed', 'road', 'closure', 'detour', 'walkwayInRoad', 'minorStreet', 'encroach', 'side', 'laneWidth', 'shoulderWidth', 'workLength', 'night', 'company', 'location', 'dates', 'permit', 'phone'];
 
 export function planKey(i) {
   const base = [i.speed, i.setting, i.road, i.closure, i.side, i.laneWidth, i.shoulderWidth, i.workLength, i.night ? 'n' : 'd'];
@@ -77,6 +79,7 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 function readInput() {
   const f = form.elements;
   return {
+    state: f.state.value,
     setting: f.setting.value,
     speed: Number(f.speed.value),
     road: f.road.value,
@@ -328,6 +331,8 @@ function render() {
   }
   writeHash(input);
   const i = p.input;
+  const man = manualFor(input.state);
+  const notes = man ? [man.line, ...(man.extra ? [man.extra] : []), ...p.notes] : p.notes;
   const locked = !unlocked(planKey(i));
   const tb = [
     ['Company', i.company], ['Location', i.location], ['Work dates', i.dates], ['Permit #', i.permit], ['Contact', i.phone],
@@ -377,12 +382,12 @@ function render() {
     </section>
     <section>
       <h3>Notes</h3>
-      <ul class="notes">${p.notes.map((n) => `<li>${esc(n)}</li>`).join('')}</ul>
+      <ul class="notes">${notes.map((n) => `<li>${esc(n)}</li>`).join('')}</ul>
     </section>
   </div>
 
   <footer class="sheet-foot">
-    Based on MUTCD Part 6, typical application ${p.ta}${p.kind === 'sidewalk' ? ' (Figure 6P-28 in the 11th edition, 6H-28 in 2009) and the pedestrian provisions of Chapters 6D and 6K' : ''}, Chapters 6B and 6K of the 11th edition (2023, Rev. 1 2026), whose criteria match Tables 6C-1 to 6C-4 and Section 6F.63 of the 2009 edition. Check your state's MUTCD supplement and your permit agency's requirements; some require a certified technician's or engineer's signature. The user is responsible for site conditions, sight distance, driveways and intersections within the zone. Made with ConePlan.
+    Based on MUTCD Part 6, typical application ${p.ta}${p.kind === 'sidewalk' ? ' (Figure 6P-28 in the 11th edition, 6H-28 in 2009) and the pedestrian provisions of Chapters 6D and 6K' : ''}, Chapters 6B and 6K of the 11th edition (2023, Rev. 1 2026), whose criteria match Tables 6C-1 to 6C-4 and Section 6F.63 of the 2009 edition. ${man && man.kind !== 'unknown' ? `In ${esc(man.name)}, check it against the ${esc(man.manual)}` : "Check your state's MUTCD edition or supplement"} and your permit agency's requirements; some require a certified technician's or engineer's signature. The user is responsible for site conditions, sight distance, driveways and intersections within the zone. Made with ConePlan.
   </footer>`;
   sheet.querySelector('button.print').onclick = () => (locked ? buy(i) : window.print());
   sheet.querySelector('button.copy').onclick = async (ev) => {
@@ -418,3 +423,4 @@ async function start() {
 readHash();
 render();
 start();
+window.addEventListener('hashchange', () => { readHash(); render(); });

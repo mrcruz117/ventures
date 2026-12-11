@@ -2,6 +2,21 @@
 
 Newest first. Each loop iteration: what shipped, what's next.
 
+## 2026-12-11 — iteration 9
+Shipped
+- State picker: the plan names your state's manual (own edition or supplement) in its notes and
+  footer, for the 10 states with a source; every other state gets a "check your state DOT" line,
+  never a guess. California adds the WATCH note for Los Angeles. 2 new tests (16 total).
+- Plan links pasted into an open tab now load (hashchange listener); found while testing.
+- Siblings all green: COI 34, CrewTalk 70, TempLog 39, Locate 34.
+
+Next (in order)
+0. Once mutcd.fhwa.dot.gov is reachable: read Part 6 and the FHWA state info page; close VERIFY.md.
+1. More cities: NYC, San Antonio, Dallas, San Diego, Austin.
+2. Fill the state list (one sourced state DOT page per state) and flag known Part 6 differences.
+3. Buffer space table page; pilot car option for long TA-10 zones.
+4. Map mode: place the layout on the real street.
+
 ## 2026-12-11 — iteration 8
 Shipped
 - "Traffic control plan requirements by city" page: Los Angeles, Houston, Phoenix, Chicago. When a

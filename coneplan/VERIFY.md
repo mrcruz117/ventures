@@ -22,5 +22,16 @@ Checked 2026-12-11.
 | TA-6: low-speed minor road only; remaining lane ≥10 ft to the device face (Sec. 6G.08 allows 9 ft for short-term low-volume work without big trucks); ROAD WORK AHEAD each approach, END ROAD WORK | Confirmed from the 2009 figure notes and long description (search excerpts); 9 ft option not offered by ConePlan | [Fig. 6H-6 long description](https://mutcd.fhwa.dot.gov/htm/2009/part6/fig6h_06_longdesc.htm), [Bridgeport copy of TA-6 notes](https://www.bridgeportct.gov/sites/default/files/2024-01/TA-6%20-%20Shoulder%20Work%20with%20Minor%20Encroachment.pdf), [Delaware 6G.08](https://regulations.justia.com/states/delaware/title-2/2000/2400/2402/part-6/chapter-6g/section-6g-08) |
 | TA-18: "shall be used only for low-speed facilities having low traffic volumes"; worker-symbol sign at A; flashing lights/flags and TMA optional | Confirmed from the 2003 notes and 2003 R1 long description; 2009/11th-ed. sign legend **not seen**; ConePlan's 30 mph cap is our own conservative choice | [Fig. 6H-18 long description (2003 R1)](https://mutcd.fhwa.dot.gov/htm/2003r1r2/part6/fig6h-18_longdesc.htm), [2009 long description](https://mutcd.fhwa.dot.gov/htm/2009/part6/fig6h_18_longdesc.htm) |
 
+
+## State manuals (web/states.js)
+
+| Claim | Status | Source |
+|---|---|---|
+| CA, TX, MI, WI, MN, IN, DE publish their own MUTCD editions; TX 2025 edition effective Jan 18, 2026; CA 2014 edition with revisions in effect, new edition in draft | Search excerpts of secondary compilations; **check each state DOT page** | [roadsigns.com MUTCD by state](https://roadsigns.com/blogs/resources/mutcd-by-state), [NACTO](https://nacto.org/latest/the-11th-edition-of-the-mutcd-two-years-later/) |
+| VA adopts a Virginia MUTCD | CTB workshop presentation, July 2025 | [Virginia CTB](https://ctb.virginia.gov/media/ctb/agendas-and-meeting-minutes/2025/07/pres/mutcd-adoption-ctb-workshop-presentation-2025-07-08.pdf) |
+| CO: national 11th ed. + Colorado State Supplement | Commission resolution Dec 2025 | [CDOT resolution](https://www.codot.gov/about/transportation-commission/documents-and-resolutions/commission-materials/2025-supporting-documents/12_december_2025/december-2025-approved-resolutions/tc_res_20251203_mutcd-and-colorado-state-supplement-11th-edition-dec-2025.pdf), [CO supplement](https://www.codot.gov/safety/traffic-safety/assets/documents/mutcd/colorado-supplement-mutcd_final-12302025.pdf) |
+| OR: national 11th ed. + Oregon Supplement | Proposed rule seen; **final adoption not confirmed** | [ODOT notice](https://www.oregon.gov/odot/Get-Involved/OAR%20folders/2025-NOPR/734-020-0005_MUTCD_NoticeFilingTrackedChanges.pdf) |
+| All other states | Not listed; plan shows a generic "check your state DOT" line | FHWA state info page (blocked here): mutcd.fhwa.dot.gov/resources/state_info |
+
 To finish: allow the host `mutcd.fhwa.dot.gov` (and `www.in.gov` for Indiana's 11th-ed. Part 6
 copy) in the environment, then read Part 6 and close every "not yet confirmed" line.
