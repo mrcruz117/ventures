@@ -2,6 +2,26 @@
 
 Newest first. Each loop iteration: what shipped, what's next.
 
+## 2026-12-11 — iteration 8
+Shipped
+- "Traffic control plan requirements by city" page: Los Angeles, Houston, Phoenix, Chicago. When a
+  TCP is required, which manual, when a stamp is needed, and where ConePlan honestly fits; 14 links
+  to the cities' own pages. Linked from every footer and the sitemap.
+- Siblings all green: COI 33, CrewTalk 69, TempLog 37, Locate 34.
+
+Learned
+- Big cities often require a local manual, not only the federal MUTCD: LA uses WATCH + CA MUTCD,
+  Phoenix its own Traffic Barricade Manual. A plan that follows the federal MUTCD may not satisfy
+  them as is. "Pick your manual" (federal / CA MUTCD / Texas MUTCD) is a real feature and a moat.
+
+Next (in order)
+0. Once mutcd.fhwa.dot.gov is reachable: read Part 6, close every open line in VERIFY.md.
+1. Manual picker: show which state MUTCD supplement applies by state, and flag known differences
+   (start with CA MUTCD and Texas MUTCD, sourced).
+2. More cities: NYC, San Antonio, Dallas, San Diego, Austin.
+3. Buffer space table page; pilot car option for long TA-10 zones.
+4. Map mode: place the layout on the real street.
+
 ## 2026-12-11 — iteration 7
 Shipped
 - Landing pages for the searches contractors make: lane closure plan (TA-33), flagger traffic

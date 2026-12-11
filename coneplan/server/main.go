@@ -218,7 +218,7 @@ func (s *server) stripe(method, path string, form url.Values, out any) error {
 	return json.Unmarshal(b, out)
 }
 
-var publicPages = []string{"/", "/taper-length-calculator.html", "/sidewalk-closure-plan.html", "/cone-spacing-calculator.html", "/lane-closure-plan.html", "/flagger-traffic-control-plan.html", "/shoulder-closure-plan.html"}
+var publicPages = []string{"/", "/taper-length-calculator.html", "/sidewalk-closure-plan.html", "/cone-spacing-calculator.html", "/lane-closure-plan.html", "/flagger-traffic-control-plan.html", "/shoulder-closure-plan.html", "/traffic-control-plan-permit-requirements.html"}
 
 func (s *server) handleRobots(w http.ResponseWriter, _ *http.Request) {
 	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
