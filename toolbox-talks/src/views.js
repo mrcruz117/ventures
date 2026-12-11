@@ -27,7 +27,8 @@ export const talkUrl = (talk, lang) => (lang === 'es' ? `/es/charlas/${talk.slug
 export const tradeUrl = (k, lang) => (lang === 'es' ? `/es/charlas/oficio/${TRADES[k].slugEs}` : `/talks/for/${k}`);
 export const scheduleUrl = (k, lang) => `${tradeUrl(k, lang)}/${lang === 'es' ? 'calendario' : 'schedule'}`;
 export const monthUrl = (m, lang) => (lang === 'es' ? `/es/charlas/mes/${m.es}` : `/talks/month/${m.key}`);
-export const publicPaths = () => ['/', '/talks', '/es/charlas',
+export const guideUrl = (lang) => (lang === 'es' ? '/es/guia/como-dar-una-charla-de-seguridad' : '/guide/how-to-run-a-toolbox-talk');
+export const publicPaths = () => ['/', '/talks', '/es/charlas', guideUrl('en'), guideUrl('es'),
   ...MONTHS.flatMap((m) => [monthUrl(m, 'en'), monthUrl(m, 'es')]),
   ...Object.keys(TRADES).flatMap((k) => [tradeUrl(k, 'en'), tradeUrl(k, 'es'), scheduleUrl(k, 'en'), scheduleUrl(k, 'es')]),
   ...TALKS.flatMap((x) => [talkUrl(x, 'en'), talkUrl(x, 'es')])];
@@ -118,6 +119,7 @@ export function libraryIndex(lang, { baseUrl }) {
     : 'Free, short toolbox talks for construction and trade crews, written from OSHA standards and cited. Every talk is in English and Spanish and prints side by side.';
   const body = `<h1>${esc(title)}</h1><p class="lede">${esc(intro)}</p>
 <ul class="talk-list">${TALKS.map((tk) => `<li><a href="${talkUrl(tk, lang)}">${esc(tk[lang].title)}</a><span>${esc(tk[lang].summary)}</span></li>`).join('')}</ul>
+<p><a href="${guideUrl(lang)}">${lang === 'es' ? 'Cómo dar una charla de seguridad (y si es obligatoria) →' : 'How to run a toolbox talk (and is it required?) →'}</a></p>
 <h2>${lang === 'es' ? 'Por mes' : 'By month'}</h2>
 <p class="months">${MONTHS.map((m) => `<a href="${monthUrl(m, lang)}">${lang === 'es' ? m.es[0].toUpperCase() + m.es.slice(1) : m.en}</a>`).join(' · ')}</p>
 <h2>${lang === 'es' ? 'Por oficio' : 'By trade'}</h2>
@@ -203,7 +205,7 @@ ${error ? `<p class="error">${esc(error)}</p>` : ''}
   return layout({ title: `Start free — ${BRAND}`, body, noindex: true });
 }
 
-export function dashboard({ company, meetings, recs, form, flags, adminUrl, notice = '', who = { role: 'owner' }, foremen = [] }) {
+export function dashboard({ company, meetings, recs, form, flags, adminUrl, notice = '', who = { role: 'owner' }, foremen = [], coverage = null }) {
   const owner = who.role === 'owner';
   const visibleNote = flags.limited ? `<p class="small">Free plan shows your last ${flags.freeLimit} meetings. <a href="#upgrade">Upgrade</a> to keep your full history.</p>` : '';
   const recList = recs
@@ -235,6 +237,13 @@ ${Object.entries(ACTIVITIES).map(([k, v]) => `<label class="inline"><input type=
 </form>
 ${recList}
 </section>
+${coverage ? `<section class="card" id="coverage">
+<h2>Last 8 weeks by crew</h2>
+<p class="small">Washington requires crew safety meetings at least weekly; California at least every 10 working days. Check your state's rule.</p>
+<div class="cov-wrap"><table class="list cov"><thead><tr><th>Crew</th>${coverage[0].cells.map((c) => `<th title="Week of ${esc(c.week)}">${esc(c.week.slice(5))}</th>`).join('')}<th>Last</th></tr></thead><tbody>
+${coverage.map((r) => `<tr><td>${esc(r.crew.name)}</td>${r.cells.map((c) => `<td class="${c.count ? 'yes' : 'no'}">${c.count ? '✓' : '–'}</td>`).join('')}<td><span class="st st-${r.status}">${r.daysSince === null ? 'never' : r.daysSince === 0 ? 'today' : `${r.daysSince}d ago`}</span></td></tr>`).join('')}
+</tbody></table></div>
+</section>` : ''}
 <section>
 <h2>Meetings</h2>
 ${meetings.length ? `<table class="list"><thead><tr><th>Date</th><th>Talk</th><th>Site</th>${owner ? '<th>Crew</th>' : ''}<th>Signed</th></tr></thead><tbody>
@@ -346,4 +355,70 @@ export function monthPage(m, lang, { baseUrl }) {
 <p>← <a href="${monthUrl(prev, lang)}">${esc(label(prev))}</a> · <a href="${monthUrl(next, lang)}">${esc(label(next))}</a> → · <a href="${monthUrl(m, lang === 'es' ? 'en' : 'es')}" hreflang="${lang === 'es' ? 'en' : 'es'}">${t(lang, 'other')}</a></p>`;
   return layout({ title, desc: m.note[lang], lang, body, canonical: baseUrl + monthUrl(m, lang),
     alternates: [{ lang: 'en', href: baseUrl + monthUrl(m, 'en') }, { lang: 'es', href: baseUrl + monthUrl(m, 'es') }] });
+}
+
+const GUIDE = {
+  en: {
+    title: 'How to run a toolbox talk (and is it required?)',
+    desc: 'A 10-minute recipe for a toolbox talk your crew will actually listen to, what OSHA and state rules require, and how to keep a record that holds up.',
+    steps: [
+      ['Pick a topic that matches this week\'s work.', 'A ladder talk the week you are trenching teaches nothing. Look at the schedule: what is the riskiest thing the crew will do in the next few days?'],
+      ['Keep it short: 10 to 15 minutes.', 'Cal/OSHA describes tailgate meetings as 10–15 minute on-the-job meetings. Short and frequent beats long and rare.'],
+      ['Hold it at the work area, at the start of the shift.', 'Point at the real hazards: the open edge, the trench, the cord running through the doorway.'],
+      ['Use a language everyone understands.', 'OSHA expects training to be given in a language and vocabulary workers understand. If half your crew is more comfortable in Spanish, give the talk in Spanish too.'],
+      ['Make it a conversation.', 'Ask the discussion questions. Ask who has seen a close call. The crew knows where the hazards are; let them say it.'],
+      ['Record it: date, topic, site, leader, and who attended.', 'Have each person sign. Washington requires minutes of crew safety meetings to be kept for at least one year. GCs and insurers ask for these records.'],
+      ['Follow up.', 'If someone raised a problem (a broken ladder, a missing guardrail), fix it and say so at the next talk.'],
+    ],
+    faqTitle: 'Are toolbox talks required?',
+    faq: [
+      'Federal OSHA does not use the words "toolbox talk", but it does require construction employers to instruct each employee in recognizing and avoiding unsafe conditions and the regulations that apply to their work (29 CFR 1926.21(b)(2)). Many standards also require specific training (fall protection, scaffolds, ladders, silica and more).',
+      'Some states require regular safety meetings by rule. California requires supervisors to hold "toolbox" or "tailgate" safety meetings with their crews at least every 10 working days (8 CCR 1509). Washington requires crew leader–crew safety meetings at the start of each job and at least weekly after that, with minutes kept for one year (WAC 296-155-110).',
+      'A toolbox talk is not a substitute for required training or a competent person, but a signed record of regular talks is good evidence that instruction happened.',
+    ],
+    cta: 'CrewTalk picks the talk for your week, shows it in English and Spanish, and collects signatures on each worker\'s phone.',
+    start: 'Start free', browse: 'Browse the free talks', other: 'Ver en español', sources: 'Sources',
+  },
+  es: {
+    title: 'Cómo dar una charla de seguridad (y si es obligatoria)',
+    desc: 'Una receta de 10 minutos para una charla de seguridad que su equipo sí escuche, qué piden OSHA y los estados, y cómo guardar un registro que sirva.',
+    steps: [
+      ['Escoja un tema que vaya con el trabajo de esta semana.', 'Una charla de escaleras la semana que van a excavar zanjas no enseña nada. Vea el plan: ¿qué es lo más peligroso que hará el equipo en los próximos días?'],
+      ['Que sea corta: de 10 a 15 minutos.', 'Cal/OSHA describe las juntas de seguridad como reuniones de 10 a 15 minutos en la obra. Cortas y seguidas es mejor que largas y de vez en cuando.'],
+      ['Hágala en el área de trabajo, al empezar el turno.', 'Señale los peligros reales: el borde abierto, la zanja, el cable que pasa por la puerta.'],
+      ['Use un idioma que todos entiendan.', 'OSHA espera que la capacitación se dé en un idioma y vocabulario que los trabajadores entiendan. Si parte del equipo se siente más cómodo en inglés y parte en español, use los dos.'],
+      ['Que sea una plática.', 'Haga las preguntas de discusión. Pregunte quién ha visto un casi-accidente. El equipo sabe dónde están los peligros; deje que lo digan.'],
+      ['Regístrela: fecha, tema, obra, quién la dio y quiénes asistieron.', 'Que cada persona firme. Washington pide guardar las minutas de las juntas de seguridad por lo menos un año. Los contratistas generales y las aseguradoras piden estos registros.'],
+      ['Dé seguimiento.', 'Si alguien mencionó un problema (una escalera rota, un barandal que falta), arréglelo y dígalo en la siguiente charla.'],
+    ],
+    faqTitle: '¿Son obligatorias las charlas de seguridad?',
+    faq: [
+      'OSHA federal no usa las palabras "charla de seguridad", pero sí exige que los empleadores de la construcción instruyan a cada empleado para reconocer y evitar condiciones inseguras y las reglas que aplican a su trabajo (29 CFR 1926.21(b)(2)). Muchas normas también exigen capacitación específica (protección contra caídas, andamios, escaleras, sílice y más).',
+      'Algunos estados exigen juntas de seguridad por reglamento. California exige que los supervisores tengan juntas de seguridad ("toolbox" o "tailgate") con su equipo al menos cada 10 días hábiles (8 CCR 1509). Washington exige juntas de seguridad del jefe de cuadrilla con su equipo al inicio de cada trabajo y por lo menos cada semana, y guardar las minutas un año (WAC 296-155-110).',
+      'Una charla de seguridad no reemplaza la capacitación obligatoria ni a la persona competente, pero un registro firmado de charlas frecuentes es buena prueba de que sí se dio la instrucción.',
+    ],
+    cta: 'CrewTalk escoge la charla de su semana, la muestra en inglés y español, y junta las firmas en el celular de cada trabajador.',
+    start: 'Empezar gratis', browse: 'Ver las charlas gratis', other: 'View in English', sources: 'Fuentes',
+  },
+};
+const GUIDE_SOURCES = [
+  { label: '29 CFR 1926.21 — Safety training and education', url: 'https://www.osha.gov/laws-regs/regulations/standardnumber/1926/1926.21' },
+  { label: 'OSHA policy memo (Apr 28, 2010): training in a language employees understand', url: 'https://www.osha.gov/laws-regs/standardinterpretations/2010-04-28' },
+  { label: 'Cal/OSHA: 8 CCR 1509 Injury and Illness Prevention Program (construction)', url: 'https://www.dir.ca.gov/title8/1509.html' },
+  { label: 'Cal/OSHA: Tailgate/Toolbox Topics', url: 'https://www.dir.ca.gov/dosh/dosh_publications/Tailgate-Toolbox-Topics.pdf' },
+  { label: 'Washington: WAC 296-155-110 Accident prevention program', url: 'https://app.leg.wa.gov/wac/default.aspx?cite=296-155-110' },
+];
+export { GUIDE_SOURCES };
+
+export function guidePage(lang, { baseUrl }) {
+  const g = GUIDE[lang];
+  const body = `<h1>${esc(g.title)}</h1><p class="lede">${esc(g.desc)}</p>
+<ol class="steps">${g.steps.map(([h, p]) => `<li><strong>${esc(h)}</strong><br>${esc(p)}</li>`).join('')}</ol>
+<h2>${esc(g.faqTitle)}</h2>${g.faq.map((p) => `<p>${esc(p)}</p>`).join('')}
+<section class="sources"><h2>${g.sources}</h2><ul>${GUIDE_SOURCES.map((s) => `<li><a href="${esc(s.url)}" rel="noopener">${esc(s.label)}</a></li>`).join('')}</ul></section>
+<p class="cta-box">${esc(g.cta)} <a class="btn" href="/start">${g.start}</a></p>
+<p><a href="${lang === 'es' ? '/es/charlas' : '/talks'}">${g.browse}</a> · <a href="${guideUrl(lang === 'es' ? 'en' : 'es')}" hreflang="${lang === 'es' ? 'en' : 'es'}">${g.other}</a></p>
+<p class="disclaimer">${t(lang, 'disclaimer')}</p>`;
+  return layout({ title: g.title, desc: g.desc, lang, body, canonical: baseUrl + guideUrl(lang),
+    alternates: [{ lang: 'en', href: baseUrl + guideUrl('en') }, { lang: 'es', href: baseUrl + guideUrl('es') }] });
 }

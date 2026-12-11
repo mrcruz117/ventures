@@ -48,7 +48,9 @@ test('public library pages render in both languages with hreflang + sitemap', as
     assert.equal(es.status, 200);
   }
   const sm = await (await req(ctx.base, '/sitemap.xml')).text();
-  assert.equal((sm.match(/<loc>/g) || []).length, 3 + TALKS.length * 2 + Object.keys(TRADES).length * 4 + 24);
+  assert.equal((sm.match(/<loc>/g) || []).length, 3 + TALKS.length * 2 + Object.keys(TRADES).length * 4 + 24 + 2);
+  assert.match(await (await req(ctx.base, '/guide/how-to-run-a-toolbox-talk')).text(), /1926\.21\(b\)\(2\)/);
+  assert.match(await (await req(ctx.base, '/es/guia/como-dar-una-charla-de-seguridad')).text(), /cada 10 días hábiles/);
   assert.match(await (await req(ctx.base, '/talks/month/december')).text(), /Toolbox talks for December/);
   assert.equal((await req(ctx.base, '/es/charlas/mes/diciembre')).status, 200);
   assert.equal((await req(ctx.base, '/talks/month/smarch')).status, 404);
@@ -243,6 +245,8 @@ test('foreman links: own meetings only, no owner powers, owner sees all, link ca
 
   const ownerDash = await (await req(ctx.base, '/app', { cookie: owner })).text();
   assert.match(ownerDash, /<td>Luis<\/td>/);
+  assert.match(ownerDash, /Last 8 weeks by crew/);
+  assert.doesNotMatch(luisDash, /Last 8 weeks by crew/);
   assert.match(ownerDash, /<td>Owner<\/td>/);
 
   // Turn off Luis's link: he is locked out, his meeting stays in the owner's records.

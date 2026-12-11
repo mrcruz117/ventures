@@ -27,7 +27,7 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 900 }, { name: 'phone'
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
 
-  for (const path of ['/', '/talks', '/es/charlas', '/talks/ladder-safety', '/es/charlas/zanjas-y-excavaciones', '/talks/for/roofing', '/talks/for/landscaping/schedule', '/es/charlas/mes/diciembre', '/es/charlas/oficio/concreto', '/talks/heat-illness-prevention/print']) {
+  for (const path of ['/', '/talks', '/es/charlas', '/talks/ladder-safety', '/es/charlas/zanjas-y-excavaciones', '/talks/for/roofing', '/talks/for/landscaping/schedule', '/es/charlas/mes/diciembre', '/guide/how-to-run-a-toolbox-talk', '/es/guia/como-dar-una-charla-de-seguridad', '/es/charlas/oficio/concreto', '/talks/heat-illness-prevention/print']) {
     await page.goto(base + path);
     await noHScroll(page, `${vp.name} ${path}`);
   }

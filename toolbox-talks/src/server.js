@@ -10,6 +10,7 @@ import { tailor, aiEnabled } from './ai.js';
 import { billingEnabled, createCheckout, verifyWebhook, planChange } from './stripe.js';
 import * as V from './views.js';
 import { MONTHS } from './months.js';
+import { coverage } from './coverage.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const FREE_MEETING_LIMIT = 4;
@@ -74,6 +75,8 @@ export function createApp({ db = openDb(), env = process.env, fetchImpl = fetch 
     const k = Object.keys(TRADES).find((x) => TRADES[x].slugEs === slug);
     return k ? send(res, 200, V.schedulePage(k, 'es', { baseUrl: baseUrlOf(req), year: V.scheduleYear() })) : notFound(res);
   });
+  on('GET', '/guide/how-to-run-a-toolbox-talk', (req, res) => send(res, 200, V.guidePage('en', { baseUrl: baseUrlOf(req) })));
+  on('GET', '/es/guia/como-dar-una-charla-de-seguridad', (req, res) => send(res, 200, V.guidePage('es', { baseUrl: baseUrlOf(req) })));
   on('GET', '/talks/month/([a-z]+)', (req, res, [k]) => {
     const m = MONTHS.find((x) => x.key === k);
     return m ? send(res, 200, V.monthPage(m, 'en', { baseUrl: baseUrlOf(req) })) : notFound(res);
@@ -161,6 +164,7 @@ export function createApp({ db = openDb(), env = process.env, fetchImpl = fetch 
       adminUrl: `${baseUrlOf(req)}/a/${company.admin_token}`,
       who: req.who,
       foremen: req.who.role === 'owner' ? db.foremen(company.id).map((f) => ({ ...f, url: `${baseUrlOf(req)}/f/${f.token}` })) : [],
+      coverage: req.who.role === 'owner' && all.length ? coverage(all, [{ id: null, name: 'Owner (you)' }, ...db.foremen(company.id)]) : null,
     }));
   }));
 

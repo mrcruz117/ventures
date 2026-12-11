@@ -30,6 +30,8 @@ for (const m of MONTHS) {
   write(V.monthUrl(m, 'en').slice(1), V.monthPage(m, 'en', { baseUrl }));
   write(V.monthUrl(m, 'es').slice(1), V.monthPage(m, 'es', { baseUrl }));
 }
+write(V.guideUrl('en').slice(1), V.guidePage('en', { baseUrl }));
+write(V.guideUrl('es').slice(1), V.guidePage('es', { baseUrl }));
 writeFileSync(join(out, 'sitemap.xml'), V.sitemapXml(baseUrl));
 cpSync(join(ROOT, 'public'), join(out, 'static'), { recursive: true });
-console.log(`wrote ${3 + TALKS.length * 3 + Object.keys(TRADES).length * 4 + MONTHS.length * 2} pages to ${out}`);
+console.log(`wrote ${3 + TALKS.length * 3 + Object.keys(TRADES).length * 4 + MONTHS.length * 2 + 2} pages to ${out}`);

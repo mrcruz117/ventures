@@ -74,3 +74,7 @@ label.btn input[type=file] { display:none; }
 .foremen { list-style:none; padding:0; } .foremen li { padding:10px 0; border-bottom:1px solid var(--line); }
 .foremen input { display:block; width:100%; margin:6px 0; padding:8px; font-size:.85rem; border:1px solid #9aa3ab; border-radius:8px; }
 .small-btn { padding:6px 12px; min-height:36px; font-size:.9rem; }
+.cov-wrap { overflow-x:auto; } .cov { font-size:.85rem; } .cov th, .cov td { text-align:center; padding:4px 3px; } .cov td:first-child, .cov th:first-child { text-align:left; }
+.cov td.yes { color:var(--ok); font-weight:700; } .cov td.no { color:#adb5bd; }
+.st { border-radius:4px; padding:1px 6px; font-size:.8rem; white-space:nowrap; } .st-ok { background:#d3f9d8; } .st-due { background:#fff3bf; } .st-late, .st-none { background:#ffe3e3; }
+.steps li { margin-bottom:.8em; }

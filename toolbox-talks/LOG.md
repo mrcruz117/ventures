@@ -1,5 +1,18 @@
 # Log (newest first)
 
+## 2026-12-11 — Iteration 6: crew coverage view, "how to run a toolbox talk" guide
+
+Shipped
+- Owner dashboard "Last 8 weeks by crew": one row per crew (owner + each foreman), a check per week with a meeting, and days since the last one, colored ok (≤7d) / due (8–14d) / late (>14d), matching the strictest common state rules (WA weekly, CA every 10 working days). Owner only; foremen don't see it.
+- Guide pages EN + ES: `/guide/how-to-run-a-toolbox-talk`, `/es/guia/como-dar-una-charla-de-seguridad` — 7-step recipe plus "Are toolbox talks required?" (1926.21(b)(2), OSHA 2010 language memo, 8 CCR 1509, WAC 296-155-110), cited. Targets "how to conduct a toolbox talk" / "are toolbox talks required by OSHA". Linked from the library; in sitemap and static export (136 pages).
+- Tests: 64 passing; e2e green at both widths.
+
+Next
+- Weekly reminder email design (sending needs an email provider — NEEDS-YOU).
+- More talks: confined spaces (attics/crawlspaces), lead in renovation, forklifts/telehandlers, distracted work, PPE overview.
+- Landing page: link the guide and trade pages; add an FAQ block (good for search).
+- Small UX: "Run again next week" button on a meeting (prefill site/leader, next-best talk).
+
 ## 2026-12-11 — Iteration 5: foreman links (multi-crew)
 
 Shipped
