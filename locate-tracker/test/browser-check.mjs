@@ -131,6 +131,16 @@ try {
     const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#ics-btn')]);
     check(dl.suggestedFilename() === '811-tickets.ics', `${vp.name}: calendar export downloads`);
 
+    // Printable sheet: print styles hide buttons and show response labels with checkboxes
+    await page.goto(`${base}/app.html?now=2026-03-05T08:00#/`);
+    await page.click('.ticket a.btn.primary');
+    await page.waitForSelector('#print-btn');
+    await page.emulateMedia({ media: 'print' });
+    check(await page.$eval('#print-btn', (b) => getComputedStyle(b).display === 'none'), `${vp.name}: print hides buttons`);
+    check(await page.$eval('#site-resps .print-only', (e) => getComputedStyle(e).display !== 'none' && e.textContent.includes('Marked')), `${vp.name}: print shows response labels`);
+    if (shots && vp.name === 'desktop') await page.pdf({ path: `${shots}/ticket-sheet.pdf`, format: 'Letter' });
+    await page.emulateMedia({ media: 'screen' });
+
     // Photo of the marks (stored in IndexedDB on the device)
     await page.goto(`${base}/app.html?now=2026-03-05T08:00#/`);
     await page.click('.ticket a.btn.primary');

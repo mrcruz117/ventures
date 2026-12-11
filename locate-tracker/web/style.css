@@ -81,3 +81,20 @@ table.rules.cmp th { width: auto; }
 .photo button { position: absolute; top: 2px; right: 2px; min-height: 28px; padding: 2px 8px; background: var(--card); }
 .today .todayrow { margin-top: 6px; font-size: 15px; }
 .today .badge { min-width: 28px; text-align: center; }
+.print-only { display: none; }
+@media print {
+  :root { --bg: #fff; --card: #fff; --ink: #000; --muted: #333; --line: #999; }
+  body { background: #fff; color: #000; font-size: 12pt; }
+  header.top, footer, .btn, .no-print, #share-msg, .photo button, a.note { display: none !important; }
+  .print-only { display: inline; }
+  .photos-card:not(:has(img)) { display: none; }
+  .photos-card .note { display: none; }
+  p.print-only { display: block; }
+  main { padding: 0; max-width: none; }
+  .card { break-inside: avoid; border: 1px solid #999; margin: 6pt 0; padding: 8pt; }
+  .site .big { font-size: 22pt; }
+  .dates { grid-template-columns: repeat(3, 1fr); }
+  .dates div { border: 1px solid #ccc; }
+  .tag { border: 1px solid #999; }
+  a { color: #000; text-decoration: none; }
+}

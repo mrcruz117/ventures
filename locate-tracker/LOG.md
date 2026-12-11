@@ -1,5 +1,18 @@
 # Locate Tracker: log (newest first)
 
+## 2026-12-11: iteration 9, printable ticket sheet
+Shipped:
+- "Print for the truck" on the job-site view: print styles turn it into a one-page sheet (ticket #,
+  job, address, dig-from / renew-by / last-day, each utility's response with a checkbox, the state's
+  tolerance zone / positive response / renewal rules with their source status, photos if any) and a
+  "printed at ... check again before digging" line. Buttons and controls are hidden on paper.
+- Tests: 35 unit/server, 84 Playwright checks (incl. print-media emulation), all passing.
+
+Next:
+- More states: AL, LA, KY, OK, OR, UT, NV, IA, KS, AR, MS, CT.
+- Open rule items (renewal timing, positive response, tolerance zones, holidays).
+- Emergency-ticket note per state.
+
 ## 2026-12-11: iteration 8, 23 states
 Shipped:
 - Added Minnesota, Wisconsin, Massachusetts, Maryland, South Carolina (23 states), all "search
