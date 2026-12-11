@@ -130,6 +130,49 @@ try {
     const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#ics-btn')]);
     check(dl.suggestedFilename() === '811-tickets.ics', `${vp.name}: calendar export downloads`);
 
+    // Photo of the marks (stored in IndexedDB on the device)
+    await page.goto(`${base}/app.html?now=2026-03-05T08:00#/`);
+    await page.click('.ticket a.btn.primary');
+    await page.waitForSelector('#photo-in', { state: 'attached' });
+    const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR4nGP4z8DAwMDAxMDAwMAAAA0FAQH4Gk/tAAAAAElFTkSuQmCC', 'base64');
+    await page.setInputFiles('#photo-in', { name: 'marks.png', mimeType: 'image/png', buffer: png });
+    await page.waitForSelector('#photos img');
+    check(true, `${vp.name}: photo of marks saved and shown`);
+    if (shots) await page.screenshot({ path: `${shots}/${vp.name}-site-photo.png`, fullPage: true });
+
+    // Backup, then restore into an empty browser
+    await page.goto(`${base}/app.html?now=2026-03-05T08:00#/`);
+    const [bk] = await Promise.all([page.waitForEvent('download'), page.click('#backup-btn')]);
+    const bkPath = await bk.path();
+    const fresh = await browser.newContext({ viewport: { width: vp.width, height: vp.height } });
+    const fp = await fresh.newPage();
+    await fp.goto(`${base}/app.html?now=2026-03-05T08:00#/`);
+    await fp.waitForSelector('.empty');
+    await fp.setInputFiles('#restore', bkPath);
+    await fp.waitForSelector('.ticket');
+    check((await fp.textContent('#backup-msg')).includes('1 new ticket'), `${vp.name}: backup restores into a fresh browser`);
+    await fresh.close();
+
+    // Renew: new ticket for the same job, utilities reset, old one moves to the archive
+    await page.click('.ticket a.btn.primary');
+    await page.click('text=Renew (new ticket)');
+    await page.waitForSelector('#tform');
+    check(await page.inputValue('#job') === 'Garcia backyard fence', `${vp.name}: renewal keeps the job`);
+    check((await page.$$eval('#resps select', (els) => els.map((e) => e.value))).every((v) => v === 'pending'), `${vp.name}: renewal resets utilities to pending`);
+    await page.fill('#ticketNumber', '2612349999');
+    await page.fill('#notifiedAt', '2026-03-05T08:00');
+    await page.click('button[type=submit]');
+    await page.waitForSelector('.ticket');
+    check((await page.$$('.ticket')).length === 1 && (await page.textContent('.ticket')).includes('2612349999'), `${vp.name}: renewed ticket replaces the old one`);
+    check((await page.textContent('a[href="#/archive"]')).includes('(1)'), `${vp.name}: old ticket archived`);
+
+    // Job done moves it to the archive too
+    await page.click('.ticket a.btn.primary');
+    await page.click('#done-btn');
+    await page.waitForSelector('a[href="#/archive"]');
+    check((await page.textContent('a[href="#/archive"]')).includes('(2)'), `${vp.name}: job done archives the ticket`);
+    await noHScroll('list with archive');
+
     check(errors.length === 0, `${vp.name}: no console errors ${errors.join(' | ')}`);
     await ctx.close();
   }

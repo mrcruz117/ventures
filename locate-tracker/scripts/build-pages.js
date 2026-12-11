@@ -177,7 +177,7 @@ function landing() {
 <p>${STATE_LIST.map((st) => `<a href="/states/${st.slug}.html">${esc(st.name)}</a>`).join(' · ')}. More on the way.</p>
 <h2 id="pricing">Pricing</h2>
 <div class="grid2">
-  <div class="card"><h3>Free</h3><div class="price">$0</div><p>Up to 3 active tickets, on one device. Every state rule and calculator.</p><a class="btn" href="/app.html#/new">Start free</a></div>
+  <div class="card"><h3>Free</h3><div class="price">$0</div><p>Up to 3 active tickets (finished jobs don't count), on one device. Photos of marks, crew share links, every state rule and calculator.</p><a class="btn" href="/app.html#/new">Start free</a></div>
   <div class="card"><h3>Crew</h3><div class="price">$19<small style="font-size:16px">/mo</small></div><p>Unlimited tickets, calendar reminders for every ticket, job-site view for the whole crew.</p><button class="btn primary" data-plan="crew">Upgrade</button></div>
 </div>
 <p class="note" id="paymsg"></p>

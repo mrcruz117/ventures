@@ -76,3 +76,6 @@ header.top nav { align-items: center; }
   table.rules.cmp th, table.rules.cmp td { display: table-cell; width: auto; padding: 8px 4px; border-top: 1px solid var(--line); }
 }
 table.rules.cmp th { width: auto; }
+.photo { position: relative; }
+.photo img { width: 96px; height: 96px; object-fit: cover; border-radius: 8px; border: 1px solid var(--line); display: block; }
+.photo button { position: absolute; top: 2px; right: 2px; min-height: 28px; padding: 2px 8px; background: var(--card); }

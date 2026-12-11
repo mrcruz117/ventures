@@ -1,5 +1,25 @@
 # Locate Tracker: log (newest first)
 
+## 2026-12-11: iteration 6, renew, job done, photos, backup
+Shipped:
+- **Renew (new ticket):** one tap from the job-site view starts a new ticket for the same job and
+  address with the call time set to now and every utility reset to pending. On save the old ticket
+  moves to the archive as "renewed".
+- **Job done:** archives the ticket. Archived tickets don't count toward the free limit and live
+  under "Finished and renewed tickets" (move back or delete).
+- **Photos of the marks:** take or attach photos per ticket; shrunk to ~1600px JPEG and kept in
+  IndexedDB on the phone (never uploaded). Deleted with the ticket.
+- **Backup/restore:** save all tickets as a JSON file and restore on another phone (merge by id).
+  Mitigates the "lost phone loses tickets" risk until there's sync.
+- Tests: 34 unit/server, 76 Playwright checks (photo, backup→restore in a fresh browser, renew,
+  job done), all passing.
+
+Next:
+- More states: MN, WI, MA, MD, SC, AL, LA, KY, OK, OR, UT, NV.
+- Open rule items (see iteration 5 list).
+- Product: a "today" summary at the top of the list (what can be dug today, what needs renewing
+  this week); PWA manifest + offline cache so the job-site view works with no signal.
+
 ## 2026-12-11: iteration 5, 18 states
 Shipped:
 - Added Colorado, New Jersey, Indiana, Tennessee, Missouri (18 states). All "search excerpt,

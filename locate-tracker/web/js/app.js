@@ -4,6 +4,8 @@ import { ticketStatus, endDate } from './engine.js';
 import { parseTicket } from './parse.js';
 import { buildIcs } from './ics.js';
 import { encodeTicket, decodeTicket } from './share.js';
+import { mergeBackup } from './backup.js';
+import { addPhoto, listPhotos, deletePhoto, deletePhotosFor } from './photos.js';
 import { fmtDate, fmtDateTime } from './dates.js';
 
 const KEY = 'lt.tickets.v1';
@@ -51,10 +53,16 @@ function daysLeftText(s) {
   return `${s.daysLeft} day${s.daysLeft === 1 ? '' : 's'} left`;
 }
 
+const newId = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+// Tickets that count toward the free plan: not archived (job done / renewed) and not expired.
+const activeCount = (list) => withStatus(list.filter((t) => !t.archived)).filter((x) => x.s.code !== 'expired').length;
+
 function renderList() {
-  const items = withStatus(load()).sort((a, b) => URGENCY[a.s.code] - URGENCY[b.s.code]);
+  const all = load();
+  const archived = all.filter((t) => t.archived).length;
+  const items = withStatus(all.filter((t) => !t.archived)).sort((a, b) => URGENCY[a.s.code] - URGENCY[b.s.code]);
   const view = $('#view');
-  const active = items.filter((x) => x.s.code !== 'expired').length;
+  const active = activeCount(all);
   view.innerHTML = `
     <div class="row" style="justify-content:space-between">
       <h1 style="margin:8px 0">Your tickets</h1>
@@ -88,9 +96,63 @@ function renderList() {
         <p>Add a ticket after you call 811 or submit online. Paste the confirmation email and we'll fill in what we can.</p>
         <a class="btn primary" href="#/new">Add your first ticket</a>
       </div>`}
-    <p class="note">Tickets are saved on this device only. Dates marked "estimate" come from our reading of the state's rules; the dates on your actual ticket always win.</p>`;
+    ${archived ? `<p><a href="#/archive">Finished and renewed tickets (${archived})</a></p>` : ''}
+    <div class="card">
+      <b>Backup</b>
+      <p class="note" style="margin:4px 0 8px">Tickets are saved on this device only. Save a backup file now and then (email it to yourself), so a lost phone doesn't lose your tickets. Photos are not included.</p>
+      <div class="row"><button class="btn small" id="backup-btn">Save backup file</button><label class="btn small" style="margin:0">Restore from file<input type="file" id="restore" accept="application/json,.json" class="hidden"></label><span id="backup-msg" class="note" aria-live="polite"></span></div>
+    </div>
+    <p class="note">Dates marked "estimate" come from our reading of the state's rules; the dates on your actual ticket always win.</p>`;
   const icsBtn = $('#ics-btn');
   if (icsBtn) icsBtn.onclick = () => downloadIcs(items);
+  $('#backup-btn').onclick = () => {
+    const blob = new Blob([JSON.stringify({ app: 'locate-tracker', version: 1, savedAt: new Date().toISOString(), tickets: load() }, null, 1)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `811-tickets-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  };
+  $('#restore').onchange = async (e) => {
+    const f = e.target.files[0];
+    if (!f) return;
+    const msg = await restoreBackup(await f.text());
+    renderList();
+    $('#backup-msg').textContent = msg;
+  };
+}
+
+async function restoreBackup(text) {
+  const r = mergeBackup(load(), text);
+  if (r.error) return r.error;
+  save(r.list);
+  return `Restored. ${r.added} new ticket${r.added === 1 ? '' : 's'} added.`;
+}
+
+function renderArchive() {
+  const items = load().filter((t) => t.archived);
+  $('#view').innerHTML = `
+    <a href="#/" class="note">← All tickets</a>
+    <h1>Finished and renewed tickets</h1>
+    ${items.length ? items.map((t) => `<div class="card"><b>${esc(t.job || t.address || 'Untitled job')}</b>
+      <div class="meta">Ticket ${esc(t.ticketNumber || '—')} · ${esc(STATES[t.state].name)} · ${t.archived === 'renewed' ? 'renewed' : 'job done'}</div>
+      <div class="row" style="margin-top:8px"><button class="btn small" data-restore="${esc(t.id)}">Move back to active</button><button class="btn small danger" data-del="${esc(t.id)}">Delete</button></div></div>`).join('')
+      : '<p class="note">Nothing here.</p>'}`;
+  $('#view').onclick = async (e) => {
+    const r = e.target.dataset.restore;
+    const d = e.target.dataset.del;
+    if (!r && !d) return;
+    const list = load();
+    if (r) list.find((t) => t.id === r).archived = false;
+    if (d) {
+      if (!confirm('Delete this ticket and its photos?')) return;
+      await deletePhotosFor(d).catch(() => {});
+    }
+    save(d ? list.filter((t) => t.id !== d) : list);
+    $('#view').onclick = null;
+    renderArchive();
+  };
 }
 
 function downloadIcs(items) {
@@ -110,12 +172,14 @@ function respRow(r = { name: '', status: 'pending' }) {
     <button type="button" class="btn small danger" aria-label="Remove">✕</button></div>`;
 }
 
-function renderForm(id) {
+function renderForm(id, renewFromId) {
   const list = load();
   const existing = id ? list.find((t) => t.id === id) : null;
   if (id && !existing) { location.hash = '#/'; return; }
-  if (!existing && !license()) {
-    const active = withStatus(list).filter((x) => x.s.code !== 'expired').length;
+  const renewFrom = renewFromId ? list.find((t) => t.id === renewFromId) : null;
+  if (renewFromId && !renewFrom) { location.hash = '#/'; return; }
+  if (!existing && !renewFrom && !license()) {
+    const active = activeCount(list);
     if (active >= FREE_LIMIT) {
       $('#view').innerHTML = `<div class="card"><h1>Free plan limit reached</h1>
         <p>The free plan tracks ${FREE_LIMIT} active tickets. Expired tickets don't count. Upgrade for unlimited tickets.</p>
@@ -123,10 +187,17 @@ function renderForm(id) {
       return;
     }
   }
-  const t = existing || { state: 'TX', responses: [] };
+  // Renewal: a new ticket for the same job, with fresh dates and every utility back to pending.
+  const t = existing || (renewFrom ? {
+    state: renewFrom.state, job: renewFrom.job, address: renewFrom.address,
+    notifiedAt: nowIn(STATES[renewFrom.state].tz), notes: renewFrom.notes,
+    renewOf: renewFrom.ticketNumber || renewFrom.id,
+    responses: (renewFrom.responses || []).map((r) => ({ name: r.name, status: 'pending' })),
+  } : { state: 'TX', responses: [] });
   const opt = STATE_LIST.map((s) => `<option value="${s.code}" ${t.state === s.code ? 'selected' : ''}>${esc(s.name)}</option>`).join('');
   $('#view').innerHTML = `
-    <h1>${existing ? 'Edit ticket' : 'Add a ticket'}</h1>
+    <h1>${existing ? 'Edit ticket' : renewFrom ? 'Renew ticket' : 'Add a ticket'}</h1>
+    ${renewFrom ? `<p class="note">New ticket for the same job, replacing ticket ${esc(renewFrom.ticketNumber || '')}. Enter the new ticket number and the time you called. Utilities are reset to pending.</p>` : ''}
     <form id="tform" class="card" autocomplete="off">
       <label for="paste">Paste the ticket email or portal text <small>(optional)</small></label>
       <textarea id="paste" placeholder="Paste your 811 confirmation here and press Fill in"></textarea>
@@ -197,6 +268,7 @@ function renderForm(id) {
   if ($('#del')) $('#del').onclick = () => {
     if (!confirm('Delete this ticket?')) return;
     save(load().filter((x) => x.id !== id));
+    deletePhotosFor(id).catch(() => {});
     location.hash = '#/';
   };
   form.onsubmit = (e) => {
@@ -205,7 +277,13 @@ function renderForm(id) {
     if (!d.notifiedAt) { form.notifiedAt.focus(); return; }
     const all = load();
     if (existing) all[all.findIndex((x) => x.id === id)] = d;
-    else all.push({ ...d, id: Math.random().toString(36).slice(2, 10) + Date.now().toString(36) });
+    else {
+      all.push({ ...d, id: newId() });
+      if (renewFrom) {
+        const old = all.find((x) => x.id === renewFrom.id);
+        if (old) old.archived = 'renewed';
+      }
+    }
     save(all);
     location.hash = '#/';
   };
@@ -260,6 +338,7 @@ function renderSiteView(t, shared) {
           ${endCell(s)}
         </div>
         <div class="row"><a class="btn primary" href="tel:811">Call 811</a><a class="btn" href="${esc(st.centerUrl)}" target="_blank" rel="noopener">${esc(st.center.split(' (')[0])} site</a>${shared ? '' : '<button class="btn" id="share-btn">Share with crew</button>'}</div>
+        ${shared ? '' : `<div class="row" style="margin-top:8px"><a class="btn small" href="#/renew/${encodeURIComponent(t.id)}">Renew (new ticket)</a><button class="btn small" id="done-btn">Job done</button></div>`}
         <div id="share-msg" class="note" aria-live="polite"></div>
       </div>
       <div class="card">
@@ -276,6 +355,12 @@ function renderSiteView(t, shared) {
         <p><b>Renewal:</b> ${ruleLine(st.renew)}</p>
         <p class="note">Full rules and sources: <a href="/states/${st.slug}.html">${esc(st.name)} 811 rules</a>. Not legal advice. Your ticket and your one-call center are the authority.</p>
       </div>
+      ${shared ? '' : `<div class="card">
+        <h2 style="margin-top:0">Photos of the marks</h2>
+        <p class="note" style="margin-top:0">Snap the paint and flags before you dig. Photos stay on this phone.</p>
+        <label class="btn small" style="margin:0">+ Add photo<input type="file" id="photo-in" accept="image/*" capture="environment" class="hidden"></label>
+        <div id="photos" class="row" style="margin-top:10px"></div>
+      </div>`}
       ${t.notes ? `<div class="card"><b>Notes:</b> ${esc(t.notes)}</div>` : ''}
     </div>`;
   $('#site-resps').addEventListener('change', (e) => {
@@ -288,11 +373,41 @@ function renderSiteView(t, shared) {
     renderSite(id);
   });
   if ($('#share-btn')) $('#share-btn').onclick = async () => { $('#share-msg').textContent = await shareTicket(t); };
+  if ($('#done-btn')) $('#done-btn').onclick = () => {
+    const list = load();
+    list.find((x) => x.id === id).archived = 'done';
+    save(list);
+    location.hash = '#/';
+  };
+  if (!shared) {
+    const showPhotos = async () => {
+      const box = $('#photos');
+      if (!box) return;
+      const photos = await listPhotos(id);
+      box.innerHTML = photos.length ? '' : '<span class="note">No photos yet.</span>';
+      for (const ph of photos) {
+        const url = URL.createObjectURL(ph.blob);
+        box.insertAdjacentHTML('beforeend', `<div class="photo"><a href="${url}" target="_blank" rel="noopener"><img src="${url}" alt="Marks photo ${esc(ph.takenAt.slice(0, 10))}"></a><button class="btn small danger" data-ph="${ph.id}" aria-label="Delete photo">✕</button></div>`);
+      }
+    };
+    $('#photo-in').onchange = async (e) => {
+      for (const f of e.target.files) await addPhoto(id, f).catch(() => alert('Could not save the photo on this device.'));
+      e.target.value = '';
+      showPhotos();
+    };
+    $('#photos').onclick = async (e) => {
+      const pid = e.target.dataset.ph;
+      if (!pid || !confirm('Delete this photo?')) return;
+      await deletePhoto(+pid);
+      showPhotos();
+    };
+    showPhotos();
+  }
   if ($('#save-shared')) $('#save-shared').onclick = () => {
     const list = load();
     const active = withStatus(list).filter((x) => x.s.code !== 'expired').length;
     if (!license() && active >= FREE_LIMIT) { location.hash = '#/new'; return; }
-    const nid = Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+    const nid = newId();
     list.push({ ...t, id: nid });
     save(list);
     location.hash = `#/site/${nid}`;
@@ -303,6 +418,8 @@ function route() {
   const h = location.hash || '#/';
   let m;
   if (h === '#/new') renderForm(null);
+  else if (h === '#/archive') renderArchive();
+  else if ((m = /^#\/renew\/(.+)$/.exec(h))) renderForm(null, decodeURIComponent(m[1]));
   else if ((m = /^#\/edit\/(.+)$/.exec(h))) renderForm(decodeURIComponent(m[1]));
   else if ((m = /^#\/site\/(.+)$/.exec(h))) renderSite(decodeURIComponent(m[1]));
   else if ((m = /^#\/shared\/(.+)$/.exec(h))) renderShared(m[1]);
