@@ -1,5 +1,20 @@
 # Log (newest first)
 
+## 2026-12-11 — Iteration 7: weekly reminder email, landing FAQ, plan-next-week
+
+Shipped
+- Monday reminder email (`src/email.js`, job in `src/reminders.js`): suggests a seasonal talk for the company's trade that the crew hasn't had in its last 6 meetings, EN + ES titles, one-click "Start this week's meeting", and a warning listing crews with no meeting in over two weeks. Sends via Resend only when `RESEND_API_KEY` + `EMAIL_FROM` are set; otherwise dry-run. Unsubscribe link per company (`/u/<token>`), opt-out honored by the job. Owner preview at `/app/email-preview`.
+- DB migration adds `unsub_token` + `email_opt_out` and backfills tokens for existing companies.
+- Landing page FAQ (6 questions) with FAQPage JSON-LD for search; links to the guide, this month's picks and the 52-week schedule.
+- Meeting page: "Plan next week's talk" button.
+- Tests: 69 passing; e2e green at both widths.
+
+Next
+- More talks: confined spaces (attics/crawlspaces), lead in renovation, forklifts/telehandlers, distracted work, PPE overview.
+- Print view: QR code on the printable talk so a crew can sign on phones from the paper copy (meeting-specific print).
+- Error/empty states pass on every app page at 390px; look at screenshots of each.
+- Consider a lightweight "demo" button on the landing page that opens a sample meeting without signing up.
+
 ## 2026-12-11 — Iteration 6: crew coverage view, "how to run a toolbox talk" guide
 
 Shipped

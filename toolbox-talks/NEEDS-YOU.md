@@ -7,6 +7,7 @@ Ordered by unblock value. I can't do these from here.
 3. **Name + domain.** "CrewTalk" is a placeholder. Check availability (crewtalk.app, toolboxtalk.crew, charlasdeseguridad.com for the Spanish SEO side), ~$12/yr.
 4. **Stripe.** Create a $24/mo product, then set `STRIPE_SECRET_KEY`, `STRIPE_PRICE_ID`, `STRIPE_WEBHOOK_SECRET` on the host and point a webhook at `/stripe/webhook`.
 5. **Hosting.** The Dockerfile runs on Fly.io/Render with a small volume at `/data` (SQLite). The SEO pages alone can go on free static hosting via `npm run build:static`.
-6. **Optional AI tailoring.** Set `ANTHROPIC_API_KEY` and `AI_MODEL` on the host. Off by default; costs pennies per meeting.
-7. **Network for source checks (nice to have).** This container can't reach osha.gov. Allowing `www.osha.gov` in the environment's network settings would let me verify every citation link automatically.
-8. **Later: Search Console** once the domain is live, so the talk pages get indexed.
+6. **Email for weekly reminders.** Pick a sender (I coded for Resend: free tier covers early use), verify the domain, then set `RESEND_API_KEY`, `EMAIL_FROM` and `MAILING_ADDRESS` (a postal address in the footer is required for commercial email under CAN-SPAM). Schedule `node --no-warnings src/reminders.js` for Monday mornings.
+7. **Optional AI tailoring.** Set `ANTHROPIC_API_KEY` and `AI_MODEL` on the host. Off by default; costs pennies per meeting.
+8. **Network for source checks (nice to have).** This container can't reach osha.gov. Allowing `www.osha.gov` in the environment's network settings would let me verify every citation link automatically.
+9. **Later: Search Console** once the domain is live, so the talk pages get indexed.

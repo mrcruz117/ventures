@@ -23,6 +23,7 @@ Node 22.5+ (uses built-in `node:sqlite`). One dependency (`qrcode`).
 |---|---|
 | `PORT`, `DB_FILE`, `BASE_URL` | server port, SQLite path (default `data/crewtalk.db`), public URL for links/QR |
 | `STRIPE_SECRET_KEY`, `STRIPE_PRICE_ID`, `STRIPE_WEBHOOK_SECRET` | turns billing on. Free plan then limits history to 4 meetings and hides CSV. Webhook: `POST /stripe/webhook` (events: `checkout.session.completed`, `customer.subscription.updated`, `customer.subscription.deleted`) |
+| `RESEND_API_KEY`, `EMAIL_FROM`, `MAILING_ADDRESS` | turns on the Monday reminder email. Run `node --no-warnings src/reminders.js` weekly from cron; `--dry-run` prints instead. Owners can preview at `/app/email-preview`; every email has a one-click unsubscribe (`/u/<token>`) |
 | `ANTHROPIC_API_KEY` + `AI_MODEL` | turns on tailoring: a short "this week on our job" intro + questions (EN/ES) around the curated talk. Without both, the curated talk is used as-is |
 
 ## How it works

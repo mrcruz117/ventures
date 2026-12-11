@@ -76,6 +76,15 @@ ${intro ? `<section class="tailored"><h2>${t(lang, 'thisWeek')}</h2><p>${esc(int
 const tradeLabel = (k, lang) => TRADES[k]?.[lang] || k;
 const actLabel = (k, lang) => ACTIVITIES[k]?.[lang] || k;
 
+const landingFaq = () => [
+  { q: 'Does OSHA require toolbox talks?', a: 'Federal OSHA requires construction employers to instruct each worker in recognizing and avoiding unsafe conditions (29 CFR 1926.21(b)(2)), but does not say "toolbox talk". California and Washington require regular crew safety meetings by rule. <a href="/guide/how-to-run-a-toolbox-talk">Read the guide</a>.' },
+  { q: 'Do my workers need an app or an account?', a: 'No. They scan a QR code or open a link, read the talk in English or Spanish, type their name and sign with a finger. No download, no password.' },
+  { q: 'What if someone has no phone or there is no signal?', a: 'Print the talk and paper sign-in sheet, have the crew sign, and attach a photo of the sheet to the meeting. It goes into the same record.' },
+  { q: 'Where do the talks come from?', a: 'Each talk is written from OSHA standards and publications, and every rule it states cites the section it comes from. They supplement, not replace, required training and your competent person.' },
+  { q: 'I run more than one crew.', a: 'Give each foreman their own link. They run their own meetings; you see every crew, with a check for each week that had a meeting.' },
+  { q: 'Which talks should we do this month?', a: `See the <a href="/talks/month/${MONTHS[new Date().getUTCMonth()].key}">monthly picks</a> or a <a href="/talks/for/roofing/schedule">52-week schedule for your trade</a>.` },
+];
+
 export function landing({ baseUrl }) {
   const body = `
 <section class="hero">
@@ -100,6 +109,11 @@ export function landing({ baseUrl }) {
     <li>California requires toolbox or tailgate meetings at least every 10 working days (8 CCR 1509). Washington requires crew safety meetings at least weekly, with minutes kept a year (WAC 296-155-110).</li>
     <li>GCs and insurers ask for these records. A clipboard in the truck gets lost.</li>
   </ul>
+</section>
+<section class="faq" id="faq">
+  <h2>Questions</h2>
+  ${landingFaq().map((f) => `<details><summary>${esc(f.q)}</summary><p>${f.a}</p></details>`).join('')}
+  <script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: landingFaq().map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a.replace(/<[^>]+>/g, '') } })) }).replace(/</g, '\\u003c')}</script>
 </section>
 <section class="pricing">
   <h2>Pricing</h2>
@@ -226,7 +240,7 @@ ${flags.ai ? `<label>Notes for tailoring (optional) <textarea name="notes" maxle
   const body = `${notice ? `<p class="notice">${esc(notice)}</p>` : ''}
 <h1>${esc(company.name)}</h1>
 ${owner ? `<details class="login"><summary>Your login link (save it)</summary><p class="small">Open this link on any device to get back to your account. Keep it private.</p><input readonly value="${esc(adminUrl)}" onclick="this.select()"></details>` : `<p class="small">Signed in as foreman <strong>${esc(who.foreman.name)}</strong>. You see your own meetings.</p>`}
-<section class="card">
+<section class="card" id="plan">
 <h2>Plan this week's talk</h2>
 <form method="get" action="/app" class="form">
 <label>Trade <select name="trade">${Object.entries(TRADES).map(([k, v]) => `<option value="${k}" ${form.trade === k ? 'selected' : ''}>${esc(v.en)}</option>`).join('')}</select></label>
@@ -250,6 +264,7 @@ ${meetings.length ? `<table class="list"><thead><tr><th>Date</th><th>Talk</th><t
 ${meetings.map((m) => `<tr><td>${esc(m.meeting_date)}</td><td><a href="/app/meetings/${m.id}">${esc(TALKS.find((x) => x.slug === m.talk_slug)?.en.title || m.talk_slug)}</a></td><td>${esc(m.site)}</td>${owner ? `<td>${m.foreman_id ? esc(m.foreman_name || '(removed)') : 'Owner'}</td>` : ''}<td>${m.signed}</td></tr>`).join('')}
 </tbody></table>` : '<p>No meetings yet. Pick this week\'s work above to start one.</p>'}
 ${visibleNote}
+<p class="small">${owner ? 'Weekly reminder: <a href="/app/email-preview">preview the Monday email</a>.' : ''}</p>
 <p>${owner && flags.csv ? '<a class="btn ghost" href="/app/export.csv">Export all records (CSV)</a>' : ''}</p>
 </section>
 ${owner ? `<section class="card" id="crews">
@@ -278,7 +293,7 @@ export function meetingPage({ meeting, talk, signatures, signUrl, qrSvg, photos 
 <h2>Signed (<span id="count">${signatures.length}</span>)</h2>
 <p class="small noprint" id="live">This list updates on its own while the crew signs.</p>
 <ul class="signed" id="signed" data-src="/app/meetings/${meeting.id}/signers.json">${signatures.map((s) => `<li>${esc(s.name)} <span class="small">${esc(s.signed_at)} · ${esc(s.lang.toUpperCase())}</span></li>`).join('')}</ul>
-<p><a class="btn" href="/app/meetings/${meeting.id}/record">Print record with signatures</a> </p>
+<p><a class="btn" href="/app/meetings/${meeting.id}/record">Print record with signatures</a> <a class="btn ghost" href="/app?go=1#plan">Plan next week's talk</a></p>
 </section>
 <section class="card">
 <h2>Paper sign-in sheet</h2>

@@ -272,3 +272,19 @@ test('old databases get the foreman column added', async () => {
   assert.ok(db.raw.prepare('PRAGMA table_info(meetings)').all().some((c) => c.name === 'foreman_id'));
   db.raw.close();
 });
+
+test('landing FAQ has valid FAQPage JSON-LD; unsubscribe and email preview', async () => {
+  const home = await (await req(ctx.base, '/')).text();
+  const ld = JSON.parse(home.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1]);
+  assert.equal(ld['@type'], 'FAQPage');
+  assert.ok(ld.mainEntity.length >= 5);
+  assert.doesNotMatch(ld.mainEntity.map((q) => q.acceptedAnswer.text).join(' '), /<a /);
+  const cookie = await signup(ctx.base, 'Mail Co');
+  const prev = await req(ctx.base, '/app/email-preview', { cookie });
+  assert.equal(prev.status, 200);
+  const html = await prev.text();
+  const unsub = html.match(/\/u\/([A-Za-z0-9_-]+)/)[0];
+  assert.equal((await req(ctx.base, unsub)).status, 200);
+  assert.equal((await req(ctx.base, '/u/nope')).status, 404);
+  assert.equal((await req(ctx.base, '/app/email-preview')).status, 303);
+});

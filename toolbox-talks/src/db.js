@@ -43,16 +43,23 @@ export function openDb(file = process.env.DB_FILE || 'data/crewtalk.db') {
   // Migrations for databases created before a column existed.
   const cols = (t) => db.prepare(`PRAGMA table_info(${t})`).all().map((c) => c.name);
   if (!cols('meetings').includes('foreman_id')) db.exec('ALTER TABLE meetings ADD COLUMN foreman_id INTEGER');
+  if (!cols('companies').includes('unsub_token')) {
+    db.exec('ALTER TABLE companies ADD COLUMN unsub_token TEXT');
+    db.exec('ALTER TABLE companies ADD COLUMN email_opt_out INTEGER NOT NULL DEFAULT 0');
+  }
+  for (const c of db.prepare('SELECT id FROM companies WHERE unsub_token IS NULL').all()) db.prepare('UPDATE companies SET unsub_token = ? WHERE id = ?').run(token(16), c.id);
 
   const q = (sql) => db.prepare(sql);
   return {
     raw: db,
     createCompany({ name, email, trade }) {
       const admin_token = token();
-      const r = q('INSERT INTO companies (name, email, trade, admin_token) VALUES (?,?,?,?)').run(name, email || null, trade || null, admin_token);
+      const r = q('INSERT INTO companies (name, email, trade, admin_token, unsub_token) VALUES (?,?,?,?,?)').run(name, email || null, trade || null, admin_token, token(16));
       return this.companyById(Number(r.lastInsertRowid));
     },
     companyById: (id) => q('SELECT * FROM companies WHERE id = ?').get(id) || null,
+    reminderRecipients: () => q("SELECT * FROM companies WHERE email IS NOT NULL AND email != '' AND email_opt_out = 0 ORDER BY id").all(),
+    unsubscribe: (t) => (t ? q('UPDATE companies SET email_opt_out = 1 WHERE unsub_token = ?').run(t).changes : 0),
     companyByToken: (t) => (t ? q('SELECT * FROM companies WHERE admin_token = ?').get(t) || null : null),
     setPlan: (id, plan, customer) => q('UPDATE companies SET plan = ?, stripe_customer = COALESCE(?, stripe_customer) WHERE id = ?').run(plan, customer || null, id),
     setPlanByCustomer: (customer, plan) => q('UPDATE companies SET plan = ? WHERE stripe_customer = ?').run(plan, customer),

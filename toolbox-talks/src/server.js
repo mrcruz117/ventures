@@ -11,6 +11,7 @@ import { billingEnabled, createCheckout, verifyWebhook, planChange } from './str
 import * as V from './views.js';
 import { MONTHS } from './months.js';
 import { coverage } from './coverage.js';
+import { weeklyEmail } from './email.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const FREE_MEETING_LIMIT = 4;
@@ -90,7 +91,7 @@ export function createApp({ db = openDb(), env = process.env, fetchImpl = fetch 
     return talk ? send(res, 200, V.printTalk(talk)) : notFound(res);
   });
   on('GET', '/sitemap.xml', (req, res) => send(res, 200, V.sitemapXml(baseUrlOf(req)), 'application/xml'));
-  on('GET', '/robots.txt', (req, res) => send(res, 200, `User-agent: *\nDisallow: /app\nDisallow: /s/\nDisallow: /a/\nSitemap: ${baseUrlOf(req)}/sitemap.xml\n`, 'text/plain'));
+  on('GET', '/robots.txt', (req, res) => send(res, 200, `User-agent: *\nDisallow: /app\nDisallow: /s/\nDisallow: /a/\nDisallow: /f/\nDisallow: /u/\nSitemap: ${baseUrlOf(req)}/sitemap.xml\n`, 'text/plain'));
   on('GET', '/healthz', (req, res) => send(res, 200, 'ok', 'text/plain'));
 
   // ---------- account ----------
@@ -128,6 +129,16 @@ export function createApp({ db = openDb(), env = process.env, fetchImpl = fetch 
   const ownerOnly = (fn) => authed(fn, { ownerOnly: true });
   const foremanIdOf = (req) => req.who.foreman?.id ?? null;
 
+  on('GET', '/u/([A-Za-z0-9_-]+)', (req, res, [tok]) => {
+    const ok = db.unsubscribe(tok);
+    send(res, ok ? 200 : 404, V.simplePage(ok ? 'Unsubscribed' : 'Link not found', ok ? 'You will not get weekly reminder emails anymore. Your account and records are unchanged.' : 'This unsubscribe link is not valid.'));
+  });
+  on('GET', '/app/email-preview', ownerOnly((req, res, _p, company) => {
+    const meetings = db.meetings(company.id);
+    const crews = [{ id: null, name: 'Owner' }, ...db.foremen(company.id)];
+    const msg = weeklyEmail({ company, recentSlugs: meetings.map((m) => m.talk_slug), coverage: meetings.length ? coverage(meetings, crews) : null, baseUrl: baseUrlOf(req), mailingAddress: env.MAILING_ADDRESS || '' });
+    send(res, 200, msg.html);
+  }));
   on('GET', '/f/([A-Za-z0-9_-]+)', (req, res, [tok]) => {
     const f = db.foremanByToken(tok);
     if (!f) return notFound(res);
