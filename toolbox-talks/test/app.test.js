@@ -4,7 +4,7 @@ import http from 'node:http';
 import { createHmac } from 'node:crypto';
 import { createApp, FREE_MEETING_LIMIT } from '../src/server.js';
 import { openDb } from '../src/db.js';
-import { TALKS } from '../src/talks.js';
+import { TALKS, TRADES } from '../src/talks.js';
 
 const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
 
@@ -48,7 +48,15 @@ test('public library pages render in both languages with hreflang + sitemap', as
     assert.equal(es.status, 200);
   }
   const sm = await (await req(ctx.base, '/sitemap.xml')).text();
-  assert.equal((sm.match(/<loc>/g) || []).length, 3 + TALKS.length * 2);
+  assert.equal((sm.match(/<loc>/g) || []).length, 3 + TALKS.length * 2 + Object.keys(TRADES).length * 2);
+  for (const k of Object.keys(TRADES)) {
+    const en = await (await req(ctx.base, `/talks/for/${k}`)).text();
+    assert.match(en, new RegExp(`Toolbox talks for ${TRADES[k].who.en}`));
+    const es = await req(ctx.base, `/es/charlas/oficio/${TRADES[k].slugEs}`);
+    assert.equal(es.status, 200, k);
+  }
+  const roof = await (await req(ctx.base, '/talks/for/roofing')).text();
+  assert.ok(roof.indexOf('Roof Work') < roof.indexOf('Heat Illness'), 'trade-specific talks listed first');
   assert.equal((await req(ctx.base, '/talks/nope')).status, 404);
   const print = await (await req(ctx.base, '/talks/ladder-safety/print')).text();
   assert.match(print, /Seguridad con escaleras/);

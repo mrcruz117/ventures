@@ -61,15 +61,16 @@ export function createApp({ db = openDb(), env = process.env, fetchImpl = fetch 
     const talk = TALKS.find((x) => x.slugEs === slug);
     return talk ? send(res, 200, V.talkPage(talk, 'es', { baseUrl: baseUrlOf(req) })) : notFound(res);
   });
+  on('GET', '/talks/for/([a-z]+)', (req, res, [k]) => (TRADES[k] ? send(res, 200, V.tradePage(k, 'en', { baseUrl: baseUrlOf(req) })) : notFound(res)));
+  on('GET', '/es/charlas/oficio/([a-z-]+)', (req, res, [slug]) => {
+    const k = Object.keys(TRADES).find((x) => TRADES[x].slugEs === slug);
+    return k ? send(res, 200, V.tradePage(k, 'es', { baseUrl: baseUrlOf(req) })) : notFound(res);
+  });
   on('GET', '/talks/([a-z0-9-]+)/print', (req, res, [slug]) => {
     const talk = TALKS.find((x) => x.slug === slug);
     return talk ? send(res, 200, V.printTalk(talk)) : notFound(res);
   });
-  on('GET', '/sitemap.xml', (req, res) => {
-    const b = baseUrlOf(req);
-    const urls = ['/', '/talks', '/es/charlas', ...TALKS.flatMap((x) => [V.talkUrl(x, 'en'), V.talkUrl(x, 'es')])];
-    send(res, 200, `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map((u) => `<url><loc>${b}${u}</loc></url>`).join('')}</urlset>`, 'application/xml');
-  });
+  on('GET', '/sitemap.xml', (req, res) => send(res, 200, V.sitemapXml(baseUrlOf(req)), 'application/xml'));
   on('GET', '/robots.txt', (req, res) => send(res, 200, `User-agent: *\nDisallow: /app\nDisallow: /s/\nDisallow: /a/\nSitemap: ${baseUrlOf(req)}/sitemap.xml\n`, 'text/plain'));
   on('GET', '/healthz', (req, res) => send(res, 200, 'ok', 'text/plain'));
 

@@ -22,6 +22,11 @@ const T = {
 export const t = (lang, k) => (T[lang] || T.en)[k];
 
 export const talkUrl = (talk, lang) => (lang === 'es' ? `/es/charlas/${talk.slugEs}` : `/talks/${talk.slug}`);
+export const tradeUrl = (k, lang) => (lang === 'es' ? `/es/charlas/oficio/${TRADES[k].slugEs}` : `/talks/for/${k}`);
+export const publicPaths = () => ['/', '/talks', '/es/charlas',
+  ...Object.keys(TRADES).flatMap((k) => [tradeUrl(k, 'en'), tradeUrl(k, 'es')]),
+  ...TALKS.flatMap((x) => [talkUrl(x, 'en'), talkUrl(x, 'es')])];
+export const sitemapXml = (baseUrl) => `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${publicPaths().map((u) => `<url><loc>${baseUrl}${u}</loc></url>`).join('')}</urlset>`;
 
 export function layout({ title, desc = '', lang = 'en', body, canonical, alternates = [], noindex = false, bodyClass = '', scripts = [] }) {
   return `<!doctype html>
@@ -105,10 +110,30 @@ export function libraryIndex(lang, { baseUrl }) {
   const body = `<h1>${esc(title)}</h1><p class="lede">${esc(intro)}</p>
 <ul class="talk-list">${TALKS.map((tk) => `<li><a href="${talkUrl(tk, lang)}">${esc(tk[lang].title)}</a><span>${esc(tk[lang].summary)}</span></li>`).join('')}</ul>
 <h2>${lang === 'es' ? 'Por oficio' : 'By trade'}</h2>
-${byTrade.map((g) => `<h3>${esc(tradeLabel(g.k, lang))}</h3><p>${g.talks.map((tk) => `<a href="${talkUrl(tk, lang)}">${esc(tk[lang].title)}</a>`).join(' · ')}</p>`).join('')}
+${byTrade.map((g) => `<h3><a href="${tradeUrl(g.k, lang)}">${esc(tradeLabel(g.k, lang))}</a></h3><p>${g.talks.map((tk) => `<a href="${talkUrl(tk, lang)}">${esc(tk[lang].title)}</a>`).join(' · ')}</p>`).join('')}
 <p class="cta-box">${lang === 'es' ? 'Lleve el registro de asistencia firmado en el celular de cada trabajador.' : 'Keep a signed attendance log on each worker\'s phone.'} <a class="btn" href="/start">${lang === 'es' ? 'Empezar gratis' : 'Start free'}</a></p>`;
   const self = lang === 'es' ? '/es/charlas' : '/talks';
   return layout({ title, desc: intro, lang, body, canonical: baseUrl + self, alternates: [{ lang: 'en', href: `${baseUrl}/talks` }, { lang: 'es', href: `${baseUrl}/es/charlas` }] });
+}
+
+export function tradePage(k, lang, { baseUrl }) {
+  const tr = TRADES[k];
+  const who = tr.who[lang];
+  // Trade-specific talks first (fewest trades listed), then the general ones.
+  const talks = TALKS.filter((x) => x.trades.includes(k)).sort((a, b) => a.trades.length - b.trades.length || a.slug.localeCompare(b.slug));
+  const title = lang === 'es' ? `Charlas de seguridad para ${who} (en español e inglés)` : `Toolbox talks for ${who} (English & Spanish, free)`;
+  const intro = lang === 'es'
+    ? `${talks.length} charlas de seguridad gratuitas para ${who}, basadas en las normas de OSHA y citadas. Cada una se imprime en inglés y español, con hoja de asistencia.`
+    : `${talks.length} free toolbox talks for ${who}, written from OSHA standards and cited. Each one prints in English and Spanish with a sign-in sheet.`;
+  const body = `<p class="crumbs"><a href="${lang === 'es' ? '/es/charlas' : '/talks'}">${t(lang, 'library')}</a></p>
+<h1>${esc(title)}</h1><p class="lede">${esc(intro)}</p>
+<ol class="talk-list">${talks.map((x) => `<li><a href="${talkUrl(x, lang)}">${esc(x[lang].title)}</a><span>${esc(x[lang].summary)}</span></li>`).join('')}</ol>
+<p class="cta-box">${lang === 'es'
+    ? `Elija el trabajo de la semana y le sugerimos la charla. Su equipo firma en el celular y usted guarda el registro.`
+    : `Pick this week's work and we suggest the talk. Your crew signs in on their phones and you keep the record.`} <a class="btn" href="/start">${lang === 'es' ? 'Empezar gratis' : 'Start free'}</a></p>
+<p><a href="${tradeUrl(k, lang === 'es' ? 'en' : 'es')}" hreflang="${lang === 'es' ? 'en' : 'es'}">${t(lang, 'other')}</a></p>`;
+  return layout({ title, desc: intro, lang, body, canonical: baseUrl + tradeUrl(k, lang),
+    alternates: [{ lang: 'en', href: baseUrl + tradeUrl(k, 'en') }, { lang: 'es', href: baseUrl + tradeUrl(k, 'es') }] });
 }
 
 export function talkPage(talk, lang, { baseUrl }) {

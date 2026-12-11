@@ -27,7 +27,7 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 900 }, { name: 'phone'
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
 
-  for (const path of ['/', '/talks', '/es/charlas', '/talks/ladder-safety', '/es/charlas/zanjas-y-excavaciones', '/talks/heat-illness-prevention/print']) {
+  for (const path of ['/', '/talks', '/es/charlas', '/talks/ladder-safety', '/es/charlas/zanjas-y-excavaciones', '/talks/for/roofing', '/es/charlas/oficio/concreto', '/talks/heat-illness-prevention/print']) {
     await page.goto(base + path);
     await noHScroll(page, `${vp.name} ${path}`);
   }

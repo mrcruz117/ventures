@@ -3,7 +3,7 @@
 import { mkdirSync, writeFileSync, cpSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { TALKS } from './talks.js';
+import { TALKS, TRADES } from './talks.js';
 import * as V from './views.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -19,7 +19,10 @@ for (const t of TALKS) {
   write(`es/charlas/${t.slugEs}`, V.talkPage(t, 'es', { baseUrl }));
   write(`talks/${t.slug}/print`, V.printTalk(t));
 }
-const urls = ['/', '/talks', '/es/charlas', ...TALKS.flatMap((t) => [V.talkUrl(t, 'en'), V.talkUrl(t, 'es')])];
-writeFileSync(join(out, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map((u) => `<url><loc>${baseUrl}${u}</loc></url>`).join('')}</urlset>`);
+for (const k of Object.keys(TRADES)) {
+  write(V.tradeUrl(k, 'en').slice(1), V.tradePage(k, 'en', { baseUrl }));
+  write(V.tradeUrl(k, 'es').slice(1), V.tradePage(k, 'es', { baseUrl }));
+}
+writeFileSync(join(out, 'sitemap.xml'), V.sitemapXml(baseUrl));
 cpSync(join(ROOT, 'public'), join(out, 'static'), { recursive: true });
-console.log(`wrote ${3 + TALKS.length * 3} pages to ${out}`);
+console.log(`wrote ${3 + TALKS.length * 3 + Object.keys(TRADES).length * 2} pages to ${out}`);

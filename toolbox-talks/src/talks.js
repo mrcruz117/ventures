@@ -2,6 +2,8 @@
 // sources listed in `sources`. Key points that restate a rule carry the citation inline.
 // Spanish text mirrors the English point for point (same order, same count).
 
+import { MORE_TALKS, MORE_ACTIVITIES } from './talks-more.js';
+
 const std = (n) => `https://www.osha.gov/laws-regs/regulations/standardnumber/1926/${n}`;
 
 export const ACTIVITIES = {
@@ -22,14 +24,14 @@ export const ACTIVITIES = {
 };
 
 export const TRADES = {
-  general: { en: 'General construction', es: 'Construcción general' },
-  roofing: { en: 'Roofing', es: 'Techado' },
-  electrical: { en: 'Electrical', es: 'Electricidad' },
-  landscaping: { en: 'Landscaping', es: 'Jardinería / paisajismo' },
-  concrete: { en: 'Concrete & masonry', es: 'Concreto y mampostería' },
-  framing: { en: 'Framing & carpentry', es: 'Estructura de madera y carpintería' },
-  painting: { en: 'Painting', es: 'Pintura' },
-  excavation: { en: 'Excavation & site work', es: 'Excavación y movimiento de tierra' },
+  general: { en: 'General construction', es: 'Construcción general', who: { en: 'general contractors', es: 'contratistas generales' }, slugEs: 'construccion-general' },
+  roofing: { en: 'Roofing', es: 'Techado', who: { en: 'roofers', es: 'techadores' }, slugEs: 'techado' },
+  electrical: { en: 'Electrical', es: 'Electricidad', who: { en: 'electricians', es: 'electricistas' }, slugEs: 'electricidad' },
+  landscaping: { en: 'Landscaping', es: 'Jardinería / paisajismo', who: { en: 'landscapers', es: 'jardineros y paisajistas' }, slugEs: 'jardineria' },
+  concrete: { en: 'Concrete & masonry', es: 'Concreto y mampostería', who: { en: 'concrete and masonry crews', es: 'cuadrillas de concreto y mampostería' }, slugEs: 'concreto' },
+  framing: { en: 'Framing & carpentry', es: 'Estructura de madera y carpintería', who: { en: 'framers and carpenters', es: 'carpinteros' }, slugEs: 'carpinteria' },
+  painting: { en: 'Painting', es: 'Pintura', who: { en: 'painters', es: 'pintores' }, slugEs: 'pintura' },
+  excavation: { en: 'Excavation & site work', es: 'Excavación y movimiento de tierra', who: { en: 'excavation crews', es: 'cuadrillas de excavación' }, slugEs: 'excavacion' },
 };
 
 export const TALKS = [
@@ -713,6 +715,9 @@ export const TALKS = [
     ],
   },
 ];
+
+Object.assign(ACTIVITIES, MORE_ACTIVITIES);
+TALKS.push(...MORE_TALKS);
 
 export function getTalk(slug) {
   return TALKS.find((t) => t.slug === slug || t.slugEs === slug) || null;

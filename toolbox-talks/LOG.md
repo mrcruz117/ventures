@@ -1,5 +1,21 @@
 # Log (newest first)
 
+## 2026-12-11 — Iteration 2: 23 talks, trade landing pages
+
+Shipped
+- 9 new cited talks, EN + ES (`src/talks-more.js`): cold stress, hard hats/falling objects (1926.100), hearing (1926.52/.101), fire prevention + extinguishers (1926.150–.152, .352), boom/scissor lifts (1926.453), safe lifting, chemicals/SDS (1910.1200 via 1926.59), new-site emergency plan + first aid (1926.50), eye/face (1926.102). Library is now 23 talks.
+- 7 new "this week's work" activities (cold, overhead work, lifts, lifting, chemicals, hot work, new site) so the recommender can reach the new talks.
+- Trade landing pages for SEO: `/talks/for/<trade>` and `/es/charlas/oficio/<oficio>` ("Toolbox talks for roofers", "Charlas de seguridad para techadores"), trade-specific talks first, hreflang pairs, linked from the library index, in sitemap and static export (88 static pages).
+- Caught and fixed one of my own errors before shipping: 1926.50(f) requires posted emergency numbers only where 911 is not available.
+- Tests: 46 passing; e2e green at 1280px and 390px including the new trade pages.
+
+Next
+- Paper sign-in fallback: upload a photo of a clipboard sheet to a meeting.
+- Seasonal pages ("December toolbox talks": cold, ice, holidays/distraction) and a "52-week schedule" per trade (strong search term).
+- More talks: confined spaces in residential (attics/crawlspaces), lead in renovation, forklifts/telehandlers, trench-adjacent utilities, distracted work/phones, PPE overview, hand tools, stairways.
+- Meeting page: auto-refresh signer list while the crew signs.
+- Foreman role: per-foreman link so the owner sees all crews.
+
 ## 2026-12-11 — Iteration 1: research, plan, MVP
 
 Shipped
