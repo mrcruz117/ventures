@@ -13,6 +13,8 @@ Shipped
 - SEO: taper length calculator page.
 
 Next (in order)
+0. Check every table value and sign code in engine.js against the MUTCD text itself (mutcd.fhwa.dot.gov),
+   including what changed in the 11th edition; the v0 numbers were written from memory.
 1. Sidewalk closure + pedestrian detour (TA-28/29): the most common small-contractor job.
 2. Lane closure on a minor/low-speed street (TA-18) and shoulder work with minor encroachment (TA-6).
 3. sitemap.xml, robots.txt, social preview image, buffer/cone-spacing calculator pages.
