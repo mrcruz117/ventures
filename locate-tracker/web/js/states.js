@@ -1000,6 +1000,197 @@ export const STATES = {
     },
     conflicts: [],
   },
+  AL: {
+    code: 'AL',
+    name: 'Alabama',
+    slug: 'alabama',
+    center: 'Alabama 811',
+    centerUrl: null,
+    tz: 'America/Chicago',
+    holidays: CAUTIOUS_HOLIDAYS,
+    wait: {
+      kind: 'fullWorkingDays', n: 2, excludeNoticeDay: true, status: 'excerpt',
+      text: 'Give notice at least 2 full working days (not counting the day of notification), and no more than 10 working days, before the proposed start.',
+      sources: [{ title: 'Ala. Code § 37-15-4 (2022, Justia copy)', url: 'https://law.justia.com/codes/alabama/2022/title-37/chapter-15/section-37-15-4/' }],
+    },
+    maxAdvance: {
+      kind: 'workingDays', n: 10, status: 'excerpt',
+      text: 'No more than 10 working days before the proposed start of excavation.',
+      sources: [{ title: 'Ala. Code § 37-15-4 (2022, Justia copy)', url: 'https://law.justia.com/codes/alabama/2022/title-37/chapter-15/section-37-15-4/' }],
+    },
+    life: {
+      kind: 'workingDays', n: 10, from: 'legalStart', countBaseDay: true, status: 'conflict',
+      text: 'The 2022 code text says a notice is valid for 20 working days from the proposed starting date (30 for demolition). A 2017 federal summary says 10 working days, and some directories say 14 calendar days. Until the current official text is checked, this tool uses the shortest: 10 working days from the start.',
+      sources: [
+        { title: 'Ala. Code § 37-15-4 (2022, Justia copy)', url: 'https://law.justia.com/codes/alabama/2022/title-37/chapter-15/section-37-15-4/' },
+        { title: 'PHMSA Alabama state law summary (2017)', url: 'https://primis.phmsa.dot.gov/comm/StateDamagePrevention/State%20DP%20Law%20Summary/Alabama%20State_DP_Law_Summary_%2020170807.pdf' },
+      ],
+    },
+    renew: { kind: 'byExpiry', status: 'unverified', text: 'Renewal timing not yet verified.', sources: [] },
+    positiveResponse: { status: 'unverified', text: 'Not yet verified for Alabama.', sources: [] },
+    tolerance: {
+      status: 'excerpt',
+      text: '18 inches (per a 2017 federal summary citing Ala. Code § 37-15-2(1)).',
+      sources: [{ title: 'PHMSA Alabama state law summary (2017)', url: 'https://primis.phmsa.dot.gov/comm/StateDamagePrevention/State%20DP%20Law%20Summary/Alabama%20State_DP_Law_Summary_%2020170807.pdf' }],
+    },
+    conflicts: ['Ticket life: 20 working days (2022 code text) vs 10 working days (2017 federal summary) vs 14 calendar days (directories). The calculator uses 10 working days until the official text is checked.'],
+  },
+
+  LA: {
+    code: 'LA',
+    name: 'Louisiana',
+    slug: 'louisiana',
+    center: 'Louisiana 811',
+    centerUrl: null,
+    tz: 'America/Chicago',
+    holidays: CAUTIOUS_HOLIDAYS,
+    wait: {
+      kind: 'businessHours', n: 48, status: 'excerpt',
+      text: 'Give notice at least 48 hours, and no more than 120 hours, before excavation, excluding weekends and holidays.',
+      sources: [{ title: 'La. R.S. 40:1749.13 (legis.la.gov)', url: 'https://legis.la.gov/legis/Law.aspx?d=97829' }],
+      caveat: 'A 2023 amendment removed the statute\'s list of holidays; which days count as holidays now is not confirmed.',
+    },
+    maxAdvance: {
+      status: 'excerpt',
+      text: 'No more than 120 hours (excluding weekends and holidays) before excavation.',
+      sources: [{ title: 'La. R.S. 40:1749.13 (legis.la.gov)', url: 'https://legis.la.gov/legis/Law.aspx?d=97829' }],
+    },
+    startWindow: {
+      kind: 'calendarDays', n: 5, status: 'excerpt',
+      text: 'Since August 1, 2023, work must start no more than 120 hours after the mark-by time. This tool counts 5 calendar days from your call, which is never later.',
+      sources: [{ title: 'Louisiana HB 292 (2023) digest (legis.la.gov)', url: 'https://www.legis.la.gov/legis/ViewDocument.aspx?d=1336815' }],
+    },
+    life: {
+      kind: 'calendarDays', n: 20, from: 'notified', status: 'excerpt',
+      text: 'Ticket life of 20 days (30 for forestry or agricultural excavators), per a 2017 federal summary. May have changed with the 2023 amendments.',
+      sources: [{ title: 'PHMSA Louisiana state law summary (2017)', url: 'https://primis.phmsa.dot.gov/comm/StateDamagePrevention/State%20DP%20Law%20Summary/Louisiana%20State_DP_Law_Summary_%2020170807.pdf' }],
+    },
+    renew: { kind: 'byExpiry', status: 'unverified', text: 'Renewal timing not yet verified.', sources: [] },
+    positiveResponse: { status: 'unverified', text: 'Not yet verified for Louisiana.', sources: [] },
+    tolerance: {
+      status: 'excerpt',
+      text: '18 inches (per a 2017 federal summary).',
+      sources: [{ title: 'PHMSA Louisiana state law summary (2017)', url: 'https://primis.phmsa.dot.gov/comm/StateDamagePrevention/State%20DP%20Law%20Summary/Louisiana%20State_DP_Law_Summary_%2020170807.pdf' }],
+    },
+    conflicts: [],
+  },
+
+  KY: {
+    code: 'KY',
+    name: 'Kentucky',
+    slug: 'kentucky',
+    center: 'Kentucky 811',
+    centerUrl: null,
+    tz: 'America/New_York',
+    holidays: CAUTIOUS_HOLIDAYS,
+    wait: {
+      kind: 'fullWorkingDays', n: 2, excludeNoticeDay: true, status: 'excerpt',
+      text: 'Give notice at least 2 and no more than 10 working days before excavating (older text said "full business days").',
+      sources: [
+        { title: 'KRS 367.4911 (apps.legislature.ky.gov)', url: 'https://apps.legislature.ky.gov/LAW/STATUTES/statute.aspx?id=51780' },
+        { title: 'KY PSC: Underground Facility Protection Act (2024)', url: 'https://psc.ky.gov/agencies/psc/industry/gas/Underground%20Facility%20Protection%20Act%202024.pdf' },
+      ],
+    },
+    maxAdvance: {
+      kind: 'workingDays', n: 10, status: 'excerpt',
+      text: 'No more than 10 working days before excavating.',
+      sources: [{ title: 'KRS 367.4911 (apps.legislature.ky.gov)', url: 'https://apps.legislature.ky.gov/LAW/STATUTES/statute.aspx?id=51780' }],
+    },
+    life: {
+      kind: 'calendarDays', n: 21, from: 'notified', status: 'excerpt',
+      text: 'Locate requests are valid for 21 calendar days from the day of the initial request.',
+      sources: [{ title: 'KRS 367.4911 (Justia copy, 2015)', url: 'https://law.justia.com/codes/kentucky/2015/chapter-367/section-367.4911/' }],
+    },
+    renew: { kind: 'byExpiry', status: 'unverified', text: 'Renewal timing not yet verified.', sources: [] },
+    positiveResponse: { status: 'unverified', text: 'Not yet verified for Kentucky.', sources: [] },
+    tolerance: {
+      status: 'conflict',
+      text: 'Older law: the width of the facility plus 18 inches (KRS 367.4903). The PSC\'s 2024 text defines the zone differently (a strip at least 4 feet wide). Treat the wider zone as the safe one until verified.',
+      sources: [
+        { title: 'PHMSA Kentucky state law summary (2017)', url: 'https://primis.phmsa.dot.gov/comm/StateDamagePrevention/State%20DP%20Law%20Summary/Kentucky%20State_DP_Law_Summary_%2020170807.pdf' },
+        { title: 'KY PSC: Underground Facility Protection Act (2024)', url: 'https://psc.ky.gov/agencies/psc/industry/gas/Underground%20Facility%20Protection%20Act%202024.pdf' },
+      ],
+    },
+    conflicts: ['Tolerance zone: width + 18 inches (older law) vs a strip at least 4 feet wide (PSC 2024 text).'],
+  },
+
+  OK: {
+    code: 'OK',
+    name: 'Oklahoma',
+    slug: 'oklahoma',
+    center: 'OKIE811',
+    centerUrl: 'https://okie811.org/',
+    tz: 'America/Chicago',
+    holidays: CAUTIOUS_HOLIDAYS,
+    wait: {
+      kind: 'businessHours', n: 48, status: 'excerpt',
+      text: 'Give notice no less than 48 hours (excluding Saturdays, Sundays and legal holidays) and no more than 10 days before excavating. On holidays the 48-hour clock starts the next business day.',
+      sources: [
+        { title: 'OKIE811 2026 Excavator Guide', url: 'https://okie811.org/wp-content/uploads/2026/07/2026-Excavator-Guide-Digital-.pdf' },
+        { title: 'PHMSA Oklahoma state law summary (2017)', url: 'https://primis.phmsa.dot.gov/comm/StateDamagePrevention/State%20DP%20Law%20Summary/Oklahoma%20State_DP_Law_Summary_%2020170807.pdf' },
+      ],
+    },
+    maxAdvance: {
+      kind: 'calendarDays', n: 10, status: 'excerpt',
+      text: 'No more than 10 days before excavating.',
+      sources: [{ title: 'PHMSA Oklahoma state law summary (2017)', url: 'https://primis.phmsa.dot.gov/comm/StateDamagePrevention/State%20DP%20Law%20Summary/Oklahoma%20State_DP_Law_Summary_%2020170807.pdf' }],
+    },
+    life: {
+      kind: 'calendarDays', n: 14, from: 'legalStart', status: 'excerpt',
+      text: 'A ticket expires 14 calendar days after the excavation start date (OKIE811 2025 and 2026 guides; some utilities say 14 business days, older material 10 business days). This tool counts the start date as day 1.',
+      sources: [{ title: 'OKIE811 2026 Excavator Guide', url: 'https://okie811.org/wp-content/uploads/2026/07/2026-Excavator-Guide-Digital-.pdf' }],
+    },
+    renew: { kind: 'byExpiry', status: 'unverified', text: 'Renewal timing not yet verified.', sources: [] },
+    positiveResponse: { status: 'unverified', text: 'Not yet verified for Oklahoma.', sources: [] },
+    tolerance: {
+      status: 'excerpt',
+      text: '24 inches (63 O.S. § 142.6(B), per a 2017 federal summary). OKIE811 advises hand digging within 2 feet either side of the marks.',
+      sources: [
+        { title: 'PHMSA Oklahoma state law summary (2017)', url: 'https://primis.phmsa.dot.gov/comm/StateDamagePrevention/State%20DP%20Law%20Summary/Oklahoma%20State_DP_Law_Summary_%2020170807.pdf' },
+        { title: 'OKIE811 2026 Excavator Guide', url: 'https://okie811.org/wp-content/uploads/2026/07/2026-Excavator-Guide-Digital-.pdf' },
+      ],
+    },
+    conflicts: [],
+  },
+
+  OR: {
+    code: 'OR',
+    name: 'Oregon',
+    slug: 'oregon',
+    center: 'Oregon Utility Notification Center (Dig Safely Oregon)',
+    centerUrl: 'https://digsafelyoregon.com/',
+    tz: 'America/Los_Angeles',
+    holidays: CAUTIOUS_HOLIDAYS,
+    wait: {
+      kind: 'fullWorkingDays', n: 2, excludeNoticeDay: true, status: 'excerpt',
+      text: 'Notify the Center at least 2 full business days, and no more than 10 business days, before excavating. Operators mark within 2 full business days following the day of notice.',
+      sources: [
+        { title: 'OAR 952-001-0050 (Justia copy)', url: 'https://regulations.justia.com/states/oregon/chapter-952/division-1/section-952-001-0050' },
+        { title: 'OAR 952-001-0070 (Justia copy)', url: 'https://regulations.justia.com/states/oregon/chapter-952/division-1/section-952-001-0070' },
+      ],
+    },
+    maxAdvance: {
+      kind: 'businessDays', n: 10, status: 'excerpt',
+      text: 'No more than 10 business days before excavating.',
+      sources: [{ title: 'OAR 952-001-0050 (Justia copy)', url: 'https://regulations.justia.com/states/oregon/chapter-952/division-1/section-952-001-0050' }],
+    },
+    life: {
+      kind: 'calendarDays', n: 30, from: 'notified', status: 'conflict',
+      text: 'Ticket life was 45 calendar days after notice. A rulemaking approved by the OUNC board on 1/16/2025 appears to change it to 30 days. This tool uses 30 until the adopted text is confirmed.',
+      sources: [
+        { title: 'OAR 952-001-0010 definitions (Cornell LII copy)', url: 'https://www.law.cornell.edu/regulations/oregon/Or-Admin-Code-SS-952-001-0010' },
+        { title: 'Dig Safely Oregon: rulemaking packet (Oct 2024)', url: 'https://digsafelyoregon.com/wp-content/uploads/2025/02/Rulemaking-10.17.2024_NEW.pdf' },
+      ],
+    },
+    renew: { kind: 'byExpiry', status: 'unverified', text: 'Renewal timing not yet verified.', sources: [] },
+    positiveResponse: { status: 'unverified', text: 'Not yet verified for Oregon.', sources: [] },
+    tolerance: {
+      status: 'excerpt',
+      text: '24 inches surrounding the outside dimensions of all sides of the facility.',
+      sources: [{ title: 'OAR 952-001-0010 definitions (Cornell LII copy)', url: 'https://www.law.cornell.edu/regulations/oregon/Or-Admin-Code-SS-952-001-0010' }],
+    },
+    conflicts: ['Ticket life: 45 days (rule) vs 30 days (2025 rulemaking, adoption not confirmed). The calculator uses 30.'],
+  },
 };
 
 export const CHECKED_DATE = CHECKED;

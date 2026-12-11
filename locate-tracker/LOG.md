@@ -1,5 +1,26 @@
 # Locate Tracker: log (newest first)
 
+## 2026-12-12: iteration 10, 28 states
+Shipped:
+- Added Alabama, Louisiana, Kentucky, Oklahoma, Oregon (28 states), all "search excerpt, pending
+  official text".
+  - AL: 2 full working days; life is disputed (2022 code text: 20 working days from the start;
+    2017 summary: 10; directories: 14 calendar), so the calculator uses 10 working days until verified.
+  - LA: 48-120 hours (excl. weekends/holidays); since Aug 2023 work must start within 120 hours of
+    the mark-by time; 20-day life per 2017 summary (may have changed); holiday list removed in 2023.
+  - KY: 2-10 working days; valid 21 calendar days; tolerance zone disputed (width + 18 in vs a 4-ft
+    strip in the PSC's 2024 text).
+  - OK: 48 business hours, max 10 days; expires 14 calendar days after the start date (OKIE811 2026).
+  - OR: 2-10 business days; life 45 → 30 days per a 2025 rulemaking (adoption unconfirmed; uses 30).
+- States can now have no center link (AL, LA, KY web addresses unconfirmed), rather than a guess.
+- Tests: 36 unit/server, 84 Playwright checks, all passing.
+
+Next:
+- Find official center URLs for AL, LA, KY, NJ, IL, WA, MO.
+- More states: UT, NV, IA, KS, AR, MS, CT, NM, NE, ID, MT, NH, ME, VT, RI, DE, WV, SD, ND, WY, AK, HI.
+- Open rule items (renewal timing, positive response, tolerance zones, holidays).
+- Emergency-ticket note per state.
+
 ## 2026-12-11: iteration 9, printable ticket sheet
 Shipped:
 - "Print for the truck" on the job-site view: print styles turn it into a one-page sheet (ticket #,

@@ -17,6 +17,7 @@ test('every rule has a status and sources unless unverified', () => {
       if (r.status !== 'unverified') assert.ok(r.sources.length > 0, `${s.code}.${key} needs a source`);
       for (const src of r.sources) assert.match(src.url, /^https:\/\//);
     }
+    if (s.centerUrl !== null) assert.match(s.centerUrl, /^https:\/\//);
     for (const c of s.conflicts) assert.ok(c.length > 20, `${s.code} conflict explained`);
   }
 });
@@ -200,4 +201,17 @@ test('MN, WI, MA, MD, SC', () => {
   assert.equal(ymd(md.lastValidDay), '2026-03-24');
   const sc = d('SC', '2026-03-02T10:00'); // start Fri Mar 6 = day 1 -> 15th working day
   assert.equal(ymd(sc.lastValidDay), '2026-03-26');
+});
+
+test('AL, LA, KY, OK, OR', () => {
+  const al = d('AL', '2026-03-02T10:00'); // start Thu Mar 5 = day 1, 10 working days
+  assert.equal(ymd(al.start), '2026-03-05');
+  assert.equal(ymd(al.lastValidDay), '2026-03-18');
+  const la = d('LA', '2026-03-02T10:00');
+  assert.equal(ymdhm(la.start), '2026-03-04T10:00');
+  assert.equal(ymd(la.startBy), '2026-03-06');
+  assert.equal(ymd(d('KY', '2026-03-02T10:00').lastValidDay), '2026-03-22');
+  const ok = d('OK', '2026-03-02T10:00');
+  assert.equal(ymd(ok.lastValidDay), '2026-03-17'); // start Wed Mar 4 10:00 -> day 1
+  assert.equal(ymd(d('OR', '2026-03-02T10:00').lastValidDay), '2026-03-31');
 });

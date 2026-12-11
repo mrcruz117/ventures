@@ -92,7 +92,7 @@ ${ruleRow('Renewal', st.renew)}
 ${ruleRow('Positive response', st.positiveResponse)}
 ${ruleRow('Tolerance zone', st.tolerance)}
 </table>
-<p class="note">One-call center: <a href="${esc(st.centerUrl)}" rel="nofollow noopener" target="_blank">${esc(st.center)}</a>. Times are local ${esc(st.name)} time.</p>
+<p class="note">One-call center: ${st.centerUrl ? `<a href="${esc(st.centerUrl)}" rel="nofollow noopener" target="_blank">${esc(st.center)}</a>` : esc(st.center)}. Times are local ${esc(st.name)} time.</p>
 <h2>Holidays and the waiting period</h2>
 <p>${esc(st.holidays.note)}</p>
 <p class="note">Days treated as holidays in ${new Date().getUTCFullYear()}: ${hol.map((h) => `${esc(h.name)} (${fmtDate(h.date)})`).join(', ')}.</p>

@@ -364,7 +364,7 @@ function renderSiteView(t, shared) {
           <div><b>Renew by</b>${fmtD(s.renewBy)}</div>
           ${endCell(s)}
         </div>
-        <div class="row"><a class="btn primary" href="tel:811">Call 811</a><a class="btn" href="${esc(st.centerUrl)}" target="_blank" rel="noopener">${esc(st.center.split(' (')[0])} site</a>${shared ? '' : '<button class="btn" id="share-btn">Share with crew</button>'}</div>
+        <div class="row"><a class="btn primary" href="tel:811">Call 811</a>${st.centerUrl ? `<a class="btn" href="${esc(st.centerUrl)}" target="_blank" rel="noopener">${esc(st.center.split(' (')[0])} site</a>` : ''}${shared ? '' : '<button class="btn" id="share-btn">Share with crew</button>'}</div>
         ${shared ? '' : `<div class="row" style="margin-top:8px"><a class="btn small" href="#/renew/${encodeURIComponent(t.id)}">Renew (new ticket)</a><button class="btn small" id="done-btn">Job done</button><button class="btn small" id="print-btn">Print for the truck</button></div>`}
         <p class="print-only note">Printed ${esc(fmtDT(parseWall(nowFor(t))))}. Status can change: check responses and dates again before digging.</p>
         <div id="share-msg" class="note" aria-live="polite"></div>
