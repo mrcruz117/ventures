@@ -1,0 +1,11 @@
+{
+  "name": "locate-tracker",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build-pages.js",
+    "test": "node --test test/*.test.js",
+    "check:browser": "node test/browser-check.mjs",
+    "start": "node server/server.js"
+  }
+}

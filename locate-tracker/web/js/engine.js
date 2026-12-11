@@ -1,0 +1,125 @@
+// Ticket deadline engine. Pure functions, shared by the browser app, the state pages and tests.
+// All times are wall-clock times in the ticket's state (see dates.js).
+import { addDays, addMinutes, startOfDay, ymd, dow, parseWall, daysBetween } from './dates.js';
+import { holidaySet } from './holidays.js';
+import { STATES } from './states.js';
+
+export function makeCalendar(state, fromDate) {
+  const y = fromDate.getUTCFullYear();
+  const hol = holidaySet(state.holidays, y - 1, y + 2);
+  return {
+    isWorkingDay: (dt) => dow(dt) !== 0 && dow(dt) !== 6 && !hol.has(ymd(dt)),
+    isHoliday: (dt) => hol.has(ymd(dt)),
+  };
+}
+
+function nextWorkingDay(dt, cal) {
+  let d = startOfDay(dt);
+  while (!cal.isWorkingDay(d)) d = addDays(d, 1);
+  return d;
+}
+
+// Earliest legal start, or null when the state's wait rule is not verified.
+export function legalStart(state, notifiedAt) {
+  const w = state.wait;
+  if (!w || w.status === 'unverified') return null;
+  const cal = makeCalendar(state, notifiedAt);
+  if (w.kind === 'fullWorkingDays') {
+    // Count n full working days after the notice day, then start at the beginning of the
+    // next working day (rolling past weekends/holidays keeps the estimate on the safe side).
+    let d = startOfDay(notifiedAt);
+    let counted = 0;
+    while (counted < w.n) {
+      d = addDays(d, 1);
+      if (cal.isWorkingDay(d)) counted++;
+    }
+    return nextWorkingDay(addDays(d, 1), cal);
+  }
+  if (w.kind === 'businessHours') {
+    // Count only minutes that fall on working days.
+    let t = notifiedAt;
+    let left = w.n * 60;
+    while (left > 0) {
+      if (!cal.isWorkingDay(t)) { t = startOfDay(addDays(t, 1)); continue; }
+      const endOfDay = startOfDay(addDays(t, 1));
+      const avail = (endOfDay - t) / 60000;
+      if (avail >= left) { t = addMinutes(t, left); left = 0; }
+      else { left -= avail; t = endOfDay; }
+    }
+    return t;
+  }
+  throw new Error(`unknown wait kind ${w.kind}`);
+}
+
+// Last day the ticket is valid (a date; valid through the end of that day), or null if the
+// state's ticket life is not verified. "Valid N days from notice" is read with the notice day
+// as day 1, which gives the earlier of the two possible readings.
+export function lastValidDay(state, notifiedAt) {
+  const l = state.life;
+  if (!l || l.kind === 'unverified' || l.status === 'unverified') return null;
+  if (l.kind === 'calendarDays') return addDays(startOfDay(notifiedAt), l.n - 1);
+  throw new Error(`unknown life kind ${l.kind}`);
+}
+
+// The date by which the crew should renew to avoid a gap. Uses the state's rule when it has
+// one; otherwise the last valid day itself.
+export function renewBy(state, lastDay, notifiedAt) {
+  if (!lastDay) return null;
+  const r = state.renew || {};
+  if (r.kind === 'businessDaysBefore') {
+    const cal = makeCalendar(state, notifiedAt || lastDay);
+    let d = lastDay;
+    let counted = 0;
+    while (counted < r.n) {
+      d = addDays(d, -1);
+      if (cal.isWorkingDay(d)) counted++;
+    }
+    return d;
+  }
+  return lastDay;
+}
+
+export function computeDeadlines(stateCode, notifiedAtStr) {
+  const state = STATES[stateCode];
+  if (!state) throw new Error(`unsupported state ${stateCode}`);
+  const notifiedAt = typeof notifiedAtStr === 'string' ? parseWall(notifiedAtStr) : notifiedAtStr;
+  if (!notifiedAt) throw new Error('bad notice date');
+  const start = legalStart(state, notifiedAt);
+  const last = lastValidDay(state, notifiedAt);
+  const renew = renewBy(state, last, notifiedAt);
+  return { state, notifiedAt, start, lastValidDay: last, renewBy: renew };
+}
+
+// Ticket status for the tracker. Dates printed on the ticket override computed estimates.
+// ticket: { state, notifiedAt, printedStart?, printedExpires?, responses: [{name, status}] }
+// response status: 'pending' | 'clear' | 'marked' | 'conflict'
+export function ticketStatus(ticket, nowStr) {
+  const now = typeof nowStr === 'string' ? parseWall(nowStr) : nowStr;
+  const est = computeDeadlines(ticket.state, ticket.notifiedAt);
+  const printedStart = parseWall(ticket.printedStart);
+  const printedExp = parseWall(ticket.printedExpires);
+  const start = printedStart || est.start;
+  const lastDay = printedExp ? startOfDay(printedExp) : est.lastValidDay;
+  const renew = printedExp ? renewBy(est.state, lastDay, est.notifiedAt) : est.renewBy;
+  const responses = ticket.responses || [];
+  const pending = responses.filter((r) => r.status === 'pending' || !r.status);
+  const conflicts = responses.filter((r) => r.status === 'conflict');
+
+  const out = {
+    start, startSource: printedStart ? 'ticket' : start ? 'estimate' : null,
+    lastValidDay: lastDay, expirySource: printedExp ? 'ticket' : lastDay ? 'estimate' : null,
+    renewBy: renew,
+    daysLeft: lastDay ? daysBetween(now, lastDay) : null,
+    pending: pending.length, conflicts: conflicts.length, responses: responses.length,
+  };
+
+  if (lastDay && startOfDay(now) > lastDay) return { ...out, code: 'expired', label: 'Expired - do not dig', canDig: false };
+  if (!start) return { ...out, code: 'unknown', label: 'Enter the start date from your ticket', canDig: false };
+  if (now < start) return { ...out, code: 'waiting', label: 'Waiting period - do not dig yet', canDig: false };
+  if (conflicts.length) return { ...out, code: 'conflict', label: 'Problem with a response - call the operator', canDig: false };
+  if (!responses.length) return { ...out, code: 'check', label: 'Check positive responses before digging', canDig: false };
+  if (pending.length) return { ...out, code: 'pending', label: `${pending.length} response${pending.length > 1 ? 's' : ''} still pending`, canDig: false };
+  if (!lastDay) return { ...out, code: 'noexpiry', label: 'Clear - enter expiration from your ticket', canDig: true };
+  if (renew && startOfDay(now) >= renew) return { ...out, code: 'renew', label: 'Renew now', canDig: true };
+  return { ...out, code: 'clear', label: 'All clear to dig', canDig: true };
+}

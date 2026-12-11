@@ -1,0 +1,282 @@
+// Locate Tracker app: tickets live in this browser (localStorage). No account needed.
+import { STATES, STATE_LIST } from './states.js';
+import { ticketStatus } from './engine.js';
+import { parseTicket } from './parse.js';
+import { buildIcs } from './ics.js';
+import { fmtDate, fmtDateTime } from './dates.js';
+
+const KEY = 'lt.tickets.v1';
+const LICENSE_KEY = 'lt.license.v1';
+const FREE_LIMIT = 3;
+const $ = (sel, el = document) => el.querySelector(sel);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+function load() {
+  try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch { return []; }
+}
+function save(list) {
+  try { localStorage.setItem(KEY, JSON.stringify(list)); } catch { alert('Could not save on this device (storage is blocked or full).'); }
+}
+function license() { try { return localStorage.getItem(LICENSE_KEY); } catch { return null; } }
+
+// "Now" as wall-clock time in the ticket state's time zone.
+export function nowIn(tz, at = new Date()) {
+  const parts = Object.fromEntries(new Intl.DateTimeFormat('en-US', {
+    timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+  }).formatToParts(at).map((p) => [p.type, p.value]));
+  return `${parts.year}-${parts.month}-${parts.day}T${parts.hour}:${parts.minute}`;
+}
+const testNow = new URLSearchParams(location.search).get('now'); // for tests and demos
+const nowFor = (t) => testNow || nowIn(STATES[t.state].tz);
+
+const URGENCY = { expired: 0, conflict: 1, renew: 2, pending: 3, check: 4, unknown: 5, waiting: 6, noexpiry: 7, clear: 8 };
+
+function withStatus(list) {
+  return list.map((t) => ({ t, s: ticketStatus(t, nowFor(t)) }));
+}
+const fmtD = (d) => (d ? fmtDate(d) : '—');
+const fmtDT = (d) => (d ? (d.getUTCHours() || d.getUTCMinutes() ? fmtDateTime(d) : fmtDate(d)) : '—');
+const srcNote = (src) => (src === 'estimate' ? '<span class="est">estimate - check your ticket</span>' : src === 'ticket' ? '<span class="est">from ticket</span>' : '');
+
+function daysLeftText(s) {
+  if (s.daysLeft == null) return '';
+  if (s.daysLeft < 0) return 'expired';
+  if (s.daysLeft === 0) return 'last day today';
+  return `${s.daysLeft} day${s.daysLeft === 1 ? '' : 's'} left`;
+}
+
+function renderList() {
+  const items = withStatus(load()).sort((a, b) => URGENCY[a.s.code] - URGENCY[b.s.code]);
+  const view = $('#view');
+  const active = items.filter((x) => x.s.code !== 'expired').length;
+  view.innerHTML = `
+    <div class="row" style="justify-content:space-between">
+      <h1 style="margin:8px 0">Your tickets</h1>
+      <div class="row">
+        <a class="btn primary" href="#/new" id="add-btn">+ Add ticket</a>
+        ${items.length ? '<button class="btn" id="ics-btn" title="Add start, renew and expiry dates to your phone calendar">Calendar reminders</button>' : ''}
+      </div>
+    </div>
+    ${!license() ? `<p class="note">Free plan: ${active}/${FREE_LIMIT} active tickets. <a href="/#pricing">Upgrade</a> for unlimited.</p>` : ''}
+    ${items.length ? items.map(({ t, s }) => `
+      <article class="card ticket" data-id="${esc(t.id)}">
+        <div class="row" style="justify-content:space-between">
+          <span class="badge s-${s.code}">${esc(s.label)}</span>
+          <span class="meta">${esc(STATES[t.state].name)} · ${esc(daysLeftText(s))}</span>
+        </div>
+        <h3>${esc(t.job || t.address || 'Untitled job')}</h3>
+        <div class="meta">Ticket ${esc(t.ticketNumber || '—')}${t.address && t.job ? ' · ' + esc(t.address) : ''}</div>
+        <div class="dates">
+          <div><b>Dig from</b>${fmtDT(s.start)} ${srcNote(s.startSource)}</div>
+          <div><b>Renew by</b>${fmtD(s.renewBy)}</div>
+          <div><b>Last valid day</b>${fmtD(s.lastValidDay)} ${srcNote(s.expirySource)}</div>
+        </div>
+        <div class="meta">${s.responses ? `${s.responses - s.pending - s.conflicts}/${s.responses} utilities responded` : 'No utilities listed yet'}</div>
+        <div class="row" style="margin-top:10px">
+          <a class="btn small primary" href="#/site/${encodeURIComponent(t.id)}">Job-site view</a>
+          <a class="btn small" href="#/edit/${encodeURIComponent(t.id)}">Edit</a>
+        </div>
+      </article>`).join('') : `
+      <div class="card empty">
+        <p><b>No tickets yet.</b></p>
+        <p>Add a ticket after you call 811 or submit online. Paste the confirmation email and we'll fill in what we can.</p>
+        <a class="btn primary" href="#/new">Add your first ticket</a>
+      </div>`}
+    <p class="note">Tickets are saved on this device only. Dates marked "estimate" come from our reading of the state's rules; the dates on your actual ticket always win.</p>`;
+  const icsBtn = $('#ics-btn');
+  if (icsBtn) icsBtn.onclick = () => downloadIcs(items);
+}
+
+function downloadIcs(items) {
+  const ics = buildIcs(items.filter((x) => x.s.code !== 'expired').map(({ t, s }) => ({ ticket: t, status: s })));
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }));
+  a.download = '811-tickets.ics';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+}
+
+const RESP_OPTS = [['pending', 'Pending'], ['marked', 'Marked'], ['clear', 'Clear / no conflict'], ['conflict', 'Problem']];
+function respRow(r = { name: '', status: 'pending' }) {
+  return `<div class="resp"><input aria-label="Utility name" placeholder="Utility (e.g. gas, AT&T)" value="${esc(r.name)}">
+    <select aria-label="Response">${RESP_OPTS.map(([v, l]) => `<option value="${v}" ${r.status === v ? 'selected' : ''}>${l}</option>`).join('')}</select>
+    <button type="button" class="btn small danger" aria-label="Remove">✕</button></div>`;
+}
+
+function renderForm(id) {
+  const list = load();
+  const existing = id ? list.find((t) => t.id === id) : null;
+  if (id && !existing) { location.hash = '#/'; return; }
+  if (!existing && !license()) {
+    const active = withStatus(list).filter((x) => x.s.code !== 'expired').length;
+    if (active >= FREE_LIMIT) {
+      $('#view').innerHTML = `<div class="card"><h1>Free plan limit reached</h1>
+        <p>The free plan tracks ${FREE_LIMIT} active tickets. Expired tickets don't count. Upgrade for unlimited tickets.</p>
+        <div class="row"><a class="btn primary" href="/#pricing">See plans</a><a class="btn" href="#/">Back</a></div></div>`;
+      return;
+    }
+  }
+  const t = existing || { state: 'TX', responses: [] };
+  const opt = STATE_LIST.map((s) => `<option value="${s.code}" ${t.state === s.code ? 'selected' : ''}>${esc(s.name)}</option>`).join('');
+  $('#view').innerHTML = `
+    <h1>${existing ? 'Edit ticket' : 'Add a ticket'}</h1>
+    <form id="tform" class="card" autocomplete="off">
+      <label for="paste">Paste the ticket email or portal text <small>(optional)</small></label>
+      <textarea id="paste" placeholder="Paste your 811 confirmation here and press Fill in"></textarea>
+      <div class="row" style="margin:8px 0 16px"><button type="button" class="btn" id="fill">Fill in from paste</button><span id="fillmsg" class="note"></span></div>
+      <div class="grid2">
+        <div><label for="state">State</label><select id="state" name="state">${opt}</select></div>
+        <div><label for="ticketNumber">Ticket number</label><input id="ticketNumber" name="ticketNumber" value="${esc(t.ticketNumber)}" inputmode="text"></div>
+        <div><label for="job">Job name <small>(customer, job #)</small></label><input id="job" name="job" value="${esc(t.job)}"></div>
+        <div><label for="address">Dig site address</label><input id="address" name="address" value="${esc(t.address)}"></div>
+        <div><label for="notifiedAt">When you called / submitted</label><input type="datetime-local" id="notifiedAt" name="notifiedAt" value="${esc(t.notifiedAt)}" required></div>
+        <div><label for="printedStart">Start date on ticket <small>(if shown)</small></label><input type="datetime-local" id="printedStart" name="printedStart" value="${esc(t.printedStart)}"></div>
+        <div><label for="printedExpires">Expiration on ticket <small>(if shown)</small></label><input type="date" id="printedExpires" name="printedExpires" value="${esc((t.printedExpires || '').slice(0, 10))}"></div>
+      </div>
+      <div id="preview" class="warnbox" style="margin-top:12px" aria-live="polite"></div>
+      <h2>Utility responses</h2>
+      <p class="note">List each utility on the ticket and update as they respond.</p>
+      <div id="resps">${(t.responses || []).map(respRow).join('')}</div>
+      <button type="button" class="btn small" id="addresp">+ Add utility</button>
+      <label for="notes" style="margin-top:16px">Notes</label>
+      <input id="notes" name="notes" value="${esc(t.notes)}">
+      <div class="row" style="margin-top:16px">
+        <button class="btn primary" type="submit">Save ticket</button>
+        <a class="btn" href="#/">Cancel</a>
+        ${existing ? '<button type="button" class="btn danger" id="del">Delete</button>' : ''}
+      </div>
+    </form>`;
+
+  const form = $('#tform');
+  const readForm = () => ({
+    ...t,
+    state: form.state.value,
+    ticketNumber: form.ticketNumber.value.trim(),
+    job: form.job.value.trim(),
+    address: form.address.value.trim(),
+    notifiedAt: form.notifiedAt.value,
+    printedStart: form.printedStart.value || undefined,
+    printedExpires: form.printedExpires.value || undefined,
+    notes: form.notes.value.trim(),
+    responses: [...form.querySelectorAll('.resp')].map((row) => ({ name: $('input', row).value.trim(), status: $('select', row).value })).filter((r) => r.name),
+  });
+  const preview = () => {
+    const d = readForm();
+    if (!d.notifiedAt) { $('#preview').innerHTML = 'Enter when you called or submitted to see the dates.'; return; }
+    const s = ticketStatus(d, nowFor(d));
+    const st = STATES[d.state];
+    $('#preview').innerHTML = `<b>${esc(st.name)}:</b> dig from <b>${fmtDT(s.start)}</b> ${srcNote(s.startSource)} · renew by <b>${fmtD(s.renewBy)}</b> · last valid day <b>${fmtD(s.lastValidDay)}</b> ${srcNote(s.expirySource)}
+      ${st.conflicts.length ? `<br><span class="note">Sources disagree for ${esc(st.name)}: ${esc(st.conflicts[0])}</span>` : ''}
+      ${!s.lastValidDay ? `<br><span class="note">${esc(st.life.text)}</span>` : ''}`;
+  };
+  form.addEventListener('input', preview);
+  form.addEventListener('change', preview);
+  preview();
+
+  $('#addresp').onclick = () => { $('#resps').insertAdjacentHTML('beforeend', respRow()); };
+  $('#resps').addEventListener('click', (e) => { if (e.target.closest('.btn.danger')) { e.target.closest('.resp').remove(); preview(); } });
+  $('#fill').onclick = () => {
+    const p = parseTicket($('#paste').value);
+    const got = [];
+    if (p.state) { form.state.value = p.state; got.push('state'); }
+    for (const k of ['ticketNumber', 'address', 'notifiedAt', 'printedStart']) if (p[k]) { form[k].value = p[k]; got.push(k); }
+    if (p.printedExpires) { form.printedExpires.value = p.printedExpires.slice(0, 10); got.push('expiration'); }
+    if (p.responses) { $('#resps').innerHTML = p.responses.map(respRow).join(''); got.push(`${p.responses.length} utilities`); }
+    $('#fillmsg').textContent = got.length ? `Filled: ${got.join(', ')}. Check every field against your ticket.` : "Couldn't recognize this format. Please type the fields in.";
+    preview();
+  };
+  if ($('#del')) $('#del').onclick = () => {
+    if (!confirm('Delete this ticket?')) return;
+    save(load().filter((x) => x.id !== id));
+    location.hash = '#/';
+  };
+  form.onsubmit = (e) => {
+    e.preventDefault();
+    const d = readForm();
+    if (!d.notifiedAt) { form.notifiedAt.focus(); return; }
+    const all = load();
+    if (existing) all[all.findIndex((x) => x.id === id)] = d;
+    else all.push({ ...d, id: Math.random().toString(36).slice(2, 10) + Date.now().toString(36) });
+    save(all);
+    location.hash = '#/';
+  };
+}
+
+function ruleLine(rule) {
+  return `${esc(rule.text)} <span class="tag ${rule.status}">${rule.status === 'excerpt' ? 'search excerpt, pending official text' : rule.status}</span>`;
+}
+
+function renderSite(id) {
+  const all = load();
+  const t = all.find((x) => x.id === id);
+  if (!t) { location.hash = '#/'; return; }
+  const s = ticketStatus(t, nowFor(t));
+  const st = STATES[t.state];
+  $('#view').innerHTML = `
+    <div class="site">
+      <a href="#/" class="note">← All tickets</a>
+      <div class="card">
+        <span class="badge s-${s.code}">${s.canDig ? 'OK' : 'STOP'}</span>
+        <div class="big">${esc(s.label)}</div>
+        <div class="tnum">#${esc(t.ticketNumber || '—')}</div>
+        <div>${esc(t.job || '')}</div>
+        <div class="meta">${esc(t.address || '')}${t.address ? ` · <a href="https://maps.google.com/?q=${encodeURIComponent(t.address)}" target="_blank" rel="noopener">map</a>` : ''}</div>
+        <div class="dates">
+          <div><b>Dig from</b>${fmtDT(s.start)} ${srcNote(s.startSource)}</div>
+          <div><b>Renew by</b>${fmtD(s.renewBy)}</div>
+          <div><b>Last valid day</b>${fmtD(s.lastValidDay)} ${srcNote(s.expirySource)}</div>
+        </div>
+        <div class="row"><a class="btn primary" href="tel:811">Call 811</a><a class="btn" href="${esc(st.centerUrl)}" target="_blank" rel="noopener">${esc(st.center.split(' (')[0])} site</a></div>
+      </div>
+      <div class="card">
+        <h2 style="margin-top:0">Utility responses</h2>
+        <div id="site-resps">${(t.responses || []).length ? t.responses.map((r, i) => `
+          <div class="resp"><span>${esc(r.name)}</span>
+            <select data-i="${i}" aria-label="Response from ${esc(r.name)}">${RESP_OPTS.map(([v, l]) => `<option value="${v}" ${r.status === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div>`).join('')
+            : '<p class="note">No utilities listed. <a href="#/edit/' + encodeURIComponent(t.id) + '">Add them</a> from your ticket.</p>'}</div>
+      </div>
+      <div class="card">
+        <h2 style="margin-top:0">${esc(st.name)} reminders</h2>
+        <p><b>Tolerance zone:</b> ${ruleLine(st.tolerance)}</p>
+        <p><b>Positive response:</b> ${ruleLine(st.positiveResponse)}</p>
+        <p><b>Renewal:</b> ${ruleLine(st.renew)}</p>
+        <p class="note">Full rules and sources: <a href="/states/${st.slug}.html">${esc(st.name)} 811 rules</a>. Not legal advice. Your ticket and your one-call center are the authority.</p>
+      </div>
+      ${t.notes ? `<div class="card"><b>Notes:</b> ${esc(t.notes)}</div>` : ''}
+    </div>`;
+  $('#site-resps').addEventListener('change', (e) => {
+    const i = +e.target.dataset.i;
+    const list = load();
+    const tt = list.find((x) => x.id === id);
+    tt.responses[i].status = e.target.value;
+    save(list);
+    renderSite(id);
+  });
+}
+
+function route() {
+  const h = location.hash || '#/';
+  let m;
+  if (h === '#/new') renderForm(null);
+  else if ((m = /^#\/edit\/(.+)$/.exec(h))) renderForm(decodeURIComponent(m[1]));
+  else if ((m = /^#\/site\/(.+)$/.exec(h))) renderSite(decodeURIComponent(m[1]));
+  else renderList();
+  window.scrollTo(0, 0);
+}
+
+// Return from Stripe Checkout: exchange the session for a license token.
+async function claimLicense() {
+  const sid = new URLSearchParams(location.search).get('session_id');
+  if (!sid) return;
+  try {
+    const r = await fetch(`/api/license?session_id=${encodeURIComponent(sid)}`);
+    const j = await r.json();
+    if (j.token) { localStorage.setItem(LICENSE_KEY, j.token); history.replaceState(null, '', '/app.html#/'); }
+  } catch { /* offline or static hosting: ignore */ }
+}
+
+if (typeof window !== 'undefined' && document.getElementById('view')) {
+  window.addEventListener('hashchange', route);
+  claimLicense().finally(route);
+}

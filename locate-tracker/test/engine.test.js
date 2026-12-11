@@ -1,0 +1,113 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { computeDeadlines, ticketStatus } from '../web/js/engine.js';
+import { ymd, ymdhm } from '../web/js/dates.js';
+import { STATES } from '../web/js/states.js';
+import { holidaySet } from '../web/js/holidays.js';
+
+const d = (state, at) => computeDeadlines(state, at);
+
+test('every rule has a status and sources unless unverified', () => {
+  for (const s of Object.values(STATES)) {
+    for (const key of ['wait', 'maxAdvance', 'life', 'renew', 'positiveResponse', 'tolerance']) {
+      const r = s[key];
+      assert.ok(r, `${s.code}.${key} missing`);
+      assert.ok(['excerpt', 'official', 'conflict', 'unverified'].includes(r.status), `${s.code}.${key} status`);
+      assert.ok(r.text, `${s.code}.${key} text`);
+      if (r.status !== 'unverified') assert.ok(r.sources.length > 0, `${s.code}.${key} needs a source`);
+      for (const src of r.sources) assert.match(src.url, /^https:\/\//);
+    }
+    if (s.conflicts.length) assert.ok(['wait', 'life'].some((k) => s[k].status === 'conflict'), `${s.code} conflict flagged`);
+  }
+});
+
+test('holidays: federal observance shifts', () => {
+  const h = holidaySet({ names: ['independenceDay', 'christmasDay', 'thanksgiving', 'memorialDay'], observe: 'federal' }, 2026, 2027);
+  assert.ok(h.has('2026-07-03')); // July 4 2026 is a Saturday
+  assert.ok(h.has('2027-07-05')); // July 4 2027 is a Sunday
+  assert.ok(h.has('2026-11-26'));
+  assert.ok(h.has('2026-05-25'));
+  assert.ok(h.has('2027-12-24')); // Christmas 2027 is Saturday
+});
+
+test('CA: 2 working days, notice day excluded', () => {
+  // Mon Mar 2 2026 notice -> Tue, Wed count -> earliest Thu Mar 5
+  assert.equal(ymdhm(d('CA', '2026-03-02T15:00').start), '2026-03-05T00:00');
+  // Thu notice -> Fri, Mon -> Tue
+  assert.equal(ymd(d('CA', '2026-03-05T09:00').start), '2026-03-10');
+  // Fri notice -> Mon, Tue -> Wed
+  assert.equal(ymd(d('CA', '2026-03-06T09:00').start), '2026-03-11');
+});
+
+test('CA: 28-day life read conservatively (notice day = day 1)', () => {
+  const r = d('CA', '2026-03-02T15:00');
+  assert.equal(ymd(r.lastValidDay), '2026-03-29');
+  assert.equal(ymd(r.renewBy), '2026-03-29');
+});
+
+test('FL: 2 full business days, skips holidays', () => {
+  // Wed Nov 25 2026: Thanksgiving Thu 26 and day after Fri 27 skipped -> Mon 30, Tue Dec 1 -> Wed Dec 2
+  assert.equal(ymd(d('FL', '2026-11-25T10:00').start), '2026-12-02');
+  assert.equal(ymd(d('FL', '2026-11-25T10:00').lastValidDay), '2026-12-24');
+});
+
+test('waiting period rolls past a weekend to a working day', () => {
+  // FL Wed notice -> Thu, Fri counted -> next working day is Mon, not Sat
+  assert.equal(ymd(d('FL', '2026-03-04T10:00').start), '2026-03-09');
+});
+
+test('TX: 48 hours excluding weekends', () => {
+  assert.equal(ymdhm(d('TX', '2026-03-02T10:30').start), '2026-03-04T10:30'); // Mon -> Wed
+  assert.equal(ymdhm(d('TX', '2026-03-06T15:00').start), '2026-03-10T15:00'); // Fri -> Tue
+  assert.equal(ymdhm(d('TX', '2026-03-07T11:00').start), '2026-03-11T00:00'); // Sat notice -> clock starts Mon
+  assert.equal(ymd(d('TX', '2026-03-02T10:30').lastValidDay), '2026-03-15');
+});
+
+test('GA: 3 business days wait, renew 3 business days before expiry', () => {
+  const r = d('GA', '2026-03-02T08:00'); // Mon
+  assert.equal(ymd(r.start), '2026-03-06'); // Tue Wed Thu -> Fri
+  assert.equal(ymd(r.lastValidDay), '2026-03-31');
+  assert.equal(ymd(r.renewBy), '2026-03-26'); // Tue 31 -> Mon 30, Fri 27, Thu 26
+});
+
+test('NC: unverified ticket life is never guessed', () => {
+  const r = d('NC', '2026-03-02T08:00');
+  assert.equal(ymd(r.start), '2026-03-06');
+  assert.equal(r.lastValidDay, null);
+  assert.equal(r.renewBy, null);
+});
+
+test('ticketStatus walks through the life of a ticket', () => {
+  const t = { state: 'CA', notifiedAt: '2026-03-02T15:00', responses: [{ name: 'PG&E', status: 'pending' }, { name: 'AT&T', status: 'clear' }] };
+  assert.equal(ticketStatus(t, '2026-03-03T08:00').code, 'waiting');
+  assert.equal(ticketStatus(t, '2026-03-05T08:00').code, 'pending');
+  t.responses[0].status = 'marked';
+  assert.equal(ticketStatus(t, '2026-03-05T08:00').code, 'clear');
+  assert.equal(ticketStatus(t, '2026-03-05T08:00').canDig, true);
+  assert.equal(ticketStatus(t, '2026-03-29T08:00').code, 'renew');
+  assert.equal(ticketStatus(t, '2026-03-30T08:00').code, 'expired');
+  t.responses[1].status = 'conflict';
+  assert.equal(ticketStatus(t, '2026-03-05T08:00').code, 'conflict');
+});
+
+test('printed ticket dates override estimates', () => {
+  const t = { state: 'TX', notifiedAt: '2026-03-02T10:30', printedStart: '2026-03-05T07:00', printedExpires: '2026-03-20', responses: [{ name: 'x', status: 'clear' }] };
+  const s = ticketStatus(t, '2026-03-04T12:00');
+  assert.equal(s.code, 'waiting');
+  assert.equal(s.startSource, 'ticket');
+  assert.equal(ymd(s.lastValidDay), '2026-03-20');
+  assert.equal(s.expirySource, 'ticket');
+  assert.equal(ticketStatus(t, '2026-03-18T12:00').code, 'clear');
+  assert.equal(ticketStatus(t, '2026-03-21T00:01').code, 'expired');
+});
+
+test('no responses recorded means "check", not clear', () => {
+  const s = ticketStatus({ state: 'FL', notifiedAt: '2026-03-02T10:00', responses: [] }, '2026-03-10T10:00');
+  assert.equal(s.code, 'check');
+  assert.equal(s.canDig, false);
+});
+
+test('NC without printed expiry: clear but asks for the expiry', () => {
+  const s = ticketStatus({ state: 'NC', notifiedAt: '2026-03-02T10:00', responses: [{ name: 'Duke', status: 'clear' }] }, '2026-03-10T10:00');
+  assert.equal(s.code, 'noexpiry');
+});
