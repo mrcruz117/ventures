@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, extname } from 'node:path';
 import { openDb, formatCode } from './db.js';
-import { evaluate, coolingStatus, cleanOverrides } from './rules.js';
+import { evaluate, coolingStatus, cleanOverrides, toF, showT } from './rules.js';
 import { billingConfig, canLog, createCheckout, createPortal, verifyWebhook, applyEvent } from './billing.js';
 import { localDate, startOfLocalDay, addDays } from './time.js';
 import * as V from './views.js';
@@ -134,9 +134,11 @@ export function createApp({ dbPath = ':memory:', env = process.env, now = () => 
         const flash = takeFlash(req, res) || (url.searchParams.get('billing') === 'success' ? { text: 'Subscribed. Thanks!' } : null);
         return send(res, 200, V.ownerDash({
           loc, user, base, todayEntries: db.entries(loc.id, a, b), cooling: db.openCooling(loc.id), equipment: db.equipment(loc.id),
-          tasks: db.tasks(loc.id), billing, canLogNow: canLog(loc, billing, t), flash, now: t,
+          tasks: db.tasks(loc.id), counts: db.counts(loc.id), billing, canLogNow: canLog(loc, billing, t), flash, now: t,
         }));
       }
+      if (method === 'GET' && path === '/app/poster') db.markSeen(loc, 'poster');
+      if (method === 'GET' && path === '/app/report') db.markSeen(loc, 'report');
       if (method === 'GET' && path === '/app/poster') return send(res, 200, V.posterPage({ loc, kurl: `${base}/k/${formatCode(loc.kitchen_token)}` }));
       if (method === 'GET' && (path === '/app/report' || path === '/app/report.csv')) {
         const today = localDate(t, loc.tz);
@@ -166,6 +168,7 @@ export function createApp({ dbPath = ':memory:', env = process.env, now = () => 
             const fields = {};
             if (f.name && f.name.trim()) fields.name = f.name.trim().slice(0, 80);
             if (f.tz) { try { new Intl.DateTimeFormat('en', { timeZone: f.tz }); fields.tz = f.tz; } catch { throw new Error('Unknown time zone (use e.g. America/Chicago)'); } }
+            if (f.units === 'C' || f.units === 'F') fields.settings = JSON.stringify({ ...JSON.parse(loc.settings || '{}'), units: f.units });
             db.updateLocation(loc.id, fields);
           } else if (path === '/app/billing/checkout') {
             if (!billing.enabled) throw new Error('Billing is not enabled on this server');
@@ -223,6 +226,8 @@ export function createApp({ dbPath = ':memory:', env = process.env, now = () => 
               if (!eq || eq.kind === 'hot_hold') throw new Error('Choose a cooler or freezer');
               entryType = eq.kind;
             } else if (type !== 'sanitizer' && !String(f.item || '').trim()) throw new Error('Enter the food item');
+            const u = V.unitsOf(loc);
+            f.temp = toF(f.temp, u); f.waterTemp = toF(f.waterTemp, u);
             const input = { temp: f.temp, category: f.category, roast: f.roast === '1', intact: f.intact === '1', chemical: f.chemical, ppm: f.ppm, waterTemp: f.waterTemp, labelMin: f.labelMin, labelMax: f.labelMax };
             const r = evaluate(entryType, input, db.limits(loc));
             let ca = f.corrective_action === 'other' ? '' : String(f.corrective_action || '').trim();
@@ -238,7 +243,7 @@ export function createApp({ dbPath = ':memory:', env = process.env, now = () => 
               status: r.status, limit_text: r.limit, cite: r.cite, message: r.message, corrective_action: ca || null, note: note || null, initials,
             }, t);
             const what = eq ? eq.name : (f.item || V.LOG_TYPES[type].label);
-            const reading = type === 'sanitizer' ? `${f.ppm} ppm` : `${f.temp}°F`;
+            const reading = type === 'sanitizer' ? `${f.ppm} ppm` : showT(f.temp, u);
             return redirect(res, `/k/${k}`, { 'Set-Cookie': [remember(initials), flashCookie(`Saved: ${what} ${reading} (${r.status === 'ok' ? 'OK' : r.status === 'warn' ? 'check' : 'out of range, action recorded'})`, r.status)] });
           } catch (e) {
             return send(res, 400, V.logForm({ loc, k, type, equipment, values, error: e.message }));
@@ -260,7 +265,7 @@ export function createApp({ dbPath = ':memory:', env = process.env, now = () => 
       if (sub === '/cooling/new') {
         if (method === 'GET') return send(res, 200, V.coolingNew({ loc, k, values: defaults }));
         const f = formObj(await readBody(req));
-        const initials = cleanInitials(f.initials); const temp = Number(f.temp); const item = String(f.item || '').trim().slice(0, 80);
+        const initials = cleanInitials(f.initials); const temp = Number(toF(f.temp, V.unitsOf(loc))); const item = String(f.item || '').trim().slice(0, 80);
         const err = !item ? 'Enter the food item' : !initials ? 'Enter your initials' : (f.temp === '' || !Number.isFinite(temp) || temp < -60 || temp > 500) ? 'Enter the starting temperature' : null;
         if (err) return send(res, 400, V.coolingNew({ loc, k, values: f, error: err }));
         const id = db.startCooling(loc.id, { item, ambient: f.ambient === '1', startTemp: temp, initials }, t);
@@ -280,7 +285,7 @@ export function createApp({ dbPath = ':memory:', env = process.env, now = () => 
           db.closeCooling(b.id, 'fail', ca, String(f.note || '').slice(0, 300), t);
           return redirect(res, `/k/${k}`, { 'Set-Cookie': flashCookie(`Cooling batch closed: ${b.item}`, 'fail') });
         }
-        const temp = Number(f.temp);
+        const temp = Number(toF(f.temp, V.unitsOf(loc)));
         if (!initials || f.temp === '' || !Number.isFinite(temp)) return send(res, 400, V.coolingView({ loc, k, b, st: stOf(b), values: f, error: 'Enter temperature and initials', now: t }));
         db.addCoolingReading(b.id, temp, initials, t);
         const nb = db.coolingBatch(loc.id, b.id);
@@ -309,8 +314,8 @@ function csvCell(v) { const s = String(v ?? ''); return /[",\n]/.test(s) ? `"${s
 export function toCsv(entries, batches, loc) {
   const iso = (ms) => new Date(ms).toISOString();
   const rows = [['timestamp_utc', 'log', 'what', 'reading', 'status', 'limit', 'source', 'corrective_action', 'note', 'initials']];
-  for (const e of entries) rows.push([iso(e.created_at), V.TYPE_LABEL[e.type] || e.type, V.entryWhat(e), V.entryValue(e), e.status, e.limit_text, e.cite, e.corrective_action, e.note, e.initials]);
-  for (const b of batches) for (const r of b.readings) rows.push([iso(r.at), 'Cooling', b.item, `${r.temp}°F`, b._status || b.status, b.ambient ? '41°F within 4 h' : '70°F within 2 h; 41°F within 6 h', 'FDA Food Code 2022 §3-501.14', b.corrective_action, b.note, r.initials]);
+  for (const e of entries) rows.push([iso(e.created_at), V.TYPE_LABEL[e.type] || e.type, V.entryWhat(e), V.entryValue(e, V.unitsOf(loc)), e.status, e.limit_text, e.cite, e.corrective_action, e.note, e.initials]);
+  for (const b of batches) for (const r of b.readings) rows.push([iso(r.at), 'Cooling', b.item, showT(r.temp, V.unitsOf(loc)), b._status || b.status, b.ambient ? '41°F within 4 h' : '70°F within 2 h; 41°F within 6 h', 'FDA Food Code 2022 §3-501.14', b.corrective_action, b.note, r.initials]);
   return rows.map((r) => r.map(csvCell).join(',')).join('\n') + '\n';
 }
 

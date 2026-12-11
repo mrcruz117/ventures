@@ -1,5 +1,25 @@
 # Build log (newest first)
 
+## 2026-12-11 · Iteration 4: °C mode, onboarding checklist, 2 guides
+
+Shipped
+- **°C mode** (owner Settings → Temperature units). Staff enter °C; the server converts to °F,
+  stores °F (so limits and citations stay exact) and every screen, report and CSV shows °C.
+  Live preview converts too. Tests cover boundaries (74°C = 165.2°F passes poultry, 73°C fails).
+- **Onboarding checklist** on the owner dashboard (print poster → first cooler check → cooking or
+  cooling entry → open the report). Hides itself when all four are done.
+- **New guides**: date marking / 7-day rule (§3-501.17, §3-501.18), catering transport temperatures.
+  Total: 9 guides + 7 printable logs.
+- Tests: 28 unit/integration + e2e at desktop and 390px. All green.
+
+Next
+- Offline queue: service worker that saves entries when there's no signal (walk-ins, trucks)
+  and syncs later. Server needs an idempotency key per entry.
+- Email reminders (blocked on email provider; build the code path, off until configured).
+- Owner "week at a glance" grid (units × days) for spotting gaps before an inspection.
+- SEO: handwashing sink rules, ice machine cleaning, state-by-state Food Code adoption table
+  (needs careful sourcing).
+
 ## 2026-12-11 · Iteration 3: short kitchen codes, local limits, owner alerts, 3 guides
 
 Shipped

@@ -34,7 +34,7 @@ async function signup(s) {
 
 test('public pages render', async () => {
   const s = await start();
-  for (const p of ['/', '/free-logs', '/guides', '/logs/cooling-log', '/logs/food-temperature-log', '/guides/safe-holding-temperatures', '/sitemap.xml', '/robots.txt', '/terms', '/privacy', '/manifest.webmanifest', '/icon.svg', '/logs/receiving-log', '/guides/thermometer-calibration', '/guides/time-as-public-health-control', '/guides/food-truck-health-inspection-checklist', '/style.css', '/rules.js', '/form.js']) {
+  for (const p of ['/', '/free-logs', '/guides', '/logs/cooling-log', '/logs/food-temperature-log', '/guides/safe-holding-temperatures', '/sitemap.xml', '/robots.txt', '/terms', '/privacy', '/manifest.webmanifest', '/icon.svg', '/logs/receiving-log', '/guides/thermometer-calibration', '/guides/time-as-public-health-control', '/guides/food-truck-health-inspection-checklist', '/guides/date-marking-7-day-rule', '/guides/catering-food-transport-temperatures', '/style.css', '/rules.js', '/form.js']) {
     const r = await s.req(p);
     assert.equal(r.status, 200, p);
   }
@@ -187,4 +187,38 @@ test('short kitchen codes: case/hyphen insensitive; local limits; brute-force gu
   assert.match(dash.text, /between 32 and 45/);
   for (let i = 0; i < 30; i++) await s.req(`/k/WRONG${i}`);
   assert.equal((await s.req('/k/WRONGXX')).status, 429);
+});
+
+test('Celsius mode: entries in °C are converted, checked and shown in °C', async () => {
+  const s = await start();
+  const { k } = await signup(s);
+  await s.req('/app/settings', { method: 'POST', form: { units: 'C' } });
+  let r = await s.req(`/k/${k}/log/cold_hold`);
+  assert.match(r.text, /Temperature °C/);
+  assert.match(r.text, /data-units="C"/);
+  r = await s.req(`/k/${k}/log/cold_hold`, { method: 'POST', form: { item: 'Salsa', temp: '4', initials: 'A' } });
+  assert.equal(r.status, 303, '4°C (39.2°F) is fine');
+  r = await s.req(`/k/${k}/log/cold_hold`, { method: 'POST', form: { item: 'Salsa', temp: '7', initials: 'A' } });
+  assert.equal(r.status, 422, '7°C (44.6°F) is out of range');
+  assert.match(r.text, /value="7"/, 'form keeps what the user typed');
+  r = await s.req(`/k/${k}/log/cook`, { method: 'POST', form: { item: 'Chicken', category: 'poultry', temp: '74', initials: 'A' } });
+  assert.equal(r.status, 303, '74°C = 165.2°F meets 165°F');
+  r = await s.req(`/k/${k}/log/cook`, { method: 'POST', form: { item: 'Chicken', category: 'poultry', temp: '73', initials: 'A' } });
+  assert.equal(r.status, 422, '73°C = 163.4°F is under 165°F');
+  const rep = await s.req('/app/report');
+  assert.match(rep.text, /<td>4°C<\/td>/);
+  assert.match(rep.text, /<td>74°C<\/td>/);
+});
+
+test('onboarding checklist tracks progress and disappears when done', async () => {
+  const s = await start();
+  const { k, dash } = await signup(s);
+  assert.match(dash.text, /Get set up \(0\/4\)/);
+  await s.req('/app/poster');
+  const unit = /<option value="(\d+)" data-kind="cooler"/.exec((await s.req(`/k/${k}/log/equipment`)).text)[1];
+  await s.req(`/k/${k}/log/equipment`, { method: 'POST', form: { equipment_id: unit, temp: '38', initials: 'A' } });
+  assert.match((await s.req('/app')).text, /Get set up \(2\/4\)/);
+  await s.req(`/k/${k}/cooling/new`, { method: 'POST', form: { item: 'Soup', temp: '140', initials: 'A' } });
+  await s.req('/app/report');
+  assert.doesNotMatch((await s.req('/app')).text, /Get set up/);
 });

@@ -236,6 +236,40 @@ export const GUIDES = {
       <li>Consumer advisory if you serve raw or undercooked animal food (§3-603.11).</li>
       <li>Written TPHC procedure if you hold food on time instead of temperature (§3-501.19).</li></ul>`,
   },
+  'date-marking-7-day-rule': {
+    title: 'Date Marking: the 7-Day Rule for Ready-to-Eat Food (FDA Food Code 2022)',
+    h1: 'Date marking and the 7-day rule',
+    description: 'How to date-mark ready-to-eat TCS food under FDA Food Code 2022 §3-501.17: 7 days at 41°F or below, day of prep is day 1, opened packages, and what to discard.',
+    body: () => html`
+      <p>Ready-to-eat, time/temperature control for safety (TCS) food that you make on site and hold refrigerated for more than 24 hours must be marked with the date it has to be used or thrown out (${EDITION} §3-501.17(A)).</p>
+      <h2>The rule</h2>
+      <ul><li>Hold at <strong>41°F (5°C) or below</strong> for no more than <strong>7 days</strong>.</li>
+      <li>The day you prepare it counts as <strong>day 1</strong>. Made Monday → use or discard by end of Sunday.</li>
+      <li>Commercially packaged ready-to-eat TCS food: once opened, mark it for 7 days, or the manufacturer's use-by date if that's sooner (§3-501.17(B)).</li>
+      <li>Mixing ingredients? The mix takes the date of the <strong>earliest</strong>-prepared ingredient (§3-501.17(C)).</li>
+      <li>Food past its date, or with no date when it needs one, must be discarded (§3-501.18).</li></ul>
+      <h2>Making it easy</h2>
+      <ul><li>Use day-dot labels or masking tape with the discard day, not just the prep day.</li>
+      <li>Check dates during your opening cooler check; it's a common inspection finding.</li>
+      <li>Some foods are exempt (for example certain hard cheeses and shellstock; see §3-501.17 for the list). Ask your inspector if unsure.</li></ul>`,
+  },
+  'catering-food-transport-temperatures': {
+    title: 'Catering Food Transport Temperatures: Keeping Food Hot and Cold Off-Site',
+    h1: 'Catering: keeping food hot and cold in transport',
+    description: 'Catering and off-site events: hold hot food at 135°F+ and cold food at 41°F or below in transport (FDA Food Code 2022), check temperatures on arrival, and what to log.',
+    body: () => html`
+      <p>The holding limits don't stop when food leaves the kitchen. Under the ${EDITION}, TCS food must stay at <strong>135°F (57°C) or above</strong> or <strong>41°F (5°C) or below</strong> (§3-501.16), unless you're using time as a public health control under written procedures (§3-501.19).</p>
+      <h2>Before you leave</h2>
+      <ul><li>Cook or reheat to the required temperature (165°F for food that was cooked and cooled, §3-403.11) and log it.</li>
+      <li>Preheat insulated carriers with hot water; pre-chill coolers. Pack full; air gaps lose heat.</li>
+      <li>Record the departure temperature of each item.</li></ul>
+      <h2>On arrival and during service</h2>
+      <ul><li>Probe each item on arrival and every 2 hours during the event.</li>
+      <li>Hot food below 135°F: reheat to 165°F if possible on site, otherwise discard. Cold food above 41°F: re-chill if it's been under 2 hours, otherwise discard.</li>
+      <li>If you hold on time instead (4-hour TPHC), label each pan with the discard time and throw out leftovers.</li></ul>
+      <h2>Records</h2>
+      <p>Log departure, arrival and holding checks with corrective actions. ${BRAND} does this on a phone; the free <a href="/logs/hot-holding-log">hot holding log</a> works on paper.</p>`,
+  },
 };
 
 export function freeLogsIndex(base) {

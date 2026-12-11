@@ -1,9 +1,10 @@
 // Live pass/fail preview on log forms. Uses the same rules module as the server.
-import { evaluate } from '/rules.js';
+import { evaluate, toF } from '/rules.js';
 
 const form = document.getElementById('logform');
 if (form) {
   const type = form.dataset.type;
+  const units = form.dataset.units === 'C' ? 'C' : 'F';
   let limits = {};
   try { limits = JSON.parse(form.dataset.limits || '{}'); } catch {}
   const verdict = document.getElementById('verdict');
@@ -22,7 +23,7 @@ if (form) {
     const hasValue = type === 'sanitizer' ? f.ppm !== '' : f.temp !== '';
     if (!hasValue) { verdict.classList.add('hidden'); return; }
     let r;
-    try { r = evaluate(t, { ...f, roast: f.roast === '1', intact: f.intact === '1' }, limits); } catch { verdict.classList.add('hidden'); return; }
+    try { r = evaluate(t, { ...f, temp: toF(f.temp, units), waterTemp: toF(f.waterTemp, units), roast: f.roast === '1', intact: f.intact === '1' }, limits); } catch { verdict.classList.add('hidden'); return; }
     verdict.className = `verdict ${r.status}`;
     verdict.innerHTML = `<span class="badge ${r.status}">${label[r.status]}</span> ${esc(r.message)}<small>Limit: ${esc(r.limit)} · ${esc(r.cite)}</small>`;
     const bad = r.status !== 'ok';

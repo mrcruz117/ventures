@@ -1,9 +1,10 @@
 import { html, raw, page, statusBadge, BRAND } from './html.js';
-import { OVERRIDE_BOUNDS, COOK_CATEGORIES, REHEAT_CATEGORIES, RECEIVING_CATEGORIES, CORRECTIVE_ACTIONS, EDITION, LOCAL_NOTE, COOLING, coolingStatus, fmtF } from './rules.js';
+import { OVERRIDE_BOUNDS, COOK_CATEGORIES, REHEAT_CATEGORIES, RECEIVING_CATEGORIES, CORRECTIVE_ACTIONS, EDITION, LOCAL_NOTE, COOLING, coolingStatus, fmtF, showT } from './rules.js';
 import { fmtTime, fmtDateTime } from './time.js';
 import { refTable } from './seo.js';
 import { formatCode } from './db.js';
 
+export const unitsOf = (loc) => { try { return JSON.parse(loc.settings || '{}').units === 'C' ? 'C' : 'F'; } catch { return 'F'; } };
 export const locLimits = (loc) => { try { return JSON.parse(loc.settings || '{}').limits || {}; } catch { return {}; } };
 
 export const LOG_TYPES = {
@@ -66,12 +67,12 @@ export function authPage(kind, { error, values = {} } = {}) {
   });
 }
 
-function coolingCard(b, tz, k, now) {
+function coolingCard(b, tz, k, now, u) {
   const st = coolingStatus({ startedAt: b.started_at, startTemp: b.start_temp, ambient: !!b.ambient, readings: b.readings.map((r) => ({ at: r.at, temp: r.temp })) }, now);
   const last = b.readings[b.readings.length - 1];
   return html`<li class="cool ${st.status}"><a href="/k/${k}/cooling/${b.id}">
     <strong>${b.item}</strong> ${statusBadge(st.status)}
-    <span>Last: ${last.temp}°F at ${fmtTime(last.at, tz)}</span>
+    <span>Last: ${showT(last.temp, u)} at ${fmtTime(last.at, tz)}</span>
     ${st.stage1Deadline ? html`<span>≤70°F by <b>${fmtTime(st.stage1Deadline, tz)}</b></span>` : ''}
     <span>≤41°F by <b>${fmtTime(st.finalDeadline, tz)}</b></span></a></li>`;
 }
@@ -90,10 +91,10 @@ export function kitchenHome({ loc, k, equipment, todayEntries, cooling, flash, l
       <a class="tile" href="/k/${k}/cooling/new"><span class="ico">⏱️</span>Start cooling</a>
       <a class="tile" href="/k/${k}/cleaning"><span class="ico">🧽</span>Cleaning checklist</a></nav>
     <section><h2>Cooling in progress</h2>
-      ${cooling.length ? html`<ul class="list">${cooling.map((b) => coolingCard(b, loc.tz, k, now))}</ul>` : html`<p class="muted">Nothing cooling right now.</p>`}</section>
+      ${cooling.length ? html`<ul class="list">${cooling.map((b) => coolingCard(b, loc.tz, k, now, unitsOf(loc)))}</ul>` : html`<p class="muted">Nothing cooling right now.</p>`}</section>
     <section><h2>Units checked today</h2><ul class="list">${units.map((u) => {
       const e = lastByEq.get(u.id);
-      return html`<li class="unit"><span>${u.name}</span>${e ? html`<span>${e.temp}°F · ${fmtTime(e.created_at, loc.tz)} ${statusBadge(e.status)}</span>` : html`<span class="badge none">NOT CHECKED</span>`}</li>`;
+      return html`<li class="unit"><span>${u.name}</span>${e ? html`<span>${showT(e.temp, unitsOf(loc))} · ${fmtTime(e.created_at, loc.tz)} ${statusBadge(e.status)}</span>` : html`<span class="badge none">NOT CHECKED</span>`}</li>`;
     })}</ul>
     <p class="muted">${todayEntries.length} entries today${fails ? html`, <strong class="red">${fails} out of range</strong>` : ''}.</p></section>`),
   });
@@ -118,27 +119,27 @@ export function logForm({ loc, k, type, equipment, values = {}, error, result })
   if (type === 'equipment') {
     const units = equipment.filter((e) => e.kind !== 'hot_hold');
     fields = html`<label>Unit<select name="equipment_id" id="unit" required>${units.map((u) => html`<option value="${u.id}" data-kind="${u.kind}" ${String(values.equipment_id) === String(u.id) ? raw('selected') : ''}>${u.name}</option>`)}</select></label>
-      ${tempField(values)}`;
+      ${tempField(values, unitsOf(loc))}`;
   } else if (type === 'hot_hold' || type === 'cold_hold') {
     fields = html`<label>Food item<input name="item" required maxlength="80" value="${values.item || ''}" placeholder="${type === 'hot_hold' ? 'Rice, beans…' : 'Salsa, sliced tomatoes…'}"></label>
-      ${tempField(values)}
+      ${tempField(values, unitsOf(loc))}
       ${type === 'hot_hold' ? html`<label class="check"><input type="checkbox" name="roast" value="1" ${values.roast ? raw('checked') : ''}> Whole roast cooked per §3-401.11(B) (130°F allowed)</label>` : ''}`;
   } else if (type === 'cook' || type === 'reheat') {
     const cats = type === 'cook' ? COOK_CATEGORIES : REHEAT_CATEGORIES;
     fields = html`<label>Food item<input name="item" required maxlength="80" value="${values.item || ''}" placeholder="Chicken thighs"></label>
       <label>Type of food<select name="category" required>${Object.entries(cats).map(([key, c]) => html`<option value="${key}" ${values.category === key ? raw('selected') : ''}>${c.label}: ${c.min}°F</option>`)}</select></label>
-      ${tempField(values)}`;
+      ${tempField(values, unitsOf(loc))}`;
   } else if (type === 'receive') {
     fields = html`<label>Food item<input name="item" required maxlength="80" value="${values.item || ''}" placeholder="Chicken breast, 2 cases"></label>
       <label>Supplier (optional)<input name="supplier" maxlength="60" value="${values.supplier || ''}"></label>
       <label>Type of food<select name="category" required>${Object.entries(RECEIVING_CATEGORIES).map(([key, c]) => html`<option value="${key}" ${values.category === key ? raw('selected') : ''}>${c.label}</option>`)}</select></label>
-      ${tempField(values)}
+      ${tempField(values, unitsOf(loc))}
       <label class="check"><input type="checkbox" name="intact" value="1" ${(values._posted ? values.intact === '1' : true) ? raw('checked') : ''}> Packaging intact, no signs of thawing, leaks or temperature abuse</label>`;
   } else if (type === 'sanitizer') {
     fields = html`<label>Where<input name="item" maxlength="60" value="${values.item || ''}" placeholder="3-compartment sink, bucket at prep line"></label>
       <label>Sanitizer<select name="chemical" id="chemical">${[['chlorine', 'Chlorine (bleach)'], ['quat', 'Quat (quaternary ammonium)'], ['iodine', 'Iodine']].map(([v, l]) => html`<option value="${v}" ${values.chemical === v ? raw('selected') : ''}>${l}</option>`)}</select></label>
       <label>Test strip reading (ppm)<input name="ppm" type="number" inputmode="decimal" step="any" required value="${values.ppm ?? ''}" class="temp"></label>
-      <label>Water temperature °F (optional)<input name="waterTemp" type="number" inputmode="decimal" step="any" value="${values.waterTemp ?? ''}"></label>
+      <label>Water temperature °${unitsOf(loc)} (optional)<input name="waterTemp" type="number" inputmode="decimal" step="any" value="${values.waterTemp ?? ''}"></label>
       <div id="quatlabel" class="row ${values.chemical === 'quat' ? '' : 'hidden'}"><label>Label min ppm<input name="labelMin" type="number" value="${values.labelMin ?? 200}"></label><label>Label max ppm<input name="labelMax" type="number" value="${values.labelMax ?? 400}"></label></div>`;
   }
   return page({
@@ -146,7 +147,7 @@ export function logForm({ loc, k, type, equipment, values = {}, error, result })
     body: String(html`<header class="kbar"><a href="/k/${k}">← ${loc.name}</a></header>
     <h1>${t.icon} ${t.label}</h1>
     ${error ? html`<div class="flash fail">${error}</div>` : ''}
-    <form method="post" class="stack" id="logform" data-type="${type}" data-limits="${JSON.stringify(locLimits(loc))}">
+    <form method="post" class="stack" id="logform" data-type="${type}" data-limits="${JSON.stringify(locLimits(loc))}" data-units="${unitsOf(loc)}">
       ${fields}
       <div id="verdict" class="verdict ${result ? result.status : 'hidden'}" aria-live="polite">${result ? html`${statusBadge(result.status)} ${result.message}<small>Limit: ${result.limit} · ${result.cite}</small>` : ''}</div>
       ${caFields(caType, values, result && result.status !== 'ok')}
@@ -158,8 +159,8 @@ export function logForm({ loc, k, type, equipment, values = {}, error, result })
   });
 }
 
-function tempField(values) {
-  return html`<label>Temperature °F<input name="temp" id="temp" type="number" inputmode="decimal" step="any" required value="${values.temp ?? ''}" class="temp" autofocus></label>`;
+function tempField(values, u = 'F') {
+  return html`<label>Temperature °${u}<input name="temp" id="temp" type="number" inputmode="decimal" step="any" required value="${values.temp ?? ''}" class="temp" autofocus></label>`;
 }
 
 export function cleaningForm({ loc, k, tasks, doneToday, values = {}, error }) {
@@ -185,7 +186,7 @@ export function coolingNew({ loc, k, values = {}, error }) {
     <p>Start the clock when cooked food is at or just below ${COOLING.startMin}°F. You'll get both deadlines.</p>
     <form method="post" class="stack">
       <label>Food item<input name="item" required maxlength="80" value="${values.item || ''}" placeholder="Chili, 4-inch hotel pan"></label>
-      <label>Starting temperature °F<input name="temp" type="number" inputmode="decimal" step="any" required value="${values.temp ?? ''}" class="temp"></label>
+      <label>Starting temperature °${unitsOf(loc)}<input name="temp" type="number" inputmode="decimal" step="any" required value="${values.temp ?? ''}" class="temp"></label>
       <label class="check"><input type="checkbox" name="ambient" value="1" ${values.ambient ? raw('checked') : ''}> Made from room-temperature ingredients (one stage: 41°F within 4 hours)</label>
       ${initialsField(values)}
       <button class="btn big" type="submit">Start timer</button></form>
@@ -203,16 +204,16 @@ export function coolingView({ loc, k, b, st, values = {}, error, now }) {
     <h1>⏱️ ${b.item} ${statusBadge(closed ? b.status : st.status)}</h1>
     ${error ? html`<div class="flash fail">${error}</div>` : ''}
     <dl class="deadlines">
-      <dt>Started</dt><dd>${fmtTime(b.started_at, loc.tz)} at ${b.start_temp}°F (${b.initials})</dd>
+      <dt>Started</dt><dd>${fmtTime(b.started_at, loc.tz)} at ${showT(b.start_temp, unitsOf(loc))} (${b.initials})</dd>
       ${st.stage1Deadline ? html`<dt>Stage 1: ≤ 70°F by</dt><dd class="${now > st.stage1Deadline ? 'past' : ''}"><b>${fmtTime(st.stage1Deadline, loc.tz)}</b></dd>` : ''}
       <dt>${b.ambient ? 'Must be' : 'Stage 2:'} ≤ 41°F by</dt><dd class="${now > st.finalDeadline ? 'past' : ''}"><b>${fmtTime(st.finalDeadline, loc.tz)}</b></dd>
     </dl>
     <p>${st.message}. <small class="muted">${st.cite}</small></p>
     <table class="readings"><thead><tr><th>Time</th><th>Temp</th><th>By</th></tr></thead><tbody>
-      ${b.readings.map((r) => html`<tr><td>${fmtTime(r.at, loc.tz)}</td><td>${r.temp}°F</td><td>${r.initials}</td></tr>`)}</tbody></table>
+      ${b.readings.map((r) => html`<tr><td>${fmtTime(r.at, loc.tz)}</td><td>${showT(r.temp, unitsOf(loc))}</td><td>${r.initials}</td></tr>`)}</tbody></table>
     ${closed ? html`<p class="muted">Closed ${fmtDateTime(b.closed_at, loc.tz)}${b.corrective_action ? html`. Corrective action: ${b.corrective_action}${b.note ? ` (${b.note})` : ''}` : ''}.</p>`
       : needCA ? html`<form method="post" action="/k/${k}/cooling/${b.id}/close" class="stack"><div class="flash fail">Cooling deadline missed. Record what you did.</div>${caFields('cooling', values, true)}${initialsField(values)}<button class="btn big">Close batch</button></form>`
-      : html`<form method="post" class="stack"><label>New temperature °F<input name="temp" type="number" inputmode="decimal" step="any" required class="temp" autofocus></label>${initialsField(values)}<button class="btn big">Add reading</button></form>`}`),
+      : html`<form method="post" class="stack"><label>New temperature °${unitsOf(loc)}<input name="temp" type="number" inputmode="decimal" step="any" required class="temp" autofocus></label>${initialsField(values)}<button class="btn big">Add reading</button></form>`}`),
   });
 }
 
@@ -223,27 +224,27 @@ export function lockedPage(k) {
 export function todayPage({ loc, k, entries }) {
   return page({
     title: `Today | ${loc.name}`, nav: false,
-    body: String(html`<header class="kbar"><a href="/k/${k}">← ${loc.name}</a></header><h1>Today's log</h1>${entriesTable(entries, loc.tz, false)}`),
+    body: String(html`<header class="kbar"><a href="/k/${k}">← ${loc.name}</a></header><h1>Today's log</h1>${entriesTable(entries, loc.tz, false, unitsOf(loc))}`),
   });
 }
 
 export function entryWhat(e) {
   return [e.equipment_name, e.item, e.category && (COOK_CATEGORIES[e.category] || REHEAT_CATEGORIES[e.category] || (e.type === 'receive' && RECEIVING_CATEGORIES[e.category]))?.label, e.data && JSON.parse(e.data).supplier && `from ${JSON.parse(e.data).supplier}`].filter(Boolean).join(' · ');
 }
-export function entryValue(e) {
-  if (e.type === 'sanitizer') { const d = e.data ? JSON.parse(e.data) : {}; return `${d.chemical || ''} ${d.ppm ?? ''} ppm${d.waterTemp != null && d.waterTemp !== '' ? `, water ${d.waterTemp}°F` : ''}`; }
+export function entryValue(e, u = 'F') {
+  if (e.type === 'sanitizer') { const d = e.data ? JSON.parse(e.data) : {}; return `${d.chemical || ''} ${d.ppm ?? ''} ppm${d.waterTemp != null && d.waterTemp !== '' ? `, water ${showT(d.waterTemp, u)}` : ''}`; }
   if (e.type === 'cleaning') return 'Done';
-  return `${e.temp}°F`;
+  return showT(e.temp, u);
 }
 
-export function entriesTable(entries, tz, withDate = true) {
+export function entriesTable(entries, tz, withDate = true, u = 'F') {
   if (!entries.length) return html`<p class="muted">No entries.</p>`;
   return html`<table class="report"><thead><tr><th>${withDate ? 'Date/time' : 'Time'}</th><th>Log</th><th>What</th><th>Reading</th><th>Status</th><th>Limit / source</th><th>Corrective action</th><th>By</th></tr></thead><tbody>
-    ${entries.map((e) => html`<tr class="${e.status}"><td>${withDate ? fmtDateTime(e.created_at, tz) : fmtTime(e.created_at, tz)}</td><td>${TYPE_LABEL[e.type] || e.type}</td><td>${entryWhat(e)}</td><td>${entryValue(e)}</td><td>${statusBadge(e.status)}</td><td><small>${e.limit_text || ''}${e.cite ? html`<br>${e.cite}` : ''}</small></td><td>${e.corrective_action || ''}${e.note ? html` <small>(${e.note})</small>` : ''}</td><td>${e.initials}</td></tr>`)}
+    ${entries.map((e) => html`<tr class="${e.status}"><td>${withDate ? fmtDateTime(e.created_at, tz) : fmtTime(e.created_at, tz)}</td><td>${TYPE_LABEL[e.type] || e.type}</td><td>${entryWhat(e)}</td><td>${entryValue(e, u)}</td><td>${statusBadge(e.status)}</td><td><small>${e.limit_text || ''}${e.cite ? html`<br>${e.cite}` : ''}</small></td><td>${e.corrective_action || ''}${e.note ? html` <small>(${e.note})</small>` : ''}</td><td>${e.initials}</td></tr>`)}
   </tbody></table>`;
 }
 
-export function ownerDash({ loc, user, base, todayEntries, cooling, equipment, tasks, billing, canLogNow, flash, now }) {
+export function ownerDash({ loc, user, base, todayEntries, cooling, equipment, tasks, counts = { entries: 0, equipmentChecks: 0, cooling: 0 }, billing, canLogNow, flash, now }) {
   const kurl = `${base}/k/${formatCode(loc.kitchen_token)}`;
   const limits = locLimits(loc);
   const checked = new Set(todayEntries.filter((e) => e.equipment_id).map((e) => e.equipment_id));
@@ -255,6 +256,7 @@ export function ownerDash({ loc, user, base, todayEntries, cooling, equipment, t
   return page({
     title: `${loc.name} | ${BRAND}`,
     body: String(html`<h1>${loc.name}</h1>${flashBox(flash)}
+    ${onboarding(loc, counts)}
     ${overdue.length ? html`<div class="flash fail">⏱️ ${overdue.length} cooling batch(es) missed a deadline: ${overdue.map((b) => b.item).join(', ')}. Staff must record a corrective action.</div>` : ''}
     ${unchecked.length ? html`<div class="flash warn">Not checked yet today: ${unchecked.map((u) => u.name).join(', ')}.</div>` : html`<div class="flash">All coolers and freezers checked today.</div>`}
     ${missedFails ? html`<div class="flash fail">${missedFails} out-of-range entries without a corrective action.</div>` : ''}
@@ -267,7 +269,7 @@ export function ownerDash({ loc, user, base, todayEntries, cooling, equipment, t
       <form action="/app/report" class="row"><label>From<input type="date" name="from" value="${today}"></label><label>To<input type="date" name="to" value="${today}"></label><button class="btn">View report</button></form></section>
     <section class="card"><h2>Today</h2>
       ${cooling.length ? html`<p><strong>${cooling.length}</strong> cooling batch(es) in progress.</p>` : ''}
-      ${entriesTable(todayEntries, loc.tz, false)}</section>
+      ${entriesTable(todayEntries, loc.tz, false, unitsOf(loc))}</section>
     <section class="card"><h2>Plan</h2>
       ${!billing.enabled ? html`<p>Billing is off on this server: logging is free and unlimited.</p>`
         : loc.plan_status === 'active' ? html`<p>Subscribed. Thank you!</p>${loc.stripe_customer ? html`<form method="post" action="/app/billing/portal"><button class="btn ghost">Manage billing</button></form>` : ''}`
@@ -284,7 +286,8 @@ export function ownerDash({ loc, user, base, todayEntries, cooling, equipment, t
       ${Object.keys(limits).length ? html`<form method="post" action="/app/limits"><input type="hidden" name="reset" value="1"><button class="linkish">Reset to Food Code defaults</button></form>` : ''}</section>
     <section class="card"><h2>Settings</h2><form method="post" action="/app/settings" class="stack">
       <label>Business name<input name="name" value="${loc.name}" maxlength="80"></label>
-      <label>Time zone<input name="tz" value="${loc.tz}"></label><button class="btn ghost">Save</button></form>
+      <label>Time zone<input name="tz" value="${loc.tz}"></label>
+      <label>Temperature units<select name="units"><option value="F" ${unitsOf(loc) === 'F' ? raw('selected') : ''}>°F (Fahrenheit)</option><option value="C" ${unitsOf(loc) === 'C' ? raw('selected') : ''}>°C (Celsius)</option></select></label><button class="btn ghost">Save</button></form>
       <p class="muted">Signed in as ${user.email}.</p><form method="post" action="/logout"><button class="linkish">Log out</button></form></section>`),
   });
 }
@@ -298,10 +301,10 @@ export function reportPage({ loc, from, to, entries, batches, generatedAt }) {
     <h1>${loc.name}: food safety records</h1>
     <p>${from === to ? from : `${from} to ${to}`} · generated ${fmtDateTime(generatedAt, loc.tz)} (${loc.tz})</p>
     <p class="summary">${entries.length} log entries · ${fails.length} out of range · ${fixed} with corrective action recorded · ${batches.length} cooling batches</p>
-    <h2>Log entries</h2>${entriesTable(entries, loc.tz)}
+    <h2>Log entries</h2>${entriesTable(entries, loc.tz, true, unitsOf(loc))}
     <h2>Cooling</h2>
     ${batches.length ? html`<table class="report"><thead><tr><th>Started</th><th>Food</th><th>Readings</th><th>Result</th><th>Corrective action</th></tr></thead><tbody>
-      ${batches.map((b) => html`<tr class="${b._status}"><td>${fmtDateTime(b.started_at, loc.tz)} (${b.initials})</td><td>${b.item}${b.ambient ? ' (room-temp ingredients)' : ''}</td><td>${b.readings.map((r) => `${fmtTime(r.at, loc.tz)} ${r.temp}°F ${r.initials}`).join(' → ')}</td><td>${statusBadge(b._status)}</td><td>${b.corrective_action || ''}${b.note ? ` (${b.note})` : ''}</td></tr>`)}</tbody></table>` : html`<p class="muted">No cooling batches.</p>`}
+      ${batches.map((b) => html`<tr class="${b._status}"><td>${fmtDateTime(b.started_at, loc.tz)} (${b.initials})</td><td>${b.item}${b.ambient ? ' (room-temp ingredients)' : ''}</td><td>${b.readings.map((r) => `${fmtTime(r.at, loc.tz)} ${showT(r.temp, unitsOf(loc))} ${r.initials}`).join(' → ')}</td><td>${statusBadge(b._status)}</td><td>${b.corrective_action || ''}${b.note ? ` (${b.note})` : ''}</td></tr>`)}</tbody></table>` : html`<p class="muted">No cooling batches.</p>`}
     <p class="source">Limits: ${EDITION}; section shown per entry. Cooling: §3-501.14 (${fmtF(135)} → ${fmtF(70)} in 2 h, → ${fmtF(41)} in 6 h total). ${LOCAL_NOTE}</p>`),
   });
 }
@@ -324,4 +327,18 @@ export function posterPage({ loc, kurl }) {
       <p class="source">${EDITION}. ${LOCAL_NOTE} Keep this link private: anyone with it can add entries.</p>
     </section>`),
   });
+}
+
+function onboarding(loc, counts) {
+  let seen = {};
+  try { seen = JSON.parse(loc.settings || '{}').seen || {}; } catch {}
+  const steps = [
+    [seen.poster, 'Print the kitchen poster and put it by the cooler', '/app/poster'],
+    [counts.equipmentChecks > 0, 'Log your first cooler or freezer check (open the kitchen link on your phone)', null],
+    [counts.cooling > 0 || counts.entries > 1, 'Log a cooking temp or start a cooling batch', null],
+    [seen.report, 'Open the inspection report to see what an inspector would see', '/app/report'],
+  ];
+  const done = steps.filter((s) => s[0]).length;
+  if (done === steps.length) return '';
+  return html`<section class="card onboard"><h2>Get set up (${done}/${steps.length})</h2><ol>${steps.map(([ok, text, href]) => html`<li class="${ok ? 'done' : ''}">${ok ? '✅ ' : ''}${href && !ok ? html`<a href="${href}">${text}</a>` : text}</li>`)}</ol></section>`;
 }

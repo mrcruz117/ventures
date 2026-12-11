@@ -8,6 +8,15 @@ export const LOCAL_NOTE = 'Check your local health department: your state or cou
 
 export const fToC = (f) => Math.round(((f - 32) * 5) / 9 * 10) / 10;
 export const fmtF = (f) => `${f}°F (${Math.round(fToC(f))}°C)`;
+// Display a stored °F value in the location's units ('F' or 'C').
+export const showT = (f, u = 'F') => (f == null || f === '' ? '' : u === 'C' ? `${fToC(Number(f))}°C` : `${Number(f)}°F`);
+// Convert a user-entered value in units u to °F (stored canonical). Blank stays blank.
+export const toF = (v, u = 'F') => {
+  if (v === '' || v == null) return v;
+  const n = Number(v);
+  if (!Number.isFinite(n) || u !== 'C') return v;
+  return Math.round((n * 9 / 5 + 32) * 10) / 10;
+};
 
 // Cooking: minimum internal temperatures (3-401.11, 3-401.12, 3-401.13)
 export const COOK_CATEGORIES = {

@@ -119,6 +119,19 @@ export function openDb(path = ':memory:') {
     newKitchenCode() {
       for (;;) { const c = kitchenCode(); if (!q('SELECT 1 FROM locations WHERE kitchen_token = ?').get(c)) return c; }
     },
+    counts(locId) {
+      return {
+        entries: q('SELECT COUNT(*) AS n FROM entries WHERE location_id = ?').get(locId).n,
+        equipmentChecks: q("SELECT COUNT(*) AS n FROM entries WHERE location_id = ? AND type IN ('cooler', 'freezer')").get(locId).n,
+        cooling: q('SELECT COUNT(*) AS n FROM cooling_batches WHERE location_id = ?').get(locId).n,
+      };
+    },
+    markSeen(loc, flag) {
+      const st = JSON.parse(loc.settings || '{}');
+      if (st.seen?.[flag]) return;
+      st.seen = { ...(st.seen || {}), [flag]: true };
+      q('UPDATE locations SET settings = ? WHERE id = ?').run(JSON.stringify(st), loc.id);
+    },
     limits(loc) { try { return JSON.parse(loc.settings || '{}').limits || {}; } catch { return {}; } },
     locationById(id) { return q('SELECT * FROM locations WHERE id = ?').get(id); },
     locationByCustomer(c) { return q('SELECT * FROM locations WHERE stripe_customer = ?').get(c); },
