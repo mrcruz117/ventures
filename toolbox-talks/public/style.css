@@ -62,3 +62,6 @@ img, svg { max-width:100%; }
   a { color:inherit; text-decoration:none; }
   .talk h2 { font-size:11.5pt; margin:.6em 0 .2em; } .talk-title { font-size:13pt; }
 }
+.paper { width:100%; max-width:900px; border:1px solid #888; display:block; }
+.sched td:first-child { width:3em; } .sched td:nth-child(2) { white-space:nowrap; width:7.5em; }
+label.btn input[type=file] { display:none; }

@@ -27,7 +27,7 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 900 }, { name: 'phone'
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
 
-  for (const path of ['/', '/talks', '/es/charlas', '/talks/ladder-safety', '/es/charlas/zanjas-y-excavaciones', '/talks/for/roofing', '/es/charlas/oficio/concreto', '/talks/heat-illness-prevention/print']) {
+  for (const path of ['/', '/talks', '/es/charlas', '/talks/ladder-safety', '/es/charlas/zanjas-y-excavaciones', '/talks/for/roofing', '/talks/for/landscaping/schedule', '/es/charlas/oficio/concreto', '/talks/heat-illness-prevention/print']) {
     await page.goto(base + path);
     await noHScroll(page, `${vp.name} ${path}`);
   }
@@ -77,11 +77,17 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 900 }, { name: 'phone'
   check(true, 'crew: signature submitted');
   await crew.close();
 
-  // Foreman sees it on the record.
-  await page.reload();
-  check((await page.locator('#signed').textContent()).includes('José Pérez'), `${vp.name}: signer listed`);
+  // Foreman sees it appear without reloading.
+  await page.waitForFunction(() => document.getElementById('signed').textContent.includes('José Pérez'), null, { timeout: 8000 }).catch(() => {});
+  check((await page.locator('#signed').textContent()).includes('José Pérez'), `${vp.name}: signer appears live`);
+  // Attach a photo of a paper sheet (a generated PNG stands in for the camera).
+  const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64');
+  await page.setInputFiles('#photo', { name: 'sheet.png', mimeType: 'image/png', buffer: png });
+  await page.waitForFunction(() => document.getElementById('photo-count').textContent.startsWith('1 photo'), null, { timeout: 8000 }).catch(() => {});
+  check((await page.locator('#photo-count').textContent()).startsWith('1 photo'), `${vp.name}: paper photo uploaded`);
   await page.click('text=Print record with signatures');
   check(await page.locator('img.sig').count() === 1, `${vp.name}: record shows signature image`);
+  check(await page.locator('img.paper').count() === 1, `${vp.name}: record shows paper sheet photo`);
   await noHScroll(page, `${vp.name} record`);
   await page.screenshot({ path: `${shots}${vp.name}-record.png`, fullPage: true });
   check(errors.length === 0, `${vp.name}: no page errors ${errors.join('; ')}`);

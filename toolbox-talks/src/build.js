@@ -22,7 +22,9 @@ for (const t of TALKS) {
 for (const k of Object.keys(TRADES)) {
   write(V.tradeUrl(k, 'en').slice(1), V.tradePage(k, 'en', { baseUrl }));
   write(V.tradeUrl(k, 'es').slice(1), V.tradePage(k, 'es', { baseUrl }));
+  write(V.scheduleUrl(k, 'en').slice(1), V.schedulePage(k, 'en', { baseUrl, year: V.scheduleYear() }));
+  write(V.scheduleUrl(k, 'es').slice(1), V.schedulePage(k, 'es', { baseUrl, year: V.scheduleYear() }));
 }
 writeFileSync(join(out, 'sitemap.xml'), V.sitemapXml(baseUrl));
 cpSync(join(ROOT, 'public'), join(out, 'static'), { recursive: true });
-console.log(`wrote ${3 + TALKS.length * 3 + Object.keys(TRADES).length * 2} pages to ${out}`);
+console.log(`wrote ${3 + TALKS.length * 3 + Object.keys(TRADES).length * 4} pages to ${out}`);

@@ -48,13 +48,17 @@ test('public library pages render in both languages with hreflang + sitemap', as
     assert.equal(es.status, 200);
   }
   const sm = await (await req(ctx.base, '/sitemap.xml')).text();
-  assert.equal((sm.match(/<loc>/g) || []).length, 3 + TALKS.length * 2 + Object.keys(TRADES).length * 2);
+  assert.equal((sm.match(/<loc>/g) || []).length, 3 + TALKS.length * 2 + Object.keys(TRADES).length * 4);
   for (const k of Object.keys(TRADES)) {
     const en = await (await req(ctx.base, `/talks/for/${k}`)).text();
     assert.match(en, new RegExp(`Toolbox talks for ${TRADES[k].who.en}`));
     const es = await req(ctx.base, `/es/charlas/oficio/${TRADES[k].slugEs}`);
     assert.equal(es.status, 200, k);
   }
+  const sched = await (await req(ctx.base, '/talks/for/roofing/schedule')).text();
+  assert.equal((sched.match(/<tr><td>\d+<\/td>/g) || []).length, 52);
+  assert.equal((await req(ctx.base, '/es/charlas/oficio/techado/calendario')).status, 200);
+  assert.equal((await req(ctx.base, '/talks/for/plumbing/schedule')).status, 404);
   const roof = await (await req(ctx.base, '/talks/for/roofing')).text();
   assert.ok(roof.indexOf('Roof Work') < roof.indexOf('Heat Illness'), 'trade-specific talks listed first');
   assert.equal((await req(ctx.base, '/talks/nope')).status, 404);
@@ -175,4 +179,27 @@ test('AI tailoring is added when configured, and meeting still works when it fai
     assert.doesNotMatch(page2, /This week on our job/);
     assert.match(page2, /1926\.501\(b\)\(11\)/);
   } finally { s.server.close(); }
+});
+
+test('paper sheet photos attach to the record; live signer list', async () => {
+  const cookie = await signup(ctx.base, 'Paper Co');
+  const other = await signup(ctx.base, 'Other Co');
+  const { id, code } = await newMeeting(ctx.base, cookie);
+  const JPG = 'data:image/jpeg;base64,' + Buffer.from('fakejpeg').toString('base64');
+  const up = (b, c = cookie) => req(ctx.base, `/app/meetings/${id}/photos`, { method: 'POST', cookie: c, body: JSON.stringify(b), headers: { 'content-type': 'application/json' } });
+  assert.equal((await up({ image: JPG }, other)).status, 404);
+  assert.equal((await up({ image: 'data:text/html;base64,PGI+' })).status, 400);
+  const r = await up({ image: JPG });
+  assert.equal(r.status, 201);
+  assert.equal((await r.json()).count, 1);
+  for (let i = 0; i < 4; i++) await up({ image: JPG });
+  assert.equal((await up({ image: JPG })).status, 400); // max 5
+  const record = await (await req(ctx.base, `/app/meetings/${id}/record`, { cookie })).text();
+  assert.equal((record.match(/class="paper"/g) || []).length, 5);
+
+  await req(ctx.base, `/s/${code}`, { method: 'POST', body: JSON.stringify({ name: 'Ana', lang: 'es', signature: PNG }), headers: { 'content-type': 'application/json' } });
+  const live = await (await req(ctx.base, `/app/meetings/${id}/signers.json`, { cookie })).json();
+  assert.deepEqual(live.map((s) => s.name), ['Ana']);
+  assert.equal(live[0].signature, undefined);
+  assert.equal((await req(ctx.base, `/app/meetings/${id}/signers.json`, { cookie: other })).status, 404);
 });

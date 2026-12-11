@@ -31,6 +31,10 @@ export function openDb(file = process.env.DB_FILE || 'data/crewtalk.db') {
       signed_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ','now')));
     CREATE INDEX IF NOT EXISTS meetings_company ON meetings(company_id, meeting_date);
     CREATE INDEX IF NOT EXISTS sigs_meeting ON signatures(meeting_id);
+    CREATE TABLE IF NOT EXISTS photos (
+      id INTEGER PRIMARY KEY, meeting_id INTEGER NOT NULL REFERENCES meetings(id),
+      data TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT (datetime('now')));
+    CREATE INDEX IF NOT EXISTS photos_meeting ON photos(meeting_id);
   `);
 
   const q = (sql) => db.prepare(sql);
@@ -64,6 +68,9 @@ export function openDb(file = process.env.DB_FILE || 'data/crewtalk.db') {
          FROM meetings m WHERE company_id = ? ORDER BY meeting_date DESC, id DESC LIMIT ?`).all(companyId, limit).map(hydrate),
     addSignature: ({ meetingId, name, lang, signature }) =>
       q('INSERT INTO signatures (meeting_id, name, lang, signature) VALUES (?,?,?,?)').run(meetingId, name, lang, signature),
+    addPhoto: ({ meetingId, data }) => q('INSERT INTO photos (meeting_id, data) VALUES (?,?)').run(meetingId, data),
+    photos: (meetingId) => q('SELECT * FROM photos WHERE meeting_id = ? ORDER BY id').all(meetingId),
+    photoCount: (meetingId) => q('SELECT COUNT(*) AS n FROM photos WHERE meeting_id = ?').get(meetingId).n,
     signatures: (meetingId) => q('SELECT * FROM signatures WHERE meeting_id = ? ORDER BY id').all(meetingId),
     exportRows: (companyId) =>
       q(`SELECT m.meeting_date, m.site, m.leader, m.talk_slug, s.name, s.lang, s.signed_at

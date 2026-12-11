@@ -1,4 +1,5 @@
 import { ACTIVITIES, TRADES, TALKS } from './talks.js';
+import { yearSchedule, weekStart } from './schedule.js';
 
 export const BRAND = 'CrewTalk';
 
@@ -23,8 +24,9 @@ export const t = (lang, k) => (T[lang] || T.en)[k];
 
 export const talkUrl = (talk, lang) => (lang === 'es' ? `/es/charlas/${talk.slugEs}` : `/talks/${talk.slug}`);
 export const tradeUrl = (k, lang) => (lang === 'es' ? `/es/charlas/oficio/${TRADES[k].slugEs}` : `/talks/for/${k}`);
+export const scheduleUrl = (k, lang) => `${tradeUrl(k, lang)}/${lang === 'es' ? 'calendario' : 'schedule'}`;
 export const publicPaths = () => ['/', '/talks', '/es/charlas',
-  ...Object.keys(TRADES).flatMap((k) => [tradeUrl(k, 'en'), tradeUrl(k, 'es')]),
+  ...Object.keys(TRADES).flatMap((k) => [tradeUrl(k, 'en'), tradeUrl(k, 'es'), scheduleUrl(k, 'en'), scheduleUrl(k, 'es')]),
   ...TALKS.flatMap((x) => [talkUrl(x, 'en'), talkUrl(x, 'es')])];
 export const sitemapXml = (baseUrl) => `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${publicPaths().map((u) => `<url><loc>${baseUrl}${u}</loc></url>`).join('')}</urlset>`;
 
@@ -131,6 +133,7 @@ export function tradePage(k, lang, { baseUrl }) {
 <p class="cta-box">${lang === 'es'
     ? `Elija el trabajo de la semana y le sugerimos la charla. Su equipo firma en el celular y usted guarda el registro.`
     : `Pick this week's work and we suggest the talk. Your crew signs in on their phones and you keep the record.`} <a class="btn" href="/start">${lang === 'es' ? 'Empezar gratis' : 'Start free'}</a></p>
+<p><a class="btn ghost" href="${scheduleUrl(k, lang)}">${lang === 'es' ? 'Calendario de 52 semanas' : '52-week talk schedule'}</a></p>
 <p><a href="${tradeUrl(k, lang === 'es' ? 'en' : 'es')}" hreflang="${lang === 'es' ? 'en' : 'es'}">${t(lang, 'other')}</a></p>`;
   return layout({ title, desc: intro, lang, body, canonical: baseUrl + tradeUrl(k, lang),
     alternates: [{ lang: 'en', href: baseUrl + tradeUrl(k, 'en') }, { lang: 'es', href: baseUrl + tradeUrl(k, 'es') }] });
@@ -154,7 +157,7 @@ function signSheetRows(n) {
   return Array.from({ length: n }, (_, i) => `<tr><td>${i + 1}</td><td></td><td></td><td></td></tr>`).join('');
 }
 
-export function printTalk(talk, { meeting = null, company = null, signatures = null, tailoring = null } = {}) {
+export function printTalk(talk, { meeting = null, company = null, signatures = null, tailoring = null, photos = [] } = {}) {
   const header = meeting
     ? `<table class="meta"><tr><th>Company / Empresa</th><td>${esc(company?.name)}</td><th>Date / Fecha</th><td>${esc(meeting.meeting_date)}</td></tr>
        <tr><th>Job site / Obra</th><td>${esc(meeting.site)}</td><th>Led by / Dirigida por</th><td>${esc(meeting.leader)}</td></tr></table>`
@@ -173,6 +176,7 @@ ${header}
 ${header}
 ${sigTable}
 <p class="small">By signing, I confirm I attended this safety talk and understood it. / Al firmar, confirmo que asistí a esta charla de seguridad y la entendí.</p>
+${photos.map((p, i) => `<h2 class="pb">Paper sign-in sheet ${i + 1} / Hoja de firmas en papel</h2><p class="small">Uploaded ${esc(p.created_at)} UTC</p><img class="paper" alt="Paper sign-in sheet ${i + 1}" src="${esc(p.data)}">`).join('')}
 </div>`;
   return layout({ title: `Print: ${talk.en.title}`, body, noindex: true, bodyClass: 'print' });
 }
@@ -234,7 +238,7 @@ ${!flags.billing ? '<p class="small">Billing is not configured on this server, s
   return layout({ title: `${company.name} — ${BRAND}`, body, noindex: true });
 }
 
-export function meetingPage({ meeting, talk, signatures, signUrl, qrSvg }) {
+export function meetingPage({ meeting, talk, signatures, signUrl, qrSvg, photos = 0 }) {
   const body = `<p class="crumbs"><a href="/app">← Meetings</a></p>
 <h1>${esc(talk.en.title)}</h1>
 <p>${esc(meeting.meeting_date)} · ${esc(meeting.site || 'No site')} · ${esc(meeting.leader || '')}</p>
@@ -246,12 +250,20 @@ export function meetingPage({ meeting, talk, signatures, signUrl, qrSvg }) {
 <p>Code / Código: <strong class="big">${esc(meeting.sign_code)}</strong></p>
 </section>
 <section>
-<h2>Signed (${signatures.length})</h2>
-<ul class="signed" id="signed">${signatures.map((s) => `<li>${esc(s.name)} <span class="small">${esc(s.signed_at)} · ${esc(s.lang.toUpperCase())}</span></li>`).join('')}</ul>
-<p><a class="btn" href="/app/meetings/${meeting.id}/record">Print record with signatures</a> <a class="btn ghost" href="/app/meetings/${meeting.id}">Refresh</a></p>
+<h2>Signed (<span id="count">${signatures.length}</span>)</h2>
+<p class="small noprint" id="live">This list updates on its own while the crew signs.</p>
+<ul class="signed" id="signed" data-src="/app/meetings/${meeting.id}/signers.json">${signatures.map((s) => `<li>${esc(s.name)} <span class="small">${esc(s.signed_at)} · ${esc(s.lang.toUpperCase())}</span></li>`).join('')}</ul>
+<p><a class="btn" href="/app/meetings/${meeting.id}/record">Print record with signatures</a> </p>
+</section>
+<section class="card">
+<h2>Paper sign-in sheet</h2>
+<p>No phones or no signal? Print a <a href="/talks/${talk.slug}/print">paper sheet</a>, have the crew sign it, then take a photo of it here. It is attached to this meeting's record.</p>
+<p class="small" id="photo-count">${photos} photo${photos === 1 ? '' : 's'} attached.</p>
+<form id="photo-form" data-action="/app/meetings/${meeting.id}/photos"><label class="btn ghost">Take or choose photo<input type="file" accept="image/*" capture="environment" id="photo" hidden></label></form>
+<p class="error" id="photo-err" hidden></p>
 </section>
 <details><summary>Preview the talk</summary>${talkArticle(talk, 'en', meeting.tailoring, { headingTag: 'h2' })}</details>`;
-  return layout({ title: `Meeting — ${talk.en.title}`, body, noindex: true });
+  return layout({ title: `Meeting — ${talk.en.title}`, body, noindex: true, scripts: ['/static/meeting.js'] });
 }
 
 export function signPage({ meeting, talk, company, lang }) {
@@ -277,3 +289,29 @@ export function signPage({ meeting, talk, company, lang }) {
 export function simplePage(title, msg, status = '') {
   return layout({ title, body: `<h1>${esc(title)}</h1><p>${esc(msg)}</p>${status}`, noindex: true });
 }
+
+export function schedulePage(k, lang, { baseUrl, year }) {
+  const tr = TRADES[k];
+  const who = tr.who[lang];
+  const weeks = yearSchedule(k);
+  const title = lang === 'es'
+    ? `Calendario de charlas de seguridad de 52 semanas para ${who} (${year})`
+    : `52-week toolbox talk schedule for ${who} (${year})`;
+  const intro = lang === 'es'
+    ? `Una charla por semana durante todo ${year}, con las charlas de calor en verano y de frío en invierno. Cada charla es gratis, se imprime en inglés y español, y cita la norma de OSHA.`
+    : `One talk a week for all of ${year}, with heat talks in summer and cold talks in winter. Every talk is free, prints in English and Spanish, and cites the OSHA standard.`;
+  const body = `<p class="crumbs"><a href="${tradeUrl(k, lang)}">${esc(lang === 'es' ? `Charlas para ${who}` : `Talks for ${who}`)}</a></p>
+<h1>${esc(title)}</h1><p class="lede">${esc(intro)}</p>
+<table class="list sched"><thead><tr><th>${lang === 'es' ? 'Semana' : 'Week'}</th><th>${lang === 'es' ? 'Lunes' : 'Monday'}</th><th>${lang === 'es' ? 'Charla' : 'Talk'}</th></tr></thead><tbody>
+${weeks.map((w) => `<tr><td>${w.week}</td><td>${weekStart(year, w.week)}</td><td><a href="${talkUrl(w.talk, lang)}">${esc(w.talk[lang].title)}</a>${w.seasonal ? ` <em class="tag">${lang === 'es' ? 'temporada' : 'seasonal'}</em>` : ''}</td></tr>`).join('')}
+</tbody></table>
+<p class="cta-box">${lang === 'es'
+    ? 'CrewTalk le sugiere la charla según el trabajo real de cada semana, no solo el calendario, y guarda las firmas de su equipo.'
+    : 'CrewTalk picks each week\'s talk from the work you are actually doing, not just the calendar, and keeps your crew\'s signatures.'} <a class="btn" href="/start">${lang === 'es' ? 'Empezar gratis' : 'Start free'}</a></p>
+<p><a href="${scheduleUrl(k, lang === 'es' ? 'en' : 'es')}" hreflang="${lang === 'es' ? 'en' : 'es'}">${t(lang, 'other')}</a></p>`;
+  return layout({ title, desc: intro, lang, body, canonical: baseUrl + scheduleUrl(k, lang),
+    alternates: [{ lang: 'en', href: baseUrl + scheduleUrl(k, 'en') }, { lang: 'es', href: baseUrl + scheduleUrl(k, 'es') }] });
+}
+
+// The schedule year shown on public pages: next year from November on.
+export const scheduleYear = (d = new Date()) => (d.getUTCMonth() >= 10 ? d.getUTCFullYear() + 1 : d.getUTCFullYear());

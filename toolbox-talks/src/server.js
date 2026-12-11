@@ -13,6 +13,8 @@ import * as V from './views.js';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const FREE_MEETING_LIMIT = 4;
 const MAX_SIGNATURE_BYTES = 300_000;
+const MAX_PHOTO_BYTES = 3_000_000;
+const MAX_PHOTOS_PER_MEETING = 5;
 const STATIC_TYPES = { '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon' };
 
 const parseCookies = (h = '') => Object.fromEntries(h.split(';').map((c) => c.trim().split('=')).filter((p) => p.length === 2).map(([k, v]) => [k, decodeURIComponent(v)]));
@@ -65,6 +67,11 @@ export function createApp({ db = openDb(), env = process.env, fetchImpl = fetch 
   on('GET', '/es/charlas/oficio/([a-z-]+)', (req, res, [slug]) => {
     const k = Object.keys(TRADES).find((x) => TRADES[x].slugEs === slug);
     return k ? send(res, 200, V.tradePage(k, 'es', { baseUrl: baseUrlOf(req) })) : notFound(res);
+  });
+  on('GET', '/talks/for/([a-z]+)/schedule', (req, res, [k]) => (TRADES[k] ? send(res, 200, V.schedulePage(k, 'en', { baseUrl: baseUrlOf(req), year: V.scheduleYear() })) : notFound(res)));
+  on('GET', '/es/charlas/oficio/([a-z-]+)/calendario', (req, res, [slug]) => {
+    const k = Object.keys(TRADES).find((x) => TRADES[x].slugEs === slug);
+    return k ? send(res, 200, V.schedulePage(k, 'es', { baseUrl: baseUrlOf(req), year: V.scheduleYear() })) : notFound(res);
   });
   on('GET', '/talks/([a-z0-9-]+)/print', (req, res, [slug]) => {
     const talk = TALKS.find((x) => x.slug === slug);
@@ -143,7 +150,25 @@ export function createApp({ db = openDb(), env = process.env, fetchImpl = fetch 
     if (!m) return notFound(res);
     const signUrl = `${baseUrlOf(req)}/s/${m.sign_code}`;
     const qrSvg = await QRCode.toString(signUrl, { type: 'svg', margin: 1, errorCorrectionLevel: 'M' });
-    send(res, 200, V.meetingPage({ meeting: m, talk: getTalk(m.talk_slug), signatures: db.signatures(m.id), signUrl, qrSvg }));
+    send(res, 200, V.meetingPage({ meeting: m, talk: getTalk(m.talk_slug), signatures: db.signatures(m.id), signUrl, qrSvg, photos: db.photoCount(m.id) }));
+  }));
+
+  on('GET', '/app/meetings/(\\d+)/signers.json', authed((req, res, [id], company) => {
+    const m = ownMeeting(company, id);
+    if (!m) return send(res, 404, '{}', 'application/json');
+    send(res, 200, JSON.stringify(db.signatures(m.id).map((s) => ({ name: s.name, lang: s.lang, signed_at: s.signed_at }))), 'application/json', { 'cache-control': 'no-store' });
+  }));
+
+  on('POST', '/app/meetings/(\\d+)/photos', authed(async (req, res, [id], company) => {
+    const m = ownMeeting(company, id);
+    if (!m) return send(res, 404, '{"error":"not_found"}', 'application/json');
+    if (db.photoCount(m.id) >= MAX_PHOTOS_PER_MEETING) return send(res, 400, '{"error":"too_many"}', 'application/json');
+    let data;
+    try { data = JSON.parse(await readBody(req, MAX_PHOTO_BYTES + 5_000)); } catch (e) { return send(res, e.status || 400, '{"error":"bad_request"}', 'application/json'); }
+    const img = String(data.image || '');
+    if (!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(img) || img.length > MAX_PHOTO_BYTES) return send(res, 400, '{"error":"image"}', 'application/json');
+    db.addPhoto({ meetingId: m.id, data: img });
+    send(res, 201, JSON.stringify({ ok: true, count: db.photoCount(m.id) }), 'application/json');
   }));
 
   on('GET', '/app/meetings/(\\d+)/record', authed((req, res, [id], company) => {
@@ -154,7 +179,7 @@ export function createApp({ db = openDb(), env = process.env, fetchImpl = fetch 
       const visible = db.meetings(company.id, FREE_MEETING_LIMIT).map((x) => x.id);
       if (!visible.includes(m.id)) return send(res, 402, V.simplePage('Upgrade to see older records', `The free plan keeps your last ${FREE_MEETING_LIMIT} meetings visible. Upgrade to see your full history.`));
     }
-    send(res, 200, V.printTalk(getTalk(m.talk_slug), { meeting: m, company, signatures: db.signatures(m.id), tailoring: m.tailoring }));
+    send(res, 200, V.printTalk(getTalk(m.talk_slug), { meeting: m, company, signatures: db.signatures(m.id), tailoring: m.tailoring, photos: db.photos(m.id) }));
   }));
 
   on('GET', '/app/export.csv', authed((req, res, _p, company) => {

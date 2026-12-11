@@ -1,5 +1,20 @@
 # Log (newest first)
 
+## 2026-12-11 — Iteration 3: paper fallback, live sign-in, 52-week schedules
+
+Shipped
+- Paper sign-in fallback: on the meeting page, take/choose a photo of the signed paper sheet; it is downscaled in the browser (max 1600px JPEG) and attached to the meeting's printable record (max 5 per meeting, owner-only).
+- Live signer list: the meeting page updates every 4s while the crew signs (`/app/meetings/:id/signers.json`, no signature images in the feed).
+- 52-week schedule pages per trade, EN + ES (`/talks/for/<trade>/schedule`, `/es/charlas/oficio/<oficio>/calendario`): one talk a week with heat talks only in weeks 18–38 and cold only in winter, no back-to-back repeats, Monday dates for the coming year. Targets "toolbox talk schedule" / "52 week toolbox talks" searches. Linked from trade pages, in sitemap and static export (104 pages).
+- Tests: 56 passing (schedule rules for all 8 trades, photo upload auth/limits/type checks, live feed). E2E covers live signer appearance and photo upload at both widths.
+
+Next
+- More talks (confined spaces in attics/crawlspaces, lead in renovation, forklifts/telehandlers, distracted work, hand tools, stairways, PPE overview).
+- Monthly/seasonal pages ("December toolbox talks").
+- Owner view across foremen: per-foreman links.
+- Make the record page a real downloadable PDF? (Print-to-PDF works today; maybe enough.)
+- Landing page: show a sample record and a sample phone screen (screenshots) — the product is easier to buy when seen.
+
 ## 2026-12-11 — Iteration 2: 23 talks, trade landing pages
 
 Shipped
