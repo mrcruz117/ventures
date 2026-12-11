@@ -2,6 +2,21 @@
 
 Newest first. Each loop iteration: what shipped, what's next.
 
+## 2026-12-11 — iteration 7
+Shipped
+- Landing pages for the searches contractors make: lane closure plan (TA-33), flagger traffic
+  control plan (TA-10 / TA-18), shoulder work plan (TA-3 / TA-6). Each card opens a prefilled plan
+  (checked in the browser: each lands on the right TA). Every number in the copy checked against the engine.
+- Sitemap and footers link all seven public pages.
+- Siblings all green: COI 32, CrewTalk 64, TempLog 34, Locate 32.
+
+Next (in order)
+0. Once mutcd.fhwa.dot.gov is reachable: read Part 6, close every open line in VERIFY.md.
+1. City pages: what each big city's ROW permit asks for in a TCP, with sources (start: LA, Houston, Phoenix, Chicago, NYC).
+2. Buffer space table page.
+3. Plan quality: two-lane flagger plan option for a pilot car (TA-10 long zones).
+4. Map mode: place the layout on the real street.
+
 ## 2026-12-11 — iteration 6
 Shipped
 - Cone spacing calculator page (cone count, taper/tangent spacing, buffer) built on the plan engine,
