@@ -1,7 +1,9 @@
 import { plan, SPEEDS, defaultSetting, SETTINGS } from './engine.js';
 
-// Set to true once payments are live: the preview carries a watermark until the plan is bought.
-const PAID_MODE = false;
+// Paid mode is switched on by the server (/api/config) once Stripe is set up. Until a plan is
+// bought, its sheet carries a watermark and the print button becomes a buy button.
+let paidMode = false;
+let priceCents = 2900;
 
 const form = document.getElementById('form');
 const sheet = document.getElementById('sheet');
@@ -10,6 +12,60 @@ const speedSel = form.elements.speed;
 
 for (const s of SPEEDS) speedSel.add(new Option(`${s} mph`, s));
 speedSel.value = '35';
+
+const FIELDS = ['setting', 'speed', 'road', 'closure', 'side', 'laneWidth', 'shoulderWidth', 'workLength', 'night', 'company', 'location', 'dates', 'permit', 'phone'];
+
+export function planKey(i) {
+  return [i.speed, i.setting, i.road, i.closure, i.side, i.laneWidth, i.shoulderWidth, i.workLength, i.night ? 'n' : 'd'].join('-');
+}
+
+function tokens() {
+  try { return JSON.parse(localStorage.getItem('coneplan.tokens') || '{}'); } catch { return {}; }
+}
+function saveToken(key, token) {
+  const t = tokens();
+  t[key] = token;
+  try { localStorage.setItem('coneplan.tokens', JSON.stringify(t)); } catch { /* private mode: unlock lasts this page only */ }
+  sessionTokens[key] = token;
+}
+const sessionTokens = {};
+const unlocked = (key) => !paidMode || Boolean(tokens()[key] || sessionTokens[key]);
+
+function writeHash(input) {
+  const q = new URLSearchParams();
+  for (const f of FIELDS) {
+    const v = input[f];
+    if (v === '' || v === false) continue;
+    q.set(f, v === true ? '1' : v);
+  }
+  history.replaceState(null, '', `${location.pathname}${location.search}#${q}`);
+}
+
+function readHash() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  for (const f of FIELDS) {
+    if (!q.has(f)) continue;
+    const el = form.elements[f];
+    if (el instanceof RadioNodeList) { for (const r of el) r.checked = r.value === q.get(f); }
+    else if (el.type === 'checkbox') el.checked = q.get(f) === '1';
+    else el.value = q.get(f);
+  }
+}
+
+async function buy(input) {
+  const btn = sheet.querySelector('button.print');
+  btn.disabled = true;
+  btn.textContent = 'Opening checkout…';
+  try {
+    const r = await fetch('/api/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ planKey: planKey(input), hash: location.hash }) });
+    const j = await r.json();
+    if (!r.ok || !j.url) throw new Error(j.error || 'checkout failed');
+    location.href = j.url;
+  } catch (e) {
+    btn.disabled = false;
+    btn.textContent = 'Checkout failed. Try again';
+  }
+}
 
 const ft = (n) => `${Math.round(n).toLocaleString('en-US')} ft`;
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -198,19 +254,25 @@ function render() {
     sheet.innerHTML = '<p class="empty">Fix the highlighted answers to see your plan.</p>';
     return;
   }
+  writeHash(input);
   const i = p.input;
+  const locked = !unlocked(planKey(i));
   const tb = [
     ['Company', i.company], ['Location', i.location], ['Work dates', i.dates], ['Permit #', i.permit], ['Contact', i.phone],
   ];
   sheet.innerHTML = `
-  ${PAID_MODE ? '<div class="watermark" aria-hidden="true">PREVIEW</div>' : ''}
+  ${locked ? '<div class="watermark" aria-hidden="true">PREVIEW</div>' : ''}
   <header class="sheet-head">
     <div>
       <p class="eyebrow">Temporary traffic control plan · MUTCD ${p.ta}</p>
       <h2>${esc(p.title)}</h2>
       <p class="meta">${esc(SETTINGS[i.setting])} · ${i.speed} mph posted · ${i.laneWidth} ft lanes${i.night ? ' · night work' : ''}</p>
     </div>
-    <button type="button" class="print no-print" onclick="window.print()">Print / save PDF</button>
+    <div class="actions no-print">
+      <button type="button" class="print">${locked ? `Get the clean PDF · $${(priceCents / 100).toFixed(0)}` : 'Print / save PDF'}</button>
+      ${locked ? '<p class="small">One plan, no subscription. Preview free.</p>' : ''}
+      <button type="button" class="link copy">Copy link to this plan</button>
+    </div>
   </header>
 
   <dl class="titleblock">${tb.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v) || '<span class="blank"></span>'}</dd></div>`).join('')}</dl>
@@ -245,6 +307,11 @@ function render() {
   <footer class="sheet-foot">
     Based on MUTCD Part 6, typical application ${p.ta}, Tables 6C-1 to 6C-4 and Section 6F.63 (2009 edition, Rev. 1 &amp; 2). Check your state's MUTCD supplement and your permit agency's requirements; some require a certified technician's or engineer's signature. The user is responsible for site conditions, sight distance, driveways and intersections within the zone. Made with ConePlan.
   </footer>`;
+  sheet.querySelector('button.print').onclick = () => (locked ? buy(i) : window.print());
+  sheet.querySelector('button.copy').onclick = async (ev) => {
+    try { await navigator.clipboard.writeText(location.href); ev.target.textContent = 'Link copied'; }
+    catch { ev.target.textContent = 'Copy the address bar to share'; }
+  };
 }
 
 form.elements.speed.addEventListener('change', () => {
@@ -252,4 +319,25 @@ form.elements.speed.addEventListener('change', () => {
 });
 form.addEventListener('input', render);
 form.addEventListener('change', render);
+
+async function start() {
+  try {
+    const c = await (await fetch('/api/config')).json();
+    paidMode = Boolean(c.paid);
+    priceCents = c.priceCents || priceCents;
+  } catch { /* static hosting: free mode */ }
+  const params = new URLSearchParams(location.search);
+  const sid = params.get('paid');
+  if (paidMode && sid) {
+    try {
+      const r = await fetch(`/api/unlock?session_id=${encodeURIComponent(sid)}`);
+      const j = await r.json();
+      if (r.ok && j.token) saveToken(j.planKey, j.token);
+    } catch { /* leave locked; the buyer can contact support */ }
+    history.replaceState(null, '', `${location.pathname}${location.hash}`);
+  }
+  render();
+}
+readHash();
 render();
+start();
