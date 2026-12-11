@@ -1,0 +1,20 @@
+# Verification status of engine values
+
+The official MUTCD site (mutcd.fhwa.dot.gov) is blocked from the build environment, so values were
+cross-checked through search results. Each line says how far that got. Nothing here replaces a
+read of the official Part 6 PDF and a review by a traffic control professional.
+
+Checked 2026-12-11.
+
+| Value | Status | Evidence |
+|---|---|---|
+| Taper formula L = WS²/60 (≤40 mph), L = WS (≥45 mph) | Consistent across sources; 11th ed. puts it in Table 6B-4 | FHWA Dec 2023 TA figure cross-references Table 6B-4 ([Portsmouth NH copy](https://portsmouthnh.gov/sites/default/files/2024-01/TA%203.pdf)) |
+| Sign spacing letter codes A/B/C | 11th ed. Table 6B-1 | same figure; values 100/350/500/1000-1500-2640 **not yet confirmed** in a primary source |
+| Device spacing ≤1.0×S taper, ≤2.0×S tangent | Confirmed | 2003 MUTCD 6F.58; CA MUTCD 2026 Ch. 6K ([Caltrans](https://dot.ca.gov/-/media/dot-media/programs/safety-programs/documents/ca-mutcd/2026/camutcd-2026-6k.pdf)) |
+| Buffer lengths by speed (115…820 ft) | **Partly**: 20 mph 115 ft and 25 mph 155 ft match AASHTO stopping sight distance (TxDOT Table 4-23); the MUTCD table itself not seen | [TxDOT 4.11.1](https://www.txdot.gov/manuals/des/rdw/chapter-4--basic-design-criteria/4-11-sight-distance/4-11-1-stopping-sight-distance.html) |
+| Taper criteria (merging ≥L, shifting ≥0.5L, shoulder ≥0.33L, one-lane two-way 50–100 ft, downstream 50–100 ft) | **Not yet confirmed** in 11th ed. text | — |
+| TA-3, TA-10, TA-33 sign sets | **Not yet confirmed** | — |
+| 11th ed. Revision 1 (effective 2026-03-05) Part 6 changes | **Unknown** | [Federal Register 2026-04365](https://www.federalregister.gov/documents/2026/03/05/2026-04365/national-standards-for-traffic-control-devices-the-manual-on-uniform-traffic-control-devices-for) |
+
+To finish: allow the host `mutcd.fhwa.dot.gov` (and `www.in.gov` for Indiana's 11th-ed. Part 6
+copy) in the environment, then read Part 6 and close every "not yet confirmed" line.

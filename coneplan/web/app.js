@@ -305,7 +305,7 @@ function render() {
   </div>
 
   <footer class="sheet-foot">
-    Based on MUTCD Part 6, typical application ${p.ta}, Tables 6C-1 to 6C-4 and Section 6F.63 (2009 edition, Rev. 1 &amp; 2). Check your state's MUTCD supplement and your permit agency's requirements; some require a certified technician's or engineer's signature. The user is responsible for site conditions, sight distance, driveways and intersections within the zone. Made with ConePlan.
+    Based on MUTCD Part 6, typical application ${p.ta}, Chapters 6B and 6K of the 11th edition (2023, Rev. 1 2026), whose criteria match Tables 6C-1 to 6C-4 and Section 6F.63 of the 2009 edition. Check your state's MUTCD supplement and your permit agency's requirements; some require a certified technician's or engineer's signature. The user is responsible for site conditions, sight distance, driveways and intersections within the zone. Made with ConePlan.
   </footer>`;
   sheet.querySelector('button.print').onclick = () => (locked ? buy(i) : window.print());
   sheet.querySelector('button.copy').onclick = async (ev) => {

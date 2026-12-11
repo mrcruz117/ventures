@@ -2,6 +2,22 @@
 
 Newest first. Each loop iteration: what shipped, what's next.
 
+## 2026-12-11 — iteration 2
+Shipped
+- Cross-checked engine values through search (official MUTCD site is blocked here). Found the 11th
+  edition (Dec 2023, Rev. 1 effective Mar 2026) renumbered the Part 6 tables to 6B-x and moved
+  channelizing devices to Ch. 6K. Plans and the calculator now cite both editions.
+- VERIFY.md: per-value status. Formulas and device spacing confirmed; buffer, sign spacing values,
+  taper criteria and TA sign sets still need the official text.
+
+Next (in order)
+0. Once mutcd.fhwa.dot.gov is reachable: read Part 6, close every open line in VERIFY.md.
+1. Sidewalk closure + pedestrian detour (TA-28/29): the most common small-contractor job.
+2. Lane closure on a minor/low-speed street (TA-18) and shoulder work with minor encroachment (TA-6).
+3. sitemap.xml, robots.txt, social preview image, buffer/cone-spacing calculator pages.
+4. City pages: what each big city's ROW permit asks for in a TCP, with sources.
+5. Map mode: place the layout on the real street.
+
 ## 2026-12-11 — iteration 1
 Shipped
 - Engine: TA-3 (shoulder), TA-10 (two-lane flagger), TA-33 (multilane lane closure); taper, buffer,

@@ -1,13 +1,14 @@
 // ConePlan engine: turns six answers into a temporary traffic control layout.
-// Every number comes from MUTCD Part 6 (2009 edition, Rev. 1 & 2; criteria carried into the
-// 11th edition). The `source` strings are printed on the plan so a reviewer can check them.
+// Every number comes from MUTCD Part 6. Citations name the 11th edition (2023, Rev. 1 2026) where
+// its numbering is confirmed, with the 2009 edition's number alongside. See VERIFY.md for status.
+// The `how` strings are printed on the plan so a reviewer can check each number.
 
 export const SPEEDS = [20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75];
 
-// Table 6C-2: longitudinal buffer space (stopping sight distance) by speed, feet.
+// Buffer table (2009 ed. Table 6C-2): longitudinal buffer space (stopping sight distance) by speed, feet.
 const BUFFER_FT = { 20: 115, 25: 155, 30: 200, 35: 250, 40: 305, 45: 360, 50: 425, 55: 495, 60: 570, 65: 645, 70: 730, 75: 820 };
 
-// Table 6C-1: advance warning sign spacing, feet. [A, B, C]
+// Table 6B-1 (11th ed.; 2009 ed. Table 6C-1): advance warning sign spacing, feet. [A, B, C]
 const SIGN_SPACING_FT = {
   'urban-low': [100, 100, 100],
   'urban-high': [350, 350, 350],
@@ -45,7 +46,7 @@ const SIGNS = {
   'G20-2': 'END ROAD WORK',
 };
 
-// Table 6C-4: L = W*S^2/60 for S <= 40 mph, L = W*S for S >= 45 mph.
+// Table 6B-4 (11th ed.; 2009 ed. Table 6C-4): L = W*S^2/60 for S <= 40 mph, L = W*S for S >= 45 mph.
 export function taperLengthL(widthFt, speedMph) {
   if (speedMph <= 40) return (widthFt * speedMph * speedMph) / 60;
   return widthFt * speedMph;
@@ -57,7 +58,7 @@ export function bufferLength(speedMph) {
   return v;
 }
 
-// Section 6F.63: max channelizing device spacing in feet = 1.0 x speed (tapers), 2.0 x speed (tangents).
+// Chapter 6K (11th ed.; 2009 ed. Section 6F.63): max channelizing device spacing in feet = 1.0 x speed (tapers), 2.0 x speed (tangents).
 export function deviceSpacing(speedMph) {
   return { taper: speedMph, tangent: 2 * speedMph };
 }
@@ -104,7 +105,7 @@ export function plan(input) {
   if (closure === 'shoulder') {
     const L = taperLengthL(input.shoulderWidth, speed);
     upstreamTaper = roundUp(L / 3);
-    taperKind = 'Shoulder taper, at least L/3 (Table 6C-3)';
+    taperKind = 'Shoulder taper, at least L/3 (taper criteria table, 2009 ed. 6C-3)';
     ta = 'TA-3';
     title = `Work on the ${side} shoulder`;
     signs = ['W20-1', 'W21-5'];
@@ -112,7 +113,7 @@ export function plan(input) {
     if (speed >= 45) notes.push('On roads of 45 mph or more, consider a second set of signs on the far side if the shoulder is used by turning traffic.');
   } else if (road === 'two-lane') {
     upstreamTaper = 100;
-    taperKind = 'One-lane, two-way traffic taper, 50 to 100 ft (Table 6C-3)';
+    taperKind = 'One-lane, two-way traffic taper, 50 to 100 ft (taper criteria table, 2009 ed. 6C-3)';
     ta = 'TA-10';
     title = 'Lane closure on a two-lane road, using flaggers';
     signs = ['W20-1', 'W20-4', 'W20-7'];
@@ -124,7 +125,7 @@ export function plan(input) {
   } else {
     const L = taperLengthL(laneWidth, speed);
     upstreamTaper = roundUp(L);
-    taperKind = 'Merging taper, at least L (Table 6C-3)';
+    taperKind = 'Merging taper, at least L (taper criteria table, 2009 ed. 6C-3)';
     ta = 'TA-33';
     title = `${side === 'right' ? 'Right' : 'Left'} lane closed on a multilane road`;
     signs = ['W20-1', `W20-5${S}`, `W4-2${S}`];
@@ -157,12 +158,12 @@ export function plan(input) {
 
   const measurements = [
     { label: 'Taper (L)', value: upstreamTaper, how: taperKind },
-    { label: 'Buffer space', value: buffer, how: `Table 6C-2 at ${speed} mph` },
+    { label: 'Buffer space', value: buffer, how: `Buffer table (2009 ed. 6C-2) at ${speed} mph` },
     { label: 'Work area', value: workLength, how: 'Your input' },
-    { label: 'Downstream taper', value: downstreamTaper, how: '50 to 100 ft (Table 6C-3); optional, recommended' },
-    { label: 'Advance sign spacing A / B / C', value: spacing.slice(0, signs.length).join(' / '), how: `Table 6C-1, ${SETTINGS[setting].toLowerCase()}` },
-    { label: 'Cone spacing in taper', value: taperSpacing, how: upstreamTaper <= 100 ? 'About 20 ft on short tapers (TA figures)' : 'At most 1.0 x speed in ft (6F.63)' },
-    { label: 'Cone spacing along buffer and work area', value: dev.tangent, how: 'At most 2.0 x speed in ft (6F.63)' },
+    { label: 'Downstream taper', value: downstreamTaper, how: '50 to 100 ft (taper criteria table, 2009 ed. 6C-3); optional, recommended' },
+    { label: 'Advance sign spacing A / B / C', value: spacing.slice(0, signs.length).join(' / '), how: `Table 6B-1 (2009 ed. 6C-1), ${SETTINGS[setting].toLowerCase()}` },
+    { label: 'Cone spacing in taper', value: taperSpacing, how: upstreamTaper <= 100 ? 'About 20 ft on short tapers (TA figures)' : 'At most 1.0 x speed in ft (Ch. 6K; 2009 ed. 6F.63)' },
+    { label: 'Cone spacing along buffer and work area', value: dev.tangent, how: 'At most 2.0 x speed in ft (Ch. 6K; 2009 ed. 6F.63)' },
   ];
 
   if (closure !== 'shoulder' && road === 'multilane' && speed <= 40)
