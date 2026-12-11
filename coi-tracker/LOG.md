@@ -1,5 +1,25 @@
 # Log (newest first)
 
+## 2026-12-11 · Iteration 6: account settings, attention chips, keyboard access
+
+Shipped
+- Account dialog: change password (signs out other sessions), download all data (CSV), delete
+  account with password confirmation; deletion cascades vendors, certificates, endorsements,
+  projects, sessions and kills upload links. Blocked while a paid Pro subscription is active
+  (cancel in Billing first) so nobody is billed for a deleted account.
+- Dashboard "needs attention" chips: new vendor uploads to review, expired in the last 7 days,
+  requested over a week ago and still waiting, expiring soon. Clicking filters the list.
+- Accessibility: file pickers are keyboard-reachable (visually hidden instead of display:none),
+  visible focus rings, dialogs labelled. e2e now tabs to the picker.
+- Tests: 32 unit/API + e2e (desktop/390px) incl. password change and account deletion.
+
+Next
+- Stripe: on account deletion with a customer id, cancel via API automatically (needs keys to test).
+- Privacy/terms page drafts marked "draft, needs review" (MC to get reviewed; NEEDS-YOU #8).
+- Demo mode: "Try with sample data" button that loads 6 sample vendors so visitors see a full
+  dashboard immediately (conversion).
+- Parser hardening with real ACORD 25 samples (NEEDS-YOU #1).
+
 ## 2026-12-11 · Iteration 5: projects, endorsements, CSP
 
 Shipped

@@ -160,6 +160,25 @@ export function createApp({ db, today = () => new Date().toISOString().slice(0, 
     return { fields: r.fields, method: r.method, found: r.found, missingCore: r.missingCore, error: r.error };
   });
 
+
+  // ---- account settings ----
+  route('PUT', '/api/account/password', true, async (req, res, acct) => {
+    const { current, next } = await readJson(req);
+    if (!checkPw(String(current || ''), acct.pw_hash)) throw new HttpError(403, 'Current password is wrong.');
+    if (String(next || '').length < 8) throw new HttpError(400, 'New password must be at least 8 characters.');
+    db.prepare('UPDATE accounts SET pw_hash = ? WHERE id = ?').run(hashPw(String(next)), acct.id);
+    db.prepare('DELETE FROM sessions WHERE account_id = ? AND token != ?').run(acct.id, cookies(req).sid);
+    return { ok: true };
+  });
+  route('POST', '/api/account/delete', true, async (req, res, acct) => {
+    const { password } = await readJson(req);
+    if (!checkPw(String(password || ''), acct.pw_hash)) throw new HttpError(403, 'Password is wrong.');
+    if (stripeEnabled() && acct.plan === 'pro') throw new HttpError(409, 'Cancel your Pro subscription under Billing first, then delete the account.');
+    db.prepare('DELETE FROM accounts WHERE id = ?').run(acct.id);
+    res.setHeader('Set-Cookie', 'sid=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0');
+    return { ok: true };
+  });
+
   route('GET', '/api/me', true, (req, res, acct) => ({
     email: acct.email, company: acct.company, plan: acct.plan, limits: limitsFor(acct), requirements: reqsFor(acct),
     hasCustomer: !!acct.stripe_customer,

@@ -16,6 +16,7 @@ async function api(path, opts = {}) {
   return data;
 }
 
+let idFilter = null;
 let me = null, vendors = [], projects = [], filter = 'all', projFilter = '', current = null, currentCertId = null;
 
 // ---------- auth ----------
@@ -50,10 +51,11 @@ async function boot() {
   const nav = [];
   if (me.limits.billing && me.plan !== 'pro') nav.push('<a href="#" id="upgrade"><strong>Upgrade to Pro</strong></a>');
   if (me.limits.billing && me.hasCustomer) nav.push('<a href="#" id="billing">Billing</a>');
-  nav.push('<a href="/tools/coi-request-letter">Letter generator</a>', '<a href="#" id="logout">Log out</a>');
+  nav.push('<a href="/tools/coi-request-letter">Letter generator</a>', '<a href="#" id="account">Account</a>', '<a href="#" id="logout">Log out</a>');
   $('#topnav').innerHTML = nav.join('');
   $('#logout').onclick = async e => { e.preventDefault(); await api('/api/logout', { method: 'POST' }); location.href = '/'; };
   if ($('#upgrade')) $('#upgrade').onclick = upgrade;
+  $('#account').onclick = e => { e.preventDefault(); $('#acctEmail').textContent = `Signed in as ${me.email}${me.limits.billing ? ` · ${me.plan === 'pro' ? 'Pro' : 'Free'} plan` : ''}`; $('#pwMsg').textContent = ''; $('#delMsg').textContent = ''; $('#acctDlg').showModal(); };
   if ($('#billing')) $('#billing').onclick = async e => { e.preventDefault(); location.href = (await api('/api/billing/portal', { method: 'POST' })).url; };
   $('#coName').textContent = me.company ? `${me.company}: vendors` : 'Vendors';
   await loadProjects();
@@ -82,11 +84,12 @@ async function loadVendors() {
   const total = vendors.length;
   const stat = (k, n, label) => `<button class="stat ${filter === k ? 'active' : ''}" data-f="${k}"><b>${n}</b><span>${label}</span></button>`;
   $('#stats').innerHTML = stat('all', total, 'All vendors') + stat('expired', c.expired, 'Expired') + stat('noncompliant', c.noncompliant + c.missing, 'Non-compliant / missing') + stat('expiring', c.expiring, 'Expiring soon') + stat('ok', c.ok, 'Compliant');
-  $('#stats').querySelectorAll('.stat').forEach(b => b.onclick = () => { filter = b.dataset.f; loadVendors(); });
+  $('#stats').querySelectorAll('.stat').forEach(b => b.onclick = () => { filter = b.dataset.f; idFilter = null; loadVendors(); });
   const todo = c.expired + c.noncompliant + c.missing + c.expiring;
   $('#openChase').textContent = todo ? `Chase list (${todo})` : 'Chase list';
+  renderWeekly();
   const lim = d.limits.vendors;
-  $('#planInfo').textContent = lim != null ? `Free plan: ${total} of ${lim} vendors` : '';
+  $('#planInfo').dataset.plan = lim != null ? `Free plan: ${total} of ${lim} vendors` : '';
   render();
 }
 
@@ -95,10 +98,13 @@ function render() {
   const rank = { expired: 0, noncompliant: 1, missing: 2, expiring: 3, ok: 4 };
   const list = vendors
     .filter(v => filter === 'all' || v.status === filter || (filter === 'noncompliant' && v.status === 'missing'))
+    .filter(v => !idFilter || idFilter.ids.has(v.id))
     .filter(v => !projFilter || String(v.project_id) === projFilter)
     .filter(v => !term || (v.name + ' ' + v.trade + ' ' + v.contact).toLowerCase().includes(term))
     .sort((a, b) => rank[a.status] - rank[b.status] || (a.nextExpiry || '9').localeCompare(b.nextExpiry || '9'));
   $('#empty').classList.toggle('hidden', vendors.length > 0);
+  $('#planInfo').innerHTML = idFilter ? `Showing: ${esc(idFilter.label)} · <a href="#" id="clearIds">show all</a>` : $('#planInfo').dataset.plan || '';
+  if ($('#clearIds')) $('#clearIds').onclick = e => { e.preventDefault(); idFilter = null; render(); };
   $('#vtable').classList.toggle('hidden', vendors.length === 0);
   $('#vbody').innerHTML = list.map(v => {
     const probs = v.issues.filter(i => i.level !== 'note');
@@ -112,6 +118,43 @@ function render() {
   $('#vbody').querySelectorAll('[data-open]').forEach(b => b.onclick = () => openVendor(Number(b.dataset.open)));
 }
 $('#search').oninput = render;
+
+// ---------- this week ----------
+function renderWeekly() {
+  const today = new Date().toISOString().slice(0, 10);
+  const daysAgo = iso => iso ? Math.round((Date.parse(today) - Date.parse(iso.slice(0, 10))) / 86400000) : Infinity;
+  const items = [];
+  const uploads = vendors.filter(v => v.cert && v.cert.source === 'vendor' && !v.cert.reviewed);
+  if (uploads.length) items.push([uploads, `${uploads.length} new vendor upload${uploads.length === 1 ? '' : 's'} to review`]);
+  const newlyExpired = vendors.filter(v => v.status === 'expired' && v.nextExpiry && daysAgo(v.nextExpiry) <= 7);
+  if (newlyExpired.length) items.push([newlyExpired, `${newlyExpired.length} expired in the last 7 days`]);
+  const waiting = vendors.filter(v => v.status !== 'ok' && v.last_requested && daysAgo(v.last_requested) >= 7);
+  if (waiting.length) items.push([waiting, `${waiting.length} requested over a week ago, still waiting`]);
+  const soon = vendors.filter(v => v.status === 'expiring');
+  if (soon.length) items.push([soon, `${soon.length} expiring soon`]);
+  $('#weekly').innerHTML = items.length ? `<div class="weekly" role="list" aria-label="Needs attention">${items.map(([list, text], i) => `<button role="listitem" data-week="${i}">${esc(text)}</button>`).join('')}</div>` : '';
+  $('#weekly').querySelectorAll('[data-week]').forEach(b => b.onclick = () => {
+    const names = items[b.dataset.week][0];
+    if (names.length === 1) openVendor(names[0].id);
+    else { idFilter = { ids: new Set(names.map(v => v.id)), label: b.textContent }; render(); }
+  });
+}
+
+// ---------- account ----------
+$('#pwForm').onsubmit = async e => {
+  e.preventDefault();
+  try {
+    await api('/api/account/password', { method: 'PUT', body: { current: $('#pw_current').value, next: $('#pw_next').value } });
+    $('#pwMsg').textContent = 'Password changed. Other devices were signed out.'; $('#pwMsg').className = '';
+    $('#pw_current').value = $('#pw_next').value = '';
+  } catch (err) { $('#pwMsg').textContent = err.message; $('#pwMsg').className = 'error'; }
+};
+$('#delForm').onsubmit = async e => {
+  e.preventDefault();
+  if (!confirm('Delete your account and all data permanently?')) return;
+  try { await api('/api/account/delete', { method: 'POST', body: { password: $('#del_pw').value } }); location.href = '/?deleted=1'; }
+  catch (err) { $('#delMsg').textContent = err.message; }
+};
 
 // ---------- CSV import ----------
 $('#importCsv').onclick = () => $('#csvFile').click();

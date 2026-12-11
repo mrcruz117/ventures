@@ -302,3 +302,40 @@ test('HTML pages send a CSP header', async () => {
     assert.match(r.headers.get('content-security-policy'), /script-src 'self'/);
   } finally { close(); }
 });
+
+test('account: change password signs out other sessions; delete removes everything', async () => {
+  const a = await start();
+  const b = await start();
+  try {
+    await a.call('POST', '/api/signup', { email: 'gc@example.com', password: 'longenough' });
+    // second session for the same account in the same db
+    const login2 = await fetch(a.server.address ? `http://127.0.0.1:${a.server.address().port}/api/login` : '', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: 'gc@example.com', password: 'longenough' }) });
+    const sid2 = login2.headers.get('set-cookie').split(';')[0];
+    assert.equal((await a.call('PUT', '/api/account/password', { current: 'nope', next: 'newpassword' })).status, 403);
+    assert.equal((await a.call('PUT', '/api/account/password', { current: 'longenough', next: 'short' })).status, 400);
+    assert.equal((await a.call('PUT', '/api/account/password', { current: 'longenough', next: 'newpassword' })).status, 200);
+    assert.equal((await a.call('GET', '/api/me')).status, 200, 'current session kept');
+    const other = await fetch(`http://127.0.0.1:${a.server.address().port}/api/me`, { headers: { cookie: sid2 } });
+    assert.equal(other.status, 401, 'other session revoked');
+
+    const v = (await a.call('POST', '/api/vendors', { name: 'Gone Co' })).json;
+    await a.call('POST', `/api/vendors/${v.id}/certs`, pdf('good.pdf'), { 'content-type': 'application/pdf' });
+    await a.call('POST', `/api/vendors/${v.id}/docs?kind=ai`, pdf('good.pdf'), { 'content-type': 'application/pdf' });
+    await a.call('POST', '/api/projects', { name: 'P' });
+    const { url } = (await a.call('POST', `/api/vendors/${v.id}/upload-link`, {})).json;
+    assert.equal((await a.call('POST', '/api/account/delete', { password: 'longenough' })).status, 403);
+    assert.equal((await a.call('POST', '/api/account/delete', { password: 'newpassword' })).status, 200);
+    for (const t of ['accounts', 'vendors', 'certs', 'docs', 'projects', 'sessions']) assert.equal(a.db.prepare(`SELECT COUNT(*) n FROM ${t}`).get().n, 0, t);
+    assert.equal((await a.call('GET', '/api/upload/' + url.split('/u/')[1])).status, 404);
+    assert.equal((await a.call('POST', '/api/login', { email: 'gc@example.com', password: 'newpassword' })).status, 401);
+  } finally { a.close(); b.close(); }
+});
+
+test('account delete is blocked while a Pro subscription is active', async () => {
+  const { call, db, close } = await start({ STRIPE_SECRET_KEY: 'sk', STRIPE_PRICE_ID: 'p' });
+  try {
+    await call('POST', '/api/signup', { email: 'gc@example.com', password: 'longenough' });
+    db.prepare("UPDATE accounts SET plan = 'pro'").run();
+    assert.equal((await call('POST', '/api/account/delete', { password: 'longenough' })).status, 409);
+  } finally { close(); }
+});

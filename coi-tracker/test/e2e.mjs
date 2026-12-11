@@ -149,6 +149,25 @@ for (const [label, viewport] of [['desktop', { width: 1280, height: 900 }], ['ph
   check((await page.textContent('#vStatus')).includes('endorsement on file'), `${label}: endorsement attached and noted`);
   await noHScroll('vendor dialog'); await shot('vendor-project');
   await page.click('#vendorDlg [data-close]');
+  // keyboard: the PDF picker on the checker is reachable by Tab
+  await page.goto(base + '/tools/coi-checker');
+  let reached = false;
+  for (let i = 0; i < 20 && !reached; i++) { await page.keyboard.press('Tab'); reached = await page.evaluate(() => document.activeElement?.id === 'file'); }
+  check(reached, `${label}: file picker reachable by keyboard`);
+  // account: change password, then delete the account
+  await page.goto(base + '/app/');
+  await page.waitForSelector('#account');
+  await page.click('#account');
+  await page.fill('#pw_current', 'longenough'); await page.fill('#pw_next', 'evenlonger1');
+  await page.click('#pwForm button');
+  await page.waitForFunction(() => document.querySelector('#pwMsg').textContent.includes('Password changed'));
+  check(true, `${label}: password changed`);
+  await shot('account');
+  await page.click('#acctDlg details summary');
+  await page.fill('#del_pw', 'evenlonger1');
+  await page.click('#delForm button');
+  await page.waitForURL(u => u.pathname === '/');
+  check(true, `${label}: account deleted`);
   check(errors.length === 0, `${label}: no console errors ${errors.join(' | ')}`);
   await ctx.close();
 }
