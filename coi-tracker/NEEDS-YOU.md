@@ -11,8 +11,8 @@ Things only MC can do. Ordered by unblock value.
    availability. Candidates: certcheck.app, coiready.com, subcoi.com (unchecked). ~$12/yr.
 3. **Stripe.** Create a $29/mo recurring price; set `STRIPE_SECRET_KEY`, `STRIPE_PRICE_ID`,
    `STRIPE_WEBHOOK_SECRET`, `BASE_URL`. Enable the customer billing portal in Stripe settings.
-4. **Hosting.** Any container host with a persistent volume for `/data` (Fly.io, Render, a $5 VPS).
-   Dockerfile is in `coi-tracker/`.
+4. **Hosting.** A $5 VPS is enough. Step-by-step in `coi-tracker/DEPLOY.md` (systemd + Caddy,
+   backups, Stripe webhook). Dockerfile also provided.
 5. **Optional AI key.** `ANTHROPIC_API_KEY` + `AI_MODEL` (a current Claude model id) to enable
    AI reading of scanned/odd certificates for Pro accounts. Cost is per upload; only runs when
    parsing misses core fields.

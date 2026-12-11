@@ -1,5 +1,26 @@
 # Log (newest first)
 
+## 2026-12-11 · Iteration 9: parser robustness, deploy guide, printable report
+
+Shipped
+- Parser: two new harder synthetic layouts (amounts on the line under the label, mixed case,
+  2-digit years, X marks, shifted table, no $ signs, holder on page 2). Found and fixed a real
+  bug: with stacked amounts, GL each occurrence silently took the *next* limit ($300,000 damage to
+  premises) and auto CSL was missed. Next-line amounts are now taken only from the very next line,
+  under the label, and never when another label sits there: a missing value beats a wrong one.
+- DEPLOY.md + deploy/ (systemd unit, Caddyfile, env example): Ubuntu VPS with automatic HTTPS,
+  Stripe webhook setup, SQLite online backups, updates, Docker alternative.
+- Printable status report (/app/report.html, "Report" button): needs action / expiring in 30 days
+  / compliant, print or save as PDF for owners and lenders.
+- Tests: 36 unit/API + e2e (desktop/390px) incl. report; all passing.
+
+Next
+- Still the biggest unknown: real ACORD 25 PDFs (NEEDS-YOU #1). Until then, keep adding
+  adversarial synthetic layouts (scanned-looking text order, ACORD 101 additional remarks page).
+- Show extraction confidence in the review form (which fields came from where) and warn when
+  certificate date is older than 12 months.
+- Multi-user accounts (office manager + owner) — likely needed for Pro value; design first.
+
 ## 2026-12-11 · Iteration 8: security limits, real screenshots, onboarding
 
 Shipped

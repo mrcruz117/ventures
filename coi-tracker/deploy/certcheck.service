@@ -1,0 +1,18 @@
+[Unit]
+Description=CertCheck COI tracker
+After=network.target
+
+[Service]
+User=certcheck
+WorkingDirectory=/opt/certcheck/coi-tracker
+EnvironmentFile=/etc/certcheck.env
+ExecStart=/usr/bin/node --no-warnings src/server.js
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/certcheck
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

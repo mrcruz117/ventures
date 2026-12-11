@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Insurance status report · CertCheck</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.svg">
+<link rel="stylesheet" href="/css/style.css">
+<style>
+  @media print { .noprint { display: none !important; } body { background: #fff; } .card { box-shadow: none; } a { color: inherit; text-decoration: none; } }
+  .report h2 { font-size: 1.1rem; margin-top: 1.4em; }
+</style>
+</head>
+<body>
+<main class="wrap narrow report">
+  <p class="noprint" style="margin-top:16px"><a href="/app/">← Back to dashboard</a> · <button class="btn small" id="print">Print / save as PDF</button></p>
+  <h1 id="title">Insurance status report</h1>
+  <p class="muted" id="sub"></p>
+  <div id="out"><p class="muted">Loading…</p></div>
+  <p class="hint">Based on certificate details on file. A certificate is evidence of coverage, not coverage; confirm endorsements against your contracts.</p>
+</main>
+<script type="module" src="/app/report.js"></script>
+</body>
+</html>

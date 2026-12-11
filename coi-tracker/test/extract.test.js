@@ -73,3 +73,17 @@ test('AI output normalization and merge', () => {
   assert.equal(m.gl_addl, true);
   assert.equal(m.insured, 'Acme');
 });
+
+test('variant: stacked amounts, mixed case, 2-digit years, X marks', async () => {
+  const { fields: f } = await extractPdf(fx('variant-stacked.pdf'));
+  assert.deepEqual(
+    [f.insured, f.producer, f.holder, f.issued, f.gl_exp, f.gl_occ, f.gl_agg, f.gl_addl, f.gl_subr, f.auto_exp, f.auto_csl, f.wc_exp, f.wc_el, f.wc_subr],
+    ['Ridgeback Concrete Inc.', 'Lakeside Risk Advisors', 'Rivera Builders Inc', '2026-09-05', '2027-07-01', 1e6, 2e6, true, false, '2027-07-01', 1e6, '2027-07-01', 5e5, true]);
+});
+
+test('variant: shifted table, no $ signs, umbrella, holder on page 2', async () => {
+  const { fields: f } = await extractPdf(fx('variant-two-page.pdf'));
+  assert.deepEqual(
+    [f.insured, f.holder, f.gl_occ, f.gl_agg, f.gl_addl, f.gl_subr, f.umb_exp, f.umb_occ, f.auto_exp, f.wc_exp],
+    ['Greenway Landscaping LLC', 'Harbor View HOA', 2e6, 4e6, true, true, '2027-04-15', 5e6, undefined, undefined]);
+});

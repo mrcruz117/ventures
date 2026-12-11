@@ -159,6 +159,10 @@ for (const [label, viewport] of [['desktop', { width: 1280, height: 900 }], ['ph
   check((await page.textContent('#vStatus')).includes('endorsement on file'), `${label}: endorsement attached and noted`);
   await noHScroll('vendor dialog'); await shot('vendor-project');
   await page.click('#vendorDlg [data-close]');
+  await page.goto(base + '/app/report.html');
+  await page.waitForSelector('#out table');
+  check((await page.textContent('#out')).includes('Needs action now'), `${label}: printable report renders`);
+  await noHScroll('report'); await shot('report');
   // keyboard: the PDF picker on the checker is reachable by Tab
   await page.goto(base + '/tools/coi-checker');
   let reached = false;

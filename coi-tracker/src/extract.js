@@ -133,18 +133,25 @@ export function fieldsFromItems(items) {
         if (subrX != null && Math.abs(it.x - subrX) < 14 && f[section + '_subr'] == null) f[section + '_subr'] = true;
       }
     }
-    let matched = false;
+    // A pending label (amount not on its own line) may only take an amount from the very next
+    // line, positioned under/right of the label. Anything else is dropped rather than guessed.
+    if (pending) {
+      const p = pending; pending = null;
+      const otherLabel = line.items.some(i => Math.abs(i.x - p.x) <= 20 && /[A-Za-z]{3,}/.test(i.s));
+      if (p.y - line.y <= 16 && !otherLabel) {
+        const it = line.items.find(i => i.x >= p.x - 20 && i.x <= p.x + 160 && lastMoney(i.s) != null);
+        if (it && f[p.key] == null) f[p.key] = lastMoney(it.s);
+      }
+    }
     for (const [key, re] of LIMITS[section] || []) {
       const m = re.exec(T);
-      if (!m) continue;
-      matched = true;
-      if (f[key] != null) continue;
+      if (!m || f[key] != null) continue;
       const amt = lastMoney(line.text.slice(m.index + m[0].length));
-      if (amt != null) f[key] = amt; else pending = key;
-    }
-    if (!matched && pending && !/[A-Z]{3,}/.test(T.replace(MONEY_RE, ''))) {
-      const amt = lastMoney(line.text);
-      if (amt != null) { if (f[pending] == null) f[pending] = amt; pending = null; }
+      if (amt != null) { f[key] = amt; continue; }
+      // find the label item's x to anchor the next-line lookup
+      const words = m[0].split(/\s+/)[0];
+      const labelItem = line.items.find(i => i.s.toUpperCase().includes(words)) || line.items[line.items.length - 1];
+      pending = { key, x: labelItem.x, y: line.y };
     }
   }
 
