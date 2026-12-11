@@ -134,7 +134,7 @@ test('webhook signature rejects stale timestamps', () => {
 test('public pages, extract endpoint and static safety', async () => {
   const { call, close } = await start();
   try {
-    for (const p of ['/', '/tools/coi-checker', '/tools/coi-request-letter', '/guides/how-to-read-an-acord-25', '/guides/certificate-holder-vs-additional-insured', '/app/', '/sitemap.xml', '/robots.txt']) {
+    for (const p of ['/', '/tools/coi-checker', '/tools/coi-request-letter', '/tools/coi-tracking-spreadsheet', '/downloads/coi-tracking-template.csv', '/guides/how-to-read-an-acord-25', '/guides/certificate-holder-vs-additional-insured', '/app/', '/sitemap.xml', '/robots.txt']) {
       assert.equal((await call('GET', p)).status, 200, p);
     }
     assert.equal((await call('GET', '/nope')).status, 404);
@@ -183,4 +183,43 @@ test('vendor upload link: no-login upload, isolation, regenerate', async () => {
     assert.notEqual(fresh, url);
     assert.equal((await call('GET', '/api/upload/' + token)).status, 404, 'old link dead');
   } finally { close(); }
+});
+
+test('CSV import: template, round trip from export, dedupe, free limit', async () => {
+  const { call, close } = await start();
+  try {
+    await call('POST', '/api/signup', { email: 'gc@example.com', password: 'longenough' });
+    const tpl = fs.readFileSync(new URL('../web/downloads/coi-tracking-template.csv', import.meta.url), 'utf8');
+    const r = (await call('POST', '/api/vendors/import', tpl, { 'content-type': 'text/csv' })).json;
+    assert.deepEqual([r.added, r.certs, r.skipped], [2, 2, 0]);
+    const list = (await call('GET', '/api/vendors')).json.vendors;
+    const elec = list.find(v => v.name === 'Example Electric LLC');
+    assert.equal(elec.email, 'sam@example.com');
+    assert.equal(elec.cert.fields.gl_exp, '2027-03-01');
+    assert.equal(elec.cert.fields.gl_addl, true);
+    assert.equal(elec.cert.method, 'import');
+    assert.equal(elec.status, 'ok');
+    const plumb = list.find(v => v.name === 'Example Plumbing Inc');
+    assert.equal(plumb.status, 'noncompliant'); // no ADDL INSD
+    // re-import skips duplicates
+    assert.equal((await call('POST', '/api/vendors/import', tpl, { 'content-type': 'text/csv' })).json.skipped, 2);
+    // export -> import into a fresh account round-trips
+    const csv = (await call('GET', '/api/export.csv')).json;
+    await call('POST', '/api/logout');
+    await call('POST', '/api/signup', { email: 'b@example.com', password: 'longenough' });
+    const r2 = (await call('POST', '/api/vendors/import', csv, { 'content-type': 'text/csv' })).json;
+    assert.equal(r2.added, 2);
+    const again = (await call('GET', '/api/vendors')).json.vendors.find(v => v.name === 'Example Electric LLC');
+    assert.equal(again.cert.fields.gl_occ, 1000000);
+    assert.equal(again.cert.fields.wc_exp, '2027-03-01');
+    // bad input
+    assert.match((await call('POST', '/api/vendors/import', 'foo,bar\n1,2', { 'content-type': 'text/csv' })).json.errors[0], /vendor name column/);
+  } finally { close(); }
+  const b = await start({ STRIPE_SECRET_KEY: 'sk', STRIPE_PRICE_ID: 'p' });
+  try {
+    await b.call('POST', '/api/signup', { email: 'c@example.com', password: 'longenough' });
+    const rows = ['Vendor,Email', ...Array.from({ length: 7 }, (_, i) => `Sub ${i},s${i}@example.com`)].join('\n');
+    const r = (await b.call('POST', '/api/vendors/import', rows, { 'content-type': 'text/csv' })).json;
+    assert.deepEqual([r.added, r.overLimit], [5, 2]);
+  } finally { b.close(); }
 });

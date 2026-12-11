@@ -37,6 +37,7 @@
       <div style="display:flex;gap:8px;flex-wrap:wrap">
         <button class="btn" id="addVendor">+ Add vendor</button>
         <button class="btn ghost" id="openReqs">Requirements</button>
+        <button class="btn ghost" id="importCsv">Import CSV</button><input type="file" id="csvFile" accept=".csv,text/csv" class="hidden">
         <a class="btn ghost" href="/api/export.csv" id="exportCsv">Export CSV</a>
       </div>
     </div>
@@ -46,6 +47,7 @@
       <h2 style="margin-top:0">Add your first vendor</h2>
       <p class="muted">Add a subcontractor or vendor, upload the certificate of insurance PDF they sent you, and we'll check it against your requirements.</p>
       <button class="btn" id="addVendor2">+ Add vendor</button>
+      <p class="hint">Already tracking subs in a spreadsheet? Use <strong>Import CSV</strong> above (<a href="/tools/coi-tracking-spreadsheet">template and column names</a>).</p>
     </div>
     <table class="list" id="vtable">
       <thead><tr><th>Vendor</th><th>Status</th><th>Next expiration</th><th>What's wrong</th><th></th></tr></thead>

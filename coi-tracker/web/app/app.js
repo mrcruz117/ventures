@@ -6,7 +6,8 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 
 async function api(path, opts = {}) {
   const init = { method: opts.method || 'GET', headers: {} };
-  if (opts.body instanceof Blob || opts.body instanceof ArrayBuffer) { init.body = opts.body; init.headers['Content-Type'] = 'application/pdf'; }
+  if (opts.raw) { init.body = opts.body; init.headers['Content-Type'] = opts.raw; }
+  else if (opts.body instanceof Blob || opts.body instanceof ArrayBuffer) { init.body = opts.body; init.headers['Content-Type'] = 'application/pdf'; }
   else if (opts.body !== undefined) { init.body = JSON.stringify(opts.body); init.headers['Content-Type'] = 'application/json'; }
   Object.assign(init.headers, opts.headers || {});
   const res = await fetch(path, init);
@@ -89,7 +90,7 @@ function render() {
     const probs = v.issues.filter(i => i.level !== 'note');
     return `<tr>
       <td><strong>${esc(v.name)}</strong>${v.trade ? `<br><span class="muted">${esc(v.trade)}</span>` : ''}</td>
-      <td data-label="Status"><span class="pill s-${v.status}">${STATUS_LABEL[v.status]}</span>${v.cert && !v.cert.reviewed ? '<br><span class="pill s-expiring" style="margin-top:4px">New upload: review</span>' : ''}</td>
+      <td data-label="Status"><span class="pill s-${v.status}">${STATUS_LABEL[v.status]}</span>${v.cert && !v.cert.reviewed ? `<br><span class="pill s-expiring" style="margin-top:4px">${v.cert.source === 'vendor' ? 'New upload: review' : 'Needs review'}</span>` : ''}</td>
       <td data-label="Next expiration">${fmtDate(v.nextExpiry)}</td>
       <td>${probs.length ? `<ul class="issues">${probs.slice(0, 3).map(i => `<li class="${i.level}">${esc(i.msg)}</li>`).join('')}${probs.length > 3 ? `<li class="note">+${probs.length - 3} more</li>` : ''}</ul>` : '<span class="muted">No problems found</span>'}</td>
       <td><button class="btn small secondary" data-open="${v.id}">Open</button></td></tr>`;
@@ -97,6 +98,21 @@ function render() {
   $('#vbody').querySelectorAll('[data-open]').forEach(b => b.onclick = () => openVendor(Number(b.dataset.open)));
 }
 $('#search').oninput = render;
+
+// ---------- CSV import ----------
+$('#importCsv').onclick = () => $('#csvFile').click();
+$('#csvFile').onchange = async () => {
+  const f = $('#csvFile').files[0]; $('#csvFile').value = '';
+  if (!f) return;
+  try {
+    const r = await api('/api/vendors/import', { method: 'POST', body: await f.text(), raw: 'text/csv' });
+    const parts = [`Added ${r.added} vendor${r.added === 1 ? '' : 's'}`];
+    if (r.certs) parts.push(`${r.certs} with certificate details to review`);
+    if (r.skipped) parts.push(`skipped ${r.skipped} already in your list`);
+    $('#banner').innerHTML = `<div class="notice"><strong>${esc(parts.join(', '))}.</strong>${r.errors.length ? `<ul class="issues">${r.errors.map(e => `<li class="note">${esc(e)}</li>`).join('')}</ul>` : ''}</div>`;
+    await loadVendors();
+  } catch (err) { $('#banner').innerHTML = `<p class="error">${esc(err.message)}</p>`; }
+};
 
 // ---------- vendor dialog ----------
 const dlg = $('#vendorDlg');

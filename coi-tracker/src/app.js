@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { extractPdf } from './extract.js';
+import { vendorsFromCsv } from './csv.js';
 import { aiEnabled, aiExtract, merge, normalize } from './ai.js';
 import { stripeEnabled, checkoutSession, portalSession, verifyWebhook } from './stripe.js';
 import { evaluate, DEFAULT_REQUIREMENTS, FIELD_LABELS, STATUS_LABEL, fmtDate } from '../web/js/compliance.js';
@@ -180,6 +181,28 @@ export function createApp({ db, today = () => new Date().toISOString().slice(0, 
     if (lim != null && q.vendorCount.get(acct.id).n >= lim) throw new HttpError(402, `The free plan tracks up to ${lim} vendors. Upgrade to Pro for unlimited vendors.`);
     const r = db.prepare('INSERT INTO vendors (account_id, name, contact, email, trade, notes) VALUES (?, ?, ?, ?, ?, ?)').run(acct.id, v.name, v.contact, v.email, v.trade, v.notes);
     return vendorView(q.vendor.get(Number(r.lastInsertRowid), acct.id), acct);
+  });
+
+  route('POST', '/api/vendors/import', true, async (req, res, acct) => {
+    const text = (await readBody(req, 2 * 1024 * 1024)).toString('utf8');
+    const { vendors: rows, errors } = vendorsFromCsv(text);
+    const existing = new Set(q.vendors.all(acct.id).map(v => v.name.toLowerCase()));
+    const lim = limitsFor(acct).vendors;
+    let count = q.vendorCount.get(acct.id).n, added = 0, skipped = 0, certs = 0, overLimit = 0;
+    const ins = db.prepare('INSERT INTO vendors (account_id, name, contact, email, trade, notes) VALUES (?, ?, ?, ?, ?, ?)');
+    db.exec('BEGIN');
+    try {
+      for (const r of rows) {
+        if (existing.has(r.name.toLowerCase())) { skipped++; continue; }
+        if (lim != null && count >= lim) { overLimit++; continue; }
+        const id = Number(ins.run(acct.id, r.name.slice(0, 120), r.contact.slice(0, 120), r.email.slice(0, 200), r.trade.slice(0, 80), r.notes.slice(0, 2000)).lastInsertRowid);
+        existing.add(r.name.toLowerCase()); count++; added++;
+        if (r.fields) { saveCert(acct, id, r.fields, 'import', null, null); certs++; }
+      }
+      db.exec('COMMIT');
+    } catch (e) { db.exec('ROLLBACK'); throw e; }
+    if (overLimit) errors.push(`${overLimit} vendor(s) not added: the free plan tracks up to ${lim} vendors. Upgrade to Pro for unlimited.`);
+    return { added, skipped, certs, overLimit, errors: errors.slice(0, 20) };
   });
   const getVendor = (id, acct) => { const v = q.vendor.get(Number(id), acct.id); if (!v) throw new HttpError(404, 'Vendor not found.'); return v; };
   route('GET', '/api/vendors/:id', true, (req, res, acct, p) => {

@@ -32,7 +32,7 @@ for (const [label, viewport] of [['desktop', { width: 1280, height: 900 }], ['ph
   const noHScroll = async name => check(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), `${label}: no horizontal scroll on ${name}`);
   const shot = async name => { if (shots) await page.screenshot({ path: path.join(shots, `${label}-${name}.png`), fullPage: true }); };
 
-  for (const p of ['/', '/guides/how-to-read-an-acord-25', '/guides/certificate-holder-vs-additional-insured']) {
+  for (const p of ['/', '/guides/how-to-read-an-acord-25', '/guides/certificate-holder-vs-additional-insured', '/tools/coi-tracking-spreadsheet']) {
     await page.goto(base + p); await noHScroll(p); await shot(p === '/' ? 'home' : 'guide');
   }
 
@@ -109,6 +109,11 @@ for (const [label, viewport] of [['desktop', { width: 1280, height: 900 }], ['ph
   await page.click('#vendorDlg [data-close]');
   await page.waitForSelector('#vbody tr');
   check((await page.textContent('#vbody')).includes('Delta Plumbing'), `${label}: vendor in dashboard`);
+  await page.setInputFiles('#csvFile', path.join(here, '..', 'web', 'downloads', 'coi-tracking-template.csv'));
+  await page.waitForSelector('#banner .notice');
+  check((await page.textContent('#banner')).includes('Added 2 vendors'), `${label}: CSV import adds vendors`);
+  await page.waitForFunction(() => document.querySelectorAll('#vbody tr').length === 3);
+  check(true, `${label}: imported vendors listed`);
   await noHScroll('dashboard'); await shot('dashboard');
   check(errors.length === 0, `${label}: no console errors ${errors.join(' | ')}`);
   await ctx.close();

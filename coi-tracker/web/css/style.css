@@ -99,3 +99,5 @@ pre.letter { white-space: pre-wrap; background: var(--bg); border: 1px solid var
   table.list td[data-label]::before { content: attr(data-label) ": "; color: var(--muted); font-size: .85rem; }
   .hero { padding-top: 28px; }
 }
+code { overflow-wrap: anywhere; background: var(--gray-bg); padding: 1px 4px; border-radius: 4px; font-size: .9em; }
+#banner:not(:empty) { margin-top: 16px; }

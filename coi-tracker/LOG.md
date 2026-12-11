@@ -1,5 +1,24 @@
 # Log (newest first)
 
+## 2026-12-11 · Iteration 3: CSV import + spreadsheet template page
+
+Shipped
+- Import vendors from CSV (dashboard button). Flexible headers ("Vendor"/"Subcontractor"/"Company",
+  "E-mail", "Expiration Date", "Additional Insured"...), dedupes by name, respects the free-plan
+  limit, reports bad dates per row. Imported certificate details are tagged "Needs review".
+- CSV export and import round-trip (same column names).
+- New SEO page: free COI tracking spreadsheet template (CSV download) with Excel/Sheets formulas
+  for days-left and EXPIRED/EXPIRING status, and an import CTA. Linked in nav, footer, sitemap.
+- Tests: 26 unit/API (new CSV parser + import tests) + e2e at desktop/390px incl. CSV import.
+
+Next
+- "Expiring soon" digest view: one screen listing all expired/expiring vendors with bulk
+  "copy all request emails"; later an emailed digest once MC picks an email provider.
+- Per-project requirements; endorsement attachments.
+- Parser hardening against real ACORD 25 variants (needs real samples; see NEEDS-YOU #1).
+- Vendor dialog: certificate section above the vendor form for existing vendors.
+- More sourced SEO: "waiver of subrogation explained for contractors".
+
 ## 2026-12-11 · Iteration 2: vendor upload link + second guide
 
 Shipped
