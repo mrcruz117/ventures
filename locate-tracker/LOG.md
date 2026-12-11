@@ -1,5 +1,31 @@
 # Locate Tracker: log (newest first)
 
+## 2026-12-11: iteration 5, 18 states
+Shipped:
+- Added Colorado, New Jersey, Indiana, Tennessee, Missouri (18 states). All "search excerpt,
+  pending official text", each with source and check date.
+  - CO: statute 2 business days vs Colorado 811 "3 business days" (conflict, uses 3); marks valid
+    30 days; update 2 business days before.
+  - NJ: 3-10 business days' notice; must start within 10 business days; valid 45 business days
+    (older rule: 30); 24-inch zone.
+  - IN: 2 full working days, deadline 7:00 a.m. next working day; may start earlier if all operators
+    positively respond (since Jan 2025); ticket expires 20 calendar days AFTER the notice date
+    (170 IAC 5-5-1.3); zone = facility width + 2 ft each side (HB 1122).
+  - TN: 3 working days; ticket valid 15 calendar days from the legal start date; update 3 working
+    days before expiry; zone = width + 24 in each side.
+  - MO: 3 working days (MOCS manual) vs 2 (2017 federal summary) (conflict, uses 3); must begin within
+    10 working days or relocate; no fixed ticket life in statute.
+- Engine: optional start time on the waiting period (Indiana 7:00 a.m.), ticket life counted from
+  the legal start date (Tennessee), and "N days after" wording handled exactly (Indiana).
+- Tests: 32 unit/server, 60 Playwright checks, all passing.
+
+Next:
+- Unconfirmed center URLs: nj1-call.org (NJ), illinois1call.com (IL); MO and WA link to state pages.
+- Still open: renewal timing (FL, MI, VA, WA, NJ, IN), positive response (AZ, PA, VA, WA, CO, NJ, TN,
+  MO), tolerance zone (IL, WA, CO), max advance (several), holiday lists.
+- More states: MN, WI, MA, MD, SC, AL, LA, KY, OK, OR, UT, NV.
+- Product: photo of the marks per ticket (on device); "copy ticket for renewal" button.
+
 ## 2026-12-11: iteration 4, crew share links, positive response
 Shipped:
 - **Share with crew:** the job-site view has a "Share with crew" button that texts or copies a link.

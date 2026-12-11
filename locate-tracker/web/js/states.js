@@ -593,6 +593,210 @@ export const STATES = {
     tolerance: { status: 'unverified', text: 'Not yet verified for Washington.', sources: [] },
     conflicts: [],
   },
+  CO: {
+    code: 'CO',
+    name: 'Colorado',
+    slug: 'colorado',
+    center: 'Colorado 811',
+    centerUrl: 'https://www.colorado811.org/',
+    tz: 'America/Denver',
+    holidays: CAUTIOUS_HOLIDAYS,
+    wait: {
+      kind: 'fullWorkingDays', n: 3, excludeNoticeDay: true, status: 'conflict',
+      text: 'The statute requires notice at least 2 business days before digging, not counting the day of notice. Colorado 811\'s excavator page says 3 business days. This tool uses 3.',
+      sources: [
+        { title: 'Colorado 811: Professional excavators', url: 'https://www.colorado811.org/professional-excavators' },
+        { title: 'Colorado 811: Excavators', url: 'https://www.colorado811.org/excavators/' },
+        { title: 'PHMSA Colorado state law summary (2017)', url: 'https://primis.phmsa.dot.gov/comm/StateDamagePrevention/State%20DP%20Law%20Summary/Colorado%20State_DP_Law_Summary_%2020170807.pdf' },
+      ],
+    },
+    maxAdvance: { status: 'unverified', text: 'Not yet verified.', sources: [] },
+    life: {
+      kind: 'calendarDays', n: 30, from: 'notified', status: 'excerpt',
+      text: 'Locate marks are valid for 30 days (from the ticket\'s due date) or until they are no longer visible, whichever comes first. This tool counts from your call date, which is earlier.',
+      sources: [
+        { title: 'Colorado OPS: Best practices for locating and marking', url: 'https://ops.colorado.gov/sites/ops/files/documents/BestPracticeLocatingMarking_0.pdf' },
+        { title: 'Denver Water: Locate lines before digging', url: 'https://www.denverwater.org/contractors/construction-information/locate-lines-before-digging' },
+      ],
+    },
+    renew: {
+      kind: 'businessDaysBefore', n: 2, status: 'excerpt',
+      text: 'For longer projects, request an update or new ticket at least 2 business days before the marks expire.',
+      sources: [{ title: 'Denver Water: Locate lines before digging', url: 'https://www.denverwater.org/contractors/construction-information/locate-lines-before-digging' }],
+    },
+    positiveResponse: { status: 'unverified', text: 'Not yet verified for Colorado.', sources: [] },
+    tolerance: { status: 'unverified', text: 'Not yet verified for Colorado.', sources: [] },
+    conflicts: ['Notice period: 2 business days (statute, per federal summary) vs 3 business days (Colorado 811 excavator page). The calculator uses 3.'],
+  },
+
+  NJ: {
+    code: 'NJ',
+    name: 'New Jersey',
+    slug: 'new-jersey',
+    center: 'New Jersey One Call (811)',
+    centerUrl: 'https://www.nj1-call.org/',
+    tz: 'America/New_York',
+    holidays: CAUTIOUS_HOLIDAYS,
+    wait: {
+      kind: 'fullWorkingDays', n: 3, excludeNoticeDay: true, status: 'excerpt',
+      text: 'Notify the One-Call center at least 3 business days, and no more than 10 business days, before you start.',
+      sources: [{ title: 'N.J.A.C. 14:2-3.1 (Cornell LII copy)', url: 'https://www.law.cornell.edu/regulations/new-jersey/N-J-A-C-14-2-3-1' }],
+    },
+    maxAdvance: {
+      kind: 'businessDays', n: 10, status: 'excerpt',
+      text: 'No more than 10 business days before beginning.',
+      sources: [{ title: 'N.J.A.C. 14:2-3.1 (Cornell LII copy)', url: 'https://www.law.cornell.edu/regulations/new-jersey/N-J-A-C-14-2-3-1' }],
+    },
+    startWindow: {
+      kind: 'workingDays', n: 10, status: 'excerpt',
+      text: 'If work does not start within 10 business days of the notice, the notice is no longer valid.',
+      sources: [{ title: 'N.J.A.C. 14:2-3.1 (Cornell LII copy)', url: 'https://www.law.cornell.edu/regulations/new-jersey/N-J-A-C-14-2-3-1' }],
+    },
+    life: {
+      kind: 'workingDays', n: 45, from: 'notified', status: 'excerpt',
+      text: 'For work started within 10 business days, the notice stays valid for 45 business days from the notification, as long as you maintain the markout. (Older versions of the rule said 30 business days.) This tool counts weekdays only, so its date is never late.',
+      sources: [
+        { title: 'N.J.A.C. 14:2-3.1 (Cornell LII copy)', url: 'https://www.law.cornell.edu/regulations/new-jersey/N-J-A-C-14-2-3-1' },
+        { title: 'NJ BPU: One Call rules, chapter 2 (2021)', url: 'https://nj.gov/bpu/pdf/rules/Chapter%202%20One%20Call%20Rules%2010.28.21%20Clean%20Version.pdf' },
+      ],
+    },
+    renew: { kind: 'byExpiry', status: 'unverified', text: 'Renewal timing not yet verified. Give a new notice before the 45 business days run out if work continues.', sources: [] },
+    positiveResponse: { status: 'unverified', text: 'Not yet verified for New Jersey.', sources: [] },
+    tolerance: {
+      status: 'excerpt',
+      text: '24 inches (per a 2017 federal summary citing N.J.S. 48:2-80 and 48:2-82).',
+      sources: [{ title: 'PHMSA New Jersey state law summary (2017)', url: 'https://primis.phmsa.dot.gov/comm/StateDamagePrevention/State%20DP%20Law%20Summary/New%20Jersey%20State_DP_Law_Summary_%2020170807.pdf' }],
+    },
+    conflicts: [],
+  },
+
+  IN: {
+    code: 'IN',
+    name: 'Indiana',
+    slug: 'indiana',
+    center: 'Indiana 811',
+    centerUrl: 'https://indiana811.org/',
+    tz: 'America/Indiana/Indianapolis',
+    holidays: CAUTIOUS_HOLIDAYS,
+    wait: {
+      kind: 'fullWorkingDays', n: 2, excludeNoticeDay: true, startTime: '07:00', status: 'excerpt',
+      text: 'Operators have 2 full working days after your notice (not counting Saturdays, Sundays and legal holidays) to mark, with the deadline at 7:00 a.m. on the next working day. Since January 1, 2025 you may start sooner if every operator has positively responded that it is marked or clear.',
+      sources: [
+        { title: '170 IAC 5-5 (Indiana Utility Regulatory Commission)', url: 'https://secure.in.gov/iurc/files/IAC-170-Rule-5-5.pdf' },
+        { title: 'Indiana 811: Law change, January 2025', url: 'https://indiana811.org/wp-content/uploads/2024/10/Website-Law-Change-Jan.-2025.pdf' },
+      ],
+    },
+    maxAdvance: { status: 'unverified', text: 'Not yet verified.', sources: [] },
+    life: {
+      kind: 'calendarDays', n: 20, from: 'notified', lastDay: 'nthDayAfter', status: 'excerpt',
+      text: 'A ticket expires at 11:59 p.m. (Indianapolis time) 20 calendar days after the date the notice was submitted (170 IAC 5-5-1.3).',
+      sources: [
+        { title: '170 IAC 5-5 (Indiana Utility Regulatory Commission)', url: 'https://secure.in.gov/iurc/files/IAC-170-Rule-5-5.pdf' },
+        { title: 'Indiana 811: IURC rule changes for excavators', url: 'https://indiana811.org/wp-content/uploads/2023/09/IURC-Rule-Making-Changes-to-811-for-excavator.pdf' },
+      ],
+    },
+    renew: { kind: 'byExpiry', status: 'unverified', text: 'Renewal timing not yet verified. Get a new ticket before it expires if work continues.', sources: [] },
+    positiveResponse: {
+      status: 'excerpt',
+      text: 'Operators report through positive response that the area is marked or clear. If all of them have, you may start before the 2 working days are up.',
+      sources: [{ title: 'Indiana 811: Law change, January 2025', url: 'https://indiana811.org/wp-content/uploads/2024/10/Website-Law-Change-Jan.-2025.pdf' }],
+    },
+    tolerance: {
+      status: 'excerpt',
+      text: 'Since January 1, 2025 (HB 1122): the width of the facility plus at least 2 feet on each side.',
+      sources: [{ title: 'Indiana HB 1122 (2024), enrolled', url: 'https://legiscan.com/IN/text/HB1122/id/2943185/Indiana-2024-HB1122-Enrolled.pdf' }],
+    },
+    conflicts: [],
+  },
+
+  TN: {
+    code: 'TN',
+    name: 'Tennessee',
+    slug: 'tennessee',
+    center: 'Tennessee 811',
+    centerUrl: 'https://www.tenn811.com/',
+    tz: 'America/Chicago',
+    holidays: CAUTIOUS_HOLIDAYS,
+    wait: {
+      kind: 'fullWorkingDays', n: 3, excludeNoticeDay: true, status: 'excerpt',
+      text: 'Give notice at least 3 working days, and no more than 10 full working days, before excavating (Tennessee 811: 72 hours, excluding weekends and holidays).',
+      sources: [
+        { title: 'Tenn. Code § 65-31-106 (2019, Justia copy)', url: 'https://law.justia.com/codes/tennessee/2019/title-65/chapter-31/section-65-31-106/' },
+        { title: 'Tennessee 811: Excavators', url: 'https://www.tenn811.com/excavators' },
+      ],
+    },
+    maxAdvance: {
+      kind: 'workingDays', n: 10, status: 'excerpt',
+      text: 'No more than 10 full working days before excavating.',
+      sources: [{ title: 'Tenn. Code § 65-31-106 (2019, Justia copy)', url: 'https://law.justia.com/codes/tennessee/2019/title-65/chapter-31/section-65-31-106/' }],
+    },
+    life: {
+      kind: 'calendarDays', n: 15, from: 'legalStart', status: 'excerpt',
+      text: 'A normal ticket is valid for 15 calendar days after the legal start date. This tool counts the legal start date as day 1, the earlier reading.',
+      sources: [
+        { title: 'Tennessee 811: FAQ', url: 'https://www.tenn811.com/faq' },
+        { title: 'Tennessee 811: Ticket types (2024)', url: 'https://irp.cdn-website.com/a09c07bd/files/uploaded/TN811+Ticket+Types+2024.pdf' },
+      ],
+    },
+    renew: {
+      kind: 'businessDaysBefore', n: 3, status: 'excerpt',
+      text: 'If the job will run past 15 days, request an update 3 working days before the ticket expires.',
+      sources: [{ title: 'Tennessee 811: FAQ', url: 'https://www.tenn811.com/faq' }],
+    },
+    positiveResponse: { status: 'unverified', text: 'Not yet verified for Tennessee.', sources: [] },
+    tolerance: {
+      status: 'excerpt',
+      text: 'The width of the buried facility plus 2 feet (24 inches) on each side. Use reasonable care inside it.',
+      sources: [
+        { title: 'Tennessee 811: FAQ', url: 'https://www.tenn811.com/faq' },
+        { title: 'PHMSA Tennessee state law summary (2017)', url: 'https://primis.phmsa.dot.gov/comm/StateDamagePrevention/State%20DP%20Law%20Summary/Tennessee%20State_DP_Law_Summary_%2020170807.pdf' },
+      ],
+    },
+    conflicts: [],
+  },
+
+  MO: {
+    code: 'MO',
+    name: 'Missouri',
+    slug: 'missouri',
+    center: 'Missouri One Call System',
+    centerUrl: 'https://epg.modot.org/index.php/Category:142_Missouri_One_Call_System',
+    tz: 'America/Chicago',
+    holidays: CAUTIOUS_HOLIDAYS,
+    wait: {
+      kind: 'fullWorkingDays', n: 3, excludeNoticeDay: true, status: 'conflict',
+      text: 'Missouri One Call\'s excavator manual and MoDOT say at least 3 working days (and no more than 10) before digging; a 2017 federal summary of the statute says 2 working days. The 2 working days begin at midnight after the center receives the request. This tool uses 3.',
+      sources: [
+        { title: 'Missouri One Call System: Excavator manual', url: 'https://issuu.com/missourionecallsystem/docs/excavmanual' },
+        { title: 'MoDOT Engineering Policy Guide: Missouri One Call System', url: 'https://epg.modot.org/index.php/Category:142_Missouri_One_Call_System' },
+        { title: 'PHMSA Missouri state law summary (2017)', url: 'https://primis.phmsa.dot.gov/comm/StateDamagePrevention/State%20DP%20Law%20Summary/Missouri%20State_DP_Law_Summary_%2020170807.pdf' },
+      ],
+    },
+    maxAdvance: {
+      kind: 'workingDays', n: 10, status: 'excerpt',
+      text: 'No more than 10 working days before digging.',
+      sources: [{ title: 'Missouri One Call System: Excavator manual', url: 'https://issuu.com/missourionecallsystem/docs/excavmanual' }],
+    },
+    startWindow: {
+      kind: 'workingDays', n: 10, status: 'excerpt',
+      text: 'If you cannot begin within 10 working days as described in the request, make a relocate request before you begin.',
+      sources: [{ title: 'RSMo 319.026 (revisor.mo.gov)', url: 'https://revisor.mo.gov/main/OneSection.aspx?section=319.026' }],
+    },
+    life: {
+      kind: 'none', status: 'excerpt',
+      text: 'The statute does not set a ticket life (per the 2017 federal summary). Start within 10 working days, and re-request if marks are lost.',
+      sources: [{ title: 'PHMSA Missouri state law summary (2017)', url: 'https://primis.phmsa.dot.gov/comm/StateDamagePrevention/State%20DP%20Law%20Summary/Missouri%20State_DP_Law_Summary_%2020170807.pdf' }],
+      caveat: 'A 2025 bill (SB 133) proposed replacing parts of chapter 319; enactment not confirmed.',
+    },
+    renew: { kind: 'none', status: 'unverified', text: 'Not yet verified.', sources: [] },
+    positiveResponse: { status: 'unverified', text: 'Not yet verified for Missouri.', sources: [] },
+    tolerance: {
+      status: 'excerpt',
+      text: '24 inches (per a 2017 federal summary citing RSMo 319.015(1)).',
+      sources: [{ title: 'PHMSA Missouri state law summary (2017)', url: 'https://primis.phmsa.dot.gov/comm/StateDamagePrevention/State%20DP%20Law%20Summary/Missouri%20State_DP_Law_Summary_%2020170807.pdf' }],
+    },
+    conflicts: ['Notice period: 3 working days (Missouri One Call manual, MoDOT) vs 2 working days (2017 federal summary). The calculator uses 3.'],
+  },
 };
 
 export const CHECKED_DATE = CHECKED;

@@ -161,3 +161,27 @@ test('MI: 72 business hours, 21-day life; VA 15 working days; WA 45 days', () =>
   assert.equal(ymd(d('VA', '2026-03-02T10:00').lastValidDay), '2026-03-23'); // 15 weekdays after Mon Mar 2
   assert.equal(ymd(d('WA', '2026-03-02T10:00').lastValidDay), '2026-04-15');
 });
+
+test('IN: start at 7:00 a.m. after 2 full working days; expires 20 days AFTER notice date', () => {
+  const r = d('IN', '2026-03-02T15:00'); // Mon
+  assert.equal(ymdhm(r.start), '2026-03-05T07:00'); // Tue, Wed counted -> Thu 7am
+  assert.equal(ymd(r.lastValidDay), '2026-03-22');
+});
+
+test('TN: 15-day life counted from the legal start date; renew 3 working days before', () => {
+  const r = d('TN', '2026-03-02T10:00'); // Mon -> Tue Wed Thu -> start Fri Mar 6
+  assert.equal(ymd(r.start), '2026-03-06');
+  assert.equal(ymd(r.lastValidDay), '2026-03-20');
+  assert.equal(ymd(r.renewBy), '2026-03-17');
+});
+
+test('NJ, CO, MO basics', () => {
+  const nj = d('NJ', '2026-03-02T10:00');
+  assert.equal(ymd(nj.start), '2026-03-06');
+  assert.equal(ymd(nj.startBy), '2026-03-16');
+  assert.equal(ymd(nj.lastValidDay), '2026-05-04'); // 45 weekdays after Mar 2
+  assert.equal(ymd(d('CO', '2026-03-02T10:00').lastValidDay), '2026-03-31');
+  const mo = d('MO', '2026-03-02T10:00');
+  assert.equal(mo.lastValidDay, null);
+  assert.equal(ymd(mo.startBy), '2026-03-16');
+});

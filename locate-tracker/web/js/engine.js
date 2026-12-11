@@ -1,6 +1,6 @@
 // Ticket deadline engine. Pure functions, shared by the browser app, the state pages and tests.
 // All times are wall-clock times in the ticket's state (see dates.js).
-import { addDays, addMinutes, startOfDay, ymd, dow, parseWall, daysBetween } from './dates.js';
+import { addDays, addMinutes, startOfDay, setTime, ymd, dow, parseWall, daysBetween } from './dates.js';
 import { holidaySet } from './holidays.js';
 import { STATES } from './states.js';
 
@@ -33,7 +33,12 @@ export function legalStart(state, notifiedAt) {
       d = addDays(d, 1);
       if (cal.isWorkingDay(d)) counted++;
     }
-    return nextWorkingDay(addDays(d, 1), cal);
+    const day = nextWorkingDay(addDays(d, 1), cal);
+    if (w.startTime) {
+      const [h, m] = w.startTime.split(':').map(Number);
+      return setTime(day, h, m);
+    }
+    return day;
   }
   if (w.kind === 'businessHours') {
     // Count only minutes that fall on working days.
@@ -57,11 +62,15 @@ export function legalStart(state, notifiedAt) {
 export function lastValidDay(state, notifiedAt) {
   const l = state.life;
   if (!l || l.kind === 'unverified' || l.status === 'unverified') return null;
-  if (l.kind === 'calendarDays') return addDays(startOfDay(notifiedAt), l.n - 1);
+  // life.from 'legalStart': the clock starts at the earliest legal start, not the call.
+  const base = l.from === 'legalStart' ? (legalStart(state, notifiedAt) || notifiedAt) : notifiedAt;
+  // life.lastDay 'nthDayAfter': the rule says "N days after" the date, so the last day is base + N.
+  // Otherwise the base day counts as day 1 (base + N - 1), the earlier reading.
+  if (l.kind === 'calendarDays') return addDays(startOfDay(base), l.lastDay === 'nthDayAfter' ? l.n : l.n - 1);
   if (l.kind === 'workingDays') {
     // Count weekdays after the notice day, ignoring holidays: fewer non-working days gives the
     // earliest possible expiry, which is the safe direction for a ticket life.
-    let d = startOfDay(notifiedAt);
+    let d = startOfDay(base);
     let counted = 0;
     while (counted < l.n) {
       d = addDays(d, 1);
