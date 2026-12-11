@@ -1,5 +1,28 @@
 # Log (newest first)
 
+## 2026-12-11 · Iteration 5: projects, endorsements, CSP
+
+Shipped
+- Projects: named requirement sets (e.g. "Hospital" with a $10M umbrella). Assign a vendor to a
+  project and it is checked against that project's limits; the vendor upload page and email drafts
+  use the same requirements. Dashboard filter by project. Deleting a project returns its vendors to
+  the company default.
+- Endorsement documents: attach additional insured / waiver of subrogation / primary &
+  non-contributory / other PDFs per vendor. With an AI endorsement on file the "ask for the
+  endorsement" note changes to "on file, read it to confirm scope"; same for waiver.
+- Security: Content-Security-Policy on all HTML (inline scripts moved to files, script-src 'self').
+- App surfaces load errors instead of failing silently (caught a real bug in this iteration).
+- Tests: 30 unit/API + e2e (desktop/390px) incl. projects and endorsement upload; all passing.
+
+Next
+- Accessibility pass on dialogs (focus, labels), keyboard checks in e2e.
+- Weekly "what changed" summary card on the dashboard (new uploads, newly expired, requested
+  and still waiting > 7 days).
+- Account settings: change password, delete account + data (needed before taking money).
+- Parser hardening with real ACORD 25 samples (NEEDS-YOU #1).
+- SEO: "COI requirements for subcontractors: what limits do GCs typically ask for?" only if a
+  credible public source with numbers exists (e.g. public agency contract requirements).
+
 ## 2026-12-11 · Iteration 4: chase list, dialog layout, waiver guide
 
 Shipped

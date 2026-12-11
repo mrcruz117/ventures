@@ -60,7 +60,7 @@ for (const [label, viewport] of [['desktop', { width: 1280, height: 900 }], ['ph
   await page.fill('#password', 'longenough');
   await page.click('#authBtn');
   await page.waitForSelector('#dash:not(.hidden)');
-  check(await page.isVisible('#empty'), `${label}: empty state shown`);
+  check(await page.waitForSelector('#empty:not(.hidden)', { timeout: 5000 }).then(() => true, () => false), `${label}: empty state shown`);
   await noHScroll('empty dashboard');
   await page.click('#addVendor2');
   await page.fill('#v_name', 'Delta Plumbing');
@@ -124,6 +124,31 @@ for (const [label, viewport] of [['desktop', { width: 1280, height: 900 }], ['ph
   check(true, `${label}: copying marks vendor requested`);
   await noHScroll('chase list'); await shot('chase');
   await page.click('#chaseDlg [data-close]');
+  // project with stricter requirements
+  await page.click('#openReqs');
+  await page.selectOption('#r_scope', 'new');
+  await page.fill('#r_name', 'Hospital');
+  await page.fill('#r_umb_occ', '10000000');
+  await page.click('#reqForm button.btn:not(.danger)');
+  await page.waitForSelector('#projFilter:not(.hidden)');
+  await page.click('[data-open]');
+  await page.waitForSelector('#certSection:not(.hidden)');
+  const delta = await page.$$eval('[data-open]', b => b.length);
+  await page.click('#vendorDlg [data-close]');
+  await page.fill('#search', 'Delta');
+  await page.click('[data-open]');
+  await page.waitForSelector('#certSection:not(.hidden)');
+  await page.click('#vDetails summary');
+  await page.selectOption('#v_project', { label: 'Hospital' });
+  await page.click('#vSave');
+  await page.waitForFunction(() => document.querySelector('#vStatus').textContent.includes('Umbrella'));
+  check((await page.textContent('#vStatus')).includes('Non-compliant'), `${label}: project requirements applied (${delta} vendors)`);
+  await page.selectOption('#docKind', 'ai');
+  await page.setInputFiles('#docFile', fx('good.pdf'));
+  await page.waitForFunction(() => document.querySelector('#docs').textContent.includes('Additional insured endorsement'));
+  check((await page.textContent('#vStatus')).includes('endorsement on file'), `${label}: endorsement attached and noted`);
+  await noHScroll('vendor dialog'); await shot('vendor-project');
+  await page.click('#vendorDlg [data-close]');
   check(errors.length === 0, `${label}: no console errors ${errors.join(' | ')}`);
   await ctx.close();
 }

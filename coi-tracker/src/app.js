@@ -71,11 +71,19 @@ export function createApp({ db, today = () => new Date().toISOString().slice(0, 
     res.setHeader('Set-Cookie', `sid=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${60 * 60 * 24 * 60}${secureCookie ? '; Secure' : ''}`);
   }
 
+  const docKinds = db.prepare('SELECT DISTINCT kind FROM docs WHERE vendor_id = ?');
+  const projectReqs = db.prepare('SELECT * FROM projects WHERE id = ? AND account_id = ?');
+  function reqsForVendor(v, acct) {
+    const p = v.project_id ? projectReqs.get(v.project_id, acct.id) : null;
+    return p ? { ...DEFAULT_REQUIREMENTS, ...JSON.parse(p.requirements) } : reqsFor(acct);
+  }
   function vendorView(v, acct) {
     const c = q.latestCert.get(v.id);
     const fields = c ? JSON.parse(c.fields) : null;
-    const ev = evaluate(fields, reqsFor(acct), today());
-    return { ...v, cert: c ? { id: c.id, fields, method: c.method, filename: c.filename, reviewed: !!c.reviewed, uploaded: c.uploaded, source: c.source } : null, ...ev, upload_token: undefined, uploadUrl: v.upload_token ? `${baseUrl}/u/${v.upload_token}` : null };
+    const kinds = new Set(docKinds.all(v.id).map(r => r.kind));
+    const reqs = reqsForVendor(v, acct);
+    const ev = evaluate(fields, reqs, today(), { ai: kinds.has('ai'), wos: kinds.has('wos') });
+    return { ...v, cert: c ? { id: c.id, fields, method: c.method, filename: c.filename, reviewed: !!c.reviewed, uploaded: c.uploaded, source: c.source } : null, ...ev, upload_token: undefined, requirements: reqs, project: v.project_id ? projectReqs.get(v.project_id, acct.id)?.name || null : null, uploadUrl: v.upload_token ? `${baseUrl}/u/${v.upload_token}` : null };
   }
 
   function saveCert(acct, vendorId, fields, method, filename, pdf, source = 'owner') {
@@ -94,6 +102,17 @@ export function createApp({ db, today = () => new Date().toISOString().slice(0, 
         r.missingCore = ['insured', 'gl_exp', 'gl_occ', 'gl_agg'].filter(k => r.fields[k] == null);
       }
     }
+    return r;
+  }
+
+  function cleanReqs(b) {
+    const r = {};
+    for (const k of ['gl_occ', 'gl_agg', 'auto_csl', 'umb_occ', 'wc_el', 'expiring_days']) {
+      const n = Number(b[k]);
+      r[k] = Number.isFinite(n) && n >= 0 ? Math.round(n) : DEFAULT_REQUIREMENTS[k];
+    }
+    r.expiring_days = Math.min(r.expiring_days, 365);
+    r.require_addl = !!b.require_addl; r.require_subr = !!b.require_subr;
     return r;
   }
 
@@ -151,14 +170,7 @@ export function createApp({ db, today = () => new Date().toISOString().slice(0, 
     return { ok: true };
   });
   route('PUT', '/api/requirements', true, async (req, res, acct) => {
-    const b = await readJson(req);
-    const r = {};
-    for (const k of ['gl_occ', 'gl_agg', 'auto_csl', 'umb_occ', 'wc_el', 'expiring_days']) {
-      const n = Number(b[k]);
-      r[k] = Number.isFinite(n) && n >= 0 ? Math.round(n) : DEFAULT_REQUIREMENTS[k];
-    }
-    r.expiring_days = Math.min(r.expiring_days, 365);
-    r.require_addl = !!b.require_addl; r.require_subr = !!b.require_subr;
+    const r = cleanReqs(await readJson(req));
     db.prepare('UPDATE accounts SET requirements = ? WHERE id = ?').run(JSON.stringify(r), acct.id);
     return r;
   });
@@ -173,13 +185,16 @@ export function createApp({ db, today = () => new Date().toISOString().slice(0, 
   const vendorFields = b => ({
     name: String(b.name || '').trim().slice(0, 120), contact: String(b.contact || '').trim().slice(0, 120),
     email: String(b.email || '').trim().slice(0, 200), trade: String(b.trade || '').trim().slice(0, 80), notes: String(b.notes || '').slice(0, 2000),
+    project_id: b.project_id ? Number(b.project_id) : null,
   });
+  const checkProject = (v, acct) => { if (v.project_id && !projectReqs.get(v.project_id, acct.id)) throw new HttpError(400, 'Unknown project.'); };
   route('POST', '/api/vendors', true, async (req, res, acct) => {
     const v = vendorFields(await readJson(req));
     if (!v.name) throw new HttpError(400, 'Vendor name is required.');
     const lim = limitsFor(acct).vendors;
     if (lim != null && q.vendorCount.get(acct.id).n >= lim) throw new HttpError(402, `The free plan tracks up to ${lim} vendors. Upgrade to Pro for unlimited vendors.`);
-    const r = db.prepare('INSERT INTO vendors (account_id, name, contact, email, trade, notes) VALUES (?, ?, ?, ?, ?, ?)').run(acct.id, v.name, v.contact, v.email, v.trade, v.notes);
+    checkProject(v, acct);
+    const r = db.prepare('INSERT INTO vendors (account_id, name, contact, email, trade, notes, project_id) VALUES (?, ?, ?, ?, ?, ?, ?)').run(acct.id, v.name, v.contact, v.email, v.trade, v.notes, v.project_id);
     return vendorView(q.vendor.get(Number(r.lastInsertRowid), acct.id), acct);
   });
 
@@ -208,13 +223,15 @@ export function createApp({ db, today = () => new Date().toISOString().slice(0, 
   route('GET', '/api/vendors/:id', true, (req, res, acct, p) => {
     const v = getVendor(p.id, acct);
     const history = q.certs.all(v.id).map(c => ({ ...c, fields: JSON.parse(c.fields), has_pdf: !!c.has_pdf, reviewed: !!c.reviewed }));
-    return { ...vendorView(v, acct), history };
+    const docs = db.prepare('SELECT id, kind, filename, uploaded FROM docs WHERE vendor_id = ? ORDER BY id DESC').all(v.id).map(d => ({ ...d, label: DOC_KINDS[d.kind] }));
+    return { ...vendorView(v, acct), history, docs };
   });
   route('PUT', '/api/vendors/:id', true, async (req, res, acct, p) => {
     getVendor(p.id, acct);
     const v = vendorFields(await readJson(req));
     if (!v.name) throw new HttpError(400, 'Vendor name is required.');
-    db.prepare('UPDATE vendors SET name=?, contact=?, email=?, trade=?, notes=? WHERE id=?').run(v.name, v.contact, v.email, v.trade, v.notes, Number(p.id));
+    checkProject(v, acct);
+    db.prepare('UPDATE vendors SET name=?, contact=?, email=?, trade=?, notes=?, project_id=? WHERE id=?').run(v.name, v.contact, v.email, v.trade, v.notes, v.project_id, Number(p.id));
     return vendorView(getVendor(p.id, acct), acct);
   });
   route('DELETE', '/api/vendors/:id', true, (req, res, acct, p) => {
@@ -262,6 +279,57 @@ export function createApp({ db, today = () => new Date().toISOString().slice(0, 
 
 
 
+
+
+  // ---- projects: named requirement sets that vendors can be assigned to ----
+  const projectView = p => ({ id: p.id, name: p.name, requirements: { ...DEFAULT_REQUIREMENTS, ...JSON.parse(p.requirements) } });
+  route('GET', '/api/projects', true, (req, res, acct) => ({ projects: db.prepare('SELECT * FROM projects WHERE account_id = ? ORDER BY name COLLATE NOCASE').all(acct.id).map(projectView) }));
+  route('POST', '/api/projects', true, async (req, res, acct) => {
+    const b = await readJson(req);
+    const name = String(b.name || '').trim().slice(0, 120);
+    if (!name) throw new HttpError(400, 'Project name is required.');
+    const r = db.prepare('INSERT INTO projects (account_id, name, requirements) VALUES (?, ?, ?)').run(acct.id, name, JSON.stringify(cleanReqs(b.requirements || reqsFor(acct))));
+    return projectView(projectReqs.get(Number(r.lastInsertRowid), acct.id));
+  });
+  route('PUT', '/api/projects/:id', true, async (req, res, acct, p) => {
+    const cur = projectReqs.get(Number(p.id), acct.id);
+    if (!cur) throw new HttpError(404, 'Project not found.');
+    const b = await readJson(req);
+    const name = String(b.name || cur.name).trim().slice(0, 120);
+    db.prepare('UPDATE projects SET name = ?, requirements = ? WHERE id = ?').run(name, JSON.stringify(cleanReqs(b.requirements || {})), cur.id);
+    return projectView(projectReqs.get(cur.id, acct.id));
+  });
+  route('DELETE', '/api/projects/:id', true, (req, res, acct, p) => {
+    const r = db.prepare('DELETE FROM projects WHERE id = ? AND account_id = ?').run(Number(p.id), acct.id);
+    if (!r.changes) throw new HttpError(404, 'Project not found.');
+    return { ok: true };
+  });
+
+  // ---- endorsement / supporting documents ----
+  const DOC_KINDS = { ai: 'Additional insured endorsement', wos: 'Waiver of subrogation endorsement', pnc: 'Primary & non-contributory endorsement', other: 'Other document' };
+  route('POST', '/api/vendors/:id/docs', true, async (req, res, acct, p) => {
+    const v = getVendor(p.id, acct);
+    const kind = new URL(req.url, 'http://x').searchParams.get('kind');
+    if (!DOC_KINDS[kind]) throw new HttpError(400, 'Unknown document type.');
+    const buf = await readBody(req, MAX_PDF);
+    if (!isPdf(buf)) throw new HttpError(400, 'That file is not a PDF.');
+    const name = String(req.headers['x-filename'] || 'endorsement.pdf').replace(/[^\w.\- ]/g, '_').slice(0, 120);
+    const r = db.prepare('INSERT INTO docs (vendor_id, account_id, kind, filename, pdf) VALUES (?, ?, ?, ?, ?)').run(v.id, acct.id, kind, name, buf);
+    return { id: Number(r.lastInsertRowid), vendor: vendorView(v, acct) };
+  });
+  route('GET', '/api/docs/:id/pdf', true, (req, res, acct, p) => {
+    const d = db.prepare('SELECT * FROM docs WHERE id = ? AND account_id = ?').get(Number(p.id), acct.id);
+    if (!d) throw new HttpError(404, 'Document not found.');
+    res.writeHead(200, { 'Content-Type': 'application/pdf', 'Content-Disposition': `inline; filename="${d.filename || 'document.pdf'}"` });
+    res.end(Buffer.from(d.pdf));
+    return undefined;
+  });
+  route('DELETE', '/api/docs/:id', true, (req, res, acct, p) => {
+    const r = db.prepare('DELETE FROM docs WHERE id = ? AND account_id = ?').run(Number(p.id), acct.id);
+    if (!r.changes) throw new HttpError(404, 'Document not found.');
+    return { ok: true };
+  });
+
   // ---- chase list: everyone who needs a request, with upload links ready ----
   const ensureToken = v => {
     if (v.upload_token) return v.upload_token;
@@ -304,7 +372,7 @@ export function createApp({ db, today = () => new Date().toISOString().slice(0, 
   };
   route('GET', '/api/upload/:token', false, (req, res, _a, p) => {
     const { v, acct } = byToken(p.token);
-    return { company: acct.company || 'The company that sent you this link', vendor: v.name, requirements: reqsFor(acct) };
+    return { company: acct.company || 'The company that sent you this link', vendor: v.name, requirements: reqsForVendor(v, acct) };
   });
   route('POST', '/api/upload/:token', false, async (req, res, _a, p) => {
     const { v, acct } = byToken(p.token);
@@ -317,7 +385,7 @@ export function createApp({ db, today = () => new Date().toISOString().slice(0, 
     const r = await extractWithAi(buf, limitsFor(acct).ai);
     const name = String(req.headers['x-filename'] || 'certificate.pdf').replace(/[^\w.\- ]/g, '_').slice(0, 120);
     saveCert(acct, v.id, r.fields, r.method, name, buf, 'vendor');
-    const ev = evaluate(r.missingCore.length >= 3 ? null : r.fields, reqsFor(acct), today());
+    const ev = evaluate(r.missingCore.length >= 3 ? null : r.fields, reqsForVendor(v, acct), today());
     // Tell the uploader what we could see, without exposing anything else in the account.
     return { received: true, readable: r.missingCore.length < 3, status: r.missingCore.length >= 3 ? 'unreadable' : ev.status, issues: ev.issues.filter(i => i.level !== 'note').map(i => i.msg) };
   });
@@ -375,6 +443,7 @@ export function createApp({ db, today = () => new Date().toISOString().slice(0, 
       return res.end(fs.readFileSync(path.join(WEB, '404.html')));
     }
     const ext = path.extname(target);
+    if (ext === '.html') res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'");
     res.writeHead(200, { 'Content-Type': TYPES[ext] || 'application/octet-stream', 'Cache-Control': 'public, max-age=300' });
     if (['.html', '.xml', '.txt'].includes(ext)) return res.end(fs.readFileSync(target, 'utf8').replaceAll('{{BASE}}', baseUrl));
     fs.createReadStream(target).pipe(res);

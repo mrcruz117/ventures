@@ -241,3 +241,64 @@ test('chase list: non-compliant vendors with upload links, requested date', asyn
     assert.equal((await call('GET', `/api/vendors/${exp.id}`)).json.last_requested, '2026-12-11');
   } finally { close(); }
 });
+
+test('projects: per-project requirements change a vendor status', async () => {
+  const { call, close } = await start();
+  try {
+    await call('POST', '/api/signup', { email: 'gc@example.com', password: 'longenough' });
+    const other = await start();
+    const v = (await call('POST', '/api/vendors', { name: 'Quick Paint' })).json;
+    await call('POST', `/api/vendors/${v.id}/certs`, pdf('good.pdf'), { 'content-type': 'application/pdf' });
+    assert.equal((await call('GET', `/api/vendors/${v.id}`)).json.status, 'ok');
+    const proj = (await call('POST', '/api/projects', { name: 'Hospital', requirements: { gl_occ: 2000000, gl_agg: 4000000, umb_occ: 10000000, require_addl: true } })).json;
+    assert.equal(proj.requirements.umb_occ, 10000000);
+    assert.equal((await call('POST', '/api/projects', { name: '' })).status, 400);
+    const upd = (await call('PUT', `/api/vendors/${v.id}`, { name: 'Quick Paint', project_id: proj.id })).json;
+    assert.equal(upd.project, 'Hospital');
+    assert.equal(upd.status, 'noncompliant');
+    assert.ok(upd.issues.some(i => /Umbrella.*\$5,000,000; you require \$10,000,000/.test(i.msg)));
+    assert.equal(upd.requirements.gl_occ, 2000000);
+    // upload page shows project requirements
+    const { url } = (await call('POST', `/api/vendors/${v.id}/upload-link`, {})).json;
+    assert.equal((await call('GET', '/api/upload/' + url.split('/u/')[1])).json.requirements.umb_occ, 10000000);
+    // unknown project rejected
+    assert.equal((await call('PUT', `/api/vendors/${v.id}`, { name: 'Quick Paint', project_id: 999 })).status, 400);
+    // delete project -> back to default
+    await call('DELETE', `/api/projects/${proj.id}`);
+    const after = (await call('GET', `/api/vendors/${v.id}`)).json;
+    assert.equal(after.project_id, null);
+    assert.equal(after.status, 'ok');
+    other.close();
+  } finally { close(); }
+});
+
+test('endorsement documents: attach, note changes, isolation, delete', async () => {
+  const { call, close } = await start();
+  try {
+    await call('POST', '/api/signup', { email: 'gc@example.com', password: 'longenough' });
+    const v = (await call('POST', '/api/vendors', { name: 'Bright Line' })).json;
+    await call('POST', `/api/vendors/${v.id}/certs`, pdf('good.pdf'), { 'content-type': 'application/pdf' });
+    assert.ok((await call('GET', `/api/vendors/${v.id}`)).json.issues.some(i => /ask for the additional insured endorsement/.test(i.msg)));
+    assert.equal((await call('POST', `/api/vendors/${v.id}/docs?kind=bogus`, pdf('good.pdf'), { 'content-type': 'application/pdf' })).status, 400);
+    const d = (await call('POST', `/api/vendors/${v.id}/docs?kind=ai`, pdf('good.pdf'), { 'content-type': 'application/pdf', 'x-filename': 'ai-endorsement.pdf' })).json;
+    assert.ok(d.vendor.issues.some(i => /Additional insured endorsement on file/.test(i.msg)));
+    const detail = (await call('GET', `/api/vendors/${v.id}`)).json;
+    assert.deepEqual(detail.docs.map(x => [x.kind, x.filename]), [['ai', 'ai-endorsement.pdf']]);
+    assert.equal((await call('GET', `/api/docs/${d.id}/pdf`)).headers.get('content-type'), 'application/pdf');
+    await call('POST', '/api/logout');
+    await call('POST', '/api/signup', { email: 'b@example.com', password: 'longenough' });
+    assert.equal((await call('GET', `/api/docs/${d.id}/pdf`)).status, 404);
+    assert.equal((await call('DELETE', `/api/docs/${d.id}`)).status, 404);
+    await call('POST', '/api/login', { email: 'gc@example.com', password: 'longenough' });
+    assert.equal((await call('DELETE', `/api/docs/${d.id}`)).status, 200);
+    assert.equal((await call('GET', `/api/vendors/${v.id}`)).json.docs.length, 0);
+  } finally { close(); }
+});
+
+test('HTML pages send a CSP header', async () => {
+  const { call, close } = await start();
+  try {
+    const r = await call('GET', '/tools/coi-checker');
+    assert.match(r.headers.get('content-security-policy'), /script-src 'self'/);
+  } finally { close(); }
+});

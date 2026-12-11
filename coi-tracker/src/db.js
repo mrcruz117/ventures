@@ -30,12 +30,22 @@ export function openDb(file) {
       reviewed INTEGER NOT NULL DEFAULT 0, uploaded TEXT NOT NULL DEFAULT (datetime('now'))
     );
     CREATE INDEX IF NOT EXISTS certs_vendor ON certs(vendor_id, id);
+    CREATE TABLE IF NOT EXISTS docs (
+      id INTEGER PRIMARY KEY, vendor_id INTEGER NOT NULL REFERENCES vendors(id) ON DELETE CASCADE,
+      account_id INTEGER NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+      kind TEXT NOT NULL, filename TEXT, pdf BLOB NOT NULL, uploaded TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+    CREATE TABLE IF NOT EXISTS projects (
+      id INTEGER PRIMARY KEY, account_id INTEGER NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+      name TEXT NOT NULL, requirements TEXT NOT NULL, created TEXT NOT NULL DEFAULT (datetime('now'))
+    );
   `);
   const cols = db.prepare('PRAGMA table_info(vendors)').all().map(c => c.name);
   if (!cols.includes('upload_token')) {
     db.exec('ALTER TABLE vendors ADD COLUMN upload_token TEXT');
     db.exec('CREATE UNIQUE INDEX IF NOT EXISTS vendors_token ON vendors(upload_token)');
   }
+  if (!cols.includes('project_id')) db.exec('ALTER TABLE vendors ADD COLUMN project_id INTEGER REFERENCES projects(id) ON DELETE SET NULL');
   if (!cols.includes('last_requested')) db.exec('ALTER TABLE vendors ADD COLUMN last_requested TEXT');
   const ccols = db.prepare('PRAGMA table_info(certs)').all().map(c => c.name);
   if (!ccols.includes('source')) db.exec("ALTER TABLE certs ADD COLUMN source TEXT NOT NULL DEFAULT 'owner'");

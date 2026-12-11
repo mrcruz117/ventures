@@ -43,7 +43,7 @@
       </div>
     </div>
     <div class="stats" id="stats"></div>
-    <div class="toolbar"><input id="search" type="search" placeholder="Search vendors" style="max-width:320px"><span class="muted" id="planInfo"></span></div>
+    <div class="toolbar"><div style="display:flex;gap:8px;flex-wrap:wrap;flex:1"><input id="search" type="search" placeholder="Search vendors" aria-label="Search vendors" style="max-width:320px"><select id="projFilter" aria-label="Filter by project" style="max-width:240px" class="hidden"></select></div><span class="muted" id="planInfo"></span></div>
     <div id="empty" class="card hidden" style="text-align:center">
       <h2 style="margin-top:0">Add your first vendor</h2>
       <p class="muted">Add a subcontractor or vendor, upload the certificate of insurance PDF they sent you, and we'll check it against your requirements.</p>
@@ -76,6 +76,15 @@
       </form>
       <p><a href="#" id="manualLink">No PDF? Enter certificate details by hand</a></p>
       <div id="history"></div>
+      <h4>Endorsements and other documents</h4>
+      <p class="hint">Attach the additional insured or waiver of subrogation endorsement when your contract requires it. The certificate alone doesn't grant coverage.</p>
+      <div id="docs"></div>
+      <div class="cta-row" style="align-items:end">
+        <div style="flex:1;min-width:200px"><label for="docKind">Document type</label>
+          <select id="docKind"><option value="ai">Additional insured endorsement</option><option value="wos">Waiver of subrogation endorsement</option><option value="pnc">Primary &amp; non-contributory endorsement</option><option value="other">Other document</option></select></div>
+        <button class="btn ghost" id="docBtn" type="button">Attach PDF</button><input type="file" id="docFile" accept="application/pdf,.pdf" class="hidden">
+      </div>
+      <p class="muted" id="docMsg" role="status"></p>
     </div>
     <details id="vDetails" open style="margin-top:20px"><summary style="cursor:pointer;font-weight:600">Vendor details</summary>
       <form id="vendorForm">
@@ -84,6 +93,7 @@
           <div class="field"><label for="v_trade">Trade</label><input id="v_trade" placeholder="Electrical, plumbing..."></div>
           <div class="field"><label for="v_contact">Contact name</label><input id="v_contact"></div>
           <div class="field"><label for="v_email">Contact email</label><input id="v_email" type="email"></div>
+          <div class="field"><label for="v_project">Requirements</label><select id="v_project"></select></div>
           </div>
         <div class="field"><label for="v_notes">Notes</label><textarea id="v_notes" style="min-height:60px"></textarea></div>
         <p class="error" id="vErr" role="alert"></p>
@@ -118,8 +128,10 @@
 <dialog id="reqDlg">
   <div class="dlg-head"><h3>Your insurance requirements</h3><button class="btn ghost small" data-close>Close</button></div>
   <div class="dlg-body">
-    <p class="muted">Use the minimums from your contracts or your own insurer's requirements. Set a limit to 0 if you don't require that coverage.</p>
+    <p class="muted">Use the minimums from your contracts or your own insurer's requirements. Set a limit to 0 if you don't require that coverage. Jobs with different limits can have their own project requirements.</p>
     <form id="reqForm">
+      <div class="field"><label for="r_scope">Editing</label><select id="r_scope"></select></div>
+      <div class="field hidden" id="r_nameRow"><label for="r_name">Project name</label><input id="r_name" placeholder="Oak St hospital remodel"></div>
       <div class="fieldgrid">
         <div class="field"><label for="r_gl_occ">GL each occurrence ($)</label><input id="r_gl_occ" type="number" min="0" step="1000"></div>
         <div class="field"><label for="r_gl_agg">GL general aggregate ($)</label><input id="r_gl_agg" type="number" min="0" step="1000"></div>
@@ -130,8 +142,8 @@
       </div>
       <div class="field"><label class="check"><input type="checkbox" id="r_require_addl">Require additional insured status on GL</label></div>
       <div class="field"><label class="check"><input type="checkbox" id="r_require_subr">Require waiver of subrogation on GL</label></div>
-      <div class="field"><label for="r_company">Your company name (certificate holder)</label><input id="r_company"></div>
-      <button class="btn">Save requirements</button>
+      <div class="field" id="r_companyRow"><label for="r_company">Your company name (certificate holder)</label><input id="r_company"></div>
+      <div class="cta-row"><button class="btn">Save requirements</button><button class="btn danger small hidden" type="button" id="r_delete">Delete project</button></div>
     </form>
   </div>
 </dialog>

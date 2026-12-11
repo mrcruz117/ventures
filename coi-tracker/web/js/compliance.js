@@ -87,7 +87,7 @@ export function requiredLines(req) {
  * status: 'missing' | 'expired' | 'noncompliant' | 'expiring' | 'ok'
  * level: 'expired' | 'deficient' | 'expiring' | 'note'
  */
-export function evaluate(fields, reqIn, todayIso) {
+export function evaluate(fields, reqIn, todayIso, docs = {}) {
   const req = { ...DEFAULT_REQUIREMENTS, ...(reqIn || {}) };
   const today = todayIso || new Date().toISOString().slice(0, 10);
   if (!fields) return { status: 'missing', issues: [{ level: 'deficient', line: null, msg: 'No certificate on file.' }], nextExpiry: null };
@@ -121,10 +121,13 @@ export function evaluate(fields, reqIn, todayIso) {
 
   if (req.require_addl) {
     if (fields.gl_addl !== true) issues.push({ level: 'deficient', line: 'gl', msg: 'Certificate does not show you as additional insured on general liability (ADDL INSD).' });
+    else if (docs.ai) issues.push({ level: 'note', line: 'gl', msg: 'Additional insured endorsement on file. Read it to confirm it covers your work (including completed operations if your contract requires).' });
     else issues.push({ level: 'note', line: 'gl', msg: 'ADDL INSD is marked. The certificate itself does not grant coverage; ask for the additional insured endorsement.' });
   }
   if (req.require_subr && fields.gl_subr !== true) {
     issues.push({ level: 'deficient', line: 'gl', msg: 'Certificate does not show a waiver of subrogation on general liability (SUBR WVD).' });
+  } else if (req.require_subr && !docs.wos) {
+    issues.push({ level: 'note', line: 'gl', msg: 'SUBR WVD is marked. Ask for the waiver of subrogation endorsement.' });
   }
 
   const has = lvl => issues.some(i => i.level === lvl);

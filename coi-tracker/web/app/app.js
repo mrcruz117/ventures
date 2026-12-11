@@ -16,7 +16,7 @@ async function api(path, opts = {}) {
   return data;
 }
 
-let me = null, vendors = [], filter = 'all', current = null, currentCertId = null;
+let me = null, vendors = [], projects = [], filter = 'all', projFilter = '', current = null, currentCertId = null;
 
 // ---------- auth ----------
 let signup = true;
@@ -56,6 +56,7 @@ async function boot() {
   if ($('#upgrade')) $('#upgrade').onclick = upgrade;
   if ($('#billing')) $('#billing').onclick = async e => { e.preventDefault(); location.href = (await api('/api/billing/portal', { method: 'POST' })).url; };
   $('#coName').textContent = me.company ? `${me.company}: vendors` : 'Vendors';
+  await loadProjects();
   if (new URLSearchParams(location.search).get('upgraded')) $('#banner').innerHTML = '<p class="notice">Thanks for upgrading. Pro features are on (it can take a few seconds after checkout).</p>';
   await loadVendors();
 }
@@ -63,6 +64,16 @@ async function upgrade(e) {
   e?.preventDefault?.();
   try { location.href = (await api('/api/billing/checkout', { method: 'POST' })).url; } catch (err) { alert(err.message); }
 }
+
+async function loadProjects() {
+  projects = (await api('/api/projects')).projects;
+  const opts = projects.map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join('');
+  $('#v_project').innerHTML = `<option value="">Company default</option>${opts}`;
+  $('#projFilter').innerHTML = `<option value="">All projects</option>${opts}`;
+  $('#projFilter').value = projFilter;
+  $('#projFilter').classList.toggle('hidden', !projects.length);
+}
+$('#projFilter').onchange = () => { projFilter = $('#projFilter').value; render(); };
 
 async function loadVendors() {
   const d = await api('/api/vendors');
@@ -84,6 +95,7 @@ function render() {
   const rank = { expired: 0, noncompliant: 1, missing: 2, expiring: 3, ok: 4 };
   const list = vendors
     .filter(v => filter === 'all' || v.status === filter || (filter === 'noncompliant' && v.status === 'missing'))
+    .filter(v => !projFilter || String(v.project_id) === projFilter)
     .filter(v => !term || (v.name + ' ' + v.trade + ' ' + v.contact).toLowerCase().includes(term))
     .sort((a, b) => rank[a.status] - rank[b.status] || (a.nextExpiry || '9').localeCompare(b.nextExpiry || '9'));
   $('#empty').classList.toggle('hidden', vendors.length > 0);
@@ -91,7 +103,7 @@ function render() {
   $('#vbody').innerHTML = list.map(v => {
     const probs = v.issues.filter(i => i.level !== 'note');
     return `<tr>
-      <td><strong>${esc(v.name)}</strong>${v.trade ? `<br><span class="muted">${esc(v.trade)}</span>` : ''}</td>
+      <td><strong>${esc(v.name)}</strong>${v.trade || v.project ? `<br><span class="muted">${esc([v.trade, v.project].filter(Boolean).join(' · '))}</span>` : ''}</td>
       <td data-label="Status"><span class="pill s-${v.status}">${STATUS_LABEL[v.status]}</span>${v.cert && !v.cert.reviewed ? `<br><span class="pill s-expiring" style="margin-top:4px">${v.cert.source === 'vendor' ? 'New upload: review' : 'Needs review'}</span>` : ''}</td>
       <td data-label="Next expiration">${fmtDate(v.nextExpiry)}${v.last_requested ? `<br><span class="hint">Requested ${fmtDate(v.last_requested)}</span>` : ''}</td>
       <td>${probs.length ? `<ul class="issues">${probs.slice(0, 3).map(i => `<li class="${i.level}">${esc(i.msg)}</li>`).join('')}${probs.length > 3 ? `<li class="note">+${probs.length - 3} more</li>` : ''}</ul>` : '<span class="muted">No problems found</span>'}</td>
@@ -125,6 +137,7 @@ function newVendor() {
   current = null;
   $('#vdTitle').textContent = 'Add vendor';
   for (const k of ['name', 'trade', 'contact', 'email', 'notes']) $('#v_' + k).value = '';
+  $('#v_project').value = projFilter;
   $('#vErr').textContent = '';
   $('#vSave').textContent = 'Save and add certificate';
   $('#certSection').classList.add('hidden');
@@ -137,6 +150,7 @@ async function openVendor(id) {
   current = await api('/api/vendors/' + id);
   $('#vdTitle').textContent = current.name;
   for (const k of ['name', 'trade', 'contact', 'email', 'notes']) $('#v_' + k).value = current[k] || '';
+  $('#v_project').value = current.project_id || '';
   $('#vErr').textContent = ''; $('#vSave').textContent = 'Save vendor';
   $('#certSection').classList.remove('hidden');
   $('#vDeleteRow').classList.remove('hidden');
@@ -158,12 +172,15 @@ function renderVendorStatus() {
   $('#draftBtn').onclick = () => openLetter(kind || 'request');
   if (v.cert && !v.cert.reviewed) $('#vStatus').insertAdjacentHTML('beforeend', `<p class="warn-box">${v.cert.source === 'vendor' ? 'The vendor uploaded this certificate.' : 'This certificate hasn\'t been reviewed.'} Check the details against the PDF and save.</p>`);
   if ($('#editCert')) $('#editCert').onclick = () => showReview(v.cert.id, v.cert.fields, [], v.cert.method);
+  $('#docs').innerHTML = v.docs?.length ? `<ul>${v.docs.map(d => `<li>${esc(d.label)}: <a href="/api/docs/${d.id}/pdf" target="_blank" rel="noopener">${esc(d.filename || 'PDF')}</a> <span class="muted">· ${esc(d.uploaded.slice(0, 10))}</span> <button class="btn ghost small" data-deldoc="${d.id}" type="button">Remove</button></li>`).join('')}</ul>` : '<p class="muted">None attached.</p>';
+  $('#docs').querySelectorAll('[data-deldoc]').forEach(b => b.onclick = async () => { if (confirm('Remove this document?')) { await api('/api/docs/' + b.dataset.deldoc, { method: 'DELETE' }); await openVendor(current.id); } });
   $('#history').innerHTML = v.history?.length ? `<h4>Certificates on file</h4><ul>${v.history.map(c => `<li>${esc(c.filename || 'Entered by hand')} <span class="muted">· uploaded ${esc(c.uploaded.slice(0, 10))}${c.reviewed ? '' : ' · not reviewed yet'}</span>${c.has_pdf ? ` · <a href="/api/certs/${c.id}/pdf" target="_blank" rel="noopener">View PDF</a>` : ''}</li>`).join('')}</ul>` : '';
 }
 
 $('#vendorForm').onsubmit = async e => {
   e.preventDefault(); $('#vErr').textContent = '';
   const body = Object.fromEntries(['name', 'trade', 'contact', 'email', 'notes'].map(k => [k, $('#v_' + k).value]));
+  body.project_id = $('#v_project').value || null;
   try {
     if (current) { await api('/api/vendors/' + current.id, { method: 'PUT', body }); await openVendor(current.id); }
     else { const v = await api('/api/vendors', { method: 'POST', body }); await openVendor(v.id); }
@@ -236,6 +253,19 @@ $('#reviewForm').onsubmit = async e => {
 };
 $('#manualLink').onclick = e => { e.preventDefault(); showReview(null, { insured: current.name }, []); currentCertId = null; };
 
+// ---------- endorsement documents ----------
+$('#docBtn').onclick = () => $('#docFile').click();
+$('#docFile').onchange = async () => {
+  const f = $('#docFile').files[0]; $('#docFile').value = '';
+  if (!f) return;
+  $('#docMsg').textContent = 'Uploading…';
+  try {
+    await api(`/api/vendors/${current.id}/docs?kind=${$('#docKind').value}`, { method: 'POST', body: f, headers: { 'X-Filename': f.name } });
+    $('#docMsg').textContent = '';
+    await openVendor(current.id);
+  } catch (err) { $('#docMsg').textContent = err.message; }
+};
+
 // ---------- upload link ----------
 async function ensureLink(regenerate = false) {
   const { url } = await api(`/api/vendors/${current.id}/upload-link`, { method: 'POST', body: { regenerate } });
@@ -257,7 +287,7 @@ async function openLetter(kind) {
 function fillLetter() {
   const v = current;
   const issues = v.issues.filter(i => i.level !== 'note').map(i => i.msg);
-  const d = draftEmail($('#l_kind').value, { uploadUrl: v.uploadUrl, vendorName: v.name, contactName: v.contact, company: me.company, holderName: me.company, issues: $('#l_kind').value === 'request' ? [] : issues, req: me.requirements });
+  const d = draftEmail($('#l_kind').value, { uploadUrl: v.uploadUrl, vendorName: v.name, contactName: v.contact, company: me.company, holderName: me.company, issues: $('#l_kind').value === 'request' ? [] : issues, req: v.requirements || me.requirements });
   $('#l_subject').value = d.subject; $('#l_body').value = d.body; syncMailto();
 }
 function syncMailto() { $('#l_mailto').href = mailtoLink(current.email, { subject: $('#l_subject').value, body: $('#l_body').value }); }
@@ -273,7 +303,7 @@ $('#l_copy').onclick = async () => { markRequested(current); await navigator.cli
 const cdlg = $('#chaseDlg');
 let chase = [];
 const kindFor = v => v.status === 'missing' ? 'request' : (v.status === 'expired' || v.status === 'expiring') ? 'renewal' : 'deficiency';
-const draftFor = v => draftEmail(kindFor(v), { uploadUrl: v.uploadUrl, vendorName: v.name, contactName: v.contact, company: me.company, holderName: me.company, issues: v.status === 'missing' ? [] : v.issues.filter(i => i.level !== 'note').map(i => i.msg), req: me.requirements });
+const draftFor = v => draftEmail(kindFor(v), { uploadUrl: v.uploadUrl, vendorName: v.name, contactName: v.contact, company: me.company, holderName: me.company, issues: v.status === 'missing' ? [] : v.issues.filter(i => i.level !== 'note').map(i => i.msg), req: v.requirements || me.requirements });
 $('#openChase').onclick = async () => {
   chase = (await api('/api/chase')).vendors;
   $('#chaseIntro').textContent = chase.length ? `${chase.length} vendor${chase.length === 1 ? ' needs' : 's need'} a certificate request. Each email lists what's wrong and includes their upload link.` : 'Nobody to chase right now. Every vendor shows a compliant certificate.';
@@ -313,22 +343,52 @@ cdlg.addEventListener('close', () => loadVendors());
 
 // ---------- requirements ----------
 const rdlg = $('#reqDlg');
-$('#openReqs').onclick = () => {
-  const r = me.requirements;
+function fillReqs(r) {
   for (const k of ['gl_occ', 'gl_agg', 'auto_csl', 'umb_occ', 'wc_el', 'expiring_days']) $('#r_' + k).value = r[k];
   $('#r_require_addl').checked = r.require_addl; $('#r_require_subr').checked = r.require_subr;
+}
+function scopeChanged() {
+  const sc = $('#r_scope').value;
+  const proj = projects.find(p => String(p.id) === sc);
+  $('#r_nameRow').classList.toggle('hidden', sc === '');
+  $('#r_companyRow').classList.toggle('hidden', sc !== '');
+  $('#r_delete').classList.toggle('hidden', !proj);
+  $('#r_name').value = proj ? proj.name : '';
+  fillReqs(proj ? proj.requirements : me.requirements);
+}
+function openReqs(scope = '') {
+  $('#r_scope').innerHTML = `<option value="">Company default (vendors without a project)</option>${projects.map(p => `<option value="${p.id}">Project: ${esc(p.name)}</option>`).join('')}<option value="new">+ New project with its own requirements</option>`;
+  $('#r_scope').value = scope;
   $('#r_company').value = me.company || '';
+  scopeChanged();
   rdlg.showModal();
+}
+$('#r_scope').onchange = scopeChanged;
+$('#openReqs').onclick = () => openReqs('');
+$('#r_delete').onclick = async () => {
+  if (!confirm('Delete this project? Its vendors go back to the company default requirements.')) return;
+  await api('/api/projects/' + $('#r_scope').value, { method: 'DELETE' });
+  await loadProjects(); rdlg.close(); await loadVendors();
 };
 $('#reqForm').onsubmit = async e => {
   e.preventDefault();
   const body = Object.fromEntries(['gl_occ', 'gl_agg', 'auto_csl', 'umb_occ', 'wc_el', 'expiring_days'].map(k => [k, Number($('#r_' + k).value)]));
   body.require_addl = $('#r_require_addl').checked; body.require_subr = $('#r_require_subr').checked;
-  me.requirements = await api('/api/requirements', { method: 'PUT', body });
-  await api('/api/me', { method: 'PUT', body: { company: $('#r_company').value } });
-  me.company = $('#r_company').value;
-  $('#coName').textContent = me.company ? `${me.company}: vendors` : 'Vendors';
+  const sc = $('#r_scope').value;
+  if (sc === '') {
+    me.requirements = await api('/api/requirements', { method: 'PUT', body });
+    await api('/api/me', { method: 'PUT', body: { company: $('#r_company').value } });
+    me.company = $('#r_company').value;
+    $('#coName').textContent = me.company ? `${me.company}: vendors` : 'Vendors';
+  } else {
+    const name = $('#r_name').value.trim();
+    if (!name) { $('#r_name').focus(); return; }
+    if (sc === 'new') await api('/api/projects', { method: 'POST', body: { name, requirements: body } });
+    else await api('/api/projects/' + sc, { method: 'PUT', body: { name, requirements: body } });
+    await loadProjects();
+  }
   rdlg.close(); await loadVendors();
 };
 
-boot();
+window.addEventListener('unhandledrejection', e => console.error('Unhandled:', e.reason?.message || e.reason));
+boot().catch(e => { console.error(e); $('#main').insertAdjacentHTML('afterbegin', '<p class="error">Something went wrong loading your dashboard. Refresh to try again.</p>'); });
