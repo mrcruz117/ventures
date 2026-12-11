@@ -1,0 +1,283 @@
+import { html, raw, page, statusBadge, BRAND } from './html.js';
+import { COOK_CATEGORIES, REHEAT_CATEGORIES, CORRECTIVE_ACTIONS, EDITION, LOCAL_NOTE, COOLING, coolingStatus, fmtF } from './rules.js';
+import { fmtTime, fmtDateTime } from './time.js';
+import { refTable } from './seo.js';
+
+export const LOG_TYPES = {
+  equipment: { label: 'Cooler / freezer check', icon: '❄️' },
+  hot_hold: { label: 'Hot holding', icon: '🔥' },
+  cold_hold: { label: 'Cold holding (food)', icon: '🥗' },
+  cook: { label: 'Cooking temp', icon: '🍗' },
+  reheat: { label: 'Reheating', icon: '♨️' },
+  sanitizer: { label: 'Sanitizer check', icon: '🧪' },
+};
+export const TYPE_LABEL = { cooler: 'Cooler', freezer: 'Freezer', hot_hold: 'Hot holding', cold_hold: 'Cold holding', cook: 'Cooking', reheat: 'Reheating', sanitizer: 'Sanitizer', cleaning: 'Cleaning' };
+
+const flashBox = (f) => (f ? html`<div class="flash ${f.kind || 'ok'}" role="status">${f.text}</div>` : '');
+
+export function landing(base, billingEnabled) {
+  return page({
+    title: `${BRAND}: food safety logs on your phone, for small kitchens`,
+    description: 'Phone-first temperature, cooling, holding and sanitizer logs for independent restaurants, food trucks and caterers. FDA Food Code limits built in. Inspection-ready reports. $19/month.',
+    canonical: `${base}/`,
+    body: String(html`
+<section class="hero">
+  <h1>Ditch the clipboard. Keep the inspector happy.</h1>
+  <p class="lead">Temperature, cooling, holding and sanitizer logs your whole crew can fill in from their own phones, with FDA Food Code limits built in and an inspection-ready report on demand.</p>
+  <p><a class="btn big" href="/signup">Start free, 30 days</a> <a class="btn ghost" href="/free-logs">Get free printable logs</a></p>
+  <p class="muted">No card needed. No app to install. No sensors to buy.</p>
+</section>
+<section class="features">
+  <div><h3>No logins for staff</h3><p>Post your private kitchen link or bookmark it on the line phone. Cooks log with their initials in three taps.</p></div>
+  <div><h3>Instant pass/fail</h3><p>Every reading is checked against the FDA Food Code 2022 limit, with the section number. Out of range? It won't save without a corrective action.</p></div>
+  <div><h3>Cooling timer</h3><p>Start a batch and see "70°F by 4:12pm, 41°F by 8:12pm". Overdue batches turn red on every phone.</p></div>
+  <div><h3>Inspection-ready report</h3><p>Any date range, every reading, who took it and what they did about it. Print it or save it as a PDF.</p></div>
+</section>
+<section id="pricing" class="pricing">
+  <h2>Pricing</h2>
+  <div class="price-card"><p class="price">$19<span>/month per location</span></p>
+  <ul><li>Unlimited staff and logs</li><li>All log types + cooling timer</li><li>Reports, CSV export</li><li>Your records stay readable and exportable even if you cancel</li></ul>
+  <a class="btn big" href="/signup">Start 30-day free trial</a></div>
+  ${billingEnabled ? '' : html`<p class="muted">Early access: billing isn't switched on yet, so it's free for now.</p>`}
+</section>
+<section><h2>The limits we check against</h2>${refTable()}</section>`),
+  });
+}
+
+export function authPage(kind, { error, values = {} } = {}) {
+  const signup = kind === 'signup';
+  return page({
+    title: signup ? `Start your free trial | ${BRAND}` : `Log in | ${BRAND}`,
+    body: String(html`<section class="narrow"><h1>${signup ? 'Start your free trial' : 'Log in'}</h1>
+      ${error ? html`<div class="flash fail">${error}</div>` : ''}
+      <form method="post" action="/${kind}" class="stack">
+        ${signup ? html`<label>Business name<input name="name" required maxlength="80" value="${values.name || ''}" placeholder="Rosa's Tacos"></label>` : ''}
+        <label>Email<input name="email" type="email" required autocomplete="email" value="${values.email || ''}"></label>
+        <label>Password<input name="password" type="password" required minlength="8" autocomplete="${signup ? 'new-password' : 'current-password'}"></label>
+        ${signup ? html`<input type="hidden" name="tz" id="tz"><script>document.getElementById('tz').value=Intl.DateTimeFormat().resolvedOptions().timeZone</script>` : ''}
+        <button class="btn big" type="submit">${signup ? 'Create my kitchen' : 'Log in'}</button>
+      </form>
+      <p>${signup ? html`Already have an account? <a href="/login">Log in</a>` : html`New here? <a href="/signup">Start a free trial</a>`}</p></section>`),
+  });
+}
+
+function coolingCard(b, tz, k, now) {
+  const st = coolingStatus({ startedAt: b.started_at, startTemp: b.start_temp, ambient: !!b.ambient, readings: b.readings.map((r) => ({ at: r.at, temp: r.temp })) }, now);
+  const last = b.readings[b.readings.length - 1];
+  return html`<li class="cool ${st.status}"><a href="/k/${k}/cooling/${b.id}">
+    <strong>${b.item}</strong> ${statusBadge(st.status)}
+    <span>Last: ${last.temp}°F at ${fmtTime(last.at, tz)}</span>
+    ${st.stage1Deadline ? html`<span>≤70°F by <b>${fmtTime(st.stage1Deadline, tz)}</b></span>` : ''}
+    <span>≤41°F by <b>${fmtTime(st.finalDeadline, tz)}</b></span></a></li>`;
+}
+
+export function kitchenHome({ loc, k, equipment, todayEntries, cooling, flash, locked, now }) {
+  const lastByEq = new Map();
+  for (const e of todayEntries) if (e.equipment_id) lastByEq.set(e.equipment_id, e);
+  const units = equipment.filter((e) => e.kind !== 'hot_hold');
+  const fails = todayEntries.filter((e) => e.status === 'fail').length;
+  return page({
+    title: `${loc.name} | ${BRAND}`, nav: false,
+    body: String(html`<header class="kbar"><span>${loc.name}</span><a href="/k/${k}/today">Today's log</a></header>
+    ${flashBox(flash)}
+    ${locked ? html`<div class="flash fail">This kitchen's trial has ended. The owner can turn logging back on from their account. Past records are still available.</div>` : ''}
+    <nav class="grid">${Object.entries(LOG_TYPES).map(([t, v]) => html`<a class="tile" href="/k/${k}/log/${t}"><span class="ico">${v.icon}</span>${v.label}</a>`)}
+      <a class="tile" href="/k/${k}/cooling/new"><span class="ico">⏱️</span>Start cooling</a>
+      <a class="tile" href="/k/${k}/cleaning"><span class="ico">🧽</span>Cleaning checklist</a></nav>
+    <section><h2>Cooling in progress</h2>
+      ${cooling.length ? html`<ul class="list">${cooling.map((b) => coolingCard(b, loc.tz, k, now))}</ul>` : html`<p class="muted">Nothing cooling right now.</p>`}</section>
+    <section><h2>Units checked today</h2><ul class="list">${units.map((u) => {
+      const e = lastByEq.get(u.id);
+      return html`<li class="unit"><span>${u.name}</span>${e ? html`<span>${e.temp}°F · ${fmtTime(e.created_at, loc.tz)} ${statusBadge(e.status)}</span>` : html`<span class="badge none">NOT CHECKED</span>`}</li>`;
+    })}</ul>
+    <p class="muted">${todayEntries.length} entries today${fails ? html`, <strong class="red">${fails} out of range</strong>` : ''}.</p></section>`),
+  });
+}
+
+function caFields(type, values, required) {
+  const opts = type === 'equipment' ? [...new Set([...CORRECTIVE_ACTIONS.cooler, ...CORRECTIVE_ACTIONS.freezer])] : (CORRECTIVE_ACTIONS[type] || []);
+  return html`<fieldset id="ca" class="ca ${required ? '' : 'hidden'}"><legend>Corrective action (required when out of range)</legend>
+    <select name="corrective_action" id="ca_select"><option value="">Choose what you did…</option>
+      ${opts.map((o) => html`<option ${values.corrective_action === o ? raw('selected') : ''}>${o}</option>`)}<option value="other" ${values.corrective_action === 'other' ? raw('selected') : ''}>Other (describe below)</option></select>
+    <label>Notes<textarea name="note" rows="2" maxlength="300">${values.note || ''}</textarea></label></fieldset>`;
+}
+
+function initialsField(values) {
+  return html`<label>Your initials<input name="initials" required maxlength="4" autocomplete="off" autocapitalize="characters" value="${values.initials || ''}" class="initials"></label>`;
+}
+
+export function logForm({ loc, k, type, equipment, values = {}, error, result }) {
+  const t = LOG_TYPES[type];
+  const caType = type;
+  let fields;
+  if (type === 'equipment') {
+    const units = equipment.filter((e) => e.kind !== 'hot_hold');
+    fields = html`<label>Unit<select name="equipment_id" id="unit" required>${units.map((u) => html`<option value="${u.id}" data-kind="${u.kind}" ${String(values.equipment_id) === String(u.id) ? raw('selected') : ''}>${u.name}</option>`)}</select></label>
+      ${tempField(values)}`;
+  } else if (type === 'hot_hold' || type === 'cold_hold') {
+    fields = html`<label>Food item<input name="item" required maxlength="80" value="${values.item || ''}" placeholder="${type === 'hot_hold' ? 'Rice, beans…' : 'Salsa, sliced tomatoes…'}"></label>
+      ${tempField(values)}
+      ${type === 'hot_hold' ? html`<label class="check"><input type="checkbox" name="roast" value="1" ${values.roast ? raw('checked') : ''}> Whole roast cooked per §3-401.11(B) (130°F allowed)</label>` : ''}`;
+  } else if (type === 'cook' || type === 'reheat') {
+    const cats = type === 'cook' ? COOK_CATEGORIES : REHEAT_CATEGORIES;
+    fields = html`<label>Food item<input name="item" required maxlength="80" value="${values.item || ''}" placeholder="Chicken thighs"></label>
+      <label>Type of food<select name="category" required>${Object.entries(cats).map(([key, c]) => html`<option value="${key}" ${values.category === key ? raw('selected') : ''}>${c.label}: ${c.min}°F</option>`)}</select></label>
+      ${tempField(values)}`;
+  } else if (type === 'sanitizer') {
+    fields = html`<label>Where<input name="item" maxlength="60" value="${values.item || ''}" placeholder="3-compartment sink, bucket at prep line"></label>
+      <label>Sanitizer<select name="chemical" id="chemical">${[['chlorine', 'Chlorine (bleach)'], ['quat', 'Quat (quaternary ammonium)'], ['iodine', 'Iodine']].map(([v, l]) => html`<option value="${v}" ${values.chemical === v ? raw('selected') : ''}>${l}</option>`)}</select></label>
+      <label>Test strip reading (ppm)<input name="ppm" type="number" inputmode="decimal" step="any" required value="${values.ppm ?? ''}" class="temp"></label>
+      <label>Water temperature °F (optional)<input name="waterTemp" type="number" inputmode="decimal" step="any" value="${values.waterTemp ?? ''}"></label>
+      <div id="quatlabel" class="row ${values.chemical === 'quat' ? '' : 'hidden'}"><label>Label min ppm<input name="labelMin" type="number" value="${values.labelMin ?? 200}"></label><label>Label max ppm<input name="labelMax" type="number" value="${values.labelMax ?? 400}"></label></div>`;
+  }
+  return page({
+    title: `${t.label} | ${loc.name}`, nav: false,
+    body: String(html`<header class="kbar"><a href="/k/${k}">← ${loc.name}</a></header>
+    <h1>${t.icon} ${t.label}</h1>
+    ${error ? html`<div class="flash fail">${error}</div>` : ''}
+    <form method="post" class="stack" id="logform" data-type="${type}">
+      ${fields}
+      <div id="verdict" class="verdict ${result ? result.status : 'hidden'}" aria-live="polite">${result ? html`${statusBadge(result.status)} ${result.message}<small>Limit: ${result.limit} · ${result.cite}</small>` : ''}</div>
+      ${caFields(caType, values, result && result.status !== 'ok')}
+      ${initialsField(values)}
+      <button class="btn big" type="submit">Save</button>
+    </form>
+    <p class="source">${LOCAL_NOTE}</p>
+    <script type="module" src="/form.js"></script>`),
+  });
+}
+
+function tempField(values) {
+  return html`<label>Temperature °F<input name="temp" id="temp" type="number" inputmode="decimal" step="any" required value="${values.temp ?? ''}" class="temp" autofocus></label>`;
+}
+
+export function cleaningForm({ loc, k, tasks, doneToday, values = {}, error }) {
+  return page({
+    title: `Cleaning | ${loc.name}`, nav: false,
+    body: String(html`<header class="kbar"><a href="/k/${k}">← ${loc.name}</a></header><h1>🧽 Cleaning checklist</h1>
+    ${error ? html`<div class="flash fail">${error}</div>` : ''}
+    <form method="post" class="stack">
+      ${tasks.map((t) => {
+        const d = doneToday.get(t.name);
+        return html`<label class="check task"><input type="checkbox" name="task" value="${t.name}"> ${t.name} ${d ? html`<small class="muted">done ${fmtTime(d.created_at, loc.tz)} by ${d.initials}</small>` : ''}</label>`;
+      })}
+      ${initialsField(values)}
+      <button class="btn big" type="submit">Save checked tasks</button></form>`),
+  });
+}
+
+export function coolingNew({ loc, k, values = {}, error }) {
+  return page({
+    title: `Start cooling | ${loc.name}`, nav: false,
+    body: String(html`<header class="kbar"><a href="/k/${k}">← ${loc.name}</a></header><h1>⏱️ Start cooling</h1>
+    ${error ? html`<div class="flash fail">${error}</div>` : ''}
+    <p>Start the clock when cooked food is at or just below ${COOLING.startMin}°F. You'll get both deadlines.</p>
+    <form method="post" class="stack">
+      <label>Food item<input name="item" required maxlength="80" value="${values.item || ''}" placeholder="Chili, 4-inch hotel pan"></label>
+      <label>Starting temperature °F<input name="temp" type="number" inputmode="decimal" step="any" required value="${values.temp ?? ''}" class="temp"></label>
+      <label class="check"><input type="checkbox" name="ambient" value="1" ${values.ambient ? raw('checked') : ''}> Made from room-temperature ingredients (one stage: 41°F within 4 hours)</label>
+      ${initialsField(values)}
+      <button class="btn big" type="submit">Start timer</button></form>
+    <p class="source">${EDITION} §3-501.14. ${LOCAL_NOTE}</p>`),
+  });
+}
+
+export function coolingView({ loc, k, b, st, values = {}, error, now }) {
+  const closed = b.status !== 'in_progress';
+  const needCA = !closed && st.status === 'fail';
+  return page({
+    title: `Cooling: ${b.item} | ${loc.name}`, nav: false,
+    head: closed ? '' : '<meta http-equiv="refresh" content="120">',
+    body: String(html`<header class="kbar"><a href="/k/${k}">← ${loc.name}</a></header>
+    <h1>⏱️ ${b.item} ${statusBadge(closed ? b.status : st.status)}</h1>
+    ${error ? html`<div class="flash fail">${error}</div>` : ''}
+    <dl class="deadlines">
+      <dt>Started</dt><dd>${fmtTime(b.started_at, loc.tz)} at ${b.start_temp}°F (${b.initials})</dd>
+      ${st.stage1Deadline ? html`<dt>Stage 1: ≤ 70°F by</dt><dd class="${now > st.stage1Deadline ? 'past' : ''}"><b>${fmtTime(st.stage1Deadline, loc.tz)}</b></dd>` : ''}
+      <dt>${b.ambient ? 'Must be' : 'Stage 2:'} ≤ 41°F by</dt><dd class="${now > st.finalDeadline ? 'past' : ''}"><b>${fmtTime(st.finalDeadline, loc.tz)}</b></dd>
+    </dl>
+    <p>${st.message}. <small class="muted">${st.cite}</small></p>
+    <table class="readings"><thead><tr><th>Time</th><th>Temp</th><th>By</th></tr></thead><tbody>
+      ${b.readings.map((r) => html`<tr><td>${fmtTime(r.at, loc.tz)}</td><td>${r.temp}°F</td><td>${r.initials}</td></tr>`)}</tbody></table>
+    ${closed ? html`<p class="muted">Closed ${fmtDateTime(b.closed_at, loc.tz)}${b.corrective_action ? html`. Corrective action: ${b.corrective_action}${b.note ? ` (${b.note})` : ''}` : ''}.</p>`
+      : needCA ? html`<form method="post" action="/k/${k}/cooling/${b.id}/close" class="stack"><div class="flash fail">Cooling deadline missed. Record what you did.</div>${caFields('cooling', values, true)}${initialsField(values)}<button class="btn big">Close batch</button></form>`
+      : html`<form method="post" class="stack"><label>New temperature °F<input name="temp" type="number" inputmode="decimal" step="any" required class="temp" autofocus></label>${initialsField(values)}<button class="btn big">Add reading</button></form>`}`),
+  });
+}
+
+export function lockedPage(k) {
+  return page({ title: 'Trial ended', nav: false, body: String(html`<div class="flash fail">This kitchen's free trial has ended. The owner can subscribe from their account to keep logging. <a href="/k/${k}">Back</a></div>`) });
+}
+
+export function todayPage({ loc, k, entries }) {
+  return page({
+    title: `Today | ${loc.name}`, nav: false,
+    body: String(html`<header class="kbar"><a href="/k/${k}">← ${loc.name}</a></header><h1>Today's log</h1>${entriesTable(entries, loc.tz, false)}`),
+  });
+}
+
+export function entryWhat(e) {
+  return [e.equipment_name, e.item, e.category && (COOK_CATEGORIES[e.category] || REHEAT_CATEGORIES[e.category])?.label].filter(Boolean).join(' · ');
+}
+export function entryValue(e) {
+  if (e.type === 'sanitizer') { const d = e.data ? JSON.parse(e.data) : {}; return `${d.chemical || ''} ${d.ppm ?? ''} ppm${d.waterTemp != null && d.waterTemp !== '' ? `, water ${d.waterTemp}°F` : ''}`; }
+  if (e.type === 'cleaning') return 'Done';
+  return `${e.temp}°F`;
+}
+
+export function entriesTable(entries, tz, withDate = true) {
+  if (!entries.length) return html`<p class="muted">No entries.</p>`;
+  return html`<table class="report"><thead><tr><th>${withDate ? 'Date/time' : 'Time'}</th><th>Log</th><th>What</th><th>Reading</th><th>Status</th><th>Limit / source</th><th>Corrective action</th><th>By</th></tr></thead><tbody>
+    ${entries.map((e) => html`<tr class="${e.status}"><td>${withDate ? fmtDateTime(e.created_at, tz) : fmtTime(e.created_at, tz)}</td><td>${TYPE_LABEL[e.type] || e.type}</td><td>${entryWhat(e)}</td><td>${entryValue(e)}</td><td>${statusBadge(e.status)}</td><td><small>${e.limit_text || ''}${e.cite ? html`<br>${e.cite}` : ''}</small></td><td>${e.corrective_action || ''}${e.note ? html` <small>(${e.note})</small>` : ''}</td><td>${e.initials}</td></tr>`)}
+  </tbody></table>`;
+}
+
+export function ownerDash({ loc, user, base, todayEntries, cooling, equipment, tasks, billing, canLogNow, flash, now }) {
+  const kurl = `${base}/k/${loc.kitchen_token}`;
+  const daysLeft = Math.max(0, Math.ceil((loc.trial_ends - now) / 86400_000));
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: loc.tz }).format(new Date(now));
+  return page({
+    title: `${loc.name} | ${BRAND}`,
+    body: String(html`<h1>${loc.name}</h1>${flashBox(flash)}
+    <section class="card"><h2>Your kitchen link</h2>
+      <p>Anyone with this link can add log entries (no login). Bookmark it on the kitchen phone or share it with your crew. Don't post it publicly.</p>
+      <p class="kurl"><input readonly value="${kurl}" id="kurl" onclick="this.select()"> <button class="btn" type="button" onclick="navigator.clipboard.writeText(document.getElementById('kurl').value);this.textContent='Copied'">Copy</button> <a class="btn ghost" href="/k/${loc.kitchen_token}">Open</a></p>
+      <form method="post" action="/app/reset-link" onsubmit="return confirm('Old link will stop working. Continue?')"><button class="linkish">Reset link (if it was shared by mistake)</button></form></section>
+    <section class="card"><h2>Inspection report</h2>
+      <form action="/app/report" class="row"><label>From<input type="date" name="from" value="${today}"></label><label>To<input type="date" name="to" value="${today}"></label><button class="btn">View report</button></form></section>
+    <section class="card"><h2>Today</h2>
+      ${cooling.length ? html`<p><strong>${cooling.length}</strong> cooling batch(es) in progress.</p>` : ''}
+      ${entriesTable(todayEntries, loc.tz, false)}</section>
+    <section class="card"><h2>Plan</h2>
+      ${!billing.enabled ? html`<p>Billing is off on this server: logging is free and unlimited.</p>`
+        : loc.plan_status === 'active' ? html`<p>Subscribed. Thank you!</p>${loc.stripe_customer ? html`<form method="post" action="/app/billing/portal"><button class="btn ghost">Manage billing</button></form>` : ''}`
+        : html`<p>${canLogNow ? `Free trial: ${daysLeft} day(s) left.` : 'Your trial has ended. Records stay readable; subscribe to keep logging.'}</p><form method="post" action="/app/billing/checkout"><button class="btn">Subscribe: $19/month</button></form>`}</section>
+    <section class="card"><h2>Coolers, freezers, hot holding</h2>
+      <ul class="list">${equipment.map((e) => html`<li class="unit"><span>${e.name} <small class="muted">${TYPE_LABEL[e.kind]}</small></span><form method="post" action="/app/equipment/${e.id}/archive"><button class="linkish">Remove</button></form></li>`)}</ul>
+      <form method="post" action="/app/equipment" class="row"><input name="name" placeholder="e.g. Prep table cooler" required maxlength="60"><select name="kind"><option value="cooler">Cooler</option><option value="freezer">Freezer</option><option value="hot_hold">Hot holding</option></select><button class="btn">Add</button></form></section>
+    <section class="card"><h2>Cleaning tasks</h2>
+      <ul class="list">${tasks.map((t) => html`<li class="unit"><span>${t.name}</span><form method="post" action="/app/tasks/${t.id}/archive"><button class="linkish">Remove</button></form></li>`)}</ul>
+      <form method="post" action="/app/tasks" class="row"><input name="name" placeholder="New task" required maxlength="100"><button class="btn">Add</button></form></section>
+    <section class="card"><h2>Settings</h2><form method="post" action="/app/settings" class="stack">
+      <label>Business name<input name="name" value="${loc.name}" maxlength="80"></label>
+      <label>Time zone<input name="tz" value="${loc.tz}"></label><button class="btn ghost">Save</button></form>
+      <p class="muted">Signed in as ${user.email}.</p><form method="post" action="/logout"><button class="linkish">Log out</button></form></section>`),
+  });
+}
+
+export function reportPage({ loc, from, to, entries, batches, generatedAt }) {
+  const fails = entries.filter((e) => e.status === 'fail');
+  const fixed = fails.filter((e) => e.corrective_action).length;
+  return page({
+    title: `Food safety records ${from} to ${to} | ${loc.name}`, bodyClass: 'report-page', nav: false,
+    body: String(html`<p class="no-print"><a href="/app">← Back</a> · <button class="btn" onclick="window.print()">Print / save PDF</button> · <a class="btn ghost" href="/app/report.csv?from=${from}&to=${to}">Download CSV</a></p>
+    <h1>${loc.name}: food safety records</h1>
+    <p>${from === to ? from : `${from} to ${to}`} · generated ${fmtDateTime(generatedAt, loc.tz)} (${loc.tz})</p>
+    <p class="summary">${entries.length} log entries · ${fails.length} out of range · ${fixed} with corrective action recorded · ${batches.length} cooling batches</p>
+    <h2>Log entries</h2>${entriesTable(entries, loc.tz)}
+    <h2>Cooling</h2>
+    ${batches.length ? html`<table class="report"><thead><tr><th>Started</th><th>Food</th><th>Readings</th><th>Result</th><th>Corrective action</th></tr></thead><tbody>
+      ${batches.map((b) => html`<tr class="${b._status}"><td>${fmtDateTime(b.started_at, loc.tz)} (${b.initials})</td><td>${b.item}${b.ambient ? ' (room-temp ingredients)' : ''}</td><td>${b.readings.map((r) => `${fmtTime(r.at, loc.tz)} ${r.temp}°F ${r.initials}`).join(' → ')}</td><td>${statusBadge(b._status)}</td><td>${b.corrective_action || ''}${b.note ? ` (${b.note})` : ''}</td></tr>`)}</tbody></table>` : html`<p class="muted">No cooling batches.</p>`}
+    <p class="source">Limits: ${EDITION}; section shown per entry. Cooling: §3-501.14 (${fmtF(135)} → ${fmtF(70)} in 2 h, → ${fmtF(41)} in 6 h total). ${LOCAL_NOTE}</p>`),
+  });
+}

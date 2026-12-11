@@ -1,0 +1,213 @@
+// Every temperature and concentration limit used by the app lives here, with its source.
+// Source: FDA Food Code 2022 (U.S. Public Health Service / FDA), unless noted.
+// States and localities adopt different editions and amendments, so every limit is shown
+// to users with "check your local health department".
+
+export const EDITION = 'FDA Food Code 2022';
+export const LOCAL_NOTE = 'Check your local health department: your state or county may use a different edition or stricter limits.';
+
+export const fToC = (f) => Math.round(((f - 32) * 5) / 9 * 10) / 10;
+export const fmtF = (f) => `${f}°F (${Math.round(fToC(f))}°C)`;
+
+// Cooking: minimum internal temperatures (3-401.11, 3-401.12, 3-401.13)
+export const COOK_CATEGORIES = {
+  poultry: {
+    label: 'Poultry, stuffed foods, stuffing, wild game',
+    min: 165, hold: '<1 second',
+    cite: '3-401.11(A)(3)',
+  },
+  ground: {
+    label: 'Ground meat/fish, injected or mechanically tenderized meat, eggs held for later',
+    min: 155, hold: '17 seconds',
+    cite: '3-401.11(A)(2)',
+  },
+  whole: {
+    label: 'Whole-muscle meat, pork, fish, eggs for immediate service',
+    min: 145, hold: '15 seconds',
+    cite: '3-401.11(A)(1)',
+  },
+  microwave: {
+    label: 'Raw animal food cooked in a microwave',
+    min: 165, hold: 'then stand covered 2 minutes',
+    cite: '3-401.12',
+  },
+  plant: {
+    label: 'Fruits and vegetables cooked for hot holding',
+    min: 135, hold: '',
+    cite: '3-401.13',
+  },
+};
+
+export const REHEAT_CATEGORIES = {
+  leftovers: {
+    label: 'Food cooked and cooled on site, reheated for hot holding',
+    min: 165, hold: '15 seconds, within 2 hours',
+    cite: '3-403.11(A)',
+  },
+  commercial: {
+    label: 'Commercially processed ready-to-eat food from a sealed package',
+    min: 135, hold: '',
+    cite: '3-403.11(C)',
+  },
+};
+
+export const HOT_HOLD_MIN = 135; // 3-501.16(A)(1)
+export const HOT_HOLD_ROAST_MIN = 130; // 3-501.16(A)(1), roasts cooked per 3-401.11(B)
+export const COLD_HOLD_MAX = 41; // 3-501.16(A)(2)
+export const FREEZER_ADVISORY_MAX = 0; // USDA FSIS guidance; Food Code 3-501.11 says "maintained frozen"
+
+export const COOLING = {
+  startMin: 135,
+  stage1Max: 70, stage1Hours: 2, // 3-501.14(A)(1)
+  stage2Max: 41, totalHours: 6, // 3-501.14(A)(2)
+  ambientMax: 41, ambientHours: 4, // 3-501.14(B): food made from room-temperature ingredients
+  cite: '3-501.14',
+};
+
+// Sanitizer (4-501.114). Chlorine minimums depend on water temperature and pH.
+export const CHLORINE_TABLE = [
+  // ppm range, min water temp °F at pH <=10, at pH <=8
+  { from: 25, to: 49, minTempPh10: 120, minTempPh8: 120 },
+  { from: 50, to: 99, minTempPh10: 100, minTempPh8: 75 },
+  { from: 100, to: Infinity, minTempPh10: 55, minTempPh8: 55 },
+];
+export const CHLORINE_MAX = 200; // 7-204.11 -> 40 CFR 180.940 limit for food-contact surface sanitizer
+export const IODINE = { min: 12.5, max: 25, minTemp: 68, cite: '4-501.114(B)' };
+export const QUAT = { minTemp: 75, cite: '4-501.114(C)' }; // concentration per EPA-registered label
+
+export const CORRECTIVE_ACTIONS = {
+  cooler: ['Moved food to a working unit', 'Adjusted thermostat, will recheck in 30 min', 'Called for repair', 'Discarded TCS food held above 41°F over 4 hours', 'Door was open / just restocked, rechecked'],
+  freezer: ['Moved food to a working freezer', 'Adjusted thermostat, will recheck', 'Called for repair', 'Discarded thawed food'],
+  hot_hold: ['Reheated to 165°F', 'Discarded', 'Adjusted holding unit', 'Moved to time as a public health control (4 hr)'],
+  cold_hold: ['Moved to cooler / added ice', 'Discarded', 'Rapid-chilled', 'Moved to time as a public health control (4 hr)'],
+  cook: ['Continued cooking to required temperature', 'Recalibrated thermometer', 'Discarded'],
+  reheat: ['Continued reheating to 165°F', 'Discarded'],
+  cooling: ['Reheated to 165°F and restarted cooling', 'Discarded', 'Divided into shallow pans / ice bath'],
+  sanitizer: ['Remade sanitizer solution', 'Adjusted dispenser', 'Changed water temperature', 'Diluted (too strong)'],
+};
+
+// Status: 'ok' | 'warn' | 'fail'
+const res = (status, limit, cite, message) => ({ status, limit, cite: `${EDITION} §${cite}`, message });
+
+export function evaluate(type, input) {
+  const t = Number(input.temp);
+  const needTemp = !['sanitizer', 'cleaning'].includes(type);
+  if (needTemp && (input.temp === '' || input.temp == null || !Number.isFinite(t))) {
+    throw new Error('Temperature is required');
+  }
+  if (needTemp && (t < -60 || t > 500)) throw new Error('Temperature looks wrong (°F)');
+  switch (type) {
+    case 'cooler':
+    case 'cold_hold':
+      return t <= COLD_HOLD_MAX
+        ? res('ok', `≤ ${fmtF(COLD_HOLD_MAX)}`, '3-501.16(A)(2)', 'Within cold holding limit')
+        : res('fail', `≤ ${fmtF(COLD_HOLD_MAX)}`, '3-501.16(A)(2)', `Above ${COLD_HOLD_MAX}°F cold holding limit`);
+    case 'freezer':
+      if (t > 32) return res('fail', 'Frozen', '3-501.11', 'Food may not be frozen');
+      if (t > FREEZER_ADVISORY_MAX) return res('warn', `≤ ${fmtF(0)} recommended`, '3-501.11', 'Above 0°F (USDA recommendation); keep food frozen');
+      return res('ok', `≤ ${fmtF(0)} recommended`, '3-501.11', 'Frozen');
+    case 'hot_hold': {
+      const min = input.roast ? HOT_HOLD_ROAST_MIN : HOT_HOLD_MIN;
+      return t >= min
+        ? res('ok', `≥ ${fmtF(min)}`, '3-501.16(A)(1)', 'Within hot holding limit')
+        : res('fail', `≥ ${fmtF(min)}`, '3-501.16(A)(1)', `Below ${min}°F hot holding limit`);
+    }
+    case 'cook':
+    case 'reheat': {
+      const cats = type === 'cook' ? COOK_CATEGORIES : REHEAT_CATEGORIES;
+      const c = cats[input.category];
+      if (!c) throw new Error('Choose a food category');
+      const limit = `≥ ${fmtF(c.min)}${c.hold ? ', ' + c.hold : ''}`;
+      return t >= c.min
+        ? res('ok', limit, c.cite, 'Reached required temperature')
+        : res('fail', limit, c.cite, `Below ${c.min}°F required for this food`);
+    }
+    case 'sanitizer':
+      return evaluateSanitizer(input);
+    default:
+      throw new Error(`Unknown log type ${type}`);
+  }
+}
+
+export function evaluateSanitizer({ chemical, ppm, waterTemp, labelMin, labelMax }) {
+  const p = ppm === '' || ppm == null ? NaN : Number(ppm);
+  if (!Number.isFinite(p) || p < 0) throw new Error('Concentration (ppm) is required');
+  const wt = waterTemp === '' || waterTemp == null ? null : Number(waterTemp);
+  if (chemical === 'chlorine') {
+    const limit = `${CHLORINE_TABLE[1].from}–${CHLORINE_MAX} ppm typical; min. water temp depends on ppm and pH`;
+    if (p > CHLORINE_MAX) return res('fail', limit, '4-501.114(A), 7-204.11', `Above ${CHLORINE_MAX} ppm: too strong for food-contact surfaces`);
+    if (p < 25) return res('fail', limit, '4-501.114(A)', 'Below 25 ppm: too weak');
+    const row = CHLORINE_TABLE.find((r) => p >= r.from && p <= r.to);
+    if (wt == null) return res('warn', limit, '4-501.114(A)', `Water temperature not recorded; at ${p} ppm it must be at least ${row.minTempPh8}°F (pH ≤ 8)`);
+    // We don't ask for pH: assume pH <= 8 (the more permissive column) only if the stricter one fails, and say so.
+    if (wt >= row.minTempPh10) return res('ok', limit, '4-501.114(A)', 'Concentration and water temperature OK');
+    if (wt >= row.minTempPh8) return res('warn', limit, '4-501.114(A)', `OK only if pH ≤ 8 (water must be ≥ ${row.minTempPh10}°F at pH ≤ 10)`);
+    return res('fail', limit, '4-501.114(A)', `Water too cold for ${p} ppm chlorine (needs ≥ ${row.minTempPh8}°F)`);
+  }
+  if (chemical === 'iodine') {
+    const limit = `${IODINE.min}–${IODINE.max} ppm, water ≥ ${IODINE.minTemp}°F`;
+    if (p < IODINE.min || p > IODINE.max) return res('fail', limit, IODINE.cite, 'Outside 12.5–25 ppm');
+    if (wt != null && wt < IODINE.minTemp) return res('fail', limit, IODINE.cite, `Water below ${IODINE.minTemp}°F`);
+    return res('ok', limit, IODINE.cite, 'Within range');
+  }
+  if (chemical === 'quat') {
+    const lo = Number(labelMin) || 200;
+    const hi = Number(labelMax) || 400;
+    const limit = `${lo}–${hi} ppm per product label, water ≥ ${QUAT.minTemp}°F`;
+    if (p < lo || p > hi) return res('fail', limit, QUAT.cite, 'Outside label range');
+    if (wt != null && wt < QUAT.minTemp) return res('fail', limit, QUAT.cite, `Water below ${QUAT.minTemp}°F`);
+    return res('ok', limit, QUAT.cite, 'Within label range');
+  }
+  throw new Error('Choose a sanitizer type');
+}
+
+// Cooling: given a start time (ms) and readings [{at, temp}], report stage deadlines and status.
+export function coolingStatus({ startedAt, startTemp, ambient = false, readings = [] }, now = Date.now()) {
+  const H = 3600_000;
+  const stage1Deadline = ambient ? null : startedAt + COOLING.stage1Hours * H;
+  const finalDeadline = startedAt + (ambient ? COOLING.ambientHours : COOLING.totalHours) * H;
+  const sorted = [...readings].sort((a, b) => a.at - b.at);
+  const firstAtOrBelow = (max) => sorted.find((r) => r.temp <= max);
+  const s1 = ambient ? null : firstAtOrBelow(COOLING.stage1Max);
+  const s2 = firstAtOrBelow(COOLING.stage2Max);
+  const cite = `${EDITION} §${ambient ? '3-501.14(B)' : '3-501.14(A)'}`;
+  let status = 'in_progress';
+  let message;
+  if (!ambient && stage1Deadline != null) {
+    const stage1Met = s1 && s1.at <= stage1Deadline;
+    if (!stage1Met && (now > stage1Deadline || (s1 && s1.at > stage1Deadline))) {
+      return { status: 'fail', stage1Deadline, finalDeadline, cite, message: `Not at ${COOLING.stage1Max}°F within ${COOLING.stage1Hours} hours` };
+    }
+  }
+  if (s2 && s2.at <= finalDeadline && (ambient || (s1 && s1.at <= stage1Deadline))) {
+    status = 'done';
+    message = `Reached ${COOLING.stage2Max}°F in time`;
+  } else if (now > finalDeadline || (s2 && s2.at > finalDeadline)) {
+    status = 'fail';
+    message = `Not at ${COOLING.stage2Max}°F within ${ambient ? COOLING.ambientHours : COOLING.totalHours} hours`;
+  } else if (!ambient && !s1) {
+    message = `Must reach ${COOLING.stage1Max}°F by stage 1 deadline`;
+  } else {
+    message = `Must reach ${COOLING.stage2Max}°F by final deadline`;
+  }
+  return { status, stage1Deadline, finalDeadline, cite, message, startTemp };
+}
+
+// Reference table rendered on guide pages and printable logs.
+export function referenceRows() {
+  return [
+    ['Cold holding (TCS food)', `≤ ${fmtF(41)}`, '3-501.16(A)(2)'],
+    ['Hot holding', `≥ ${fmtF(135)}`, '3-501.16(A)(1)'],
+    ['Hot holding, roasts cooked per 3-401.11(B)', `≥ ${fmtF(130)}`, '3-501.16(A)(1)'],
+    ...Object.values(COOK_CATEGORIES).map((c) => [`Cook: ${c.label}`, `≥ ${fmtF(c.min)}${c.hold ? ', ' + c.hold : ''}`, c.cite]),
+    ...Object.values(REHEAT_CATEGORIES).map((c) => [`Reheat: ${c.label}`, `≥ ${fmtF(c.min)}${c.hold ? ', ' + c.hold : ''}`, c.cite]),
+    ['Cooling stage 1', `${fmtF(135)} → ${fmtF(70)} within 2 hours`, '3-501.14(A)(1)'],
+    ['Cooling stage 2', `→ ${fmtF(41)} within 6 hours total`, '3-501.14(A)(2)'],
+    ['Cooling, room-temperature ingredients', `→ ${fmtF(41)} within 4 hours`, '3-501.14(B)'],
+    ['Frozen food', 'Maintained frozen (0°F recommended by USDA)', '3-501.11'],
+    ['Chlorine sanitizer', '50–99 ppm at ≥ 75°F (pH ≤ 8) / ≥ 100°F (pH ≤ 10); 100+ ppm at ≥ 55°F; max 200 ppm', '4-501.114(A), 7-204.11'],
+    ['Iodine sanitizer', `${IODINE.min}–${IODINE.max} ppm, ≥ ${IODINE.minTemp}°F, pH ≤ 5`, '4-501.114(B)'],
+    ['Quaternary ammonium sanitizer', 'Per EPA label, ≥ 75°F', '4-501.114(C)'],
+    ['Manual hot-water sanitizing', `≥ ${fmtF(171)}`, '4-501.111'],
+  ];
+}

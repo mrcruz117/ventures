@@ -1,0 +1,147 @@
+import { test, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { createApp } from '../src/server.js';
+
+const servers = [];
+after(() => servers.forEach((a) => { a.server.closeAllConnections(); a.server.close(); }));
+
+async function start(opts = {}) {
+  let clock = opts.start ?? Date.UTC(2026, 11, 11, 15);
+  const app = createApp({ now: () => clock, ...opts });
+  servers.push(app);
+  await new Promise((r) => app.server.listen(0, r));
+  const base = `http://127.0.0.1:${app.server.address().port}`;
+  let jar = {};
+  const req = async (path, { method = 'GET', form } = {}) => {
+    const r = await fetch(base + path, {
+      method, redirect: 'manual',
+      headers: { cookie: Object.entries(jar).map(([k, v]) => `${k}=${v}`).join('; '), ...(form ? { 'content-type': 'application/x-www-form-urlencoded' } : {}) },
+      body: form ? new URLSearchParams(form).toString() : undefined,
+    });
+    for (const c of r.headers.getSetCookie()) { const [kv] = c.split(';'); const [k, v] = kv.split('='); jar[k] = v; }
+    return { status: r.status, location: r.headers.get('location'), text: await r.text() };
+  };
+  return { app, req, base, advance: (ms) => { clock += ms; }, close: () => { app.server.closeAllConnections(); app.server.close(); } };
+}
+
+async function signup(s) {
+  const r = await s.req('/signup', { method: 'POST', form: { name: 'Rosa Tacos', email: 'rosa@example.com', password: 'secret123', tz: 'America/Chicago' } });
+  assert.equal(r.status, 303);
+  const dash = await s.req('/app');
+  const k = /\/k\/([\w-]+)"/.exec(dash.text)[1];
+  return { dash, k };
+}
+
+test('public pages render', async () => {
+  const s = await start();
+  for (const p of ['/', '/free-logs', '/guides', '/logs/cooling-log', '/logs/food-temperature-log', '/guides/safe-holding-temperatures', '/sitemap.xml', '/robots.txt', '/style.css', '/rules.js', '/form.js']) {
+    const r = await s.req(p);
+    assert.equal(r.status, 200, p);
+  }
+  assert.equal((await s.req('/logs/nope')).status, 404);
+  assert.equal((await s.req('/app')).location, '/login');
+  s.close();
+});
+
+test('owner signs up, staff logs, out-of-range needs corrective action, report shows it', async () => {
+  const s = await start();
+  const { dash, k } = await signup(s);
+  assert.match(dash.text, /Rosa Tacos/);
+  const home = await s.req(`/k/${k}`);
+  assert.match(home.text, /Walk-in cooler/);
+  const unit = /<option value="(\d+)" data-kind="cooler"/.exec((await s.req(`/k/${k}/log/equipment`)).text)[1];
+
+  let r = await s.req(`/k/${k}/log/equipment`, { method: 'POST', form: { equipment_id: unit, temp: '38', initials: 'mc' } });
+  assert.equal(r.status, 303);
+  r = await s.req(`/k/${k}/log/equipment`, { method: 'POST', form: { equipment_id: unit, temp: '47', initials: 'MC' } });
+  assert.equal(r.status, 422);
+  assert.match(r.text, /corrective action/i);
+  r = await s.req(`/k/${k}/log/equipment`, { method: 'POST', form: { equipment_id: unit, temp: '47', initials: 'MC', corrective_action: 'Moved food to a working unit' } });
+  assert.equal(r.status, 303);
+  r = await s.req(`/k/${k}/log/cook`, { method: 'POST', form: { item: 'Chicken <b>', category: 'poultry', temp: '168', initials: 'JD' } });
+  assert.equal(r.status, 303);
+  r = await s.req(`/k/${k}/log/sanitizer`, { method: 'POST', form: { item: 'Bucket', chemical: 'chlorine', ppm: '100', waterTemp: '70', initials: 'JD' } });
+  assert.equal(r.status, 303);
+  r = await s.req(`/k/${k}/cleaning`);
+  const task = /name="task" value="([^"]+)"/.exec(r.text)[1];
+  r = await s.req(`/k/${k}/cleaning`, { method: 'POST', form: { task, initials: 'JD' } });
+  assert.equal(r.status, 303);
+
+  const rep = await s.req('/app/report?from=2026-12-11&to=2026-12-11');
+  assert.equal(rep.status, 200);
+  assert.match(rep.text, /5 log entries · 1 out of range · 1 with corrective action/);
+  assert.match(rep.text, /Chicken &lt;b&gt;/); // escaped
+  assert.match(rep.text, /§3-401\.11\(A\)\(3\)/);
+  const csv = await s.req('/app/report.csv?from=2026-12-11&to=2026-12-11');
+  assert.match(csv.text, /^timestamp_utc,log,what/);
+  assert.match(csv.text, /Moved food to a working unit/);
+  assert.equal(csv.text.trim().split('\n').length, 6);
+  s.close();
+});
+
+test('cooling batch: deadlines, completion and missed-deadline corrective action', async () => {
+  const s = await start();
+  const { k } = await signup(s);
+  let r = await s.req(`/k/${k}/cooling/new`, { method: 'POST', form: { item: 'Chili', temp: '140', initials: 'AB' } });
+  assert.equal(r.status, 303);
+  const path = r.location;
+  r = await s.req(path);
+  assert.match(r.text, /Stage 1: ≤ 70°F by/);
+  assert.match(r.text, /11:00\s?AM/); // 9:00 AM Chicago start + 2 h
+  s.advance(90 * 60_000);
+  await s.req(path, { method: 'POST', form: { temp: '68', initials: 'AB' } });
+  s.advance(3 * 3600_000);
+  r = await s.req(path, { method: 'POST', form: { temp: '40', initials: 'AB' } });
+  assert.match(decodeURIComponent(r.location), new RegExp(`/k/${k}$`));
+  r = await s.req(path);
+  assert.match(r.text, /DONE/);
+
+  // second batch misses stage 1
+  r = await s.req(`/k/${k}/cooling/new`, { method: 'POST', form: { item: 'Rice', temp: '150', initials: 'AB' } });
+  const p2 = r.location;
+  s.advance(2 * 3600_000 + 60_000);
+  r = await s.req(`/k/${k}`);
+  assert.match(r.text, /Rice/);
+  assert.match(r.text, /OUT OF RANGE/);
+  r = await s.req(p2);
+  assert.match(r.text, /Cooling deadline missed/);
+  r = await s.req(`${p2}/close`, { method: 'POST', form: { initials: 'AB' } });
+  assert.equal(r.status, 400);
+  r = await s.req(`${p2}/close`, { method: 'POST', form: { initials: 'AB', corrective_action: 'Discarded' } });
+  assert.equal(r.status, 303);
+  const rep = await s.req('/app/report?from=2026-12-11&to=2026-12-11');
+  assert.match(rep.text, /2 cooling batches/);
+  assert.match(rep.text, /Discarded/);
+  s.close();
+});
+
+test('billing on: trial gates logging after 30 days, data still readable', async () => {
+  const s = await start({ env: { STRIPE_SECRET_KEY: 'sk_test_x', STRIPE_PRICE_ID: 'price_x', STRIPE_WEBHOOK_SECRET: 'whsec' } });
+  const { k } = await signup(s);
+  let r = await s.req(`/k/${k}/log/cold_hold`, { method: 'POST', form: { item: 'Salsa', temp: '39', initials: 'A' } });
+  assert.equal(r.status, 303);
+  s.advance(31 * 86400_000);
+  r = await s.req(`/k/${k}/log/cold_hold`, { method: 'POST', form: { item: 'Salsa', temp: '39', initials: 'A' } });
+  assert.equal(r.status, 402);
+  assert.equal((await s.req(`/k/${k}`)).status, 200);
+  r = await s.req('/login', { method: 'POST', form: { email: 'rosa@example.com', password: 'secret123' } });
+  r = await s.req('/app');
+  assert.match(r.text, /trial has ended/);
+  r = await s.req('/stripe/webhook', { method: 'POST', form: { a: 'b' } });
+  assert.equal(r.status, 400);
+  s.close();
+});
+
+test('kitchen link reset invalidates old link; login/logout', async () => {
+  const s = await start();
+  const { k } = await signup(s);
+  await s.req('/app/reset-link', { method: 'POST', form: {} });
+  assert.equal((await s.req(`/k/${k}`)).status, 404);
+  await s.req('/logout', { method: 'POST', form: {} });
+  assert.equal((await s.req('/app')).status, 303);
+  let r = await s.req('/login', { method: 'POST', form: { email: 'rosa@example.com', password: 'nope-nope' } });
+  assert.equal(r.status, 400);
+  r = await s.req('/login', { method: 'POST', form: { email: 'rosa@example.com', password: 'secret123' } });
+  assert.equal(r.location, '/app');
+  s.close();
+});

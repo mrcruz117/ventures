@@ -1,0 +1,109 @@
+// Browser check: full owner + staff flow at desktop and 390px phone width.
+// Run: npm run e2e   (screenshots go to $SHOT_DIR or ./screenshots)
+import { createRequire } from 'node:module';
+import assert from 'node:assert/strict';
+import { mkdirSync } from 'node:fs';
+import { createApp } from '../src/server.js';
+
+// Playwright is preinstalled globally (NODE_PATH); require() finds it, ESM import does not.
+const { chromium } = createRequire(import.meta.url)('playwright');
+
+const SHOTS = process.env.SHOT_DIR || new URL('../screenshots/', import.meta.url).pathname;
+mkdirSync(SHOTS, { recursive: true });
+
+const app = createApp({});
+await new Promise((r) => app.server.listen(0, r));
+const base = `http://127.0.0.1:${app.server.address().port}`;
+const browser = await chromium.launch();
+const errors = [];
+
+async function noHorizontalScroll(page, label) {
+  const [sw, cw] = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
+  assert.ok(sw <= cw + 1, `${label}: horizontal scroll (${sw} > ${cw})`);
+}
+
+async function run(name, viewport, email) {
+  const ctx = await browser.newContext({ viewport, deviceScaleFactor: 1 });
+  const page = await ctx.newPage();
+  page.on('pageerror', (e) => errors.push(`${name}: ${e.message}`));
+  page.on('console', (m) => { if (m.type() === 'error') errors.push(`${name}: ${m.text()}`); });
+
+  for (const p of ['/', '/free-logs', '/logs/cooling-log', '/guides/sanitizer-concentration']) {
+    await page.goto(base + p);
+    await noHorizontalScroll(page, `${name} ${p}`);
+  }
+  await page.goto(base + '/');
+  await page.screenshot({ path: `${SHOTS}/${name}-landing.png`, fullPage: true });
+  await page.goto(base + '/logs/cooling-log');
+  await page.screenshot({ path: `${SHOTS}/${name}-cooling-log.png`, fullPage: true });
+
+  // Owner signup
+  await page.goto(base + '/signup');
+  await page.fill('input[name=name]', 'Rosa Tacos');
+  await page.fill('input[name=email]', email);
+  await page.fill('input[name=password]', 'secret123');
+  await page.click('button[type=submit]');
+  await page.waitForURL(/\/app$/);
+  await noHorizontalScroll(page, `${name} dashboard`);
+  await page.screenshot({ path: `${SHOTS}/${name}-dashboard.png`, fullPage: true });
+  const kurl = await page.inputValue('#kurl');
+
+  // Staff: cooler check out of range -> live verdict -> corrective action required
+  await page.goto(kurl);
+  await noHorizontalScroll(page, `${name} kitchen`);
+  await page.screenshot({ path: `${SHOTS}/${name}-kitchen.png`, fullPage: true });
+  await page.click('text=Cooler / freezer check');
+  await page.fill('#temp', '46');
+  await page.waitForSelector('#verdict.fail');
+  assert.match(await page.textContent('#verdict'), /OUT OF RANGE/);
+  assert.ok(await page.isVisible('#ca'), 'corrective action shown');
+  await page.fill('input[name=initials]', 'mc');
+  await page.screenshot({ path: `${SHOTS}/${name}-log-fail.png`, fullPage: true });
+  await page.click('button[type=submit]');
+  // browser validation blocks submit: still on form
+  assert.match(page.url(), /\/log\/equipment$/);
+  await page.selectOption('#ca_select', { index: 1 });
+  await page.click('button[type=submit]');
+  await page.waitForURL(new RegExp(`${kurl.replace(/[/.]/g, '\\$&')}$`));
+  assert.match(await page.textContent('.flash'), /out of range, action recorded/);
+
+  // OK reading hides corrective action
+  await page.click('text=Cooking temp');
+  await page.fill('input[name=item]', 'Chicken thighs');
+  await page.selectOption('select[name=category]', 'poultry');
+  await page.fill('#temp', '171');
+  await page.waitForSelector('#verdict.ok');
+  assert.ok(!(await page.isVisible('#ca')));
+  await page.click('button[type=submit]');
+  await page.waitForSelector('.flash');
+
+  // Cooling batch
+  await page.click('text=Start cooling');
+  await page.fill('input[name=item]', 'Chili');
+  await page.fill('input[name=temp]', '140');
+  await page.click('button[type=submit]');
+  await page.waitForSelector('text=Stage 1: ≤ 70°F by');
+  await noHorizontalScroll(page, `${name} cooling`);
+  await page.screenshot({ path: `${SHOTS}/${name}-cooling.png`, fullPage: true });
+
+  // Report
+  await page.goto(base + '/app');
+  await page.click('text=View report');
+  await page.waitForSelector('h1:has-text("food safety records")');
+  assert.match(await page.textContent('.summary'), /2 log entries · 1 out of range · 1 with corrective action recorded · 1 cooling batches/);
+  await page.screenshot({ path: `${SHOTS}/${name}-report.png`, fullPage: true });
+  await noHorizontalScroll(page, `${name} report`);
+  await ctx.close();
+  console.log(`ok ${name}`);
+}
+
+try {
+  await run('desktop', { width: 1280, height: 900 }, 'desk@example.com');
+  await run('phone', { width: 390, height: 844 }, 'phone@example.com');
+  assert.deepEqual(errors, [], 'browser console errors');
+  console.log('e2e passed');
+} finally {
+  await browser.close();
+  app.server.closeAllConnections();
+  app.server.close();
+}
