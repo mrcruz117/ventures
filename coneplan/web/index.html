@@ -47,6 +47,7 @@
         <label class="opt"><input type="radio" name="closure" value="lane" checked> A travel lane</label>
         <label class="opt"><input type="radio" name="closure" value="shoulder"> Shoulder only</label>
         <label class="opt"><input type="radio" name="closure" value="sidewalk"> Sidewalk only</label>
+        <label class="opt" data-for="minor"><input type="checkbox" name="minorStreet"> Quiet street, 30 mph or less, light traffic: drivers take turns, no flaggers</label>
       </fieldset>
 
       <fieldset data-for="sidewalk">
@@ -65,6 +66,7 @@
       <div class="row">
         <label data-for="lane">Lane width (ft)<input name="laneWidth" type="number" inputmode="numeric" value="12" min="9" max="15"></label>
         <label data-for="shoulder">Shoulder width (ft)<input name="shoulderWidth" type="number" inputmode="numeric" value="8" min="2" max="14"></label>
+        <label data-for="encroach">Work reaches into the lane (ft, 0 if not)<input name="encroach" type="number" inputmode="numeric" value="0" min="0" max="6"></label>
       </div>
       <label>Length of the work area (ft)<input name="workLength" type="number" inputmode="numeric" value="100" min="10" max="2000"></label>
       <label class="opt"><input type="checkbox" name="night"> Work at night</label>

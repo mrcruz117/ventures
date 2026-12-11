@@ -79,3 +79,30 @@ test('sidewalk walkway in the road asks for a lane closure too', () => {
 test('sidewalk closure needs a detour choice', () => {
   assert.ok(plan({ ...base, closure: 'sidewalk' }).errors);
 });
+
+test('shoulder work reaching into the lane uses TA-6 with signs both ways', () => {
+  const p = plan({ ...base, road: 'two-lane', closure: 'shoulder', speed: 30, shoulderWidth: 6, laneWidth: 12, encroach: 2 });
+  assert.equal(p.ta, 'TA-6');
+  assert.equal(p.upstreamTaper, 40); // L = 8*30^2/60 = 120, L/3 = 40
+  assert.deepEqual(p.signs.map((s) => s.code), ['W20-1']);
+  assert.equal(p.signCount, 3);
+  assert.ok(p.notes.some((n) => /10 ft/.test(n)));
+});
+
+test('TA-6 refuses to leave less than 10 ft of lane, or run on fast or multilane roads', () => {
+  const two = { ...base, road: 'two-lane', closure: 'shoulder', speed: 30 };
+  assert.ok(plan({ ...two, laneWidth: 11, encroach: 2 }).errors[0].match(/close the lane/));
+  assert.ok(plan({ ...two, speed: 45, setting: 'urban-high', encroach: 2 }).errors);
+  assert.ok(plan({ ...two, road: 'multilane', encroach: 2 }).errors);
+  assert.equal(plan({ ...two, encroach: 0 }).ta, 'TA-3');
+});
+
+test('minor street lane closure uses TA-18 without flaggers', () => {
+  const p = plan({ ...base, road: 'two-lane', speed: 25, minorStreet: true });
+  assert.equal(p.ta, 'TA-18');
+  assert.equal(p.flaggers, 0);
+  assert.equal(p.upstreamTaper, 100);
+  assert.equal(p.signCount, 3);
+  assert.ok(!p.equipment.some((e) => /Flagger/.test(e.item)));
+  assert.ok(plan({ ...base, road: 'two-lane', speed: 35, minorStreet: true }).errors);
+});

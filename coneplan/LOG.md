@@ -2,6 +2,21 @@
 
 Newest first. Each loop iteration: what shipped, what's next.
 
+## 2026-12-11 — iteration 5
+Shipped
+- TA-6 (shoulder work reaching into the lane, low-speed two-lane roads): refuses if under 10 ft of
+  lane would be left; taper over shoulder + encroachment; signs both ways; drawing shows the encroachment.
+- TA-18 (lane closure on a minor street, no flaggers): opt-in checkbox, capped at 30 mph urban;
+  worker sign both ways. 3 new tests (14 total). Sources in VERIFY.md.
+- Sibling ventures all green: COI 27, CrewTalk 59, TempLog 28, Locate 27.
+
+Next (in order)
+0. Once mutcd.fhwa.dot.gov is reachable: read Part 6, close every open line in VERIFY.md.
+1. Social preview image; buffer and cone-spacing calculator pages.
+2. Landing pages for TA-6/TA-18/flagger plans (search terms contractors use).
+3. City pages: what each big city's ROW permit asks for in a TCP, with sources.
+4. Map mode: place the layout on the real street.
+
 ## 2026-12-11 — iteration 4
 Shipped
 - robots.txt and sitemap.xml served by the Go server (test added).

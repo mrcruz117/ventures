@@ -13,11 +13,13 @@ const speedSel = form.elements.speed;
 for (const s of SPEEDS) speedSel.add(new Option(`${s} mph`, s));
 speedSel.value = '35';
 
-const FIELDS = ['setting', 'speed', 'road', 'closure', 'detour', 'walkwayInRoad', 'side', 'laneWidth', 'shoulderWidth', 'workLength', 'night', 'company', 'location', 'dates', 'permit', 'phone'];
+const FIELDS = ['setting', 'speed', 'road', 'closure', 'detour', 'walkwayInRoad', 'minorStreet', 'encroach', 'side', 'laneWidth', 'shoulderWidth', 'workLength', 'night', 'company', 'location', 'dates', 'permit', 'phone'];
 
 export function planKey(i) {
   const base = [i.speed, i.setting, i.road, i.closure, i.side, i.laneWidth, i.shoulderWidth, i.workLength, i.night ? 'n' : 'd'];
   if (i.closure === 'sidewalk') base.push(i.detour, i.walkwayInRoad ? 'r' : 's');
+  if (i.closure === 'shoulder' && i.encroach) base.push(`e${i.encroach}`);
+  if (i.closure === 'lane' && i.minorStreet) base.push('m');
   return base.join('-');
 }
 
@@ -81,6 +83,8 @@ function readInput() {
     closure: f.closure.value,
     detour: f.detour.value,
     walkwayInRoad: f.walkwayInRoad.checked,
+    minorStreet: f.road.value === 'two-lane' && f.closure.value === 'lane' && f.minorStreet.checked,
+    encroach: f.road.value === 'two-lane' && f.closure.value === 'shoulder' ? Number(f.encroach.value) || 0 : 0,
     side: f.side.value,
     laneWidth: Number(f.laneWidth.value),
     shoulderWidth: Number(f.shoulderWidth.value),
@@ -102,6 +106,8 @@ function syncVisibility(input) {
   show('walkway', walk && input.detour === 'walkway');
   show('side', !(input.road === 'two-lane' && input.closure === 'lane'));
   show('road', !walk);
+  show('minor', input.closure === 'lane' && input.road === 'two-lane');
+  show('encroach', input.closure === 'shoulder' && input.road === 'two-lane');
   show('lane', !walk);
 }
 
@@ -146,8 +152,9 @@ function diagram(p) {
   // Which strip is closed (y range), and which edge the taper starts from.
   let closedTop, closedBottom, startEdge;
   if (shoulder) {
-    if (p.side === 'right') { closedTop = roadBottom; closedBottom = roadBottom + shoulderH; startEdge = closedBottom; }
-    else { closedTop = twoLane ? top : roadTop + lanesOpp * laneH - shoulderH; closedBottom = closedTop + shoulderH; startEdge = closedTop; }
+    const enc = Math.round(laneH * (p.encroach || 0) / p.input.laneWidth);
+    if (p.side === 'right') { closedTop = roadBottom - enc; closedBottom = roadBottom + shoulderH; startEdge = closedBottom; }
+    else { closedTop = twoLane ? top : roadTop + lanesOpp * laneH - shoulderH; closedBottom = closedTop + shoulderH + enc; startEdge = closedTop; }
   } else if (twoLane || p.side === 'right') {
     closedTop = roadBottom - laneH; closedBottom = roadBottom; startEdge = roadBottom;
   } else {
@@ -207,7 +214,7 @@ function diagram(p) {
   const sx = (dist) => cx0 - (dist / p.signs[0].distanceBeforeTaper) * (cx0 - seg.signs.x0 - 10);
   for (const s of p.signs) add(signGlyph(sx(s.distanceBeforeTaper), signY, s.code));
   add(signGlyph((seg.end.x0 + seg.end.x1) / 2, signY, 'G20-2', true));
-  if (twoLane && !shoulder) {
+  if (twoLane && (!shoulder || p.bothWays)) {
     // mirror set for opposing traffic, on the far side, read right to left
     const mx = (dist) => cx1 + (dist / p.signs[0].distanceBeforeTaper) * (W - left - 10 - cx1);
     for (const s of p.signs) add(signGlyph(mx(s.distanceBeforeTaper), top - 34, s.code));

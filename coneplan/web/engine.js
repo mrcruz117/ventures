@@ -49,6 +49,7 @@ const SIGNS = {
   'W4-2R': 'Lane ends (merge left) symbol',
   'W4-2L': 'Lane ends (merge right) symbol',
   'W21-5': 'SHOULDER WORK',
+  'W21-1a': 'Worker symbol',
   'G20-2': 'END ROAD WORK',
   'R9-9': 'SIDEWALK CLOSED',
   'R9-10': 'SIDEWALK CLOSED, USE OTHER SIDE (arrow)',
@@ -93,6 +94,19 @@ export function validate(input) {
   if (input.closure === 'sidewalk' && !SIDEWALK_DETOURS[input.detour]) errors.push('Pick how pedestrians get past.');
   if (input.closure === 'shoulder' && !(input.shoulderWidth >= 2 && input.shoulderWidth <= 14))
     errors.push('Shoulder width should be 2 to 14 ft.');
+  const encroach = input.encroach || 0;
+  if (input.closure === 'shoulder' && encroach) {
+    if (!(encroach > 0 && encroach <= 6)) errors.push('Encroachment into the lane should be 0 to 6 ft.');
+    else if (input.road !== 'two-lane' || input.speed > 40)
+      errors.push('Shoulder work that reaches into the lane is only for low-speed two-lane roads (40 mph or less). Close the lane instead.');
+    else if (input.laneWidth - encroach < 10)
+      errors.push(`That leaves ${input.laneWidth - encroach} ft of lane. MUTCD wants at least 10 ft; close the lane instead.`);
+  }
+  if (input.minorStreet && input.closure === 'lane') {
+    if (input.road !== 'two-lane') errors.push('The minor-street layout is for two-lane streets.');
+    else if (input.speed > 30 || input.setting !== 'urban-low')
+      errors.push('The minor-street layout (no flaggers) is only for low-speed, low-volume streets: 30 mph or less here. Untick it to use flaggers.');
+  }
   if (input.setting === 'freeway' && input.road === 'two-lane')
     errors.push('A freeway has two or more lanes each way. Pick "Multilane".');
   if (input.setting === 'urban-low' && input.speed > 40)
@@ -114,7 +128,20 @@ export function plan(input) {
   const notes = [];
   let ta, title, signs, upstreamTaper, taperKind, downstreamTaper = 100, flaggers = 0, arrowBoard = 'none';
 
-  if (closure === 'shoulder') {
+  const encroach = closure === 'shoulder' ? input.encroach || 0 : 0;
+  let bothWays = false;
+  if (closure === 'shoulder' && encroach) {
+    const L = taperLengthL(input.shoulderWidth + encroach, speed);
+    upstreamTaper = roundUp(L / 3);
+    taperKind = `Shoulder taper, at least L/3 over the ${input.shoulderWidth + encroach} ft closed (shoulder + ${encroach} ft of lane)`;
+    ta = 'TA-6';
+    title = `Work on the ${side} shoulder, reaching ${encroach} ft into the lane`;
+    signs = ['W20-1'];
+    bothWays = true;
+    notes.push(`The open lane keeps ${input.laneWidth - encroach} ft to the face of the cones; MUTCD wants at least 10 ft (Sec. 6G.08). Allow for trucks off-tracking.`);
+    notes.push('This layout is for minor, low-speed roads. On faster or busier roads close the lane instead.');
+    notes.push('Set ROAD WORK AHEAD for both directions of traffic.');
+  } else if (closure === 'shoulder') {
     const L = taperLengthL(input.shoulderWidth, speed);
     upstreamTaper = roundUp(L / 3);
     taperKind = 'Shoulder taper, at least L/3 (taper criteria table, 2009 ed. 6C-3)';
@@ -123,6 +150,17 @@ export function plan(input) {
     signs = ['W20-1', 'W21-5'];
     notes.push('If any equipment or worker will be in the travel lane, this is not a shoulder closure: use a lane closure plan.');
     if (speed >= 45) notes.push('On roads of 45 mph or more, consider a second set of signs on the far side if the shoulder is used by turning traffic.');
+  } else if (road === 'two-lane' && input.minorStreet) {
+    upstreamTaper = 100;
+    taperKind = 'One-lane, two-way traffic taper, 50 to 100 ft (taper criteria table, 2009 ed. 6C-3)';
+    ta = 'TA-18';
+    title = 'Lane closure on a minor street';
+    signs = ['W21-1a'];
+    bothWays = true;
+    notes.push('MUTCD limits this layout to low-speed streets with low traffic volumes. Drivers take turns in the open lane.');
+    notes.push('If drivers cannot see past the work zone, or queues build, switch to flaggers (TA-10).');
+    notes.push('Flashing warning lights or flags may be added to the advance signs. A truck-mounted attenuator may be used on the work vehicle.');
+    notes.push('Set the worker sign (or ROAD WORK AHEAD) for both directions of traffic.');
   } else if (road === 'two-lane') {
     upstreamTaper = 100;
     taperKind = 'One-lane, two-way traffic taper, 50 to 100 ft (taper criteria table, 2009 ed. 6C-3)';
@@ -164,8 +202,9 @@ export function plan(input) {
   const downstreamDevices = devicesAlong(downstreamTaper, 20) - 1;
   let devices = taperDevices + tangentDevices + downstreamDevices;
   if (ta === 'TA-10') devices = devices * 2; // both directions on a two-lane road
+  const signSets = ta === 'TA-10' || bothWays ? 2 : 1;
 
-  const signCount = signPlan.length * (ta === 'TA-10' ? 2 : 1) + 1; // +1 END ROAD WORK
+  const signCount = signPlan.length * signSets + 1; // +1 END ROAD WORK
   const totalLength = signPlan[0].distanceBeforeTaper + upstreamTaper + tangent + downstreamTaper;
 
   const measurements = [
@@ -173,7 +212,7 @@ export function plan(input) {
     { label: 'Buffer space', value: buffer, how: `Buffer table (2009 ed. 6C-2) at ${speed} mph` },
     { label: 'Work area', value: workLength, how: 'Your input' },
     { label: 'Downstream taper', value: downstreamTaper, how: '50 to 100 ft (taper criteria table, 2009 ed. 6C-3); optional, recommended' },
-    { label: 'Advance sign spacing A / B / C', value: `${spacing.slice(0, signs.length).join(' / ')} ft`, how: `Table 6B-1 (2009 ed. 6C-1), ${SETTINGS[setting].toLowerCase()}` },
+    { label: `Advance sign spacing ${'ABC'.slice(0, signs.length).split('').join(' / ')}`, value: `${spacing.slice(0, signs.length).join(' / ')} ft`, how: `Table 6B-1 (2009 ed. 6C-1), ${SETTINGS[setting].toLowerCase()}` },
     { label: 'Cone spacing in taper', value: taperSpacing, how: upstreamTaper <= 100 ? 'About 20 ft on short tapers (TA figures)' : 'At most 1.0 x speed in ft (Ch. 6K; 2009 ed. 6F.63)' },
     { label: 'Cone spacing along buffer and work area', value: dev.tangent, how: 'At most 2.0 x speed in ft (Ch. 6K; 2009 ed. 6F.63)' },
   ];
@@ -187,8 +226,8 @@ export function plan(input) {
   notes.push('Cones must be at least 28 in tall (36 in on high-speed roads and at night) with retroreflective collars at night.');
 
   const equipment = [
-    ...signPlan.map((s) => ({ item: `${s.code} ${s.text}`, qty: ta === 'TA-10' ? 2 : 1 })),
-    { item: 'G20-2 END ROAD WORK (optional, recommended)', qty: 1 },
+    ...signPlan.map((s) => ({ item: `${s.code} ${s.text}`, qty: signSets })),
+    { item: 'G20-2 END ROAD WORK (optional, recommended)', qty: bothWays ? 2 : 1 },
     { item: `Cones or drums (${speed >= 45 ? 'drums preferred at 45+ mph' : '28 in+ cones'})`, qty: devices },
   ];
   if (arrowBoard !== 'none') equipment.push({ item: `Arrow board, flashing arrow ${side === 'right' ? 'left' : 'right'} (${arrowBoard})`, qty: 1 });
@@ -208,6 +247,8 @@ export function plan(input) {
     signCount,
     arrowBoard,
     flaggers,
+    encroach,
+    bothWays,
     totalLength,
     measurements,
     equipment,
