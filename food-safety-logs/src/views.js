@@ -1,5 +1,5 @@
 import { html, raw, page, statusBadge, BRAND } from './html.js';
-import { COOK_CATEGORIES, REHEAT_CATEGORIES, CORRECTIVE_ACTIONS, EDITION, LOCAL_NOTE, COOLING, coolingStatus, fmtF } from './rules.js';
+import { COOK_CATEGORIES, REHEAT_CATEGORIES, RECEIVING_CATEGORIES, CORRECTIVE_ACTIONS, EDITION, LOCAL_NOTE, COOLING, coolingStatus, fmtF } from './rules.js';
 import { fmtTime, fmtDateTime } from './time.js';
 import { refTable } from './seo.js';
 
@@ -10,8 +10,9 @@ export const LOG_TYPES = {
   cook: { label: 'Cooking temp', icon: '🍗' },
   reheat: { label: 'Reheating', icon: '♨️' },
   sanitizer: { label: 'Sanitizer check', icon: '🧪' },
+  receive: { label: 'Receiving', icon: '📦' },
 };
-export const TYPE_LABEL = { cooler: 'Cooler', freezer: 'Freezer', hot_hold: 'Hot holding', cold_hold: 'Cold holding', cook: 'Cooking', reheat: 'Reheating', sanitizer: 'Sanitizer', cleaning: 'Cleaning' };
+export const TYPE_LABEL = { cooler: 'Cooler', freezer: 'Freezer', hot_hold: 'Hot holding', cold_hold: 'Cold holding', cook: 'Cooking', reheat: 'Reheating', sanitizer: 'Sanitizer', receive: 'Receiving', cleaning: 'Cleaning' };
 
 const flashBox = (f) => (f ? html`<div class="flash ${f.kind || 'ok'}" role="status">${f.text}</div>` : '');
 
@@ -54,6 +55,7 @@ export function authPage(kind, { error, values = {} } = {}) {
         ${signup ? html`<label>Business name<input name="name" required maxlength="80" value="${values.name || ''}" placeholder="Rosa's Tacos"></label>` : ''}
         <label>Email<input name="email" type="email" required autocomplete="email" value="${values.email || ''}"></label>
         <label>Password<input name="password" type="password" required minlength="8" autocomplete="${signup ? 'new-password' : 'current-password'}"></label>
+        ${signup ? html`<label class="check"><input type="checkbox" name="agree" value="1" required> I understand ${BRAND} is a record-keeping tool, not food-safety or legal advice, and I agree to the <a href="/terms" target="_blank">Terms</a> and <a href="/privacy" target="_blank">Privacy Policy</a>.</label>` : ''}
         ${signup ? html`<input type="hidden" name="tz" id="tz"><script>document.getElementById('tz').value=Intl.DateTimeFormat().resolvedOptions().timeZone</script>` : ''}
         <button class="btn big" type="submit">${signup ? 'Create my kitchen' : 'Log in'}</button>
       </form>
@@ -123,6 +125,12 @@ export function logForm({ loc, k, type, equipment, values = {}, error, result })
     fields = html`<label>Food item<input name="item" required maxlength="80" value="${values.item || ''}" placeholder="Chicken thighs"></label>
       <label>Type of food<select name="category" required>${Object.entries(cats).map(([key, c]) => html`<option value="${key}" ${values.category === key ? raw('selected') : ''}>${c.label}: ${c.min}°F</option>`)}</select></label>
       ${tempField(values)}`;
+  } else if (type === 'receive') {
+    fields = html`<label>Food item<input name="item" required maxlength="80" value="${values.item || ''}" placeholder="Chicken breast, 2 cases"></label>
+      <label>Supplier (optional)<input name="supplier" maxlength="60" value="${values.supplier || ''}"></label>
+      <label>Type of food<select name="category" required>${Object.entries(RECEIVING_CATEGORIES).map(([key, c]) => html`<option value="${key}" ${values.category === key ? raw('selected') : ''}>${c.label}</option>`)}</select></label>
+      ${tempField(values)}
+      <label class="check"><input type="checkbox" name="intact" value="1" ${(values._posted ? values.intact === '1' : true) ? raw('checked') : ''}> Packaging intact, no signs of thawing, leaks or temperature abuse</label>`;
   } else if (type === 'sanitizer') {
     fields = html`<label>Where<input name="item" maxlength="60" value="${values.item || ''}" placeholder="3-compartment sink, bucket at prep line"></label>
       <label>Sanitizer<select name="chemical" id="chemical">${[['chlorine', 'Chlorine (bleach)'], ['quat', 'Quat (quaternary ammonium)'], ['iodine', 'Iodine']].map(([v, l]) => html`<option value="${v}" ${values.chemical === v ? raw('selected') : ''}>${l}</option>`)}</select></label>
@@ -217,7 +225,7 @@ export function todayPage({ loc, k, entries }) {
 }
 
 export function entryWhat(e) {
-  return [e.equipment_name, e.item, e.category && (COOK_CATEGORIES[e.category] || REHEAT_CATEGORIES[e.category])?.label].filter(Boolean).join(' · ');
+  return [e.equipment_name, e.item, e.category && (COOK_CATEGORIES[e.category] || REHEAT_CATEGORIES[e.category] || (e.type === 'receive' && RECEIVING_CATEGORIES[e.category]))?.label, e.data && JSON.parse(e.data).supplier && `from ${JSON.parse(e.data).supplier}`].filter(Boolean).join(' · ');
 }
 export function entryValue(e) {
   if (e.type === 'sanitizer') { const d = e.data ? JSON.parse(e.data) : {}; return `${d.chemical || ''} ${d.ppm ?? ''} ppm${d.waterTemp != null && d.waterTemp !== '' ? `, water ${d.waterTemp}°F` : ''}`; }
@@ -242,6 +250,7 @@ export function ownerDash({ loc, user, base, todayEntries, cooling, equipment, t
     <section class="card"><h2>Your kitchen link</h2>
       <p>Anyone with this link can add log entries (no login). Bookmark it on the kitchen phone or share it with your crew. Don't post it publicly.</p>
       <p class="kurl"><input readonly value="${kurl}" id="kurl" onclick="this.select()"> <button class="btn" type="button" onclick="navigator.clipboard.writeText(document.getElementById('kurl').value);this.textContent='Copied'">Copy</button> <a class="btn ghost" href="/k/${loc.kitchen_token}">Open</a></p>
+      <p><a class="btn ghost" href="/app/poster">Print a kitchen poster</a></p>
       <form method="post" action="/app/reset-link" onsubmit="return confirm('Old link will stop working. Continue?')"><button class="linkish">Reset link (if it was shared by mistake)</button></form></section>
     <section class="card"><h2>Inspection report</h2>
       <form action="/app/report" class="row"><label>From<input type="date" name="from" value="${today}"></label><label>To<input type="date" name="to" value="${today}"></label><button class="btn">View report</button></form></section>
@@ -279,5 +288,25 @@ export function reportPage({ loc, from, to, entries, batches, generatedAt }) {
     ${batches.length ? html`<table class="report"><thead><tr><th>Started</th><th>Food</th><th>Readings</th><th>Result</th><th>Corrective action</th></tr></thead><tbody>
       ${batches.map((b) => html`<tr class="${b._status}"><td>${fmtDateTime(b.started_at, loc.tz)} (${b.initials})</td><td>${b.item}${b.ambient ? ' (room-temp ingredients)' : ''}</td><td>${b.readings.map((r) => `${fmtTime(r.at, loc.tz)} ${r.temp}°F ${r.initials}`).join(' → ')}</td><td>${statusBadge(b._status)}</td><td>${b.corrective_action || ''}${b.note ? ` (${b.note})` : ''}</td></tr>`)}</tbody></table>` : html`<p class="muted">No cooling batches.</p>`}
     <p class="source">Limits: ${EDITION}; section shown per entry. Cooling: §3-501.14 (${fmtF(135)} → ${fmtF(70)} in 2 h, → ${fmtF(41)} in 6 h total). ${LOCAL_NOTE}</p>`),
+  });
+}
+
+export function posterPage({ loc, kurl }) {
+  return page({
+    title: `Kitchen poster | ${loc.name}`, nav: false, bodyClass: 'poster-page',
+    body: String(html`<p class="no-print"><a href="/app">← Back</a> · <button class="btn" onclick="window.print()">Print poster</button></p>
+    <section class="poster">
+      <h1>${loc.name}: food safety log</h1>
+      <p class="poster-lead">Log temps on your phone. No login, just your initials.</p>
+      <p class="poster-url">${kurl}</p>
+      <ol><li>Open the link above (bookmark it on the line phone).</li><li>Tap what you're checking: cooler, cooking, cooling, sanitizer…</li><li>Enter the temperature and your initials. If it's red, write what you did.</li></ol>
+      <table class="ref"><tbody>
+        <tr><td>Cold holding</td><td><b>41°F or below</b></td></tr><tr><td>Hot holding</td><td><b>135°F or above</b></td></tr>
+        <tr><td>Cook poultry / reheat leftovers</td><td><b>165°F</b></td></tr><tr><td>Cook ground meat</td><td><b>155°F</b></td></tr>
+        <tr><td>Cook steaks, pork, fish, eggs to order</td><td><b>145°F</b></td></tr>
+        <tr><td>Cooling</td><td><b>135→70°F in 2 h, →41°F in 6 h total</b></td></tr>
+        <tr><td>Chlorine sanitizer</td><td><b>50–100 ppm (max 200)</b></td></tr></tbody></table>
+      <p class="source">${EDITION}. ${LOCAL_NOTE} Keep this link private: anyone with it can add entries.</p>
+    </section>`),
   });
 }

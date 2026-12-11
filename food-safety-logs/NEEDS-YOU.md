@@ -17,8 +17,13 @@ Things only MC can do. Ordered by unblock value.
 4. **Hosting.** Anything that runs the Dockerfile with a persistent volume at `/data`
    (Fly.io with a 1 GB volume, Render disk, or a $5 VPS). SQLite file = the whole database; back it up
    (e.g. Litestream to S3/R2, a few cents/month).
-5. **Terms + privacy page reviewed by a lawyer** (or a reputable template service): it must say this is a
-   record-keeping tool, not food-safety or legal advice. I'll draft one next iteration for review.
+5. **Terms + privacy reviewed by a lawyer** (or a reputable template service). Drafts are live at
+   `/terms` and `/privacy` (`src/legal.js`), clearly marked as drafts.
+8. **QR code on the kitchen poster: your call.** Adding the MIT-licensed `qrcode-generator` library
+   (by Kazuhiko Arase) to the repo was blocked by a permission check, so the poster shows the link as text.
+   Options: (a) allow me to add that library under `src/vendor/` with its license header,
+   (b) load it from cdnjs on the poster page, or (c) I write a small QR encoder myself (slower, more to test).
+   I'd pick (a).
 6. **Search Console + Bing Webmaster** once live; submit `/sitemap.xml`.
 7. **Community posts (no pitching):** share the free printable logs in r/KitchenConfidential,
    r/foodtrucks, food-truck association Facebook groups, local restaurant association newsletters.

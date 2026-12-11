@@ -25,12 +25,13 @@ export function page({ title, description = '', body, nav = true, canonical = ''
 ${description ? `<meta name="description" content="${esc(description)}">` : ''}
 ${canonical ? `<link rel="canonical" href="${esc(canonical)}">` : ''}
 <meta name="theme-color" content="#0f766e">
+<link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg" type="image/svg+xml"><meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="/style.css">
 ${head}
 </head><body class="${esc(bodyClass)}">
 ${nav ? `<header class="top no-print"><a class="brand" href="/">${BRAND}</a><nav><a href="/free-logs">Free logs</a><a href="/guides">Guides</a><a href="/app">Log in</a></nav></header>` : ''}
 <main>${body}</main>
-${nav ? `<footer class="no-print"><p>${BRAND} is a record-keeping tool, not legal or food-safety advice. Limits shown come from the FDA Food Code 2022; your state or local health department may differ.</p><p><a href="/free-logs">Free printable logs</a> · <a href="/guides">Reference guides</a> · <a href="/#pricing">Pricing</a></p></footer>` : ''}
+${nav ? `<footer class="no-print"><p>${BRAND} is a record-keeping tool, not legal or food-safety advice. Limits shown come from the FDA Food Code 2022; your state or local health department may differ.</p><p><a href="/free-logs">Free printable logs</a> · <a href="/guides">Reference guides</a> · <a href="/#pricing">Pricing</a> · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a></p></footer>` : ''}
 </body></html>`;
 }
 

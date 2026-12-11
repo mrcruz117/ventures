@@ -79,6 +79,17 @@ export const LOGS = {
       limits: html`<ul><li>Chlorine: 50–99 ppm at ≥75°F (pH ≤ 8) or ≥100°F (pH ≤ 10); 100+ ppm at ≥55°F; not over 200 ppm (§4-501.114(A), §7-204.11)</li><li>Quat: per EPA label (often 200–400 ppm), water ≥75°F (§4-501.114(C))</li><li>Iodine: 12.5–25 ppm, water ≥68°F, pH ≤ 5 (§4-501.114(B))</li></ul>`,
     }),
   },
+  'receiving-log': {
+    title: 'Food Receiving Log Template (Free Printable)',
+    h1: 'Food receiving log',
+    description: 'Free printable food receiving log: check delivery temperatures against FDA Food Code 2022 limits (41°F cold, 45°F eggs and shellfish, 135°F hot, frozen) and record rejections.',
+    intro: 'Probe deliveries before the driver leaves. Reject anything out of range or showing signs of thawing, leaks or damage, and write down what you did.',
+    sheet: () => sheet({
+      title: 'Receiving log', header: ['Business', 'Week of'],
+      columns: ['Date', 'Time', 'Supplier', 'Food item', 'Temp °F', 'Packaging OK?', 'Accept / reject', 'Corrective action', 'Initials'],
+      limits: html`<ul><li>Refrigerated TCS food: 41°F or below (§3-202.11(A))</li><li>Milk, shellstock, shucked shellfish: 45°F or per law (§3-202.11(B))</li><li>Raw shell eggs: delivered in air at 45°F or below (§3-202.11(C))</li><li>Hot food: 135°F or above (§3-202.11(D)) · Frozen food: received frozen (§3-202.11(E))</li><li>No signs of temperature abuse; packages intact (§3-202.11(F), §3-202.15)</li></ul>`,
+    }),
+  },
   'cleaning-checklist': {
     title: 'Restaurant Cleaning Checklist (Free Printable)',
     h1: 'Daily kitchen cleaning checklist',
@@ -215,7 +226,7 @@ export function guidePage(slug, base) {
 }
 
 export function sitemap(base) {
-  const urls = ['/', '/free-logs', '/guides', '/signup', ...Object.keys(LOGS).map((s) => `/logs/${s}`), ...Object.keys(GUIDES).map((s) => `/guides/${s}`)];
+  const urls = ['/', '/free-logs', '/guides', '/signup', '/terms', '/privacy', ...Object.keys(LOGS).map((s) => `/logs/${s}`), ...Object.keys(GUIDES).map((s) => `/guides/${s}`)];
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `<url><loc>${base}${u}</loc></url>`).join('\n')}\n</urlset>\n`;
 }
 

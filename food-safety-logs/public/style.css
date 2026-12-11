@@ -93,3 +93,9 @@ table.blank td { height: 30px; }
   tr { break-inside: avoid; }
   @page { size: landscape; margin: 12mm; }
 }
+.poster { max-width: 720px; margin: 0 auto; background: #fff; border: 3px solid var(--brand); border-radius: 16px; padding: 24px; }
+.poster h1 { font-size: 2rem; }
+.poster-lead { font-size: 1.2rem; }
+.poster-url { font-family: ui-monospace, monospace; font-size: 1.05rem; word-break: break-all; padding: 12px; background: #ecfdf5; border-radius: 8px; }
+.poster td { font-size: 1rem; }
+@media print { .poster { border-width: 2px; } .poster td { font-size: 13px; } }

@@ -106,3 +106,16 @@ test('conversions and reference table', () => {
   assert.ok(rows.length > 10);
   for (const r of rows) assert.ok(r[2], `missing citation for ${r[0]}`);
 });
+
+test('receiving (3-202.11)', () => {
+  assert.equal(evaluate('receive', { temp: 41, category: 'cold', intact: true }).status, 'ok');
+  assert.equal(evaluate('receive', { temp: 42, category: 'cold', intact: true }).status, 'fail');
+  assert.equal(evaluate('receive', { temp: 45, category: 'eggs', intact: true }).status, 'ok');
+  assert.equal(evaluate('receive', { temp: 45, category: 'milk_shellfish', intact: true }).status, 'ok');
+  assert.equal(evaluate('receive', { temp: 134, category: 'hot', intact: true }).status, 'fail');
+  assert.equal(evaluate('receive', { temp: 140, category: 'hot', intact: true }).status, 'ok');
+  assert.equal(evaluate('receive', { temp: 10, category: 'frozen', intact: true }).status, 'ok');
+  assert.equal(evaluate('receive', { temp: 35, category: 'frozen', intact: true }).status, 'fail');
+  assert.equal(evaluate('receive', { temp: 35, category: 'cold', intact: false }).status, 'fail');
+  assert.throws(() => evaluate('receive', { temp: 35, intact: true }), /category/);
+});

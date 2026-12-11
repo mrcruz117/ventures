@@ -25,7 +25,7 @@ async function start(opts = {}) {
 }
 
 async function signup(s) {
-  const r = await s.req('/signup', { method: 'POST', form: { name: 'Rosa Tacos', email: 'rosa@example.com', password: 'secret123', tz: 'America/Chicago' } });
+  const r = await s.req('/signup', { method: 'POST', form: { name: 'Rosa Tacos', email: 'rosa@example.com', password: 'secret123', tz: 'America/Chicago', agree: '1' } });
   assert.equal(r.status, 303);
   const dash = await s.req('/app');
   const k = /\/k\/([\w-]+)"/.exec(dash.text)[1];
@@ -34,7 +34,7 @@ async function signup(s) {
 
 test('public pages render', async () => {
   const s = await start();
-  for (const p of ['/', '/free-logs', '/guides', '/logs/cooling-log', '/logs/food-temperature-log', '/guides/safe-holding-temperatures', '/sitemap.xml', '/robots.txt', '/style.css', '/rules.js', '/form.js']) {
+  for (const p of ['/', '/free-logs', '/guides', '/logs/cooling-log', '/logs/food-temperature-log', '/guides/safe-holding-temperatures', '/sitemap.xml', '/robots.txt', '/terms', '/privacy', '/manifest.webmanifest', '/icon.svg', '/logs/receiving-log', '/style.css', '/rules.js', '/form.js']) {
     const r = await s.req(p);
     assert.equal(r.status, 200, p);
   }
@@ -144,4 +144,25 @@ test('kitchen link reset invalidates old link; login/logout', async () => {
   r = await s.req('/login', { method: 'POST', form: { email: 'rosa@example.com', password: 'secret123' } });
   assert.equal(r.location, '/app');
   s.close();
+});
+
+test('signup requires accepting terms; poster and receiving log', async () => {
+  const s = await start();
+  let r = await s.req('/signup', { method: 'POST', form: { name: 'X', email: 'x@example.com', password: 'secret123' } });
+  assert.equal(r.status, 400);
+  assert.match(r.text, /accept the terms/);
+  const { k } = await signup(s);
+  r = await s.req('/app/poster');
+  assert.equal(r.status, 200);
+  assert.ok(r.text.includes(`/k/${k}`));
+  r = await s.req(`/k/${k}/log/receive`, { method: 'POST', form: { item: 'Chicken', supplier: 'Sysco', category: 'cold', temp: '44', intact: '1', initials: 'A' } });
+  assert.equal(r.status, 422);
+  r = await s.req(`/k/${k}/log/receive`, { method: 'POST', form: { item: 'Chicken', supplier: 'Sysco', category: 'cold', temp: '38', initials: 'A' } });
+  assert.equal(r.status, 422, 'damaged packaging needs corrective action');
+  assert.doesNotMatch(r.text, /name="intact" value="1" checked/, 'unchecked box stays unchecked');
+  r = await s.req(`/k/${k}/log/receive`, { method: 'POST', form: { item: 'Chicken', supplier: 'Sysco', category: 'cold', temp: '38', intact: '1', initials: 'A' } });
+  assert.equal(r.status, 303);
+  const rep = await s.req('/app/report?from=2026-12-11&to=2026-12-11');
+  assert.match(rep.text, /from Sysco/);
+  assert.match(rep.text, /§3-202\.11\(A\)/);
 });

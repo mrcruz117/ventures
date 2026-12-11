@@ -42,6 +42,7 @@ async function run(name, viewport, email) {
   await page.fill('input[name=name]', 'Rosa Tacos');
   await page.fill('input[name=email]', email);
   await page.fill('input[name=password]', 'secret123');
+  await page.check('input[name=agree]');
   await page.click('button[type=submit]');
   await page.waitForURL(/\/app$/);
   await noHorizontalScroll(page, `${name} dashboard`);
@@ -93,6 +94,18 @@ async function run(name, viewport, email) {
   assert.match(await page.textContent('.summary'), /2 log entries · 1 out of range · 1 with corrective action recorded · 1 cooling batches/);
   await page.screenshot({ path: `${SHOTS}/${name}-report.png`, fullPage: true });
   await noHorizontalScroll(page, `${name} report`);
+  await page.goto(base + '/app/poster');
+  await noHorizontalScroll(page, `${name} poster`);
+  await page.screenshot({ path: `${SHOTS}/${name}-poster.png`, fullPage: true });
+  await page.goto(kurl + '/log/receive');
+  await page.fill('input[name=item]', 'Milk');
+  await page.selectOption('select[name=category]', 'milk_shellfish');
+  await page.fill('#temp', '44');
+  await page.waitForSelector('#verdict.ok');
+  await page.uncheck('input[name=intact]');
+  await page.waitForSelector('#verdict.fail');
+  await noHorizontalScroll(page, `${name} receive`);
+  await page.screenshot({ path: `${SHOTS}/${name}-receive.png`, fullPage: true });
   await ctx.close();
   console.log(`ok ${name}`);
 }

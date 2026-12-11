@@ -7,6 +7,7 @@ import { evaluate, coolingStatus } from './rules.js';
 import { billingConfig, canLog, createCheckout, createPortal, verifyWebhook, applyEvent } from './billing.js';
 import { localDate, startOfLocalDay, addDays } from './time.js';
 import * as V from './views.js';
+import { termsPage, privacyPage } from './legal.js';
 import { freeLogsIndex, guidesIndex, logPage, guidePage, sitemap } from './seo.js';
 import { page, html } from './html.js';
 
@@ -83,6 +84,8 @@ export function createApp({ dbPath = ':memory:', env = process.env, now = () => 
       if ((m = /^\/guides\/([\w-]+)$/.exec(path))) { const p = guidePage(m[1], base); return p ? send(res, 200, p) : notFound(res); }
       if (path === '/sitemap.xml') return send(res, 200, sitemap(base), { 'Content-Type': 'application/xml' });
       if (path === '/robots.txt') return send(res, 200, `User-agent: *\nDisallow: /k/\nDisallow: /app\nSitemap: ${base}/sitemap.xml\n`, { 'Content-Type': 'text/plain' });
+      if (path === '/terms') return send(res, 200, termsPage(base));
+      if (path === '/privacy') return send(res, 200, privacyPage(base));
       if (path === '/healthz') return send(res, 200, 'ok', { 'Content-Type': 'text/plain' });
       if (path === '/signup' || path === '/login') return send(res, 200, V.authPage(path.slice(1)));
     }
@@ -100,6 +103,7 @@ export function createApp({ dbPath = ':memory:', env = process.env, now = () => 
       const f = formObj(await readBody(req));
       try {
         let userId;
+        if (path === '/signup' && f.agree !== '1') throw new Error('Please accept the terms to continue');
         if (path === '/signup') userId = db.createUser(f.email, f.password, f.name, f.tz, t).userId;
         else { const u = db.login(f.email, f.password); if (!u) throw new Error('Wrong email or password'); userId = u.id; }
         return redirect(res, '/app', { 'Set-Cookie': cookie('sid', db.createSession(userId, t), 90 * 86400) });
@@ -125,6 +129,7 @@ export function createApp({ dbPath = ':memory:', env = process.env, now = () => 
           tasks: db.tasks(loc.id), billing, canLogNow: canLog(loc, billing, t), flash, now: t,
         }));
       }
+      if (method === 'GET' && path === '/app/poster') return send(res, 200, V.posterPage({ loc, kurl: `${base}/k/${loc.kitchen_token}` }));
       if (method === 'GET' && (path === '/app/report' || path === '/app/report.csv')) {
         const today = localDate(t, loc.tz);
         let from = url.searchParams.get('from') || today; let to = url.searchParams.get('to') || from;
@@ -194,7 +199,7 @@ export function createApp({ dbPath = ':memory:', env = process.env, now = () => 
         if (method === 'GET') return send(res, 200, V.logForm({ loc, k, type, equipment, values: { ...defaults, equipment_id: url.searchParams.get('unit') } }));
         if (method === 'POST') {
           const f = formObj(await readBody(req));
-          const values = { ...f };
+          const values = { ...f, _posted: true };
           try {
             const initials = cleanInitials(f.initials);
             if (!initials) throw new Error('Enter your initials');
@@ -204,7 +209,7 @@ export function createApp({ dbPath = ':memory:', env = process.env, now = () => 
               if (!eq || eq.kind === 'hot_hold') throw new Error('Choose a cooler or freezer');
               entryType = eq.kind;
             } else if (type !== 'sanitizer' && !String(f.item || '').trim()) throw new Error('Enter the food item');
-            const input = { temp: f.temp, category: f.category, roast: f.roast === '1', chemical: f.chemical, ppm: f.ppm, waterTemp: f.waterTemp, labelMin: f.labelMin, labelMax: f.labelMax };
+            const input = { temp: f.temp, category: f.category, roast: f.roast === '1', intact: f.intact === '1', chemical: f.chemical, ppm: f.ppm, waterTemp: f.waterTemp, labelMin: f.labelMin, labelMax: f.labelMax };
             const r = evaluate(entryType, input);
             let ca = f.corrective_action === 'other' ? '' : String(f.corrective_action || '').trim();
             const note = String(f.note || '').trim().slice(0, 300);
@@ -215,7 +220,7 @@ export function createApp({ dbPath = ':memory:', env = process.env, now = () => 
             db.addEntry(loc.id, {
               type: entryType, equipment_id: eq?.id, item: type === 'equipment' ? null : String(f.item || '').trim().slice(0, 80) || null,
               category: f.category || null, temp: type === 'sanitizer' ? null : Number(f.temp),
-              data: type === 'sanitizer' ? { chemical: f.chemical, ppm: Number(f.ppm), waterTemp: f.waterTemp === '' ? null : Number(f.waterTemp) } : (f.roast === '1' ? { roast: true } : null),
+              data: type === 'sanitizer' ? { chemical: f.chemical, ppm: Number(f.ppm), waterTemp: f.waterTemp === '' ? null : Number(f.waterTemp) } : type === 'receive' ? { supplier: String(f.supplier || '').trim().slice(0, 60) || undefined, intact: f.intact === '1' } : (f.roast === '1' ? { roast: true } : null),
               status: r.status, limit_text: r.limit, cite: r.cite, message: r.message, corrective_action: ca || null, note: note || null, initials,
             }, t);
             const what = eq ? eq.name : (f.item || V.LOG_TYPES[type].label);

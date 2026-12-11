@@ -51,6 +51,15 @@ export const REHEAT_CATEGORIES = {
   },
 };
 
+// Receiving (3-202.11). `max` = must be at or below; `min` = at or above.
+export const RECEIVING_CATEGORIES = {
+  cold: { label: 'Refrigerated TCS food (meat, dairy, cut produce…)', max: 41, cite: '3-202.11(A)' },
+  milk_shellfish: { label: 'Milk, shellstock or shucked shellfish (temperature set by law)', max: 45, cite: '3-202.11(B)' },
+  eggs: { label: 'Raw shell eggs (truck/air temperature)', max: 45, cite: '3-202.11(C)' },
+  hot: { label: 'Cooked food delivered hot', min: 135, cite: '3-202.11(D)' },
+  frozen: { label: 'Frozen food', max: 32, cite: '3-202.11(E)' },
+};
+
 export const HOT_HOLD_MIN = 135; // 3-501.16(A)(1)
 export const HOT_HOLD_ROAST_MIN = 130; // 3-501.16(A)(1), roasts cooked per 3-401.11(B)
 export const COLD_HOLD_MAX = 41; // 3-501.16(A)(2)
@@ -83,6 +92,7 @@ export const CORRECTIVE_ACTIONS = {
   cook: ['Continued cooking to required temperature', 'Recalibrated thermometer', 'Discarded'],
   reheat: ['Continued reheating to 165°F', 'Discarded'],
   cooling: ['Reheated to 165°F and restarted cooling', 'Discarded', 'Divided into shallow pans / ice bath'],
+  receive: ['Rejected the item, sent back with driver', 'Rejected, supplier credit requested', 'Called supplier'],
   sanitizer: ['Remade sanitizer solution', 'Adjusted dispenser', 'Changed water temperature', 'Diluted (too strong)'],
 };
 
@@ -121,6 +131,16 @@ export function evaluate(type, input) {
       return t >= c.min
         ? res('ok', limit, c.cite, 'Reached required temperature')
         : res('fail', limit, c.cite, `Below ${c.min}°F required for this food`);
+    }
+    case 'receive': {
+      const c = RECEIVING_CATEGORIES[input.category];
+      if (!c) throw new Error('Choose a food category');
+      const limit = c.min != null ? `≥ ${fmtF(c.min)}` : c.max === 32 ? 'Received frozen' : `≤ ${fmtF(c.max)}`;
+      if (!input.intact) return res('fail', `${limit}; no signs of temperature abuse or damage`, '3-202.11(F), 3-202.15', 'Signs of temperature abuse or damaged packaging');
+      const okTemp = c.min != null ? t >= c.min : t <= c.max;
+      return okTemp
+        ? res('ok', limit, c.cite, 'Acceptable at receiving')
+        : res('fail', limit, c.cite, c.min != null ? `Below ${c.min}°F: reject or reheat per your procedure` : `Above ${c.max === 32 ? 'freezing' : c.max + '°F'}: reject delivery`);
     }
     case 'sanitizer':
       return evaluateSanitizer(input);
@@ -204,6 +224,7 @@ export function referenceRows() {
     ['Cooling stage 1', `${fmtF(135)} → ${fmtF(70)} within 2 hours`, '3-501.14(A)(1)'],
     ['Cooling stage 2', `→ ${fmtF(41)} within 6 hours total`, '3-501.14(A)(2)'],
     ['Cooling, room-temperature ingredients', `→ ${fmtF(41)} within 4 hours`, '3-501.14(B)'],
+    ...Object.values(RECEIVING_CATEGORIES).map((c) => [`Receiving: ${c.label}`, c.min != null ? `≥ ${fmtF(c.min)}` : c.max === 32 ? 'Received frozen' : `≤ ${fmtF(c.max)}`, c.cite]),
     ['Frozen food', 'Maintained frozen (0°F recommended by USDA)', '3-501.11'],
     ['Chlorine sanitizer', '50–99 ppm at ≥ 75°F (pH ≤ 8) / ≥ 100°F (pH ≤ 10); 100+ ppm at ≥ 55°F; max 200 ppm', '4-501.114(A), 7-204.11'],
     ['Iodine sanitizer', `${IODINE.min}–${IODINE.max} ppm, ≥ ${IODINE.minTemp}°F, pH ≤ 5`, '4-501.114(B)'],

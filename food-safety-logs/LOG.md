@@ -1,5 +1,27 @@
 # Build log (newest first)
 
+## 2026-12-11 · Iteration 2: receiving log, terms, kitchen poster
+
+Shipped
+- **Receiving log** (§3-202.11): cold TCS ≤41°F, milk/shellfish ≤45°F, shell eggs ≤45°F air,
+  hot ≥135°F, frozen received frozen, plus a "packaging intact / no temperature abuse" check
+  (§3-202.11(F), §3-202.15). Supplier recorded and shown on the report. Free printable receiving log page.
+- **Draft Terms of Service and Privacy Policy** (`/terms`, `/privacy`), marked as pending legal review.
+  Signup now requires ticking "record-keeping tool, not food-safety or legal advice" + terms.
+- **Printable kitchen poster** (`/app/poster`): kitchen link, 3-step instructions, key limits.
+- PWA manifest + icon (add-to-home-screen).
+- Tests: 24 unit/integration, e2e extended to poster and receiving at desktop + 390px. All green.
+
+Blocked / skipped
+- QR code on the poster: copying a third-party QR library (MIT) into the repo was blocked by the
+  sandbox's permission check. I didn't work around it. Options in NEEDS-YOU.md.
+
+Next
+- Per-location limit overrides (local code), °C display mode.
+- Missed-check reminders (needs an email provider: NEEDS-YOU) and an in-app "not checked today" banner for owners.
+- Short kitchen links (6-char code) so the link is easy to type without a QR.
+- More SEO pages: thermometer calibration, time as a public health control, food truck inspection checklist.
+
 ## 2026-12-11 · Iteration 1: plan + working MVP
 
 Shipped
