@@ -94,6 +94,16 @@ async function run(name, viewport, email) {
   assert.match(await page.textContent('.summary'), /2 log entries · 1 out of range · 1 with corrective action recorded · 1 cooling batches/);
   await page.screenshot({ path: `${SHOTS}/${name}-report.png`, fullPage: true });
   await noHorizontalScroll(page, `${name} report`);
+  if (name === 'desktop') {
+    // Print check: letter landscape, every table fits the printable width.
+    await page.emulateMedia({ media: 'print' });
+    await page.setViewportSize({ width: 1000, height: 700 }); // ≈ 11in minus 12mm margins at 96dpi
+    const overflow = await page.evaluate(() => [...document.querySelectorAll('table')].filter((t) => t.scrollWidth > t.parentElement.clientWidth + 1).length);
+    assert.equal(overflow, 0, 'report tables overflow the printed page');
+    await page.pdf({ path: `${SHOTS}/report.pdf`, format: 'Letter', landscape: true, printBackground: true });
+    await page.emulateMedia({ media: 'screen' });
+    await page.setViewportSize(viewport);
+  }
   await page.goto(base + '/app/week');
   await noHorizontalScroll(page, `${name} week`);
   await page.screenshot({ path: `${SHOTS}/${name}-week.png`, fullPage: true });

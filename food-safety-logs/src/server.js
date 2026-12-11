@@ -183,7 +183,7 @@ export function createApp({ dbPath = ':memory:', env = process.env, now = () => 
         const entries = db.entries(loc.id, a, b);
         const batches = db.coolingBatches(loc.id, a, b).map((x) => ({ ...x, _status: x.status !== 'in_progress' ? x.status : coolingStatus({ startedAt: x.started_at, ambient: !!x.ambient, readings: x.readings }, t).status }));
         if (path.endsWith('.csv')) return send(res, 200, toCsv(entries, batches, loc), { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': `attachment; filename="food-safety-${from}-to-${to}.csv"` });
-        return send(res, 200, V.reportPage({ loc, from, to, entries, batches, generatedAt: t }));
+        return send(res, 200, V.reportPage({ loc, from, to, entries, batches, generatedAt: t, equipment: db.equipment(loc.id), today }));
       }
       if (method === 'POST') {
         const f = formObj(await readBody(req));

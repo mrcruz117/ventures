@@ -1,6 +1,6 @@
 import { html, raw, page, statusBadge, BRAND } from './html.js';
 import { OVERRIDE_BOUNDS, COOK_CATEGORIES, REHEAT_CATEGORIES, RECEIVING_CATEGORIES, CORRECTIVE_ACTIONS, EDITION, LOCAL_NOTE, COOLING, coolingStatus, nextCoolingCheck, fmtF, showT } from './rules.js';
-import { fmtTime, fmtDateTime } from './time.js';
+import { fmtTime, fmtDateTime, addDays } from './time.js';
 import { refTable } from './seo.js';
 import { formatCode } from './db.js';
 import { tr, langOf } from './i18n.js';
@@ -317,7 +317,7 @@ export function ownerDash({ loc, user, base, todayEntries, cooling, equipment, t
   });
 }
 
-export function reportPage({ loc, from, to, entries, batches, generatedAt }) {
+export function reportPage({ loc, from, to, entries, batches, generatedAt, equipment = [], today = to }) {
   const fails = entries.filter((e) => e.status === 'fail');
   const fixed = fails.filter((e) => e.corrective_action).length;
   return page({
@@ -327,6 +327,7 @@ export function reportPage({ loc, from, to, entries, batches, generatedAt }) {
     <p>${from === to ? from : `${from} to ${to}`} · generated ${fmtDateTime(generatedAt, loc.tz)} (${loc.tz})</p>
     <p class="summary">${entries.length} log entries · ${fails.length} out of range · ${fixed} with corrective action recorded · ${batches.length} cooling batches</p>
     ${unitSummary(entries, unitsOf(loc))}
+    ${missedDays({ loc, from, to, today, entries, equipment })}
     <h2>Log entries</h2>${entriesTable(entries, loc.tz, true, unitsOf(loc))}
     <h2>Cooling</h2>
     ${batches.length ? html`<table class="report"><thead><tr><th>Started</th><th>Food</th><th>Readings</th><th>Result</th><th>Corrective action</th></tr></thead><tbody>
@@ -433,4 +434,23 @@ function catLabel(T, key, english) { const x = T(`cat:${key}`); return x.startsW
 function langLink(loc, k, back) {
   const es = langOf(loc) === 'es';
   return html`<a class="lang" href="/k/${k}/lang?to=${es ? 'en' : 'es'}&back=${encodeURIComponent(back)}" lang="${es ? 'en' : 'es'}">${es ? 'English' : 'Español'}</a>`;
+}
+
+// Days in the range (since signup, up to today) where a cooler/freezer has no reading at all.
+function missedDays({ loc, from, to, today, entries, equipment }) {
+  const units = equipment.filter((e) => e.kind !== 'hot_hold');
+  if (!units.length) return '';
+  const dayOf = (ms) => new Intl.DateTimeFormat('en-CA', { timeZone: loc.tz }).format(new Date(ms));
+  const start = [from, dayOf(loc.created_at)].sort()[1];
+  const end = [to, today].sort()[0];
+  const seen = new Set(entries.filter((e) => e.equipment_id).map((e) => `${dayOf(e.created_at)}|${e.equipment_id}`));
+  const rows = [];
+  for (let d = start; d <= end; d = addDays(d, 1)) {
+    const miss = units.filter((u) => !seen.has(`${d}|${u.id}`));
+    if (miss.length) rows.push([d, miss.map((u) => u.name).join(', ')]);
+  }
+  if (start > end) return '';
+  if (!rows.length) return html`<p class="muted">Every cooler and freezer has at least one reading on every day in this range.</p>`;
+  return html`<h2>Days with no reading</h2><table class="report"><thead><tr><th>Date</th><th>No reading logged for</th></tr></thead><tbody>
+    ${rows.map(([d, names]) => html`<tr><td>${d}</td><td>${names}</td></tr>`)}</tbody></table>`;
 }

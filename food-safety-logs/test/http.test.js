@@ -34,7 +34,7 @@ async function signup(s) {
 
 test('public pages render', async () => {
   const s = await start();
-  for (const p of ['/', '/free-logs', '/guides', '/logs/cooling-log', '/logs/food-temperature-log', '/guides/safe-holding-temperatures', '/sitemap.xml', '/robots.txt', '/terms', '/privacy', '/manifest.webmanifest', '/icon.svg', '/logs/receiving-log', '/guides/thermometer-calibration', '/guides/time-as-public-health-control', '/guides/food-truck-health-inspection-checklist', '/guides/date-marking-7-day-rule', '/guides/catering-food-transport-temperatures', '/guides/what-inspectors-look-for-in-temperature-logs', '/style.css', '/rules.js', '/form.js']) {
+  for (const p of ['/', '/free-logs', '/guides', '/logs/cooling-log', '/logs/food-temperature-log', '/guides/safe-holding-temperatures', '/sitemap.xml', '/robots.txt', '/terms', '/privacy', '/manifest.webmanifest', '/icon.svg', '/logs/receiving-log', '/guides/thermometer-calibration', '/guides/time-as-public-health-control', '/guides/food-truck-health-inspection-checklist', '/guides/date-marking-7-day-rule', '/guides/catering-food-transport-temperatures', '/guides/what-inspectors-look-for-in-temperature-logs', '/logs/registro-temperatura-alimentos', '/logs/registro-temperatura-refrigerador', '/logs/registro-enfriamiento', '/style.css', '/rules.js', '/form.js']) {
     const r = await s.req(p);
     assert.equal(r.status, 200, p);
   }
@@ -358,4 +358,31 @@ test('Spanish staff pages: toggle, labels, translated errors; records stay Engli
   // open redirect guard
   r = await s.req(`/k/${k}/lang?to=en&back=//evil.example`);
   assert.match(r.location, new RegExp(`/k/${k}$`));
+});
+
+test('report lists days with no cooler/freezer reading (from signup up to today only)', async () => {
+  const s = await start();
+  const { k } = await signup(s);
+  const form = (await s.req(`/k/${k}/log/equipment`)).text;
+  const ids = [...form.matchAll(/<option value="(\d+)" data-kind="(cooler|freezer)"/g)].map((m) => m[1]);
+  for (const id of ids) await s.req(`/k/${k}/log/equipment`, { method: 'POST', form: { equipment_id: id, temp: '30', initials: 'A' } });
+  let rep = await s.req('/app/report');
+  assert.match(rep.text, /Every cooler and freezer has at least one reading/);
+  s.advance(2 * 86400_000); // Dec 13; Dec 12 skipped, Dec 13 only one unit checked
+  await s.req(`/k/${k}/log/equipment`, { method: 'POST', form: { equipment_id: ids[0], temp: '38', initials: 'A' } });
+  rep = await s.req('/app/report?from=2026-12-01&to=2026-12-31');
+  assert.match(rep.text, /Days with no reading/);
+  assert.match(rep.text, /<td>2026-12-12<\/td><td>Walk-in cooler, Reach-in cooler, Freezer<\/td>/);
+  assert.match(rep.text, /<td>2026-12-13<\/td><td>Reach-in cooler, Freezer<\/td>/);
+  assert.doesNotMatch(rep.text, /2026-12-10|2026-12-14/);
+});
+
+test('Spanish printable logs: lang, hreflang, sitemap, index', async () => {
+  const s = await start();
+  const r = await s.req('/logs/registro-enfriamiento');
+  assert.match(r.text, /<html lang="es">/);
+  assert.match(r.text, /hreflang="en" href="[^"]+\/logs\/cooling-log"/);
+  assert.match(r.text, /135°F → 70°F en 2 horas/);
+  assert.match((await s.req('/sitemap.xml')).text, /registro-temperatura-alimentos/);
+  assert.match((await s.req('/free-logs')).text, /En español/);
 });

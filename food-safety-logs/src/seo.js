@@ -107,6 +107,56 @@ export const LOGS = {
   },
 };
 
+// Spanish printable logs (same limits; Spanish-language search).
+const ctaEs = () => html`<aside class="cta no-print"><strong>¿Cansado del papel?</strong> ${BRAND} hace estos registros en cualquier teléfono, en español o inglés, marca las temperaturas fuera de rango y cuenta el tiempo de enfriamiento. <a class="btn" href="/signup">Pruébalo gratis 30 días</a></aside>`;
+const printBtnEs = () => html`<p class="no-print"><button class="btn" onclick="window.print()">Imprimir este registro</button></p>`;
+const sourceEs = () => html`<p class="source">Límites: FDA Food Code 2022 (§ indicado). Consulta con tu departamento de salud local: tu estado o condado puede usar otra edición o límites más estrictos.</p>`;
+function sheetEs({ title, header, columns, rows = 18, limits }) {
+  return html`<section class="sheet"><h2>${title}</h2>
+    <p class="sheet-head">${header.map((h) => html`<span>${h}: ____________________</span>`)}</p>
+    <div class="limits">${limits}</div>
+    <table class="blank"><thead><tr>${columns.map((c) => html`<th>${c}</th>`)}</tr></thead>
+    <tbody>${Array.from({ length: rows }, () => html`<tr>${columns.map(() => html`<td></td>`)}</tr>`)}</tbody></table>${sourceEs()}</section>`;
+}
+export const LOGS_ES = {
+  'registro-temperatura-alimentos': {
+    title: 'Registro de Temperatura de Alimentos (Gratis para Imprimir)',
+    h1: 'Registro de temperatura de alimentos',
+    description: 'Registro gratis para imprimir de temperaturas de cocción, recalentamiento y mantenimiento caliente/frío, con las temperaturas del FDA Food Code 2022. Para restaurantes, food trucks y banquetes.',
+    intro: 'Anota la temperatura de cocción, recalentamiento y mantenimiento de cada alimento. Las temperaturas mínimas del FDA Food Code vienen impresas en la hoja.',
+    en: 'food-temperature-log',
+    sheet: () => sheetEs({
+      title: 'Registro de temperatura de alimentos', header: ['Negocio', 'Semana del'],
+      columns: ['Fecha', 'Hora', 'Alimento', 'Proceso (cocinar / recalentar / caliente / frío)', 'Temp °F', '¿OK?', 'Acción correctiva', 'Iniciales'],
+      limits: html`<ul><li>Aves, rellenos: 165°F (§3-401.11(A)(3)) · Carne molida: 155°F (§3-401.11(A)(2)) · Cortes enteros, cerdo, pescado: 145°F (§3-401.11(A)(1))</li><li>Recalentar comida cocinada y enfriada aquí: 165°F en menos de 2 horas (§3-403.11(A))</li><li>Mantener caliente: 135°F o más · Mantener frío: 41°F o menos (§3-501.16)</li></ul>`,
+    }),
+  },
+  'registro-temperatura-refrigerador': {
+    title: 'Registro de Temperatura de Refrigerador y Congelador (Gratis para Imprimir)',
+    h1: 'Registro de temperatura de refrigerador y congelador',
+    description: 'Hoja gratis para imprimir para revisar refrigeradores, walk-ins y congeladores dos veces al día, con el límite de 41°F del FDA Food Code.',
+    intro: 'Revisa cada refrigerador y congelador al abrir y al cerrar. Si alguno está fuera de rango, anota qué hiciste.',
+    en: 'cooler-temperature-log',
+    sheet: () => sheetEs({
+      title: 'Registro de refrigerador / congelador', header: ['Negocio', 'Mes'],
+      columns: ['Fecha', 'Equipo', 'Temp AM °F', 'Iniciales AM', 'Temp PM °F', 'Iniciales PM', 'Acción correctiva'], rows: 20,
+      limits: html`<ul><li>Refrigeradores: 41°F o menos (§3-501.16(A)(2))</li><li>Congeladores: la comida debe estar congelada (§3-501.11); se recomienda 0°F o menos (USDA)</li></ul>`,
+    }),
+  },
+  'registro-enfriamiento': {
+    title: 'Registro de Enfriamiento de Alimentos en 2 Etapas (Gratis para Imprimir)',
+    h1: 'Registro de enfriamiento (2 etapas)',
+    description: 'Registro gratis para imprimir para la regla de enfriamiento del FDA Food Code: de 135°F a 70°F en 2 horas y a 41°F en 6 horas en total.',
+    intro: 'La comida cocinada debe enfriarse de 135°F a 70°F en 2 horas, y a 41°F o menos en 6 horas en total. Escribe las horas límite al empezar.',
+    en: 'cooling-log',
+    sheet: () => sheetEs({
+      title: 'Registro de enfriamiento', header: ['Negocio', 'Semana del'],
+      columns: ['Fecha', 'Alimento', 'Hora / temp inicial', 'Límite 2 h', 'Temp a las 2 h (≤70°F)', 'Límite 6 h', 'Temp final (≤41°F)', 'Método', 'Acción correctiva', 'Iniciales'], rows: 14,
+      limits: html`<ul><li>Etapa 1: 135°F → 70°F en 2 horas (§3-501.14(A)(1))</li><li>Etapa 2: 70°F → 41°F, 6 horas en total (§3-501.14(A)(2))</li><li>Comida hecha con ingredientes a temperatura ambiente: a 41°F en 4 horas (§3-501.14(B))</li><li>¿No llegó a 70°F en 2 horas? Lo usual: recalentar a 165°F y empezar otra vez, o tirarla. Pregunta a tu inspector.</li></ul>`,
+    }),
+  },
+};
+
 export const GUIDES = {
   'safe-holding-temperatures': {
     title: 'Safe Hot and Cold Holding Temperatures (FDA Food Code 2022)',
@@ -301,6 +351,8 @@ export function freeLogsIndex(base) {
     body: String(html`<h1>Free printable food safety logs</h1>
       <p>Print-ready sheets with the FDA Food Code 2022 limits printed right on them. Free, no signup.</p>
       <ul class="cards">${Object.entries(LOGS).map(([slug, l]) => html`<li><a href="/logs/${slug}"><strong>${l.h1}</strong><span>${l.description}</span></a></li>`)}</ul>
+      <h2 lang="es">En español</h2>
+      <ul class="cards" lang="es">${Object.entries(LOGS_ES).map(([slug, l]) => html`<li><a href="/logs/${slug}"><strong>${l.h1}</strong><span>${l.description}</span></a></li>`)}</ul>
       ${cta()}`),
   });
 }
@@ -323,11 +375,14 @@ export function refTable() {
 }
 
 export function logPage(slug, base) {
+  if (LOGS_ES[slug]) return logPageEs(slug, base);
   const l = LOGS[slug];
   if (!l) return null;
+  const esTwin = Object.keys(LOGS_ES).find((x) => LOGS_ES[x].en === slug);
   return page({
     title: `${l.title} | ${BRAND}`, description: l.description, canonical: `${base}/logs/${slug}`, bodyClass: 'printable',
-    body: String(html`<div class="no-print"><h1>${l.h1}</h1><p>${l.intro}</p>${printBtn()}</div>${l.sheet()}${cta()}
+    head: esTwin ? `<link rel="alternate" hreflang="en" href="${base}/logs/${slug}"><link rel="alternate" hreflang="es" href="${base}/logs/${esTwin}">` : '',
+    body: String(html`<div class="no-print"><h1>${l.h1}</h1><p>${l.intro}</p>${printBtn()}${esTwin ? html`<p><a href="/logs/${esTwin}" lang="es">Versión en español</a></p>` : ''}</div>${l.sheet()}${cta()}
       <div class="no-print"><h2>More free logs</h2><ul>${Object.entries(LOGS).filter(([s]) => s !== slug).map(([s, x]) => html`<li><a href="/logs/${s}">${x.h1}</a></li>`)}</ul></div>`),
   });
 }
@@ -343,8 +398,18 @@ export function guidePage(slug, base) {
 }
 
 export function sitemap(base) {
-  const urls = ['/', '/free-logs', '/guides', '/signup', '/terms', '/privacy', ...Object.keys(LOGS).map((s) => `/logs/${s}`), ...Object.keys(GUIDES).map((s) => `/guides/${s}`)];
+  const urls = ['/', '/free-logs', '/guides', '/signup', '/terms', '/privacy', ...Object.keys(LOGS).map((s) => `/logs/${s}`), ...Object.keys(LOGS_ES).map((s) => `/logs/${s}`), ...Object.keys(GUIDES).map((s) => `/guides/${s}`)];
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `<url><loc>${base}${u}</loc></url>`).join('\n')}\n</urlset>\n`;
 }
 
 export { raw };
+
+function logPageEs(slug, base) {
+  const l = LOGS_ES[slug];
+  return page({
+    lang: 'es', title: `${l.title} | ${BRAND}`, description: l.description, canonical: `${base}/logs/${slug}`, bodyClass: 'printable',
+    head: `<link rel="alternate" hreflang="es" href="${base}/logs/${slug}"><link rel="alternate" hreflang="en" href="${base}/logs/${l.en}">`,
+    body: String(html`<div class="no-print"><h1>${l.h1}</h1><p>${l.intro}</p>${printBtnEs()}<p><a href="/logs/${l.en}" lang="en">English version</a></p></div>${l.sheet()}${ctaEs()}
+      <div class="no-print"><h2>Más registros gratis</h2><ul>${Object.entries(LOGS_ES).filter(([x]) => x !== slug).map(([x, y]) => html`<li><a href="/logs/${x}">${y.h1}</a></li>`)}</ul></div>`),
+  });
+}

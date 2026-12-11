@@ -1,5 +1,23 @@
 # Build log (newest first)
 
+## 2026-12-11 · Iteration 10: report gaps, print check, Spanish printable logs
+
+Shipped
+- **Report: "Days with no reading"**: each day in the range (from signup up to today) where a cooler
+  or freezer has no reading, listing the units. Or "every unit has a reading every day" when clean.
+- **Print check** in e2e: report rendered with print CSS at letter landscape; asserts no table
+  overflows the page, and writes a PDF (looked at it: one clean page).
+- **Spanish printable logs** (Spanish-language search): registro de temperatura de alimentos,
+  registro de temperatura de refrigerador, registro de enfriamiento. `lang="es"`, reciprocal
+  hreflang with the English versions, in the sitemap and on /free-logs.
+- Tests: 42 unit/integration + e2e. All green.
+
+Next
+- Honest status: the product is ahead of the evidence. Without MC's two conversations
+  (NEEDS-YOU #1) more features are guesses. Remaining loops will favour low-risk, compounding work:
+  SEO pages and correctness review of every limit and citation against the Food Code text.
+- Do a citation audit: re-read each § used against the FDA Food Code 2022 text and note any doubts.
+
 ## 2026-12-11 · Iteration 9: Spanish for staff
 
 Shipped
