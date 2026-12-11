@@ -1,0 +1,83 @@
+// Offline queue for kitchen log entries. Entries made with no signal are kept in this
+// browser (localStorage) and sent when the connection comes back. The server dedupes by
+// client_id and records the time the reading was taken (up to 12 hours back).
+const KEY = 'templog-queue';
+
+function load() { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch { return []; } }
+function save(q) { try { localStorage.setItem(KEY, JSON.stringify(q)); return true; } catch { return false; } }
+
+export function queueEntry(url, body, label) {
+  const q = load();
+  q.push({ url, body, label, queuedAt: Date.now() });
+  return save(q);
+}
+
+export async function post(url, body, timeoutMs = 8000) {
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), timeoutMs);
+  try {
+    const r = await fetch(url, { method: 'POST', body, signal: ctl.signal, credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-TempLog-Sync': '1' } });
+    let data = {};
+    try { data = await r.json(); } catch {}
+    return { network: true, status: r.status, data };
+  } catch {
+    return { network: false };
+  } finally { clearTimeout(timer); }
+}
+
+let syncing = false;
+export async function sync() {
+  if (syncing) return;
+  syncing = true;
+  try {
+    const q = load();
+    const keep = [];
+    let stop = false;
+    for (const item of q) {
+      if (stop || item.error) { keep.push(item); continue; }
+      const r = await post(item.url, item.body);
+      if (!r.network || r.status >= 500) { keep.push(item); stop = true; continue; }
+      if (r.status >= 400) keep.push({ ...item, error: r.data.error || `Rejected (${r.status})` });
+    }
+    save(keep);
+  } finally { syncing = false; render(); }
+}
+
+function esc(s) { return String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+
+export function render() {
+  const el = document.getElementById('offline-status');
+  if (!el) return;
+  const q = load();
+  const waiting = q.filter((i) => !i.error);
+  const failed = q.filter((i) => i.error);
+  if (!q.length) { el.innerHTML = ''; el.hidden = true; return; }
+  el.hidden = false;
+  el.innerHTML = (waiting.length ? `<div class="flash warn">📶 ${waiting.length} entr${waiting.length === 1 ? 'y' : 'ies'} saved on this phone, waiting for signal. <button type="button" class="linkish" data-act="retry">Try now</button></div>` : '')
+    + failed.map((i, n) => `<div class="flash fail">Couldn't save “${esc(i.label)}”: ${esc(i.error)} <button type="button" class="linkish" data-act="discard" data-n="${n}">Dismiss</button></div>`).join('');
+}
+
+document.addEventListener('click', (e) => {
+  const b = e.target.closest?.('[data-act]');
+  if (!b) return;
+  if (b.dataset.act === 'retry') sync();
+  if (b.dataset.act === 'discard') {
+    const q = load(); const failed = q.filter((i) => i.error);
+    const drop = failed[Number(b.dataset.n)];
+    save(q.filter((i) => i !== drop && !(i.queuedAt === drop?.queuedAt && i.body === drop?.body)));
+    render();
+  }
+});
+
+window.addEventListener('online', sync);
+render();
+sync();
+
+// Service worker: lets kitchen pages open with no signal once they've been visited.
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/sw.js').then(() => {
+    const links = [location.pathname, ...Array.from(document.querySelectorAll('a.tile')).map((a) => a.getAttribute('href'))];
+    navigator.serviceWorker.ready.then((reg) => reg.active?.postMessage({ type: 'precache', urls: links }));
+  }).catch(() => {});
+}

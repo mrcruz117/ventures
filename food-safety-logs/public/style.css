@@ -102,3 +102,11 @@ table.blank td { height: 30px; }
 .onboard { border-color: var(--brand); }
 .onboard li { margin: 6px 0; }
 .onboard li.done { color: var(--muted); text-decoration: line-through; }
+.weekwrap { overflow-x: auto; }
+table.week th, table.week td { text-align: center; white-space: nowrap; }
+table.week tbody th { text-align: left; white-space: normal; min-width: 120px; }
+td.cell.ok { background: var(--okbg); color: var(--ok); font-weight: 700; }
+td.cell.warn { background: var(--warnbg); color: var(--warn); font-weight: 700; }
+td.cell.fail { background: var(--failbg); color: var(--fail); font-weight: 700; }
+td.cell.missing { background: #fff7ed; color: #9a3412; }
+td.cell.none { color: #cbd5e1; }

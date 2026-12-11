@@ -1,5 +1,29 @@
 # Build log (newest first)
 
+## 2026-12-11 · Iteration 5: offline logging, week at a glance
+
+Shipped
+- **Offline logging.** Log forms submit through `fetch`; if there's no signal (walk-in cooler,
+  truck, basement prep) the entry is queued on the phone and the kitchen home shows
+  "N entries saved on this phone, waiting for signal". It syncs automatically when the connection
+  returns (or on "Try now"). Rejected entries stay visible with the reason until dismissed.
+  - Server dedupes by a per-entry client id (also stops double-tap duplicates online).
+  - Offline entries keep the time the reading was taken (max 12 h back, never future) and the
+    report marks them "offline, synced <time>" so an inspector can see what happened.
+  - Service worker caches kitchen pages (network-first), so the kitchen link opens with no signal
+    once visited. Validation errors still fall back to the normal server-rendered form.
+  - Scope: the 7 log forms. Cooling readings and cleaning still need a connection.
+- **Week at a glance** (`/app/week`): units × days grid; red = out of range, yellow = fewer than
+  2 cooler/freezer checks, orange 0 = missed day. Prev/next week, link to that week's report.
+- Tests: 30 unit/integration; e2e now includes a real offline round trip (Playwright `setOffline`)
+  at desktop and 390px. All green.
+
+Next
+- Offline for cooling readings and cleaning checklist.
+- Email reminders code path (off until an email provider is set; see NEEDS-YOU #9).
+- SEO: handwashing sink rules, ice machine cleaning; landing page FAQ with schema.org markup.
+- Accessibility pass (labels, contrast, focus states) and a Lighthouse-style check.
+
 ## 2026-12-11 · Iteration 4: °C mode, onboarding checklist, 2 guides
 
 Shipped

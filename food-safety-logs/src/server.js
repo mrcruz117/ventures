@@ -140,6 +140,15 @@ export function createApp({ dbPath = ':memory:', env = process.env, now = () => 
       if (method === 'GET' && path === '/app/poster') db.markSeen(loc, 'poster');
       if (method === 'GET' && path === '/app/report') db.markSeen(loc, 'report');
       if (method === 'GET' && path === '/app/poster') return send(res, 200, V.posterPage({ loc, kurl: `${base}/k/${formatCode(loc.kitchen_token)}` }));
+      if (method === 'GET' && path === '/app/week') {
+        const today = localDate(t, loc.tz);
+        let start = url.searchParams.get('start');
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(start || '')) start = addDays(today, -6);
+        const days = Array.from({ length: 7 }, (_, i) => addDays(start, i));
+        const a = startOfLocalDay(days[0], loc.tz); const b = startOfLocalDay(addDays(days[6], 1), loc.tz);
+        const batches = db.coolingBatches(loc.id, a, b).map((x) => ({ ...x, _status: x.status !== 'in_progress' ? x.status : coolingStatus({ startedAt: x.started_at, ambient: !!x.ambient, readings: x.readings }, t).status }));
+        return send(res, 200, V.weekPage({ loc, days, equipment: db.equipment(loc.id), entries: db.entries(loc.id, a, b), batches, prev: addDays(start, -7), next: addDays(start, 7) }));
+      }
       if (method === 'GET' && (path === '/app/report' || path === '/app/report.csv')) {
         const today = localDate(t, loc.tz);
         let from = url.searchParams.get('from') || today; let to = url.searchParams.get('to') || from;
@@ -217,6 +226,20 @@ export function createApp({ dbPath = ':memory:', env = process.env, now = () => 
         if (method === 'POST') {
           const f = formObj(await readBody(req));
           const values = { ...f, _posted: true };
+          // Offline sync (header from public/offline.js): JSON in/out, client id for dedupe,
+          // and the time the reading was taken (accepted up to 12 h back, never in the future).
+          const sync = req.headers['x-templog-sync'] === '1';
+          const json = (status, obj, headers = {}) => send(res, status, JSON.stringify(obj), { 'Content-Type': 'application/json', ...headers });
+          const clientId = /^[\w-]{8,64}$/.test(f.client_id || '') ? f.client_id : null;
+          if (clientId && db.entryByClientId(loc.id, clientId)) {
+            return sync ? json(200, { ok: true, duplicate: true, redirect: `/k/${k}` }) : redirect(res, `/k/${k}`);
+          }
+          let createdAt = t; let syncedAt = null;
+          const rec = Number(f.recorded_at);
+          if (sync && Number.isFinite(rec) && rec < t - 60_000) {
+            if (rec < t - 12 * 3600_000) return json(422, { error: 'Entry is more than 12 hours old; enter it again with a note.' });
+            createdAt = rec; syncedAt = t;
+          }
           try {
             const initials = cleanInitials(f.initials);
             if (!initials) throw new Error('Enter your initials');
@@ -234,6 +257,7 @@ export function createApp({ dbPath = ':memory:', env = process.env, now = () => 
             const note = String(f.note || '').trim().slice(0, 300);
             if (f.corrective_action === 'other') ca = note ? 'Other' : '';
             if (r.status === 'fail' && !ca) {
+              if (sync) return json(422, { error: 'Out of range: needs a corrective action' });
               return send(res, 422, V.logForm({ loc, k, type, equipment, values, error: 'Out of range: record a corrective action before saving.', result: r }));
             }
             db.addEntry(loc.id, {
@@ -241,11 +265,16 @@ export function createApp({ dbPath = ':memory:', env = process.env, now = () => 
               category: f.category || null, temp: type === 'sanitizer' ? null : Number(f.temp),
               data: type === 'sanitizer' ? { chemical: f.chemical, ppm: Number(f.ppm), waterTemp: f.waterTemp === '' ? null : Number(f.waterTemp) } : type === 'receive' ? { supplier: String(f.supplier || '').trim().slice(0, 60) || undefined, intact: f.intact === '1' } : (f.roast === '1' ? { roast: true } : null),
               status: r.status, limit_text: r.limit, cite: r.cite, message: r.message, corrective_action: ca || null, note: note || null, initials,
-            }, t);
+              client_id: clientId, synced_at: syncedAt,
+            }, createdAt);
             const what = eq ? eq.name : (f.item || V.LOG_TYPES[type].label);
             const reading = type === 'sanitizer' ? `${f.ppm} ppm` : showT(f.temp, u);
-            return redirect(res, `/k/${k}`, { 'Set-Cookie': [remember(initials), flashCookie(`Saved: ${what} ${reading} (${r.status === 'ok' ? 'OK' : r.status === 'warn' ? 'check' : 'out of range, action recorded'})`, r.status)] });
+            const msg = `Saved: ${what} ${reading} (${r.status === 'ok' ? 'OK' : r.status === 'warn' ? 'check' : 'out of range, action recorded'})`;
+            const cookies2 = [remember(initials), flashCookie(msg, r.status)];
+            if (sync) return json(200, { ok: true, status: r.status, message: msg, redirect: `/k/${k}` }, { 'Set-Cookie': cookies2 });
+            return redirect(res, `/k/${k}`, { 'Set-Cookie': cookies2 });
           } catch (e) {
+            if (sync) return json(400, { error: e.message });
             return send(res, 400, V.logForm({ loc, k, type, equipment, values, error: e.message }));
           }
         }

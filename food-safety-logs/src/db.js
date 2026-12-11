@@ -74,6 +74,9 @@ export function openDb(path = ':memory:') {
   db.exec(SCHEMA);
   const cols = db.prepare('PRAGMA table_info(locations)').all().map((c) => c.name);
   if (!cols.includes('settings')) db.exec("ALTER TABLE locations ADD COLUMN settings TEXT NOT NULL DEFAULT '{}'");
+  const ecols = db.prepare('PRAGMA table_info(entries)').all().map((c) => c.name);
+  if (!ecols.includes('client_id')) db.exec('ALTER TABLE entries ADD COLUMN client_id TEXT; ALTER TABLE entries ADD COLUMN synced_at INTEGER;');
+  db.exec('CREATE UNIQUE INDEX IF NOT EXISTS entries_client ON entries(location_id, client_id) WHERE client_id IS NOT NULL');
   const q = (sql) => db.prepare(sql);
   const TRIAL_DAYS = 30;
 
@@ -159,12 +162,13 @@ export function openDb(path = ':memory:') {
     archiveTask(locId, id) { q('UPDATE cleaning_tasks SET archived = 1 WHERE id = ? AND location_id = ?').run(id, locId); },
     addEntry(locId, e, now = Date.now()) {
       const r = q(`INSERT INTO entries (location_id, type, equipment_id, item, category, temp, data, status, limit_text, cite, message,
-        corrective_action, note, initials, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(
+        corrective_action, note, initials, created_at, client_id, synced_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(
         locId, e.type, e.equipment_id ?? null, e.item ?? null, e.category ?? null, e.temp ?? null,
         e.data ? JSON.stringify(e.data) : null, e.status, e.limit_text ?? null, e.cite ?? null, e.message ?? null,
-        e.corrective_action ?? null, e.note ?? null, e.initials, now);
+        e.corrective_action ?? null, e.note ?? null, e.initials, now, e.client_id ?? null, e.synced_at ?? null);
       return Number(r.lastInsertRowid);
     },
+    entryByClientId(locId, cid) { return cid ? q('SELECT * FROM entries WHERE location_id = ? AND client_id = ?').get(locId, cid) : null; },
     entries(locId, from, to) {
       return q(`SELECT entries.*, equipment.name AS equipment_name FROM entries LEFT JOIN equipment ON equipment.id = entries.equipment_id
         WHERE entries.location_id = ? AND entries.created_at >= ? AND entries.created_at < ? ORDER BY entries.created_at`).all(locId, from, to);

@@ -86,6 +86,7 @@ export function kitchenHome({ loc, k, equipment, todayEntries, cooling, flash, l
     title: `${loc.name} | ${BRAND}`, nav: false,
     body: String(html`<header class="kbar"><span>${loc.name}</span><a href="/k/${k}/today">Today's log</a></header>
     ${flashBox(flash)}
+    <div id="offline-status" hidden></div>
     ${locked ? html`<div class="flash fail">This kitchen's trial has ended. The owner can turn logging back on from their account. Past records are still available.</div>` : ''}
     <nav class="grid">${Object.entries(LOG_TYPES).map(([t, v]) => html`<a class="tile" href="/k/${k}/log/${t}"><span class="ico">${v.icon}</span>${v.label}</a>`)}
       <a class="tile" href="/k/${k}/cooling/new"><span class="ico">⏱️</span>Start cooling</a>
@@ -96,7 +97,8 @@ export function kitchenHome({ loc, k, equipment, todayEntries, cooling, flash, l
       const e = lastByEq.get(u.id);
       return html`<li class="unit"><span>${u.name}</span>${e ? html`<span>${showT(e.temp, unitsOf(loc))} · ${fmtTime(e.created_at, loc.tz)} ${statusBadge(e.status)}</span>` : html`<span class="badge none">NOT CHECKED</span>`}</li>`;
     })}</ul>
-    <p class="muted">${todayEntries.length} entries today${fails ? html`, <strong class="red">${fails} out of range</strong>` : ''}.</p></section>`),
+    <p class="muted">${todayEntries.length} entries today${fails ? html`, <strong class="red">${fails} out of range</strong>` : ''}.</p></section>
+    <script type="module" src="/offline.js"></script>`),
   });
 }
 
@@ -152,6 +154,7 @@ export function logForm({ loc, k, type, equipment, values = {}, error, result })
       <div id="verdict" class="verdict ${result ? result.status : 'hidden'}" aria-live="polite">${result ? html`${statusBadge(result.status)} ${result.message}<small>Limit: ${result.limit} · ${result.cite}</small>` : ''}</div>
       ${caFields(caType, values, result && result.status !== 'ok')}
       ${initialsField(values)}
+      <input type="hidden" name="client_id" value="${values.client_id || ''}"><input type="hidden" name="recorded_at" value="">
       <button class="btn big" type="submit">Save</button>
     </form>
     <p class="source">${LOCAL_NOTE}</p>
@@ -240,7 +243,7 @@ export function entryValue(e, u = 'F') {
 export function entriesTable(entries, tz, withDate = true, u = 'F') {
   if (!entries.length) return html`<p class="muted">No entries.</p>`;
   return html`<table class="report"><thead><tr><th>${withDate ? 'Date/time' : 'Time'}</th><th>Log</th><th>What</th><th>Reading</th><th>Status</th><th>Limit / source</th><th>Corrective action</th><th>By</th></tr></thead><tbody>
-    ${entries.map((e) => html`<tr class="${e.status}"><td>${withDate ? fmtDateTime(e.created_at, tz) : fmtTime(e.created_at, tz)}</td><td>${TYPE_LABEL[e.type] || e.type}</td><td>${entryWhat(e)}</td><td>${entryValue(e, u)}</td><td>${statusBadge(e.status)}</td><td><small>${e.limit_text || ''}${e.cite ? html`<br>${e.cite}` : ''}</small></td><td>${e.corrective_action || ''}${e.note ? html` <small>(${e.note})</small>` : ''}</td><td>${e.initials}</td></tr>`)}
+    ${entries.map((e) => html`<tr class="${e.status}"><td>${withDate ? fmtDateTime(e.created_at, tz) : fmtTime(e.created_at, tz)}${e.synced_at ? html`<br><small class="muted">offline, synced ${fmtDateTime(e.synced_at, tz)}</small>` : ''}</td><td>${TYPE_LABEL[e.type] || e.type}</td><td>${entryWhat(e)}</td><td>${entryValue(e, u)}</td><td>${statusBadge(e.status)}</td><td><small>${e.limit_text || ''}${e.cite ? html`<br>${e.cite}` : ''}</small></td><td>${e.corrective_action || ''}${e.note ? html` <small>(${e.note})</small>` : ''}</td><td>${e.initials}</td></tr>`)}
   </tbody></table>`;
 }
 
@@ -266,7 +269,7 @@ export function ownerDash({ loc, user, base, todayEntries, cooling, equipment, t
       <p><a class="btn ghost" href="/app/poster">Print a kitchen poster</a></p>
       <form method="post" action="/app/reset-link" onsubmit="return confirm('Old link will stop working. Continue?')"><button class="linkish">Reset link (if it was shared by mistake)</button></form></section>
     <section class="card"><h2>Inspection report</h2>
-      <form action="/app/report" class="row"><label>From<input type="date" name="from" value="${today}"></label><label>To<input type="date" name="to" value="${today}"></label><button class="btn">View report</button></form></section>
+      <p><a href="/app/week">Week at a glance →</a></p><form action="/app/report" class="row"><label>From<input type="date" name="from" value="${today}"></label><label>To<input type="date" name="to" value="${today}"></label><button class="btn">View report</button></form></section>
     <section class="card"><h2>Today</h2>
       ${cooling.length ? html`<p><strong>${cooling.length}</strong> cooling batch(es) in progress.</p>` : ''}
       ${entriesTable(todayEntries, loc.tz, false, unitsOf(loc))}</section>
@@ -341,4 +344,32 @@ function onboarding(loc, counts) {
   const done = steps.filter((s) => s[0]).length;
   if (done === steps.length) return '';
   return html`<section class="card onboard"><h2>Get set up (${done}/${steps.length})</h2><ol>${steps.map(([ok, text, href]) => html`<li class="${ok ? 'done' : ''}">${ok ? '✅ ' : ''}${href && !ok ? html`<a href="${href}">${text}</a>` : text}</li>`)}</ol></section>`;
+}
+
+// Week at a glance: one row per check type / unit, one column per day.
+export function weekPage({ loc, days, equipment, entries, batches, prev, next }) {
+  const dayOf = (ms) => new Intl.DateTimeFormat('en-CA', { timeZone: loc.tz }).format(new Date(ms));
+  const worst = (list) => (list.some((e) => e.status === 'fail') ? 'fail' : list.some((e) => e.status === 'warn') ? 'warn' : 'ok');
+  const rows = [
+    ...equipment.filter((e) => e.kind !== 'hot_hold').map((u) => ({ label: u.name, pick: (d) => entries.filter((e) => e.equipment_id === u.id && dayOf(e.created_at) === d), need: 2 })),
+    ...[['hot_hold', 'Hot holding'], ['cold_hold', 'Cold holding'], ['cook', 'Cooking'], ['reheat', 'Reheating'], ['receive', 'Receiving'], ['sanitizer', 'Sanitizer'], ['cleaning', 'Cleaning tasks']]
+      .map(([type, label]) => ({ label, pick: (d) => entries.filter((e) => e.type === type && dayOf(e.created_at) === d), need: 0 })),
+    { label: 'Cooling batches', pick: (d) => batches.filter((b) => dayOf(b.started_at) === d).map((b) => ({ status: b._status === 'fail' ? 'fail' : 'ok' })), need: 0 },
+  ];
+  const head = (d) => new Intl.DateTimeFormat('en-US', { weekday: 'short', month: 'numeric', day: 'numeric', timeZone: 'UTC' }).format(new Date(`${d}T12:00:00Z`));
+  return page({
+    title: `Week at a glance | ${loc.name}`,
+    body: String(html`<p class="no-print"><a href="/app">← Back</a></p><h1>Week at a glance</h1>
+    <p class="row no-print"><a class="btn ghost" href="/app/week?start=${prev}">← Previous week</a> <a class="btn ghost" href="/app/week?start=${next}">Next week →</a> <a class="btn" href="/app/report?from=${days[0]}&to=${days[6]}">Full report for this week</a></p>
+    <p class="muted">Number of entries per day. We suggest checking coolers and freezers at least twice a day (opening and closing); fewer shows in yellow. The Food Code doesn't set a frequency, but your inspector may. Red means something was out of range.</p>
+    <div class="weekwrap"><table class="week"><thead><tr><th></th>${days.map((d) => html`<th>${head(d)}</th>`)}</tr></thead><tbody>
+      ${rows.map((r) => html`<tr><th>${r.label}</th>${days.map((d) => {
+        const list = r.pick(d);
+        const before = d < dayOf(loc.created_at);
+        const cls = list.length ? worst(list) : (r.need && !before ? 'missing' : 'none');
+        const short = r.need && list.length > 0 && list.length < r.need && cls === 'ok' ? 'warn' : cls;
+        return html`<td class="cell ${short}">${list.length || (r.need && !before ? '0' : '·')}</td>`;
+      })}</tr>`)}
+    </tbody></table></div>`),
+  });
 }

@@ -222,3 +222,46 @@ test('onboarding checklist tracks progress and disappears when done', async () =
   await s.req('/app/report');
   assert.doesNotMatch((await s.req('/app')).text, /Get set up/);
 });
+
+test('offline sync: JSON responses, dedupe by client id, backdated time, 12-hour cap', async () => {
+  const s = await start();
+  const { k } = await signup(s);
+  const syncPost = async (form) => {
+    const r = await fetch(s.base + `/k/${k}/log/cold_hold`, { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded', 'x-templog-sync': '1' }, body: new URLSearchParams(form).toString() });
+    return { status: r.status, body: await r.json() };
+  };
+  const now = Date.UTC(2026, 11, 11, 15);
+  let r = await syncPost({ item: 'Salsa', temp: '39', initials: 'A', client_id: 'abc12345-xyz', recorded_at: String(now - 3 * 3600_000) });
+  assert.equal(r.status, 200);
+  assert.equal(r.body.ok, true);
+  r = await syncPost({ item: 'Salsa', temp: '39', initials: 'A', client_id: 'abc12345-xyz', recorded_at: String(now - 3 * 3600_000) });
+  assert.equal(r.body.duplicate, true);
+  r = await syncPost({ item: 'Salsa', temp: '50', initials: 'A', client_id: 'abc12345-two' });
+  assert.equal(r.status, 422);
+  assert.match(r.body.error, /corrective action/);
+  r = await syncPost({ item: 'Salsa', temp: '39', initials: 'A', client_id: 'abc12345-old', recorded_at: String(now - 13 * 3600_000) });
+  assert.equal(r.status, 422);
+  r = await syncPost({ item: '', temp: '39', initials: 'A', client_id: 'abc12345-bad' });
+  assert.equal(r.status, 400);
+  // normal (non-sync) double submit with the same client id saves once
+  await s.req(`/k/${k}/log/cold_hold`, { method: 'POST', form: { item: 'Rice', temp: '38', initials: 'B', client_id: 'dbl-click-1' } });
+  await s.req(`/k/${k}/log/cold_hold`, { method: 'POST', form: { item: 'Rice', temp: '38', initials: 'B', client_id: 'dbl-click-1' } });
+  const rep = await s.req('/app/report');
+  assert.match(rep.text, /2 log entries/);
+  assert.match(rep.text, /offline, synced/);
+  assert.match(rep.text, /Dec 11, 6:00\s?AM/); // taken 3 h before 9:00 AM Chicago
+});
+
+test('week at a glance grid', async () => {
+  const s = await start();
+  const { k } = await signup(s);
+  const unit = /<option value="(\d+)" data-kind="cooler"/.exec((await s.req(`/k/${k}/log/equipment`)).text)[1];
+  await s.req(`/k/${k}/log/equipment`, { method: 'POST', form: { equipment_id: unit, temp: '38', initials: 'A' } });
+  await s.req(`/k/${k}/log/equipment`, { method: 'POST', form: { equipment_id: unit, temp: '50', initials: 'A', corrective_action: 'Called for repair' } });
+  const r = await s.req('/app/week');
+  assert.equal(r.status, 200);
+  assert.match(r.text, /Week at a glance/);
+  assert.match(r.text, /<td class="cell fail">2<\/td>/);
+  assert.match(r.text, /<td class="cell missing">0<\/td>/);
+  assert.match(r.text, /start=2026-11-28/); // previous week link (week ending today Dec 11)
+});

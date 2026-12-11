@@ -26,7 +26,7 @@ async function run(name, viewport, email) {
   const ctx = await browser.newContext({ viewport, deviceScaleFactor: 1 });
   const page = await ctx.newPage();
   page.on('pageerror', (e) => errors.push(`${name}: ${e.message}`));
-  page.on('console', (m) => { if (m.type() === 'error') errors.push(`${name}: ${m.text()}`); });
+  page.on('console', (m) => { if (m.type() === 'error' && !m.text().includes('ERR_INTERNET_DISCONNECTED')) errors.push(`${name}: ${m.text()}`); });
 
   for (const p of ['/', '/free-logs', '/logs/cooling-log', '/guides/sanitizer-concentration']) {
     await page.goto(base + p);
@@ -94,6 +94,9 @@ async function run(name, viewport, email) {
   assert.match(await page.textContent('.summary'), /2 log entries · 1 out of range · 1 with corrective action recorded · 1 cooling batches/);
   await page.screenshot({ path: `${SHOTS}/${name}-report.png`, fullPage: true });
   await noHorizontalScroll(page, `${name} report`);
+  await page.goto(base + '/app/week');
+  await noHorizontalScroll(page, `${name} week`);
+  await page.screenshot({ path: `${SHOTS}/${name}-week.png`, fullPage: true });
   await page.goto(base + '/app/poster');
   await noHorizontalScroll(page, `${name} poster`);
   await page.screenshot({ path: `${SHOTS}/${name}-poster.png`, fullPage: true });
@@ -106,6 +109,24 @@ async function run(name, viewport, email) {
   await page.waitForSelector('#verdict.fail');
   await noHorizontalScroll(page, `${name} receive`);
   await page.screenshot({ path: `${SHOTS}/${name}-receive.png`, fullPage: true });
+  // Offline: entry is queued on the phone, then synced when the connection returns.
+  await page.goto(kurl);
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await page.waitForTimeout(500); // let the precache finish
+  await page.goto(kurl + '/log/cold_hold');
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await ctx.setOffline(true);
+  await page.fill('input[name=item]', 'Offline salsa');
+  await page.fill('#temp', '38');
+  await page.click('button[type=submit]');
+  await page.waitForSelector('#offline-status .flash.warn');
+  assert.match(await page.textContent('#offline-status'), /1 entry saved on this phone/);
+  await page.screenshot({ path: `${SHOTS}/${name}-offline.png`, fullPage: true });
+  await ctx.setOffline(false);
+  await page.evaluate(() => window.dispatchEvent(new Event('online')));
+  await page.waitForFunction(() => document.getElementById('offline-status').hidden === true);
+  await page.goto(kurl + '/today');
+  assert.match(await page.textContent('table.report'), /Offline salsa/);
   await ctx.close();
   console.log(`ok ${name}`);
 }
