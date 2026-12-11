@@ -31,6 +31,12 @@ export const ROADS = {
 export const CLOSURES = {
   shoulder: 'Shoulder only, traffic lanes stay open',
   lane: 'One travel lane',
+  sidewalk: 'Sidewalk only, pedestrians detoured',
+};
+
+export const SIDEWALK_DETOURS = {
+  'other-side': 'Send people to the sidewalk across the street',
+  walkway: 'Keep a temporary walkway past the work',
 };
 
 const SIGNS = {
@@ -44,6 +50,10 @@ const SIGNS = {
   'W4-2L': 'Lane ends (merge right) symbol',
   'W21-5': 'SHOULDER WORK',
   'G20-2': 'END ROAD WORK',
+  'R9-9': 'SIDEWALK CLOSED',
+  'R9-10': 'SIDEWALK CLOSED, USE OTHER SIDE (arrow)',
+  'R9-11': 'SIDEWALK CLOSED AHEAD, CROSS HERE (arrow)',
+  'R9-11a': 'SIDEWALK CLOSED, CROSS HERE (arrow)',
 };
 
 // Table 6B-4 (11th ed.; 2009 ed. Table 6C-4): L = W*S^2/60 for S <= 40 mph, L = W*S for S >= 45 mph.
@@ -80,6 +90,7 @@ export function validate(input) {
   if (!CLOSURES[input.closure]) errors.push('Pick what you are closing.');
   if (!(input.laneWidth >= 9 && input.laneWidth <= 15)) errors.push('Lane width should be 9 to 15 ft.');
   if (!(input.workLength >= 10 && input.workLength <= 2000)) errors.push('Work area length should be 10 to 2,000 ft.');
+  if (input.closure === 'sidewalk' && !SIDEWALK_DETOURS[input.detour]) errors.push('Pick how pedestrians get past.');
   if (input.closure === 'shoulder' && !(input.shoulderWidth >= 2 && input.shoulderWidth <= 14))
     errors.push('Shoulder width should be 2 to 14 ft.');
   if (input.setting === 'freeway' && input.road === 'two-lane')
@@ -92,6 +103,7 @@ export function validate(input) {
 export function plan(input) {
   const errors = validate(input);
   if (errors.length) return { errors };
+  if (input.closure === 'sidewalk') return sidewalkPlan(input);
 
   const { speed, setting, road, closure, laneWidth, workLength } = input;
   const side = input.side === 'left' ? 'left' : 'right';
@@ -161,7 +173,7 @@ export function plan(input) {
     { label: 'Buffer space', value: buffer, how: `Buffer table (2009 ed. 6C-2) at ${speed} mph` },
     { label: 'Work area', value: workLength, how: 'Your input' },
     { label: 'Downstream taper', value: downstreamTaper, how: '50 to 100 ft (taper criteria table, 2009 ed. 6C-3); optional, recommended' },
-    { label: 'Advance sign spacing A / B / C', value: spacing.slice(0, signs.length).join(' / '), how: `Table 6B-1 (2009 ed. 6C-1), ${SETTINGS[setting].toLowerCase()}` },
+    { label: 'Advance sign spacing A / B / C', value: `${spacing.slice(0, signs.length).join(' / ')} ft`, how: `Table 6B-1 (2009 ed. 6C-1), ${SETTINGS[setting].toLowerCase()}` },
     { label: 'Cone spacing in taper', value: taperSpacing, how: upstreamTaper <= 100 ? 'About 20 ft on short tapers (TA figures)' : 'At most 1.0 x speed in ft (Ch. 6K; 2009 ed. 6F.63)' },
     { label: 'Cone spacing along buffer and work area', value: dev.tangent, how: 'At most 2.0 x speed in ft (Ch. 6K; 2009 ed. 6F.63)' },
   ];
@@ -201,5 +213,69 @@ export function plan(input) {
     equipment,
     notes,
     input: { ...input, side },
+  };
+}
+
+// Sidewalk closure, after MUTCD TA-28 (sidewalk detour or diversion; Figure 6P-28 in the 11th ed.,
+// 6H-28 in 2009). Pedestrian signs R9-9/R9-10/R9-11/R9-11a, detectable barricades across the full
+// closed width. Walkway widths follow the TA-28 figure (60 in) with the common 48 in fallback.
+function sidewalkPlan(input) {
+  const { workLength, speed, setting } = input;
+  const detour = input.detour;
+  const notes = [];
+  const signs = [];
+  const equipment = [];
+  let title, ta = 'TA-28';
+  if (detour === 'other-side') {
+    title = 'Sidewalk closed, pedestrians use the other side';
+    signs.push(
+      { code: 'R9-11a', text: SIGNS['R9-11a'], where: 'At the nearest crosswalk before the closure, each direction' },
+      { code: 'R9-9', text: SIGNS['R9-9'], where: 'On the detectable barricade at each end of the closure' },
+    );
+    equipment.push(
+      { item: 'R9-11a SIDEWALK CLOSED, CROSS HERE (arrow)', qty: 2 },
+      { item: 'R9-9 SIDEWALK CLOSED', qty: 2 },
+      { item: 'Detectable pedestrian barricade, full sidewalk width', qty: 2 },
+      { item: 'R9-11 SIDEWALK CLOSED AHEAD, CROSS HERE (optional, at an earlier intersection)', qty: 2 },
+    );
+    notes.push('The detour must use crossings that already exist and are accessible: curb ramps on both ends, and a signal or crosswalk where people would normally cross.');
+    notes.push('If the far side has no continuous sidewalk, this detour does not work: provide a temporary walkway instead.');
+  } else {
+    title = 'Sidewalk closed, temporary walkway past the work';
+    signs.push({ code: 'R9-9', text: SIGNS['R9-9'], where: 'Only if part of the sidewalk is closed off; mark the walkway route' });
+    equipment.push(
+      { item: 'Detectable pedestrian channelizing devices along the walkway (continuous, both sides where needed)', qty: Math.ceil(workLength / 6.5) + 2 },
+      { item: 'Detectable pedestrian barricade at each end of the closed area', qty: 2 },
+    );
+    notes.push('Keep the walkway 60 in wide (the TA-28 figure). Where that is impossible, 48 in with a 60 x 60 in passing space about every 200 ft is the common state rule; check yours.');
+    notes.push('The walkway surface must be firm, stable and slip resistant, with no abrupt edges over 1/2 in; ramps where it changes level.');
+    if (input.walkwayInRoad) {
+      ta = 'TA-28 + lane or parking closure';
+      notes.push(`The walkway uses the parking lane or road: separate it from traffic with longitudinal barrier or channelizing devices, and set a lane or parking closure for vehicles at ${speed} mph. Make a lane-closure plan for that part too.`);
+    }
+  }
+  notes.push('Pedestrian channelizing devices and barricades must be detectable with a long cane: a continuous bottom edge no higher than 2 in above the ground and a top surface at least 32 in high.');
+  notes.push('Keep the route clear of work vehicles, materials and overhead hazards; cover it if anything can fall.');
+  if (input.night) notes.push('Night work: light the walkway and add steady-burn warning lights to barricades as your agency requires.');
+  notes.push('Bus stops, building entrances and driveways inside the closure need their own access or a relocation agreed with the owner or transit agency.');
+
+  return {
+    ta,
+    title,
+    kind: 'sidewalk',
+    side: input.side === 'left' ? 'left' : 'right',
+    signs,
+    workLength,
+    detour,
+    measurements: [
+      { label: 'Closed sidewalk length', value: workLength, how: 'Your input' },
+      ...(detour === 'walkway'
+        ? [{ label: 'Temporary walkway width', value: '60 in (48 in minimum)', how: 'TA-28 figure; 48 in with passing spaces is a common state fallback' }]
+        : [{ label: 'Detour', value: 'Across the street and back', how: 'Via existing accessible crosswalks' }]),
+      { label: 'Barricade height', value: 'at least 32 in', how: 'Detectable top rail; bottom edge 2 in or less' },
+    ],
+    equipment,
+    notes,
+    input: { ...input, setting, speed },
   };
 }

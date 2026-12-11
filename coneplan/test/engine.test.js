@@ -61,3 +61,21 @@ test('rejects inconsistent inputs', () => {
   assert.ok(validate({ ...base, speed: 55 }).length); // urban-low with 55
   assert.ok(plan({ ...base, laneWidth: 30 }).errors);
 });
+
+test('sidewalk closure to the other side uses pedestrian signs and detectable barricades', () => {
+  const p = plan({ ...base, closure: 'sidewalk', detour: 'other-side' });
+  assert.equal(p.kind, 'sidewalk');
+  assert.equal(p.ta, 'TA-28');
+  assert.deepEqual(p.signs.map((s) => s.code), ['R9-11a', 'R9-9']);
+  assert.ok(p.equipment.some((e) => /Detectable/.test(e.item)));
+});
+
+test('sidewalk walkway in the road asks for a lane closure too', () => {
+  const p = plan({ ...base, closure: 'sidewalk', detour: 'walkway', walkwayInRoad: true });
+  assert.match(p.ta, /lane or parking closure/);
+  assert.ok(p.notes.some((n) => /lane-closure plan/.test(n)));
+});
+
+test('sidewalk closure needs a detour choice', () => {
+  assert.ok(plan({ ...base, closure: 'sidewalk' }).errors);
+});

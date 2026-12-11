@@ -13,10 +13,12 @@ const speedSel = form.elements.speed;
 for (const s of SPEEDS) speedSel.add(new Option(`${s} mph`, s));
 speedSel.value = '35';
 
-const FIELDS = ['setting', 'speed', 'road', 'closure', 'side', 'laneWidth', 'shoulderWidth', 'workLength', 'night', 'company', 'location', 'dates', 'permit', 'phone'];
+const FIELDS = ['setting', 'speed', 'road', 'closure', 'detour', 'walkwayInRoad', 'side', 'laneWidth', 'shoulderWidth', 'workLength', 'night', 'company', 'location', 'dates', 'permit', 'phone'];
 
 export function planKey(i) {
-  return [i.speed, i.setting, i.road, i.closure, i.side, i.laneWidth, i.shoulderWidth, i.workLength, i.night ? 'n' : 'd'].join('-');
+  const base = [i.speed, i.setting, i.road, i.closure, i.side, i.laneWidth, i.shoulderWidth, i.workLength, i.night ? 'n' : 'd'];
+  if (i.closure === 'sidewalk') base.push(i.detour, i.walkwayInRoad ? 'r' : 's');
+  return base.join('-');
 }
 
 function tokens() {
@@ -77,6 +79,8 @@ function readInput() {
     speed: Number(f.speed.value),
     road: f.road.value,
     closure: f.closure.value,
+    detour: f.detour.value,
+    walkwayInRoad: f.walkwayInRoad.checked,
     side: f.side.value,
     laneWidth: Number(f.laneWidth.value),
     shoulderWidth: Number(f.shoulderWidth.value),
@@ -91,9 +95,14 @@ function readInput() {
 }
 
 function syncVisibility(input) {
-  form.querySelector('[data-for="shoulder"]').hidden = input.closure !== 'shoulder';
-  const sideSet = form.querySelector('fieldset:nth-of-type(3)');
-  sideSet.hidden = input.road === 'two-lane' && input.closure === 'lane';
+  const show = (key, on) => { for (const el of form.querySelectorAll(`[data-for="${key}"]`)) el.hidden = !on; };
+  const walk = input.closure === 'sidewalk';
+  show('shoulder', input.closure === 'shoulder');
+  show('sidewalk', walk);
+  show('walkway', walk && input.detour === 'walkway');
+  show('side', !(input.road === 'two-lane' && input.closure === 'lane'));
+  show('road', !walk);
+  show('lane', !walk);
 }
 
 // ---------- drawing ----------
@@ -242,6 +251,62 @@ function flagger(x, y) {
   return `<g><circle cx="${x}" cy="${y + 5}" r="4.5" fill="var(--cone)"/><rect x="${x - 4}" y="${y + 10}" width="8" height="11" rx="2" fill="var(--cone)"/><text x="${x}" y="${y + 32}" text-anchor="middle" class="code">Flagger</text></g>`;
 }
 
+function sidewalkDiagram(p) {
+  const W = 1000, H = 370;
+  const swH = 26, laneH = 34;
+  const top = 74;
+  const roadTop = top + swH, roadBottom = roadTop + 2 * laneH, botSw = roadBottom;
+  const xL = 150, xR = 850; // cross streets
+  const streetW = 70;
+  const closedOnBottom = p.side !== 'left';
+  const swY = closedOnBottom ? botSw : top;
+  const farY = closedOnBottom ? top : botSw;
+  const c0 = 330, c1 = 670;
+  const parts = [];
+  const add = (x) => parts.push(x);
+  add(`<rect x="0" y="${top}" width="${W}" height="${swH}" fill="var(--shoulder)"/>`);
+  add(`<rect x="0" y="${botSw}" width="${W}" height="${swH}" fill="var(--shoulder)"/>`);
+  add(`<rect x="0" y="${roadTop}" width="${W}" height="${2 * laneH}" fill="var(--asphalt)"/>`);
+  for (const x of [xL, xR]) {
+    add(`<rect x="${x - streetW / 2}" y="${top - 40}" width="${streetW}" height="${H - 110}" fill="var(--asphalt)"/>`);
+    const cx = x === xL ? x + streetW / 2 + 6 : x - streetW / 2 - 6;
+    for (let k = 0; k < 8; k++) add(`<rect x="${cx - 7}" y="${roadTop + 2 + k * 8.4}" width="14" height="4" fill="var(--paint)"/>`);
+  }
+  add(`<line x1="0" x2="${W}" y1="${roadTop + laneH}" y2="${roadTop + laneH}" stroke="var(--yellow)" stroke-width="2"/>`);
+  // closed sidewalk and work area
+  add(`<rect x="${c0}" y="${swY}" width="${c1 - c0}" height="${swH}" fill="url(#hatch2)"/>`);
+  add(`<rect x="${c0 + 40}" y="${swY + 4}" width="${c1 - c0 - 80}" height="${swH - 8}" rx="3" fill="var(--work)"/>`);
+  add(`<text x="${(c0 + c1) / 2}" y="${swY + swH / 2 + 4}" text-anchor="middle" class="worklabel">WORK</text>`);
+  for (const x of [c0, c1]) add(`<rect x="${x - 3}" y="${swY}" width="6" height="${swH}" fill="var(--cone)" stroke="#111"/>`);
+  const signAt = (x, y, label) => `<rect x="${x - 13}" y="${y}" width="26" height="16" rx="2" fill="#fff" stroke="#111"/><text x="${x}" y="${y + 11}" text-anchor="middle" class="code" style="font-size:8px">R9</text><text x="${x}" y="${y + 28}" text-anchor="middle" class="code">${label}</text>`;
+  const signY = closedOnBottom ? botSw + swH + 6 : top - 40;
+  add(signAt(c0, signY, 'R9-9'));
+  add(signAt(c1, signY, 'R9-9'));
+  if (p.detour === 'other-side') {
+    add(signAt(xL + streetW / 2 + 18, signY, 'R9-11a'));
+    add(signAt(xR - streetW / 2 - 18, signY, 'R9-11a'));
+    const y1 = swY + swH / 2, y2 = farY + swH / 2;
+    const path = `M ${c0 - 20} ${y1} L ${xL + streetW / 2 + 6} ${y1} L ${xL + streetW / 2 + 6} ${y2} L ${xR - streetW / 2 - 6} ${y2} L ${xR - streetW / 2 - 6} ${y1} L ${c1 + 20} ${y1}`;
+    add(`<path d="${path}" fill="none" stroke="var(--up, #2f8f4e)" stroke-width="3" stroke-dasharray="8 6"/>`);
+    add(`<text x="${W / 2}" y="${farY + swH / 2 + 4}" text-anchor="middle" class="small onroad">Pedestrian detour</text>`);
+  } else {
+    const inRoad = p.input.walkwayInRoad;
+    const wy = inRoad ? (closedOnBottom ? roadBottom - laneH / 2 - 8 : roadTop + laneH / 2 - 8) : swY + (closedOnBottom ? swH - 9 : 1);
+    add(`<rect x="${c0 - 30}" y="${wy}" width="${c1 - c0 + 60}" height="${inRoad ? 16 : 8}" fill="#2f8f4e" opacity=".85"/>`);
+    add(`<text x="${(c0 + c1) / 2}" y="${H - 4}" text-anchor="middle" class="small">Temporary walkway, 60 in (48 in min.)${inRoad ? ', separated from traffic' : ''}</text>`);
+    if (inRoad) for (let x = c0 - 30; x <= c1 + 30; x += 22) add(`<circle cx="${x}" cy="${closedOnBottom ? wy - 4 : wy + 20}" r="3.4" fill="var(--cone)" stroke="#fff"/>`);
+  }
+  // dimension
+  const dimY = H - 52;
+  add(`<line x1="${c0}" x2="${c1}" y1="${dimY}" y2="${dimY}" stroke="var(--ink2)"/><line x1="${c0}" x2="${c0}" y1="${dimY - 6}" y2="${dimY + 6}" stroke="var(--ink2)"/><line x1="${c1}" x2="${c1}" y1="${dimY - 6}" y2="${dimY + 6}" stroke="var(--ink2)"/>`);
+  add(`<text x="${(c0 + c1) / 2}" y="${dimY - 8}" text-anchor="middle" class="dim">${ft(p.workLength)}</text><text x="${(c0 + c1) / 2}" y="${dimY + 18}" text-anchor="middle" class="small">Closed sidewalk</text>`);
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Sidewalk closure layout, not to scale" class="diagram">
+  <defs><pattern id="hatch2" width="8" height="8" patternTransform="rotate(45)" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="var(--closed)"/><line x1="0" y1="0" x2="0" y2="8" stroke="var(--cone)" stroke-width="2" opacity=".55"/></pattern></defs>
+  <text x="4" y="14" class="small">Not to scale. Orange bars: detectable barricades. Green: pedestrian route.</text>
+  ${parts.join('\n')}
+</svg>`;
+}
+
 // ---------- sheet ----------
 
 function render() {
@@ -266,7 +331,9 @@ function render() {
     <div>
       <p class="eyebrow">Temporary traffic control plan · MUTCD ${p.ta}</p>
       <h2>${esc(p.title)}</h2>
-      <p class="meta">${esc(SETTINGS[i.setting])} · ${i.speed} mph posted · ${i.laneWidth} ft lanes${i.night ? ' · night work' : ''}</p>
+      <p class="meta">${p.kind === 'sidewalk'
+        ? `Pedestrian plan · ${esc(SETTINGS[i.setting])} · ${i.speed} mph next to the work · ${p.side} side`
+        : `${esc(SETTINGS[i.setting])} · ${i.speed} mph posted · ${i.laneWidth} ft lanes`}${i.night ? ' · night work' : ''}</p>
     </div>
     <div class="actions no-print">
       <button type="button" class="print">${locked ? `Get the clean PDF · $${(priceCents / 100).toFixed(0)}` : 'Print / save PDF'}</button>
@@ -277,26 +344,29 @@ function render() {
 
   <dl class="titleblock">${tb.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v) || '<span class="blank"></span>'}</dd></div>`).join('')}</dl>
 
-  <div class="diagram-wrap">${diagram(p)}</div>
+  <div class="diagram-wrap">${p.kind === 'sidewalk' ? sidewalkDiagram(p) : diagram(p)}</div>
 
   <div class="cols">
     <section>
       <h3>Distances</h3>
       <table class="t dist">
-        <tbody>${p.measurements.map((m) => `<tr><th>${esc(m.label)}</th><td class="num">${typeof m.value === 'number' ? ft(m.value) : esc(m.value) + ' ft'}</td><td class="how">${esc(m.how)}</td></tr>`).join('')}</tbody>
+        <tbody>${p.measurements.map((m) => `<tr><th>${esc(m.label)}</th><td class="num">${typeof m.value === 'number' ? ft(m.value) : esc(m.value)}</td><td class="how">${esc(m.how)}</td></tr>`).join('')}</tbody>
       </table>
-      <h3>Signs, in the order drivers meet them</h3>
+      ${p.kind === 'sidewalk' ? `<h3>Signs</h3>
+      <table class="t">
+        <tbody>${p.signs.map((s) => `<tr><th>${s.code}</th><td>${esc(s.text)}</td><td>${esc(s.where)}</td></tr>`).join('')}</tbody>
+      </table>` : `<h3>Signs, in the order drivers meet them</h3>
       <table class="t">
         <tbody>${p.signs.map((s) => `<tr><th>${s.code}</th><td>${esc(s.text)}</td><td class="num">${ft(s.distanceBeforeTaper)} before the taper</td></tr>`).join('')}
         <tr><th>G20-2</th><td>END ROAD WORK</td><td class="num">past the downstream taper</td></tr></tbody>
-      </table>
+      </table>`}
     </section>
     <section>
       <h3>Bring</h3>
       <table class="t">
         <tbody>${p.equipment.map((e) => `<tr><td class="num qty">${e.qty}</td><td>${esc(e.item)}</td></tr>`).join('')}</tbody>
       </table>
-      <p class="small">Total zone length about ${ft(p.totalLength)}.</p>
+      ${p.totalLength ? `<p class="small">Total zone length about ${ft(p.totalLength)}.</p>` : ''}
     </section>
     <section>
       <h3>Notes</h3>
@@ -305,7 +375,7 @@ function render() {
   </div>
 
   <footer class="sheet-foot">
-    Based on MUTCD Part 6, typical application ${p.ta}, Chapters 6B and 6K of the 11th edition (2023, Rev. 1 2026), whose criteria match Tables 6C-1 to 6C-4 and Section 6F.63 of the 2009 edition. Check your state's MUTCD supplement and your permit agency's requirements; some require a certified technician's or engineer's signature. The user is responsible for site conditions, sight distance, driveways and intersections within the zone. Made with ConePlan.
+    Based on MUTCD Part 6, typical application ${p.ta}${p.kind === 'sidewalk' ? ' (Figure 6P-28 in the 11th edition, 6H-28 in 2009) and the pedestrian provisions of Chapters 6D and 6K' : ''}, Chapters 6B and 6K of the 11th edition (2023, Rev. 1 2026), whose criteria match Tables 6C-1 to 6C-4 and Section 6F.63 of the 2009 edition. Check your state's MUTCD supplement and your permit agency's requirements; some require a certified technician's or engineer's signature. The user is responsible for site conditions, sight distance, driveways and intersections within the zone. Made with ConePlan.
   </footer>`;
   sheet.querySelector('button.print').onclick = () => (locked ? buy(i) : window.print());
   sheet.querySelector('button.copy').onclick = async (ev) => {

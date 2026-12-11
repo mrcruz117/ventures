@@ -36,7 +36,7 @@
         <select name="speed"></select>
       </label>
 
-      <fieldset>
+      <fieldset data-for="road">
         <legend>What kind of road?</legend>
         <label class="opt"><input type="radio" name="road" value="two-lane" checked> Two-lane, one lane each way</label>
         <label class="opt"><input type="radio" name="road" value="multilane"> Two or more lanes in my direction</label>
@@ -46,16 +46,24 @@
         <legend>What are you closing?</legend>
         <label class="opt"><input type="radio" name="closure" value="lane" checked> A travel lane</label>
         <label class="opt"><input type="radio" name="closure" value="shoulder"> Shoulder only</label>
+        <label class="opt"><input type="radio" name="closure" value="sidewalk"> Sidewalk only</label>
       </fieldset>
 
-      <fieldset>
+      <fieldset data-for="sidewalk">
+        <legend>How do people on foot get past?</legend>
+        <label class="opt"><input type="radio" name="detour" value="other-side" checked> Cross to the sidewalk on the other side</label>
+        <label class="opt"><input type="radio" name="detour" value="walkway"> A temporary walkway past the work</label>
+        <label class="opt" data-for="walkway"><input type="checkbox" name="walkwayInRoad"> The walkway goes in the parking lane or road</label>
+      </fieldset>
+
+      <fieldset data-for="side">
         <legend>Which side?</legend>
         <label class="opt"><input type="radio" name="side" value="right" checked> Right</label>
         <label class="opt"><input type="radio" name="side" value="left"> Left</label>
       </fieldset>
 
       <div class="row">
-        <label>Lane width (ft)<input name="laneWidth" type="number" inputmode="numeric" value="12" min="9" max="15"></label>
+        <label data-for="lane">Lane width (ft)<input name="laneWidth" type="number" inputmode="numeric" value="12" min="9" max="15"></label>
         <label data-for="shoulder">Shoulder width (ft)<input name="shoulderWidth" type="number" inputmode="numeric" value="8" min="2" max="14"></label>
       </div>
       <label>Length of the work area (ft)<input name="workLength" type="number" inputmode="numeric" value="100" min="10" max="2000"></label>

@@ -2,6 +2,22 @@
 
 Newest first. Each loop iteration: what shipped, what's next.
 
+## 2026-12-11 — iteration 3
+Shipped
+- Sidewalk closures (TA-28): detour to the other side via existing crossings, or a temporary
+  walkway (on the sidewalk or in the parking lane/road, which adds a vehicle-closure note). Own
+  drawing, pedestrian signs, detectable barricades, accessibility notes. 3 new tests (11 total).
+- Sources for the pedestrian rules added to VERIFY.md.
+- Checked the four sibling ventures: all test suites green; each has its next iteration queued.
+
+Next (in order)
+0. Once mutcd.fhwa.dot.gov is reachable: read Part 6, close every open line in VERIFY.md.
+1. Lane closure on a minor/low-speed street (TA-18) and shoulder work with minor encroachment (TA-6).
+2. sitemap.xml, robots.txt, social preview image, buffer/cone-spacing calculator pages,
+   a "sidewalk closure plan" landing page.
+3. City pages: what each big city's ROW permit asks for in a TCP, with sources.
+4. Map mode: place the layout on the real street.
+
 ## 2026-12-11 — iteration 2
 Shipped
 - Cross-checked engine values through search (official MUTCD site is blocked here). Found the 11th

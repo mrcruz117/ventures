@@ -16,5 +16,9 @@ Checked 2026-12-11.
 | TA-3, TA-10, TA-33 sign sets | **Not yet confirmed** | — |
 | 11th ed. Revision 1 (effective 2026-03-05) Part 6 changes | **Unknown** | [Federal Register 2026-04365](https://www.federalregister.gov/documents/2026/03/05/2026-04365/national-standards-for-traffic-control-devices-the-manual-on-uniform-traffic-control-devices-for) |
 
+| TA-28 sidewalk: R9-9 at closure ends, R9-11a/R9-11 at crossings, R9-10 for use-other-side | Sign roles confirmed (Delaware's copy of the MUTCD sign section) | [Delaware 6F.14](https://regulations.justia.com/states/delaware/title-2/2000/2400/2402/part-6/chapter-6f/section-6f-14) |
+| Detectable barricade across closed sidewalk; top ≥32 in | Confirmed via state guidance | [Montana pedestrian TTC](https://ftp.mdt.mt.gov/other/webdata/external/const/wzsm/Pedestrian-Traffic-Control.pdf) |
+| Walkway 60 in; 48 in with 60 in passing space every 200 ft | 60 in from 11th ed. Fig. 6P-28 (town copy); 48 in fallback is MoDOT/Maine practice, **federal text not seen** | [Telluride copy of Fig. 6P-28](https://www.telluride-co.gov/DocumentCenter/View/14261/Figure-6P-28-Sidewalk-Detour-or-Diversion-TA-28), [MoDOT TA-28S](https://epg.modot.org/forms/general_files/TS/Typical_Applications/TA-28S.pdf) |
+
 To finish: allow the host `mutcd.fhwa.dot.gov` (and `www.in.gov` for Indiana's 11th-ed. Part 6
 copy) in the environment, then read Part 6 and close every "not yet confirmed" line.
