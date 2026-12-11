@@ -134,7 +134,7 @@ test('webhook signature rejects stale timestamps', () => {
 test('public pages, extract endpoint and static safety', async () => {
   const { call, close } = await start();
   try {
-    for (const p of ['/', '/tools/coi-checker', '/tools/coi-request-letter', '/tools/coi-tracking-spreadsheet', '/downloads/coi-tracking-template.csv', '/guides/how-to-read-an-acord-25', '/guides/certificate-holder-vs-additional-insured', '/app/', '/sitemap.xml', '/robots.txt']) {
+    for (const p of ['/', '/tools/coi-checker', '/tools/coi-request-letter', '/tools/coi-tracking-spreadsheet', '/downloads/coi-tracking-template.csv', '/guides/how-to-read-an-acord-25', '/guides/certificate-holder-vs-additional-insured', '/guides/waiver-of-subrogation', '/app/', '/sitemap.xml', '/robots.txt']) {
       assert.equal((await call('GET', p)).status, 200, p);
     }
     assert.equal((await call('GET', '/nope')).status, 404);
@@ -222,4 +222,22 @@ test('CSV import: template, round trip from export, dedupe, free limit', async (
     const r = (await b.call('POST', '/api/vendors/import', rows, { 'content-type': 'text/csv' })).json;
     assert.deepEqual([r.added, r.overLimit], [5, 2]);
   } finally { b.close(); }
+});
+
+test('chase list: non-compliant vendors with upload links, requested date', async () => {
+  const { call, close } = await start();
+  try {
+    await call('POST', '/api/signup', { email: 'gc@example.com', password: 'longenough' });
+    const good = (await call('POST', '/api/vendors', { name: 'Good Co' })).json;
+    await call('POST', `/api/vendors/${good.id}/certs`, pdf('good.pdf'), { 'content-type': 'application/pdf' });
+    const exp = (await call('POST', '/api/vendors', { name: 'Old Co' })).json;
+    await call('POST', `/api/vendors/${exp.id}/certs`, pdf('expired.pdf'), { 'content-type': 'application/pdf' });
+    await call('POST', '/api/vendors', { name: 'Nothing Yet' });
+    const c = (await call('GET', '/api/chase')).json.vendors;
+    assert.deepEqual(c.map(v => [v.name, v.status]), [['Old Co', 'expired'], ['Nothing Yet', 'missing']]);
+    assert.ok(c.every(v => /\/u\/[\w-]{20,}$/.test(v.uploadUrl)));
+    assert.equal((await call('GET', '/api/chase')).json.vendors[0].uploadUrl, c[0].uploadUrl, 'links are stable');
+    assert.equal((await call('POST', `/api/vendors/${exp.id}/requested`)).json.last_requested, '2026-12-11');
+    assert.equal((await call('GET', `/api/vendors/${exp.id}`)).json.last_requested, '2026-12-11');
+  } finally { close(); }
 });

@@ -18,5 +18,8 @@ Things only MC can do. Ordered by unblock value.
    parsing misses core fields.
 6. **Search Console + directory listings** once live: Google Search Console, then free listings on
    Capterra / GetApp / G2 / AlternativeTo (buyers compare COI tools there).
-7. **Legal pages.** Terms of service and privacy policy reviewed by someone qualified before taking
+7. **Email provider (later).** To send expiration digests automatically we need a transactional
+   email service account (e.g. Postmark, Resend, SES) and a sending domain. Until then everything is
+   draft-and-copy from the user's own mailbox.
+8. **Legal pages.** Terms of service and privacy policy reviewed by someone qualified before taking
    money (we store customers' vendors' insurance PDFs).

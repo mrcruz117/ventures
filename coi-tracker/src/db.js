@@ -36,6 +36,7 @@ export function openDb(file) {
     db.exec('ALTER TABLE vendors ADD COLUMN upload_token TEXT');
     db.exec('CREATE UNIQUE INDEX IF NOT EXISTS vendors_token ON vendors(upload_token)');
   }
+  if (!cols.includes('last_requested')) db.exec('ALTER TABLE vendors ADD COLUMN last_requested TEXT');
   const ccols = db.prepare('PRAGMA table_info(certs)').all().map(c => c.name);
   if (!ccols.includes('source')) db.exec("ALTER TABLE certs ADD COLUMN source TEXT NOT NULL DEFAULT 'owner'");
   return db;

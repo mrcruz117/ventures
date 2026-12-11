@@ -72,6 +72,8 @@ async function loadVendors() {
   const stat = (k, n, label) => `<button class="stat ${filter === k ? 'active' : ''}" data-f="${k}"><b>${n}</b><span>${label}</span></button>`;
   $('#stats').innerHTML = stat('all', total, 'All vendors') + stat('expired', c.expired, 'Expired') + stat('noncompliant', c.noncompliant + c.missing, 'Non-compliant / missing') + stat('expiring', c.expiring, 'Expiring soon') + stat('ok', c.ok, 'Compliant');
   $('#stats').querySelectorAll('.stat').forEach(b => b.onclick = () => { filter = b.dataset.f; loadVendors(); });
+  const todo = c.expired + c.noncompliant + c.missing + c.expiring;
+  $('#openChase').textContent = todo ? `Chase list (${todo})` : 'Chase list';
   const lim = d.limits.vendors;
   $('#planInfo').textContent = lim != null ? `Free plan: ${total} of ${lim} vendors` : '';
   render();
@@ -91,7 +93,7 @@ function render() {
     return `<tr>
       <td><strong>${esc(v.name)}</strong>${v.trade ? `<br><span class="muted">${esc(v.trade)}</span>` : ''}</td>
       <td data-label="Status"><span class="pill s-${v.status}">${STATUS_LABEL[v.status]}</span>${v.cert && !v.cert.reviewed ? `<br><span class="pill s-expiring" style="margin-top:4px">${v.cert.source === 'vendor' ? 'New upload: review' : 'Needs review'}</span>` : ''}</td>
-      <td data-label="Next expiration">${fmtDate(v.nextExpiry)}</td>
+      <td data-label="Next expiration">${fmtDate(v.nextExpiry)}${v.last_requested ? `<br><span class="hint">Requested ${fmtDate(v.last_requested)}</span>` : ''}</td>
       <td>${probs.length ? `<ul class="issues">${probs.slice(0, 3).map(i => `<li class="${i.level}">${esc(i.msg)}</li>`).join('')}${probs.length > 3 ? `<li class="note">+${probs.length - 3} more</li>` : ''}</ul>` : '<span class="muted">No problems found</span>'}</td>
       <td><button class="btn small secondary" data-open="${v.id}">Open</button></td></tr>`;
   }).join('') || '<tr><td colspan="5" class="muted">No vendors match.</td></tr>';
@@ -126,6 +128,7 @@ function newVendor() {
   $('#vErr').textContent = '';
   $('#vSave').textContent = 'Save and add certificate';
   $('#certSection').classList.add('hidden');
+  $('#vDetails').open = true; $('#vDeleteRow').classList.add('hidden');
   dlg.showModal(); $('#v_name').focus();
 }
 $('#addVendor').onclick = newVendor; $('#addVendor2').onclick = newVendor;
@@ -136,6 +139,8 @@ async function openVendor(id) {
   for (const k of ['name', 'trade', 'contact', 'email', 'notes']) $('#v_' + k).value = current[k] || '';
   $('#vErr').textContent = ''; $('#vSave').textContent = 'Save vendor';
   $('#certSection').classList.remove('hidden');
+  $('#vDeleteRow').classList.remove('hidden');
+  if (!dlg.open) $('#vDetails').open = false;
   $('#reviewForm').classList.add('hidden'); $('#upMsg').textContent = '';
   renderVendorStatus();
   if (!dlg.open) dlg.showModal();
@@ -256,8 +261,55 @@ function fillLetter() {
   $('#l_subject').value = d.subject; $('#l_body').value = d.body; syncMailto();
 }
 function syncMailto() { $('#l_mailto').href = mailtoLink(current.email, { subject: $('#l_subject').value, body: $('#l_body').value }); }
+async function markRequested(v) {
+  try { const r = await api(`/api/vendors/${v.id}/requested`, { method: 'POST' }); v.last_requested = r.last_requested; } catch {}
+}
+$('#l_mailto').addEventListener('click', () => markRequested(current));
 $('#l_kind').onchange = fillLetter; $('#l_subject').oninput = syncMailto; $('#l_body').oninput = syncMailto;
-$('#l_copy').onclick = async () => { await navigator.clipboard.writeText(`Subject: ${$('#l_subject').value}\n\n${$('#l_body').value}`).catch(() => {}); $('#l_copy').textContent = 'Copied'; setTimeout(() => $('#l_copy').textContent = 'Copy text', 1500); };
+$('#l_copy').onclick = async () => { markRequested(current); await navigator.clipboard.writeText(`Subject: ${$('#l_subject').value}\n\n${$('#l_body').value}`).catch(() => {}); $('#l_copy').textContent = 'Copied'; setTimeout(() => $('#l_copy').textContent = 'Copy text', 1500); };
+
+
+// ---------- chase list ----------
+const cdlg = $('#chaseDlg');
+let chase = [];
+const kindFor = v => v.status === 'missing' ? 'request' : (v.status === 'expired' || v.status === 'expiring') ? 'renewal' : 'deficiency';
+const draftFor = v => draftEmail(kindFor(v), { uploadUrl: v.uploadUrl, vendorName: v.name, contactName: v.contact, company: me.company, holderName: me.company, issues: v.status === 'missing' ? [] : v.issues.filter(i => i.level !== 'note').map(i => i.msg), req: me.requirements });
+$('#openChase').onclick = async () => {
+  chase = (await api('/api/chase')).vendors;
+  $('#chaseIntro').textContent = chase.length ? `${chase.length} vendor${chase.length === 1 ? ' needs' : 's need'} a certificate request. Each email lists what's wrong and includes their upload link.` : 'Nobody to chase right now. Every vendor shows a compliant certificate.';
+  $('#chaseCopyAll').classList.toggle('hidden', !chase.length);
+  $('#chaseList').innerHTML = chase.map((v, i) => {
+    const d = draftFor(v);
+    const probs = v.issues.filter(x => x.level !== 'note');
+    return `<div class="card" style="margin-bottom:12px;padding:14px">
+      <strong>${esc(v.name)}</strong> <span class="pill s-${v.status}">${STATUS_LABEL[v.status]}</span>
+      ${v.last_requested ? `<span class="hint"> · requested ${fmtDate(v.last_requested)}</span>` : ''}
+      <div class="hint">${esc(v.email || 'No email on file')}</div>
+      <ul class="issues">${probs.slice(0, 3).map(x => `<li class="${x.level}">${esc(x.msg)}</li>`).join('')}</ul>
+      <div class="cta-row" style="margin:10px 0 0"><a class="btn small" data-mail="${i}" href="${esc(mailtoLink(v.email, d))}">Open email</a><button class="btn ghost small" data-copy="${i}">Copy</button></div>
+    </div>`;
+  }).join('');
+  $('#chaseList').querySelectorAll('[data-mail]').forEach(a => a.addEventListener('click', () => markChased(chase[a.dataset.mail], a)));
+  $('#chaseList').querySelectorAll('[data-copy]').forEach(b => b.onclick = async () => {
+    const v = chase[b.dataset.copy], d = draftFor(v);
+    await navigator.clipboard.writeText(`To: ${v.email}\nSubject: ${d.subject}\n\n${d.body}`).catch(() => {});
+    b.textContent = 'Copied'; markChased(v, b);
+  });
+  cdlg.showModal();
+};
+async function markChased(v, el) {
+  await markRequested(v);
+  const hint = el.closest('.card').querySelector('.hint');
+  if (!/requested/.test(el.closest('.card').textContent)) hint.insertAdjacentHTML('beforebegin', `<span class="hint"> · requested ${fmtDate(v.last_requested)}</span>`);
+}
+$('#chaseCopyAll').onclick = async () => {
+  const text = chase.map(v => { const d = draftFor(v); return `To: ${v.email || '(no email on file)'}\nSubject: ${d.subject}\n\n${d.body}`; }).join('\n\n----------------------------------------\n\n');
+  await navigator.clipboard.writeText(text).catch(() => {});
+  for (const v of chase) await markRequested(v);
+  $('#chaseCopyAll').textContent = `Copied ${chase.length} emails`;
+  setTimeout(() => $('#chaseCopyAll').textContent = 'Copy all emails', 2000);
+};
+cdlg.addEventListener('close', () => loadVendors());
 
 // ---------- requirements ----------
 const rdlg = $('#reqDlg');

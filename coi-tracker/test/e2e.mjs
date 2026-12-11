@@ -32,7 +32,7 @@ for (const [label, viewport] of [['desktop', { width: 1280, height: 900 }], ['ph
   const noHScroll = async name => check(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), `${label}: no horizontal scroll on ${name}`);
   const shot = async name => { if (shots) await page.screenshot({ path: path.join(shots, `${label}-${name}.png`), fullPage: true }); };
 
-  for (const p of ['/', '/guides/how-to-read-an-acord-25', '/guides/certificate-holder-vs-additional-insured', '/tools/coi-tracking-spreadsheet']) {
+  for (const p of ['/', '/guides/how-to-read-an-acord-25', '/guides/certificate-holder-vs-additional-insured', '/tools/coi-tracking-spreadsheet', '/guides/waiver-of-subrogation']) {
     await page.goto(base + p); await noHScroll(p); await shot(p === '/' ? 'home' : 'guide');
   }
 
@@ -115,6 +115,15 @@ for (const [label, viewport] of [['desktop', { width: 1280, height: 900 }], ['ph
   await page.waitForFunction(() => document.querySelectorAll('#vbody tr').length === 3);
   check(true, `${label}: imported vendors listed`);
   await noHScroll('dashboard'); await shot('dashboard');
+  await page.click('#openChase');
+  await page.waitForSelector('#chaseDlg[open]');
+  check((await page.textContent('#chaseList')).includes('Example Plumbing Inc'), `${label}: chase list shows non-compliant vendor`);
+  check((await page.getAttribute('#chaseList [data-mail]', 'href')).includes('%2Fu%2F'), `${label}: chase email has upload link`);
+  await page.click('#chaseList [data-copy]').catch(() => {});
+  await page.waitForFunction(() => /requested/.test(document.querySelector('#chaseList .card').textContent));
+  check(true, `${label}: copying marks vendor requested`);
+  await noHScroll('chase list'); await shot('chase');
+  await page.click('#chaseDlg [data-close]');
   check(errors.length === 0, `${label}: no console errors ${errors.join(' | ')}`);
   await ctx.close();
 }

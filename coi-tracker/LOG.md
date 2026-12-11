@@ -1,5 +1,24 @@
 # Log (newest first)
 
+## 2026-12-11 · Iteration 4: chase list, dialog layout, waiver guide
+
+Shipped
+- Chase list: one screen with every expired / missing / non-compliant / expiring vendor, each with
+  a ready email (issues + upload link), "Open email", "Copy", and "Copy all emails". Sending or
+  copying records a "Requested <date>" shown on the dashboard. Button shows the count.
+- Vendor dialog: certificate status and actions first; vendor details collapse for existing vendors.
+- New sourced guide: "Waiver of subrogation" (SUBR WVD, GL vs WC waivers, state variation).
+- Tests: 27 unit/API + e2e (desktop/390px) incl. the chase list; all passing.
+
+Next
+- Emailed expiration digest once MC picks an email provider (see NEEDS-YOU). Meanwhile: an
+  in-app "what changed this week" summary on the dashboard.
+- Per-project requirements (different limits per job) + vendor-project assignment.
+- Endorsement attachments (store AI/WOS endorsement PDFs alongside the certificate).
+- Parser hardening with real ACORD 25 samples (NEEDS-YOU #1).
+- Accessibility pass (focus order in dialogs, labels on icon-less buttons), basic security
+  headers review (CSP).
+
 ## 2026-12-11 · Iteration 3: CSV import + spreadsheet template page
 
 Shipped

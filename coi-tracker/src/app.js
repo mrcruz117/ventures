@@ -261,6 +261,30 @@ export function createApp({ db, today = () => new Date().toISOString().slice(0, 
   });
 
 
+
+  // ---- chase list: everyone who needs a request, with upload links ready ----
+  const ensureToken = v => {
+    if (v.upload_token) return v.upload_token;
+    const token = crypto.randomBytes(18).toString('base64url');
+    db.prepare('UPDATE vendors SET upload_token = ? WHERE id = ?').run(token, v.id);
+    return token;
+  };
+  route('GET', '/api/chase', true, (req, res, acct) => {
+    const rank = { expired: 0, missing: 1, noncompliant: 2, expiring: 3 };
+    const list = q.vendors.all(acct.id).map(v => {
+      const view = vendorView(v, acct);
+      if (view.status === 'ok') return null;
+      return { ...view, uploadUrl: `${baseUrl}/u/${ensureToken(v)}` };
+    }).filter(Boolean).sort((a, b) => rank[a.status] - rank[b.status] || (a.nextExpiry || '9').localeCompare(b.nextExpiry || '9'));
+    return { vendors: list };
+  });
+  route('POST', '/api/vendors/:id/requested', true, (req, res, acct, p) => {
+    getVendor(p.id, acct);
+    const d = today();
+    db.prepare('UPDATE vendors SET last_requested = ? WHERE id = ?').run(d, Number(p.id));
+    return { last_requested: d };
+  });
+
   // ---- vendor upload links: a sub (or their agent) uploads a renewed certificate without an account ----
   const uploadRate = new Map();
   route('POST', '/api/vendors/:id/upload-link', true, async (req, res, acct, p) => {
