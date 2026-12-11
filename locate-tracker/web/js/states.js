@@ -153,7 +153,14 @@ export const STATES = {
       text: 'Check positive response by ticket number on Texas811 before digging.',
       sources: [{ title: 'Texas811: Positive response', url: 'https://texas811.org/positive-response' }],
     },
-    tolerance: { status: 'unverified', text: 'Not yet verified for Texas.', sources: [] },
+    tolerance: {
+      status: 'excerpt',
+      text: 'For pipelines (Railroad Commission rule): half the pipe\'s nominal diameter plus at least 18 inches on either side of its outside edge. Texas811 notes the one-call law itself sets no zone, and industry best practice is 18 inches either side of the mark. Hand dig inside it.',
+      sources: [
+        { title: '16 Tex. Admin. Code § 18.2 definitions (Cornell LII copy)', url: 'https://www.law.cornell.edu/regulations/texas/16-Tex-Admin-Code-SS-18-2' },
+        { title: 'Texas811 FAQ', url: 'https://www.texas811.org/faq' },
+      ],
+    },
     conflicts: [
       'Ticket life: 14 calendar days (Texas Gas Service, 2026) vs 14 working days (RRC brochure, older Texas Gas Service page). The calculator uses the earlier, calendar-day date.',
       'A 2000 Attorney General opinion read the statute as requiring new notice if excavation does not start within 14 days of notice.',
@@ -222,14 +229,17 @@ export const STATES = {
     },
     maxAdvance: { status: 'unverified', text: 'Not yet verified.', sources: [] },
     life: {
-      kind: 'unverified', status: 'unverified',
-      text: 'Ticket life not yet verified from an official source. Enter the expiration printed on your ticket; this tool will not guess it.',
-      sources: [{ title: 'NC811: The life of a ticket', url: 'https://nc811.org/the-life-of-a-ticket/' }],
+      kind: 'calendarDays', n: 28, from: 'notified', status: 'excerpt',
+      text: 'New excavation/demolition notices are valid for 28 calendar days, including the legal start date, weekends and holidays. (Older NC811 material said 15 working days; the July 2026 guide says 28 calendar days.) This tool counts the 28 days from the day you give notice, the earlier reading.',
+      sources: [
+        { title: 'NC811 Remote Ticket Entry User Guide (July 9, 2026)', url: 'https://nc811.org/wp-content/uploads/2026/07/July-9-2026-Updated-Remote-Ticket-Entry-User-Guide.pdf' },
+        { title: 'N.C.G.S. § 87-122 (ncleg.gov)', url: 'https://ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_87/GS_87-122.html' },
+      ],
     },
     renew: {
-      kind: 'unverified', status: 'excerpt',
-      text: 'NC811\'s guide says tickets for longer work must be updated no less than 3 full working days before the 28th calendar day, until the excavation is complete.',
-      sources: [{ title: 'NC811 Remote Ticket Entry User Guide (2026)', url: 'https://nc811.org/wp-content/uploads/2026/03/Remote-Ticket-Entry-User-Guide.pdf' }],
+      kind: 'businessDaysBefore', n: 3, status: 'excerpt',
+      text: 'For longer work, update the ticket no less than 3 full working days before the 28th calendar day, and keep doing so until the excavation is complete.',
+      sources: [{ title: 'NC811 Remote Ticket Entry User Guide (July 9, 2026)', url: 'https://nc811.org/wp-content/uploads/2026/07/July-9-2026-Updated-Remote-Ticket-Entry-User-Guide.pdf' }],
     },
     positiveResponse: {
       status: 'excerpt',
@@ -237,6 +247,132 @@ export const STATES = {
       sources: [{ title: 'NC811 Remote Ticket Entry User Guide (July 2026)', url: 'https://nc811.org/wp-content/uploads/2026/07/July-9-2026-Updated-Remote-Ticket-Entry-User-Guide.pdf' }],
     },
     tolerance: { status: 'unverified', text: 'Not yet verified for North Carolina.', sources: [] },
+    conflicts: [],
+  },
+  OH: {
+    code: 'OH',
+    name: 'Ohio',
+    slug: 'ohio',
+    center: 'OHIO811 (Ohio Utilities Protection Service)',
+    centerUrl: 'https://oups.org/',
+    tz: 'America/New_York',
+    holidays: CAUTIOUS_HOLIDAYS,
+    wait: {
+      kind: 'fullWorkingDays', n: 2, excludeNoticeDay: true, status: 'excerpt',
+      text: 'Since House Bill 227 (effective June 9, 2026), utilities have at least 2 working days, not counting the day of notification, to mark before you dig. (Before that: at least 48 hours.)',
+      sources: [
+        { title: 'Ohio Rev. Code § 3781.29 (codes.ohio.gov, 6-9-2026)', url: 'https://codes.ohio.gov/ohio-revised-code/section-3781.29/6-9-2026' },
+        { title: 'OHIO811: Understanding HB 227', url: 'https://oups.org/wp-content/uploads/2026/03/Understanding-HB-227_Summary-Outline_03182026.pdf' },
+      ],
+    },
+    maxAdvance: {
+      status: 'excerpt',
+      text: 'HB 227 replaced the old "no more than 10 working days ahead" rule with a requirement to start work within 16 calendar days of notifying OHIO811.',
+      sources: [{ title: 'OHIO811: Understanding HB 227', url: 'https://oups.org/wp-content/uploads/2026/03/Understanding-HB-227_Summary-Outline_03182026.pdf' }],
+    },
+    life: {
+      kind: 'startWithin', n: 16, from: 'notified', status: 'excerpt',
+      text: 'If excavation does not begin within 16 calendar days of notification, stop and notify OHIO811 again. Once work has started, the ticket stays good while the markings last; if markings are destroyed or removed before the project is done, the ticket is no longer valid and you must notify again (ORC 3781.31(B)).',
+      sources: [
+        { title: 'OHIO811 FAQ: When does an 811 ticket expire in Ohio?', url: 'https://oups.org/faq-items/when-does-an-811-ticket-expire-in-ohio/' },
+        { title: 'Ohio Rev. Code § 3781.28 (codes.ohio.gov)', url: 'https://codes.ohio.gov/ohio-revised-code/section-3781.28' },
+      ],
+    },
+    renew: {
+      kind: 'none', status: 'excerpt',
+      text: 'No fixed renewal date once work has started. Notify OHIO811 again if you miss the 16-day start window or if the markings are lost.',
+      sources: [{ title: 'OHIO811 FAQ: When does an 811 ticket expire in Ohio?', url: 'https://oups.org/faq-items/when-does-an-811-ticket-expire-in-ohio/' }],
+    },
+    positiveResponse: { status: 'unverified', text: 'Not yet verified for Ohio.', sources: [] },
+    tolerance: {
+      status: 'excerpt',
+      text: '18 inches, per a 2017 federal summary of ORC 3781.29(D). Not yet confirmed against the current (2026) statute text.',
+      sources: [{ title: 'PHMSA Ohio state law summary (2017)', url: 'https://primis.phmsa.dot.gov/comm/StateDamagePrevention/State%20DP%20Law%20Summary/Ohio%20State_DP_Law_Summary_%2020170807.pdf' }],
+    },
+    conflicts: ['Ohio\'s rules changed on June 9, 2026 (HB 227). Older guides still show the 48-hour / 10-working-day rules. This tool uses the 2026 rules.'],
+  },
+
+  AZ: {
+    code: 'AZ',
+    name: 'Arizona',
+    slug: 'arizona',
+    center: 'Arizona 811 (Blue Stake)',
+    centerUrl: 'https://www.arizona811.com/',
+    tz: 'America/Phoenix',
+    holidays: CAUTIOUS_HOLIDAYS,
+    wait: {
+      kind: 'fullWorkingDays', n: 2, excludeNoticeDay: true, status: 'excerpt',
+      text: 'Operators must mark as promptly as practical, and no later than 2 working days after your request (10 working days for apartment and mobile home park landlords). This tool uses 2 working days, not counting the request day.',
+      sources: [{ title: 'A.R.S. § 40-360.22 (azleg.gov)', url: 'https://azleg.gov/ars/40/00360-22.htm' }],
+    },
+    maxAdvance: { status: 'unverified', text: 'Not yet verified.', sources: [] },
+    life: {
+      kind: 'workingDays', n: 15, from: 'marked', status: 'excerpt',
+      text: 'Markings are valid for 15 working days from the date of marking. This tool counts from the day you call (which is on or before the marking date), so its date can only be early, never late.',
+      sources: [
+        { title: 'A.R.S. § 40-360.22 (azleg.gov)', url: 'https://azleg.gov/ars/40/00360-22.htm' },
+        { title: 'PHMSA Arizona state law summary (2017)', url: 'https://primis.phmsa.dot.gov/comm/StateDamagePrevention/State%20DP%20Law%20Summary/Arizona%20State_DP_Law_Summary_%2020170807.pdf' },
+      ],
+      caveat: '2026 bill SB 1137 would add large-project rules; enactment not confirmed.',
+    },
+    renew: {
+      kind: 'businessDaysBefore', n: 2, status: 'excerpt',
+      text: 'If digging will run past the 15 working days, notify at least 2 working days before the marks expire.',
+      sources: [{ title: 'A.R.S. § 40-360.22 (azleg.gov)', url: 'https://azleg.gov/ars/40/00360-22.htm' }],
+    },
+    positiveResponse: { status: 'unverified', text: 'Not yet verified for Arizona.', sources: [] },
+    tolerance: {
+      status: 'excerpt',
+      text: '24 inches or less from a facility marked with stakes or paint.',
+      sources: [
+        { title: 'A.R.S. § 40-360.21 definitions (azleg.gov)', url: 'https://azleg.gov/ars/40/00360-21.htm' },
+        { title: 'PHMSA Arizona state law summary (2017)', url: 'https://primis.phmsa.dot.gov/comm/StateDamagePrevention/State%20DP%20Law%20Summary/Arizona%20State_DP_Law_Summary_%2020170807.pdf' },
+      ],
+    },
+    conflicts: [],
+  },
+
+  PA: {
+    code: 'PA',
+    name: 'Pennsylvania',
+    slug: 'pennsylvania',
+    center: 'Pennsylvania One Call (PA811)',
+    centerUrl: 'https://www.pa1call.org/',
+    tz: 'America/New_York',
+    holidays: CAUTIOUS_HOLIDAYS,
+    wait: {
+      kind: 'fullWorkingDays', n: 3, excludeNoticeDay: true, status: 'excerpt',
+      text: 'Routine notice must be at least 3 and no more than 10 business days before excavation (complex projects: at least 10 business days). This tool does not count the day you call.',
+      sources: [
+        { title: '73 P.S. § 180 (Act 287), FindLaw copy', url: 'https://codes.findlaw.com/pa/title-73-ps-trade-and-commerce/pa-st-sect-73-180/' },
+        { title: 'PennDOT: PA One Call information', url: 'https://www.penndot.gov/ProjectAndPrograms/RoadDesignEnvironment/RoadDesign/Right-ofWayandUtilities/UtilityRelocation/Documents/PA-One-Call-Information.pdf' },
+      ],
+    },
+    maxAdvance: {
+      kind: 'businessDays', n: 10, status: 'excerpt',
+      text: 'No more than 10 business days before excavation for routine work.',
+      sources: [{ title: '73 P.S. § 180 (Act 287), FindLaw copy', url: 'https://codes.findlaw.com/pa/title-73-ps-trade-and-commerce/pa-st-sect-73-180/' }],
+    },
+    life: {
+      kind: 'none', status: 'excerpt',
+      text: 'The law sets no fixed ticket life, and you do not have to re-notify every 10 days. If markings are compromised, re-notify and wait another 3 working days.',
+      sources: [
+        { title: 'PA Dept. of Labor & Industry: Underground utility line protection FAQ', url: 'https://www.dli.pa.gov/Individuals/Labor-Management-Relations/llc/Pages/Underground-Utility-Line-Protection-FAQs.aspx' },
+        { title: 'PHMSA Pennsylvania state law summary (2017)', url: 'https://primis.phmsa.dot.gov/Comm/StateDamagePrevention/State%20DP%20Law%20Summary/Pennsylvania%20State_DP_Law_Summary_%2020170807.pdf' },
+      ],
+      caveat: 'Act 287 was amended in 2017 (Act 50) and 2024 (Act 127); current text not yet read in full.',
+    },
+    renew: {
+      kind: 'none', status: 'excerpt',
+      text: 'No scheduled renewal. Re-notify if marks are destroyed or compromised, then wait 3 more working days.',
+      sources: [{ title: 'PA Dept. of Labor & Industry FAQ', url: 'https://www.dli.pa.gov/Individuals/Labor-Management-Relations/llc/Pages/Underground-Utility-Line-Protection-FAQs.aspx' }],
+    },
+    positiveResponse: { status: 'unverified', text: 'Not yet verified for Pennsylvania.', sources: [] },
+    tolerance: {
+      status: 'excerpt',
+      text: '18 inches (per a 2017 federal summary of Act 287).',
+      sources: [{ title: 'PHMSA Pennsylvania state law summary (2017)', url: 'https://primis.phmsa.dot.gov/Comm/StateDamagePrevention/State%20DP%20Law%20Summary/Pennsylvania%20State_DP_Law_Summary_%2020170807.pdf' }],
+    },
     conflicts: [],
   },
 };

@@ -38,7 +38,7 @@ textarea { min-height: 110px; font-family: ui-monospace, Menlo, monospace; font-
 .badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 13px; font-weight: 700; }
 .s-clear, .s-noexpiry { background: var(--ok-bg); color: var(--ok); }
 .s-waiting, .s-pending, .s-check, .s-renew, .s-unknown { background: var(--warn-bg); color: var(--warn); }
-.s-expired, .s-conflict { background: var(--bad-bg); color: var(--bad); }
+.s-expired, .s-conflict, .s-startwindow { background: var(--bad-bg); color: var(--bad); }
 .ticket h3 { margin: 6px 0 2px; font-size: 18px; }
 .ticket .meta { color: var(--muted); font-size: 14px; }
 .dates { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0; }
@@ -68,3 +68,6 @@ table.rules th { width: 28%; }
 footer { max-width: 880px; margin: 32px auto; padding: 0 16px; color: var(--muted); font-size: 13px; }
 .hidden { display: none !important; }
 .price { font-size: 32px; font-weight: 800; }
+header.top .logo { white-space: nowrap; }
+header.top nav { align-items: center; }
+@media (max-width: 560px) { .hide-sm { display: none; } header.top nav { gap: 10px; font-size: 14px; } }

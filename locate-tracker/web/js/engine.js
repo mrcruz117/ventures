@@ -58,7 +58,27 @@ export function lastValidDay(state, notifiedAt) {
   const l = state.life;
   if (!l || l.kind === 'unverified' || l.status === 'unverified') return null;
   if (l.kind === 'calendarDays') return addDays(startOfDay(notifiedAt), l.n - 1);
+  if (l.kind === 'workingDays') {
+    // Count weekdays after the notice day, ignoring holidays: fewer non-working days gives the
+    // earliest possible expiry, which is the safe direction for a ticket life.
+    let d = startOfDay(notifiedAt);
+    let counted = 0;
+    while (counted < l.n) {
+      d = addDays(d, 1);
+      if (dow(d) !== 0 && dow(d) !== 6) counted++;
+    }
+    return d;
+  }
+  if (l.kind === 'startWithin' || l.kind === 'none') return null;
   throw new Error(`unknown life kind ${l.kind}`);
+}
+
+// For states where the ticket stays good once work starts, but work must start within a window
+// (e.g. Ohio: 16 calendar days). Notice day counted as day 1, the earlier reading.
+export function startBy(state, notifiedAt) {
+  const l = state.life;
+  if (!l || l.kind !== 'startWithin' || l.status === 'unverified') return null;
+  return addDays(startOfDay(notifiedAt), l.n - 1);
 }
 
 // The date by which the crew should renew to avoid a gap. Uses the state's rule when it has
@@ -87,7 +107,7 @@ export function computeDeadlines(stateCode, notifiedAtStr) {
   const start = legalStart(state, notifiedAt);
   const last = lastValidDay(state, notifiedAt);
   const renew = renewBy(state, last, notifiedAt);
-  return { state, notifiedAt, start, lastValidDay: last, renewBy: renew };
+  return { state, notifiedAt, start, lastValidDay: last, renewBy: renew, startBy: startBy(state, notifiedAt) };
 }
 
 // Ticket status for the tracker. Dates printed on the ticket override computed estimates.
@@ -109,17 +129,40 @@ export function ticketStatus(ticket, nowStr) {
     start, startSource: printedStart ? 'ticket' : start ? 'estimate' : null,
     lastValidDay: lastDay, expirySource: printedExp ? 'ticket' : lastDay ? 'estimate' : null,
     renewBy: renew,
+    startBy: printedExp ? null : est.startBy,
+    noExpiryRule: !printedExp && est.state.life.kind === 'none',
     daysLeft: lastDay ? daysBetween(now, lastDay) : null,
     pending: pending.length, conflicts: conflicts.length, responses: responses.length,
   };
 
   if (lastDay && startOfDay(now) > lastDay) return { ...out, code: 'expired', label: 'Expired - do not dig', canDig: false };
+  if (out.startBy && !ticket.workStarted && startOfDay(now) > out.startBy) return { ...out, code: 'startwindow', label: 'Start window passed - notify 811 again', canDig: false };
   if (!start) return { ...out, code: 'unknown', label: 'Enter the start date from your ticket', canDig: false };
   if (now < start) return { ...out, code: 'waiting', label: 'Waiting period - do not dig yet', canDig: false };
   if (conflicts.length) return { ...out, code: 'conflict', label: 'Problem with a response - call the operator', canDig: false };
   if (!responses.length) return { ...out, code: 'check', label: 'Check positive responses before digging', canDig: false };
   if (pending.length) return { ...out, code: 'pending', label: `${pending.length} response${pending.length > 1 ? 's' : ''} still pending`, canDig: false };
+  if (!lastDay && (out.startBy || out.noExpiryRule)) return { ...out, code: 'clear', label: 'All clear to dig', canDig: true };
   if (!lastDay) return { ...out, code: 'noexpiry', label: 'Clear - enter expiration from your ticket', canDig: true };
   if (renew && startOfDay(now) >= renew) return { ...out, code: 'renew', label: 'Renew now', canDig: true };
   return { ...out, code: 'clear', label: 'All clear to dig', canDig: true };
+}
+
+// Short human description of a state's ticket life, for tables and page titles.
+export function lifeSummary(state) {
+  const l = state.life;
+  if (!l || l.status === 'unverified' || l.kind === 'unverified') return 'see your ticket';
+  if (l.kind === 'calendarDays') return `${l.n} calendar days`;
+  if (l.kind === 'workingDays') return `${l.n} working days${l.from === 'marked' ? ' from marking' : ''}`;
+  if (l.kind === 'startWithin') return `start within ${l.n} calendar days`;
+  if (l.kind === 'none') return 'no fixed expiry';
+  return 'see your ticket';
+}
+
+// The third date a crew cares about: last valid day, or start-by, or none.
+export function endDate(s) {
+  if (s.lastValidDay) return { label: 'Last valid day', date: s.lastValidDay, source: s.expirySource };
+  if (s.startBy) return { label: 'Start digging by', date: s.startBy, source: 'estimate' };
+  if (s.noExpiryRule) return { label: 'Expires', text: 'No fixed expiry' };
+  return { label: 'Last valid day', text: 'Enter from ticket' };
 }

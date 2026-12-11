@@ -57,6 +57,7 @@ Stripe Checkout is coded; it stays off until `STRIPE_SECRET_KEY`, `STRIPE_PRICE_
 
 ## Roadmap
 1. (done) MVP: 5 states (CA, FL, GA, NC, TX), paste parser, tracker, job-site view, .ics, state pages.
+   (done) OH, AZ, PA; tolerance-zone comparison page.
 2. Verify all rules against official text; add Ohio, Arizona, Pennsylvania, Illinois, New York, etc.
 3. Email forwarding intake + server-side reminders (paid).
 4. Crew sync (shared tickets), photo of marks per ticket.

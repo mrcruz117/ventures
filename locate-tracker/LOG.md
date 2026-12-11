@@ -1,5 +1,30 @@
 # Locate Tracker: log (newest first)
 
+## 2026-12-11: iteration 2, three more states, NC ticket life, start windows
+Shipped:
+- Added Ohio, Arizona, Pennsylvania (8 states now). All rules still "search excerpt, pending
+  official text", each with source and check date.
+  - Ohio uses the HB 227 rules (effective June 9, 2026): 2 working days, and work must start within 16
+    calendar days; once started the ticket lasts while the marks do. Flagged that older guides differ.
+  - Arizona: 2 working days for operators to mark; marks valid 15 working days from marking (we count
+    from the call date, weekends only, so the date is never late); renew 2 working days before.
+  - Pennsylvania: 3-10 business days notice; no fixed ticket life (re-notify if marks are lost).
+- North Carolina ticket life now set: 28 calendar days per NC811's July 2026 guide (older guides: 15
+  working days); update 3 full working days before day 28.
+- Texas tolerance zone: RRC pipeline rule (half diameter + 18 in) and Texas811's note that the one-call
+  law sets none.
+- Engine: working-day ticket lives, "start within N days" windows, "no fixed expiry"; app gets a
+  "Digging has started" checkbox and a "Start window passed - notify 811 again" status.
+- New SEO page: tolerance zone by state. Phone header layout fixed.
+- Tests: 24 unit/server, 46 Playwright checks (desktop + 390px), all passing.
+
+Next:
+- Still open: FL renewal timing, max advance notice (FL, TX, NC, AZ), positive response (OH, AZ, PA),
+  the holiday list for each state.
+- More states: IL, NY, MI, VA, WA, CO, NJ, IN, TN, MO.
+- "What is positive response" explainer; a ticket-life comparison page across all states.
+- Design email-forward intake (needs hosting + email provider; see NEEDS-YOU).
+
 ## 2026-12-11: iteration 1, MVP
 Shipped:
 - PLAN.md (problem, competition, pricing, distribution, risks, roadmap).

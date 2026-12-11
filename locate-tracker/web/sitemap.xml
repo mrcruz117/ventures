@@ -2,9 +2,13 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://locatetracker.example/</loc><lastmod>2026-12-11</lastmod></url>
   <url><loc>https://locatetracker.example/states/</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://locatetracker.example/states/tolerance-zones.html</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://locatetracker.example/states/arizona.html</loc><lastmod>2026-12-11</lastmod></url>
   <url><loc>https://locatetracker.example/states/california.html</loc><lastmod>2026-12-11</lastmod></url>
   <url><loc>https://locatetracker.example/states/florida.html</loc><lastmod>2026-12-11</lastmod></url>
   <url><loc>https://locatetracker.example/states/georgia.html</loc><lastmod>2026-12-11</lastmod></url>
   <url><loc>https://locatetracker.example/states/north-carolina.html</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://locatetracker.example/states/ohio.html</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://locatetracker.example/states/pennsylvania.html</loc><lastmod>2026-12-11</lastmod></url>
   <url><loc>https://locatetracker.example/states/texas.html</loc><lastmod>2026-12-11</lastmod></url>
 </urlset>

@@ -5,7 +5,7 @@ import { writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { STATE_LIST, CHECKED_DATE } from '../web/js/states.js';
-import { computeDeadlines } from '../web/js/engine.js';
+import { computeDeadlines, lifeSummary } from '../web/js/engine.js';
 import { holidayList } from '../web/js/holidays.js';
 import { fmtDate, fmtDateTime } from '../web/js/dates.js';
 
@@ -32,7 +32,7 @@ function page({ title, description, path, body, scripts = '' }) {
 <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-<header class="top"><a class="logo" href="/">Locate<span>Tracker</span></a><nav><a href="/states/">State rules</a><a href="/#pricing">Pricing</a><a class="btn small primary" href="/app.html#/">Open tracker</a></nav></header>
+<header class="top"><a class="logo" href="/">Locate<span>Tracker</span></a><nav><a href="/states/">State rules</a><a class="hide-sm" href="/#pricing">Pricing</a><a class="btn small primary" href="/app.html#/">Open tracker</a></nav></header>
 <main>
 ${body}
 </main>
@@ -60,11 +60,11 @@ function example(st) {
   const r = computeDeadlines(st.code, iso);
   const fdt = (x) => (x.getUTCHours() || x.getUTCMinutes() ? fmtDateTime(x) : fmtDate(x));
   return `<p>Example: you submit a ticket on <b>${fmtDateTime(d)}</b>.
-    ${r.start ? `The earliest you could dig is <b>${fdt(r.start)}</b>` : 'The waiting period is not verified yet'}${r.lastValidDay ? `, and the ticket's last valid day is <b>${fmtDate(r.lastValidDay)}</b>` : `; use the expiration printed on your ticket`}${r.renewBy && r.lastValidDay && +r.renewBy !== +r.lastValidDay ? `. Renew by <b>${fmtDate(r.renewBy)}</b>` : ''}.</p>`;
+    ${r.start ? `The earliest you could dig is <b>${fdt(r.start)}</b>` : 'The waiting period is not verified yet'}${r.lastValidDay ? `, and the ticket's last valid day is <b>${fmtDate(r.lastValidDay)}</b>` : r.startBy ? `, and you must start digging by <b>${fmtDate(r.startBy)}</b> or notify again` : st.life.kind === 'none' ? `; the ticket has no fixed expiry, but re-notify if the marks are lost` : `; use the expiration printed on your ticket`}${r.renewBy && r.lastValidDay && +r.renewBy !== +r.lastValidDay ? `. Renew by <b>${fmtDate(r.renewBy)}</b>` : ''}.</p>`;
 }
 
 function statePage(st) {
-  const lifeShort = st.life.status === 'unverified' ? 'see your ticket' : `${st.life.n} ${st.life.kind === 'calendarDays' ? 'calendar days' : 'days'}`;
+  const lifeShort = lifeSummary(st);
   const title = `How long is an 811 ticket good for in ${st.name}? Expiration & wait time`;
   const description = `${st.name} 811 rules with sources: wait time before digging, ticket life (${lifeShort}), renewal, positive response and tolerance zone. Free calculator.`;
   const hol = holidayList(st.holidays, new Date().getUTCFullYear());
@@ -110,13 +110,32 @@ ${ruleRow('Tolerance zone', st.tolerance)}
 function statesIndex() {
   const rows = STATE_LIST.map((st) => `<tr><th><a href="/states/${st.slug}.html">${esc(st.name)}</a></th>
     <td>${esc(st.wait.status === 'unverified' ? 'Not verified' : st.wait.kind === 'businessHours' ? `${st.wait.n} hours (excl. weekends/holidays)` : `${st.wait.n} full working days`)}</td>
-    <td>${esc(st.life.status === 'unverified' ? 'See ticket (not verified)' : `${st.life.n} calendar days`)}${st.conflicts.length ? ' <span class="tag conflict">disputed</span>' : ''}</td></tr>`).join('');
+    <td>${esc(lifeSummary(st))}${st.conflicts.length ? ' <span class="tag conflict">disputed</span>' : ''}</td></tr>`).join('');
   const body = `
 <h1>811 ticket rules by state</h1>
 <p class="lede">Wait times and ticket expiration for each state, with the source for every rule. More states coming.</p>
 <table class="rules"><tr><th>State</th><th>Wait before digging</th><th>Ticket life</th></tr>${rows}</table>
+<p><a href="/states/tolerance-zones.html">Compare tolerance zones by state →</a></p>
 <p class="note">Rules checked ${CHECKED_DATE}. Most are confirmed from search excerpts of the statute or one-call center pages, and are being re-checked against the full official text. Each state page shows the status of every rule.</p>`;
   return page({ title: '811 ticket expiration and wait times by state', description: 'How long an 811 locate ticket is good for, and how long to wait before digging, state by state, with sources.', path: '/states/', body });
+}
+
+function tolerancePage() {
+  const rows = STATE_LIST.map((st) => `<tr><th><a href="/states/${st.slug}.html">${esc(st.name)}</a></th><td>${esc(st.tolerance.text)}
+    <div class="src"><span class="tag ${st.tolerance.status}">${STATUS_LABEL[st.tolerance.status]}</span> ${st.tolerance.sources.map((x) => `<a href="${esc(x.url)}" rel="nofollow noopener" target="_blank">${esc(x.title)}</a>`).join(' · ') || 'No source yet'}</div></td></tr>`).join('');
+  const body = `
+<p class="note"><a href="/states/">All states</a> › Tolerance zones</p>
+<h1>Tolerance zone by state: how close can you dig to a marked line?</h1>
+<p class="lede">The tolerance zone is the strip on each side of a utility mark where you must expose the line by hand (or soft-dig/vacuum) before using power equipment. Its width is set by state law and differs between states.</p>
+<table class="rules"><tr><th>State</th><th>Tolerance zone</th></tr>${rows}</table>
+<h2>What the zone means on site</h2>
+<ul>
+  <li>Measure from the <b>outside edge</b> of the mark (or of the facility, depending on the state's wording), on <b>both sides</b>.</li>
+  <li>Inside the zone, find the line with hand tools, potholing or vacuum excavation before any machine digging.</li>
+  <li>Marks only show where the line is horizontally. They tell you nothing about depth.</li>
+</ul>
+<div class="card okbox"><p>Keep each ticket's tolerance zone, utility responses and expiration on your phone.</p><a class="btn primary" href="/app.html#/new">Track a ticket free</a></div>`;
+  return page({ title: 'Tolerance zone by state: 811 marking tolerance (18 vs 24 inches)', description: 'How wide the 811 tolerance zone is in each state, with the source for each rule, and what you must do inside it.', path: '/states/tolerance-zones.html', body });
 }
 
 function landing() {
@@ -162,7 +181,8 @@ function write(rel, content) {
 write('index.html', landing());
 write('states/index.html', statesIndex());
 for (const st of STATE_LIST) write(`states/${st.slug}.html`, statePage(st));
-const urls = ['/', '/states/', ...STATE_LIST.map((s) => `/states/${s.slug}.html`)];
+write('states/tolerance-zones.html', tolerancePage());
+const urls = ['/', '/states/', '/states/tolerance-zones.html', ...STATE_LIST.map((s) => `/states/${s.slug}.html`)];
 write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${BASE}${u}</loc><lastmod>${CHECKED_DATE}</lastmod></url>`).join('\n')}\n</urlset>\n`);
 write('robots.txt', `User-agent: *\nAllow: /\nDisallow: /app.html\nSitemap: ${BASE}/sitemap.xml\n`);
 console.log(`built ${urls.length} pages for ${BASE}`);

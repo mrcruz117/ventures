@@ -17,7 +17,7 @@ test('every rule has a status and sources unless unverified', () => {
       if (r.status !== 'unverified') assert.ok(r.sources.length > 0, `${s.code}.${key} needs a source`);
       for (const src of r.sources) assert.match(src.url, /^https:\/\//);
     }
-    if (s.conflicts.length) assert.ok(['wait', 'life'].some((k) => s[k].status === 'conflict'), `${s.code} conflict flagged`);
+    for (const c of s.conflicts) assert.ok(c.length > 20, `${s.code} conflict explained`);
   }
 });
 
@@ -70,11 +70,38 @@ test('GA: 3 business days wait, renew 3 business days before expiry', () => {
   assert.equal(ymd(r.renewBy), '2026-03-26'); // Tue 31 -> Mon 30, Fri 27, Thu 26
 });
 
-test('NC: unverified ticket life is never guessed', () => {
+test('NC: 28 calendar days, update 3 working days before the 28th day', () => {
   const r = d('NC', '2026-03-02T08:00');
   assert.equal(ymd(r.start), '2026-03-06');
+  assert.equal(ymd(r.lastValidDay), '2026-03-29'); // Sun
+  assert.equal(ymd(r.renewBy), '2026-03-25'); // Fri 27, Thu 26, Wed 25
+});
+
+test('OH: 2 working days, must start within 16 calendar days, then no fixed expiry', () => {
+  const r = d('OH', '2026-03-02T08:00');
+  assert.equal(ymd(r.start), '2026-03-05');
   assert.equal(r.lastValidDay, null);
-  assert.equal(r.renewBy, null);
+  assert.equal(ymd(r.startBy), '2026-03-17');
+  const t = { state: 'OH', notifiedAt: '2026-03-02T08:00', responses: [{ name: 'gas', status: 'clear' }] };
+  assert.equal(ticketStatus(t, '2026-03-10T08:00').code, 'clear');
+  assert.equal(ticketStatus(t, '2026-03-18T08:00').code, 'startwindow');
+  t.workStarted = true;
+  assert.equal(ticketStatus(t, '2026-04-30T08:00').code, 'clear');
+});
+
+test('AZ: 15 working days counted with weekends only (earliest reading), renew 2 working days before', () => {
+  const r = d('AZ', '2026-05-20T08:00'); // Wed; Memorial Day May 25 is NOT skipped for the life
+  assert.equal(ymd(r.lastValidDay), '2026-06-10');
+  assert.equal(ymd(r.renewBy), '2026-06-08');
+  assert.equal(ymd(r.start), '2026-05-26'); // Thu, Fri counted; Mon 25 is Memorial Day -> Tue
+});
+
+test('PA: 3 business days, no fixed ticket life', () => {
+  const r = d('PA', '2026-03-02T08:00');
+  assert.equal(ymd(r.start), '2026-03-06');
+  assert.equal(r.lastValidDay, null);
+  const t = { state: 'PA', notifiedAt: '2026-03-02T08:00', responses: [{ name: 'PPL', status: 'marked' }] };
+  assert.equal(ticketStatus(t, '2026-06-01T08:00').code, 'clear');
 });
 
 test('ticketStatus walks through the life of a ticket', () => {
@@ -105,9 +132,4 @@ test('no responses recorded means "check", not clear', () => {
   const s = ticketStatus({ state: 'FL', notifiedAt: '2026-03-02T10:00', responses: [] }, '2026-03-10T10:00');
   assert.equal(s.code, 'check');
   assert.equal(s.canDig, false);
-});
-
-test('NC without printed expiry: clear but asks for the expiry', () => {
-  const s = ticketStatus({ state: 'NC', notifiedAt: '2026-03-02T10:00', responses: [{ name: 'Duke', status: 'clear' }] }, '2026-03-10T10:00');
-  assert.equal(s.code, 'noexpiry');
 });

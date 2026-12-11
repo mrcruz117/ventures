@@ -53,6 +53,17 @@ try {
     await noHScroll('state page');
     if (shots) await page.screenshot({ path: `${shots}/${vp.name}-texas.png`, fullPage: true });
 
+    await page.goto(`${base}/states/ohio.html`);
+    await page.fill('#calc-at', '2026-03-02T08:00');
+    await page.waitForFunction(() => document.querySelector('#calc output').textContent.includes('Start digging by'));
+    check((await page.textContent('#calc output')).includes('Tue Mar 17, 2026'), `${vp.name}: OH calculator shows 16-day start-by`);
+    await page.goto(`${base}/states/pennsylvania.html`);
+    await page.waitForFunction(() => document.querySelector('#calc output').textContent.includes('No fixed expiry'));
+    check(true, `${vp.name}: PA calculator shows no fixed expiry`);
+    await page.goto(`${base}/states/tolerance-zones.html`);
+    check((await page.textContent('h1')).includes('Tolerance zone'), `${vp.name}: tolerance zone page renders`);
+    await noHScroll('tolerance zone page');
+
     await page.goto(`${base}/app.html?now=${NOW}#/`);
     await page.waitForSelector('.empty');
     await page.click('.empty a.btn');

@@ -1,6 +1,6 @@
 // Locate Tracker app: tickets live in this browser (localStorage). No account needed.
 import { STATES, STATE_LIST } from './states.js';
-import { ticketStatus } from './engine.js';
+import { ticketStatus, endDate } from './engine.js';
 import { parseTicket } from './parse.js';
 import { buildIcs } from './ics.js';
 import { fmtDate, fmtDateTime } from './dates.js';
@@ -29,7 +29,7 @@ export function nowIn(tz, at = new Date()) {
 const testNow = new URLSearchParams(location.search).get('now'); // for tests and demos
 const nowFor = (t) => testNow || nowIn(STATES[t.state].tz);
 
-const URGENCY = { expired: 0, conflict: 1, renew: 2, pending: 3, check: 4, unknown: 5, waiting: 6, noexpiry: 7, clear: 8 };
+const URGENCY = { expired: 0, startwindow: 0, conflict: 1, renew: 2, pending: 3, check: 4, unknown: 5, waiting: 6, noexpiry: 7, clear: 8 };
 
 function withStatus(list) {
   return list.map((t) => ({ t, s: ticketStatus(t, nowFor(t)) }));
@@ -37,6 +37,11 @@ function withStatus(list) {
 const fmtD = (d) => (d ? fmtDate(d) : '—');
 const fmtDT = (d) => (d ? (d.getUTCHours() || d.getUTCMinutes() ? fmtDateTime(d) : fmtDate(d)) : '—');
 const srcNote = (src) => (src === 'estimate' ? '<span class="est">estimate - check your ticket</span>' : src === 'ticket' ? '<span class="est">from ticket</span>' : '');
+
+function endCell(s) {
+  const e = endDate(s);
+  return `<div><b>${e.label}</b>${e.date ? fmtD(e.date) : e.text} ${e.date ? srcNote(e.source) : ''}</div>`;
+}
 
 function daysLeftText(s) {
   if (s.daysLeft == null) return '';
@@ -69,7 +74,7 @@ function renderList() {
         <div class="dates">
           <div><b>Dig from</b>${fmtDT(s.start)} ${srcNote(s.startSource)}</div>
           <div><b>Renew by</b>${fmtD(s.renewBy)}</div>
-          <div><b>Last valid day</b>${fmtD(s.lastValidDay)} ${srcNote(s.expirySource)}</div>
+          ${endCell(s)}
         </div>
         <div class="meta">${s.responses ? `${s.responses - s.pending - s.conflicts}/${s.responses} utilities responded` : 'No utilities listed yet'}</div>
         <div class="row" style="margin-top:10px">
@@ -134,6 +139,7 @@ function renderForm(id) {
         <div><label for="printedStart">Start date on ticket <small>(if shown)</small></label><input type="datetime-local" id="printedStart" name="printedStart" value="${esc(t.printedStart)}"></div>
         <div><label for="printedExpires">Expiration on ticket <small>(if shown)</small></label><input type="date" id="printedExpires" name="printedExpires" value="${esc((t.printedExpires || '').slice(0, 10))}"></div>
       </div>
+      <label style="display:flex;gap:8px;align-items:center;margin-top:12px;font-weight:600"><input type="checkbox" id="workStarted" name="workStarted" style="width:auto;min-height:0" ${t.workStarted ? 'checked' : ''}> Digging has started on this ticket</label>
       <div id="preview" class="warnbox" style="margin-top:12px" aria-live="polite"></div>
       <h2>Utility responses</h2>
       <p class="note">List each utility on the ticket and update as they respond.</p>
@@ -159,6 +165,7 @@ function renderForm(id) {
     printedStart: form.printedStart.value || undefined,
     printedExpires: form.printedExpires.value || undefined,
     notes: form.notes.value.trim(),
+    workStarted: form.workStarted.checked,
     responses: [...form.querySelectorAll('.resp')].map((row) => ({ name: $('input', row).value.trim(), status: $('select', row).value })).filter((r) => r.name),
   });
   const preview = () => {
@@ -166,7 +173,7 @@ function renderForm(id) {
     if (!d.notifiedAt) { $('#preview').innerHTML = 'Enter when you called or submitted to see the dates.'; return; }
     const s = ticketStatus(d, nowFor(d));
     const st = STATES[d.state];
-    $('#preview').innerHTML = `<b>${esc(st.name)}:</b> dig from <b>${fmtDT(s.start)}</b> ${srcNote(s.startSource)} · renew by <b>${fmtD(s.renewBy)}</b> · last valid day <b>${fmtD(s.lastValidDay)}</b> ${srcNote(s.expirySource)}
+    $('#preview').innerHTML = `<b>${esc(st.name)}:</b> dig from <b>${fmtDT(s.start)}</b> ${srcNote(s.startSource)} · renew by <b>${fmtD(s.renewBy)}</b> · ${(() => { const e = endDate(s); return `${e.label.toLowerCase()} <b>${e.date ? fmtD(e.date) : e.text}</b> ${e.date ? srcNote(e.source) : ''}`; })()}
       ${st.conflicts.length ? `<br><span class="note">Sources disagree for ${esc(st.name)}: ${esc(st.conflicts[0])}</span>` : ''}
       ${!s.lastValidDay ? `<br><span class="note">${esc(st.life.text)}</span>` : ''}`;
   };
@@ -225,7 +232,7 @@ function renderSite(id) {
         <div class="dates">
           <div><b>Dig from</b>${fmtDT(s.start)} ${srcNote(s.startSource)}</div>
           <div><b>Renew by</b>${fmtD(s.renewBy)}</div>
-          <div><b>Last valid day</b>${fmtD(s.lastValidDay)} ${srcNote(s.expirySource)}</div>
+          ${endCell(s)}
         </div>
         <div class="row"><a class="btn primary" href="tel:811">Call 811</a><a class="btn" href="${esc(st.centerUrl)}" target="_blank" rel="noopener">${esc(st.center.split(' (')[0])} site</a></div>
       </div>
