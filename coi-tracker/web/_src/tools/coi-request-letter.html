@@ -1,0 +1,68 @@
+<!-- title: Certificate of insurance request letter generator (free template) | CertCheck -->
+<!-- desc: Generate a certificate of insurance request, renewal or deficiency email for a subcontractor or vendor. Lists your required limits, additional insured and waiver of subrogation. Free, no signup. -->
+
+<main class="wrap">
+  <h1>Certificate of insurance request letter generator</h1>
+  <p class="lead muted">Fill in a few details and get a ready-to-send email asking a subcontractor or vendor for a certificate of insurance, a renewal, or a corrected certificate. Nothing is sent from this page.</p>
+  <div class="grid cols-2" style="align-items:start">
+    <section class="card">
+      <div class="field"><label for="kind">What do you need?</label>
+        <select id="kind"><option value="request">A certificate before work starts</option><option value="renewal">A renewed certificate (expired or expiring)</option><option value="deficiency">A corrected certificate (limits or endorsements short)</option></select></div>
+      <div class="fieldgrid">
+        <div class="field"><label for="vendor">Vendor / subcontractor</label><input id="vendor" placeholder="Bright Line Electric"></div>
+        <div class="field"><label for="contact">Contact name</label><input id="contact" placeholder="Sam"></div>
+        <div class="field"><label for="company">Your company (certificate holder)</label><input id="company" placeholder="Rivera Builders Inc, 10 Main St, Springfield"></div>
+        <div class="field"><label for="project">Project (optional)</label><input id="project" placeholder="the Oak St remodel"></div>
+        <div class="field"><label for="due">Needed by (optional)</label><input id="due" type="date"></div>
+        <div class="field"><label for="sender">Your name and phone</label><input id="sender" placeholder="Alex Rivera, 555-0100"></div>
+      </div>
+      <h3>Required coverage</h3>
+      <div class="fieldgrid">
+        <div class="field"><label for="r_gl_occ">GL each occurrence</label><input id="r_gl_occ" type="number" min="0" step="1000" value="1000000"></div>
+        <div class="field"><label for="r_gl_agg">GL general aggregate</label><input id="r_gl_agg" type="number" min="0" step="1000" value="2000000"></div>
+        <div class="field"><label for="r_auto_csl">Auto combined single limit</label><input id="r_auto_csl" type="number" min="0" step="1000" value="1000000"></div>
+        <div class="field"><label for="r_umb_occ">Umbrella each occurrence</label><input id="r_umb_occ" type="number" min="0" step="1000" value="0"></div>
+        <div class="field"><label for="r_wc_el">WC E.L. each accident</label><input id="r_wc_el" type="number" min="0" step="1000" value="500000"></div>
+      </div>
+      <div class="field"><label class="check"><input type="checkbox" id="r_require_addl" checked>Additional insured on GL</label></div>
+      <div class="field"><label class="check"><input type="checkbox" id="r_require_subr">Waiver of subrogation on GL</label></div>
+      <div class="field"><label for="issues">What's wrong with the current certificate? <span class="hint">(one per line, for renewal / correction)</span></label><textarea id="issues" style="min-height:70px" placeholder="General liability expired 03/01/2026"></textarea></div>
+    </section>
+    <section class="card">
+      <h2 style="margin-top:0">Your email</h2>
+      <div class="field"><label for="subject">Subject</label><input id="subject"></div>
+      <div class="field"><label for="body">Message</label><textarea id="body" style="min-height:360px"></textarea></div>
+      <div class="cta-row"><button class="btn" id="copy">Copy email</button><a class="btn ghost" id="mailto" href="#">Open in my email app</a></div>
+    </section>
+  </div>
+  <section class="notice" style="margin-top:16px"><strong>Sending these every month?</strong> CertCheck tracks each vendor's expiration dates and pre-fills this email with exactly what's wrong. <a href="/app/">Try it free</a>.</section>
+
+  <h2>Tips that get certificates back faster</h2>
+  <ul>
+    <li><strong>Ask the vendor to forward it to their insurance agent.</strong> Agents issue certificates; the sub usually can't edit one.</li>
+    <li><strong>Spell out the limits, endorsements and exact certificate holder wording up front</strong>, so the first certificate is the right one<sup><a href="/guides/how-to-read-an-acord-25#sources">[3]</a></sup>.</li>
+    <li><strong>Ask early.</strong> Calendar each expiration date and request the renewal before it lapses; an expired certificate in the file doesn't protect you<sup><a href="/guides/how-to-read-an-acord-25#sources">[2]</a></sup>.</li>
+    <li><strong>Ask for the endorsements, not just the checkbox.</strong> The ADDL INSD box on a certificate does not itself make you an additional insured<sup><a href="/guides/how-to-read-an-acord-25#sources">[1]</a></sup>.</li>
+  </ul>
+  <p class="hint">This template is general information, not legal advice. Match the requirements to your contract's insurance clause.</p>
+</main>
+<script type="module">
+import { draftEmail, mailtoLink } from '/js/letters.js';
+const $ = s => document.querySelector(s);
+let edited = false;
+function gen() {
+  if (edited) return;
+  const r = {};
+  for (const k of ['gl_occ', 'gl_agg', 'auto_csl', 'umb_occ', 'wc_el']) r[k] = Number($('#r_' + k).value) || 0;
+  r.require_addl = $('#r_require_addl').checked; r.require_subr = $('#r_require_subr').checked;
+  const due = $('#due').value ? new Date($('#due').value + 'T12:00').toLocaleDateString('en-US') : '';
+  const kind = $('#kind').value;
+  const d = draftEmail(kind, { vendorName: $('#vendor').value.trim(), contactName: $('#contact').value.trim(), company: $('#company').value.trim(), holderName: $('#company').value.trim() || '[Your company name and address]', project: $('#project').value.trim(), dueDate: due, sender: $('#sender').value.trim(), req: r, issues: kind === 'request' ? [] : $('#issues').value.split('\n').map(s => s.trim()).filter(Boolean) });
+  $('#subject').value = d.subject; $('#body').value = d.body; sync();
+}
+function sync() { $('#mailto').href = mailtoLink('', { subject: $('#subject').value, body: $('#body').value }); }
+document.querySelectorAll('section.card:first-child input, section.card:first-child select, section.card:first-child textarea').forEach(el => el.addEventListener('input', () => { edited = false; gen(); }));
+$('#subject').oninput = $('#body').oninput = () => { edited = true; sync(); };
+$('#copy').onclick = () => navigator.clipboard.writeText(`Subject: ${$('#subject').value}\n\n${$('#body').value}`).then(() => { $('#copy').textContent = 'Copied'; setTimeout(() => $('#copy').textContent = 'Copy email', 1500); });
+gen();
+</script>

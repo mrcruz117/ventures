@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>{{BASE}}/</loc></url>
+  <url><loc>{{BASE}}/tools/coi-checker</loc></url>
+  <url><loc>{{BASE}}/tools/coi-request-letter</loc></url>
+  <url><loc>{{BASE}}/guides/how-to-read-an-acord-25</loc></url>
+</urlset>

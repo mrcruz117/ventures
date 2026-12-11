@@ -1,0 +1,22 @@
+# Needs you (COI tracker / CertCheck)
+
+Things only MC can do. Ordered by unblock value.
+
+1. **Show it to 3 real users.** A GC office manager, a property manager, a remodeler. Ask them to
+   upload two real certificates from their files into the free checker (`npm start`, then
+   /tools/coi-checker) and tell us what it got wrong. Real ACORD 25 PDFs are the biggest unknown:
+   our fixtures are synthetic. If they'll share a redacted PDF, drop it in
+   `coi-tracker/test/fixtures/real/` (gitignored is fine) and I'll tune the parser.
+2. **Pick a name + domain.** "CertCheck" is a placeholder and was not checked for trademarks or
+   availability. Candidates: certcheck.app, coiready.com, subcoi.com (unchecked). ~$12/yr.
+3. **Stripe.** Create a $29/mo recurring price; set `STRIPE_SECRET_KEY`, `STRIPE_PRICE_ID`,
+   `STRIPE_WEBHOOK_SECRET`, `BASE_URL`. Enable the customer billing portal in Stripe settings.
+4. **Hosting.** Any container host with a persistent volume for `/data` (Fly.io, Render, a $5 VPS).
+   Dockerfile is in `coi-tracker/`.
+5. **Optional AI key.** `ANTHROPIC_API_KEY` + `AI_MODEL` (a current Claude model id) to enable
+   AI reading of scanned/odd certificates for Pro accounts. Cost is per upload; only runs when
+   parsing misses core fields.
+6. **Search Console + directory listings** once live: Google Search Console, then free listings on
+   Capterra / GetApp / G2 / AlternativeTo (buyers compare COI tools there).
+7. **Legal pages.** Terms of service and privacy policy reviewed by someone qualified before taking
+   money (we store customers' vendors' insurance PDFs).

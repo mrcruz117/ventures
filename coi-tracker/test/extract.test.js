@@ -1,0 +1,75 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { extractPdf, fieldsFromItems } from '../src/extract.js';
+import { normalize, merge } from '../src/ai.js';
+import { evaluate } from '../web/js/compliance.js';
+
+const fx = n => fs.readFileSync(new URL('./fixtures/' + n, import.meta.url));
+
+test('text certificate: all key fields', async () => {
+  const r = await extractPdf(fx('good.pdf'));
+  assert.equal(r.method, 'text');
+  const f = r.fields;
+  assert.equal(f.insured, 'Bright Line Electric LLC');
+  assert.equal(f.producer, 'Springfield Insurance Agency');
+  assert.equal(f.holder, 'Rivera Builders Inc');
+  assert.equal(f.issued, '2026-11-15');
+  assert.deepEqual([f.gl_eff, f.gl_exp, f.gl_occ, f.gl_agg, f.gl_addl, f.gl_subr], ['2026-03-01', '2027-03-01', 1e6, 2e6, true, true]);
+  assert.deepEqual([f.auto_exp, f.auto_csl], ['2027-03-01', 1e6]);
+  assert.deepEqual([f.umb_exp, f.umb_occ], ['2027-03-01', 5e6]);
+  assert.deepEqual([f.wc_exp, f.wc_el, f.wc_subr], ['2027-03-01', 1e6, true]);
+  assert.deepEqual(r.missingCore, []);
+  assert.equal(evaluate(f, {}, '2026-12-11').status, 'ok');
+});
+
+test('fillable-form certificate reads field values', async () => {
+  const r = await extractPdf(fx('good-form.pdf'));
+  assert.equal(r.method, 'form');
+  assert.equal(r.fields.gl_occ, 1e6);
+  assert.equal(r.fields.wc_exp, '2027-03-01');
+  assert.equal(r.fields.gl_addl, true);
+});
+
+test('low limits / blank boxes / no umbrella', async () => {
+  const { fields: f } = await extractPdf(fx('low-limits.pdf'));
+  assert.equal(f.gl_occ, 500000);
+  assert.equal(f.gl_addl, false);
+  assert.equal(f.umb_occ, undefined);
+  assert.equal(f.umb_exp, undefined);
+  assert.equal(evaluate(f, {}, '2026-12-11').status, 'noncompliant');
+});
+
+test('expired certificate', async () => {
+  const { fields } = await extractPdf(fx('expired.pdf'));
+  assert.equal(fields.gl_exp, '2026-01-01');
+  assert.equal(evaluate(fields, {}, '2026-12-11').status, 'expired');
+});
+
+test('image-only PDF yields nothing and reports missing core fields', async () => {
+  const r = await extractPdf(fx('blank.pdf'));
+  assert.equal(r.found, 0);
+  assert.deepEqual(r.missingCore, ['insured', 'gl_exp', 'gl_occ', 'gl_agg']);
+});
+
+test('garbage input does not throw', async () => {
+  const r = await extractPdf(Buffer.from('%PDF-1.4 not really'));
+  assert.equal(r.method, 'none');
+});
+
+test('pending label does not steal a neighbouring limit', () => {
+  const items = [
+    { s: 'COMMERCIAL GENERAL LIABILITY', x: 70, y: 556 }, { s: 'EACH OCCURRENCE', x: 475, y: 556 },
+    { s: 'DAMAGE TO RENTED PREMISES', x: 475, y: 544 }, { s: '$ 100,000', x: 545, y: 544 },
+  ];
+  assert.equal(fieldsFromItems(items).gl_occ, undefined);
+});
+
+test('AI output normalization and merge', () => {
+  const ai = normalize({ insured: 'Acme', gl_exp: '3/1/27', gl_occ: '1,000,000', gl_addl: true, bogus: 1, wc_el: null });
+  assert.deepEqual(ai, { insured: 'Acme', gl_exp: '2027-03-01', gl_occ: 1e6, gl_addl: true });
+  const m = merge({ gl_exp: '2027-04-01', gl_addl: false }, ai);
+  assert.equal(m.gl_exp, '2027-04-01');
+  assert.equal(m.gl_addl, true);
+  assert.equal(m.insured, 'Acme');
+});

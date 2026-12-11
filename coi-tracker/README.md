@@ -1,0 +1,44 @@
+# CertCheck (COI tracker)
+
+Certificate-of-insurance tracking for small general contractors and property managers.
+Upload a subcontractor's ACORD 25 PDF, check it against your requirements, see who is expired /
+expiring / short, and draft the renewal email. See [PLAN.md](PLAN.md) for the business plan,
+[LOG.md](LOG.md) for progress, [NEEDS-YOU.md](NEEDS-YOU.md) for owner actions.
+
+## Run
+
+```sh
+cd coi-tracker
+npm install
+npm start            # http://localhost:8080  (data in data/coi.db)
+```
+
+Node 22.13+ (uses built-in `node:sqlite`). One dependency for parsing (pdfjs-dist), plus the
+Anthropic SDK which is only loaded when AI extraction is configured.
+
+## Configuration (all optional)
+
+| Variable | Effect |
+|---|---|
+| `PORT`, `DB_PATH`, `BASE_URL` | Server port, SQLite file, public URL (used for canonical links, Stripe redirects, Secure cookies when https) |
+| `STRIPE_SECRET_KEY`, `STRIPE_PRICE_ID`, `STRIPE_WEBHOOK_SECRET` | Turn on billing: free plan limited to 5 vendors, Pro unlocks unlimited + AI. Without these the app runs fully unlocked ("free mode"). Webhook endpoint: `/api/stripe/webhook` (events: `checkout.session.completed`, `customer.subscription.updated`, `customer.subscription.deleted`). |
+| `ANTHROPIC_API_KEY`, `AI_MODEL` | Turn on AI-assisted extraction when parsing misses core fields. Both required; set `AI_MODEL` to a current Claude model id from Anthropic's docs. Failures fall back silently to parsed fields + manual review. |
+
+## Test
+
+```sh
+npm test         # unit + API tests (node:test)
+npm run e2e      # Playwright browser checks at 1280px and 390px (needs Chromium + playwright)
+npm run fixtures # regenerate synthetic certificate PDFs (python3 + reportlab)
+```
+
+Static pages are written in `web/_src/` and built with `python3 scripts/partials.py` (adds shared
+header/footer). The built files in `web/` are committed.
+
+## Layout
+
+- `src/extract.js`: PDF text layer + form fields -> positioned lines -> certificate fields
+- `src/ai.js`: optional AI extraction (structured output), normalization and merge
+- `web/js/compliance.js`: requirement checks, shared by server, app and the free checker
+- `web/js/letters.js`: request / renewal / deficiency email drafts
+- `src/app.js`: HTTP routes, accounts, vendors, certificates, Stripe

@@ -1,0 +1,20 @@
+{
+  "name": "coi-tracker",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Certificate of insurance tracker for small contractors and property managers",
+  "scripts": {
+    "start": "node --no-warnings src/server.js",
+    "test": "node --no-warnings --test test/*.test.js",
+    "e2e": "node --no-warnings test/e2e.mjs",
+    "fixtures": "python3 scripts/make_fixtures.py"
+  },
+  "engines": {
+    "node": ">=22.13"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.20.0",
+    "pdfjs-dist": "4.10.38"
+  }
+}

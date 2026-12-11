@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard · CertCheck</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.svg">
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<header class="site"><div class="wrap">
+  <a class="logo" href="/"><img src="/favicon.svg" alt="" width="22" height="22">CertCheck</a>
+  <nav class="site" id="topnav"></nav>
+</div></header>
+
+<main class="wrap" id="main">
+  <section id="auth" class="hidden" style="max-width:420px;margin:40px auto">
+    <div class="card">
+      <h1 id="authTitle" style="font-size:1.6rem">Create your free account</h1>
+      <p class="muted" id="authSub">Track certificates of insurance for up to 5 vendors free. No card needed.</p>
+      <form id="authForm">
+        <div class="field" id="companyField"><label for="company">Company name</label><input id="company" autocomplete="organization"></div>
+        <div class="field"><label for="email">Email</label><input id="email" type="email" required autocomplete="email"></div>
+        <div class="field"><label for="password">Password <span class="hint">(8+ characters)</span></label><input id="password" type="password" required minlength="8" autocomplete="new-password"></div>
+        <p class="error" id="authErr" role="alert"></p>
+        <button class="btn" style="width:100%" id="authBtn">Create account</button>
+      </form>
+      <p style="text-align:center" class="muted"><a href="#" id="authToggle">Already have an account? Log in</a></p>
+    </div>
+  </section>
+
+  <section id="dash" class="hidden">
+    <div id="banner"></div>
+    <div class="toolbar">
+      <h1 style="margin:0;font-size:1.6rem" id="coName">Vendors</h1>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn" id="addVendor">+ Add vendor</button>
+        <button class="btn ghost" id="openReqs">Requirements</button>
+        <a class="btn ghost" href="/api/export.csv" id="exportCsv">Export CSV</a>
+      </div>
+    </div>
+    <div class="stats" id="stats"></div>
+    <div class="toolbar"><input id="search" type="search" placeholder="Search vendors" style="max-width:320px"><span class="muted" id="planInfo"></span></div>
+    <div id="empty" class="card hidden" style="text-align:center">
+      <h2 style="margin-top:0">Add your first vendor</h2>
+      <p class="muted">Add a subcontractor or vendor, upload the certificate of insurance PDF they sent you, and we'll check it against your requirements.</p>
+      <button class="btn" id="addVendor2">+ Add vendor</button>
+    </div>
+    <table class="list" id="vtable">
+      <thead><tr><th>Vendor</th><th>Status</th><th>Next expiration</th><th>What's wrong</th><th></th></tr></thead>
+      <tbody id="vbody"></tbody>
+    </table>
+  </section>
+</main>
+
+<dialog id="vendorDlg">
+  <div class="dlg-head"><h3 id="vdTitle">Vendor</h3><button class="btn ghost small" data-close>Close</button></div>
+  <div class="dlg-body">
+    <form id="vendorForm">
+      <div class="fieldgrid">
+        <div class="field"><label for="v_name">Vendor name *</label><input id="v_name" required></div>
+        <div class="field"><label for="v_trade">Trade</label><input id="v_trade" placeholder="Electrical, plumbing..."></div>
+        <div class="field"><label for="v_contact">Contact name</label><input id="v_contact"></div>
+        <div class="field"><label for="v_email">Contact email</label><input id="v_email" type="email"></div>
+      </div>
+      <div class="field"><label for="v_notes">Notes</label><textarea id="v_notes" style="min-height:60px"></textarea></div>
+      <p class="error" id="vErr" role="alert"></p>
+      <button class="btn" id="vSave">Save vendor</button>
+    </form>
+    <div id="certSection" class="hidden">
+      <h3 style="margin-top:24px">Certificate of insurance</h3>
+      <div id="vStatus"></div>
+      <div class="cta-row" id="vActions"></div>
+      <label class="dropzone" id="drop">
+        <input type="file" id="file" accept="application/pdf,.pdf" class="hidden">
+        <strong>Upload certificate PDF</strong><br><span class="muted">Drop the ACORD 25 PDF here or tap to choose. We read the dates and limits; you confirm.</span>
+      </label>
+      <p class="muted" id="upMsg" role="status"></p>
+      <form id="reviewForm" class="hidden">
+        <div class="notice" id="reviewNote"></div>
+        <div class="fieldgrid" id="reviewFields" style="margin-top:12px"></div>
+        <button class="btn" id="reviewSave">Save certificate details</button>
+      </form>
+      <p><a href="#" id="manualLink">No PDF? Enter certificate details by hand</a></p>
+      <div id="history"></div>
+      <p style="margin-top:24px"><button class="btn danger small" id="vDelete">Delete vendor</button></p>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="letterDlg">
+  <div class="dlg-head"><h3>Email draft</h3><button class="btn ghost small" data-close>Close</button></div>
+  <div class="dlg-body">
+    <div class="field"><label for="l_kind">Type</label>
+      <select id="l_kind"><option value="request">Request a certificate</option><option value="renewal">Renewal (expired / expiring)</option><option value="deficiency">Fix deficiencies</option></select></div>
+    <div class="field"><label for="l_subject">Subject</label><input id="l_subject"></div>
+    <div class="field"><label for="l_body">Message</label><textarea id="l_body" style="min-height:280px"></textarea></div>
+    <div class="cta-row"><a class="btn" id="l_mailto" href="#">Open in my email</a><button class="btn ghost" id="l_copy">Copy text</button></div>
+    <p class="hint">Nothing is sent from CertCheck. The draft opens in your own email app.</p>
+  </div>
+</dialog>
+
+<dialog id="reqDlg">
+  <div class="dlg-head"><h3>Your insurance requirements</h3><button class="btn ghost small" data-close>Close</button></div>
+  <div class="dlg-body">
+    <p class="muted">Use the minimums from your contracts or your own insurer's requirements. Set a limit to 0 if you don't require that coverage.</p>
+    <form id="reqForm">
+      <div class="fieldgrid">
+        <div class="field"><label for="r_gl_occ">GL each occurrence ($)</label><input id="r_gl_occ" type="number" min="0" step="1000"></div>
+        <div class="field"><label for="r_gl_agg">GL general aggregate ($)</label><input id="r_gl_agg" type="number" min="0" step="1000"></div>
+        <div class="field"><label for="r_auto_csl">Auto combined single limit ($)</label><input id="r_auto_csl" type="number" min="0" step="1000"></div>
+        <div class="field"><label for="r_umb_occ">Umbrella each occurrence ($)</label><input id="r_umb_occ" type="number" min="0" step="1000"></div>
+        <div class="field"><label for="r_wc_el">WC employer's liability each accident ($)</label><input id="r_wc_el" type="number" min="0" step="1000"></div>
+        <div class="field"><label for="r_expiring_days">Warn before expiration (days)</label><input id="r_expiring_days" type="number" min="0" max="365"></div>
+      </div>
+      <div class="field"><label class="check"><input type="checkbox" id="r_require_addl">Require additional insured status on GL</label></div>
+      <div class="field"><label class="check"><input type="checkbox" id="r_require_subr">Require waiver of subrogation on GL</label></div>
+      <div class="field"><label for="r_company">Your company name (certificate holder)</label><input id="r_company"></div>
+      <button class="btn">Save requirements</button>
+    </form>
+  </div>
+</dialog>
+
+<script type="module" src="/app/app.js"></script>
+</body>
+</html>

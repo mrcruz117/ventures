@@ -1,0 +1,146 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import http from 'node:http';
+import fs from 'node:fs';
+import crypto from 'node:crypto';
+import { openDb } from '../src/db.js';
+import { createApp } from '../src/app.js';
+import { verifyWebhook } from '../src/stripe.js';
+
+async function start(env = {}) {
+  for (const k of ['STRIPE_SECRET_KEY', 'STRIPE_PRICE_ID', 'STRIPE_WEBHOOK_SECRET', 'ANTHROPIC_API_KEY', 'AI_MODEL']) delete process.env[k];
+  Object.assign(process.env, env);
+  const db = openDb(':memory:');
+  const server = http.createServer(createApp({ db, today: () => '2026-12-11' }));
+  await new Promise(r => server.listen(0, r));
+  const base = `http://127.0.0.1:${server.address().port}`;
+  let cookie = '';
+  const call = async (method, path, body, headers = {}) => {
+    const h = { ...headers }; if (cookie) h.cookie = cookie;
+    let b = body;
+    if (body && !(body instanceof Buffer) && typeof body !== 'string') { b = JSON.stringify(body); h['content-type'] = 'application/json'; }
+    const res = await fetch(base + path, { method, headers: h, body: b });
+    const sc = res.headers.get('set-cookie'); if (sc) cookie = sc.split(';')[0];
+    const text = await res.text();
+    let json; try { json = JSON.parse(text); } catch { json = text; }
+    return { status: res.status, json, headers: res.headers };
+  };
+  return { server, db, call, close: () => server.close() };
+}
+const pdf = n => fs.readFileSync(new URL('./fixtures/' + n, import.meta.url));
+
+test('full flow in free mode (no Stripe keys)', async () => {
+  const { call, close } = await start();
+  try {
+    assert.equal((await call('GET', '/api/me')).status, 401);
+    assert.equal((await call('POST', '/api/signup', { email: 'bad', password: 'x' })).status, 400);
+    assert.equal((await call('POST', '/api/signup', { email: 'gc@example.com', password: 'longenough', company: 'Rivera Builders' })).status, 200);
+    assert.equal((await call('POST', '/api/signup', { email: 'gc@example.com', password: 'longenough' })).status, 409);
+    const me = (await call('GET', '/api/me')).json;
+    assert.equal(me.limits.vendors, null);
+    assert.equal(me.requirements.gl_occ, 1000000);
+
+    const v1 = (await call('POST', '/api/vendors', { name: 'Bright Line Electric', email: 'sam@example.com' })).json;
+    assert.equal(v1.status, 'missing');
+    const up = await call('POST', `/api/vendors/${v1.id}/certs`, pdf('good.pdf'), { 'content-type': 'application/pdf', 'x-filename': 'bright.pdf' });
+    assert.equal(up.status, 200);
+    assert.equal(up.json.vendor.status, 'ok');
+    assert.equal((await call('POST', `/api/vendors/${v1.id}/certs`, Buffer.from('hello'), { 'content-type': 'application/pdf' })).status, 400);
+
+    const v2 = (await call('POST', '/api/vendors', { name: 'Delta Plumbing' })).json;
+    const up2 = await call('POST', `/api/vendors/${v2.id}/certs`, pdf('expired.pdf'), { 'content-type': 'application/pdf' });
+    assert.equal(up2.json.vendor.status, 'expired');
+    // user corrects the dates in review
+    const fixed = { ...up2.json.fields, gl_exp: '2027-06-01', auto_exp: '2027-06-01', wc_exp: '2027-06-01' };
+    assert.equal((await call('PUT', `/api/certs/${up2.json.certId}`, { fields: fixed })).json.vendor.status, 'ok');
+
+    const v3 = (await call('POST', '/api/vendors', { name: 'Quick Paint' })).json;
+    await call('POST', `/api/vendors/${v3.id}/certs/manual`, { fields: { insured: 'Quick Paint', gl_exp: '12/20/2026', gl_occ: '1,000,000', gl_agg: 2000000, gl_addl: true, auto_exp: '2027-06-01', auto_csl: 1e6, wc_exp: '2027-06-01', wc_el: 1e6 } });
+    const list = (await call('GET', '/api/vendors')).json;
+    assert.deepEqual(list.counts, { ok: 2, expiring: 1, expired: 0, noncompliant: 0, missing: 0 });
+
+    // stricter requirements flip vendors to non-compliant
+    await call('PUT', '/api/requirements', { gl_occ: 2000000, gl_agg: 2000000, auto_csl: 0, umb_occ: 0, wc_el: 0, expiring_days: 5, require_addl: true });
+    const list2 = (await call('GET', '/api/vendors')).json;
+    assert.equal(list2.counts.noncompliant, 3);
+
+    const detail = (await call('GET', `/api/vendors/${v1.id}`)).json;
+    assert.equal(detail.history.length, 1);
+    assert.equal(detail.history[0].has_pdf, true);
+    const pdfRes = await call('GET', `/api/certs/${detail.history[0].id}/pdf`);
+    assert.equal(pdfRes.headers.get('content-type'), 'application/pdf');
+
+    const csv = await call('GET', '/api/export.csv');
+    assert.match(csv.json, /Bright Line Electric/);
+    assert.equal(csv.json.trim().split('\n').length, 4);
+
+    assert.equal((await call('DELETE', `/api/vendors/${v3.id}`)).status, 200);
+    assert.equal((await call('GET', `/api/vendors/${v3.id}`)).status, 404);
+    await call('POST', '/api/logout');
+    assert.equal((await call('GET', '/api/vendors')).status, 401);
+    assert.equal((await call('POST', '/api/login', { email: 'gc@example.com', password: 'wrongpass' })).status, 401);
+    assert.equal((await call('POST', '/api/login', { email: 'GC@example.com', password: 'longenough' })).status, 200);
+  } finally { close(); }
+});
+
+test('accounts cannot see each other', async () => {
+  const a = await start();
+  try {
+    await a.call('POST', '/api/signup', { email: 'a@example.com', password: 'longenough' });
+    const v = (await a.call('POST', '/api/vendors', { name: 'Secret Sub' })).json;
+    const up = (await a.call('POST', `/api/vendors/${v.id}/certs`, pdf('good.pdf'), { 'content-type': 'application/pdf' })).json;
+    await a.call('POST', '/api/logout');
+    await a.call('POST', '/api/signup', { email: 'b@example.com', password: 'longenough' });
+    assert.equal((await a.call('GET', `/api/vendors/${v.id}`)).status, 404);
+    assert.equal((await a.call('GET', `/api/certs/${up.certId}/pdf`)).status, 404);
+    assert.equal((await a.call('PUT', `/api/certs/${up.certId}`, { fields: {} })).status, 404);
+    assert.equal((await a.call('GET', '/api/vendors')).json.vendors.length, 0);
+  } finally { a.close(); }
+});
+
+test('billing mode: free limit, webhook upgrade and downgrade', async () => {
+  const secret = 'whsec_test';
+  const { call, db, close } = await start({ STRIPE_SECRET_KEY: 'sk_test_x', STRIPE_PRICE_ID: 'price_x', STRIPE_WEBHOOK_SECRET: secret });
+  try {
+    await call('POST', '/api/signup', { email: 'gc@example.com', password: 'longenough' });
+    for (let i = 0; i < 5; i++) assert.equal((await call('POST', '/api/vendors', { name: 'V' + i })).status, 200);
+    const blocked = await call('POST', '/api/vendors', { name: 'V6' });
+    assert.equal(blocked.status, 402);
+
+    const id = db.prepare('SELECT id FROM accounts').get().id;
+    const send = async (ev, sig) => {
+      const raw = JSON.stringify(ev);
+      const t = Math.floor(Date.now() / 1000);
+      const s = sig || crypto.createHmac('sha256', secret).update(`${t}.${raw}`).digest('hex');
+      return call('POST', '/api/stripe/webhook', raw, { 'stripe-signature': `t=${t},v1=${s}`, 'content-type': 'application/json' });
+    };
+    assert.equal((await send({ type: 'checkout.session.completed', data: { object: { client_reference_id: String(id), customer: 'cus_1' } } }, 'bad')).status, 400);
+    assert.equal((await send({ type: 'checkout.session.completed', data: { object: { client_reference_id: String(id), customer: 'cus_1' } } })).status, 200);
+    assert.equal((await call('GET', '/api/me')).json.plan, 'pro');
+    assert.equal((await call('POST', '/api/vendors', { name: 'V6' })).status, 200);
+    await send({ type: 'customer.subscription.deleted', data: { object: { customer: 'cus_1' } } });
+    assert.equal((await call('GET', '/api/me')).json.plan, 'free');
+  } finally { close(); }
+});
+
+test('webhook signature rejects stale timestamps', () => {
+  const raw = '{"a":1}', secret = 's';
+  const t = Math.floor(Date.now() / 1000) - 1000;
+  const sig = crypto.createHmac('sha256', secret).update(`${t}.${raw}`).digest('hex');
+  assert.equal(verifyWebhook(raw, `t=${t},v1=${sig}`, secret), null);
+  assert.deepEqual(verifyWebhook(raw, `t=${t},v1=${sig}`, secret, 300, (t + 10) * 1000), { a: 1 });
+});
+
+test('public pages, extract endpoint and static safety', async () => {
+  const { call, close } = await start();
+  try {
+    for (const p of ['/', '/tools/coi-checker', '/tools/coi-request-letter', '/guides/how-to-read-an-acord-25', '/app/', '/sitemap.xml', '/robots.txt']) {
+      assert.equal((await call('GET', p)).status, 200, p);
+    }
+    assert.equal((await call('GET', '/nope')).status, 404);
+    assert.equal((await call('GET', '/_src/index.html')).status, 403);
+    const r = await call('POST', '/api/extract', pdf('low-limits.pdf'), { 'content-type': 'application/pdf' });
+    assert.equal(r.json.fields.gl_occ, 500000);
+    assert.equal((await call('POST', '/api/extract', Buffer.from('not a pdf'), { 'content-type': 'application/pdf' })).status, 400);
+  } finally { close(); }
+});

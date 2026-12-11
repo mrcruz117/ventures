@@ -1,0 +1,329 @@
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { extractPdf } from './extract.js';
+import { aiEnabled, aiExtract, merge, normalize } from './ai.js';
+import { stripeEnabled, checkoutSession, portalSession, verifyWebhook } from './stripe.js';
+import { evaluate, DEFAULT_REQUIREMENTS, FIELD_LABELS, STATUS_LABEL, fmtDate } from '../web/js/compliance.js';
+
+const WEB = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'web');
+const FREE_VENDORS = 5;
+const MAX_PDF = 8 * 1024 * 1024;
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.xml': 'application/xml', '.txt': 'text/plain; charset=utf-8', '.csv': 'text/csv; charset=utf-8', '.ico': 'image/x-icon', '.json': 'application/json' };
+
+class HttpError extends Error { constructor(status, msg) { super(msg); this.status = status; } }
+
+function hashPw(pw, salt = crypto.randomBytes(16).toString('hex')) {
+  return salt + ':' + crypto.scryptSync(pw, salt, 32).toString('hex');
+}
+function checkPw(pw, stored) {
+  const [salt, h] = stored.split(':');
+  const a = Buffer.from(hashPw(pw, salt).split(':')[1], 'hex');
+  return crypto.timingSafeEqual(a, Buffer.from(h, 'hex'));
+}
+
+function readBody(req, limit) {
+  return new Promise((resolve, reject) => {
+    const chunks = []; let n = 0;
+    req.on('data', c => { n += c.length; if (n > limit) { reject(new HttpError(413, 'File too large (max 8 MB).')); req.destroy(); } else chunks.push(c); });
+    req.on('end', () => resolve(Buffer.concat(chunks)));
+    req.on('error', reject);
+  });
+}
+async function readJson(req) {
+  const b = await readBody(req, 256 * 1024);
+  if (!b.length) return {};
+  try { return JSON.parse(b.toString('utf8')); } catch { throw new HttpError(400, 'Bad JSON'); }
+}
+function cookies(req) {
+  return Object.fromEntries((req.headers.cookie || '').split(';').map(c => c.trim().split('=')).filter(a => a[0]).map(([k, ...v]) => [k, decodeURIComponent(v.join('='))]));
+}
+const isPdf = buf => buf.length > 8 && buf.subarray(0, 1024).toString('latin1').includes('%PDF-');
+
+export function createApp({ db, today = () => new Date().toISOString().slice(0, 10), baseUrl = process.env.BASE_URL || 'http://localhost:8080' } = {}) {
+  const secureCookie = baseUrl.startsWith('https');
+  const rate = new Map(); // ip -> [timestamps] for the public extract endpoint
+
+  const q = {
+    accountByEmail: db.prepare('SELECT * FROM accounts WHERE email = ?'),
+    accountById: db.prepare('SELECT * FROM accounts WHERE id = ?'),
+    session: db.prepare('SELECT a.* FROM sessions s JOIN accounts a ON a.id = s.account_id WHERE s.token = ?'),
+    vendors: db.prepare('SELECT * FROM vendors WHERE account_id = ? ORDER BY name COLLATE NOCASE'),
+    vendor: db.prepare('SELECT * FROM vendors WHERE id = ? AND account_id = ?'),
+    latestCert: db.prepare('SELECT id, vendor_id, fields, method, filename, reviewed, uploaded FROM certs WHERE vendor_id = ? ORDER BY id DESC LIMIT 1'),
+    certs: db.prepare('SELECT id, vendor_id, fields, method, filename, reviewed, uploaded, pdf IS NOT NULL AS has_pdf FROM certs WHERE vendor_id = ? ORDER BY id DESC'),
+    cert: db.prepare('SELECT * FROM certs WHERE id = ? AND account_id = ?'),
+    vendorCount: db.prepare('SELECT COUNT(*) AS n FROM vendors WHERE account_id = ?'),
+  };
+
+  const limitsFor = acct => {
+    if (!stripeEnabled()) return { vendors: null, ai: aiEnabled(), billing: false };
+    const pro = acct.plan === 'pro';
+    return { vendors: pro ? null : FREE_VENDORS, ai: pro && aiEnabled(), billing: true };
+  };
+  const reqsFor = acct => ({ ...DEFAULT_REQUIREMENTS, ...(acct.requirements ? JSON.parse(acct.requirements) : {}) });
+
+  function startSession(res, accountId) {
+    const token = crypto.randomBytes(32).toString('hex');
+    db.prepare('INSERT INTO sessions (token, account_id) VALUES (?, ?)').run(token, accountId);
+    res.setHeader('Set-Cookie', `sid=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${60 * 60 * 24 * 60}${secureCookie ? '; Secure' : ''}`);
+  }
+
+  function vendorView(v, acct) {
+    const c = q.latestCert.get(v.id);
+    const fields = c ? JSON.parse(c.fields) : null;
+    const ev = evaluate(fields, reqsFor(acct), today());
+    return { ...v, cert: c ? { id: c.id, fields, method: c.method, filename: c.filename, reviewed: !!c.reviewed, uploaded: c.uploaded } : null, ...ev };
+  }
+
+  function saveCert(acct, vendorId, fields, method, filename, pdf) {
+    const r = db.prepare('INSERT INTO certs (vendor_id, account_id, fields, method, filename, pdf) VALUES (?, ?, ?, ?, ?, ?)')
+      .run(vendorId, acct.id, JSON.stringify(fields), method, filename || null, pdf || null);
+    return Number(r.lastInsertRowid);
+  }
+
+  async function extractWithAi(buf, allowAi) {
+    const r = await extractPdf(buf);
+    if (allowAi && (r.missingCore.length || r.found < 8)) {
+      const ai = await aiExtract(buf);
+      if (ai && Object.keys(ai).length) {
+        r.fields = merge(r.fields, ai);
+        r.method = r.method + '+ai';
+        r.missingCore = ['insured', 'gl_exp', 'gl_occ', 'gl_agg'].filter(k => r.fields[k] == null);
+      }
+    }
+    return r;
+  }
+
+  const routes = [];
+  const route = (method, pattern, auth, fn) => routes.push({ method, re: new RegExp('^' + pattern.replace(/:(\w+)/g, '(?<$1>[^/]+)') + '$'), auth, fn });
+
+  route('GET', '/api/config', false, () => ({ billing: stripeEnabled(), ai: aiEnabled(), freeVendors: FREE_VENDORS }));
+
+  route('POST', '/api/signup', false, async (req, res) => {
+    const { email, password, company } = await readJson(req);
+    const e = String(email || '').trim().toLowerCase();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) throw new HttpError(400, 'Enter a valid email.');
+    if (String(password || '').length < 8) throw new HttpError(400, 'Password must be at least 8 characters.');
+    if (q.accountByEmail.get(e)) throw new HttpError(409, 'An account with that email already exists. Log in instead.');
+    const r = db.prepare('INSERT INTO accounts (email, pw_hash, company) VALUES (?, ?, ?)').run(e, hashPw(String(password)), String(company || '').slice(0, 120));
+    startSession(res, Number(r.lastInsertRowid));
+    return { ok: true };
+  });
+
+  route('POST', '/api/login', false, async (req, res) => {
+    const { email, password } = await readJson(req);
+    const a = q.accountByEmail.get(String(email || '').trim().toLowerCase());
+    if (!a || !checkPw(String(password || ''), a.pw_hash)) throw new HttpError(401, 'Wrong email or password.');
+    startSession(res, a.id);
+    return { ok: true };
+  });
+
+  route('POST', '/api/logout', false, async (req, res) => {
+    const sid = cookies(req).sid;
+    if (sid) db.prepare('DELETE FROM sessions WHERE token = ?').run(sid);
+    res.setHeader('Set-Cookie', 'sid=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0');
+    return { ok: true };
+  });
+
+  // Public: used by the free COI checker. No AI, no storage, rate limited.
+  route('POST', '/api/extract', false, async (req) => {
+    const ip = req.headers['x-forwarded-for']?.split(',')[0].trim() || req.socket.remoteAddress;
+    const now = Date.now();
+    const hits = (rate.get(ip) || []).filter(t => now - t < 3600_000);
+    if (hits.length >= 30) throw new HttpError(429, 'Too many uploads from this address. Try again in an hour, or create a free account.');
+    hits.push(now); rate.set(ip, hits);
+    const buf = await readBody(req, MAX_PDF);
+    if (!isPdf(buf)) throw new HttpError(400, 'That file is not a PDF.');
+    const r = await extractPdf(buf);
+    return { fields: r.fields, method: r.method, found: r.found, missingCore: r.missingCore, error: r.error };
+  });
+
+  route('GET', '/api/me', true, (req, res, acct) => ({
+    email: acct.email, company: acct.company, plan: acct.plan, limits: limitsFor(acct), requirements: reqsFor(acct),
+    hasCustomer: !!acct.stripe_customer,
+  }));
+  route('PUT', '/api/me', true, async (req, res, acct) => {
+    const { company } = await readJson(req);
+    db.prepare('UPDATE accounts SET company = ? WHERE id = ?').run(String(company || '').slice(0, 120), acct.id);
+    return { ok: true };
+  });
+  route('PUT', '/api/requirements', true, async (req, res, acct) => {
+    const b = await readJson(req);
+    const r = {};
+    for (const k of ['gl_occ', 'gl_agg', 'auto_csl', 'umb_occ', 'wc_el', 'expiring_days']) {
+      const n = Number(b[k]);
+      r[k] = Number.isFinite(n) && n >= 0 ? Math.round(n) : DEFAULT_REQUIREMENTS[k];
+    }
+    r.expiring_days = Math.min(r.expiring_days, 365);
+    r.require_addl = !!b.require_addl; r.require_subr = !!b.require_subr;
+    db.prepare('UPDATE accounts SET requirements = ? WHERE id = ?').run(JSON.stringify(r), acct.id);
+    return r;
+  });
+
+  route('GET', '/api/vendors', true, (req, res, acct) => {
+    const list = q.vendors.all(acct.id).map(v => vendorView(v, acct));
+    const counts = { ok: 0, expiring: 0, expired: 0, noncompliant: 0, missing: 0 };
+    for (const v of list) counts[v.status]++;
+    return { vendors: list, counts, limits: limitsFor(acct) };
+  });
+
+  const vendorFields = b => ({
+    name: String(b.name || '').trim().slice(0, 120), contact: String(b.contact || '').trim().slice(0, 120),
+    email: String(b.email || '').trim().slice(0, 200), trade: String(b.trade || '').trim().slice(0, 80), notes: String(b.notes || '').slice(0, 2000),
+  });
+  route('POST', '/api/vendors', true, async (req, res, acct) => {
+    const v = vendorFields(await readJson(req));
+    if (!v.name) throw new HttpError(400, 'Vendor name is required.');
+    const lim = limitsFor(acct).vendors;
+    if (lim != null && q.vendorCount.get(acct.id).n >= lim) throw new HttpError(402, `The free plan tracks up to ${lim} vendors. Upgrade to Pro for unlimited vendors.`);
+    const r = db.prepare('INSERT INTO vendors (account_id, name, contact, email, trade, notes) VALUES (?, ?, ?, ?, ?, ?)').run(acct.id, v.name, v.contact, v.email, v.trade, v.notes);
+    return vendorView(q.vendor.get(Number(r.lastInsertRowid), acct.id), acct);
+  });
+  const getVendor = (id, acct) => { const v = q.vendor.get(Number(id), acct.id); if (!v) throw new HttpError(404, 'Vendor not found.'); return v; };
+  route('GET', '/api/vendors/:id', true, (req, res, acct, p) => {
+    const v = getVendor(p.id, acct);
+    const history = q.certs.all(v.id).map(c => ({ ...c, fields: JSON.parse(c.fields), has_pdf: !!c.has_pdf, reviewed: !!c.reviewed }));
+    return { ...vendorView(v, acct), history };
+  });
+  route('PUT', '/api/vendors/:id', true, async (req, res, acct, p) => {
+    getVendor(p.id, acct);
+    const v = vendorFields(await readJson(req));
+    if (!v.name) throw new HttpError(400, 'Vendor name is required.');
+    db.prepare('UPDATE vendors SET name=?, contact=?, email=?, trade=?, notes=? WHERE id=?').run(v.name, v.contact, v.email, v.trade, v.notes, Number(p.id));
+    return vendorView(getVendor(p.id, acct), acct);
+  });
+  route('DELETE', '/api/vendors/:id', true, (req, res, acct, p) => {
+    getVendor(p.id, acct);
+    db.prepare('DELETE FROM vendors WHERE id = ?').run(Number(p.id));
+    return { ok: true };
+  });
+
+  route('POST', '/api/vendors/:id/certs', true, async (req, res, acct, p) => {
+    const v = getVendor(p.id, acct);
+    const buf = await readBody(req, MAX_PDF);
+    if (!isPdf(buf)) throw new HttpError(400, 'That file is not a PDF.');
+    const r = await extractWithAi(buf, limitsFor(acct).ai);
+    const name = String(req.headers['x-filename'] || 'certificate.pdf').replace(/[^\w.\- ]/g, '_').slice(0, 120);
+    const id = saveCert(acct, v.id, r.fields, r.method, name, buf);
+    return { certId: id, fields: r.fields, method: r.method, found: r.found, missingCore: r.missingCore, error: r.error, vendor: vendorView(v, acct) };
+  });
+  route('POST', '/api/vendors/:id/certs/manual', true, async (req, res, acct, p) => {
+    const v = getVendor(p.id, acct);
+    const { fields } = await readJson(req);
+    const id = saveCert(acct, v.id, normalize(fields), 'manual', null, null);
+    db.prepare('UPDATE certs SET reviewed = 1 WHERE id = ?').run(id);
+    return { certId: id, vendor: vendorView(v, acct) };
+  });
+  route('PUT', '/api/certs/:id', true, async (req, res, acct, p) => {
+    const c = q.cert.get(Number(p.id), acct.id);
+    if (!c) throw new HttpError(404, 'Certificate not found.');
+    const { fields } = await readJson(req);
+    db.prepare('UPDATE certs SET fields = ?, reviewed = 1 WHERE id = ?').run(JSON.stringify(normalize(fields)), c.id);
+    return { ok: true, vendor: vendorView(getVendor(c.vendor_id, acct), acct) };
+  });
+  route('DELETE', '/api/certs/:id', true, (req, res, acct, p) => {
+    const c = q.cert.get(Number(p.id), acct.id);
+    if (!c) throw new HttpError(404, 'Certificate not found.');
+    db.prepare('DELETE FROM certs WHERE id = ?').run(c.id);
+    return { ok: true };
+  });
+  route('GET', '/api/certs/:id/pdf', true, (req, res, acct, p) => {
+    const c = q.cert.get(Number(p.id), acct.id);
+    if (!c || !c.pdf) throw new HttpError(404, 'No PDF stored for this certificate.');
+    res.writeHead(200, { 'Content-Type': 'application/pdf', 'Content-Disposition': `inline; filename="${c.filename || 'certificate.pdf'}"` });
+    res.end(Buffer.from(c.pdf));
+    return undefined;
+  });
+
+  route('GET', '/api/export.csv', true, (req, res, acct) => {
+    const cols = ['insured', 'gl_exp', 'gl_occ', 'gl_agg', 'gl_addl', 'gl_subr', 'auto_exp', 'auto_csl', 'umb_exp', 'umb_occ', 'wc_exp', 'wc_el'];
+    const esc = v => { const s = v == null ? '' : String(v); return /[",\n]/.test(s) || /^[=+\-@]/.test(s) ? '"' + s.replace(/^([=+\-@])/, "'$1").replace(/"/g, '""') + '"' : s; };
+    const rows = [['Vendor', 'Contact', 'Email', 'Trade', 'Status', 'Next expiration', 'Issues', ...cols.map(c => FIELD_LABELS[c])]];
+    for (const v of q.vendors.all(acct.id).map(v => vendorView(v, acct))) {
+      const f = v.cert?.fields || {};
+      rows.push([v.name, v.contact, v.email, v.trade, STATUS_LABEL[v.status], fmtDate(v.nextExpiry), v.issues.filter(i => i.level !== 'note').map(i => i.msg).join(' | '), ...cols.map(c => f[c])]);
+    }
+    res.writeHead(200, { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': 'attachment; filename="coi-status.csv"' });
+    res.end(rows.map(r => r.map(esc).join(',')).join('\n') + '\n');
+    return undefined;
+  });
+
+  route('POST', '/api/billing/checkout', true, async (req, res, acct) => {
+    if (!stripeEnabled()) throw new HttpError(400, 'Billing is not configured on this server; everything is already unlocked.');
+    const s = await checkoutSession(acct, baseUrl);
+    return { url: s.url };
+  });
+  route('POST', '/api/billing/portal', true, async (req, res, acct) => {
+    if (!stripeEnabled() || !acct.stripe_customer) throw new HttpError(400, 'No subscription found.');
+    const s = await portalSession(acct, baseUrl);
+    return { url: s.url };
+  });
+  route('POST', '/api/stripe/webhook', false, async (req) => {
+    const raw = (await readBody(req, 512 * 1024)).toString('utf8');
+    const ev = verifyWebhook(raw, req.headers['stripe-signature'], process.env.STRIPE_WEBHOOK_SECRET);
+    if (!ev) throw new HttpError(400, 'Bad signature');
+    const o = ev.data?.object || {};
+    if (ev.type === 'checkout.session.completed' && o.client_reference_id) {
+      db.prepare("UPDATE accounts SET plan = 'pro', stripe_customer = COALESCE(?, stripe_customer) WHERE id = ?").run(o.customer || null, Number(o.client_reference_id));
+    } else if (ev.type === 'customer.subscription.deleted' && o.customer) {
+      db.prepare("UPDATE accounts SET plan = 'free' WHERE stripe_customer = ?").run(o.customer);
+    } else if (ev.type === 'customer.subscription.updated' && o.customer) {
+      const active = ['active', 'trialing', 'past_due'].includes(o.status);
+      db.prepare('UPDATE accounts SET plan = ? WHERE stripe_customer = ?').run(active ? 'pro' : 'free', o.customer);
+    }
+    return { received: true };
+  });
+
+  function serveStatic(req, res, pathname) {
+    let p = decodeURIComponent(pathname);
+    if (p.endsWith('/')) p += 'index.html';
+    const file = path.resolve(WEB, '.' + p);
+    if (!file.startsWith(WEB + path.sep) || file.startsWith(path.join(WEB, '_src'))) { res.writeHead(403); return res.end('Forbidden'); }
+    let target = file;
+    if (!fs.existsSync(target) && fs.existsSync(file + '.html')) target = file + '.html';
+    if (!fs.existsSync(target) || fs.statSync(target).isDirectory()) {
+      if (fs.existsSync(path.join(file, 'index.html'))) { res.writeHead(301, { Location: pathname + '/' }); return res.end(); }
+      res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8' });
+      return res.end(fs.readFileSync(path.join(WEB, '404.html')));
+    }
+    const ext = path.extname(target);
+    res.writeHead(200, { 'Content-Type': TYPES[ext] || 'application/octet-stream', 'Cache-Control': 'public, max-age=300' });
+    if (['.html', '.xml', '.txt'].includes(ext)) return res.end(fs.readFileSync(target, 'utf8').replaceAll('{{BASE}}', baseUrl));
+    fs.createReadStream(target).pipe(res);
+  }
+
+  return async function handler(req, res) {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    res.setHeader('X-Frame-Options', 'DENY');
+    const url = new URL(req.url, 'http://x');
+    try {
+      if (!url.pathname.startsWith('/api/')) {
+        if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405); return res.end(); }
+        return serveStatic(req, res, url.pathname);
+      }
+      for (const r of routes) {
+        if (r.method !== req.method) continue;
+        const m = r.re.exec(url.pathname);
+        if (!m) continue;
+        let acct = null;
+        if (r.auth) {
+          const sid = cookies(req).sid;
+          acct = sid ? q.session.get(sid) : null;
+          if (!acct) throw new HttpError(401, 'Please log in.');
+        }
+        const out = await r.fn(req, res, acct, m.groups || {});
+        if (out !== undefined) { res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(out)); }
+        return;
+      }
+      throw new HttpError(404, 'Not found');
+    } catch (e) {
+      const status = e.status || 500;
+      if (status === 500) console.error(e);
+      if (!res.headersSent) res.writeHead(status, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ error: status === 500 ? 'Something went wrong.' : e.message }));
+    }
+  };
+}

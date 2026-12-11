@@ -1,0 +1,250 @@
+import { STATUS_LABEL, FIELD_LABELS, fmtDate } from '/js/compliance.js';
+import { draftEmail, mailtoLink } from '/js/letters.js';
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+async function api(path, opts = {}) {
+  const init = { method: opts.method || 'GET', headers: {} };
+  if (opts.body instanceof Blob || opts.body instanceof ArrayBuffer) { init.body = opts.body; init.headers['Content-Type'] = 'application/pdf'; }
+  else if (opts.body !== undefined) { init.body = JSON.stringify(opts.body); init.headers['Content-Type'] = 'application/json'; }
+  Object.assign(init.headers, opts.headers || {});
+  const res = await fetch(path, init);
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) { const e = new Error(data.error || 'Request failed'); e.status = res.status; throw e; }
+  return data;
+}
+
+let me = null, vendors = [], filter = 'all', current = null, currentCertId = null;
+
+// ---------- auth ----------
+let signup = true;
+function showAuth() {
+  $('#auth').classList.remove('hidden'); $('#dash').classList.add('hidden');
+  $('#topnav').innerHTML = '<a href="/tools/coi-checker">Free COI checker</a><a href="/#pricing">Pricing</a>';
+  if (location.hash === '#login') toggleAuth(false);
+}
+function toggleAuth(toSignup) {
+  signup = toSignup;
+  $('#authTitle').textContent = signup ? 'Create your free account' : 'Log in';
+  $('#authSub').classList.toggle('hidden', !signup);
+  $('#companyField').classList.toggle('hidden', !signup);
+  $('#authBtn').textContent = signup ? 'Create account' : 'Log in';
+  $('#authToggle').textContent = signup ? 'Already have an account? Log in' : 'New here? Create a free account';
+  $('#password').autocomplete = signup ? 'new-password' : 'current-password';
+}
+$('#authToggle').onclick = e => { e.preventDefault(); toggleAuth(!signup); };
+$('#authForm').onsubmit = async e => {
+  e.preventDefault(); $('#authErr').textContent = '';
+  try {
+    await api(signup ? '/api/signup' : '/api/login', { method: 'POST', body: { email: $('#email').value, password: $('#password').value, company: $('#company').value } });
+    await boot();
+  } catch (err) { $('#authErr').textContent = err.message; }
+};
+
+// ---------- dashboard ----------
+async function boot() {
+  try { me = await api('/api/me'); } catch (e) { if (e.status === 401) return showAuth(); throw e; }
+  $('#auth').classList.add('hidden'); $('#dash').classList.remove('hidden');
+  const nav = [];
+  if (me.limits.billing && me.plan !== 'pro') nav.push('<a href="#" id="upgrade"><strong>Upgrade to Pro</strong></a>');
+  if (me.limits.billing && me.hasCustomer) nav.push('<a href="#" id="billing">Billing</a>');
+  nav.push('<a href="/tools/coi-request-letter">Letter generator</a>', '<a href="#" id="logout">Log out</a>');
+  $('#topnav').innerHTML = nav.join('');
+  $('#logout').onclick = async e => { e.preventDefault(); await api('/api/logout', { method: 'POST' }); location.href = '/'; };
+  if ($('#upgrade')) $('#upgrade').onclick = upgrade;
+  if ($('#billing')) $('#billing').onclick = async e => { e.preventDefault(); location.href = (await api('/api/billing/portal', { method: 'POST' })).url; };
+  $('#coName').textContent = me.company ? `${me.company}: vendors` : 'Vendors';
+  if (new URLSearchParams(location.search).get('upgraded')) $('#banner').innerHTML = '<p class="notice">Thanks for upgrading. Pro features are on (it can take a few seconds after checkout).</p>';
+  await loadVendors();
+}
+async function upgrade(e) {
+  e?.preventDefault?.();
+  try { location.href = (await api('/api/billing/checkout', { method: 'POST' })).url; } catch (err) { alert(err.message); }
+}
+
+async function loadVendors() {
+  const d = await api('/api/vendors');
+  vendors = d.vendors;
+  const c = d.counts;
+  const total = vendors.length;
+  const stat = (k, n, label) => `<button class="stat ${filter === k ? 'active' : ''}" data-f="${k}"><b>${n}</b><span>${label}</span></button>`;
+  $('#stats').innerHTML = stat('all', total, 'All vendors') + stat('expired', c.expired, 'Expired') + stat('noncompliant', c.noncompliant + c.missing, 'Non-compliant / missing') + stat('expiring', c.expiring, 'Expiring soon') + stat('ok', c.ok, 'Compliant');
+  $('#stats').querySelectorAll('.stat').forEach(b => b.onclick = () => { filter = b.dataset.f; loadVendors(); });
+  const lim = d.limits.vendors;
+  $('#planInfo').textContent = lim != null ? `Free plan: ${total} of ${lim} vendors` : '';
+  render();
+}
+
+function render() {
+  const term = $('#search').value.trim().toLowerCase();
+  const rank = { expired: 0, noncompliant: 1, missing: 2, expiring: 3, ok: 4 };
+  const list = vendors
+    .filter(v => filter === 'all' || v.status === filter || (filter === 'noncompliant' && v.status === 'missing'))
+    .filter(v => !term || (v.name + ' ' + v.trade + ' ' + v.contact).toLowerCase().includes(term))
+    .sort((a, b) => rank[a.status] - rank[b.status] || (a.nextExpiry || '9').localeCompare(b.nextExpiry || '9'));
+  $('#empty').classList.toggle('hidden', vendors.length > 0);
+  $('#vtable').classList.toggle('hidden', vendors.length === 0);
+  $('#vbody').innerHTML = list.map(v => {
+    const probs = v.issues.filter(i => i.level !== 'note');
+    return `<tr>
+      <td><strong>${esc(v.name)}</strong>${v.trade ? `<br><span class="muted">${esc(v.trade)}</span>` : ''}</td>
+      <td data-label="Status"><span class="pill s-${v.status}">${STATUS_LABEL[v.status]}</span></td>
+      <td data-label="Next expiration">${fmtDate(v.nextExpiry)}</td>
+      <td>${probs.length ? `<ul class="issues">${probs.slice(0, 3).map(i => `<li class="${i.level}">${esc(i.msg)}</li>`).join('')}${probs.length > 3 ? `<li class="note">+${probs.length - 3} more</li>` : ''}</ul>` : '<span class="muted">No problems found</span>'}</td>
+      <td><button class="btn small secondary" data-open="${v.id}">Open</button></td></tr>`;
+  }).join('') || '<tr><td colspan="5" class="muted">No vendors match.</td></tr>';
+  $('#vbody').querySelectorAll('[data-open]').forEach(b => b.onclick = () => openVendor(Number(b.dataset.open)));
+}
+$('#search').oninput = render;
+
+// ---------- vendor dialog ----------
+const dlg = $('#vendorDlg');
+document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.closest('dialog').close());
+dlg.addEventListener('close', () => loadVendors());
+
+function newVendor() {
+  current = null;
+  $('#vdTitle').textContent = 'Add vendor';
+  for (const k of ['name', 'trade', 'contact', 'email', 'notes']) $('#v_' + k).value = '';
+  $('#vErr').textContent = '';
+  $('#vSave').textContent = 'Save and add certificate';
+  $('#certSection').classList.add('hidden');
+  dlg.showModal(); $('#v_name').focus();
+}
+$('#addVendor').onclick = newVendor; $('#addVendor2').onclick = newVendor;
+
+async function openVendor(id) {
+  current = await api('/api/vendors/' + id);
+  $('#vdTitle').textContent = current.name;
+  for (const k of ['name', 'trade', 'contact', 'email', 'notes']) $('#v_' + k).value = current[k] || '';
+  $('#vErr').textContent = ''; $('#vSave').textContent = 'Save vendor';
+  $('#certSection').classList.remove('hidden');
+  $('#reviewForm').classList.add('hidden'); $('#upMsg').textContent = '';
+  renderVendorStatus();
+  if (!dlg.open) dlg.showModal();
+}
+
+function renderVendorStatus() {
+  const v = current;
+  $('#vStatus').innerHTML = `<p><span class="pill s-${v.status}">${STATUS_LABEL[v.status]}</span> ${v.nextExpiry ? `<span class="muted">Next expiration ${fmtDate(v.nextExpiry)}</span>` : ''}</p>
+    ${v.issues.length ? `<ul class="issues">${v.issues.map(i => `<li class="${i.level}">${esc(i.msg)}</li>`).join('')}</ul>` : ''}`;
+  const kind = v.status === 'missing' ? 'request' : (v.status === 'expired' || v.status === 'expiring') ? 'renewal' : v.status === 'noncompliant' ? 'deficiency' : null;
+  $('#vActions').innerHTML = (kind ? `<button class="btn" id="draftBtn">Draft ${kind === 'request' ? 'request' : kind === 'renewal' ? 'renewal' : 'fix-it'} email</button>` : '<button class="btn ghost" id="draftBtn">Draft an email</button>')
+    + (v.cert ? `<button class="btn ghost" id="editCert">Edit certificate details</button>` : '');
+  $('#draftBtn').onclick = () => openLetter(kind || 'request');
+  if ($('#editCert')) $('#editCert').onclick = () => showReview(v.cert.id, v.cert.fields, [], v.cert.method);
+  $('#history').innerHTML = v.history?.length ? `<h4>Certificates on file</h4><ul>${v.history.map(c => `<li>${esc(c.filename || 'Entered by hand')} <span class="muted">· uploaded ${esc(c.uploaded.slice(0, 10))}${c.reviewed ? '' : ' · not reviewed yet'}</span>${c.has_pdf ? ` · <a href="/api/certs/${c.id}/pdf" target="_blank" rel="noopener">View PDF</a>` : ''}</li>`).join('')}</ul>` : '';
+}
+
+$('#vendorForm').onsubmit = async e => {
+  e.preventDefault(); $('#vErr').textContent = '';
+  const body = Object.fromEntries(['name', 'trade', 'contact', 'email', 'notes'].map(k => [k, $('#v_' + k).value]));
+  try {
+    if (current) { await api('/api/vendors/' + current.id, { method: 'PUT', body }); await openVendor(current.id); }
+    else { const v = await api('/api/vendors', { method: 'POST', body }); await openVendor(v.id); }
+  } catch (err) {
+    $('#vErr').innerHTML = esc(err.message) + (err.status === 402 ? ' <a href="#" id="upInline">Upgrade</a>' : '');
+    if ($('#upInline')) $('#upInline').onclick = upgrade;
+  }
+};
+$('#vDelete').onclick = async () => {
+  if (!current || !confirm(`Delete ${current.name} and its certificates?`)) return;
+  await api('/api/vendors/' + current.id, { method: 'DELETE' }); dlg.close();
+};
+
+// upload
+const drop = $('#drop');
+drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('drag'); });
+drop.addEventListener('dragleave', () => drop.classList.remove('drag'));
+drop.addEventListener('drop', e => { e.preventDefault(); drop.classList.remove('drag'); if (e.dataTransfer.files[0]) upload(e.dataTransfer.files[0]); });
+$('#file').onchange = () => { if ($('#file').files[0]) upload($('#file').files[0]); $('#file').value = ''; };
+
+async function upload(file) {
+  $('#upMsg').textContent = 'Reading certificate…';
+  try {
+    const r = await api(`/api/vendors/${current.id}/certs`, { method: 'POST', body: file, headers: { 'X-Filename': file.name } });
+    $('#upMsg').textContent = '';
+    current = await api('/api/vendors/' + current.id);
+    renderVendorStatus();
+    showReview(r.certId, r.fields, r.missingCore, r.method, r.error);
+  } catch (err) { $('#upMsg').textContent = err.message; }
+}
+
+const REVIEW = [
+  ['insured', 'text'], ['producer', 'text'], ['holder', 'text'], ['issued', 'date'],
+  ['gl_eff', 'date'], ['gl_exp', 'date'], ['gl_occ', 'money'], ['gl_agg', 'money'], ['gl_addl', 'bool'], ['gl_subr', 'bool'],
+  ['auto_exp', 'date'], ['auto_csl', 'money'], ['umb_exp', 'date'], ['umb_occ', 'money'],
+  ['wc_exp', 'date'], ['wc_el', 'money'], ['wc_subr', 'bool'],
+];
+function showReview(certId, fields, missing = [], method = '', error = '') {
+  currentCertId = certId;
+  const found = Object.keys(fields).filter(k => fields[k] !== false).length;
+  $('#reviewNote').innerHTML = error ? esc(error) + ' Enter the details by hand below.'
+    : found <= 1 ? 'We couldn\'t read text from this PDF (it may be a scan). Enter the details below from the certificate.'
+    : `We read ${found} fields${method.includes('ai') ? ' (with AI help)' : ''}. Check them against the PDF and fix anything wrong. Highlighted boxes were not found.`;
+  $('#reviewFields').innerHTML = REVIEW.map(([k, t]) => {
+    const v = fields[k];
+    const miss = missing.includes(k) ? ' missing-field' : '';
+    if (t === 'bool') return `<div class="field"><label class="check"><input type="checkbox" name="${k}" ${v === true ? 'checked' : ''}>${FIELD_LABELS[k]}</label></div>`;
+    const type = t === 'date' ? 'date' : t === 'money' ? 'number' : 'text';
+    return `<div class="field${miss}"><label for="rf_${k}">${FIELD_LABELS[k]}</label><input id="rf_${k}" name="${k}" type="${type}" ${t === 'money' ? 'min="0" step="1000"' : ''} value="${esc(v ?? '')}"></div>`;
+  }).join('');
+  $('#reviewForm').classList.remove('hidden');
+  $('#reviewForm').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function readReview() {
+  const f = {};
+  for (const [k, t] of REVIEW) {
+    const el = $('#reviewFields').querySelector(`[name="${k}"]`);
+    if (t === 'bool') f[k] = el.checked;
+    else if (el.value !== '') f[k] = t === 'money' ? Number(el.value) : el.value;
+  }
+  return f;
+}
+$('#reviewForm').onsubmit = async e => {
+  e.preventDefault();
+  const fields = readReview();
+  if (currentCertId) await api('/api/certs/' + currentCertId, { method: 'PUT', body: { fields } });
+  else await api(`/api/vendors/${current.id}/certs/manual`, { method: 'POST', body: { fields } });
+  $('#reviewForm').classList.add('hidden');
+  await openVendor(current.id);
+};
+$('#manualLink').onclick = e => { e.preventDefault(); showReview(null, { insured: current.name }, []); currentCertId = null; };
+
+// ---------- letters ----------
+const ldlg = $('#letterDlg');
+function openLetter(kind) {
+  $('#l_kind').value = kind; fillLetter(); ldlg.showModal();
+}
+function fillLetter() {
+  const v = current;
+  const issues = v.issues.filter(i => i.level !== 'note').map(i => i.msg);
+  const d = draftEmail($('#l_kind').value, { vendorName: v.name, contactName: v.contact, company: me.company, holderName: me.company, issues: $('#l_kind').value === 'request' ? [] : issues, req: me.requirements });
+  $('#l_subject').value = d.subject; $('#l_body').value = d.body; syncMailto();
+}
+function syncMailto() { $('#l_mailto').href = mailtoLink(current.email, { subject: $('#l_subject').value, body: $('#l_body').value }); }
+$('#l_kind').onchange = fillLetter; $('#l_subject').oninput = syncMailto; $('#l_body').oninput = syncMailto;
+$('#l_copy').onclick = async () => { await navigator.clipboard.writeText(`Subject: ${$('#l_subject').value}\n\n${$('#l_body').value}`).catch(() => {}); $('#l_copy').textContent = 'Copied'; setTimeout(() => $('#l_copy').textContent = 'Copy text', 1500); };
+
+// ---------- requirements ----------
+const rdlg = $('#reqDlg');
+$('#openReqs').onclick = () => {
+  const r = me.requirements;
+  for (const k of ['gl_occ', 'gl_agg', 'auto_csl', 'umb_occ', 'wc_el', 'expiring_days']) $('#r_' + k).value = r[k];
+  $('#r_require_addl').checked = r.require_addl; $('#r_require_subr').checked = r.require_subr;
+  $('#r_company').value = me.company || '';
+  rdlg.showModal();
+};
+$('#reqForm').onsubmit = async e => {
+  e.preventDefault();
+  const body = Object.fromEntries(['gl_occ', 'gl_agg', 'auto_csl', 'umb_occ', 'wc_el', 'expiring_days'].map(k => [k, Number($('#r_' + k).value)]));
+  body.require_addl = $('#r_require_addl').checked; body.require_subr = $('#r_require_subr').checked;
+  me.requirements = await api('/api/requirements', { method: 'PUT', body });
+  await api('/api/me', { method: 'PUT', body: { company: $('#r_company').value } });
+  me.company = $('#r_company').value;
+  $('#coName').textContent = me.company ? `${me.company}: vendors` : 'Vendors';
+  rdlg.close(); await loadVendors();
+};
+
+boot();

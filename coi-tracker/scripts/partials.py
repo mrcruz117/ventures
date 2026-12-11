@@ -1,0 +1,40 @@
+"""Tiny static 'build': wraps web/_src/*.html bodies with a shared header/footer.
+Run: python3 scripts/partials.py   (outputs into web/)"""
+import os, re, glob
+ROOT = os.path.join(os.path.dirname(__file__), '..', 'web')
+HEAD = '''<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title}</title>
+<meta name="description" content="{desc}">
+<link rel="canonical" href="{{BASE}}{path}">
+<link rel="icon" href="/favicon.svg">
+<link rel="stylesheet" href="/css/style.css">
+{extra}</head>
+<body>
+<header class="site"><div class="wrap">
+  <a class="logo" href="/"><img src="/favicon.svg" alt="" width="22" height="22">CertCheck</a>
+  <nav class="site"><a href="/tools/coi-checker">COI checker</a><a href="/tools/coi-request-letter">Request letter</a><a href="/guides/how-to-read-an-acord-25">ACORD 25 guide</a><a href="/#pricing">Pricing</a><a href="/app/#login">Log in</a></nav>
+</div></header>
+'''
+FOOT = '''<footer class="site"><div class="wrap">
+  <p><strong>CertCheck</strong> tracks certificates of insurance for small contractors and property managers.
+  Free tools: <a href="/tools/coi-checker">COI checker</a> · <a href="/tools/coi-request-letter">COI request letter generator</a> · <a href="/guides/how-to-read-an-acord-25">How to read an ACORD 25</a>.</p>
+  <p>CertCheck is not an insurance company, agent or law firm and does not give legal or insurance advice. A certificate of insurance is evidence of coverage, not coverage itself; confirm endorsements and contract terms with your agent or attorney.</p>
+</div></footer>
+</body>
+</html>
+'''
+for src in glob.glob(os.path.join(ROOT, '_src', '**', '*.html'), recursive=True):
+    rel = os.path.relpath(src, os.path.join(ROOT, '_src'))
+    body = open(src).read()
+    meta = dict(re.findall(r'<!--\s*(\w+):\s*(.*?)\s*-->', body.split('\n\n', 1)[0]))
+    body = body.split('\n\n', 1)[1]
+    path = '/' + rel.replace('index.html', '').replace('.html', '')
+    out = HEAD.format(title=meta['title'], desc=meta['desc'], path=path, extra=meta.get('extra', '').replace('\\n', '\n') + ('\n' if meta.get('extra') else '')) + body + FOOT
+    dst = os.path.join(ROOT, rel)
+    os.makedirs(os.path.dirname(dst), exist_ok=True)
+    open(dst, 'w').write(out)
+    print('built', rel)

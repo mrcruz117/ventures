@@ -1,0 +1,51 @@
+<!-- title: Free COI checker: check a certificate of insurance against your requirements | CertCheck -->
+<!-- desc: Upload an ACORD 25 certificate of insurance PDF or type in its limits and dates. See instantly whether it meets your GL, auto, umbrella and workers' comp requirements and when it expires. Free, no signup. -->
+
+<main class="wrap">
+  <h1>Free certificate of insurance checker</h1>
+  <p class="lead muted">Upload a subcontractor's ACORD 25 PDF (or type what it says), set your minimums, and see what's missing, short or expired. No signup. The PDF is read on our server and not stored.</p>
+
+  <div class="grid cols-2" style="align-items:start">
+    <section class="card">
+      <h2 style="margin-top:0">1. The certificate</h2>
+      <label class="dropzone" id="drop">
+        <input type="file" id="file" accept="application/pdf,.pdf" class="hidden">
+        <strong>Upload certificate PDF</strong><br><span class="muted">or fill in the fields below by hand</span>
+      </label>
+      <p class="muted" id="upMsg" role="status"></p>
+      <div class="fieldgrid" id="certFields"></div>
+    </section>
+    <section class="card">
+      <h2 style="margin-top:0">2. Your requirements</h2>
+      <p class="hint">Use the minimums in your contract. 0 means not required.</p>
+      <div class="fieldgrid">
+        <div class="field"><label for="r_gl_occ">GL each occurrence</label><input id="r_gl_occ" type="number" min="0" step="1000" value="1000000"></div>
+        <div class="field"><label for="r_gl_agg">GL general aggregate</label><input id="r_gl_agg" type="number" min="0" step="1000" value="2000000"></div>
+        <div class="field"><label for="r_auto_csl">Auto combined single limit</label><input id="r_auto_csl" type="number" min="0" step="1000" value="1000000"></div>
+        <div class="field"><label for="r_umb_occ">Umbrella each occurrence</label><input id="r_umb_occ" type="number" min="0" step="1000" value="0"></div>
+        <div class="field"><label for="r_wc_el">WC E.L. each accident</label><input id="r_wc_el" type="number" min="0" step="1000" value="500000"></div>
+        <div class="field"><label for="r_expiring_days">Warn days before expiry</label><input id="r_expiring_days" type="number" min="0" value="30"></div>
+      </div>
+      <div class="field"><label class="check"><input type="checkbox" id="r_require_addl" checked>Require additional insured on GL</label></div>
+      <div class="field"><label class="check"><input type="checkbox" id="r_require_subr">Require waiver of subrogation on GL</label></div>
+    </section>
+  </div>
+
+  <section class="card" style="margin-top:16px" id="result" aria-live="polite">
+    <h2 style="margin-top:0">3. Result</h2>
+    <div id="out"><p class="muted">Upload a certificate or enter its details to see the result.</p></div>
+  </section>
+
+  <section class="notice" style="margin-top:16px">
+    <strong>Tracking more than one or two subs?</strong> CertCheck keeps every vendor's certificate, warns you before each one expires, and drafts the renewal email. <a href="/app/">Start free for up to 5 vendors</a>.
+  </section>
+
+  <h2>What this checker looks at</h2>
+  <ul>
+    <li><strong>Policy expiration dates</strong> for each coverage you require, compared with today.</li>
+    <li><strong>Limits</strong>: general liability each occurrence and general aggregate, auto combined single limit, umbrella each occurrence, workers' comp employer's liability each accident.</li>
+    <li><strong>ADDL INSD and SUBR WVD</strong> boxes on the general liability line.</li>
+  </ul>
+  <p>It does not check endorsements, exclusions or whether the right entity is named as certificate holder. A certificate is issued "as a matter of information only" and does not change the policy<sup><a href="/guides/how-to-read-an-acord-25#sources">[1]</a></sup>, so for anything that matters, ask for the endorsements. Read <a href="/guides/how-to-read-an-acord-25">how to read an ACORD 25</a> for the full checklist.</p>
+</main>
+<script type="module" src="/js/checker.js"></script>
