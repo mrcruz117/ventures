@@ -87,3 +87,20 @@ test('variant: shifted table, no $ signs, umbrella, holder on page 2', async () 
     [f.insured, f.holder, f.gl_occ, f.gl_agg, f.gl_addl, f.gl_subr, f.umb_exp, f.umb_occ, f.auto_exp, f.wc_exp],
     ['Greenway Landscaping LLC', 'Harbor View HOA', 2e6, 4e6, true, true, '2027-04-15', 5e6, undefined, undefined]);
 });
+
+test('variant: shuffled drawing order + decoy remarks page', async () => {
+  const { fields: f } = await extractPdf(fx('variant-shuffled-remarks.pdf'));
+  assert.deepEqual([f.insured, f.issued, f.gl_exp, f.gl_occ, f.gl_agg, f.gl_addl, f.wc_exp, f.wc_el, f.wc_subr, f.holder],
+    ['Atlas Steel Erectors', '2026-08-20', '2027-02-01', 1e6, 2e6, true, '2027-02-01', 1e6, true, 'Rivera Builders Inc']);
+});
+
+test('nothing after Description of Operations is read as coverage', () => {
+  const items = [
+    { s: 'COMMERCIAL GENERAL LIABILITY', x: 70, y: 556 }, { s: 'EACH OCCURRENCE', x: 475, y: 556 },
+    { s: 'DESCRIPTION OF OPERATIONS', x: 40, y: 440 },
+    { s: 'Prior GENERAL LIABILITY 01/01/2020 01/01/2021 EACH OCCURRENCE $ 500,000', x: 40, y: 420 },
+  ];
+  const f = fieldsFromItems(items);
+  assert.equal(f.gl_occ, undefined);
+  assert.equal(f.gl_exp, undefined);
+});

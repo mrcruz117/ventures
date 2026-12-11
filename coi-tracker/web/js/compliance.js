@@ -130,6 +130,15 @@ export function evaluate(fields, reqIn, todayIso, docs = {}) {
     issues.push({ level: 'note', line: 'gl', msg: 'SUBR WVD is marked. Ask for the waiver of subrogation endorsement.' });
   }
 
+  const issued = parseDate(fields.issued);
+  if (issued && daysBetween(issued, today) > 365) {
+    issues.push({ level: 'note', line: null, msg: `Certificate was issued ${fmtDate(issued)}, over a year ago. Policies have likely renewed since; ask for a current certificate.` });
+  }
+  for (const line of requiredLines(req)) {
+    const eff = parseDate(fields[line.key + '_eff']);
+    if (eff && eff > today) issues.push({ level: 'expiring', line: line.key, msg: `${line.label} policy doesn't start until ${fmtDate(eff)}. Make sure the current policy covers work before then.` });
+  }
+
   const has = lvl => issues.some(i => i.level === lvl);
   const status = has('expired') ? 'expired' : has('deficient') ? 'noncompliant' : has('expiring') ? 'expiring' : 'ok';
   return { status, issues, nextExpiry };

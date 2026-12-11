@@ -50,7 +50,33 @@ def variant_two_page(path):
     c.drawString(40, 640, 'CERTIFICATE HOLDER'); c.drawString(40, 630, 'Harbor View HOA')
     c.save()
 
+def variant_shuffled_remarks(path):
+    """Text drawn in random order (content-stream order != reading order), and an additional
+    remarks page full of decoy dates and dollar amounts that must not be picked up."""
+    import random
+    rnd = random.Random(7)
+    items = [
+        (40, 760, 'CERTIFICATE OF LIABILITY INSURANCE'), (470, 770, 'DATE (MM/DD/YYYY)'), (470, 760, '08/20/2026'),
+        (40, 720, 'PRODUCER'), (40, 710, 'Coastal Brokerage'), (40, 670, 'INSURED'), (40, 660, 'Atlas Steel Erectors'),
+        (230, 586, 'ADDL'), (258, 586, 'SUBR'), (230, 576, 'INSD'), (258, 576, 'WVD'),
+        (70, 556, 'COMMERCIAL GENERAL LIABILITY'), (234, 556, 'Y'), (290, 556, 'GL-1'), (360, 556, '02/01/2026'), (415, 556, '02/01/2027'),
+        (475, 556, 'EACH OCCURRENCE'), (545, 556, '$ 1,000,000'), (475, 544, 'GENERAL AGGREGATE'), (545, 544, '$ 2,000,000'),
+        (70, 500, 'WORKERS COMPENSATION'), (262, 500, 'Y'), (290, 500, 'WC-1'), (360, 500, '02/01/2026'), (415, 500, '02/01/2027'),
+        (475, 488, 'E.L. EACH ACCIDENT'), (545, 488, '$ 1,000,000'),
+        (40, 440, 'DESCRIPTION OF OPERATIONS / LOCATIONS / VEHICLES (ACORD 101 attached)'),
+        (40, 380, 'CERTIFICATE HOLDER'), (40, 370, 'Rivera Builders Inc'),
+    ]
+    rnd.shuffle(items)
+    c = canvas.Canvas(path, pagesize=letter); c.setFont('Helvetica', 7)
+    for x, y, t in items: c.drawString(x, y, t)
+    c.showPage(); c.setFont('Helvetica', 7)
+    c.drawString(40, 740, 'ADDITIONAL REMARKS SCHEDULE')
+    c.drawString(40, 720, 'Prior policy GENERAL LIABILITY 01/01/2020 01/01/2021 EACH OCCURRENCE $ 500,000')
+    c.drawString(40, 708, 'Contract dated 03/03/2024; retention $ 25,000; GENERAL AGGREGATE $ 100,000 (prior term)')
+    c.save()
+
 if __name__ == '__main__':
+    variant_shuffled_remarks(os.path.join(OUT, 'variant-shuffled-remarks.pdf'))
     variant_stacked(os.path.join(OUT, 'variant-stacked.pdf'))
     variant_two_page(os.path.join(OUT, 'variant-two-page.pdf'))
     print('ok')

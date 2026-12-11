@@ -294,12 +294,14 @@ function showReview(certId, fields, missing = [], method = '', error = '') {
   $('#reviewNote').innerHTML = error ? esc(error) + ' Enter the details by hand below.'
     : found <= 1 ? 'We couldn\'t read text from this PDF (it may be a scan). Enter the details below from the certificate.'
     : `We read ${found} fields${method.includes('ai') ? ' (with AI help)' : ''}. Check them against the PDF and fix anything wrong. Highlighted boxes were not found.`;
+  const hasPdf = certId && current.history?.some(c => c.id === certId && c.has_pdf);
+  if (hasPdf) $('#reviewNote').insertAdjacentHTML('beforeend', ` <a href="/api/certs/${certId}/pdf" target="_blank" rel="noopener">Open the PDF to compare</a>`);
   $('#reviewFields').innerHTML = REVIEW.map(([k, t]) => {
     const v = fields[k];
     const miss = missing.includes(k) ? ' missing-field' : '';
     if (t === 'bool') return `<div class="field"><label class="check"><input type="checkbox" name="${k}" ${v === true ? 'checked' : ''}>${FIELD_LABELS[k]}</label></div>`;
     const type = t === 'date' ? 'date' : t === 'money' ? 'number' : 'text';
-    return `<div class="field${miss}"><label for="rf_${k}">${FIELD_LABELS[k]}</label><input id="rf_${k}" name="${k}" type="${type}" ${t === 'money' ? 'min="0" step="1000"' : ''} value="${esc(v ?? '')}"></div>`;
+    return `<div class="field${miss}"><label for="rf_${k}">${FIELD_LABELS[k]}</label><input id="rf_${k}" name="${k}" type="${type}" ${t === 'money' ? 'min="0" step="1000"' : ''} value="${esc(v ?? '')}" ${v == null && certId ? 'placeholder="Not found on the PDF"' : ''}></div>`;
   }).join('');
   $('#reviewForm').classList.remove('hidden');
   $('#reviewForm').scrollIntoView({ behavior: 'smooth', block: 'start' });

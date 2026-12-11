@@ -71,3 +71,12 @@ test('letters list requirements and issues', () => {
   assert.match(d.body, /Rivera Builders/);
   assert.ok(mailtoLink('a@b.co', d).startsWith('mailto:a%40b.co?subject='));
 });
+
+test('old certificate gets a note; future effective date flags expiring', () => {
+  const r = evaluate({ ...good, issued: '2025-06-01' }, {}, T);
+  assert.equal(r.status, 'ok');
+  assert.ok(r.issues.some(i => i.level === 'note' && /over a year ago/.test(i.msg)));
+  const f = evaluate({ ...good, gl_eff: '2027-01-15' }, {}, T);
+  assert.equal(f.status, 'expiring');
+  assert.ok(f.issues.some(i => /doesn't start until 01\/15\/2027/.test(i.msg)));
+});

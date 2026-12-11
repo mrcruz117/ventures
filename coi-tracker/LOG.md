@@ -1,5 +1,24 @@
 # Log (newest first)
 
+## 2026-12-11 · Iteration 10: stale/future certificates, decoy-proof parsing, multi-user design
+
+Shipped
+- Checks: a certificate issued over a year ago gets a "likely renewed, ask for a current one" note;
+  a policy whose effective date is in the future marks the vendor "expiring" with an explanation.
+- Review form: "Open the PDF to compare" link and "Not found on the PDF" placeholders.
+- Parser: new adversarial fixture (shuffled drawing order + ACORD-101-style remarks page full of
+  decoy dates/limits). Hardened: once "Description of Operations" is reached, nothing later can be
+  read as coverage (previously a later "GENERAL LIABILITY" mention could re-open that section and
+  fill a blank limit with a decoy).
+- docs/multi-user.md: design for owner/member users, invites by link, audit, migration plan.
+- Tests: 39 unit/API + e2e (desktop/390px); all passing.
+
+Next
+- Build multi-user per docs/multi-user.md (owner/member, invite link) — Pro differentiator.
+- Real ACORD 25 samples remain the top unknown (NEEDS-YOU #1).
+- SEO: consider a "COI expiration reminder" explainer page targeting "certificate of insurance
+  expiration tracking" (no legal claims needed; product-led).
+
 ## 2026-12-11 · Iteration 9: parser robustness, deploy guide, printable report
 
 Shipped

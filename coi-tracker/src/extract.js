@@ -119,7 +119,7 @@ export function fieldsFromItems(items) {
   let section = null, pending = null;
   for (const line of lines) {
     const T = line.text.toUpperCase();
-    for (const [name, re] of SECTIONS) if (re.test(T)) { section = name; pending = null; break; }
+    if (section !== 'end') for (const [name, re] of SECTIONS) if (re.test(T)) { section = name; pending = null; break; }
     if (!section || section === 'end') continue;
 
     if (!f[section + '_exp']) {
