@@ -10,6 +10,7 @@ export const MORE_ACTIVITIES = {
   chemicals: { en: 'Chemicals, fuels, solvents, sealers', es: 'Químicos, combustibles, solventes, selladores' },
   hot_work: { en: 'Welding, torches, fuel storage', es: 'Soldadura, sopletes, almacenamiento de combustible' },
   new_site: { en: 'New job site / new crew members', es: 'Obra nueva / trabajadores nuevos' },
+  stairs: { en: 'Stairs / changes in level', es: 'Escaleras fijas / cambios de nivel' },
 };
 
 export const MORE_TALKS = [
@@ -440,6 +441,102 @@ export const MORE_TALKS = [
     sources: [
       { label: '29 CFR 1926.102 — Eye and face protection', url: std('1926.102') },
       { label: 'OSHA: Personal Protective Equipment (OSHA 3151)', url: 'https://www.osha.gov/sites/default/files/publications/OSHA3151.pdf' },
+    ],
+  },
+  {
+    slug: 'hand-tool-safety',
+    slugEs: 'seguridad-con-herramientas-de-mano',
+    trades: ['general', 'framing', 'electrical', 'concrete', 'roofing', 'painting', 'landscaping'],
+    activities: ['power_tools', 'housekeeping'],
+    en: {
+      title: 'Hand Tool Safety',
+      summary: 'Hammers, chisels, wrenches and knives cause cuts, bruises and eye injuries every day. Use the right tool, in good condition, the right way.',
+      why: 'Hand tool injuries are so common they get ignored, but a mushroomed chisel head or a slipping wrench can still cost an eye or a finger.',
+      points: [
+        'The employer may not issue or allow unsafe hand tools (29 CFR 1926.301(a)). Tools you bring from home count too (1926.300(a)).',
+        'Do not use wrenches with sprung jaws that slip (1926.301(b)).',
+        'Keep impact tools like chisels, punches and drift pins free of mushroomed heads (1926.301(c)). Grind them down or replace them.',
+        'Wooden handles must be free of splinters and cracks and fit tightly in the tool (1926.301(d)).',
+        'Use the right tool for the job: no screwdrivers as chisels or pry bars, no wrenches as hammers.',
+        'Cut away from your body with utility knives, use self-retracting blades, and wear cut-resistant gloves when cutting a lot.',
+        'Wear eye protection when striking, chiseling or cutting (1926.102(a)(1)). Carry and store sharp tools so they cannot fall or cut someone.',
+      ],
+      questions: [
+        'Which hand tools in our trucks are worn out or damaged?',
+        'What tasks this week involve a lot of cutting or striking?',
+        'Where do we keep sharp tools when we are working at height?',
+      ],
+    },
+    es: {
+      title: 'Seguridad con herramientas de mano',
+      summary: 'Los martillos, cinceles, llaves y navajas causan cortaduras, golpes y lesiones en los ojos todos los días. Use la herramienta correcta, en buen estado y de la manera correcta.',
+      why: 'Las lesiones con herramientas de mano son tan comunes que se ignoran, pero un cincel con la cabeza aplastada o una llave que se resbala pueden costar un ojo o un dedo.',
+      points: [
+        'El empleador no puede dar ni permitir herramientas de mano inseguras (29 CFR 1926.301(a)). Las herramientas que usted trae de su casa también cuentan (1926.300(a)).',
+        'No use llaves con las quijadas abiertas o vencidas que se resbalan (1926.301(b)).',
+        'Mantenga las herramientas de golpe como cinceles, punzones y botadores sin cabezas aplastadas (1926.301(c)). Esmerílelas o cámbielas.',
+        'Los mangos de madera no deben tener astillas ni grietas y deben estar bien ajustados a la herramienta (1926.301(d)).',
+        'Use la herramienta correcta para cada trabajo: no use desarmadores como cinceles o barretas, ni llaves como martillos.',
+        'Corte hacia afuera de su cuerpo con las navajas, use hojas que se retraen solas y use guantes resistentes a cortes cuando corte mucho.',
+        'Use protección para los ojos al golpear, cincelar o cortar (1926.102(a)(1)). Cargue y guarde las herramientas filosas de modo que no se caigan ni corten a nadie.',
+      ],
+      questions: [
+        '¿Qué herramientas de mano en nuestras trocas están gastadas o dañadas?',
+        '¿Qué tareas esta semana requieren cortar o golpear mucho?',
+        '¿Dónde guardamos las herramientas filosas cuando trabajamos en altura?',
+      ],
+    },
+    sources: [
+      { label: '29 CFR 1926.301 — Hand tools', url: std('1926.301') },
+      { label: '29 CFR 1926.300 — Tools, general requirements', url: std('1926.300') },
+      { label: 'OSHA: Hand and Power Tools (OSHA 3080)', url: 'https://www.osha.gov/sites/default/files/publications/osha3080.pdf' },
+    ],
+  },
+  {
+    slug: 'stairways-on-the-job',
+    slugEs: 'escaleras-fijas-en-la-obra',
+    trades: ['general', 'framing', 'concrete', 'electrical', 'painting'],
+    activities: ['stairs', 'housekeeping'],
+    en: {
+      title: 'Stairways on the Job',
+      summary: 'Unfinished stairs, missing rails and clutter on the steps cause serious falls. Rail it, light it, and keep it clear.',
+      why: 'Stairways under construction often have no handrails, open sides, and loose materials stacked on them, all on a route everyone uses many times a day.',
+      points: [
+        'Where there is a break in elevation of 19 inches or more and no ramp, runway or hoist, provide a stairway or ladder (29 CFR 1926.1051(a)).',
+        'Stairways with four or more risers, or rising more than 30 inches, need at least one handrail and a stair rail along each unprotected side (1926.1052(c)(1)).',
+        'Do not walk on pan stairs before the pans are filled, unless they are temporarily filled with wood or other solid material up to the top of each pan (1926.1052(b)).',
+        'Eliminate slippery conditions such as ice, mud, water or debris before using a stairway (1926.1052(a)).',
+        'Keep stairs and landings clear of tools, cords and materials. Never store anything on the steps.',
+        'Make sure the stairway is lit well enough to see each step, and keep one hand on the rail.',
+      ],
+      questions: [
+        'Which stairways on this job are missing rails right now?',
+        'Is anything stored on the steps or landings?',
+        'Are any stairs wet, icy or poorly lit?',
+      ],
+    },
+    es: {
+      title: 'Escaleras fijas en la obra',
+      summary: 'Las escaleras sin terminar, los barandales que faltan y el desorden en los escalones causan caídas graves. Ponga barandal, ilumínela y manténgala despejada.',
+      why: 'Las escaleras en construcción muchas veces no tienen pasamanos, tienen lados abiertos y materiales sueltos encima, y es un camino que todos usan muchas veces al día.',
+      points: [
+        'Donde haya un cambio de nivel de 19 pulgadas o más y no haya rampa, pasarela o elevador, debe haber una escalera fija o de mano (29 CFR 1926.1051(a)).',
+        'Las escaleras con cuatro o más peraltes, o que suben más de 30 pulgadas, necesitan al menos un pasamanos y un barandal en cada lado sin protección (1926.1052(c)(1)).',
+        'No camine en escaleras de charola antes de que se rellenen, a menos que estén rellenas temporalmente con madera u otro material sólido hasta el borde de cada charola (1926.1052(b)).',
+        'Elimine las condiciones resbalosas como hielo, lodo, agua o basura antes de usar una escalera (1926.1052(a)).',
+        'Mantenga los escalones y descansos libres de herramientas, cables y materiales. Nunca guarde nada en los escalones.',
+        'Asegúrese de que la escalera tenga suficiente luz para ver cada escalón, y mantenga una mano en el pasamanos.',
+      ],
+      questions: [
+        '¿Qué escaleras en esta obra no tienen barandal ahora mismo?',
+        '¿Hay algo guardado en los escalones o descansos?',
+        '¿Hay escaleras mojadas, con hielo o con poca luz?',
+      ],
+    },
+    sources: [
+      { label: '29 CFR 1926.1051 — General requirements (stairways and ladders)', url: std('1926.1051') },
+      { label: '29 CFR 1926.1052 — Stairways', url: std('1926.1052') },
+      { label: 'OSHA: Stairways and Ladders guide (OSHA 3124)', url: 'https://www.osha.gov/sites/default/files/publications/osha3124.pdf' },
     ],
   },
 ];

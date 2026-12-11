@@ -65,3 +65,9 @@ img, svg { max-width:100%; }
 .paper { width:100%; max-width:900px; border:1px solid #888; display:block; }
 .sched td:first-child { width:3em; } .sched td:nth-child(2) { white-space:nowrap; width:7.5em; }
 label.btn input[type=file] { display:none; }
+.shots { display:grid; gap:16px; align-items:start; margin:20px 0; }
+@media (min-width:720px) { .shots { grid-template-columns: 1fr 2fr; } }
+.shots figure { margin:0; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:10px; }
+.shots img { width:100%; height:auto; display:block; border-radius:6px; }
+.shots figure:first-child img { max-width:300px; margin:0 auto; }
+.shots figcaption { font-size:.9rem; color:var(--muted); margin-top:8px; }

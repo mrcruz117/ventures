@@ -9,13 +9,14 @@ import { recommend } from './select.js';
 import { tailor, aiEnabled } from './ai.js';
 import { billingEnabled, createCheckout, verifyWebhook, planChange } from './stripe.js';
 import * as V from './views.js';
+import { MONTHS } from './months.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const FREE_MEETING_LIMIT = 4;
 const MAX_SIGNATURE_BYTES = 300_000;
 const MAX_PHOTO_BYTES = 3_000_000;
 const MAX_PHOTOS_PER_MEETING = 5;
-const STATIC_TYPES = { '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon' };
+const STATIC_TYPES = { '.jpg': 'image/jpeg', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon' };
 
 const parseCookies = (h = '') => Object.fromEntries(h.split(';').map((c) => c.trim().split('=')).filter((p) => p.length === 2).map(([k, v]) => [k, decodeURIComponent(v)]));
 
@@ -72,6 +73,14 @@ export function createApp({ db = openDb(), env = process.env, fetchImpl = fetch 
   on('GET', '/es/charlas/oficio/([a-z-]+)/calendario', (req, res, [slug]) => {
     const k = Object.keys(TRADES).find((x) => TRADES[x].slugEs === slug);
     return k ? send(res, 200, V.schedulePage(k, 'es', { baseUrl: baseUrlOf(req), year: V.scheduleYear() })) : notFound(res);
+  });
+  on('GET', '/talks/month/([a-z]+)', (req, res, [k]) => {
+    const m = MONTHS.find((x) => x.key === k);
+    return m ? send(res, 200, V.monthPage(m, 'en', { baseUrl: baseUrlOf(req) })) : notFound(res);
+  });
+  on('GET', '/es/charlas/mes/([a-z]+)', (req, res, [k]) => {
+    const m = MONTHS.find((x) => x.es === k);
+    return m ? send(res, 200, V.monthPage(m, 'es', { baseUrl: baseUrlOf(req) })) : notFound(res);
   });
   on('GET', '/talks/([a-z0-9-]+)/print', (req, res, [slug]) => {
     const talk = TALKS.find((x) => x.slug === slug);

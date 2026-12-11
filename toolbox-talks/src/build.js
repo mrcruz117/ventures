@@ -5,6 +5,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { TALKS, TRADES } from './talks.js';
 import * as V from './views.js';
+import { MONTHS } from './months.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const out = process.env.OUT_DIR || join(ROOT, 'dist');
@@ -25,6 +26,10 @@ for (const k of Object.keys(TRADES)) {
   write(V.scheduleUrl(k, 'en').slice(1), V.schedulePage(k, 'en', { baseUrl, year: V.scheduleYear() }));
   write(V.scheduleUrl(k, 'es').slice(1), V.schedulePage(k, 'es', { baseUrl, year: V.scheduleYear() }));
 }
+for (const m of MONTHS) {
+  write(V.monthUrl(m, 'en').slice(1), V.monthPage(m, 'en', { baseUrl }));
+  write(V.monthUrl(m, 'es').slice(1), V.monthPage(m, 'es', { baseUrl }));
+}
 writeFileSync(join(out, 'sitemap.xml'), V.sitemapXml(baseUrl));
 cpSync(join(ROOT, 'public'), join(out, 'static'), { recursive: true });
-console.log(`wrote ${3 + TALKS.length * 3 + Object.keys(TRADES).length * 4} pages to ${out}`);
+console.log(`wrote ${3 + TALKS.length * 3 + Object.keys(TRADES).length * 4 + MONTHS.length * 2} pages to ${out}`);

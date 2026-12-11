@@ -1,5 +1,22 @@
 # Log (newest first)
 
+## 2026-12-11 — Iteration 4: monthly pages, product screenshots, 25 talks
+
+Shipped
+- Monthly pages EN + ES (`/talks/month/december`, `/es/charlas/mes/diciembre`): 5 hand-picked talks per month with a one-line seasonal reason; tests forbid heat talks in winter and cold talks in summer. Linked from the library, prev/next month nav, in sitemap.
+- Landing page now shows two real product screenshots (crew phone in Spanish, signed attendance record), generated from the app by `node --no-warnings e2e/marketing-shots.mjs` so they stay current.
+- 2 new talks: hand tool safety (1926.301), stairways (1926.1051(a), 1926.1052). New "Stairs / changes in level" activity. Library: 25 talks.
+- Static export: 134 pages. Tests: 59 passing; e2e green at 1280px and 390px.
+
+Unverified
+- OSHA 3080 (Hand and Power Tools) PDF link not click-checked (osha.gov blocked here).
+
+Next
+- Owner view across foremen: per-foreman links, so a company with 3 crews sees all meetings.
+- Spanish "how to run a toolbox talk" guide page for foremen (SEO + onboarding).
+- More talks: confined spaces (attics/crawlspaces), lead in renovation, forklifts/telehandlers, distracted work, PPE overview.
+- Weekly reminder: needs an email provider (NEEDS-YOU) — design the email now, send later.
+
 ## 2026-12-11 — Iteration 3: paper fallback, live sign-in, 52-week schedules
 
 Shipped

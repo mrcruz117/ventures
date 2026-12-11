@@ -1,5 +1,6 @@
 import { ACTIVITIES, TRADES, TALKS } from './talks.js';
 import { yearSchedule, weekStart } from './schedule.js';
+import { MONTHS } from './months.js';
 
 export const BRAND = 'CrewTalk';
 
@@ -25,7 +26,9 @@ export const t = (lang, k) => (T[lang] || T.en)[k];
 export const talkUrl = (talk, lang) => (lang === 'es' ? `/es/charlas/${talk.slugEs}` : `/talks/${talk.slug}`);
 export const tradeUrl = (k, lang) => (lang === 'es' ? `/es/charlas/oficio/${TRADES[k].slugEs}` : `/talks/for/${k}`);
 export const scheduleUrl = (k, lang) => `${tradeUrl(k, lang)}/${lang === 'es' ? 'calendario' : 'schedule'}`;
+export const monthUrl = (m, lang) => (lang === 'es' ? `/es/charlas/mes/${m.es}` : `/talks/month/${m.key}`);
 export const publicPaths = () => ['/', '/talks', '/es/charlas',
+  ...MONTHS.flatMap((m) => [monthUrl(m, 'en'), monthUrl(m, 'es')]),
   ...Object.keys(TRADES).flatMap((k) => [tradeUrl(k, 'en'), tradeUrl(k, 'es'), scheduleUrl(k, 'en'), scheduleUrl(k, 'es')]),
   ...TALKS.flatMap((x) => [talkUrl(x, 'en'), talkUrl(x, 'es')])];
 export const sitemapXml = (baseUrl) => `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${publicPaths().map((u) => `<url><loc>${baseUrl}${u}</loc></url>`).join('')}</urlset>`;
@@ -80,6 +83,10 @@ export function landing({ baseUrl }) {
   <p><a class="btn" href="/start">Start free</a> <a class="btn ghost" href="/talks">Browse free talks</a></p>
   <p class="small">No app to install. Workers don't need accounts. One flat price per company, not per seat.</p>
 </section>
+<section class="shots">
+  <figure><img src="/static/shot-phone.jpg" width="390" height="760" alt="A crew member's phone showing the roof safety talk in Spanish" loading="lazy"><figcaption>What the crew sees: the talk in their language, then sign with a finger.</figcaption></figure>
+  <figure><img src="/static/shot-record.jpg" width="892" height="356" alt="Printed attendance record with names, signatures, times and language" loading="lazy"><figcaption>What you keep: a signed record per meeting, ready to print or export.</figcaption></figure>
+</section>
 <section class="grid3">
   <div><h2>Fits the week</h2><p>Roofing on a steep pitch? Trenching? Cutting concrete in July? Tell us the work and we pick the talk, skipping ones your crew just had.</p></div>
   <div><h2>Inglés y español</h2><p>Every talk is written in both languages, point for point. Each worker reads it in the language they understand, as OSHA expects.</p></div>
@@ -111,6 +118,8 @@ export function libraryIndex(lang, { baseUrl }) {
     : 'Free, short toolbox talks for construction and trade crews, written from OSHA standards and cited. Every talk is in English and Spanish and prints side by side.';
   const body = `<h1>${esc(title)}</h1><p class="lede">${esc(intro)}</p>
 <ul class="talk-list">${TALKS.map((tk) => `<li><a href="${talkUrl(tk, lang)}">${esc(tk[lang].title)}</a><span>${esc(tk[lang].summary)}</span></li>`).join('')}</ul>
+<h2>${lang === 'es' ? 'Por mes' : 'By month'}</h2>
+<p class="months">${MONTHS.map((m) => `<a href="${monthUrl(m, lang)}">${lang === 'es' ? m.es[0].toUpperCase() + m.es.slice(1) : m.en}</a>`).join(' · ')}</p>
 <h2>${lang === 'es' ? 'Por oficio' : 'By trade'}</h2>
 ${byTrade.map((g) => `<h3><a href="${tradeUrl(g.k, lang)}">${esc(tradeLabel(g.k, lang))}</a></h3><p>${g.talks.map((tk) => `<a href="${talkUrl(tk, lang)}">${esc(tk[lang].title)}</a>`).join(' · ')}</p>`).join('')}
 <p class="cta-box">${lang === 'es' ? 'Lleve el registro de asistencia firmado en el celular de cada trabajador.' : 'Keep a signed attendance log on each worker\'s phone.'} <a class="btn" href="/start">${lang === 'es' ? 'Empezar gratis' : 'Start free'}</a></p>`;
@@ -315,3 +324,19 @@ ${weeks.map((w) => `<tr><td>${w.week}</td><td>${weekStart(year, w.week)}</td><td
 
 // The schedule year shown on public pages: next year from November on.
 export const scheduleYear = (d = new Date()) => (d.getUTCMonth() >= 10 ? d.getUTCFullYear() + 1 : d.getUTCFullYear());
+
+export function monthPage(m, lang, { baseUrl }) {
+  const name = lang === 'es' ? m.es : m.en;
+  const talks = m.slugs.map((s) => TALKS.find((x) => x.slug === s));
+  const title = lang === 'es' ? `Charlas de seguridad para ${name} (construcción, en español)` : `Toolbox talks for ${name} (construction, English & Spanish)`;
+  const idx = MONTHS.indexOf(m);
+  const prev = MONTHS[(idx + 11) % 12], next = MONTHS[(idx + 1) % 12];
+  const label = (x) => (lang === 'es' ? x.es : x.en);
+  const body = `<p class="crumbs"><a href="${lang === 'es' ? '/es/charlas' : '/talks'}">${t(lang, 'library')}</a></p>
+<h1>${esc(title)}</h1><p class="lede">${esc(m.note[lang])}</p>
+<ol class="talk-list">${talks.map((x) => `<li><a href="${talkUrl(x, lang)}">${esc(x[lang].title)}</a><span>${esc(x[lang].summary)}</span></li>`).join('')}</ol>
+<p class="cta-box">${lang === 'es' ? 'Haga la charla de esta semana y que su equipo firme en el celular.' : 'Run this week\'s talk and have your crew sign in on their phones.'} <a class="btn" href="/start">${lang === 'es' ? 'Empezar gratis' : 'Start free'}</a></p>
+<p>← <a href="${monthUrl(prev, lang)}">${esc(label(prev))}</a> · <a href="${monthUrl(next, lang)}">${esc(label(next))}</a> → · <a href="${monthUrl(m, lang === 'es' ? 'en' : 'es')}" hreflang="${lang === 'es' ? 'en' : 'es'}">${t(lang, 'other')}</a></p>`;
+  return layout({ title, desc: m.note[lang], lang, body, canonical: baseUrl + monthUrl(m, lang),
+    alternates: [{ lang: 'en', href: baseUrl + monthUrl(m, 'en') }, { lang: 'es', href: baseUrl + monthUrl(m, 'es') }] });
+}

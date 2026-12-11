@@ -48,7 +48,10 @@ test('public library pages render in both languages with hreflang + sitemap', as
     assert.equal(es.status, 200);
   }
   const sm = await (await req(ctx.base, '/sitemap.xml')).text();
-  assert.equal((sm.match(/<loc>/g) || []).length, 3 + TALKS.length * 2 + Object.keys(TRADES).length * 4);
+  assert.equal((sm.match(/<loc>/g) || []).length, 3 + TALKS.length * 2 + Object.keys(TRADES).length * 4 + 24);
+  assert.match(await (await req(ctx.base, '/talks/month/december')).text(), /Toolbox talks for December/);
+  assert.equal((await req(ctx.base, '/es/charlas/mes/diciembre')).status, 200);
+  assert.equal((await req(ctx.base, '/talks/month/smarch')).status, 404);
   for (const k of Object.keys(TRADES)) {
     const en = await (await req(ctx.base, `/talks/for/${k}`)).text();
     assert.match(en, new RegExp(`Toolbox talks for ${TRADES[k].who.en}`));
