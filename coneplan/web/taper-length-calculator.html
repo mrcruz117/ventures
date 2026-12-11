@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taper Length Calculator (MUTCD) — merging, shifting, shoulder tapers | ConePlan</title>
+<meta name="description" content="Free MUTCD taper length calculator. Enter lane width and speed to get merging, shifting and shoulder taper lengths, buffer space and cone spacing, with the formula and table behind each number.">
+<link rel="canonical" href="/taper-length-calculator.html">
+<link rel="stylesheet" href="styles.css">
+<style>
+  .calc { display: grid; gap: 20px; }
+  @media (min-width: 900px) { .calc { grid-template-columns: 320px minmax(0, 1fr); align-items: start; } }
+  .results { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+  .stat { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+  .stat b { display: block; font: 700 26px/1.1 var(--mono); }
+  .stat span { font-size: 13px; color: var(--ink2); }
+  .stat.main { border-color: var(--accent); }
+  article.prose { max-width: 72ch; margin-top: 28px; }
+  article.prose h2 { font-size: 22px; margin: 24px 0 8px; }
+  article.prose p, article.prose li { color: var(--ink); }
+  .cta { display: inline-block; margin-top: 14px; background: var(--accent); color: #fff; font-weight: 700; padding: 12px 18px; border-radius: 999px; text-decoration: none; }
+  table.ref { border-collapse: collapse; font-size: 14px; margin: 8px 0; }
+  table.ref th, table.ref td { border-bottom: 1px solid var(--line); padding: 5px 14px 5px 0; text-align: left; font-family: var(--mono); }
+</style>
+</head>
+<body>
+<header class="site"><a class="brand" href="./"><span class="cone" aria-hidden="true"></span>ConePlan</a><span class="tag">Traffic control plans for your permit</span></header>
+<main>
+  <section class="hero">
+    <h1>Taper length calculator</h1>
+    <p>Enter the width you're closing and the posted speed. You get every taper the MUTCD asks for, plus the buffer space and cone spacing, with the source of each number.</p>
+  </section>
+
+  <div class="calc">
+    <form id="f" class="card" novalidate>
+      <label>Width of the lane or offset (ft)<input name="w" type="number" inputmode="decimal" value="12" min="1" max="30" step="0.5"></label>
+      <label>Posted speed (mph)<select name="s"></select></label>
+    </form>
+    <div>
+      <div class="results" id="out" aria-live="polite"></div>
+      <p class="small" id="formula"></p>
+      <a class="cta" id="cta" href="./">Turn this into a full plan with signs and a drawing →</a>
+    </div>
+  </div>
+
+  <article class="prose">
+    <h2>How taper length is calculated</h2>
+    <p>The MUTCD (Part 6, Table 6C-4) gives one formula for <b>L</b>, the base taper length, in feet:</p>
+    <ul>
+      <li>Posted speed of 40 mph or less: <b>L = W × S² ÷ 60</b></li>
+      <li>Posted speed of 45 mph or more: <b>L = W × S</b></li>
+    </ul>
+    <p>W is the width of the offset in feet (usually the lane width) and S is the posted speed limit before the work started, the off-peak 85th-percentile speed, or the expected operating speed, in mph.</p>
+
+    <h2>Which taper do you need?</h2>
+    <p>Table 6C-3 sets each taper as a share of L:</p>
+    <table class="ref">
+      <thead><tr><th>Taper</th><th>Length</th></tr></thead>
+      <tbody>
+        <tr><td>Merging (closing a lane)</td><td>at least L</td></tr>
+        <tr><td>Shifting (moving traffic over)</td><td>at least 0.5 L</td></tr>
+        <tr><td>Shoulder</td><td>at least 0.33 L</td></tr>
+        <tr><td>One-lane, two-way (flaggers)</td><td>50 ft min, 100 ft max</td></tr>
+        <tr><td>Downstream</td><td>50 to 100 ft</td></tr>
+      </tbody>
+    </table>
+
+    <h2>Cone spacing and buffer space</h2>
+    <p>Section 6F.63: channelizing devices in a taper should be no further apart in feet than the speed limit in mph (1.0 × S), and along the tangent no more than twice that (2.0 × S). The longitudinal buffer space ahead of the work comes from the stopping sight distance in Table 6C-2: 155 ft at 25 mph, 250 ft at 35 mph, 360 ft at 45 mph, 495 ft at 55 mph, 645 ft at 65 mph.</p>
+
+    <h2>Example</h2>
+    <p>Closing a 12 ft lane on a 35 mph street: L = 12 × 35² ÷ 60 = 245 ft. That's your merging taper. A shoulder taper on an 8 ft shoulder at the same speed is at least 8 × 35² ÷ 60 ÷ 3 ≈ 55 ft. Cones every 35 ft in the taper and every 70 ft along the work area, with a 250 ft buffer.</p>
+    <p class="small">Based on the MUTCD 2009 edition (Rev. 1 &amp; 2). Your state supplement or permit agency may differ; check before you set up.</p>
+  </article>
+</main>
+<footer class="site"><p>ConePlan · <a href="./">Build a full traffic control plan</a></p></footer>
+<script type="module">
+import { SPEEDS, taperLengthL, bufferLength, deviceSpacing } from './engine.js';
+const f = document.getElementById('f');
+for (const s of SPEEDS) f.s.add(new Option(`${s} mph`, s));
+f.s.value = '35';
+const fmt = (n) => `${Math.round(n).toLocaleString('en-US')} ft`;
+function go() {
+  const w = Number(f.w.value), s = Number(f.s.value);
+  const out = document.getElementById('out');
+  if (!(w > 0 && w <= 30)) { out.innerHTML = '<p class="errors">Enter a width between 1 and 30 ft.</p>'; return; }
+  const L = taperLengthL(w, s), d = deviceSpacing(s);
+  const stats = [
+    ['main', fmt(L), 'Merging taper (L)'], ['', fmt(L / 2), 'Shifting taper (0.5 L)'], ['', fmt(L / 3), 'Shoulder taper (0.33 L)'],
+    ['', fmt(bufferLength(s)), 'Buffer space'], ['', fmt(d.taper), 'Max cone spacing, taper'], ['', fmt(d.tangent), 'Max cone spacing, tangent'],
+  ];
+  out.innerHTML = stats.map(([c, v, l]) => `<div class="stat ${c}"><b>${v}</b><span>${l}</span></div>`).join('');
+  document.getElementById('formula').textContent = s <= 40
+    ? `L = W × S² ÷ 60 = ${w} × ${s}² ÷ 60 = ${fmt(L)} (40 mph or less)`
+    : `L = W × S = ${w} × ${s} = ${fmt(L)} (45 mph or more)`;
+  const setting = s <= 40 ? 'urban-low' : s >= 55 ? 'rural' : 'urban-high';
+  document.getElementById('cta').href = `./#setting=${setting}&speed=${s}&road=multilane&closure=lane&side=right&laneWidth=${Math.min(15, Math.max(9, Math.round(w)))}&workLength=100`;
+}
+f.addEventListener('input', go);
+go();
+</script>
+</body>
+</html>
