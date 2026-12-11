@@ -23,3 +23,16 @@ until both `STRIPE_SECRET_KEY` and `STRIPE_PRICE_ID` are set. Webhook endpoint: 
 - `src/server.js`: routes (owner `/app`, staff `/k/:token`, SEO `/logs/*`, `/guides/*`).
 - `src/db.js`: SQLite schema and queries. `src/billing.js`: Stripe via REST. `src/seo.js`: printable logs and guides.
 - `src/views.js`, `src/html.js`: server-rendered HTML (escaped by default). `public/`: CSS and the form script.
+
+## Production checklist
+
+1. Host the Docker image with a persistent volume at `/data` (SQLite lives at `/data/data.sqlite`).
+   One small instance is enough; run a single instance (SQLite + in-process alert loop).
+2. Set `BASE_URL=https://<domain>` (turns on Secure cookies, correct links in emails and sitemap).
+3. Backups: stream the SQLite file to object storage (e.g. Litestream → S3/R2), or a nightly
+   `sqlite3 data.sqlite ".backup /backup/$(date +%F).sqlite"` copied off the box. Test a restore.
+4. Stripe: `STRIPE_SECRET_KEY`, `STRIPE_PRICE_ID`, `STRIPE_WEBHOOK_SECRET`; webhook at `/stripe/webhook`.
+5. Email alerts: `POSTMARK_TOKEN`, `EMAIL_FROM` (verified sender domain).
+6. Health check: `GET /healthz` returns `ok`.
+7. Submit `/sitemap.xml` to Google Search Console and Bing Webmaster Tools.
+8. Get `/terms` and `/privacy` reviewed before taking payments.

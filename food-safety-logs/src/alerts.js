@@ -64,10 +64,13 @@ export async function runAlerts(db, { now = Date.now(), send, baseUrl = '' } = {
     if (!db.alertsOn(loc)) continue;
     const owner = db.ownerOf(loc);
     if (!owner) continue;
+    let extra = [];
+    try { extra = JSON.parse(loc.settings || '{}').alertEmails || []; } catch {}
+    const to = [owner.email, ...extra].join(', ');
     for (const a of dueAlerts(db, loc, now, baseUrl)) {
       if (!db.claimNotification(loc.id, a.key, now)) continue; // already sent
       try {
-        await send({ to: owner.email, subject: `[TempLog] ${a.subject}`, text: a.text });
+        await send({ to, subject: `[TempLog] ${a.subject}`, text: a.text });
         sent.push({ loc: loc.id, key: a.key });
       } catch (e) {
         db.releaseNotification(loc.id, a.key);

@@ -34,6 +34,14 @@ function formObj(raw) {
   return out;
 }
 
+export function parseEmails(raw) {
+  const list = String(raw || '').split(/[\s,;]+/).map((e) => e.trim().toLowerCase()).filter(Boolean);
+  const bad = list.find((e) => !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e));
+  if (bad) throw new Error(`Not a valid email: ${bad}`);
+  if (list.length > 3) throw new Error('Up to 3 extra alert emails');
+  return [...new Set(list)];
+}
+
 const cleanInitials = (s) => String(s || '').trim().toUpperCase().replace(/[^A-Z0-9.\- ]/g, '').slice(0, 4);
 
 export function createApp({ dbPath = ':memory:', env = process.env, now = () => Date.now(), fetchImpl } = {}) {
@@ -65,6 +73,20 @@ export function createApp({ dbPath = ':memory:', env = process.env, now = () => 
     if (!m || t - m.since >= 600_000) misses.set(ip, { since: t, n: 1 }); else m.n++;
     if (misses.size > 10_000) misses.clear();
   };
+  // Offline sync (header from public/offline.js): JSON in/out, client id for dedupe,
+  // and the time the reading was taken (accepted up to 12 h back, never in the future).
+  function syncCtx(req, res, f, t) {
+    const sync = req.headers['x-templog-sync'] === '1';
+    const json = (status, obj, headers = {}) => send(res, status, JSON.stringify(obj), { 'Content-Type': 'application/json', ...headers });
+    const clientId = /^[\w-]{8,64}$/.test(f.client_id || '') ? f.client_id : null;
+    let createdAt = t; let syncedAt = null; let tooOld = null;
+    const rec = Number(f.recorded_at);
+    if (sync && Number.isFinite(rec) && rec < t - 60_000) {
+      if (rec < t - 12 * 3600_000) tooOld = 'Entry is more than 12 hours old; enter it again with a note.';
+      else { createdAt = rec; syncedAt = t; }
+    }
+    return { sync, json, clientId, createdAt, syncedAt, tooOld };
+  }
   const dayBounds = (loc, t) => { const d = localDate(t, loc.tz); return [startOfLocalDay(d, loc.tz), startOfLocalDay(addDays(d, 1), loc.tz)]; };
 
   async function handle(req, res) {
@@ -179,7 +201,7 @@ export function createApp({ dbPath = ':memory:', env = process.env, now = () => 
             const fields = {};
             if (f.name && f.name.trim()) fields.name = f.name.trim().slice(0, 80);
             if (f.tz) { try { new Intl.DateTimeFormat('en', { timeZone: f.tz }); fields.tz = f.tz; } catch { throw new Error('Unknown time zone (use e.g. America/Chicago)'); } }
-            if (f.units === 'C' || f.units === 'F') fields.settings = JSON.stringify({ ...JSON.parse(loc.settings || '{}'), units: f.units, alerts: f.alerts === '1' });
+            if (f.units === 'C' || f.units === 'F') fields.settings = JSON.stringify({ ...JSON.parse(loc.settings || '{}'), units: f.units, alerts: f.alerts === '1', alertEmails: parseEmails(f.alert_emails) });
             db.updateLocation(loc.id, fields);
           } else if (path === '/app/billing/checkout') {
             if (!billing.enabled) throw new Error('Billing is not enabled on this server');
@@ -230,18 +252,11 @@ export function createApp({ dbPath = ':memory:', env = process.env, now = () => 
           const values = { ...f, _posted: true };
           // Offline sync (header from public/offline.js): JSON in/out, client id for dedupe,
           // and the time the reading was taken (accepted up to 12 h back, never in the future).
-          const sync = req.headers['x-templog-sync'] === '1';
-          const json = (status, obj, headers = {}) => send(res, status, JSON.stringify(obj), { 'Content-Type': 'application/json', ...headers });
-          const clientId = /^[\w-]{8,64}$/.test(f.client_id || '') ? f.client_id : null;
+          const { sync, json, clientId, createdAt, syncedAt, tooOld } = syncCtx(req, res, f, t);
           if (clientId && db.entryByClientId(loc.id, clientId)) {
             return sync ? json(200, { ok: true, duplicate: true, redirect: `/k/${k}` }) : redirect(res, `/k/${k}`);
           }
-          let createdAt = t; let syncedAt = null;
-          const rec = Number(f.recorded_at);
-          if (sync && Number.isFinite(rec) && rec < t - 60_000) {
-            if (rec < t - 12 * 3600_000) return json(422, { error: 'Entry is more than 12 hours old; enter it again with a note.' });
-            createdAt = rec; syncedAt = t;
-          }
+          if (tooOld) return json(422, { error: tooOld });
           try {
             const initials = cleanInitials(f.initials);
             if (!initials) throw new Error('Enter your initials');
@@ -287,11 +302,24 @@ export function createApp({ dbPath = ':memory:', env = process.env, now = () => 
         const tasks = db.tasks(loc.id);
         if (method === 'GET') return send(res, 200, V.cleaningForm({ loc, k, tasks, doneToday, values: defaults }));
         const f = formObj(await readBody(req));
+        const { sync, json, clientId, createdAt, syncedAt, tooOld } = syncCtx(req, res, f, t);
+        if (tooOld) return json(422, { error: tooOld });
         const initials = cleanInitials(f.initials);
         const picked = [].concat(f.task || []).filter((n) => tasks.some((x) => x.name === n));
-        if (!initials || !picked.length) return send(res, 400, V.cleaningForm({ loc, k, tasks, doneToday, values: f, error: !initials ? 'Enter your initials' : 'Check at least one task' }));
-        for (const n of picked) db.addEntry(loc.id, { type: 'cleaning', item: n, status: 'ok', initials }, t);
-        return redirect(res, `/k/${k}`, { 'Set-Cookie': [remember(initials), flashCookie(`Saved ${picked.length} cleaning task(s)`)] });
+        if (!initials || !picked.length) {
+          const error = !initials ? 'Enter your initials' : 'Check at least one task';
+          return sync ? json(400, { error }) : send(res, 400, V.cleaningForm({ loc, k, tasks, doneToday, values: f, error }));
+        }
+        let saved = 0;
+        picked.forEach((n, i) => {
+          const cid = clientId ? `${clientId}-${i}` : null;
+          if (cid && db.entryByClientId(loc.id, cid)) return;
+          db.addEntry(loc.id, { type: 'cleaning', item: n, status: 'ok', initials, client_id: cid, synced_at: syncedAt }, createdAt);
+          saved++;
+        });
+        const cookies2 = [remember(initials), flashCookie(`Saved ${picked.length} cleaning task(s)`)];
+        if (sync) return json(200, { ok: true, duplicate: saved === 0, redirect: `/k/${k}` }, { 'Set-Cookie': cookies2 });
+        return redirect(res, `/k/${k}`, { 'Set-Cookie': cookies2 });
       }
       if (sub === '/cooling/new') {
         if (method === 'GET') return send(res, 200, V.coolingNew({ loc, k, values: defaults }));
@@ -307,8 +335,11 @@ export function createApp({ dbPath = ':memory:', env = process.env, now = () => 
         if (!b) return notFound(res);
         const stOf = (batch) => coolingStatus({ startedAt: batch.started_at, startTemp: batch.start_temp, ambient: !!batch.ambient, readings: batch.readings }, now());
         if (method === 'GET') return send(res, 200, V.coolingView({ loc, k, b, st: stOf(b), values: defaults, now: t }));
-        if (b.status !== 'in_progress') return redirect(res, `/k/${k}/cooling/${b.id}`);
         const f = formObj(await readBody(req));
+        const { sync, json, clientId, createdAt, syncedAt, tooOld } = syncCtx(req, res, f, t);
+        if (clientId && db.readingByClientId(b.id, clientId)) return sync ? json(200, { ok: true, duplicate: true, redirect: `/k/${k}` }) : redirect(res, `/k/${k}/cooling/${b.id}`);
+        if (b.status !== 'in_progress') return sync ? json(409, { error: `Cooling batch "${b.item}" was already closed` }) : redirect(res, `/k/${k}/cooling/${b.id}`);
+        if (tooOld) return json(422, { error: tooOld });
         const initials = cleanInitials(f.initials);
         if (m[2]) {
           const ca = f.corrective_action === 'other' ? (f.note ? 'Other' : '') : String(f.corrective_action || '');
@@ -317,15 +348,20 @@ export function createApp({ dbPath = ':memory:', env = process.env, now = () => 
           return redirect(res, `/k/${k}`, { 'Set-Cookie': flashCookie(`Cooling batch closed: ${b.item}`, 'fail') });
         }
         const temp = Number(toF(f.temp, V.unitsOf(loc)));
-        if (!initials || f.temp === '' || !Number.isFinite(temp)) return send(res, 400, V.coolingView({ loc, k, b, st: stOf(b), values: f, error: 'Enter temperature and initials', now: t }));
-        db.addCoolingReading(b.id, temp, initials, t);
+        if (!initials || f.temp === '' || !Number.isFinite(temp)) {
+          return sync ? json(400, { error: 'Enter temperature and initials' }) : send(res, 400, V.coolingView({ loc, k, b, st: stOf(b), values: f, error: 'Enter temperature and initials', now: t }));
+        }
+        if (createdAt < b.started_at) return json(422, { error: 'Reading is earlier than the batch start' });
+        db.addCoolingReading(b.id, temp, initials, createdAt, clientId, syncedAt);
         const nb = db.coolingBatch(loc.id, b.id);
         const st = stOf(nb);
+        let to = `/k/${k}/cooling/${b.id}`; let cookies2 = [remember(initials)];
         if (st.status === 'done') {
           db.closeCooling(b.id, 'done', null, null, t);
-          return redirect(res, `/k/${k}`, { 'Set-Cookie': [remember(initials), flashCookie(`Cooling done: ${b.item} reached 41°F in time`)] });
+          to = `/k/${k}`; cookies2 = [remember(initials), flashCookie(`Cooling done: ${b.item} reached 41°F in time`)];
         }
-        return redirect(res, `/k/${k}/cooling/${b.id}`, { 'Set-Cookie': remember(initials) });
+        if (sync) return json(200, { ok: true, redirect: to }, { 'Set-Cookie': cookies2 });
+        return redirect(res, to, { 'Set-Cookie': cookies2 });
       }
       return notFound(res);
     }

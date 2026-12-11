@@ -70,6 +70,42 @@ document.addEventListener('click', (e) => {
   }
 });
 
+// Submit offline-capable forms through fetch so a dead connection queues the entry instead of losing it.
+function newId() { return crypto.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`; }
+function hidden(form, name) {
+  let el = form.querySelector(`input[name=${name}]`);
+  if (!el) { el = document.createElement('input'); el.type = 'hidden'; el.name = name; form.appendChild(el); }
+  return el;
+}
+function kitchenHome() { const m = /^\/k\/[^/]+/.exec(location.pathname); return m ? m[0] : '/'; }
+function describe(form) {
+  const f = new FormData(form);
+  const tasks = f.getAll('task');
+  if (tasks.length) return `Cleaning: ${tasks.length} task(s)`;
+  const unit = form.querySelector('#unit')?.selectedOptions[0]?.textContent;
+  const what = f.get('item') || unit || document.querySelector('h1')?.textContent?.trim() || 'Entry';
+  return `${what} ${f.get('temp') || f.get('ppm') || ''}`.trim();
+}
+for (const form of document.querySelectorAll('form[data-offline]')) {
+  const cid = hidden(form, 'client_id');
+  if (!cid.value) cid.value = newId();
+  hidden(form, 'recorded_at');
+  form.addEventListener('submit', async (e) => {
+    if (form.dataset.native) return;
+    e.preventDefault();
+    const btn = form.querySelector('button[type=submit], button:not([type])');
+    if (btn) btn.disabled = true;
+    form.querySelector('input[name=recorded_at]').value = String(Date.now());
+    const body = new URLSearchParams(new FormData(form)).toString();
+    const url = form.getAttribute('action') || location.pathname;
+    const r = navigator.onLine === false ? { network: false } : await post(url, body);
+    if (r.network && r.status < 400 && r.data.ok) { location.href = r.data.redirect; return; }
+    if (r.network && r.status < 500) { form.dataset.native = '1'; form.submit(); return; } // show the server's error page
+    if (queueEntry(url, body, describe(form))) location.href = kitchenHome();
+    else { if (btn) btn.disabled = false; alert('No signal and this phone can\'t store the entry. Write it down and enter it later.'); }
+  });
+}
+
 window.addEventListener('online', sync);
 render();
 sync();

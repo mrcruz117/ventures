@@ -150,7 +150,7 @@ export function logForm({ loc, k, type, equipment, values = {}, error, result })
     body: String(html`<header class="kbar"><a href="/k/${k}">← ${loc.name}</a></header>
     <h1>${t.icon} ${t.label}</h1>
     ${error ? html`<div class="flash fail">${error}</div>` : ''}
-    <form method="post" class="stack" id="logform" data-type="${type}" data-limits="${JSON.stringify(locLimits(loc))}" data-units="${unitsOf(loc)}">
+    <form method="post" class="stack" id="logform" data-offline="1" data-type="${type}" data-limits="${JSON.stringify(locLimits(loc))}" data-units="${unitsOf(loc)}">
       ${fields}
       <div id="verdict" class="verdict ${result ? result.status : 'hidden'}" aria-live="polite">${result ? html`${statusBadge(result.status)} ${result.message}<small>Limit: ${result.limit} · ${result.cite}</small>` : ''}</div>
       ${caFields(caType, values, result && result.status !== 'ok')}
@@ -172,13 +172,14 @@ export function cleaningForm({ loc, k, tasks, doneToday, values = {}, error }) {
     title: `Cleaning | ${loc.name}`, nav: false,
     body: String(html`<header class="kbar"><a href="/k/${k}">← ${loc.name}</a></header><h1>🧽 Cleaning checklist</h1>
     ${error ? html`<div class="flash fail">${error}</div>` : ''}
-    <form method="post" class="stack">
+    <form method="post" class="stack" data-offline="1">
       ${tasks.map((t) => {
         const d = doneToday.get(t.name);
         return html`<label class="check task"><input type="checkbox" name="task" value="${t.name}"> ${t.name} ${d ? html`<small class="muted">done ${fmtTime(d.created_at, loc.tz)} by ${d.initials}</small>` : ''}</label>`;
       })}
       ${initialsField(values)}
-      <button class="btn big" type="submit">Save checked tasks</button></form>`),
+      <button class="btn big" type="submit">Save checked tasks</button></form>
+    <script type="module" src="/offline.js"></script>`),
   });
 }
 
@@ -217,7 +218,8 @@ export function coolingView({ loc, k, b, st, values = {}, error, now }) {
       ${b.readings.map((r) => html`<tr><td>${fmtTime(r.at, loc.tz)}</td><td>${showT(r.temp, unitsOf(loc))}</td><td>${r.initials}</td></tr>`)}</tbody></table>
     ${closed ? html`<p class="muted">Closed ${fmtDateTime(b.closed_at, loc.tz)}${b.corrective_action ? html`. Corrective action: ${b.corrective_action}${b.note ? ` (${b.note})` : ''}` : ''}.</p>`
       : needCA ? html`<form method="post" action="/k/${k}/cooling/${b.id}/close" class="stack"><div class="flash fail">Cooling deadline missed. Record what you did.</div>${caFields('cooling', values, true)}${initialsField(values)}<button class="btn big">Close batch</button></form>`
-      : html`<form method="post" class="stack"><label>New temperature °${unitsOf(loc)}<input name="temp" type="number" inputmode="decimal" step="any" required class="temp" autofocus></label>${initialsField(values)}<button class="btn big">Add reading</button></form>`}`),
+      : html`<form method="post" class="stack" data-offline="1"><label>New temperature °${unitsOf(loc)}<input name="temp" type="number" inputmode="decimal" step="any" required class="temp" autofocus></label>${initialsField(values)}<button class="btn big">Add reading</button></form>`}
+    <script type="module" src="/offline.js"></script>`),
   });
 }
 
@@ -292,6 +294,7 @@ export function ownerDash({ loc, user, base, todayEntries, cooling, equipment, t
       <label>Business name<input name="name" value="${loc.name}" maxlength="80"></label>
       <label>Time zone<input name="tz" value="${loc.tz}"></label>
       <label class="check"><input type="checkbox" name="alerts" value="1" ${(() => { try { return JSON.parse(loc.settings || '{}').alerts !== false; } catch { return true; } })() ? raw('checked') : ''}> Email me when cooling misses a deadline or a cooler/freezer isn't checked by 2pm${emailEnabled ? '' : ' (email isn\'t set up on this server yet)'}</label>
+      <label>Also send alerts to (up to 3 emails, e.g. your kitchen manager)<input name="alert_emails" maxlength="200" value="${(() => { try { return (JSON.parse(loc.settings || '{}').alertEmails || []).join(', '); } catch { return ''; } })()}" placeholder="manager@example.com"></label>
       <label>Temperature units<select name="units"><option value="F" ${unitsOf(loc) === 'F' ? raw('selected') : ''}>°F (Fahrenheit)</option><option value="C" ${unitsOf(loc) === 'C' ? raw('selected') : ''}>°C (Celsius)</option></select></label><button class="btn ghost">Save</button></form>
       <p class="muted">Signed in as ${user.email}.</p><form method="post" action="/logout"><button class="linkish">Log out</button></form></section>`),
   });

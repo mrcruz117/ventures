@@ -1,5 +1,28 @@
 # Build log (newest first)
 
+## 2026-12-11 · Iteration 7: offline cooling + cleaning, manager alerts, production checklist
+
+Shipped
+- **Offline now covers cooling readings and the cleaning checklist**, not just log forms. One
+  generic handler (`public/offline.js`) for any `form[data-offline]`.
+  - Cooling readings keep the time they were taken, so a reading at 1.5 h that syncs at 3 h still
+    counts toward stage 1. Readings before the batch start are rejected; readings for a batch already
+    closed get a clear "already closed" error on the phone.
+  - Dedupe by client id for readings and per-task for cleaning.
+  - Not offline: starting a new cooling batch (needs the server to issue the batch).
+- **Extra alert recipients**: up to 3 emails (e.g. kitchen manager) in Settings, validated.
+- **Production checklist** in README (volume, BASE_URL, backups, Stripe, email, health check, Search Console).
+- **New guide**: what inspectors look for in temperature logs. 10 guides + 7 printable logs.
+- Tests: 37 unit/integration + e2e. All green.
+
+Next
+- The product is broad enough for a first customer. Biggest risk now is untested demand, not features
+  (see NEEDS-YOU #1). Next iterations: polish over breadth.
+  - Copy pass on the landing page (specific outcomes, food-truck angle), OG/social tags.
+  - Kitchen home: "next check due" hints (e.g. cooling batch reading due in 20 min).
+  - Report: per-unit summary at the top (min/max/out-of-range count).
+  - Spanish UI for staff pages (many line cooks prefer it).
+
 ## 2026-12-11 · Iteration 6: email alerts (off until configured), FAQ
 
 Shipped

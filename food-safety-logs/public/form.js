@@ -1,6 +1,6 @@
 // Live pass/fail preview on log forms. Uses the same rules module as the server.
 import { evaluate, toF } from '/rules.js';
-import { post, queueEntry } from '/offline.js';
+import '/offline.js';
 
 const form = document.getElementById('logform');
 if (form) {
@@ -31,25 +31,6 @@ if (form) {
     ca.classList.toggle('hidden', !bad);
     caSelect.required = r.status === 'fail';
   }
-  // Submit through fetch so a dead connection queues the entry instead of losing it.
-  const cid = form.querySelector('input[name=client_id]');
-  if (cid && !cid.value) cid.value = (crypto.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`);
-  form.addEventListener('submit', async (e) => {
-    if (form.dataset.native) return;
-    e.preventDefault();
-    const btn = form.querySelector('button[type=submit]');
-    btn.disabled = true;
-    form.querySelector('input[name=recorded_at]').value = String(Date.now());
-    const body = new URLSearchParams(new FormData(form)).toString();
-    const f = Object.fromEntries(new FormData(form));
-    const label = `${f.item || unit?.selectedOptions[0]?.textContent || type} ${f.temp || f.ppm || ''}`.trim();
-    const r = navigator.onLine === false ? { network: false } : await post(location.pathname, body);
-    if (r.network && r.status < 400 && r.data.ok) { location.href = r.data.redirect; return; }
-    if (r.network && r.status < 500) { form.dataset.native = '1'; form.submit(); return; } // show server's error page
-    if (queueEntry(location.pathname, body, label)) {
-      location.href = location.pathname.replace(/\/log\/\w+$/, '');
-    } else { btn.disabled = false; alert('No signal and this phone can\'t store the entry. Write it down and enter it later.'); }
-  });
   form.addEventListener('input', update);
   form.addEventListener('change', update);
   update();

@@ -270,6 +270,27 @@ export const GUIDES = {
       <h2>Records</h2>
       <p>Log departure, arrival and holding checks with corrective actions. ${BRAND} does this on a phone; the free <a href="/logs/hot-holding-log">hot holding log</a> works on paper.</p>`,
   },
+  'what-inspectors-look-for-in-temperature-logs': {
+    title: 'What Health Inspectors Look For in Temperature Logs',
+    h1: 'What inspectors look for in your temperature logs',
+    description: 'How health inspectors read food temperature, cooling and sanitizer logs: completeness, real-time entries, corrective actions, calibrated thermometers, and the FDA Food Code sections behind them.',
+    body: () => html`
+      <p>The FDA Food Code doesn't require a specific log form for most kitchens, but the person in charge must show that food is kept at safe temperatures (${EDITION} §2-103.11), and logs are how most kitchens show it. Some records are required outright: for example written procedures and records for time as a public health control (§3-501.19) and HACCP plans for special processes (§8-201.13). Here's what inspectors commonly check.</p>
+      <h2>1. Are readings actually being taken?</h2>
+      <ul><li>Entries every shift, not a week filled in with the same pen at the same time.</li>
+      <li>Times that make sense: opening and closing checks, cooling checks at the 2- and 6-hour marks.</li>
+      <li>Readings that vary a little. A column of identical "38°F" is a red flag.</li></ul>
+      <h2>2. What happened when something was out of range?</h2>
+      <p>An out-of-range number with no corrective action is often a bigger problem than the number itself. Inspectors look for what you did: discarded, reheated to 165°F, moved to another unit, called for repair.</p>
+      <h2>3. Cooling records</h2>
+      <p>Cooling (§3-501.14) is one of the most-cited problems. Inspectors look for start time and temperature, a reading at or before the 2-hour mark at 70°F or below, and a final reading at 41°F or below within 6 hours.</p>
+      <h2>4. Do the numbers match reality?</h2>
+      <p>They'll probe food in your cooler and hot-holding units and compare with your log. They may ask to see your thermometer and how you calibrate it (§4-203.11, §4-502.11).</p>
+      <h2>5. Sanitizer</h2>
+      <p>Test strips on hand (§4-302.14) and readings in range (§4-501.114). They'll often test your bucket themselves.</p>
+      <h2>6. Can you produce the records quickly?</h2>
+      <p>Logs that are legible, kept together, and cover the last few weeks make an inspection go faster. ${BRAND} prints any date range as a single report with every reading, who took it and the corrective action.</p>`,
+  },
 };
 
 export function freeLogsIndex(base) {

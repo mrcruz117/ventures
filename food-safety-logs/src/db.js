@@ -79,6 +79,9 @@ export function openDb(path = ':memory:') {
   if (!cols.includes('settings')) db.exec("ALTER TABLE locations ADD COLUMN settings TEXT NOT NULL DEFAULT '{}'");
   const ecols = db.prepare('PRAGMA table_info(entries)').all().map((c) => c.name);
   if (!ecols.includes('client_id')) db.exec('ALTER TABLE entries ADD COLUMN client_id TEXT; ALTER TABLE entries ADD COLUMN synced_at INTEGER;');
+  const rcols = db.prepare('PRAGMA table_info(cooling_readings)').all().map((c) => c.name);
+  if (!rcols.includes('client_id')) db.exec('ALTER TABLE cooling_readings ADD COLUMN client_id TEXT; ALTER TABLE cooling_readings ADD COLUMN synced_at INTEGER;');
+  db.exec('CREATE UNIQUE INDEX IF NOT EXISTS readings_client ON cooling_readings(batch_id, client_id) WHERE client_id IS NOT NULL');
   db.exec('CREATE UNIQUE INDEX IF NOT EXISTS entries_client ON entries(location_id, client_id) WHERE client_id IS NOT NULL');
   const q = (sql) => db.prepare(sql);
   const TRIAL_DAYS = 30;
@@ -196,9 +199,10 @@ export function openDb(path = ':memory:') {
       b.readings = q('SELECT * FROM cooling_readings WHERE batch_id = ? ORDER BY at').all(id);
       return b;
     },
-    addCoolingReading(batchId, temp, initials, now = Date.now()) {
-      q('INSERT INTO cooling_readings (batch_id, temp, at, initials) VALUES (?, ?, ?, ?)').run(batchId, temp, now, initials);
+    addCoolingReading(batchId, temp, initials, now = Date.now(), clientId = null, syncedAt = null) {
+      q('INSERT INTO cooling_readings (batch_id, temp, at, initials, client_id, synced_at) VALUES (?, ?, ?, ?, ?, ?)').run(batchId, temp, now, initials, clientId, syncedAt);
     },
+    readingByClientId(batchId, cid) { return cid ? q('SELECT * FROM cooling_readings WHERE batch_id = ? AND client_id = ?').get(batchId, cid) : null; },
     closeCooling(batchId, status, correctiveAction, note, now = Date.now()) {
       q('UPDATE cooling_batches SET status = ?, closed_at = ?, corrective_action = ?, note = ? WHERE id = ?').run(status, now, correctiveAction ?? null, note ?? null, batchId);
     },

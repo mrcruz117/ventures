@@ -34,7 +34,7 @@ async function signup(s) {
 
 test('public pages render', async () => {
   const s = await start();
-  for (const p of ['/', '/free-logs', '/guides', '/logs/cooling-log', '/logs/food-temperature-log', '/guides/safe-holding-temperatures', '/sitemap.xml', '/robots.txt', '/terms', '/privacy', '/manifest.webmanifest', '/icon.svg', '/logs/receiving-log', '/guides/thermometer-calibration', '/guides/time-as-public-health-control', '/guides/food-truck-health-inspection-checklist', '/guides/date-marking-7-day-rule', '/guides/catering-food-transport-temperatures', '/style.css', '/rules.js', '/form.js']) {
+  for (const p of ['/', '/free-logs', '/guides', '/logs/cooling-log', '/logs/food-temperature-log', '/guides/safe-holding-temperatures', '/sitemap.xml', '/robots.txt', '/terms', '/privacy', '/manifest.webmanifest', '/icon.svg', '/logs/receiving-log', '/guides/thermometer-calibration', '/guides/time-as-public-health-control', '/guides/food-truck-health-inspection-checklist', '/guides/date-marking-7-day-rule', '/guides/catering-food-transport-temperatures', '/guides/what-inspectors-look-for-in-temperature-logs', '/style.css', '/rules.js', '/form.js']) {
     const r = await s.req(p);
     assert.equal(r.status, 200, p);
   }
@@ -264,4 +264,53 @@ test('week at a glance grid', async () => {
   assert.match(r.text, /<td class="cell fail">2<\/td>/);
   assert.match(r.text, /<td class="cell missing">0<\/td>/);
   assert.match(r.text, /start=2026-11-28/); // previous week link (week ending today Dec 11)
+});
+
+test('offline sync for cooling readings and cleaning', async () => {
+  const s = await start();
+  const { k } = await signup(s);
+  const now = Date.UTC(2026, 11, 11, 15);
+  const sp = async (path, form) => {
+    const r = await fetch(s.base + path, { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded', 'x-templog-sync': '1' }, body: new URLSearchParams(form).toString() });
+    return { status: r.status, body: await r.json() };
+  };
+  // batch started 3 h ago (clock moved forward)
+  let r = await s.req(`/k/${k}/cooling/new`, { method: 'POST', form: { item: 'Stock', temp: '150', initials: 'A' } });
+  const path = r.location;
+  s.advance(3 * 3600_000);
+  // offline reading taken 1.5 h after start: stage 1 met in time even though it syncs later
+  r = await sp(path, { temp: '65', initials: 'A', client_id: 'cool-read-1', recorded_at: String(now + 1.5 * 3600_000) });
+  assert.equal(r.status, 200);
+  r = await sp(path, { temp: '65', initials: 'A', client_id: 'cool-read-1', recorded_at: String(now + 1.5 * 3600_000) });
+  assert.equal(r.body.duplicate, true);
+  r = await sp(path, { temp: '60', initials: 'A', client_id: 'cool-read-0', recorded_at: String(now - 3600_000) });
+  assert.equal(r.status, 422, 'before batch start');
+  r = await sp(path, { temp: '40', initials: 'A', client_id: 'cool-read-2', recorded_at: String(now + 2.9 * 3600_000) });
+  assert.equal(r.status, 200);
+  assert.match(r.body.redirect, new RegExp(`/k/${k}$`), 'batch done');
+  r = await sp(path, { temp: '39', initials: 'A', client_id: 'cool-read-3' });
+  assert.equal(r.status, 409, 'closed batch');
+  let page = await s.req(path);
+  assert.match(page.text, /DONE/);
+  // cleaning: two tasks, replayed twice, saved once each
+  const cl = await s.req(`/k/${k}/cleaning`);
+  const tasks = [...cl.text.matchAll(/name="task" value="([^"]+)"/g)].slice(0, 2).map((m) => m[1]);
+  const body = new URLSearchParams([['task', tasks[0]], ['task', tasks[1]], ['initials', 'B'], ['client_id', 'clean-abc-1'], ['recorded_at', String(now + 3600_000)]]).toString();
+  for (let i = 0; i < 2; i++) {
+    const x = await fetch(s.base + `/k/${k}/cleaning`, { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded', 'x-templog-sync': '1' }, body });
+    assert.equal(x.status, 200);
+  }
+  const rep = await s.req('/app/report');
+  assert.match(rep.text, /2 log entries/);
+});
+
+test('settings: extra alert emails validated', async () => {
+  const s = await start();
+  await signup(s);
+  await s.req('/app/settings', { method: 'POST', form: { units: 'F', alerts: '1', alert_emails: 'Chef@Example.com, sous@example.com' } });
+  let dash = await s.req('/app');
+  assert.match(dash.text, /value="chef@example.com, sous@example.com"/);
+  await s.req('/app/settings', { method: 'POST', form: { units: 'F', alerts: '1', alert_emails: 'nope' } });
+  dash = await s.req('/app');
+  assert.match(dash.text, /Not a valid email: nope/);
 });

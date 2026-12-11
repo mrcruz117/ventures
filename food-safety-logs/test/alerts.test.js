@@ -67,3 +67,12 @@ test('postmark sender request shape', async () => {
   assert.equal(cap.opts.headers['X-Postmark-Server-Token'], 'tok');
   assert.deepEqual(JSON.parse(cap.opts.body), { From: 'alerts@x.co', To: 'o@x.co', Subject: 'S', TextBody: 'T', MessageStream: 'outbound' });
 });
+
+test('alerts go to owner plus extra recipients', async () => {
+  const { db, locId } = setup();
+  db.updateLocation(locId, { settings: JSON.stringify({ alertEmails: ['chef@example.com'] }) });
+  const sent = [];
+  await runAlerts(db, { now: at(15), send: async (m) => sent.push(m) });
+  assert.equal(sent.length, 1);
+  assert.equal(sent[0].to, 'owner@example.com, chef@example.com');
+});
