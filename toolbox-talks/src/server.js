@@ -1,0 +1,235 @@
+import http from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import QRCode from 'qrcode';
+import { openDb } from './db.js';
+import { TALKS, ACTIVITIES, TRADES, getTalk } from './talks.js';
+import { recommend } from './select.js';
+import { tailor, aiEnabled } from './ai.js';
+import { billingEnabled, createCheckout, verifyWebhook, planChange } from './stripe.js';
+import * as V from './views.js';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+export const FREE_MEETING_LIMIT = 4;
+const MAX_SIGNATURE_BYTES = 300_000;
+const STATIC_TYPES = { '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon' };
+
+const parseCookies = (h = '') => Object.fromEntries(h.split(';').map((c) => c.trim().split('=')).filter((p) => p.length === 2).map(([k, v]) => [k, decodeURIComponent(v)]));
+
+async function readBody(req, limit = 1_000_000) {
+  const chunks = [];
+  let size = 0;
+  for await (const c of req) {
+    size += c.length;
+    if (size > limit) throw Object.assign(new Error('too large'), { status: 413 });
+    chunks.push(c);
+  }
+  return Buffer.concat(chunks).toString('utf8');
+}
+
+const today = () => new Date().toISOString().slice(0, 10);
+const clean = (s, max) => String(s ?? '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, max);
+
+export function createApp({ db = openDb(), env = process.env, fetchImpl = fetch } = {}) {
+  const baseUrlOf = (req) => env.BASE_URL || `http://${req.headers.host}`;
+  const flagsFor = (company) => {
+    const billing = billingEnabled(env);
+    const pro = !billing || company.plan === 'pro';
+    return { billing, pro, ai: pro && aiEnabled(env), csv: pro, limited: !pro, freeLimit: FREE_MEETING_LIMIT };
+  };
+
+  function send(res, status, body, type = 'text/html; charset=utf-8', headers = {}) {
+    res.writeHead(status, { 'content-type': type, 'x-content-type-options': 'nosniff', 'referrer-policy': 'same-origin', ...headers });
+    res.end(body);
+  }
+  const redirect = (res, to, headers = {}) => { res.writeHead(303, { location: to, ...headers }); res.end(); };
+  const notFound = (res) => send(res, 404, V.simplePage('Not found', 'That page does not exist.'));
+
+  const routes = [];
+  const on = (method, pattern, fn) => routes.push({ method, re: new RegExp(`^${pattern}$`), fn });
+
+  // ---------- public pages ----------
+  on('GET', '/', (req, res) => send(res, 200, V.landing({ baseUrl: baseUrlOf(req) })));
+  on('GET', '/talks/?', (req, res) => send(res, 200, V.libraryIndex('en', { baseUrl: baseUrlOf(req) })));
+  on('GET', '/es/charlas/?', (req, res) => send(res, 200, V.libraryIndex('es', { baseUrl: baseUrlOf(req) })));
+  on('GET', '/talks/([a-z0-9-]+)', (req, res, [slug]) => {
+    const talk = TALKS.find((x) => x.slug === slug);
+    return talk ? send(res, 200, V.talkPage(talk, 'en', { baseUrl: baseUrlOf(req) })) : notFound(res);
+  });
+  on('GET', '/es/charlas/([a-z0-9-]+)', (req, res, [slug]) => {
+    const talk = TALKS.find((x) => x.slugEs === slug);
+    return talk ? send(res, 200, V.talkPage(talk, 'es', { baseUrl: baseUrlOf(req) })) : notFound(res);
+  });
+  on('GET', '/talks/([a-z0-9-]+)/print', (req, res, [slug]) => {
+    const talk = TALKS.find((x) => x.slug === slug);
+    return talk ? send(res, 200, V.printTalk(talk)) : notFound(res);
+  });
+  on('GET', '/sitemap.xml', (req, res) => {
+    const b = baseUrlOf(req);
+    const urls = ['/', '/talks', '/es/charlas', ...TALKS.flatMap((x) => [V.talkUrl(x, 'en'), V.talkUrl(x, 'es')])];
+    send(res, 200, `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map((u) => `<url><loc>${b}${u}</loc></url>`).join('')}</urlset>`, 'application/xml');
+  });
+  on('GET', '/robots.txt', (req, res) => send(res, 200, `User-agent: *\nDisallow: /app\nDisallow: /s/\nDisallow: /a/\nSitemap: ${baseUrlOf(req)}/sitemap.xml\n`, 'text/plain'));
+  on('GET', '/healthz', (req, res) => send(res, 200, 'ok', 'text/plain'));
+
+  // ---------- account ----------
+  const cookieFor = (req, token) => `ct_admin=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=31536000${baseUrlOf(req).startsWith('https') ? '; Secure' : ''}`;
+  on('GET', '/start', (req, res) => send(res, 200, V.startPage()));
+  on('POST', '/start', async (req, res) => {
+    const f = new URLSearchParams(await readBody(req, 10_000));
+    const name = clean(f.get('name'), 100);
+    if (!name) return send(res, 400, V.startPage({ error: 'Company name is required.' }));
+    const trade = TRADES[f.get('trade')] ? f.get('trade') : 'general';
+    const c = db.createCompany({ name, email: clean(f.get('email'), 200), trade });
+    redirect(res, `/app?trade=${trade}&welcome=1`, { 'set-cookie': cookieFor(req, c.admin_token) });
+  });
+  on('GET', '/a/([A-Za-z0-9_-]+)', (req, res, [tok]) => {
+    const c = db.companyByToken(tok);
+    if (!c) return notFound(res);
+    redirect(res, '/app', { 'set-cookie': cookieFor(req, tok) });
+  });
+
+  const authed = (fn) => (req, res, params) => {
+    const company = db.companyByToken(parseCookies(req.headers.cookie).ct_admin);
+    if (!company) return redirect(res, '/start');
+    return fn(req, res, params, company);
+  };
+
+  on('GET', '/app', authed((req, res, _p, company) => {
+    const u = new URL(req.url, 'http://x');
+    const flags = flagsFor(company);
+    const all = db.meetings(company.id);
+    const trade = TRADES[u.searchParams.get('trade')] ? u.searchParams.get('trade') : company.trade || 'general';
+    const activities = u.searchParams.getAll('a').filter((a) => ACTIVITIES[a]);
+    const wantRecs = u.searchParams.has('go') || activities.length > 0;
+    const recs = wantRecs ? recommend({ trade, activities, recentSlugs: all.map((m) => m.talk_slug) }) : null;
+    const last = all[0];
+    const notice = u.searchParams.has('welcome') ? 'Account created. Save your login link below.' : u.searchParams.has('upgraded') ? 'Thanks! Your plan will update as soon as Stripe confirms payment.' : '';
+    send(res, 200, V.dashboard({
+      company, flags, notice,
+      meetings: flags.limited ? all.slice(0, FREE_MEETING_LIMIT) : all,
+      recs,
+      form: { trade, activities, date: today(), site: last?.site || '', leader: last?.leader || '' },
+      adminUrl: `${baseUrlOf(req)}/a/${company.admin_token}`,
+    }));
+  }));
+
+  on('POST', '/app/meetings', authed(async (req, res, _p, company) => {
+    const f = new URLSearchParams(await readBody(req, 20_000));
+    const talk = TALKS.find((x) => x.slug === f.get('talk'));
+    if (!talk) return send(res, 400, V.simplePage('Pick a talk', 'Choose one of the recommended talks.'));
+    const date = /^\d{4}-\d{2}-\d{2}$/.test(f.get('date') || '') ? f.get('date') : today();
+    const flags = flagsFor(company);
+    let tailoring = null;
+    if (flags.ai && f.get('tailor')) {
+      tailoring = await tailor(talk, {
+        trade: f.get('trade'), activities: f.getAll('activities').filter((a) => ACTIVITIES[a]).map((a) => ACTIVITIES[a].en),
+        site: clean(f.get('site'), 120), notes: clean(f.get('notes'), 500),
+      }, { env, fetchImpl });
+    }
+    const m = db.createMeeting({ companyId: company.id, talkSlug: talk.slug, date, site: clean(f.get('site'), 120), leader: clean(f.get('leader'), 80), tailoring });
+    redirect(res, `/app/meetings/${m.id}`);
+  }));
+
+  const ownMeeting = (company, id) => {
+    const m = db.meeting(Number(id));
+    return m && m.company_id === company.id ? m : null;
+  };
+
+  on('GET', '/app/meetings/(\\d+)', authed(async (req, res, [id], company) => {
+    const m = ownMeeting(company, id);
+    if (!m) return notFound(res);
+    const signUrl = `${baseUrlOf(req)}/s/${m.sign_code}`;
+    const qrSvg = await QRCode.toString(signUrl, { type: 'svg', margin: 1, errorCorrectionLevel: 'M' });
+    send(res, 200, V.meetingPage({ meeting: m, talk: getTalk(m.talk_slug), signatures: db.signatures(m.id), signUrl, qrSvg }));
+  }));
+
+  on('GET', '/app/meetings/(\\d+)/record', authed((req, res, [id], company) => {
+    const m = ownMeeting(company, id);
+    if (!m) return notFound(res);
+    const flags = flagsFor(company);
+    if (flags.limited) {
+      const visible = db.meetings(company.id, FREE_MEETING_LIMIT).map((x) => x.id);
+      if (!visible.includes(m.id)) return send(res, 402, V.simplePage('Upgrade to see older records', `The free plan keeps your last ${FREE_MEETING_LIMIT} meetings visible. Upgrade to see your full history.`));
+    }
+    send(res, 200, V.printTalk(getTalk(m.talk_slug), { meeting: m, company, signatures: db.signatures(m.id), tailoring: m.tailoring }));
+  }));
+
+  on('GET', '/app/export.csv', authed((req, res, _p, company) => {
+    if (!flagsFor(company).csv) return send(res, 402, V.simplePage('Upgrade for CSV export', 'CSV export is part of the Crew plan.'));
+    const q = (v) => `"${String(v ?? '').replace(/"/g, '""').replace(/^([=+\-@\t\r])/, "'$1")}"`;
+    const rows = db.exportRows(company.id).map((r) => [r.meeting_date, r.site, r.leader, getTalk(r.talk_slug)?.en.title || r.talk_slug, r.name, r.lang, r.signed_at].map(q).join(','));
+    send(res, 200, ['date,site,leader,talk,attendee,language,signed_at_utc', ...rows].join('\r\n') + '\r\n', 'text/csv; charset=utf-8', { 'content-disposition': 'attachment; filename="toolbox-talk-records.csv"' });
+  }));
+
+  on('POST', '/app/billing/checkout', authed(async (req, res, _p, company) => {
+    if (!billingEnabled(env)) return redirect(res, '/app');
+    try {
+      redirect(res, await createCheckout(company, baseUrlOf(req), { env, fetchImpl }));
+    } catch (e) {
+      send(res, 502, V.simplePage('Checkout unavailable', 'We could not reach the payment page. Try again in a minute.'));
+    }
+  }));
+
+  on('POST', '/stripe/webhook', async (req, res) => {
+    const raw = await readBody(req, 500_000);
+    if (!verifyWebhook(raw, req.headers['stripe-signature'], env.STRIPE_WEBHOOK_SECRET)) return send(res, 400, 'bad signature', 'text/plain');
+    const ch = planChange(JSON.parse(raw));
+    if (ch?.companyId) db.setPlan(ch.companyId, ch.plan, ch.customer);
+    else if (ch?.customer) db.setPlanByCustomer(ch.customer, ch.plan);
+    send(res, 200, '{"received":true}', 'application/json');
+  });
+
+  // ---------- crew sign-in ----------
+  on('GET', '/s/([A-Za-z0-9]+)', (req, res, [c]) => {
+    const m = db.meetingByCode(c);
+    if (!m) return send(res, 404, V.simplePage('Meeting not found / Reunión no encontrada', 'Check the code with your foreman. / Verifique el código con su mayordomo.'));
+    const u = new URL(req.url, 'http://x');
+    const qLang = u.searchParams.get('lang');
+    const lang = qLang === 'es' || qLang === 'en' ? qLang : /^es\b/i.test(req.headers['accept-language'] || '') ? 'es' : 'en';
+    send(res, 200, V.signPage({ meeting: m, talk: getTalk(m.talk_slug), company: db.companyById(m.company_id), lang }));
+  });
+  on('POST', '/s/([A-Za-z0-9]+)', async (req, res, [c]) => {
+    const m = db.meetingByCode(c);
+    if (!m) return send(res, 404, '{"error":"not_found"}', 'application/json');
+    let data;
+    try { data = JSON.parse(await readBody(req, MAX_SIGNATURE_BYTES + 5_000)); } catch (e) { return send(res, e.status || 400, '{"error":"bad_request"}', 'application/json'); }
+    const name = clean(data.name, 80);
+    const lang = data.lang === 'es' ? 'es' : 'en';
+    const sig = String(data.signature || '');
+    if (!name) return send(res, 400, '{"error":"name"}', 'application/json');
+    if (!/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(sig) || sig.length > MAX_SIGNATURE_BYTES) return send(res, 400, '{"error":"signature"}', 'application/json');
+    db.addSignature({ meetingId: m.id, name, lang, signature: sig });
+    send(res, 201, '{"ok":true}', 'application/json');
+  });
+
+  // ---------- static ----------
+  on('GET', '/static/([a-z0-9.-]+)', async (req, res, [file]) => {
+    const ext = file.slice(file.lastIndexOf('.'));
+    if (!STATIC_TYPES[ext]) return notFound(res);
+    try { send(res, 200, await readFile(join(ROOT, 'public', file)), STATIC_TYPES[ext], { 'cache-control': 'public, max-age=3600' }); } catch { notFound(res); }
+  });
+
+  return async function handler(req, res) {
+    const path = new URL(req.url, 'http://x').pathname;
+    try {
+      for (const r of routes) {
+        if (r.method !== req.method) continue;
+        const m = path.match(r.re);
+        if (m) return await r.fn(req, res, m.slice(1));
+      }
+      notFound(res);
+    } catch (e) {
+      if (!res.headersSent) send(res, e.status || 500, V.simplePage('Something went wrong', 'Please try again.'));
+      if (!e.status) console.error(e);
+    }
+  };
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const port = Number(process.env.PORT || 8080);
+  http.createServer(createApp()).listen(port, () => {
+    console.log(`CrewTalk on http://localhost:${port}  billing=${billingEnabled() ? 'on' : 'off (free mode)'}  ai=${aiEnabled() ? 'on' : 'off (curated library)'}`);
+  });
+}

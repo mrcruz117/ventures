@@ -1,0 +1,170 @@
+import { test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import http from 'node:http';
+import { createHmac } from 'node:crypto';
+import { createApp, FREE_MEETING_LIMIT } from '../src/server.js';
+import { openDb } from '../src/db.js';
+import { TALKS } from '../src/talks.js';
+
+const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
+
+function serve(opts) {
+  const db = openDb(':memory:');
+  const server = http.createServer(createApp({ db, ...opts }));
+  return new Promise((r) => server.listen(0, () => r({ server, db, base: `http://127.0.0.1:${server.address().port}` })));
+}
+const req = (base, path, { method = 'GET', body, cookie, headers = {} } = {}) =>
+  fetch(base + path, { method, body, redirect: 'manual', headers: { ...(cookie ? { cookie } : {}), ...headers } });
+const form = (o) => {
+  const p = new URLSearchParams();
+  for (const [k, v] of Object.entries(o)) [].concat(v).forEach((x) => p.append(k, x));
+  return { body: p.toString(), headers: { 'content-type': 'application/x-www-form-urlencoded' } };
+};
+
+async function signup(base, name = 'Ramos Roofing') {
+  const r = await req(base, '/start', { method: 'POST', ...form({ name, email: 'x@example.com', trade: 'roofing' }) });
+  assert.equal(r.status, 303);
+  return r.headers.get('set-cookie').split(';')[0];
+}
+async function newMeeting(base, cookie, extra = {}) {
+  const r = await req(base, '/app/meetings', { method: 'POST', cookie, ...form({ talk: 'roofing-fall-protection', date: '2026-12-14', site: '412 Oak St', leader: 'Luis', trade: 'roofing', activities: ['heights'], ...extra }) });
+  assert.equal(r.status, 303);
+  const id = r.headers.get('location').split('/').pop();
+  const page = await (await req(base, `/app/meetings/${id}`, { cookie })).text();
+  const code = page.match(/\/s\/([A-Z0-9]{8})/)[1];
+  return { id, code, page };
+}
+
+let ctx;
+before(async () => { ctx = await serve({ env: {} }); });
+after(() => ctx.server.close());
+
+test('public library pages render in both languages with hreflang + sitemap', async () => {
+  for (const t of TALKS) {
+    const en = await (await req(ctx.base, `/talks/${t.slug}`)).text();
+    assert.ok(en.includes(t.en.title.replace(/&/g, '&amp;').replace(/'/g, '&#39;')), t.slug);
+    assert.match(en, /hreflang="es"/);
+    const es = await req(ctx.base, `/es/charlas/${t.slugEs}`);
+    assert.equal(es.status, 200);
+  }
+  const sm = await (await req(ctx.base, '/sitemap.xml')).text();
+  assert.equal((sm.match(/<loc>/g) || []).length, 3 + TALKS.length * 2);
+  assert.equal((await req(ctx.base, '/talks/nope')).status, 404);
+  const print = await (await req(ctx.base, '/talks/ladder-safety/print')).text();
+  assert.match(print, /Seguridad con escaleras/);
+  assert.match(print, /Attendance \/ Asistencia/);
+});
+
+test('app requires login', async () => {
+  const r = await req(ctx.base, '/app');
+  assert.equal(r.status, 303);
+  assert.equal(r.headers.get('location'), '/start');
+});
+
+test('full flow: signup → recommend → meeting → crew signs → record + CSV', async () => {
+  const cookie = await signup(ctx.base);
+  const dash = await (await req(ctx.base, '/app?trade=roofing&a=heights&a=ladders&go=1', { cookie })).text();
+  assert.match(dash, /value="roofing-fall-protection" checked/);
+  assert.match(dash, /\/a\/[A-Za-z0-9_-]+/); // login link shown
+
+  const { id, code, page } = await newMeeting(ctx.base, cookie);
+  assert.match(page, /<svg/); // QR code
+
+  const signPage = await (await req(ctx.base, `/s/${code}`, { headers: { 'accept-language': 'es-MX,es;q=0.9' } })).text();
+  assert.match(signPage, /lang-es/);
+  assert.match(signPage, /Techos inclinados/);
+
+  const post = (b) => req(ctx.base, `/s/${code}`, { method: 'POST', body: JSON.stringify(b), headers: { 'content-type': 'application/json' } });
+  assert.equal((await post({ name: 'José Pérez', lang: 'es', signature: PNG })).status, 201);
+  assert.equal((await post({ name: 'Mike', lang: 'en', signature: PNG })).status, 201);
+  assert.equal((await post({ name: '', lang: 'en', signature: PNG })).status, 400);
+  assert.equal((await post({ name: 'Evil', lang: 'en', signature: 'javascript:alert(1)' })).status, 400);
+  assert.equal((await post({ name: 'Big', lang: 'en', signature: 'data:image/png;base64,' + 'A'.repeat(400_000) })).status, 413);
+
+  const record = await (await req(ctx.base, `/app/meetings/${id}/record`, { cookie })).text();
+  assert.match(record, /José Pérez/);
+  assert.match(record, /412 Oak St/);
+  assert.equal((record.match(/class="sig"/g) || []).length, 2);
+
+  const csv = await req(ctx.base, '/app/export.csv', { cookie });
+  assert.equal(csv.status, 200);
+  const text = await csv.text();
+  assert.match(text, /"2026-12-14","412 Oak St","Luis","Roof Work: Edges, Skylights and Slopes","José Pérez","es"/);
+});
+
+test('another company cannot see your meeting', async () => {
+  const a = await signup(ctx.base, 'A Co');
+  const b = await signup(ctx.base, 'B Co');
+  const { id } = await newMeeting(ctx.base, a);
+  assert.equal((await req(ctx.base, `/app/meetings/${id}`, { cookie: b })).status, 404);
+  assert.equal((await req(ctx.base, `/app/meetings/${id}/record`, { cookie: b })).status, 404);
+});
+
+test('login link restores the session', async () => {
+  const cookie = await signup(ctx.base, 'Link Co');
+  const dash = await (await req(ctx.base, '/app', { cookie })).text();
+  const link = dash.match(/\/a\/([A-Za-z0-9_-]+)/)[0];
+  const r = await req(ctx.base, link);
+  assert.equal(r.status, 303);
+  assert.equal(r.headers.get('set-cookie').split(';')[0], cookie);
+  assert.equal((await req(ctx.base, '/a/notreal')).status, 404);
+});
+
+test('CSV escapes formula injection', async () => {
+  const cookie = await signup(ctx.base, 'CSV Co');
+  const { code } = await newMeeting(ctx.base, cookie);
+  await req(ctx.base, `/s/${code}`, { method: 'POST', body: JSON.stringify({ name: '=HYPERLINK("x")', lang: 'en', signature: PNG }), headers: { 'content-type': 'application/json' } });
+  const text = await (await req(ctx.base, '/app/export.csv', { cookie })).text();
+  assert.match(text, /"'=HYPERLINK\(""x""\)"/);
+});
+
+test('with billing on: free plan limits history and CSV; webhook upgrades', async () => {
+  const secret = 'whsec_x';
+  const env = { STRIPE_SECRET_KEY: 'sk_test', STRIPE_PRICE_ID: 'price_1', STRIPE_WEBHOOK_SECRET: secret };
+  const s = await serve({ env, fetchImpl: async () => ({ ok: true, json: async () => ({ url: 'https://checkout.stripe.com/c/x' }) }) });
+  try {
+    const cookie = await signup(s.base, 'Paying Co');
+    const ids = [];
+    for (let i = 0; i < FREE_MEETING_LIMIT + 1; i++) ids.push((await newMeeting(s.base, cookie, { date: `2026-12-0${i + 1}` })).id);
+    assert.equal((await req(s.base, `/app/meetings/${ids[0]}/record`, { cookie })).status, 402);
+    assert.equal((await req(s.base, `/app/meetings/${ids.at(-1)}/record`, { cookie })).status, 200);
+    assert.equal((await req(s.base, '/app/export.csv', { cookie })).status, 402);
+    const dash = await (await req(s.base, '/app', { cookie })).text();
+    assert.match(dash, /Upgrade with Stripe/);
+
+    const co = await req(s.base, '/app/billing/checkout', { method: 'POST', cookie });
+    assert.equal(co.headers.get('location'), 'https://checkout.stripe.com/c/x');
+
+    const company = s.db.raw.prepare("SELECT id FROM companies WHERE name='Paying Co'").get();
+    const body = JSON.stringify({ type: 'checkout.session.completed', data: { object: { client_reference_id: String(company.id), customer: 'cus_9' } } });
+    const t = Math.floor(Date.now() / 1000);
+    const sig = `t=${t},v1=${createHmac('sha256', secret).update(`${t}.${body}`).digest('hex')}`;
+    assert.equal((await req(s.base, '/stripe/webhook', { method: 'POST', body, headers: { 'stripe-signature': 't=1,v1=bad' } })).status, 400);
+    assert.equal((await req(s.base, '/stripe/webhook', { method: 'POST', body, headers: { 'stripe-signature': sig } })).status, 200);
+    assert.equal((await req(s.base, '/app/export.csv', { cookie })).status, 200);
+    assert.equal((await req(s.base, `/app/meetings/${ids[0]}/record`, { cookie })).status, 200);
+  } finally { s.server.close(); }
+});
+
+test('AI tailoring is added when configured, and meeting still works when it fails', async () => {
+  const tailored = { intro: { en: 'Oak St has an 8/12 pitch.', es: 'Oak St tiene pendiente 8/12.' }, questions: { en: ['Who checks anchors?'], es: ['¿Quién revisa anclajes?'] } };
+  let mode = 'ok';
+  const fetchImpl = async () => mode === 'ok'
+    ? { ok: true, json: async () => ({ content: [{ type: 'text', text: JSON.stringify(tailored) }] }) }
+    : { ok: false, json: async () => ({}) };
+  const s = await serve({ env: { ANTHROPIC_API_KEY: 'k', AI_MODEL: 'm' }, fetchImpl });
+  try {
+    const cookie = await signup(s.base, 'AI Co');
+    const dash = await (await req(s.base, '/app?a=heights', { cookie })).text();
+    assert.match(dash, /name="tailor"/);
+    const { code } = await newMeeting(s.base, cookie, { tailor: '1', notes: '8/12 pitch' });
+    const page = await (await req(s.base, `/s/${code}?lang=en`)).text();
+    assert.match(page, /This week on our job/);
+    assert.match(page, /Oak St has an 8\/12 pitch/);
+    mode = 'fail';
+    const m2 = await newMeeting(s.base, cookie, { tailor: '1' });
+    const page2 = await (await req(s.base, `/s/${m2.code}?lang=en`)).text();
+    assert.doesNotMatch(page2, /This week on our job/);
+    assert.match(page2, /1926\.501\(b\)\(11\)/);
+  } finally { s.server.close(); }
+});

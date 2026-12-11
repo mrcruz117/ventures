@@ -1,0 +1,77 @@
+import { DatabaseSync } from 'node:sqlite';
+import { mkdirSync } from 'node:fs';
+import { dirname } from 'node:path';
+import { randomBytes } from 'node:crypto';
+
+export const token = (n = 24) => randomBytes(n).toString('base64url');
+const code = () => {
+  const abc = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const b = randomBytes(8);
+  return [...b].map((x) => abc[x % abc.length]).join('');
+};
+
+export function openDb(file = process.env.DB_FILE || 'data/crewtalk.db') {
+  if (file !== ':memory:') mkdirSync(dirname(file), { recursive: true });
+  const db = new DatabaseSync(file);
+  db.exec(`
+    PRAGMA journal_mode = WAL;
+    PRAGMA foreign_keys = ON;
+    CREATE TABLE IF NOT EXISTS companies (
+      id INTEGER PRIMARY KEY, name TEXT NOT NULL, email TEXT, trade TEXT,
+      admin_token TEXT UNIQUE NOT NULL, plan TEXT NOT NULL DEFAULT 'free',
+      stripe_customer TEXT, created_at TEXT NOT NULL DEFAULT (datetime('now')));
+    CREATE TABLE IF NOT EXISTS meetings (
+      id INTEGER PRIMARY KEY, company_id INTEGER NOT NULL REFERENCES companies(id),
+      talk_slug TEXT NOT NULL, meeting_date TEXT NOT NULL, site TEXT, leader TEXT,
+      tailoring TEXT, sign_code TEXT UNIQUE NOT NULL,
+      created_at TEXT NOT NULL DEFAULT (datetime('now')));
+    CREATE TABLE IF NOT EXISTS signatures (
+      id INTEGER PRIMARY KEY, meeting_id INTEGER NOT NULL REFERENCES meetings(id),
+      name TEXT NOT NULL, lang TEXT NOT NULL, signature TEXT NOT NULL,
+      signed_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ','now')));
+    CREATE INDEX IF NOT EXISTS meetings_company ON meetings(company_id, meeting_date);
+    CREATE INDEX IF NOT EXISTS sigs_meeting ON signatures(meeting_id);
+  `);
+
+  const q = (sql) => db.prepare(sql);
+  return {
+    raw: db,
+    createCompany({ name, email, trade }) {
+      const admin_token = token();
+      const r = q('INSERT INTO companies (name, email, trade, admin_token) VALUES (?,?,?,?)').run(name, email || null, trade || null, admin_token);
+      return this.companyById(Number(r.lastInsertRowid));
+    },
+    companyById: (id) => q('SELECT * FROM companies WHERE id = ?').get(id) || null,
+    companyByToken: (t) => (t ? q('SELECT * FROM companies WHERE admin_token = ?').get(t) || null : null),
+    setPlan: (id, plan, customer) => q('UPDATE companies SET plan = ?, stripe_customer = COALESCE(?, stripe_customer) WHERE id = ?').run(plan, customer || null, id),
+    setPlanByCustomer: (customer, plan) => q('UPDATE companies SET plan = ? WHERE stripe_customer = ?').run(plan, customer),
+    createMeeting({ companyId, talkSlug, date, site, leader, tailoring }) {
+      const sign_code = code();
+      const r = q('INSERT INTO meetings (company_id, talk_slug, meeting_date, site, leader, tailoring, sign_code) VALUES (?,?,?,?,?,?,?)')
+        .run(companyId, talkSlug, date, site || null, leader || null, tailoring ? JSON.stringify(tailoring) : null, sign_code);
+      return this.meeting(Number(r.lastInsertRowid));
+    },
+    meeting(id) {
+      const m = q('SELECT * FROM meetings WHERE id = ?').get(id);
+      return m ? hydrate(m) : null;
+    },
+    meetingByCode(c) {
+      const m = q('SELECT * FROM meetings WHERE sign_code = ?').get(String(c || '').toUpperCase());
+      return m ? hydrate(m) : null;
+    },
+    meetings: (companyId, limit = 1000) =>
+      q(`SELECT m.*, (SELECT COUNT(*) FROM signatures s WHERE s.meeting_id = m.id) AS signed
+         FROM meetings m WHERE company_id = ? ORDER BY meeting_date DESC, id DESC LIMIT ?`).all(companyId, limit).map(hydrate),
+    addSignature: ({ meetingId, name, lang, signature }) =>
+      q('INSERT INTO signatures (meeting_id, name, lang, signature) VALUES (?,?,?,?)').run(meetingId, name, lang, signature),
+    signatures: (meetingId) => q('SELECT * FROM signatures WHERE meeting_id = ? ORDER BY id').all(meetingId),
+    exportRows: (companyId) =>
+      q(`SELECT m.meeting_date, m.site, m.leader, m.talk_slug, s.name, s.lang, s.signed_at
+         FROM meetings m JOIN signatures s ON s.meeting_id = m.id
+         WHERE m.company_id = ? ORDER BY m.meeting_date, m.id, s.id`).all(companyId),
+  };
+}
+
+function hydrate(m) {
+  return { ...m, tailoring: m.tailoring ? JSON.parse(m.tailoring) : null };
+}

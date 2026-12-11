@@ -1,0 +1,254 @@
+import { ACTIVITIES, TRADES, TALKS } from './talks.js';
+
+export const BRAND = 'CrewTalk';
+
+export const esc = (s) =>
+  String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+
+const T = {
+  en: {
+    keyPoints: 'Key points', discuss: 'Talk it over', why: 'Why it matters', sources: 'Sources',
+    thisWeek: 'This week on our job', print: 'Print (English + Spanish)', other: 'Ver en español',
+    disclaimer: 'This talk supplements, and does not replace, the training your employer must provide, your site-specific safety plan, or the direction of your competent person. Check your state plan for stricter rules.',
+    library: 'Toolbox talk library',
+  },
+  es: {
+    keyPoints: 'Puntos clave', discuss: 'Para platicar', why: 'Por qué es importante', sources: 'Fuentes',
+    thisWeek: 'Esta semana en nuestra obra', print: 'Imprimir (inglés + español)', other: 'View in English',
+    disclaimer: 'Esta charla complementa, pero no reemplaza, la capacitación que su empleador debe dar, el plan de seguridad de la obra ni las indicaciones de la persona competente. Revise si su estado tiene reglas más estrictas.',
+    library: 'Biblioteca de charlas de seguridad',
+  },
+};
+export const t = (lang, k) => (T[lang] || T.en)[k];
+
+export const talkUrl = (talk, lang) => (lang === 'es' ? `/es/charlas/${talk.slugEs}` : `/talks/${talk.slug}`);
+
+export function layout({ title, desc = '', lang = 'en', body, canonical, alternates = [], noindex = false, bodyClass = '', scripts = [] }) {
+  return `<!doctype html>
+<html lang="${lang}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(title)}</title>
+${desc ? `<meta name="description" content="${esc(desc)}">` : ''}
+${canonical ? `<link rel="canonical" href="${esc(canonical)}">` : ''}
+${alternates.map((a) => `<link rel="alternate" hreflang="${a.lang}" href="${esc(a.href)}">`).join('\n')}
+${noindex ? '<meta name="robots" content="noindex">' : ''}
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="${bodyClass}">
+<header class="top"><a class="brand" href="/">${BRAND}</a>
+<nav><a href="/talks">Talks</a><a href="/es/charlas">Español</a><a href="/app">My crew</a></nav></header>
+<main>${body}</main>
+<footer class="foot"><p>${BRAND} · Toolbox talks in English and Spanish, with a phone sign-in log. Talks cite OSHA sources; they are not legal advice.</p></footer>
+${scripts.map((s) => `<script src="${s}" defer></script>`).join('')}
+</body>
+</html>`;
+}
+
+export function talkArticle(talk, lang, tailoring = null, { headingTag = 'h1' } = {}) {
+  const c = talk[lang];
+  const intro = tailoring?.intro?.[lang];
+  const extraQ = tailoring?.questions?.[lang] || [];
+  return `<article class="talk" lang="${lang}" data-lang="${lang}">
+<${headingTag} class="talk-title">${esc(c.title)}</${headingTag}>
+<p class="lede">${esc(c.summary)}</p>
+${intro ? `<section class="tailored"><h2>${t(lang, 'thisWeek')}</h2><p>${esc(intro)}</p></section>` : ''}
+<section><h2>${t(lang, 'why')}</h2><p>${esc(c.why)}</p></section>
+<section><h2>${t(lang, 'keyPoints')}</h2><ol class="points">${c.points.map((p) => `<li>${esc(p)}</li>`).join('')}</ol></section>
+<section><h2>${t(lang, 'discuss')}</h2><ul class="questions">${[...extraQ, ...c.questions].map((q) => `<li>${esc(q)}</li>`).join('')}</ul></section>
+<section class="sources"><h2>${t(lang, 'sources')}</h2><ul>${talk.sources.map((s) => `<li><a href="${esc(s.url)}" rel="noopener">${esc(s.label)}</a></li>`).join('')}</ul></section>
+<p class="disclaimer">${t(lang, 'disclaimer')}</p>
+</article>`;
+}
+
+const tradeLabel = (k, lang) => TRADES[k]?.[lang] || k;
+const actLabel = (k, lang) => ACTIVITIES[k]?.[lang] || k;
+
+export function landing({ baseUrl }) {
+  const body = `
+<section class="hero">
+  <h1>Weekly toolbox talks your whole crew understands. Signed on their phones.</h1>
+  <p class="lede">Pick this week's work. Get a talk that fits it, in English and Spanish, with every point cited to OSHA. Your crew signs in with a finger on their phone, and you keep an audit-ready record for OSHA, your insurer, or the GC.</p>
+  <p><a class="btn" href="/start">Start free</a> <a class="btn ghost" href="/talks">Browse free talks</a></p>
+  <p class="small">No app to install. Workers don't need accounts. One flat price per company, not per seat.</p>
+</section>
+<section class="grid3">
+  <div><h2>Fits the week</h2><p>Roofing on a steep pitch? Trenching? Cutting concrete in July? Tell us the work and we pick the talk, skipping ones your crew just had.</p></div>
+  <div><h2>Inglés y español</h2><p>Every talk is written in both languages, point for point. Each worker reads it in the language they understand, as OSHA expects.</p></div>
+  <div><h2>Proof it happened</h2><p>Names, signatures and times for every meeting. Print a record or export CSV when someone asks.</p></div>
+</section>
+<section>
+  <h2>Why bother?</h2>
+  <ul>
+    <li>OSHA requires employers to instruct each employee in recognizing and avoiding unsafe conditions (29 CFR 1926.21(b)(2)), in a language and vocabulary they understand.</li>
+    <li>California requires toolbox or tailgate meetings at least every 10 working days (8 CCR 1509). Washington requires crew safety meetings at least weekly, with minutes kept a year (WAC 296-155-110).</li>
+    <li>GCs and insurers ask for these records. A clipboard in the truck gets lost.</li>
+  </ul>
+</section>
+<section class="pricing">
+  <h2>Pricing</h2>
+  <div class="grid2">
+    <div class="card"><h3>Free</h3><p class="price">$0</p><ul><li>Full talk library, EN + ES</li><li>Printable talks and paper sign-in sheets</li><li>Phone sign-in, last 4 meetings kept visible</li></ul></div>
+    <div class="card hi"><h3>Crew</h3><p class="price">$24<span>/mo per company</span></p><ul><li>Unlimited meetings and job sites</li><li>Full record history, print + CSV export</li><li>Talks tailored to each week's work</li></ul></div>
+  </div>
+</section>`;
+  return layout({ title: `${BRAND} — bilingual toolbox talks with phone sign-in`, desc: 'Weekly construction toolbox talks in English and Spanish, tailored to your trade, with a signed attendance log on your crew\'s phones.', body, canonical: `${baseUrl}/` });
+}
+
+export function libraryIndex(lang, { baseUrl }) {
+  const byTrade = Object.keys(TRADES).map((k) => ({ k, talks: TALKS.filter((tk) => tk.trades.includes(k)) })).filter((g) => g.talks.length);
+  const title = lang === 'es' ? 'Charlas de seguridad en español para la construcción (gratis)' : 'Free toolbox talk topics for construction crews (English & Spanish)';
+  const intro = lang === 'es'
+    ? 'Charlas de seguridad cortas y gratuitas para equipos de construcción, basadas en las normas de OSHA. Cada una se puede imprimir en inglés y español.'
+    : 'Free, short toolbox talks for construction and trade crews, written from OSHA standards and cited. Every talk is in English and Spanish and prints side by side.';
+  const body = `<h1>${esc(title)}</h1><p class="lede">${esc(intro)}</p>
+<ul class="talk-list">${TALKS.map((tk) => `<li><a href="${talkUrl(tk, lang)}">${esc(tk[lang].title)}</a><span>${esc(tk[lang].summary)}</span></li>`).join('')}</ul>
+<h2>${lang === 'es' ? 'Por oficio' : 'By trade'}</h2>
+${byTrade.map((g) => `<h3>${esc(tradeLabel(g.k, lang))}</h3><p>${g.talks.map((tk) => `<a href="${talkUrl(tk, lang)}">${esc(tk[lang].title)}</a>`).join(' · ')}</p>`).join('')}
+<p class="cta-box">${lang === 'es' ? 'Lleve el registro de asistencia firmado en el celular de cada trabajador.' : 'Keep a signed attendance log on each worker\'s phone.'} <a class="btn" href="/start">${lang === 'es' ? 'Empezar gratis' : 'Start free'}</a></p>`;
+  const self = lang === 'es' ? '/es/charlas' : '/talks';
+  return layout({ title, desc: intro, lang, body, canonical: baseUrl + self, alternates: [{ lang: 'en', href: `${baseUrl}/talks` }, { lang: 'es', href: `${baseUrl}/es/charlas` }] });
+}
+
+export function talkPage(talk, lang, { baseUrl }) {
+  const other = lang === 'es' ? 'en' : 'es';
+  const title = lang === 'es' ? `Charla de seguridad: ${talk.es.title} (en español)` : `Toolbox Talk: ${talk.en.title} (English & Spanish)`;
+  const body = `<p class="crumbs"><a href="${lang === 'es' ? '/es/charlas' : '/talks'}">${t(lang, 'library')}</a></p>
+${talkArticle(talk, lang)}
+<p class="actions"><a class="btn" href="/talks/${talk.slug}/print">${t(lang, 'print')}</a> <a class="btn ghost" href="${talkUrl(talk, other)}" hreflang="${other}">${t(lang, 'other')}</a></p>
+<p class="cta-box">${lang === 'es' ? 'Haga esta charla con su equipo y que cada quien firme en su celular.' : 'Run this talk with your crew and have everyone sign in on their phone.'} <a class="btn" href="/start">${lang === 'es' ? 'Empezar gratis' : 'Start free'}</a></p>`;
+  return layout({
+    title, desc: talk[lang].summary, lang, body,
+    canonical: baseUrl + talkUrl(talk, lang),
+    alternates: [{ lang: 'en', href: baseUrl + talkUrl(talk, 'en') }, { lang: 'es', href: baseUrl + talkUrl(talk, 'es') }],
+  });
+}
+
+function signSheetRows(n) {
+  return Array.from({ length: n }, (_, i) => `<tr><td>${i + 1}</td><td></td><td></td><td></td></tr>`).join('');
+}
+
+export function printTalk(talk, { meeting = null, company = null, signatures = null, tailoring = null } = {}) {
+  const header = meeting
+    ? `<table class="meta"><tr><th>Company / Empresa</th><td>${esc(company?.name)}</td><th>Date / Fecha</th><td>${esc(meeting.meeting_date)}</td></tr>
+       <tr><th>Job site / Obra</th><td>${esc(meeting.site)}</td><th>Led by / Dirigida por</th><td>${esc(meeting.leader)}</td></tr></table>`
+    : `<table class="meta"><tr><th>Company / Empresa</th><td></td><th>Date / Fecha</th><td></td></tr><tr><th>Job site / Obra</th><td></td><th>Led by / Dirigida por</th><td></td></tr></table>`;
+  const sigTable = signatures
+    ? `<table class="signs"><thead><tr><th>#</th><th>Name / Nombre</th><th>Signature / Firma</th><th>Signed (UTC) / Lang</th></tr></thead><tbody>
+       ${signatures.map((s, i) => `<tr><td>${i + 1}</td><td>${esc(s.name)}</td><td><img class="sig" alt="signature of ${esc(s.name)}" src="${esc(s.signature)}"></td><td>${esc(s.signed_at)} · ${esc(s.lang.toUpperCase())}</td></tr>`).join('')}
+       ${signatures.length ? '' : '<tr><td colspan="4">No signatures yet / Sin firmas todavía</td></tr>'}</tbody></table>`
+    : `<table class="signs"><thead><tr><th>#</th><th>Name / Nombre</th><th>Signature / Firma</th><th>Time / Hora</th></tr></thead><tbody>${signSheetRows(15)}</tbody></table>`;
+  const body = `<div class="print-wrap">
+<p class="noprint"><button class="btn" onclick="window.print()">Print / Imprimir</button></p>
+<h1 class="print-h">Toolbox Talk / Charla de seguridad: ${esc(talk.en.title)} / ${esc(talk.es.title)}</h1>
+${header}
+<div class="side-by-side">${talkArticle(talk, 'en', tailoring, { headingTag: 'h2' })}${talkArticle(talk, 'es', tailoring, { headingTag: 'h2' })}</div>
+<h2 class="pb">Attendance / Asistencia — ${esc(talk.en.title)}</h2>
+${header}
+${sigTable}
+<p class="small">By signing, I confirm I attended this safety talk and understood it. / Al firmar, confirmo que asistí a esta charla de seguridad y la entendí.</p>
+</div>`;
+  return layout({ title: `Print: ${talk.en.title}`, body, noindex: true, bodyClass: 'print' });
+}
+
+export function startPage({ error = '' } = {}) {
+  const body = `<h1>Start free</h1>
+<p class="lede">Set up your company in 20 seconds. No credit card.</p>
+${error ? `<p class="error">${esc(error)}</p>` : ''}
+<form method="post" action="/start" class="form">
+<label>Company name <input name="name" required maxlength="100" autocomplete="organization"></label>
+<label>Email (for your login link and receipts) <input name="email" type="email" maxlength="200" autocomplete="email"></label>
+<label>Main trade <select name="trade">${Object.entries(TRADES).map(([k, v]) => `<option value="${k}">${esc(v.en)}</option>`).join('')}</select></label>
+<button class="btn" type="submit">Create my crew account</button>
+</form>`;
+  return layout({ title: `Start free — ${BRAND}`, body, noindex: true });
+}
+
+export function dashboard({ company, meetings, recs, form, flags, adminUrl, notice = '' }) {
+  const visibleNote = flags.limited ? `<p class="small">Free plan shows your last ${flags.freeLimit} meetings. <a href="#upgrade">Upgrade</a> to keep your full history.</p>` : '';
+  const recList = recs
+    ? `<h2>Recommended talks for this week</h2>
+<form method="post" action="/app/meetings" class="form">
+<input type="hidden" name="trade" value="${esc(form.trade)}">
+${form.activities.map((a) => `<input type="hidden" name="activities" value="${esc(a)}">`).join('')}
+<fieldset class="choices">${recs.slice(0, 5).map((r, i) => `<label class="choice"><input type="radio" name="talk" value="${r.talk.slug}" ${i === 0 ? 'checked' : ''}>
+<strong>${esc(r.talk.en.title)}</strong> <span class="es">${esc(r.talk.es.title)}</span>${r.recent ? ' <em class="tag">had recently</em>' : ''}${r.actHits ? ' <em class="tag ok">matches your work</em>' : ''}</label>`).join('')}</fieldset>
+<label>Date <input type="date" name="date" value="${esc(form.date)}" required></label>
+<label>Job site <input name="site" maxlength="120" value="${esc(form.site)}" placeholder="e.g. 412 Oak St reroof"></label>
+<label>Led by <input name="leader" maxlength="80" value="${esc(form.leader)}" placeholder="Foreman name"></label>
+${flags.ai ? `<label>Notes for tailoring (optional) <textarea name="notes" maxlength="500" placeholder="e.g. 8/12 pitch, two new guys, power line on the north side"></textarea></label>
+<label class="inline"><input type="checkbox" name="tailor" value="1" checked> Add a "this week on our job" intro and questions (EN + ES)</label>` : ''}
+<button class="btn" type="submit">Create meeting and sign-in link</button>
+</form>`
+    : '';
+  const body = `${notice ? `<p class="notice">${esc(notice)}</p>` : ''}
+<h1>${esc(company.name)}</h1>
+<details class="login"><summary>Your login link (save it)</summary><p class="small">Open this link on any device to get back to your account. Keep it private.</p><input readonly value="${esc(adminUrl)}" onclick="this.select()"></details>
+<section class="card">
+<h2>Plan this week's talk</h2>
+<form method="get" action="/app" class="form">
+<label>Trade <select name="trade">${Object.entries(TRADES).map(([k, v]) => `<option value="${k}" ${form.trade === k ? 'selected' : ''}>${esc(v.en)}</option>`).join('')}</select></label>
+<fieldset><legend>What's the crew doing this week?</legend><div class="acts">
+${Object.entries(ACTIVITIES).map(([k, v]) => `<label class="inline"><input type="checkbox" name="a" value="${k}" ${form.activities.includes(k) ? 'checked' : ''}> ${esc(v.en)}</label>`).join('')}
+</div></fieldset>
+<button class="btn" type="submit" name="go" value="1">Recommend a talk</button>
+</form>
+${recList}
+</section>
+<section>
+<h2>Meetings</h2>
+${meetings.length ? `<table class="list"><thead><tr><th>Date</th><th>Talk</th><th>Site</th><th>Signed</th></tr></thead><tbody>
+${meetings.map((m) => `<tr><td>${esc(m.meeting_date)}</td><td><a href="/app/meetings/${m.id}">${esc(TALKS.find((x) => x.slug === m.talk_slug)?.en.title || m.talk_slug)}</a></td><td>${esc(m.site)}</td><td>${m.signed}</td></tr>`).join('')}
+</tbody></table>` : '<p>No meetings yet. Pick this week\'s work above to start one.</p>'}
+${visibleNote}
+<p>${flags.csv ? '<a class="btn ghost" href="/app/export.csv">Export all records (CSV)</a>' : ''}</p>
+</section>
+${flags.billing && company.plan !== 'pro' ? `<section id="upgrade" class="card hi"><h2>Upgrade to Crew — $24/mo</h2><p>Unlimited meetings and history, CSV export, and talks tailored to each week.</p><form method="post" action="/app/billing/checkout"><button class="btn" type="submit">Upgrade with Stripe</button></form></section>` : ''}
+${!flags.billing ? '<p class="small">Billing is not configured on this server, so every feature is unlocked.</p>' : ''}`;
+  return layout({ title: `${company.name} — ${BRAND}`, body, noindex: true });
+}
+
+export function meetingPage({ meeting, talk, signatures, signUrl, qrSvg }) {
+  const body = `<p class="crumbs"><a href="/app">← Meetings</a></p>
+<h1>${esc(talk.en.title)}</h1>
+<p>${esc(meeting.meeting_date)} · ${esc(meeting.site || 'No site')} · ${esc(meeting.leader || '')}</p>
+<section class="card signin">
+<h2>Crew sign-in / Firma del equipo</h2>
+<div class="qr">${qrSvg}</div>
+<p>Scan with the phone camera, or open: / Escanee con la cámara del celular, o abra:</p>
+<p class="code"><a href="${esc(signUrl)}">${esc(signUrl)}</a></p>
+<p>Code / Código: <strong class="big">${esc(meeting.sign_code)}</strong></p>
+</section>
+<section>
+<h2>Signed (${signatures.length})</h2>
+<ul class="signed" id="signed">${signatures.map((s) => `<li>${esc(s.name)} <span class="small">${esc(s.signed_at)} · ${esc(s.lang.toUpperCase())}</span></li>`).join('')}</ul>
+<p><a class="btn" href="/app/meetings/${meeting.id}/record">Print record with signatures</a> <a class="btn ghost" href="/app/meetings/${meeting.id}">Refresh</a></p>
+</section>
+<details><summary>Preview the talk</summary>${talkArticle(talk, 'en', meeting.tailoring, { headingTag: 'h2' })}</details>`;
+  return layout({ title: `Meeting — ${talk.en.title}`, body, noindex: true });
+}
+
+export function signPage({ meeting, talk, company, lang }) {
+  const body = `<div class="sign-wrap">
+<div class="lang-toggle" role="group" aria-label="Language"><button type="button" data-set-lang="en" class="${lang === 'en' ? 'on' : ''}">English</button><button type="button" data-set-lang="es" class="${lang === 'es' ? 'on' : ''}">Español</button></div>
+<p class="small">${esc(company.name)} · ${esc(meeting.meeting_date)}${meeting.site ? ` · ${esc(meeting.site)}` : ''}</p>
+<div class="both" data-current="${lang}">${talkArticle(talk, 'en', meeting.tailoring)}${talkArticle(talk, 'es', meeting.tailoring)}</div>
+<form id="sign-form" class="form card" novalidate data-code="${esc(meeting.sign_code)}">
+<h2><span data-l="en">Sign in</span><span data-l="es">Firme aquí</span></h2>
+<label><span data-l="en">Your full name</span><span data-l="es">Su nombre completo</span><input name="name" required maxlength="80" autocomplete="name"></label>
+<p class="small"><span data-l="en">Sign with your finger:</span><span data-l="es">Firme con el dedo:</span></p>
+<canvas id="pad" class="pad" width="600" height="200" aria-label="Signature pad"></canvas>
+<p><button type="button" class="btn ghost" id="clear"><span data-l="en">Clear</span><span data-l="es">Borrar</span></button></p>
+<p class="small"><span data-l="en">By signing, I confirm I attended this safety talk and understood it.</span><span data-l="es">Al firmar, confirmo que asistí a esta charla de seguridad y la entendí.</span></p>
+<p class="error" id="err" hidden></p>
+<button class="btn" type="submit"><span data-l="en">Submit signature</span><span data-l="es">Enviar firma</span></button>
+</form>
+<div id="done" class="card ok" hidden><h2><span data-l="en">Thanks, you're signed in.</span><span data-l="es">Gracias, ya quedó registrado.</span></h2></div>
+</div>`;
+  return layout({ title: `${talk[lang].title} — ${company.name}`, lang, body, noindex: true, bodyClass: `signing lang-${lang}`, scripts: ['/static/sign.js'] });
+}
+
+export function simplePage(title, msg, status = '') {
+  return layout({ title, body: `<h1>${esc(title)}</h1><p>${esc(msg)}</p>${status}`, noindex: true });
+}
