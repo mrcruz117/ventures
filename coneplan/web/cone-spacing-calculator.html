@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cone Spacing Calculator (MUTCD) — how many cones for a lane closure | ConePlan</title>
+<meta name="description" content="Free cone spacing calculator. Enter speed, lane width and work length to get MUTCD cone spacing in the taper and along the work, buffer space, and how many cones or drums to bring.">
+<link rel="canonical" href="/cone-spacing-calculator.html">
+<meta property="og:title" content="Cone spacing calculator: how many cones do you need?">
+<meta property="og:description" content="MUTCD cone spacing, buffer space and a cone count for your lane or shoulder closure.">
+<meta property="og:image" content="og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="styles.css">
+<style>
+  .calc { display: grid; gap: 20px; }
+  @media (min-width: 900px) { .calc { grid-template-columns: 320px minmax(0, 1fr); align-items: start; } }
+  .results { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+  .stat { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+  .stat b { display: block; font: 700 26px/1.1 var(--mono); }
+  .stat span { font-size: 13px; color: var(--ink2); }
+  .stat.main { border-color: var(--accent); }
+  article.prose { max-width: 72ch; margin-top: 28px; }
+  article.prose h2 { font-size: 22px; margin: 24px 0 8px; }
+  article.prose p, article.prose li { color: var(--ink); }
+  .cta { display: inline-block; margin-top: 14px; background: var(--accent); color: #fff; font-weight: 700; padding: 12px 18px; border-radius: 999px; text-decoration: none; }
+  table.ref { border-collapse: collapse; font-size: 14px; margin: 8px 0; }
+  table.ref th, table.ref td { border-bottom: 1px solid var(--line); padding: 5px 14px 5px 0; text-align: left; font-family: var(--mono); }
+</style>
+</head>
+<body>
+<header class="site"><a class="brand" href="./"><span class="cone" aria-hidden="true"></span>ConePlan</a><span class="tag">Traffic control plans for your permit</span></header>
+<main>
+  <section class="hero">
+    <h1>Cone spacing calculator</h1>
+    <p>How far apart do the cones go, and how many do you need? Enter the speed, what you're closing and how long the work is. Every number comes with its MUTCD source.</p>
+  </section>
+
+  <div class="calc">
+    <form id="f" class="card" novalidate>
+      <label>Posted speed (mph)<select name="s"></select></label>
+      <label>Closing<select name="c">
+        <option value="lane">A lane (road with 2+ lanes my way)</option>
+        <option value="shoulder">The shoulder only</option>
+      </select></label>
+      <label id="wl">Lane width (ft)<input name="w" type="number" inputmode="decimal" value="12" min="9" max="15"></label>
+      <label>Work area length (ft)<input name="len" type="number" inputmode="numeric" value="200" min="10" max="2000"></label>
+    </form>
+    <div>
+      <div class="results" id="out" aria-live="polite"></div>
+      <p class="small" id="how"></p>
+      <a class="cta" id="cta" href="./">Get the full plan with signs and a drawing →</a>
+    </div>
+  </div>
+
+  <article class="prose">
+    <h2>MUTCD cone spacing rules</h2>
+    <p>Chapter 6K of the MUTCD 11th edition (Section 6F.63 in the 2009 edition) sets the maximum distance between channelizing devices, in feet, from the speed limit in mph:</p>
+    <ul>
+      <li><b>In a taper:</b> no more than 1.0 × S. At 35 mph, cones at most 35 ft apart.</li>
+      <li><b>Along the buffer and work area (tangent):</b> no more than 2.0 × S. At 35 mph, at most 70 ft apart.</li>
+    </ul>
+    <p>Short tapers of 100 ft or less (flagger and shoulder tapers on slow streets) are drawn in the typical applications with devices about 20 ft apart, so this calculator uses that.</p>
+
+    <h2>Counting cones for the whole zone</h2>
+    <p>A lane closure has a merging taper, a buffer space, the work area and a downstream taper. Count each piece, then add a few spares for cones that get knocked over:</p>
+    <table class="ref">
+      <thead><tr><th>Speed</th><th>Taper spacing</th><th>Tangent spacing</th><th>Buffer</th></tr></thead>
+      <tbody id="ref"></tbody>
+    </table>
+    <p>Cones must be at least 28 in tall; on high-speed roads and at night use 36 in cones with retroreflective collars. At 45 mph and above, drums are usually preferred.</p>
+    <p class="small">Based on the MUTCD 11th edition (2023, Revision 1 effective March 2026) and the 2009 edition. Buffer values are from the 2009 stopping sight distance table. Your state supplement or permit agency may differ; check before you set up.</p>
+  </article>
+</main>
+<footer class="site"><p>ConePlan · <a href="./">Build a full traffic control plan</a> · <a href="taper-length-calculator.html">Taper length calculator</a> · <a href="sidewalk-closure-plan.html">Sidewalk closure plans</a></p></footer>
+<script type="module">
+import { SPEEDS, plan, bufferLength, deviceSpacing, defaultSetting } from './engine.js';
+const f = document.getElementById('f');
+for (const s of SPEEDS) f.s.add(new Option(`${s} mph`, s));
+f.s.value = '35';
+document.getElementById('ref').innerHTML = [25, 35, 45, 55, 65].map((s) => {
+  const d = deviceSpacing(s);
+  return `<tr><td>${s} mph</td><td>${d.taper} ft</td><td>${d.tangent} ft</td><td>${bufferLength(s)} ft</td></tr>`;
+}).join('');
+const fmt = (n) => `${Math.round(n).toLocaleString('en-US')} ft`;
+function go() {
+  const s = Number(f.s.value), c = f.c.value;
+  document.getElementById('wl').hidden = c !== 'lane';
+  const input = { speed: s, setting: defaultSetting(s), road: 'multilane', closure: c, side: 'right',
+    laneWidth: Number(f.w.value), shoulderWidth: 8, workLength: Number(f.len.value) };
+  const p = plan(input);
+  const out = document.getElementById('out');
+  if (p.errors) { out.innerHTML = `<p class="errors">${p.errors.join(' ')}</p>`; return; }
+  const m = Object.fromEntries(p.measurements.map((x) => [x.label, x]));
+  const taperSp = m['Cone spacing in taper'].value;
+  const stats = [
+    ['main', String(p.devices), 'Cones or drums'],
+    ['', fmt(taperSp), 'Spacing in the taper'],
+    ['', fmt(m['Cone spacing along buffer and work area'].value), 'Spacing along the work'],
+    ['', fmt(p.upstreamTaper), c === 'lane' ? 'Merging taper' : 'Shoulder taper (8 ft)'],
+    ['', fmt(p.buffer), 'Buffer space'],
+  ];
+  out.innerHTML = stats.map(([k, v, l]) => `<div class="stat ${k}"><b>${v}</b><span>${l}</span></div>`).join('');
+  document.getElementById('how').textContent =
+    `Count: taper ${fmt(p.upstreamTaper)} at ${taperSp} ft, then buffer + work (${fmt(p.buffer + p.workLength)}) at ${deviceSpacing(s).tangent} ft, then a 100 ft downstream taper at 20 ft. Add a few spares.`;
+  const q = new URLSearchParams({ setting: input.setting, speed: s, road: 'multilane', closure: c, side: 'right', laneWidth: input.laneWidth, shoulderWidth: 8, workLength: input.workLength });
+  document.getElementById('cta').href = `./#${q}`;
+}
+f.addEventListener('input', go);
+go();
+</script>
+</body>
+</html>

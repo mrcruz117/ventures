@@ -108,6 +108,8 @@ func TestRobotsAndSitemap(t *testing.T) {
 	for _, c := range []struct{ path, want string }{
 		{"/robots.txt", "Sitemap: https://coneplan.test/sitemap.xml"},
 		{"/sitemap.xml", "<loc>https://coneplan.test/sidewalk-closure-plan.html</loc>"},
+		{"/", `<meta property="og:image" content="https://coneplan.test/og.png">`},
+		{"/cone-spacing-calculator.html", `content="https://coneplan.test/og.png"`},
 	} {
 		res, _ := http.Get(s.URL + c.path)
 		b, _ := io.ReadAll(res.Body)
@@ -119,6 +121,17 @@ func TestRobotsAndSitemap(t *testing.T) {
 		res, _ := http.Get(s.URL + p)
 		if res.StatusCode != 200 {
 			t.Fatalf("sitemap page %s: %d", p, res.StatusCode)
+		}
+	}
+}
+
+func TestStaticRefusesTraversal(t *testing.T) {
+	s := httptest.NewServer(newServer(config{WebDir: "../web", Secret: []byte("s")}).routes())
+	defer s.Close()
+	for _, p := range []string{"/../server/main.go", "/%2e%2e/PLAN.html", "/nope.html"} {
+		res, _ := http.Get(s.URL + p)
+		if res.StatusCode == 200 {
+			t.Fatalf("%s served", p)
 		}
 	}
 }

@@ -2,6 +2,21 @@
 
 Newest first. Each loop iteration: what shipped, what's next.
 
+## 2026-12-11 — iteration 6
+Shipped
+- Cone spacing calculator page (cone count, taper/tangent spacing, buffer) built on the plan engine,
+  so its numbers always match a full plan; links into a prefilled plan.
+- Social preview image (og.png, 1200x630) and og/twitter tags on every page. The server rewrites
+  og:image to an absolute URL from BASE_URL. HTML is now served by our own handler (traversal test added).
+- Sitemap includes the new page. Siblings all green: COI 30, CrewTalk 61, TempLog 30, Locate 29.
+
+Next (in order)
+0. Once mutcd.fhwa.dot.gov is reachable: read Part 6, close every open line in VERIFY.md.
+1. Landing pages for flagger plans (TA-10), shoulder work (TA-3/TA-6), lane closures (TA-33).
+2. City pages: what each big city's ROW permit asks for in a TCP, with sources.
+3. Buffer space calculator / table page.
+4. Map mode: place the layout on the real street.
+
 ## 2026-12-11 — iteration 5
 Shipped
 - TA-6 (shoulder work reaching into the lane, low-speed two-lane roads): refuses if under 10 ft of

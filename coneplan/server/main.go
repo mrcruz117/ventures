@@ -3,6 +3,7 @@
 package main
 
 import (
+	"bytes"
 	"crypto/hmac"
 	"crypto/rand"
 	"crypto/sha256"
@@ -76,7 +77,7 @@ func (s *server) routes() http.Handler {
 	mux.HandleFunc("GET /robots.txt", s.handleRobots)
 	mux.HandleFunc("GET /sitemap.xml", s.handleSitemap)
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) { w.Write([]byte("ok")) })
-	mux.Handle("/", http.FileServer(http.Dir(s.cfg.WebDir)))
+	mux.HandleFunc("/", s.handleStatic)
 	return securityHeaders(mux)
 }
 
@@ -217,7 +218,7 @@ func (s *server) stripe(method, path string, form url.Values, out any) error {
 	return json.Unmarshal(b, out)
 }
 
-var publicPages = []string{"/", "/taper-length-calculator.html", "/sidewalk-closure-plan.html"}
+var publicPages = []string{"/", "/taper-length-calculator.html", "/sidewalk-closure-plan.html", "/cone-spacing-calculator.html"}
 
 func (s *server) handleRobots(w http.ResponseWriter, _ *http.Request) {
 	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
@@ -231,4 +232,29 @@ func (s *server) handleSitemap(w http.ResponseWriter, _ *http.Request) {
 		fmt.Fprintf(w, "  <url><loc>%s%s</loc></url>\n", s.cfg.BaseURL, p)
 	}
 	fmt.Fprint(w, "</urlset>\n")
+}
+
+func (s *server) handleStatic(w http.ResponseWriter, r *http.Request) {
+	name := r.URL.Path
+	if strings.HasSuffix(name, "/") {
+		name += "index.html"
+	}
+	if !strings.HasSuffix(name, ".html") {
+		http.FileServer(http.Dir(s.cfg.WebDir)).ServeHTTP(w, r)
+		return
+	}
+	f, err := http.Dir(s.cfg.WebDir).Open(name)
+	if err != nil {
+		http.NotFound(w, r)
+		return
+	}
+	defer f.Close()
+	b, err := io.ReadAll(f)
+	if err != nil {
+		http.NotFound(w, r)
+		return
+	}
+	b = bytes.ReplaceAll(b, []byte(`content="og.png"`), []byte(`content="`+s.cfg.BaseURL+`/og.png"`))
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	w.Write(b)
 }
