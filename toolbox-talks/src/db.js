@@ -35,7 +35,14 @@ export function openDb(file = process.env.DB_FILE || 'data/crewtalk.db') {
       id INTEGER PRIMARY KEY, meeting_id INTEGER NOT NULL REFERENCES meetings(id),
       data TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT (datetime('now')));
     CREATE INDEX IF NOT EXISTS photos_meeting ON photos(meeting_id);
+    CREATE TABLE IF NOT EXISTS foremen (
+      id INTEGER PRIMARY KEY, company_id INTEGER NOT NULL REFERENCES companies(id),
+      name TEXT NOT NULL, token TEXT UNIQUE NOT NULL,
+      created_at TEXT NOT NULL DEFAULT (datetime('now')));
   `);
+  // Migrations for databases created before a column existed.
+  const cols = (t) => db.prepare(`PRAGMA table_info(${t})`).all().map((c) => c.name);
+  if (!cols('meetings').includes('foreman_id')) db.exec('ALTER TABLE meetings ADD COLUMN foreman_id INTEGER');
 
   const q = (sql) => db.prepare(sql);
   return {
@@ -49,10 +56,10 @@ export function openDb(file = process.env.DB_FILE || 'data/crewtalk.db') {
     companyByToken: (t) => (t ? q('SELECT * FROM companies WHERE admin_token = ?').get(t) || null : null),
     setPlan: (id, plan, customer) => q('UPDATE companies SET plan = ?, stripe_customer = COALESCE(?, stripe_customer) WHERE id = ?').run(plan, customer || null, id),
     setPlanByCustomer: (customer, plan) => q('UPDATE companies SET plan = ? WHERE stripe_customer = ?').run(plan, customer),
-    createMeeting({ companyId, talkSlug, date, site, leader, tailoring }) {
+    createMeeting({ companyId, talkSlug, date, site, leader, tailoring, foremanId = null }) {
       const sign_code = code();
-      const r = q('INSERT INTO meetings (company_id, talk_slug, meeting_date, site, leader, tailoring, sign_code) VALUES (?,?,?,?,?,?,?)')
-        .run(companyId, talkSlug, date, site || null, leader || null, tailoring ? JSON.stringify(tailoring) : null, sign_code);
+      const r = q('INSERT INTO meetings (company_id, talk_slug, meeting_date, site, leader, tailoring, sign_code, foreman_id) VALUES (?,?,?,?,?,?,?,?)')
+        .run(companyId, talkSlug, date, site || null, leader || null, tailoring ? JSON.stringify(tailoring) : null, sign_code, foremanId);
       return this.meeting(Number(r.lastInsertRowid));
     },
     meeting(id) {
@@ -63,9 +70,18 @@ export function openDb(file = process.env.DB_FILE || 'data/crewtalk.db') {
       const m = q('SELECT * FROM meetings WHERE sign_code = ?').get(String(c || '').toUpperCase());
       return m ? hydrate(m) : null;
     },
-    meetings: (companyId, limit = 1000) =>
-      q(`SELECT m.*, (SELECT COUNT(*) FROM signatures s WHERE s.meeting_id = m.id) AS signed
-         FROM meetings m WHERE company_id = ? ORDER BY meeting_date DESC, id DESC LIMIT ?`).all(companyId, limit).map(hydrate),
+    meetings: (companyId, limit = 1000, foremanId = null) =>
+      q(`SELECT m.*, f.name AS foreman_name, (SELECT COUNT(*) FROM signatures s WHERE s.meeting_id = m.id) AS signed
+         FROM meetings m LEFT JOIN foremen f ON f.id = m.foreman_id
+         WHERE m.company_id = ? AND (? IS NULL OR m.foreman_id = ?)
+         ORDER BY meeting_date DESC, m.id DESC LIMIT ?`).all(companyId, foremanId, foremanId, limit).map(hydrate),
+    addForeman: (companyId, name) => {
+      const r = q('INSERT INTO foremen (company_id, name, token) VALUES (?,?,?)').run(companyId, name, token());
+      return q('SELECT * FROM foremen WHERE id = ?').get(Number(r.lastInsertRowid));
+    },
+    foremen: (companyId) => q('SELECT * FROM foremen WHERE company_id = ? ORDER BY name').all(companyId),
+    foremanByToken: (t) => (t ? q('SELECT * FROM foremen WHERE token = ?').get(t) || null : null),
+    removeForeman: (companyId, id) => q('DELETE FROM foremen WHERE company_id = ? AND id = ?').run(companyId, id),
     addSignature: ({ meetingId, name, lang, signature }) =>
       q('INSERT INTO signatures (meeting_id, name, lang, signature) VALUES (?,?,?,?)').run(meetingId, name, lang, signature),
     addPhoto: ({ meetingId, data }) => q('INSERT INTO photos (meeting_id, data) VALUES (?,?)').run(meetingId, data),

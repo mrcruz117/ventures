@@ -206,3 +206,65 @@ test('paper sheet photos attach to the record; live signer list', async () => {
   assert.equal(live[0].signature, undefined);
   assert.equal((await req(ctx.base, `/app/meetings/${id}/signers.json`, { cookie: other })).status, 404);
 });
+
+test('foreman links: own meetings only, no owner powers, owner sees all, link can be turned off', async () => {
+  const owner = await signup(ctx.base, 'Multi Crew Co');
+  const r = await req(ctx.base, '/app/foremen', { method: 'POST', cookie: owner, ...form({ name: 'Luis' }) });
+  assert.equal(r.status, 303);
+  await req(ctx.base, '/app/foremen', { method: 'POST', cookie: owner, ...form({ name: 'Ana' }) });
+  const dash = await (await req(ctx.base, '/app', { cookie: owner })).text();
+  const links = [...dash.matchAll(/\/f\/([A-Za-z0-9_-]+)/g)].map((m) => m[0]);
+  assert.equal(links.length, 2);
+  // Ana first (sorted by name), then Luis.
+  const asForeman = async (link) => {
+    const res = await req(ctx.base, link);
+    assert.equal(res.status, 303);
+    const sc = res.headers.getSetCookie();
+    assert.ok(sc.some((c) => c.startsWith('ct_admin=;')), 'clears owner cookie');
+    return sc.find((c) => c.startsWith('ct_foreman=')).split(';')[0];
+  };
+  const ana = await asForeman(links[0]);
+  const luis = await asForeman(links[1]);
+
+  const ownerMeeting = await newMeeting(ctx.base, owner);
+  const luisMeeting = await newMeeting(ctx.base, luis);
+  assert.equal((await req(ctx.base, `/app/meetings/${luisMeeting.id}`, { cookie: ana })).status, 404);
+  assert.equal((await req(ctx.base, `/app/meetings/${ownerMeeting.id}`, { cookie: luis })).status, 404);
+  assert.equal((await req(ctx.base, `/app/meetings/${luisMeeting.id}/record`, { cookie: luis })).status, 200);
+  assert.equal((await req(ctx.base, `/app/meetings/${luisMeeting.id}`, { cookie: owner })).status, 200);
+
+  const luisDash = await (await req(ctx.base, '/app', { cookie: luis })).text();
+  assert.match(luisDash, /Signed in as foreman <strong>Luis/);
+  assert.doesNotMatch(luisDash, /\/a\/[A-Za-z0-9_-]{20,}/, 'no owner login link for foremen');
+  assert.doesNotMatch(luisDash, /export\.csv/);
+  assert.equal((luisDash.match(/href="\/app\/meetings\/\d+"/g) || []).length, 1);
+  assert.equal((await req(ctx.base, '/app/export.csv', { cookie: luis })).status, 403);
+  assert.equal((await req(ctx.base, '/app/foremen', { method: 'POST', cookie: luis, ...form({ name: 'X' }) })).status, 403);
+
+  const ownerDash = await (await req(ctx.base, '/app', { cookie: owner })).text();
+  assert.match(ownerDash, /<td>Luis<\/td>/);
+  assert.match(ownerDash, /<td>Owner<\/td>/);
+
+  // Turn off Luis's link: he is locked out, his meeting stays in the owner's records.
+  const luisId = ownerDash.match(/\/app\/foremen\/(\d+)\/remove/g).map((x) => x.match(/\d+/)[0])[1];
+  await req(ctx.base, `/app/foremen/${luisId}/remove`, { method: 'POST', cookie: owner });
+  assert.equal((await req(ctx.base, '/app', { cookie: luis })).status, 303);
+  assert.match(await (await req(ctx.base, '/app', { cookie: owner })).text(), /\(removed\)/);
+  // Another company cannot remove or see these foremen.
+  const stranger = await signup(ctx.base, 'Stranger Co');
+  assert.doesNotMatch(await (await req(ctx.base, '/app', { cookie: stranger })).text(), /\/f\//);
+});
+
+test('old databases get the foreman column added', async () => {
+  const { DatabaseSync } = await import('node:sqlite');
+  const { mkdtempSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const file = mkdtempSync(tmpdir() + '/ct-') + '/old.db';
+  const old = new DatabaseSync(file);
+  old.exec(`CREATE TABLE meetings (id INTEGER PRIMARY KEY, company_id INTEGER NOT NULL, talk_slug TEXT NOT NULL, meeting_date TEXT NOT NULL,
+    site TEXT, leader TEXT, tailoring TEXT, sign_code TEXT UNIQUE NOT NULL, created_at TEXT NOT NULL DEFAULT (datetime('now')))`);
+  old.close();
+  const db = openDb(file);
+  assert.ok(db.raw.prepare('PRAGMA table_info(meetings)').all().some((c) => c.name === 'foreman_id'));
+  db.raw.close();
+});

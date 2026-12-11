@@ -1,5 +1,20 @@
 # Log (newest first)
 
+## 2026-12-11 — Iteration 5: foreman links (multi-crew)
+
+Shipped
+- Owner creates a link per foreman (Crew plan; everything unlocked while billing is off). Opening it on a phone signs that device in as the foreman: they plan talks and run meetings, see only their own meetings and records, and cannot export, bill, or manage crews (403). Owner sees every meeting with a Crew column and can turn a link off; the foreman's meetings stay in the records as "(removed)".
+- Opening a foreman link clears any owner cookie on that device, so a shared truck tablet can't keep owner access.
+- DB migration for existing databases (adds `meetings.foreman_id`), tested against a real old-schema file.
+- Pricing copy updated (landing + PLAN.md).
+- Tests: 61 passing; e2e covers creating a foreman link and opening it on a phone at both widths.
+
+Next
+- Spanish "how to run a toolbox talk" guide page for foremen (SEO + onboarding).
+- Weekly reminder email design (send needs an email provider — NEEDS-YOU).
+- More talks: confined spaces (attics/crawlspaces), lead in renovation, forklifts/telehandlers, distracted work, PPE overview.
+- Owner "compliance at a glance": weeks without a meeting per crew in the last 8 weeks (CA 10-working-day / WA weekly rules).
+
 ## 2026-12-11 — Iteration 4: monthly pages, product screenshots, 25 talks
 
 Shipped

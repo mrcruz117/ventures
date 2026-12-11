@@ -90,6 +90,18 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 900 }, { name: 'phone'
   check(await page.locator('img.paper').count() === 1, `${vp.name}: record shows paper sheet photo`);
   await noHScroll(page, `${vp.name} record`);
   await page.screenshot({ path: `${shots}${vp.name}-record.png`, fullPage: true });
+  // Owner creates a foreman link; the foreman opens it on their own phone.
+  await page.goto(base + '/app#crews');
+  await page.fill('#crews input[name=name]', 'Ana');
+  await page.click('#crews button[type=submit]:has-text("Create foreman link")');
+  const flink = await page.locator('.foremen input').first().inputValue();
+  await noHScroll(page, `${vp.name} dashboard with crews`);
+  const fctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const fp = await fctx.newPage();
+  await fp.goto(flink);
+  check((await fp.locator('main').textContent()).includes('Signed in as foreman Ana'), `${vp.name}: foreman link signs in as Ana`);
+  check(!(await fp.locator('a[href="/app/meetings/1"], .list a').count()), `${vp.name}: foreman sees no other meetings`);
+  await fctx.close();
   check(errors.length === 0, `${vp.name}: no page errors ${errors.join('; ')}`);
   await ctx.close();
 }

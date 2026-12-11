@@ -104,7 +104,7 @@ export function landing({ baseUrl }) {
   <h2>Pricing</h2>
   <div class="grid2">
     <div class="card"><h3>Free</h3><p class="price">$0</p><ul><li>Full talk library, EN + ES</li><li>Printable talks and paper sign-in sheets</li><li>Phone sign-in, last 4 meetings kept visible</li></ul></div>
-    <div class="card hi"><h3>Crew</h3><p class="price">$24<span>/mo per company</span></p><ul><li>Unlimited meetings and job sites</li><li>Full record history, print + CSV export</li><li>Talks tailored to each week's work</li></ul></div>
+    <div class="card hi"><h3>Crew</h3><p class="price">$24<span>/mo per company</span></p><ul><li>Unlimited meetings and job sites</li><li>A link for each foreman; you see every crew</li><li>Full record history, print + CSV export</li><li>Talks tailored to each week's work</li></ul></div>
   </div>
 </section>`;
   return layout({ title: `${BRAND} — bilingual toolbox talks with phone sign-in`, desc: 'Weekly construction toolbox talks in English and Spanish, tailored to your trade, with a signed attendance log on your crew\'s phones.', body, canonical: `${baseUrl}/` });
@@ -203,7 +203,8 @@ ${error ? `<p class="error">${esc(error)}</p>` : ''}
   return layout({ title: `Start free — ${BRAND}`, body, noindex: true });
 }
 
-export function dashboard({ company, meetings, recs, form, flags, adminUrl, notice = '' }) {
+export function dashboard({ company, meetings, recs, form, flags, adminUrl, notice = '', who = { role: 'owner' }, foremen = [] }) {
+  const owner = who.role === 'owner';
   const visibleNote = flags.limited ? `<p class="small">Free plan shows your last ${flags.freeLimit} meetings. <a href="#upgrade">Upgrade</a> to keep your full history.</p>` : '';
   const recList = recs
     ? `<h2>Recommended talks for this week</h2>
@@ -222,7 +223,7 @@ ${flags.ai ? `<label>Notes for tailoring (optional) <textarea name="notes" maxle
     : '';
   const body = `${notice ? `<p class="notice">${esc(notice)}</p>` : ''}
 <h1>${esc(company.name)}</h1>
-<details class="login"><summary>Your login link (save it)</summary><p class="small">Open this link on any device to get back to your account. Keep it private.</p><input readonly value="${esc(adminUrl)}" onclick="this.select()"></details>
+${owner ? `<details class="login"><summary>Your login link (save it)</summary><p class="small">Open this link on any device to get back to your account. Keep it private.</p><input readonly value="${esc(adminUrl)}" onclick="this.select()"></details>` : `<p class="small">Signed in as foreman <strong>${esc(who.foreman.name)}</strong>. You see your own meetings.</p>`}
 <section class="card">
 <h2>Plan this week's talk</h2>
 <form method="get" action="/app" class="form">
@@ -236,13 +237,19 @@ ${recList}
 </section>
 <section>
 <h2>Meetings</h2>
-${meetings.length ? `<table class="list"><thead><tr><th>Date</th><th>Talk</th><th>Site</th><th>Signed</th></tr></thead><tbody>
-${meetings.map((m) => `<tr><td>${esc(m.meeting_date)}</td><td><a href="/app/meetings/${m.id}">${esc(TALKS.find((x) => x.slug === m.talk_slug)?.en.title || m.talk_slug)}</a></td><td>${esc(m.site)}</td><td>${m.signed}</td></tr>`).join('')}
+${meetings.length ? `<table class="list"><thead><tr><th>Date</th><th>Talk</th><th>Site</th>${owner ? '<th>Crew</th>' : ''}<th>Signed</th></tr></thead><tbody>
+${meetings.map((m) => `<tr><td>${esc(m.meeting_date)}</td><td><a href="/app/meetings/${m.id}">${esc(TALKS.find((x) => x.slug === m.talk_slug)?.en.title || m.talk_slug)}</a></td><td>${esc(m.site)}</td>${owner ? `<td>${m.foreman_id ? esc(m.foreman_name || '(removed)') : 'Owner'}</td>` : ''}<td>${m.signed}</td></tr>`).join('')}
 </tbody></table>` : '<p>No meetings yet. Pick this week\'s work above to start one.</p>'}
 ${visibleNote}
-<p>${flags.csv ? '<a class="btn ghost" href="/app/export.csv">Export all records (CSV)</a>' : ''}</p>
+<p>${owner && flags.csv ? '<a class="btn ghost" href="/app/export.csv">Export all records (CSV)</a>' : ''}</p>
 </section>
-${flags.billing && company.plan !== 'pro' ? `<section id="upgrade" class="card hi"><h2>Upgrade to Crew — $24/mo</h2><p>Unlimited meetings and history, CSV export, and talks tailored to each week.</p><form method="post" action="/app/billing/checkout"><button class="btn" type="submit">Upgrade with Stripe</button></form></section>` : ''}
+${owner ? `<section class="card" id="crews">
+<h2>Crews and foremen</h2>
+<p>Give each foreman their own link. They run meetings for their crew and see only their own; you see everything here.</p>
+${foremen.length ? `<ul class="foremen">${foremen.map((f) => `<li><strong>${esc(f.name)}</strong><input readonly value="${esc(f.url)}" onclick="this.select()" aria-label="Link for ${esc(f.name)}"><form method="post" action="/app/foremen/${f.id}/remove" onsubmit="return confirm('Turn off this foreman link? Their meetings stay in your records.')"><button class="btn ghost small-btn" type="submit">Turn off link</button></form></li>`).join('')}</ul>` : ''}
+${flags.pro ? `<form method="post" action="/app/foremen" class="form inline-form"><label>Foreman name <input name="name" required maxlength="60" placeholder="e.g. Luis"></label><button class="btn" type="submit">Create foreman link</button></form>` : '<p class="small">Foreman links are part of the Crew plan.</p>'}
+</section>` : ''}
+${owner && flags.billing && company.plan !== 'pro' ? `<section id="upgrade" class="card hi"><h2>Upgrade to Crew — $24/mo</h2><p>Unlimited meetings and history, CSV export, and talks tailored to each week.</p><form method="post" action="/app/billing/checkout"><button class="btn" type="submit">Upgrade with Stripe</button></form></section>` : ''}
 ${!flags.billing ? '<p class="small">Billing is not configured on this server, so every feature is unlocked.</p>' : ''}`;
   return layout({ title: `${company.name} — ${BRAND}`, body, noindex: true });
 }

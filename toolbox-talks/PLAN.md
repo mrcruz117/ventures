@@ -42,7 +42,7 @@ No per-seat pricing: workers never need accounts.
 ## Pricing
 
 - **Free**: full talk library (public, SEO), print any talk, 1 job site, last 4 meetings visible.
-- **Crew — $24/mo per company** (or $240/yr): unlimited meetings and job sites, full records history + CSV, AI tailoring.
+- **Crew — $24/mo per company** (or $240/yr): unlimited meetings and job sites, foreman links (each crew runs its own talks, owner sees all), full records history + CSV, AI tailoring.
 - Stripe Checkout coded; disabled (everything unlocked) until `STRIPE_SECRET_KEY` is set.
 
 $24 is under every per-seat tool for a 3+ person crew and roughly the price of the email-only Toolbox Monday, with records included.
