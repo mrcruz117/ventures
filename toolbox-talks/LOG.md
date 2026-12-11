@@ -1,5 +1,18 @@
 # Log (newest first)
 
+## 2026-12-11 — Iteration 10: audit-proof records, faster weekly sign-in
+
+Shipped
+- Each meeting now stores a snapshot of the talk as presented (`meetings.talk_snapshot`, migration included). Sign page, printout and record use the snapshot, so editing a talk in the library later never changes an old record. The record shows a content version hash and when the meeting was created.
+- Duplicate sign-ins (same name, case/space-insensitive) on a meeting are ignored instead of creating a second row.
+- The crew's phone remembers the worker's name and language (localStorage, wrapped so private mode still works); next week it's open link → sign → submit. The name stays editable for shared phones.
+- Tests: 73 passing; e2e checks name and Spanish are remembered on a second visit.
+
+Next
+- More talks: confined spaces (attics/crawlspaces), lead in renovation (EPA RRP + 1926.62), PPE overview, distracted work.
+- Owner can edit a meeting's site/leader/date after creating it (typos), never the talk or signatures.
+- Look at the whole funnel once more as a new visitor: landing → demo → signup → first meeting; cut any step that isn't needed.
+
 ## 2026-12-11 — Iteration 9: shorter work checklist, no-signup demo
 
 Shipped

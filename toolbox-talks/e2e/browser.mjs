@@ -87,6 +87,9 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 900 }, { name: 'phone'
   await p2.click('button[type=submit]');
   await p2.waitForSelector('#done:not([hidden])');
   check(true, 'crew: signature submitted');
+  await p2.goto(signUrl);
+  check((await p2.inputValue('input[name=name]')).startsWith('José Pérez'), 'crew: name remembered on this phone');
+  check(await p2.locator('article[data-lang=es]').isVisible(), 'crew: Spanish remembered on this phone');
   await crew.close();
 
   // Foreman sees it appear without reloading.

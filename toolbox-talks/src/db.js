@@ -2,6 +2,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { randomBytes } from 'node:crypto';
+import { getTalk } from './talks.js';
 
 export const token = (n = 24) => randomBytes(n).toString('base64url');
 const code = () => {
@@ -47,6 +48,7 @@ export function openDb(file = process.env.DB_FILE || 'data/crewtalk.db') {
     db.exec('ALTER TABLE companies ADD COLUMN unsub_token TEXT');
     db.exec('ALTER TABLE companies ADD COLUMN email_opt_out INTEGER NOT NULL DEFAULT 0');
   }
+  if (!cols('meetings').includes('talk_snapshot')) db.exec('ALTER TABLE meetings ADD COLUMN talk_snapshot TEXT');
   if (!cols('companies').includes('is_demo')) db.exec('ALTER TABLE companies ADD COLUMN is_demo INTEGER NOT NULL DEFAULT 0');
   for (const c of db.prepare('SELECT id FROM companies WHERE unsub_token IS NULL').all()) db.prepare('UPDATE companies SET unsub_token = ? WHERE id = ?').run(token(16), c.id);
 
@@ -78,8 +80,10 @@ export function openDb(file = process.env.DB_FILE || 'data/crewtalk.db') {
     setPlanByCustomer: (customer, plan) => q('UPDATE companies SET plan = ? WHERE stripe_customer = ?').run(plan, customer),
     createMeeting({ companyId, talkSlug, date, site, leader, tailoring, foremanId = null }) {
       const sign_code = code();
-      const r = q('INSERT INTO meetings (company_id, talk_slug, meeting_date, site, leader, tailoring, sign_code, foreman_id) VALUES (?,?,?,?,?,?,?,?)')
-        .run(companyId, talkSlug, date, site || null, leader || null, tailoring ? JSON.stringify(tailoring) : null, sign_code, foremanId);
+      // Snapshot the talk as presented, so later library edits never change an old record.
+      const snapshot = getTalk(talkSlug);
+      const r = q('INSERT INTO meetings (company_id, talk_slug, meeting_date, site, leader, tailoring, sign_code, foreman_id, talk_snapshot) VALUES (?,?,?,?,?,?,?,?,?)')
+        .run(companyId, talkSlug, date, site || null, leader || null, tailoring ? JSON.stringify(tailoring) : null, sign_code, foremanId, snapshot ? JSON.stringify(snapshot) : null);
       return this.meeting(Number(r.lastInsertRowid));
     },
     meeting(id) {
@@ -102,6 +106,7 @@ export function openDb(file = process.env.DB_FILE || 'data/crewtalk.db') {
     foremen: (companyId) => q('SELECT * FROM foremen WHERE company_id = ? ORDER BY name').all(companyId),
     foremanByToken: (t) => (t ? q('SELECT * FROM foremen WHERE token = ?').get(t) || null : null),
     removeForeman: (companyId, id) => q('DELETE FROM foremen WHERE company_id = ? AND id = ?').run(companyId, id),
+    hasSigned: (meetingId, name) => Boolean(q('SELECT 1 FROM signatures WHERE meeting_id = ? AND lower(trim(name)) = lower(trim(?))').get(meetingId, name)),
     addSignature: ({ meetingId, name, lang, signature }) =>
       q('INSERT INTO signatures (meeting_id, name, lang, signature) VALUES (?,?,?,?)').run(meetingId, name, lang, signature),
     addPhoto: ({ meetingId, data }) => q('INSERT INTO photos (meeting_id, data) VALUES (?,?)').run(meetingId, data),
@@ -116,5 +121,5 @@ export function openDb(file = process.env.DB_FILE || 'data/crewtalk.db') {
 }
 
 function hydrate(m) {
-  return { ...m, tailoring: m.tailoring ? JSON.parse(m.tailoring) : null };
+  return { ...m, tailoring: m.tailoring ? JSON.parse(m.tailoring) : null, talk_snapshot: m.talk_snapshot ? JSON.parse(m.talk_snapshot) : null };
 }

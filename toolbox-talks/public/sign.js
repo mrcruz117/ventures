@@ -11,6 +11,15 @@
     b.addEventListener('click', function () { setLang(b.getAttribute('data-set-lang')); });
   });
   var lang = function () { return document.body.classList.contains('lang-es') ? 'es' : 'en'; };
+  // Remember name and language on this phone so next week's sign-in is quick.
+  // Storage can be unavailable (private mode); the page works without it.
+  function load(k) { try { return localStorage.getItem('crewtalk.' + k); } catch (e) { return null; } }
+  function save(k, v) { try { localStorage.setItem('crewtalk.' + k, v); } catch (e) {} }
+  var savedLang = load('lang');
+  if ((savedLang === 'en' || savedLang === 'es') && !/[?&]lang=/.test(location.search)) setLang(savedLang);
+  document.querySelectorAll('[data-set-lang]').forEach(function (b) {
+    b.addEventListener('click', function () { save('lang', b.getAttribute('data-set-lang')); });
+  });
 
   var pad = document.getElementById('pad');
   var ctx = pad.getContext('2d');
@@ -34,6 +43,8 @@
   document.getElementById('clear').addEventListener('click', function () { ctx.clearRect(0, 0, pad.width, pad.height); strokes = 0; });
 
   var form = document.getElementById('sign-form'), err = document.getElementById('err');
+  var savedName = load('name');
+  if (savedName && !form.elements.name.value) form.elements.name.value = savedName;
   function showErr(en, es) { err.textContent = lang() === 'es' ? es : en; err.hidden = false; }
   form.addEventListener('submit', function (e) {
     e.preventDefault(); err.hidden = true;
@@ -46,6 +57,7 @@
       body: JSON.stringify({ name: name, lang: lang(), signature: pad.toDataURL('image/png') })
     }).then(function (r) {
       if (!r.ok) throw new Error(String(r.status));
+      save('name', name);
       form.hidden = true; document.getElementById('done').hidden = false; window.scrollTo(0, document.body.scrollHeight);
     }).catch(function () { btn.disabled = false; showErr('Could not send. Check your signal and try again.', 'No se pudo enviar. Revise su señal e intente de nuevo.'); });
   });

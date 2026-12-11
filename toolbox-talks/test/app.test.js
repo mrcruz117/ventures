@@ -310,3 +310,22 @@ test('demo: sample account with signatures, no signup, excluded from emails, pur
   assert.equal((await req(ctx.base, '/app', { cookie })).status, 303);
   assert.equal(ctx.db.raw.prepare('SELECT COUNT(*) n FROM companies WHERE is_demo = 1').get().n, 0);
 });
+
+test('a meeting keeps the talk as presented; duplicate sign-ins are ignored', async () => {
+  const cookie = await signup(ctx.base, 'Snapshot Co');
+  const { id, code } = await newMeeting(ctx.base, cookie);
+  const m = ctx.db.meeting(Number(id));
+  assert.equal(m.talk_snapshot.slug, 'roofing-fall-protection');
+  // Simulate a later library edit: the stored snapshot is what the record shows.
+  const edited = { ...m.talk_snapshot, en: { ...m.talk_snapshot.en, title: 'Roof Work (OLD WORDING)' } };
+  ctx.db.raw.prepare('UPDATE meetings SET talk_snapshot = ? WHERE id = ?').run(JSON.stringify(edited), m.id);
+  const record = await (await req(ctx.base, `/app/meetings/${id}/record`, { cookie })).text();
+  assert.match(record, /Roof Work \(OLD WORDING\)/);
+  assert.match(record, /Talk content version [0-9a-f]{10}, saved with this meeting/);
+  const sign = (name) => req(ctx.base, `/s/${code}`, { method: 'POST', body: JSON.stringify({ name, lang: 'en', signature: PNG }), headers: { 'content-type': 'application/json' } });
+  assert.equal((await sign('Ana Ruiz')).status, 201);
+  const again = await sign('  ana ruiz ');
+  assert.equal(again.status, 200);
+  assert.equal((await again.json()).already, true);
+  assert.equal(ctx.db.signatures(m.id).length, 1);
+});

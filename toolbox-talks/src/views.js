@@ -1,6 +1,8 @@
 import { ACTIVITIES, TRADES, TALKS } from './talks.js';
 import { yearSchedule, weekStart } from './schedule.js';
 import { MONTHS } from './months.js';
+import { createHash } from 'node:crypto';
+const versionOf = (talk) => createHash('sha256').update(JSON.stringify(talk)).digest('hex').slice(0, 10);
 
 export const BRAND = 'CrewTalk';
 
@@ -202,6 +204,7 @@ ${header}
 ${qrSvg ? `<div class="print-qr"><div class="qr">${qrSvg}</div><p><strong>Sign on your phone: scan this code.</strong><br>Firme en su celular: escanee este código.<br><span class="small">${esc(signUrl)}</span></p></div>` : ''}
 ${sigTable}
 <p class="small">By signing, I confirm I attended this safety talk and understood it. / Al firmar, confirmo que asistí a esta charla de seguridad y la entendí.</p>
+${meeting ? `<p class="small">Talk content version ${versionOf(talk)}${meeting.talk_snapshot ? ', saved with this meeting' : ''}. Meeting created ${esc(meeting.created_at)} UTC.</p>` : ''}
 ${photos.map((p, i) => `<h2 class="pb">Paper sign-in sheet ${i + 1} / Hoja de firmas en papel</h2><p class="small">Uploaded ${esc(p.created_at)} UTC</p><img class="paper" alt="Paper sign-in sheet ${i + 1}" src="${esc(p.data)}">`).join('')}
 </div>`;
   return layout({ title: `Print: ${talk.en.title}`, body, noindex: true, bodyClass: 'print' });

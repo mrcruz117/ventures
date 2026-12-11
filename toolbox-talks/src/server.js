@@ -210,6 +210,8 @@ export function createApp({ db = openDb(), env = process.env, fetchImpl = fetch 
     redirect(res, `/app/meetings/${m.id}`);
   }));
 
+  const talkOf = (m) => m.talk_snapshot || getTalk(m.talk_slug);
+
   const ownMeeting = (company, id, req) => {
     const m = db.meeting(Number(id));
     if (!m || m.company_id !== company.id) return null;
@@ -222,7 +224,7 @@ export function createApp({ db = openDb(), env = process.env, fetchImpl = fetch 
     if (!m) return notFound(res);
     const signUrl = `${baseUrlOf(req)}/s/${m.sign_code}`;
     const qrSvg = await QRCode.toString(signUrl, { type: 'svg', margin: 1, errorCorrectionLevel: 'M' });
-    send(res, 200, V.meetingPage({ meeting: m, talk: getTalk(m.talk_slug), signatures: db.signatures(m.id), signUrl, qrSvg, photos: db.photoCount(m.id), company }));
+    send(res, 200, V.meetingPage({ meeting: m, talk: talkOf(m), signatures: db.signatures(m.id), signUrl, qrSvg, photos: db.photoCount(m.id), company }));
   }));
 
   on('GET', '/app/meetings/(\\d+)/print', authed(async (req, res, [id], company) => {
@@ -230,7 +232,7 @@ export function createApp({ db = openDb(), env = process.env, fetchImpl = fetch 
     if (!m) return notFound(res);
     const signUrl = `${baseUrlOf(req)}/s/${m.sign_code}`;
     const qrSvg = await QRCode.toString(signUrl, { type: 'svg', margin: 1, errorCorrectionLevel: 'M' });
-    send(res, 200, V.printTalk(getTalk(m.talk_slug), { meeting: m, company, tailoring: m.tailoring, qrSvg, signUrl }));
+    send(res, 200, V.printTalk(talkOf(m), { meeting: m, company, tailoring: m.tailoring, qrSvg, signUrl }));
   }));
 
   on('GET', '/app/meetings/(\\d+)/signers.json', authed((req, res, [id], company) => {
@@ -259,7 +261,7 @@ export function createApp({ db = openDb(), env = process.env, fetchImpl = fetch 
       const visible = db.meetings(company.id, FREE_MEETING_LIMIT, foremanIdOf(req)).map((x) => x.id);
       if (!visible.includes(m.id)) return send(res, 402, V.simplePage('Upgrade to see older records', `The free plan keeps your last ${FREE_MEETING_LIMIT} meetings visible. Upgrade to see your full history.`));
     }
-    send(res, 200, V.printTalk(getTalk(m.talk_slug), { meeting: m, company, signatures: db.signatures(m.id), tailoring: m.tailoring, photos: db.photos(m.id) }));
+    send(res, 200, V.printTalk(talkOf(m), { meeting: m, company, signatures: db.signatures(m.id), tailoring: m.tailoring, photos: db.photos(m.id) }));
   }));
 
   on('GET', '/app/export.csv', ownerOnly((req, res, _p, company) => {
@@ -294,7 +296,7 @@ export function createApp({ db = openDb(), env = process.env, fetchImpl = fetch 
     const u = new URL(req.url, 'http://x');
     const qLang = u.searchParams.get('lang');
     const lang = qLang === 'es' || qLang === 'en' ? qLang : /^es\b/i.test(req.headers['accept-language'] || '') ? 'es' : 'en';
-    send(res, 200, V.signPage({ meeting: m, talk: getTalk(m.talk_slug), company: db.companyById(m.company_id), lang }));
+    send(res, 200, V.signPage({ meeting: m, talk: talkOf(m), company: db.companyById(m.company_id), lang }));
   });
   on('POST', '/s/([A-Za-z0-9]+)', async (req, res, [c]) => {
     const m = db.meetingByCode(c);
@@ -306,6 +308,7 @@ export function createApp({ db = openDb(), env = process.env, fetchImpl = fetch 
     const sig = String(data.signature || '');
     if (!name) return send(res, 400, '{"error":"name"}', 'application/json');
     if (!/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(sig) || sig.length > MAX_SIGNATURE_BYTES) return send(res, 400, '{"error":"signature"}', 'application/json');
+    if (db.hasSigned(m.id, name)) return send(res, 200, '{"ok":true,"already":true}', 'application/json');
     db.addSignature({ meetingId: m.id, name, lang, signature: sig });
     send(res, 201, '{"ok":true}', 'application/json');
   });
