@@ -1,13 +1,14 @@
-# Needs you
+# Needs you (all ventures)
 
-Things I can't do from here: money, accounts, and talking to real people. Ordered by unblock value.
+Each venture has its own NEEDS-YOU.md with details. These unblock the most, across all five.
 
-1. **Ten minutes with a pro.** Open the app (run it: `cd coneplan/server && WEB_DIR=../web go run .`)
-   and show a plan to anyone who sets up traffic control for a living: a rental yard, a utility
-   foreman, a city right-of-way inspector. Ask "would this pass a permit review here, and what's
-   wrong with it?" Correctness is the whole product.
-2. **Domain.** coneplan.com / coneplan.app / getconeplan.com, about $12/yr.
-3. **Stripe account.** Then set `STRIPE_SECRET_KEY`, `TOKEN_SECRET`, `BASE_URL` on the host.
-4. **Hosting.** Anything that runs the Dockerfile (Fly.io, Render, a $5 droplet). The `web/` folder
-   alone also works on free static hosting (Cloudflare Pages, Netlify) in free mode.
-5. **Search Console.** Once live, add the domain to Google Search Console so the SEO pages get indexed.
+1. **Allow official sources in the cloud environment.** Every venture is fact-checking laws and
+   standards through search excerpts because the official sites are blocked: mutcd.fhwa.dot.gov
+   (ConePlan), osha.gov (toolbox talks), fda.gov (food safety), state 811 statute and one-call sites
+   (locate tracker). The 811 session asked to create a "ventures" environment for this; I stopped it
+   so it would keep working. Allowing these hosts in Settings (or approving one environment) makes
+   every product's rules verifiable.
+2. **Ten minutes with real users, once per venture you like.** A traffic control yard, a small GC or
+   property manager, a crew foreman, an excavator, a restaurant owner: "would you use/pay for this?"
+3. **Pick a winner or two** after that, then: domain, Stripe account, hosting (each app has a
+   Dockerfile; most also run as a static free version).
