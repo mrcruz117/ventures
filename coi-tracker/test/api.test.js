@@ -134,9 +134,10 @@ test('webhook signature rejects stale timestamps', () => {
 test('public pages, extract endpoint and static safety', async () => {
   const { call, close } = await start();
   try {
-    for (const p of ['/', '/tools/coi-checker', '/tools/coi-request-letter', '/tools/coi-tracking-spreadsheet', '/downloads/coi-tracking-template.csv', '/guides/how-to-read-an-acord-25', '/guides/certificate-holder-vs-additional-insured', '/guides/waiver-of-subrogation', '/privacy', '/terms', '/app/', '/sitemap.xml', '/robots.txt']) {
+    for (const p of ['/', '/tools/coi-checker', '/tools/coi-request-letter', '/tools/coi-tracking-spreadsheet', '/downloads/coi-tracking-template.csv', '/guides/how-to-read-an-acord-25', '/guides/certificate-holder-vs-additional-insured', '/guides/waiver-of-subrogation', '/privacy', '/terms', '/img/dashboard.jpg', '/app/', '/sitemap.xml', '/robots.txt']) {
       assert.equal((await call('GET', p)).status, 200, p);
     }
+    assert.equal((await call('GET', '/img/dashboard.jpg')).headers.get('content-type'), 'image/jpeg');
     assert.equal((await call('GET', '/nope')).status, 404);
     assert.equal((await call('GET', '/_src/index.html')).status, 403);
     const r = await call('POST', '/api/extract', pdf('low-limits.pdf'), { 'content-type': 'application/pdf' });
@@ -367,5 +368,23 @@ test('sample data: loads once, excluded from free limit, removable', async () =>
     assert.equal((await call('POST', '/api/vendors', { name: 'Real 6' })).status, 402);
     assert.equal((await call('DELETE', '/api/sample')).json.removed, 6);
     assert.equal((await call('GET', '/api/vendors')).json.vendors.length, 5);
+  } finally { close(); }
+});
+
+test('login brute force is rate limited; old sessions expire', async () => {
+  const { call, db, close } = await start();
+  try {
+    await call('POST', '/api/signup', { email: 'gc@example.com', password: 'longenough' });
+    await call('POST', '/api/logout');
+    for (let i = 0; i < 10; i++) assert.equal((await call('POST', '/api/login', { email: 'gc@example.com', password: 'wrong-' + i })).status, 401);
+    assert.equal((await call('POST', '/api/login', { email: 'gc@example.com', password: 'longenough' })).status, 429, 'locked even with right password');
+    assert.equal((await call('POST', '/api/login', { email: 'other@example.com', password: 'x' })).status, 401, 'other emails unaffected');
+
+    const fresh = await start();
+    await fresh.call('POST', '/api/signup', { email: 'a@example.com', password: 'longenough' });
+    assert.equal((await fresh.call('GET', '/api/me')).status, 200);
+    fresh.db.prepare("UPDATE sessions SET created = datetime('now', '-61 days')").run();
+    assert.equal((await fresh.call('GET', '/api/me')).status, 401);
+    fresh.close();
   } finally { close(); }
 });

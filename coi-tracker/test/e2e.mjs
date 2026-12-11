@@ -33,7 +33,8 @@ for (const [label, viewport] of [['desktop', { width: 1280, height: 900 }], ['ph
   const shot = async name => { if (shots) await page.screenshot({ path: path.join(shots, `${label}-${name}.png`), fullPage: true }); };
 
   for (const p of ['/', '/guides/how-to-read-an-acord-25', '/guides/certificate-holder-vs-additional-insured', '/tools/coi-tracking-spreadsheet', '/guides/waiver-of-subrogation']) {
-    await page.goto(base + p); await noHScroll(p); await shot(p === '/' ? 'home' : 'guide');
+    await page.goto(base + p); await noHScroll(p);
+    if (p === '/') { await page.waitForLoadState('load'); check(await page.$$eval('img.shot', imgs => imgs.every(i => i.complete && i.naturalWidth > 0)), `${label}: landing screenshots load`); } await shot(p === '/' ? 'home' : 'guide');
   }
 
   // Free checker: upload a short-limits certificate
@@ -61,6 +62,7 @@ for (const [label, viewport] of [['desktop', { width: 1280, height: 900 }], ['ph
   await page.click('#authBtn');
   await page.waitForSelector('#dash:not(.hidden)');
   check(await page.waitForSelector('#empty:not(.hidden)', { timeout: 5000 }).then(() => true, () => false), `${label}: empty state shown`);
+  check((await page.textContent('#onboard')).includes('0 of 3'), `${label}: onboarding checklist shown`);
   await page.click('#loadSample');
   await page.waitForSelector('#sampleBar .warn-box');
   check((await page.$$('#vbody tr')).length === 6, `${label}: sample vendors loaded`);

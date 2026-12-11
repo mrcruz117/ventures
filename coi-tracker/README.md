@@ -20,6 +20,7 @@ Anthropic SDK which is only loaded when AI extraction is configured.
 
 | Variable | Effect |
 |---|---|
+| `TRUST_PROXY` | Set to `1` behind a reverse proxy so rate limits use the client IP from `X-Forwarded-For` |
 | `PORT`, `DB_PATH`, `BASE_URL` | Server port, SQLite file, public URL (used for canonical links, Stripe redirects, Secure cookies when https) |
 | `STRIPE_SECRET_KEY`, `STRIPE_PRICE_ID`, `STRIPE_WEBHOOK_SECRET` | Turn on billing: free plan limited to 5 vendors, Pro unlocks unlimited + AI. Without these the app runs fully unlocked ("free mode"). Webhook endpoint: `/api/stripe/webhook` (events: `checkout.session.completed`, `customer.subscription.updated`, `customer.subscription.deleted`). |
 | `ANTHROPIC_API_KEY`, `AI_MODEL` | Turn on AI-assisted extraction when parsing misses core fields. Both required; set `AI_MODEL` to a current Claude model id from Anthropic's docs. Failures fall back silently to parsed fields + manual review. |

@@ -88,6 +88,7 @@ async function loadVendors() {
   const todo = c.expired + c.noncompliant + c.missing + c.expiring;
   $('#openChase').textContent = todo ? `Chase list (${todo})` : 'Chase list';
   renderWeekly();
+  renderOnboard();
   const samples = vendors.filter(v => v.is_sample).length;
   $('#sampleBar').innerHTML = samples ? `<p class="warn-box">You're looking at ${samples} sample vendors (they don't count toward your plan). Try opening one, drafting a renewal email or the chase list. <button class="btn small ghost" id="clearSample">Remove sample data</button></p>` : '';
   if ($('#clearSample')) $('#clearSample').onclick = async () => { await api('/api/sample', { method: 'DELETE' }); await loadVendors(); };
@@ -123,6 +124,27 @@ function render() {
 $('#search').oninput = render;
 
 $('#loadSample').onclick = async () => { await api('/api/sample', { method: 'POST' }); await loadVendors(); };
+
+// ---------- onboarding checklist ----------
+const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
+function renderOnboard() {
+  const real = vendors.filter(v => !v.is_sample);
+  const steps = [
+    [me.requirementsSet, 'Set your insurance requirements', 'reqs'],
+    [real.some(v => v.cert), 'Add a vendor and upload their certificate', 'add'],
+    [real.some(v => v.last_requested), 'Send your first request or renewal email', 'chase'],
+  ];
+  const done = steps.every(s => s[0]);
+  if (done || store.get('onboardDismissed')) { $('#onboard').innerHTML = ''; return; }
+  $('#onboard').innerHTML = `<div class="card onboard" style="margin-top:16px"><strong>Get set up</strong> <span class="muted">(${steps.filter(s => s[0]).length} of 3)</span>
+    <ol>${steps.map(([ok, text, act]) => `<li class="${ok ? 'done' : ''}">${ok ? esc(text) : `<a href="#" data-step="${act}">${esc(text)}</a>`}</li>`).join('')}</ol>
+    <p style="margin:8px 0 0"><a href="#" id="dismissOnboard" class="hint">Hide this</a></p></div>`;
+  $('#onboard').querySelectorAll('[data-step]').forEach(a => a.onclick = e => {
+    e.preventDefault();
+    if (a.dataset.step === 'reqs') openReqs(''); else if (a.dataset.step === 'add') newVendor(); else $('#openChase').click();
+  });
+  $('#dismissOnboard').onclick = e => { e.preventDefault(); store.set('onboardDismissed', '1'); renderOnboard(); };
+}
 
 // ---------- this week ----------
 function renderWeekly() {
@@ -425,6 +447,7 @@ $('#reqForm').onsubmit = async e => {
   const sc = $('#r_scope').value;
   if (sc === '') {
     me.requirements = await api('/api/requirements', { method: 'PUT', body });
+    me.requirementsSet = true;
     await api('/api/me', { method: 'PUT', body: { company: $('#r_company').value } });
     me.company = $('#r_company').value;
     $('#coName').textContent = me.company ? `${me.company}: vendors` : 'Vendors';

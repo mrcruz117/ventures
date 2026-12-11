@@ -11,7 +11,7 @@ import { evaluate, DEFAULT_REQUIREMENTS, FIELD_LABELS, STATUS_LABEL, fmtDate } f
 const WEB = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'web');
 const FREE_VENDORS = 5;
 const MAX_PDF = 8 * 1024 * 1024;
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.xml': 'application/xml', '.txt': 'text/plain; charset=utf-8', '.csv': 'text/csv; charset=utf-8', '.ico': 'image/x-icon', '.json': 'application/json' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.xml': 'application/xml', '.txt': 'text/plain; charset=utf-8', '.csv': 'text/csv; charset=utf-8', '.ico': 'image/x-icon', '.json': 'application/json' };
 
 class HttpError extends Error { constructor(status, msg) { super(msg); this.status = status; } }
 
@@ -45,11 +45,28 @@ const isPdf = buf => buf.length > 8 && buf.subarray(0, 1024).toString('latin1').
 export function createApp({ db, today = () => new Date().toISOString().slice(0, 10), baseUrl = process.env.BASE_URL || 'http://localhost:8080' } = {}) {
   const secureCookie = baseUrl.startsWith('https');
   const rate = new Map(); // ip -> [timestamps] for the public extract endpoint
+  const limiter = new Map();
+  const clientIp = req => (process.env.TRUST_PROXY && req.headers['x-forwarded-for']?.split(',')[0].trim()) || req.socket.remoteAddress;
+  function tooMany(key, max, windowMs) {
+    const now = Date.now();
+    const hits = (limiter.get(key) || []).filter(t => now - t < windowMs);
+    limiter.set(key, hits);
+    return hits.length >= max;
+  }
+  function hitLimit(key) { (limiter.get(key) || limiter.set(key, []).get(key)).push(Date.now()); }
+  const SESSION_DAYS = 60;
+  const cleanup = () => db.prepare(`DELETE FROM sessions WHERE created < datetime('now', '-${SESSION_DAYS} days')`).run();
+  cleanup();
+  setInterval(() => {
+    cleanup();
+    const now = Date.now();
+    for (const m of [limiter, rate]) for (const [k, v] of m) if (!v.some(t => now - t < 3600_000)) m.delete(k);
+  }, 3600_000).unref();
 
   const q = {
     accountByEmail: db.prepare('SELECT * FROM accounts WHERE email = ?'),
     accountById: db.prepare('SELECT * FROM accounts WHERE id = ?'),
-    session: db.prepare('SELECT a.* FROM sessions s JOIN accounts a ON a.id = s.account_id WHERE s.token = ?'),
+    session: db.prepare(`SELECT a.* FROM sessions s JOIN accounts a ON a.id = s.account_id WHERE s.token = ? AND s.created >= datetime('now', '-60 days')`),
     vendors: db.prepare('SELECT * FROM vendors WHERE account_id = ? ORDER BY name COLLATE NOCASE'),
     vendor: db.prepare('SELECT * FROM vendors WHERE id = ? AND account_id = ?'),
     latestCert: db.prepare('SELECT id, vendor_id, fields, method, filename, reviewed, uploaded, source FROM certs WHERE vendor_id = ? ORDER BY id DESC LIMIT 1'),
@@ -122,11 +139,14 @@ export function createApp({ db, today = () => new Date().toISOString().slice(0, 
   route('GET', '/api/config', false, () => ({ billing: stripeEnabled(), ai: aiEnabled(), freeVendors: FREE_VENDORS }));
 
   route('POST', '/api/signup', false, async (req, res) => {
+    const ipKey = 'signup:' + clientIp(req);
+    if (tooMany(ipKey, 10, 3600_000)) throw new HttpError(429, 'Too many sign-ups from this address. Try again later.');
     const { email, password, company } = await readJson(req);
     const e = String(email || '').trim().toLowerCase();
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) throw new HttpError(400, 'Enter a valid email.');
     if (String(password || '').length < 8) throw new HttpError(400, 'Password must be at least 8 characters.');
     if (q.accountByEmail.get(e)) throw new HttpError(409, 'An account with that email already exists. Log in instead.');
+    hitLimit(ipKey);
     const r = db.prepare('INSERT INTO accounts (email, pw_hash, company) VALUES (?, ?, ?)').run(e, hashPw(String(password)), String(company || '').slice(0, 120));
     startSession(res, Number(r.lastInsertRowid));
     return { ok: true };
@@ -134,8 +154,11 @@ export function createApp({ db, today = () => new Date().toISOString().slice(0, 
 
   route('POST', '/api/login', false, async (req, res) => {
     const { email, password } = await readJson(req);
-    const a = q.accountByEmail.get(String(email || '').trim().toLowerCase());
-    if (!a || !checkPw(String(password || ''), a.pw_hash)) throw new HttpError(401, 'Wrong email or password.');
+    const e = String(email || '').trim().toLowerCase();
+    const keys = ['login-ip:' + clientIp(req), 'login-email:' + e];
+    if (tooMany(keys[0], 30, 15 * 60_000) || tooMany(keys[1], 10, 15 * 60_000)) throw new HttpError(429, 'Too many failed attempts. Wait 15 minutes and try again.');
+    const a = q.accountByEmail.get(e);
+    if (!a || !checkPw(String(password || ''), a.pw_hash)) { keys.forEach(hitLimit); throw new HttpError(401, 'Wrong email or password.'); }
     startSession(res, a.id);
     return { ok: true };
   });
@@ -149,7 +172,7 @@ export function createApp({ db, today = () => new Date().toISOString().slice(0, 
 
   // Public: used by the free COI checker. No AI, no storage, rate limited.
   route('POST', '/api/extract', false, async (req) => {
-    const ip = req.headers['x-forwarded-for']?.split(',')[0].trim() || req.socket.remoteAddress;
+    const ip = clientIp(req);
     const now = Date.now();
     const hits = (rate.get(ip) || []).filter(t => now - t < 3600_000);
     if (hits.length >= 30) throw new HttpError(429, 'Too many uploads from this address. Try again in an hour, or create a free account.');
@@ -183,7 +206,7 @@ export function createApp({ db, today = () => new Date().toISOString().slice(0, 
   });
 
   route('GET', '/api/me', true, (req, res, acct) => ({
-    email: acct.email, company: acct.company, plan: acct.plan, limits: limitsFor(acct), requirements: reqsFor(acct),
+    email: acct.email, company: acct.company, plan: acct.plan, limits: limitsFor(acct), requirements: reqsFor(acct), requirementsSet: !!acct.requirements,
     hasCustomer: !!acct.stripe_customer,
   }));
   route('PUT', '/api/me', true, async (req, res, acct) => {

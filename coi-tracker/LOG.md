@@ -1,5 +1,26 @@
 # Log (newest first)
 
+## 2026-12-11 · Iteration 8: security limits, real screenshots, onboarding
+
+Shipped
+- Login rate limit (10 failures per email / 30 per IP per 15 min, locks even the right password),
+  signup limit (10/hour per IP), sessions expire after 60 days with periodic cleanup.
+  `TRUST_PROXY=1` makes limits use X-Forwarded-For behind a proxy (documented in README).
+- Landing page now shows real product screenshots (dashboard, chase list, vendor upload on a
+  phone), generated from sample data by `node scripts/screenshots.mjs`. Fixed: .jpg was served as
+  octet-stream (would have broken images under nosniff); e2e now checks images load.
+- Onboarding checklist on the dashboard (requirements, first certificate, first request) with
+  links to each step; hides when done or dismissed.
+- Tests: 34 unit/API + e2e (desktop/390px); all passing.
+
+Next
+- Real-world parser robustness: generate more varied synthetic layouts (two-column limits,
+  multi-page, limits like "1,000,000" on next line, dates with 2-digit years) and harden.
+- Weekly digest page (printable/emailable summary) for owners who want a Monday report.
+- More SEO: state-agnostic "what to put in your subcontract insurance clause" only with a credible
+  public source (e.g. public agency templates), else skip.
+- Deployment doc for a $5 VPS (systemd + Caddy) so MC can go live in an hour.
+
 ## 2026-12-11 · Iteration 7: sample data, Stripe cancel-on-delete, draft legal pages
 
 Shipped
