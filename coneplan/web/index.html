@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ConePlan — Traffic control plans for your permit</title>
+<meta name="description" content="Answer six questions, get a MUTCD-based lane or shoulder closure plan with every distance worked out, a drawing and an equipment list. Print it for your right-of-way permit.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="site no-print">
+  <a class="brand" href="./"><span class="cone" aria-hidden="true"></span>ConePlan</a>
+  <span class="tag">Traffic control plans for your permit</span>
+</header>
+
+<main>
+  <section class="hero no-print">
+    <h1>A traffic control plan for your permit, in five minutes.</h1>
+    <p>Closing a lane or shoulder to work on a road? Answer six questions. ConePlan picks the matching MUTCD layout, works out every distance, draws it and lists what to bring.</p>
+  </section>
+
+  <div class="layout">
+    <form id="form" class="card no-print" novalidate>
+      <h2>Your job</h2>
+
+      <label>Where is the road?
+        <select name="setting">
+          <option value="urban-low">Urban street, 40 mph or less</option>
+          <option value="urban-high">Urban road, over 40 mph</option>
+          <option value="rural">Rural road</option>
+          <option value="freeway">Expressway or freeway</option>
+        </select>
+      </label>
+
+      <label>Posted speed limit
+        <select name="speed"></select>
+      </label>
+
+      <fieldset>
+        <legend>What kind of road?</legend>
+        <label class="opt"><input type="radio" name="road" value="two-lane" checked> Two-lane, one lane each way</label>
+        <label class="opt"><input type="radio" name="road" value="multilane"> Two or more lanes in my direction</label>
+      </fieldset>
+
+      <fieldset>
+        <legend>What are you closing?</legend>
+        <label class="opt"><input type="radio" name="closure" value="lane" checked> A travel lane</label>
+        <label class="opt"><input type="radio" name="closure" value="shoulder"> Shoulder only</label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Which side?</legend>
+        <label class="opt"><input type="radio" name="side" value="right" checked> Right</label>
+        <label class="opt"><input type="radio" name="side" value="left"> Left</label>
+      </fieldset>
+
+      <div class="row">
+        <label>Lane width (ft)<input name="laneWidth" type="number" inputmode="numeric" value="12" min="9" max="15"></label>
+        <label data-for="shoulder">Shoulder width (ft)<input name="shoulderWidth" type="number" inputmode="numeric" value="8" min="2" max="14"></label>
+      </div>
+      <label>Length of the work area (ft)<input name="workLength" type="number" inputmode="numeric" value="100" min="10" max="2000"></label>
+      <label class="opt"><input type="checkbox" name="night"> Work at night</label>
+
+      <details>
+        <summary>Title block (printed on the plan)</summary>
+        <label>Company<input name="company" autocomplete="organization"></label>
+        <label>Location<input name="location" placeholder="e.g. 1200 block of Main St, northbound"></label>
+        <div class="row">
+          <label>Work dates<input name="dates" placeholder="e.g. Jan 6–8, 7am–4pm"></label>
+          <label>Permit #<input name="permit"></label>
+        </div>
+        <label>Contact phone<input name="phone" type="tel" autocomplete="tel"></label>
+      </details>
+
+      <ul id="errors" class="errors" role="alert"></ul>
+    </form>
+
+    <article id="sheet" class="sheet" aria-live="polite"></article>
+  </div>
+</main>
+
+<footer class="site no-print">
+  <p>ConePlan applies MUTCD Part 6 typical applications and tables. It does not replace your agency's requirements, a certified traffic control technician or an engineer where one is required. You are responsible for checking the site and the plan.</p>
+</footer>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>

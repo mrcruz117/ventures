@@ -1,0 +1,63 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { taperLengthL, bufferLength, plan, validate } from '../web/engine.js';
+
+const base = { speed: 35, setting: 'urban-low', road: 'multilane', closure: 'lane', laneWidth: 12, workLength: 100, shoulderWidth: 8, side: 'right' };
+
+test('taper formula switches at 45 mph', () => {
+  assert.equal(taperLengthL(12, 40), 320);   // 12*1600/60
+  assert.equal(taperLengthL(12, 45), 540);   // 12*45
+  assert.equal(taperLengthL(12, 25), 125);
+});
+
+test('buffer matches Table 6C-2', () => {
+  assert.equal(bufferLength(25), 155);
+  assert.equal(bufferLength(45), 360);
+  assert.equal(bufferLength(65), 645);
+  assert.throws(() => bufferLength(33));
+});
+
+test('multilane lane closure at 35 mph urban', () => {
+  const p = plan(base);
+  assert.equal(p.ta, 'TA-33');
+  assert.equal(p.upstreamTaper, 245); // 12*35^2/60 = 245
+  assert.equal(p.buffer, 250);
+  assert.deepEqual(p.signs.map((s) => s.code), ['W20-1', 'W20-5R', 'W4-2R']);
+  assert.deepEqual(p.signs.map((s) => s.distanceBeforeTaper), [300, 200, 100]);
+  assert.equal(p.arrowBoard, 'none');
+});
+
+test('freeway left lane closure requires arrow board and long sign spacing', () => {
+  const p = plan({ ...base, speed: 65, setting: 'freeway', side: 'left' });
+  assert.equal(p.upstreamTaper, 780);
+  assert.equal(p.arrowBoard, 'required');
+  assert.deepEqual(p.signs.map((s) => s.distanceBeforeTaper), [5140, 2500, 1000]);
+  assert.equal(p.signs[1].code, 'W20-5L');
+});
+
+test('two-lane closure uses flaggers and a short taper', () => {
+  const p = plan({ ...base, road: 'two-lane', speed: 45, setting: 'urban-high' });
+  assert.equal(p.ta, 'TA-10');
+  assert.equal(p.upstreamTaper, 100);
+  assert.equal(p.flaggers, 2);
+  assert.deepEqual(p.signs.map((s) => s.code), ['W20-1', 'W20-4', 'W20-7']);
+});
+
+test('shoulder closure uses L/3 of the shoulder width', () => {
+  const p = plan({ ...base, closure: 'shoulder', speed: 55, setting: 'rural', shoulderWidth: 8 });
+  assert.equal(p.ta, 'TA-3');
+  assert.equal(p.upstreamTaper, 150); // 8*55=440, /3=146.7 -> 150
+});
+
+test('device count is positive and doubles for two-way flagging', () => {
+  const one = plan(base);
+  const two = plan({ ...base, road: 'two-lane' });
+  assert.ok(one.devices > 10);
+  assert.equal(two.devices % 2, 0);
+});
+
+test('rejects inconsistent inputs', () => {
+  assert.ok(validate({ ...base, setting: 'freeway', road: 'two-lane', speed: 65 }).length);
+  assert.ok(validate({ ...base, speed: 55 }).length); // urban-low with 55
+  assert.ok(plan({ ...base, laneWidth: 30 }).errors);
+});

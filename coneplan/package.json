@@ -1,0 +1,9 @@
+{
+  "name": "coneplan",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "serve": "python3 -m http.server -d web 8080"
+  }
+}

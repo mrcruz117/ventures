@@ -1,0 +1,255 @@
+import { plan, SPEEDS, defaultSetting, SETTINGS } from './engine.js';
+
+// Set to true once payments are live: the preview carries a watermark until the plan is bought.
+const PAID_MODE = false;
+
+const form = document.getElementById('form');
+const sheet = document.getElementById('sheet');
+const errorsEl = document.getElementById('errors');
+const speedSel = form.elements.speed;
+
+for (const s of SPEEDS) speedSel.add(new Option(`${s} mph`, s));
+speedSel.value = '35';
+
+const ft = (n) => `${Math.round(n).toLocaleString('en-US')} ft`;
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+
+function readInput() {
+  const f = form.elements;
+  return {
+    setting: f.setting.value,
+    speed: Number(f.speed.value),
+    road: f.road.value,
+    closure: f.closure.value,
+    side: f.side.value,
+    laneWidth: Number(f.laneWidth.value),
+    shoulderWidth: Number(f.shoulderWidth.value),
+    workLength: Number(f.workLength.value),
+    night: f.night.checked,
+    company: f.company.value,
+    location: f.location.value,
+    dates: f.dates.value,
+    permit: f.permit.value,
+    phone: f.phone.value,
+  };
+}
+
+function syncVisibility(input) {
+  form.querySelector('[data-for="shoulder"]').hidden = input.closure !== 'shoulder';
+  const sideSet = form.querySelector('fieldset:nth-of-type(3)');
+  sideSet.hidden = input.road === 'two-lane' && input.closure === 'lane';
+}
+
+// ---------- drawing ----------
+
+function diagram(p) {
+  const W = 1000;
+  const laneH = 34;
+  const twoLane = p.input.road === 'two-lane';
+  const shoulder = p.input.closure === 'shoulder';
+  const lanesOurs = twoLane ? 1 : 2;
+  const lanesOpp = twoLane ? 1 : 0;
+  const top = 70;
+  const shoulderH = 20;
+  // Lanes drawn top to bottom: opposing lanes (if any), then our lanes. Our right side is the bottom.
+  const roadTop = top + shoulderH;
+  const nLanes = lanesOurs + lanesOpp;
+  const roadBottom = roadTop + nLanes * laneH;
+  const H = roadBottom + shoulderH + 152;
+
+  // Segment widths are compressed (not to scale); labels carry the real distances.
+  const segs = [
+    { key: 'signs', len: p.signs[0].distanceBeforeTaper },
+    { key: 'taper', len: p.upstreamTaper },
+    { key: 'buffer', len: p.buffer },
+    { key: 'work', len: p.workLength },
+    { key: 'down', len: p.downstreamTaper },
+    { key: 'end', len: 150 },
+  ];
+  const raw = segs.map((s) => Math.max(70, Math.min(s.key === 'signs' ? 240 : 320, Math.sqrt(s.len) * 6)));
+  const total = raw.reduce((a, b) => a + b, 0);
+  const left = 30;
+  const usable = W - 2 * left;
+  let x = left;
+  for (let i = 0; i < segs.length; i++) {
+    segs[i].x0 = x;
+    x += (raw[i] / total) * usable;
+    segs[i].x1 = x;
+  }
+  const seg = Object.fromEntries(segs.map((s) => [s.key, s]));
+
+  // Which strip is closed (y range), and which edge the taper starts from.
+  let closedTop, closedBottom, startEdge;
+  if (shoulder) {
+    if (p.side === 'right') { closedTop = roadBottom; closedBottom = roadBottom + shoulderH; startEdge = closedBottom; }
+    else { closedTop = twoLane ? top : roadTop + lanesOpp * laneH - shoulderH; closedBottom = closedTop + shoulderH; startEdge = closedTop; }
+  } else if (twoLane || p.side === 'right') {
+    closedTop = roadBottom - laneH; closedBottom = roadBottom; startEdge = roadBottom;
+  } else {
+    closedTop = roadTop + lanesOpp * laneH; closedBottom = closedTop + laneH; startEdge = closedTop;
+  }
+  const innerEdge = startEdge === closedBottom ? closedTop : closedBottom;
+
+  const parts = [];
+  const add = (s) => parts.push(s);
+
+  // shoulders and road
+  add(`<rect x="0" y="${top}" width="${W}" height="${roadBottom + shoulderH - top}" fill="var(--shoulder)"/>`);
+  add(`<rect x="0" y="${roadTop}" width="${W}" height="${nLanes * laneH}" fill="var(--asphalt)"/>`);
+  add(`<line x1="0" x2="${W}" y1="${roadTop}" y2="${roadTop}" stroke="var(--paint)" stroke-width="2"/>`);
+  add(`<line x1="0" x2="${W}" y1="${roadBottom}" y2="${roadBottom}" stroke="var(--paint)" stroke-width="2"/>`);
+  for (let i = 1; i < nLanes; i++) {
+    const y = roadTop + i * laneH;
+    const isCenter = twoLane && i === lanesOpp;
+    add(isCenter
+      ? `<line x1="0" x2="${W}" y1="${y - 2}" y2="${y - 2}" stroke="var(--yellow)" stroke-width="2"/><line x1="0" x2="${W}" y1="${y + 2}" y2="${y + 2}" stroke="var(--yellow)" stroke-width="2"/>`
+      : `<line x1="0" x2="${W}" y1="${y}" y2="${y}" stroke="var(--paint)" stroke-width="2" stroke-dasharray="14 18"/>`);
+  }
+  if (!twoLane) add(`<text x="${W / 2}" y="${top + 14}" text-anchor="middle" class="small onroad">Median side</text>`);
+
+  // traffic arrows
+  const ourLaneMid = (i) => roadTop + (lanesOpp + i) * laneH + laneH / 2;
+  for (let i = 0; i < lanesOurs; i++) add(arrow(left + 6, ourLaneMid(i), 1));
+  if (twoLane) add(arrow(W - left - 6, roadTop + laneH / 2, -1));
+
+  // closed area
+  const cx0 = seg.taper.x0, cx1 = seg.down.x1;
+  add(`<polygon points="${cx0},${startEdge} ${seg.taper.x1},${innerEdge} ${seg.down.x0},${innerEdge} ${cx1},${startEdge}" fill="url(#hatch)"/>`);
+  add(`<rect x="${seg.work.x0}" y="${Math.min(closedTop, closedBottom) + 5}" width="${seg.work.x1 - seg.work.x0}" height="${Math.abs(closedBottom - closedTop) - 10}" rx="4" fill="var(--work)"/>`);
+  add(`<text x="${(seg.work.x0 + seg.work.x1) / 2}" y="${(closedTop + closedBottom) / 2 + 4}" text-anchor="middle" class="worklabel">WORK</text>`);
+
+  // cones along taper, tangent, downstream taper
+  const cones = [];
+  const nT = 6;
+  for (let i = 0; i <= nT; i++) cones.push([cx0 + (seg.taper.x1 - cx0) * (i / nT), startEdge + (innerEdge - startEdge) * (i / nT)]);
+  for (let xx = seg.taper.x1 + 14; xx < seg.down.x0; xx += 16) cones.push([xx, innerEdge]);
+  for (let i = 0; i <= 3; i++) cones.push([seg.down.x0 + (cx1 - seg.down.x0) * (i / 3), innerEdge + (startEdge - innerEdge) * (i / 3)]);
+  for (const [cx, cy] of cones) add(`<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="3.4" fill="var(--cone)" stroke="#fff" stroke-width="1"/>`);
+
+  // arrow board
+  if (p.arrowBoard !== 'none') {
+    add(`<rect x="${cx0 + 6}" y="${startEdge === roadBottom ? roadBottom + 2 : top + 2}" width="26" height="14" rx="2" fill="#111"/><text x="${cx0 + 19}" y="${(startEdge === roadBottom ? roadBottom + 2 : top + 2) + 11}" text-anchor="middle" class="ab">${p.side === 'right' ? '◀' : '▶'}</text>`);
+  }
+
+  // flaggers
+  if (p.flaggers) {
+    add(flagger(cx0 - 26, roadBottom + shoulderH + 2));
+    add(flagger(cx1 + 26, top - 14));
+  }
+
+  // signs (our direction, below the road on the right side or above for left)
+  const signY = (p.side === 'left' && !twoLane) ? top - 34 : roadBottom + shoulderH + 4;
+  const sx = (dist) => cx0 - (dist / p.signs[0].distanceBeforeTaper) * (cx0 - seg.signs.x0 - 10);
+  for (const s of p.signs) add(signGlyph(sx(s.distanceBeforeTaper), signY, s.code));
+  add(signGlyph((seg.end.x0 + seg.end.x1) / 2, signY, 'G20-2', true));
+  if (twoLane && !shoulder) {
+    // mirror set for opposing traffic, on the far side, read right to left
+    const mx = (dist) => cx1 + (dist / p.signs[0].distanceBeforeTaper) * (W - left - 10 - cx1);
+    for (const s of p.signs) add(signGlyph(mx(s.distanceBeforeTaper), top - 34, s.code));
+  }
+
+  // dimension line
+  const dimY = H - 30;
+  let k = 0;
+  for (const s of segs) {
+    if (s.key === 'end') continue;
+    const label = { signs: 'Advance signs', taper: 'Taper', buffer: 'Buffer', work: 'Work area', down: 'Down taper' }[s.key];
+    const len = s.key === 'signs' ? p.signs[0].distanceBeforeTaper : s.len;
+    add(`<line x1="${s.x0}" x2="${s.x1}" y1="${dimY}" y2="${dimY}" stroke="var(--ink2)" stroke-width="1"/>`);
+    add(`<line x1="${s.x0}" x2="${s.x0}" y1="${dimY - 6}" y2="${dimY + 6}" stroke="var(--ink2)"/><line x1="${s.x1}" x2="${s.x1}" y1="${dimY - 6}" y2="${dimY + 6}" stroke="var(--ink2)"/>`);
+    add(`<text x="${(s.x0 + s.x1) / 2}" y="${dimY - 8}" text-anchor="middle" class="dim">${ft(len)}</text>`);
+    const narrow = s.x1 - s.x0 < 95;
+    add(`<text x="${(s.x0 + s.x1) / 2}" y="${dimY + 18 + (narrow && k++ % 2 ? 14 : 0)}" text-anchor="middle" class="small">${label}</text>`);
+  }
+
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Layout of the traffic control zone, not to scale" class="diagram">
+  <defs><pattern id="hatch" width="8" height="8" patternTransform="rotate(45)" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="var(--closed)"/><line x1="0" y1="0" x2="0" y2="8" stroke="var(--cone)" stroke-width="2" opacity=".55"/></pattern></defs>
+  ${parts.join('\n')}
+  <text x="4" y="14" class="small">Not to scale. Distances in feet. Traffic in the closed direction flows left to right.</text>
+</svg>`;
+}
+
+function arrow(x, y, dir) {
+  const l = 26 * dir;
+  return `<line x1="${x}" x2="${x + l}" y1="${y}" y2="${y}" stroke="var(--paint)" stroke-width="2.5"/><polygon points="${x + l},${y - 5} ${x + l + 8 * dir},${y} ${x + l},${y + 5}" fill="var(--paint)"/>`;
+}
+
+function signGlyph(x, y, code, guide = false) {
+  const s = 11;
+  const shape = guide
+    ? `<rect x="${x - s}" y="${y}" width="${2 * s}" height="${s + 3}" rx="2" fill="var(--sign)" stroke="#111" stroke-width="1.2"/>`
+    : `<polygon points="${x},${y} ${x + s},${y + s} ${x},${y + 2 * s} ${x - s},${y + s}" fill="var(--sign)" stroke="#111" stroke-width="1.2"/>`;
+  return `${shape}<text x="${x}" y="${y + 2 * s + 12}" text-anchor="middle" class="code">${code}</text>`;
+}
+
+function flagger(x, y) {
+  return `<g><circle cx="${x}" cy="${y + 5}" r="4.5" fill="var(--cone)"/><rect x="${x - 4}" y="${y + 10}" width="8" height="11" rx="2" fill="var(--cone)"/><text x="${x}" y="${y + 32}" text-anchor="middle" class="code">Flagger</text></g>`;
+}
+
+// ---------- sheet ----------
+
+function render() {
+  const input = readInput();
+  syncVisibility(input);
+  const p = plan(input);
+  errorsEl.innerHTML = '';
+  if (p.errors) {
+    errorsEl.innerHTML = p.errors.map((e) => `<li>${esc(e)}</li>`).join('');
+    sheet.innerHTML = '<p class="empty">Fix the highlighted answers to see your plan.</p>';
+    return;
+  }
+  const i = p.input;
+  const tb = [
+    ['Company', i.company], ['Location', i.location], ['Work dates', i.dates], ['Permit #', i.permit], ['Contact', i.phone],
+  ];
+  sheet.innerHTML = `
+  ${PAID_MODE ? '<div class="watermark" aria-hidden="true">PREVIEW</div>' : ''}
+  <header class="sheet-head">
+    <div>
+      <p class="eyebrow">Temporary traffic control plan · MUTCD ${p.ta}</p>
+      <h2>${esc(p.title)}</h2>
+      <p class="meta">${esc(SETTINGS[i.setting])} · ${i.speed} mph posted · ${i.laneWidth} ft lanes${i.night ? ' · night work' : ''}</p>
+    </div>
+    <button type="button" class="print no-print" onclick="window.print()">Print / save PDF</button>
+  </header>
+
+  <dl class="titleblock">${tb.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v) || '<span class="blank"></span>'}</dd></div>`).join('')}</dl>
+
+  <div class="diagram-wrap">${diagram(p)}</div>
+
+  <div class="cols">
+    <section>
+      <h3>Distances</h3>
+      <table class="t dist">
+        <tbody>${p.measurements.map((m) => `<tr><th>${esc(m.label)}</th><td class="num">${typeof m.value === 'number' ? ft(m.value) : esc(m.value) + ' ft'}</td><td class="how">${esc(m.how)}</td></tr>`).join('')}</tbody>
+      </table>
+      <h3>Signs, in the order drivers meet them</h3>
+      <table class="t">
+        <tbody>${p.signs.map((s) => `<tr><th>${s.code}</th><td>${esc(s.text)}</td><td class="num">${ft(s.distanceBeforeTaper)} before the taper</td></tr>`).join('')}
+        <tr><th>G20-2</th><td>END ROAD WORK</td><td class="num">past the downstream taper</td></tr></tbody>
+      </table>
+    </section>
+    <section>
+      <h3>Bring</h3>
+      <table class="t">
+        <tbody>${p.equipment.map((e) => `<tr><td class="num qty">${e.qty}</td><td>${esc(e.item)}</td></tr>`).join('')}</tbody>
+      </table>
+      <p class="small">Total zone length about ${ft(p.totalLength)}.</p>
+    </section>
+    <section>
+      <h3>Notes</h3>
+      <ul class="notes">${p.notes.map((n) => `<li>${esc(n)}</li>`).join('')}</ul>
+    </section>
+  </div>
+
+  <footer class="sheet-foot">
+    Based on MUTCD Part 6, typical application ${p.ta}, Tables 6C-1 to 6C-4 and Section 6F.63 (2009 edition, Rev. 1 &amp; 2). Check your state's MUTCD supplement and your permit agency's requirements; some require a certified technician's or engineer's signature. The user is responsible for site conditions, sight distance, driveways and intersections within the zone. Made with ConePlan.
+  </footer>`;
+}
+
+form.elements.speed.addEventListener('change', () => {
+  form.elements.setting.value = form.elements.setting.value === 'freeway' ? 'freeway' : defaultSetting(Number(form.elements.speed.value));
+});
+form.addEventListener('input', render);
+form.addEventListener('change', render);
+render();
