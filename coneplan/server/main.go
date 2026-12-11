@@ -73,6 +73,8 @@ func (s *server) routes() http.Handler {
 	mux.HandleFunc("POST /api/checkout", s.handleCheckout)
 	mux.HandleFunc("GET /api/unlock", s.handleUnlock)
 	mux.HandleFunc("GET /api/verify", s.handleVerify)
+	mux.HandleFunc("GET /robots.txt", s.handleRobots)
+	mux.HandleFunc("GET /sitemap.xml", s.handleSitemap)
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) { w.Write([]byte("ok")) })
 	mux.Handle("/", http.FileServer(http.Dir(s.cfg.WebDir)))
 	return securityHeaders(mux)
@@ -213,4 +215,20 @@ func (s *server) stripe(method, path string, form url.Values, out any) error {
 		return errors.New(res.Status + ": " + string(b))
 	}
 	return json.Unmarshal(b, out)
+}
+
+var publicPages = []string{"/", "/taper-length-calculator.html", "/sidewalk-closure-plan.html"}
+
+func (s *server) handleRobots(w http.ResponseWriter, _ *http.Request) {
+	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+	fmt.Fprintf(w, "User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: %s/sitemap.xml\n", s.cfg.BaseURL)
+}
+
+func (s *server) handleSitemap(w http.ResponseWriter, _ *http.Request) {
+	w.Header().Set("Content-Type", "application/xml; charset=utf-8")
+	fmt.Fprint(w, `<?xml version="1.0" encoding="UTF-8"?>`+"\n"+`<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">`+"\n")
+	for _, p := range publicPages {
+		fmt.Fprintf(w, "  <url><loc>%s%s</loc></url>\n", s.cfg.BaseURL, p)
+	}
+	fmt.Fprint(w, "</urlset>\n")
 }

@@ -2,6 +2,19 @@
 
 Newest first. Each loop iteration: what shipped, what's next.
 
+## 2026-12-11 — iteration 4
+Shipped
+- robots.txt and sitemap.xml served by the Go server (test added).
+- "Sidewalk closure plan" landing page with links straight into a prefilled sidewalk plan; footer links.
+- Checked the four sibling ventures: all suites green (COI 26, CrewTalk 56, TempLog 26, Locate 24).
+
+Next (in order)
+0. Once mutcd.fhwa.dot.gov is reachable: read Part 6, close every open line in VERIFY.md.
+1. Lane closure on a minor/low-speed street (TA-18) and shoulder work with minor encroachment (TA-6).
+2. Social preview image; buffer and cone-spacing calculator pages.
+3. City pages: what each big city's ROW permit asks for in a TCP, with sources.
+4. Map mode: place the layout on the real street.
+
 ## 2026-12-11 — iteration 3
 Shipped
 - Sidewalk closures (TA-28): detour to the other side via existing crossings, or a temporary

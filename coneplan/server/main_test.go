@@ -2,6 +2,7 @@ package main
 
 import (
 	"encoding/json"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -98,5 +99,26 @@ func TestFreeModeAndBadInput(t *testing.T) {
 	res, _ = http.Get(s.URL + "/")
 	if res.StatusCode != 200 {
 		t.Fatalf("static: %d", res.StatusCode)
+	}
+}
+
+func TestRobotsAndSitemap(t *testing.T) {
+	s := httptest.NewServer(newServer(config{WebDir: "../web", Secret: []byte("s"), BaseURL: "https://coneplan.test"}).routes())
+	defer s.Close()
+	for _, c := range []struct{ path, want string }{
+		{"/robots.txt", "Sitemap: https://coneplan.test/sitemap.xml"},
+		{"/sitemap.xml", "<loc>https://coneplan.test/sidewalk-closure-plan.html</loc>"},
+	} {
+		res, _ := http.Get(s.URL + c.path)
+		b, _ := io.ReadAll(res.Body)
+		if !strings.Contains(string(b), c.want) {
+			t.Fatalf("%s: missing %q in %s", c.path, c.want, b)
+		}
+	}
+	for _, p := range publicPages {
+		res, _ := http.Get(s.URL + p)
+		if res.StatusCode != 200 {
+			t.Fatalf("sitemap page %s: %d", p, res.StatusCode)
+		}
 	}
 }
