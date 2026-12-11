@@ -90,7 +90,7 @@ export function landing({ baseUrl }) {
 <section class="hero">
   <h1>Weekly toolbox talks your whole crew understands. Signed on their phones.</h1>
   <p class="lede">Pick this week's work. Get a talk that fits it, in English and Spanish, with every point cited to OSHA. Your crew signs in with a finger on their phone, and you keep an audit-ready record for OSHA, your insurer, or the GC.</p>
-  <p><a class="btn" href="/start">Start free</a> <a class="btn ghost" href="/talks">Browse free talks</a></p>
+  <p><a class="btn" href="/start">Start free</a> <a class="btn ghost" href="/demo" rel="nofollow">Try a demo</a> <a class="btn ghost" href="/talks">Browse free talks</a></p>
   <p class="small">No app to install. Workers don't need accounts. One flat price per company, not per seat.</p>
 </section>
 <section class="shots">
@@ -220,6 +220,31 @@ ${error ? `<p class="error">${esc(error)}</p>` : ''}
   return layout({ title: `Start free — ${BRAND}`, body, noindex: true });
 }
 
+// Activities shown first for each trade (hand-picked), plus the weather item for the season;
+// the rest sit behind "More kinds of work". Anything already checked stays visible.
+const TRADE_ACTIVITIES = {
+  general: ['heights', 'ladders', 'scaffold', 'power_tools', 'electrical', 'equipment', 'housekeeping'],
+  roofing: ['heights', 'ladders', 'power_tools', 'lifting', 'hot_work', 'powerlines', 'housekeeping'],
+  electrical: ['electrical', 'ladders', 'lifts', 'powerlines', 'power_tools', 'heights', 'trenching'],
+  landscaping: ['mowing', 'trenching', 'equipment', 'chemicals', 'lifting', 'noise_dust', 'powerlines'],
+  concrete: ['concrete_pour', 'concrete_cutting', 'trenching', 'equipment', 'lifting', 'chemicals', 'scaffold'],
+  framing: ['power_tools', 'heights', 'ladders', 'scaffold', 'lifting', 'housekeeping', 'forklifts'],
+  painting: ['ladders', 'scaffold', 'lifts', 'chemicals', 'heights', 'powerlines', 'housekeeping'],
+  excavation: ['trenching', 'equipment', 'powerlines', 'concrete_cutting', 'forklifts', 'noise_dust', 'new_site'],
+};
+export function topActivities(trade, now = new Date()) {
+  const m = now.getUTCMonth();
+  const season = m >= 4 && m <= 8 ? 'heat' : m >= 10 || m <= 2 ? 'cold' : null;
+  return [...(TRADE_ACTIVITIES[trade] || TRADE_ACTIVITIES.general), ...(season ? [season] : [])];
+}
+function activityPicker(form) {
+  const top = topActivities(form.trade);
+  const shown = Object.keys(ACTIVITIES).filter((k) => top.includes(k) || form.activities.includes(k));
+  const rest = Object.keys(ACTIVITIES).filter((k) => !shown.includes(k));
+  const box = (k) => `<label class="inline"><input type="checkbox" name="a" value="${k}" ${form.activities.includes(k) ? 'checked' : ''}> ${esc(ACTIVITIES[k].en)}</label>`;
+  return `<div class="acts">${shown.map(box).join('')}</div>${rest.length ? `<details class="more-acts"><summary>More kinds of work (${rest.length})</summary><div class="acts">${rest.map(box).join('')}</div></details>` : ''}`;
+}
+
 export function dashboard({ company, meetings, recs, form, flags, adminUrl, notice = '', who = { role: 'owner' }, foremen = [], coverage = null }) {
   const owner = who.role === 'owner';
   const visibleNote = flags.limited ? `<p class="small">Free plan shows your last ${flags.freeLimit} meetings. <a href="#upgrade">Upgrade</a> to keep your full history.</p>` : '';
@@ -238,16 +263,14 @@ ${flags.ai ? `<label>Notes for tailoring (optional) <textarea name="notes" maxle
 <button class="btn" type="submit">Create meeting and sign-in link</button>
 </form>`
     : '';
-  const body = `${notice ? `<p class="notice">${esc(notice)}</p>` : ''}
+  const body = `${demoBanner(company)}${notice ? `<p class="notice">${esc(notice)}</p>` : ''}
 <h1>${esc(company.name)}</h1>
 ${owner ? `<details class="login"><summary>Your login link (save it)</summary><p class="small">Open this link on any device to get back to your account. Keep it private.</p><input readonly value="${esc(adminUrl)}" onclick="this.select()"></details>` : `<p class="small">Signed in as foreman <strong>${esc(who.foreman.name)}</strong>. You see your own meetings.</p>`}
 <section class="card" id="plan">
 <h2>Plan this week's talk</h2>
 <form method="get" action="/app" class="form">
 <label>Trade <select name="trade">${Object.entries(TRADES).map(([k, v]) => `<option value="${k}" ${form.trade === k ? 'selected' : ''}>${esc(v.en)}</option>`).join('')}</select></label>
-<fieldset><legend>What's the crew doing this week?</legend><div class="acts">
-${Object.entries(ACTIVITIES).map(([k, v]) => `<label class="inline"><input type="checkbox" name="a" value="${k}" ${form.activities.includes(k) ? 'checked' : ''}> ${esc(v.en)}</label>`).join('')}
-</div></fieldset>
+<fieldset><legend>What's the crew doing this week?</legend>${activityPicker(form)}</fieldset>
 <button class="btn" type="submit" name="go" value="1">Recommend a talk</button>
 </form>
 ${recList}
@@ -279,8 +302,10 @@ ${!flags.billing ? '<p class="small">Billing is not configured on this server, s
   return layout({ title: `${company.name} — ${BRAND}`, body, noindex: true });
 }
 
-export function meetingPage({ meeting, talk, signatures, signUrl, qrSvg, photos = 0 }) {
-  const body = `<p class="crumbs"><a href="/app">← Meetings</a></p>
+export const demoBanner = (company) => (company?.is_demo ? `<p class="demo-banner">This is a sample account. Try signing in on your phone with the QR code. <a href="/start">Start your own free →</a></p>` : '');
+
+export function meetingPage({ meeting, talk, signatures, signUrl, qrSvg, photos = 0, company = null }) {
+  const body = `${demoBanner(company)}<p class="crumbs"><a href="/app">← Meetings</a></p>
 <h1>${esc(talk.en.title)}</h1>
 <p>${esc(meeting.meeting_date)} · ${esc(meeting.site || 'No site')} · ${esc(meeting.leader || '')}</p>
 <section class="card signin">

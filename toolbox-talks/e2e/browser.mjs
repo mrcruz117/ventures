@@ -33,6 +33,18 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 900 }, { name: 'phone'
   }
   await page.goto(base + '/');
   await page.screenshot({ path: `${shots}${vp.name}-home.png`, fullPage: true });
+  // Demo from the landing page, no signup.
+  const dctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height } });
+  const dp = await dctx.newPage();
+  await dp.goto(base + '/');
+  await dp.click('a[href="/demo"]');
+  await dp.waitForURL(/\/app\/meetings\/\d+$/);
+  check((await dp.locator('#signed li').count()) === 3, `${vp.name}: demo meeting has 3 sample signatures`);
+  await noHScroll(dp, `${vp.name} demo meeting`);
+  await dp.goto(base + '/app');
+  check(await dp.locator('.more-acts').count() === 1, `${vp.name}: extra activities collapsed`);
+  await noHScroll(dp, `${vp.name} demo dashboard`);
+  await dctx.close();
 
   // Foreman: sign up and plan the week.
   await page.goto(base + '/start');

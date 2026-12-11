@@ -91,7 +91,7 @@ export function createApp({ db = openDb(), env = process.env, fetchImpl = fetch 
     return talk ? send(res, 200, V.printTalk(talk)) : notFound(res);
   });
   on('GET', '/sitemap.xml', (req, res) => send(res, 200, V.sitemapXml(baseUrlOf(req)), 'application/xml'));
-  on('GET', '/robots.txt', (req, res) => send(res, 200, `User-agent: *\nDisallow: /app\nDisallow: /s/\nDisallow: /a/\nDisallow: /f/\nDisallow: /u/\nSitemap: ${baseUrlOf(req)}/sitemap.xml\n`, 'text/plain'));
+  on('GET', '/robots.txt', (req, res) => send(res, 200, `User-agent: *\nDisallow: /app\nDisallow: /s/\nDisallow: /a/\nDisallow: /f/\nDisallow: /u/\nDisallow: /demo\nSitemap: ${baseUrlOf(req)}/sitemap.xml\n`, 'text/plain'));
   on('GET', '/healthz', (req, res) => send(res, 200, 'ok', 'text/plain'));
 
   // ---------- account ----------
@@ -128,6 +128,20 @@ export function createApp({ db = openDb(), env = process.env, fetchImpl = fetch 
   };
   const ownerOnly = (fn) => authed(fn, { ownerOnly: true });
   const foremanIdOf = (req) => req.who.foreman?.id ?? null;
+
+  // Demo: a throwaway company with a sample meeting and signatures, no signup. Purged after a day.
+  const demoSig = (seed) => 'data:image/svg+xml;base64,' + Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="300" height="90"><path d="M15 55 ${Array.from({ length: 24 }, (_, i) => `L${15 + i * 11} ${50 + Math.round(Math.sin(i * (0.7 + seed * 0.15) + seed) * (16 - seed * 2))}`).join(' ')}" fill="none" stroke="#111" stroke-width="2.2" stroke-linecap="round"/></svg>`).toString('base64');
+  on('GET', '/demo', (req, res) => {
+    db.purgeDemos(24);
+    const c = db.createCompany({ name: 'Demo Roofing (sample)', trade: 'roofing', isDemo: true });
+    const f = db.addForeman(c.id, 'Ana');
+    const d = (n) => new Date(Date.now() - n * 86_400_000).toISOString().slice(0, 10);
+    db.createMeeting({ companyId: c.id, talkSlug: 'ladder-safety', date: d(14), site: '88 Pine Ave', leader: 'Ana', foremanId: f.id });
+    db.createMeeting({ companyId: c.id, talkSlug: 'cold-stress', date: d(7), site: '412 Oak St reroof', leader: 'Luis' });
+    const m = db.createMeeting({ companyId: c.id, talkSlug: 'roofing-fall-protection', date: d(0), site: '412 Oak St reroof', leader: 'Luis' });
+    [['José Pérez', 'es'], ['Mike Daley', 'en'], ['Hugo Martínez', 'es']].forEach(([name, lang], i) => db.addSignature({ meetingId: m.id, name, lang, signature: demoSig(i + 1) }));
+    redirect(res, `/app/meetings/${m.id}`, { 'set-cookie': [cookieFor(req, c.admin_token), 'ct_foreman=; Path=/; Max-Age=0'] });
+  });
 
   on('GET', '/u/([A-Za-z0-9_-]+)', (req, res, [tok]) => {
     const ok = db.unsubscribe(tok);
@@ -208,7 +222,7 @@ export function createApp({ db = openDb(), env = process.env, fetchImpl = fetch 
     if (!m) return notFound(res);
     const signUrl = `${baseUrlOf(req)}/s/${m.sign_code}`;
     const qrSvg = await QRCode.toString(signUrl, { type: 'svg', margin: 1, errorCorrectionLevel: 'M' });
-    send(res, 200, V.meetingPage({ meeting: m, talk: getTalk(m.talk_slug), signatures: db.signatures(m.id), signUrl, qrSvg, photos: db.photoCount(m.id) }));
+    send(res, 200, V.meetingPage({ meeting: m, talk: getTalk(m.talk_slug), signatures: db.signatures(m.id), signUrl, qrSvg, photos: db.photoCount(m.id), company }));
   }));
 
   on('GET', '/app/meetings/(\\d+)/print', authed(async (req, res, [id], company) => {

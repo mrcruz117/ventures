@@ -1,5 +1,20 @@
 # Log (newest first)
 
+## 2026-12-11 — Iteration 9: shorter work checklist, no-signup demo
+
+Shipped
+- Dashboard "What's the crew doing this week?" now shows 7 hand-picked activities for the trade plus the seasonal weather item (heat May–Sep, cold Nov–Mar); the other ~13 sit under "More kinds of work". Checked items always stay visible. Phone dashboard is much shorter.
+- "Try a demo" on the landing page (`/demo`): creates a throwaway sample company (roofing, a foreman, 3 meetings over the last two weeks, 3 sample signatures) and drops the visitor on today's meeting with a banner pointing to signup. Demo companies are excluded from reminder emails and purged after 24h (with their meetings, signatures, photos, foremen) each time a new demo starts. `/demo` is disallowed in robots.txt.
+- Tests: 72 passing; e2e covers the demo and collapsed checklist at both widths.
+
+Notes
+- Anyone can hit /demo repeatedly; each creates a few rows that live 24h. Fine at this scale; add a rate limit if it is ever abused.
+
+Next
+- More talks: confined spaces (attics/crawlspaces), lead in renovation (EPA RRP + 1926.62), PPE overview, distracted work.
+- Sign page: remember the worker's name on their phone (localStorage) so weekly sign-in is two taps.
+- Record page: show talk version/date so audits can see what was presented if a talk is later edited.
+
 ## 2026-12-11 — Iteration 8: printout with QR, forklift talk, phone review
 
 Shipped

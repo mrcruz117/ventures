@@ -292,3 +292,21 @@ test('landing FAQ has valid FAQPage JSON-LD; unsubscribe and email preview', asy
   assert.equal((await req(ctx.base, '/u/nope')).status, 404);
   assert.equal((await req(ctx.base, '/app/email-preview')).status, 303);
 });
+
+test('demo: sample account with signatures, no signup, excluded from emails, purged after a day', async () => {
+  const r = await req(ctx.base, '/demo');
+  assert.equal(r.status, 303);
+  const cookie = r.headers.getSetCookie().find((c) => c.startsWith('ct_admin=')).split(';')[0];
+  const page = await (await req(ctx.base, r.headers.get('location'), { cookie })).text();
+  assert.match(page, /sample account/);
+  assert.match(page, /José Pérez/);
+  const record = await (await req(ctx.base, r.headers.get('location') + '/record', { cookie })).text();
+  assert.equal((record.match(/class="sig"/g) || []).length, 3);
+  const dash = await (await req(ctx.base, '/app', { cookie })).text();
+  assert.match(dash, /Last 8 weeks by crew/);
+  assert.ok(!ctx.db.reminderRecipients().some((c) => c.is_demo));
+  ctx.db.raw.exec("UPDATE companies SET created_at = datetime('now', '-2 days') WHERE is_demo = 1");
+  assert.ok(ctx.db.purgeDemos(24) >= 1);
+  assert.equal((await req(ctx.base, '/app', { cookie })).status, 303);
+  assert.equal(ctx.db.raw.prepare('SELECT COUNT(*) n FROM companies WHERE is_demo = 1').get().n, 0);
+});

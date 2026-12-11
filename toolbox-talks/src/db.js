@@ -47,18 +47,31 @@ export function openDb(file = process.env.DB_FILE || 'data/crewtalk.db') {
     db.exec('ALTER TABLE companies ADD COLUMN unsub_token TEXT');
     db.exec('ALTER TABLE companies ADD COLUMN email_opt_out INTEGER NOT NULL DEFAULT 0');
   }
+  if (!cols('companies').includes('is_demo')) db.exec('ALTER TABLE companies ADD COLUMN is_demo INTEGER NOT NULL DEFAULT 0');
   for (const c of db.prepare('SELECT id FROM companies WHERE unsub_token IS NULL').all()) db.prepare('UPDATE companies SET unsub_token = ? WHERE id = ?').run(token(16), c.id);
 
   const q = (sql) => db.prepare(sql);
   return {
     raw: db,
-    createCompany({ name, email, trade }) {
+    createCompany({ name, email, trade, isDemo = false }) {
       const admin_token = token();
-      const r = q('INSERT INTO companies (name, email, trade, admin_token, unsub_token) VALUES (?,?,?,?,?)').run(name, email || null, trade || null, admin_token, token(16));
+      const r = q('INSERT INTO companies (name, email, trade, admin_token, unsub_token, is_demo) VALUES (?,?,?,?,?,?)').run(name, email || null, trade || null, admin_token, token(16), isDemo ? 1 : 0);
       return this.companyById(Number(r.lastInsertRowid));
     },
     companyById: (id) => q('SELECT * FROM companies WHERE id = ?').get(id) || null,
-    reminderRecipients: () => q("SELECT * FROM companies WHERE email IS NOT NULL AND email != '' AND email_opt_out = 0 ORDER BY id").all(),
+    reminderRecipients: () => q("SELECT * FROM companies WHERE email IS NOT NULL AND email != '' AND email_opt_out = 0 AND is_demo = 0 ORDER BY id").all(),
+    // Delete demo companies older than `hours`, with everything that hangs off them.
+    purgeDemos(hours = 24) {
+      const ids = q(`SELECT id FROM companies WHERE is_demo = 1 AND created_at < datetime('now', ?)`).all(`-${hours} hours`).map((r) => r.id);
+      for (const id of ids) {
+        const mids = q('SELECT id FROM meetings WHERE company_id = ?').all(id).map((r) => r.id);
+        for (const m of mids) { q('DELETE FROM signatures WHERE meeting_id = ?').run(m); q('DELETE FROM photos WHERE meeting_id = ?').run(m); }
+        q('DELETE FROM meetings WHERE company_id = ?').run(id);
+        q('DELETE FROM foremen WHERE company_id = ?').run(id);
+        q('DELETE FROM companies WHERE id = ?').run(id);
+      }
+      return ids.length;
+    },
     unsubscribe: (t) => (t ? q('UPDATE companies SET email_opt_out = 1 WHERE unsub_token = ?').run(t).changes : 0),
     companyByToken: (t) => (t ? q('SELECT * FROM companies WHERE admin_token = ?').get(t) || null : null),
     setPlan: (id, plan, customer) => q('UPDATE companies SET plan = ?, stripe_customer = COALESCE(?, stripe_customer) WHERE id = ?').run(plan, customer || null, id),
