@@ -60,6 +60,13 @@ try {
     await page.goto(`${base}/states/pennsylvania.html`);
     await page.waitForFunction(() => document.querySelector('#calc output').textContent.includes('No fixed expiry'));
     check(true, `${vp.name}: PA calculator shows no fixed expiry`);
+    await page.goto(`${base}/states/illinois.html`);
+    await page.fill('#calc-at', '2026-03-02T10:00');
+    await page.waitForFunction(() => document.querySelector('#calc output').textContent.includes('Sun Mar 29'));
+    check((await page.textContent('#calc output')).includes('Start digging by'), `${vp.name}: IL calculator shows start-by and last valid day`);
+    await page.goto(`${base}/states/`);
+    await noHScroll('state index');
+    if (shots) await page.screenshot({ path: `${shots}/${vp.name}-states.png`, fullPage: true });
     await page.goto(`${base}/states/tolerance-zones.html`);
     check((await page.textContent('h1')).includes('Tolerance zone'), `${vp.name}: tolerance zone page renders`);
     await noHScroll('tolerance zone page');

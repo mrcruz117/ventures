@@ -69,16 +69,27 @@ export function lastValidDay(state, notifiedAt) {
     }
     return d;
   }
-  if (l.kind === 'startWithin' || l.kind === 'none') return null;
+  if (l.kind === 'none') return null;
   throw new Error(`unknown life kind ${l.kind}`);
 }
 
-// For states where the ticket stays good once work starts, but work must start within a window
-// (e.g. Ohio: 16 calendar days). Notice day counted as day 1, the earlier reading.
+// Some states require digging to START within a window after notice (state.startWindow), e.g.
+// Ohio 16 calendar days, New York 10 working days, Illinois 14 calendar days. Notice day counts as
+// day 1 for calendar days; working days are counted on weekdays only. Both give the earliest date.
 export function startBy(state, notifiedAt) {
-  const l = state.life;
-  if (!l || l.kind !== 'startWithin' || l.status === 'unverified') return null;
-  return addDays(startOfDay(notifiedAt), l.n - 1);
+  const w = state.startWindow;
+  if (!w || w.status === 'unverified') return null;
+  if (w.kind === 'calendarDays') return addDays(startOfDay(notifiedAt), w.n - 1);
+  if (w.kind === 'workingDays') {
+    let d = startOfDay(notifiedAt);
+    let counted = 0;
+    while (counted < w.n) {
+      d = addDays(d, 1);
+      if (dow(d) !== 0 && dow(d) !== 6) counted++;
+    }
+    return d;
+  }
+  throw new Error(`unknown start window kind ${w.kind}`);
 }
 
 // The date by which the crew should renew to avoid a gap. Uses the state's rule when it has
@@ -129,7 +140,8 @@ export function ticketStatus(ticket, nowStr) {
     start, startSource: printedStart ? 'ticket' : start ? 'estimate' : null,
     lastValidDay: lastDay, expirySource: printedExp ? 'ticket' : lastDay ? 'estimate' : null,
     renewBy: renew,
-    startBy: printedExp ? null : est.startBy,
+    startBy: est.startBy,
+    workStarted: Boolean(ticket.workStarted),
     noExpiryRule: !printedExp && est.state.life.kind === 'none',
     daysLeft: lastDay ? daysBetween(now, lastDay) : null,
     pending: pending.length, conflicts: conflicts.length, responses: responses.length,
@@ -142,7 +154,7 @@ export function ticketStatus(ticket, nowStr) {
   if (conflicts.length) return { ...out, code: 'conflict', label: 'Problem with a response - call the operator', canDig: false };
   if (!responses.length) return { ...out, code: 'check', label: 'Check positive responses before digging', canDig: false };
   if (pending.length) return { ...out, code: 'pending', label: `${pending.length} response${pending.length > 1 ? 's' : ''} still pending`, canDig: false };
-  if (!lastDay && (out.startBy || out.noExpiryRule)) return { ...out, code: 'clear', label: 'All clear to dig', canDig: true };
+  if (!lastDay && out.noExpiryRule) return { ...out, code: 'clear', label: 'All clear to dig', canDig: true };
   if (!lastDay) return { ...out, code: 'noexpiry', label: 'Clear - enter expiration from your ticket', canDig: true };
   if (renew && startOfDay(now) >= renew) return { ...out, code: 'renew', label: 'Renew now', canDig: true };
   return { ...out, code: 'clear', label: 'All clear to dig', canDig: true };
@@ -154,15 +166,15 @@ export function lifeSummary(state) {
   if (!l || l.status === 'unverified' || l.kind === 'unverified') return 'see your ticket';
   if (l.kind === 'calendarDays') return `${l.n} calendar days`;
   if (l.kind === 'workingDays') return `${l.n} working days${l.from === 'marked' ? ' from marking' : ''}`;
-  if (l.kind === 'startWithin') return `start within ${l.n} calendar days`;
-  if (l.kind === 'none') return 'no fixed expiry';
+  if (l.kind === 'none') return state.startWindow ? `start within ${state.startWindow.n} ${state.startWindow.kind === 'workingDays' ? 'working' : 'calendar'} days` : 'no fixed expiry';
   return 'see your ticket';
 }
 
 // The third date a crew cares about: last valid day, or start-by, or none.
 export function endDate(s) {
+  if (s.startBy && !s.workStarted && (!s.lastValidDay || s.startBy < s.lastValidDay)) return { label: 'Start digging by', date: s.startBy, source: 'estimate' };
   if (s.lastValidDay) return { label: 'Last valid day', date: s.lastValidDay, source: s.expirySource };
-  if (s.startBy) return { label: 'Start digging by', date: s.startBy, source: 'estimate' };
+  if (s.startBy && !s.workStarted) return { label: 'Start digging by', date: s.startBy, source: 'estimate' };
   if (s.noExpiryRule) return { label: 'Expires', text: 'No fixed expiry' };
   return { label: 'Last valid day', text: 'Enter from ticket' };
 }

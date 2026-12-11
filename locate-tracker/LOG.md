@@ -1,5 +1,31 @@
 # Locate Tracker: log (newest first)
 
+## 2026-12-11: iteration 3, 13 states, start windows as their own rule
+Shipped:
+- Added Illinois, New York, Michigan, Virginia, Washington (13 states now). Every rule is still
+  "search excerpt, pending official text", with source and check date.
+  - IL: 48 hours' notice (counted on working days only, the cautious reading), must start within
+    14 days, 28-day life.
+  - NY: 2-10 working days' notice, must start within 10 working days. Ticket life after work starts
+    is unverified, so the app asks for the date on the ticket.
+  - MI: 72 hours' notice, start within 14 days of the ticket's start date, 21-day life (180 days for
+    long jobs), 48-inch "caution zone".
+  - VA: 3 working days (VA811 guidance), 15 working days' life (Va. Code 56-265.17), 24-inch zone.
+  - WA: 2-10 business days' notice, marks expire 45 calendar days after notice (RCW 19.122.030).
+- "Must start within N days" is now its own rule (`startWindow`), alongside the ticket life. Ohio
+  now uses it too. The app shows "Start digging by" until "Digging has started" is ticked.
+- FL: added Sunshine 811 HPSI page as a second source for the 30-day life. Renewal timing is still
+  unverified; I found no official Sunshine 811 renewal guidance.
+- The state index is now a 4-column comparison table that stays readable at 390px.
+- Tests: 27 unit/server, 50 Playwright checks, all passing.
+
+Next:
+- Check the center URLs I haven't confirmed: illinois1call.com (JULIE), washington811.com.
+- Still open: renewal timing (FL, MI, VA, WA), positive response (OH, AZ, PA, IL, NY, VA, WA),
+  tolerance zone (IL, WA), NY ticket life after start, per-state holiday lists.
+- More states: CO, NJ, IN, TN, MO, MN, WI, MA, MD, SC, AL, LA.
+- "What is positive response" explainer page; per-state FAQ blocks for long-tail queries.
+
 ## 2026-12-11: iteration 2, three more states, NC ticket life, start windows
 Shipped:
 - Added Ohio, Arizona, Pennsylvania (8 states now). All rules still "search excerpt, pending

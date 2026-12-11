@@ -93,6 +93,7 @@ export const STATES = {
       sources: [
         { title: 'Fla. Stat. § 556.105 (flsenate.gov)', url: 'https://m.flsenate.gov/statutes/556.105' },
         { title: 'Sunshine 811: Excavator instructions', url: 'https://sunshine811.com/excavator-instructions' },
+        { title: 'Sunshine 811: HPSI records (expiration = 30 calendar days after request)', url: 'https://sunshine811.com/hpsi-records-research' },
       ],
     },
     renew: {
@@ -270,8 +271,13 @@ export const STATES = {
       text: 'HB 227 replaced the old "no more than 10 working days ahead" rule with a requirement to start work within 16 calendar days of notifying OHIO811.',
       sources: [{ title: 'OHIO811: Understanding HB 227', url: 'https://oups.org/wp-content/uploads/2026/03/Understanding-HB-227_Summary-Outline_03182026.pdf' }],
     },
+    startWindow: {
+      kind: 'calendarDays', n: 16, status: 'excerpt',
+      text: 'Excavation must begin within 16 calendar days of notifying OHIO811, or you must notify again.',
+      sources: [{ title: 'OHIO811 FAQ: When does an 811 ticket expire in Ohio?', url: 'https://oups.org/faq-items/when-does-an-811-ticket-expire-in-ohio/' }],
+    },
     life: {
-      kind: 'startWithin', n: 16, from: 'notified', status: 'excerpt',
+      kind: 'none', from: 'notified', status: 'excerpt',
       text: 'If excavation does not begin within 16 calendar days of notification, stop and notify OHIO811 again. Once work has started, the ticket stays good while the markings last; if markings are destroyed or removed before the project is done, the ticket is no longer valid and you must notify again (ORC 3781.31(B)).',
       sources: [
         { title: 'OHIO811 FAQ: When does an 811 ticket expire in Ohio?', url: 'https://oups.org/faq-items/when-does-an-811-ticket-expire-in-ohio/' },
@@ -373,6 +379,202 @@ export const STATES = {
       text: '18 inches (per a 2017 federal summary of Act 287).',
       sources: [{ title: 'PHMSA Pennsylvania state law summary (2017)', url: 'https://primis.phmsa.dot.gov/Comm/StateDamagePrevention/State%20DP%20Law%20Summary/Pennsylvania%20State_DP_Law_Summary_%2020170807.pdf' }],
     },
+    conflicts: [],
+  },
+  IL: {
+    code: 'IL',
+    name: 'Illinois',
+    slug: 'illinois',
+    center: 'JULIE (outside Chicago) / Chicago 811 (city of Chicago)',
+    centerUrl: 'https://www.illinois1call.com/',
+    tz: 'America/Chicago',
+    holidays: CAUTIOUS_HOLIDAYS,
+    wait: {
+      kind: 'businessHours', n: 48, status: 'excerpt',
+      text: 'Notify at least 48 hours, and no more than 14 calendar days, before you start. This tool does not count weekends or holidays toward the 48 hours, which can only make the start later.',
+      sources: [
+        { title: 'Illinois Commerce Commission: Call 811 before digging', url: 'https://www2.illinois.gov/IISNews/23114-ICC_Reminds_Illinoisans_Call_811_before_Digging.pdf' },
+        { title: '220 ILCS 50 (Justia copy)', url: 'https://law.justia.com/codes/illinois/chapter-220/act-220-ilcs-50/' },
+      ],
+    },
+    maxAdvance: {
+      kind: 'calendarDays', n: 14, status: 'excerpt',
+      text: 'No more than 14 calendar days before the start of excavation.',
+      sources: [{ title: 'Illinois Commerce Commission: Call 811 before digging', url: 'https://www2.illinois.gov/IISNews/23114-ICC_Reminds_Illinoisans_Call_811_before_Digging.pdf' }],
+    },
+    startWindow: {
+      kind: 'calendarDays', n: 14, status: 'excerpt',
+      text: 'The project must begin within 14 calendar days of the call.',
+      sources: [{ title: 'Illinois Commerce Commission: Call 811 before digging', url: 'https://www2.illinois.gov/IISNews/23114-ICC_Reminds_Illinoisans_Call_811_before_Digging.pdf' }],
+    },
+    life: {
+      kind: 'calendarDays', n: 28, from: 'notified', status: 'excerpt',
+      text: 'A locate request has a 28-day life. Marks stay valid for the life of the ticket or until they can no longer be seen.',
+      sources: [
+        { title: 'Illinois Commerce Commission: Call 811 before digging', url: 'https://www2.illinois.gov/IISNews/23114-ICC_Reminds_Illinoisans_Call_811_before_Digging.pdf' },
+        { title: 'PHMSA Illinois state law summary (2017)', url: 'https://primis.phmsa.dot.gov/Comm/StateDamagePrevention/State%20DP%20Law%20Summary/Illinois%20State_DP_Law_Summary_%2020170807.pdf' },
+      ],
+    },
+    renew: {
+      kind: 'byExpiry', status: 'excerpt',
+      text: 'If the project will run past 28 calendar days, give a subsequent notice, which gives another 28 days.',
+      sources: [{ title: '220 ILCS 50 (2005 Justia copy)', url: 'https://law.justia.com/codes/illinois/2005/chapter23/1286.html' }],
+    },
+    positiveResponse: { status: 'unverified', text: 'Not yet verified for Illinois.', sources: [] },
+    tolerance: { status: 'unverified', text: 'Not yet verified for Illinois.', sources: [] },
+    conflicts: [],
+  },
+
+  NY: {
+    code: 'NY',
+    name: 'New York',
+    slug: 'new-york',
+    center: 'UDig NY (upstate) / 811 NYC & Long Island',
+    centerUrl: 'https://udigny.org/',
+    tz: 'America/New_York',
+    holidays: CAUTIOUS_HOLIDAYS,
+    wait: {
+      kind: 'fullWorkingDays', n: 2, excludeNoticeDay: true, status: 'excerpt',
+      text: 'Place a location request at least 2 working days, and no more than 10 working days, before excavation starts (weekends and holidays not counted).',
+      sources: [
+        { title: 'UDig NY Excavator Manual (2024)', url: 'https://udigny.org/wp-content/uploads/2022/03/ExcavatorManual_English_2024web.pdf' },
+        { title: 'NY PSC: 16 NYCRR Part 753 booklet (2025)', url: 'https://dps.ny.gov/system/files/documents/2025/06/ss753-booklet-2025.05.09-update.pdf' },
+      ],
+    },
+    maxAdvance: {
+      kind: 'workingDays', n: 10, status: 'excerpt',
+      text: 'No more than 10 working days before excavation starts.',
+      sources: [{ title: 'UDig NY Excavator Manual (2024)', url: 'https://udigny.org/wp-content/uploads/2022/03/ExcavatorManual_English_2024web.pdf' }],
+    },
+    startWindow: {
+      kind: 'workingDays', n: 10, status: 'excerpt',
+      text: 'Work must begin within 10 working days or the request is no longer valid; past the start date you need a new location request. (This tool counts the 10 days from your call, skipping weekends only, so its date is never late.)',
+      sources: [
+        { title: 'NYC DDC Damage Prevention Seminar (2024)', url: 'https://www.nyc.gov/assets/ddc/downloads/publications/2024DamagePreventionSeminar.pdf' },
+        { title: 'UDig NY Excavator Manual (2024)', url: 'https://udigny.org/wp-content/uploads/2022/03/ExcavatorManual_English_2024web.pdf' },
+      ],
+    },
+    life: {
+      kind: 'unverified', status: 'unverified',
+      text: 'How long a request stays valid once work has started is not verified yet. Use the dates on your ticket.',
+      sources: [],
+    },
+    renew: { kind: 'unverified', status: 'unverified', text: 'Not yet verified.', sources: [] },
+    positiveResponse: { status: 'unverified', text: 'Not yet verified for New York.', sources: [] },
+    tolerance: {
+      status: 'excerpt',
+      text: '24 inches (per a 2017 federal summary of 16 NYCRR 753). Not yet confirmed in the current rule text.',
+      sources: [{ title: 'PHMSA New York state law summary (2017)', url: 'https://primis.phmsa.dot.gov/comm/StateDamagePrevention/State%20DP%20Law%20Summary/New%20York%20State_DP_Law_Summary_%2020170807.pdf' }],
+    },
+    conflicts: [],
+  },
+
+  MI: {
+    code: 'MI',
+    name: 'Michigan',
+    slug: 'michigan',
+    center: 'MISS DIG 811',
+    centerUrl: 'https://www.missdig811.org/',
+    tz: 'America/Detroit',
+    holidays: CAUTIOUS_HOLIDAYS,
+    wait: {
+      kind: 'businessHours', n: 72, status: 'excerpt',
+      text: 'The law requires a dig notice at least 72 hours, and no more than 14 calendar days, before excavation; MISS DIG describes a normal ticket as marked within 3 business days. This tool counts 72 hours on working days only (weekends and holidays skipped).',
+      sources: [
+        { title: 'MISS DIG Act, 2013 PA 174 (legislature.mi.gov)', url: 'https://www.legislature.mi.gov/documents/mcl/archive/2026/September/mcl-Act-174-of-2013.pdf' },
+        { title: 'MISS DIG 811: Homeowners introduction', url: 'https://www.missdig811.org/homeowners/introduction.html' },
+      ],
+    },
+    maxAdvance: {
+      kind: 'calendarDays', n: 14, status: 'excerpt',
+      text: 'No more than 14 calendar days before the start of excavation.',
+      sources: [{ title: 'MISS DIG Act, 2013 PA 174 (legislature.mi.gov)', url: 'https://www.legislature.mi.gov/documents/mcl/archive/2026/September/mcl-Act-174-of-2013.pdf' }],
+    },
+    startWindow: {
+      kind: 'calendarDays', n: 14, status: 'excerpt',
+      text: 'Excavation must begin within 14 calendar days of the dig start date on the ticket, or you need a new ticket. (This tool counts from your call date, which is never later.)',
+      sources: [{ title: 'MISS DIG 811: Homeowners introduction', url: 'https://www.missdig811.org/homeowners/introduction.html' }],
+    },
+    life: {
+      kind: 'calendarDays', n: 21, from: 'startDate', status: 'excerpt',
+      text: 'A ticket is valid for 21 days from the start date on the ticket (180 days if the notice says the work will take longer than 21 days). This tool counts from your call date, which is on or before the start date, so its date can only be early.',
+      sources: [{ title: 'MISS DIG Act, 2013 PA 174 (legislature.mi.gov)', url: 'https://www.legislature.mi.gov/documents/mcl/archive/2026/September/mcl-Act-174-of-2013.pdf' }],
+    },
+    renew: { kind: 'byExpiry', status: 'unverified', text: 'Renewal timing not yet verified. Get a new ticket before the 21 days run out if work continues.', sources: [] },
+    positiveResponse: {
+      status: 'excerpt',
+      text: 'Use the positive response system to see whether every facility owner on the ticket has responded. For any "Has Not Responded" or "Not Complete", ask MISS DIG for help before digging near those lines.',
+      sources: [{ title: 'MISS DIG Act, 2013 PA 174 (legislature.mi.gov)', url: 'https://www.legislature.mi.gov/documents/mcl/archive/2026/September/mcl-Act-174-of-2013.pdf' }],
+    },
+    tolerance: {
+      status: 'excerpt',
+      text: 'Michigan uses a "caution zone": 48 inches on either side of the marks. More than 4 feet from the marks is a safe zone where power equipment may be used without exposing the line.',
+      sources: [
+        { title: 'MISS DIG Act, 2013 PA 174 (legislature.mi.gov)', url: 'https://www.legislature.mi.gov/documents/mcl/archive/2026/September/mcl-Act-174-of-2013.pdf' },
+        { title: 'MISS DIG 811: Homeowners introduction', url: 'https://www.missdig811.org/homeowners/introduction.html' },
+      ],
+    },
+    conflicts: [],
+  },
+
+  VA: {
+    code: 'VA',
+    name: 'Virginia',
+    slug: 'virginia',
+    center: 'Virginia 811',
+    centerUrl: 'https://va811.com/',
+    tz: 'America/New_York',
+    holidays: CAUTIOUS_HOLIDAYS,
+    wait: {
+      kind: 'fullWorkingDays', n: 3, excludeNoticeDay: true, status: 'excerpt',
+      text: 'Virginia 811 advises requesting your ticket at least 3 working days before you plan to dig. (The statute section itself has not been read yet.)',
+      sources: [{ title: 'Virginia 811: Excavator FAQ', url: 'https://va811.com/excavators/questions-from-excavators/' }],
+    },
+    maxAdvance: { status: 'unverified', text: 'Not yet verified.', sources: [] },
+    life: {
+      kind: 'workingDays', n: 15, from: 'notified', status: 'excerpt',
+      text: 'A notice is valid for 15 working days from 7:00 a.m. on the next working day after the request, or 15 working days after a scheduled excavation date given to the center, whichever is later. This tool counts weekdays only (holidays not skipped), so its date is never late.',
+      sources: [{ title: 'Va. Code § 56-265.17 (law.lis.virginia.gov)', url: 'https://law.lis.virginia.gov/vacode/title56/chapter10.3/section56-265.17/' }],
+    },
+    renew: { kind: 'byExpiry', status: 'unverified', text: 'Renewal timing not yet verified. Get a new ticket before the 15 working days run out if work continues.', sources: [] },
+    positiveResponse: { status: 'unverified', text: 'Not yet verified for Virginia.', sources: [] },
+    tolerance: {
+      status: 'excerpt',
+      text: '2 feet (24 inches) on either side of the marked location of the line.',
+      sources: [
+        { title: 'Va. Code § 56-265.24 (law.lis.virginia.gov)', url: 'https://law.lis.virginia.gov/vacode/title56/chapter10.3' },
+        { title: 'PHMSA Virginia state law summary (2017)', url: 'https://primis.phmsa.dot.gov/comm/StateDamagePrevention/State%20DP%20Law%20Summary/Virginia%20State_DP_Law_Summary_%2020170807.pdf' },
+      ],
+    },
+    conflicts: [],
+  },
+
+  WA: {
+    code: 'WA',
+    name: 'Washington',
+    slug: 'washington',
+    center: 'Washington 811',
+    centerUrl: 'https://www.washington811.com/',
+    tz: 'America/Los_Angeles',
+    holidays: CAUTIOUS_HOLIDAYS,
+    wait: {
+      kind: 'fullWorkingDays', n: 2, excludeNoticeDay: true, status: 'excerpt',
+      text: 'Notify the one-number locator service at least 2 business days, and no more than 10 business days, before the scheduled work. Operators have 2 business days to locate.',
+      sources: [{ title: 'RCW 19.122.030 (app.leg.wa.gov)', url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=19.122.030' }],
+    },
+    maxAdvance: {
+      kind: 'businessDays', n: 10, status: 'excerpt',
+      text: 'No more than 10 business days before the scheduled work.',
+      sources: [{ title: 'RCW 19.122.030 (app.leg.wa.gov)', url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=19.122.030' }],
+    },
+    life: {
+      kind: 'calendarDays', n: 45, from: 'notified', status: 'excerpt',
+      text: 'Utility markings expire 45 calendar days from the date you notified the locator service.',
+      sources: [{ title: 'RCW 19.122.030 (app.leg.wa.gov)', url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=19.122.030' }],
+    },
+    renew: { kind: 'byExpiry', status: 'unverified', text: 'Renewal timing not yet verified. Request a new locate before the 45 days run out if work continues.', sources: [] },
+    positiveResponse: { status: 'unverified', text: 'Not yet verified for Washington.', sources: [] },
+    tolerance: { status: 'unverified', text: 'Not yet verified for Washington.', sources: [] },
     conflicts: [],
   },
 };

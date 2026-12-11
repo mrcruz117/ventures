@@ -18,7 +18,7 @@ if (root) {
       <div class="dates">
         <div><b>Earliest dig start</b>${r.start ? fdt(r.start) : 'Not verified yet'}</div>
         <div><b>Renew by</b>${r.renewBy ? fmtDate(r.renewBy) : st.renew.kind === 'none' ? 'No scheduled renewal' : 'Use date on ticket'}</div>
-        ${(() => { const e = endDate({ ...r, expirySource: 'estimate', noExpiryRule: st.life.kind === 'none' }); return `<div><b>${e.label}</b>${e.date ? fmtDate(e.date) : e.text}</div>`; })()}
+        ${(() => { const e = endDate({ ...r, expirySource: 'estimate', noExpiryRule: st.life.kind === 'none' }); const both = e.label === 'Start digging by' && r.lastValidDay; return `<div><b>${e.label}</b>${e.date ? fmtDate(e.date) : e.text}</div>${both ? `<div><b>Last valid day</b>${fmtDate(r.lastValidDay)}</div>` : ''}`; })()}
       </div>
       <p class="note">Estimate from the rules below, read on the cautious side. The dates printed on your ticket control. You still need every utility's positive response before digging.</p>`;
   };

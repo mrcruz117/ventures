@@ -84,6 +84,7 @@ ${example(st)}
 <table class="rules">
 ${ruleRow('Wait before digging', st.wait)}
 ${ruleRow('How early you can call', st.maxAdvance)}
+${st.startWindow ? ruleRow('Must start digging within', st.startWindow) : ''}
 ${ruleRow('Ticket life / expiration', st.life)}
 ${ruleRow('Renewal', st.renew)}
 ${ruleRow('Positive response', st.positiveResponse)}
@@ -110,11 +111,12 @@ ${ruleRow('Tolerance zone', st.tolerance)}
 function statesIndex() {
   const rows = STATE_LIST.map((st) => `<tr><th><a href="/states/${st.slug}.html">${esc(st.name)}</a></th>
     <td>${esc(st.wait.status === 'unverified' ? 'Not verified' : st.wait.kind === 'businessHours' ? `${st.wait.n} hours (excl. weekends/holidays)` : `${st.wait.n} full working days`)}</td>
-    <td>${esc(lifeSummary(st))}${st.conflicts.length ? ' <span class="tag conflict">disputed</span>' : ''}</td></tr>`).join('');
+    <td>${esc(st.startWindow ? `${st.startWindow.n} ${st.startWindow.kind === 'workingDays' ? 'working' : 'calendar'} days` : '—')}</td>
+    <td>${esc(st.life.kind === 'none' ? 'No fixed expiry' : lifeSummary(st))}${st.conflicts.length ? ' <span class="tag conflict">disputed</span>' : ''}</td></tr>`).join('');
   const body = `
 <h1>811 ticket rules by state</h1>
 <p class="lede">Wait times and ticket expiration for each state, with the source for every rule. More states coming.</p>
-<table class="rules"><tr><th>State</th><th>Wait before digging</th><th>Ticket life</th></tr>${rows}</table>
+<table class="rules cmp"><tr><th>State</th><th>Wait before digging</th><th>Must start within</th><th>Ticket life</th></tr>${rows}</table>
 <p><a href="/states/tolerance-zones.html">Compare tolerance zones by state →</a></p>
 <p class="note">Rules checked ${CHECKED_DATE}. Most are confirmed from search excerpts of the statute or one-call center pages, and are being re-checked against the full official text. Each state page shows the status of every rule.</p>`;
   return page({ title: '811 ticket expiration and wait times by state', description: 'How long an 811 locate ticket is good for, and how long to wait before digging, state by state, with sources.', path: '/states/', body });

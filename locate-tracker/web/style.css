@@ -71,3 +71,8 @@ footer { max-width: 880px; margin: 32px auto; padding: 0 16px; color: var(--mute
 header.top .logo { white-space: nowrap; }
 header.top nav { align-items: center; }
 @media (max-width: 560px) { .hide-sm { display: none; } header.top nav { gap: 10px; font-size: 14px; } }
+@media (max-width: 560px) {
+  table.rules.cmp { font-size: 13px; }
+  table.rules.cmp th, table.rules.cmp td { display: table-cell; width: auto; padding: 8px 4px; border-top: 1px solid var(--line); }
+}
+table.rules.cmp th { width: auto; }
