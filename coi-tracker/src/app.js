@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { extractPdf } from './extract.js';
 import { vendorsFromCsv } from './csv.js';
 import { aiEnabled, aiExtract, merge, normalize } from './ai.js';
-import { stripeEnabled, checkoutSession, portalSession, verifyWebhook } from './stripe.js';
+import { stripeEnabled, checkoutSession, portalSession, verifyWebhook, cancelSubscriptions } from './stripe.js';
 import { evaluate, DEFAULT_REQUIREMENTS, FIELD_LABELS, STATUS_LABEL, fmtDate } from '../web/js/compliance.js';
 
 const WEB = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'web');
@@ -55,7 +55,7 @@ export function createApp({ db, today = () => new Date().toISOString().slice(0, 
     latestCert: db.prepare('SELECT id, vendor_id, fields, method, filename, reviewed, uploaded, source FROM certs WHERE vendor_id = ? ORDER BY id DESC LIMIT 1'),
     certs: db.prepare('SELECT id, vendor_id, fields, method, filename, reviewed, uploaded, source, pdf IS NOT NULL AS has_pdf FROM certs WHERE vendor_id = ? ORDER BY id DESC'),
     cert: db.prepare('SELECT * FROM certs WHERE id = ? AND account_id = ?'),
-    vendorCount: db.prepare('SELECT COUNT(*) AS n FROM vendors WHERE account_id = ?'),
+    vendorCount: db.prepare('SELECT COUNT(*) AS n FROM vendors WHERE account_id = ? AND is_sample = 0'),
   };
 
   const limitsFor = acct => {
@@ -173,7 +173,10 @@ export function createApp({ db, today = () => new Date().toISOString().slice(0, 
   route('POST', '/api/account/delete', true, async (req, res, acct) => {
     const { password } = await readJson(req);
     if (!checkPw(String(password || ''), acct.pw_hash)) throw new HttpError(403, 'Password is wrong.');
-    if (stripeEnabled() && acct.plan === 'pro') throw new HttpError(409, 'Cancel your Pro subscription under Billing first, then delete the account.');
+    if (stripeEnabled() && acct.stripe_customer) {
+      try { await cancelSubscriptions(acct.stripe_customer); }
+      catch (e) { console.error('Stripe cancel failed:', e.message); throw new HttpError(409, 'We could not cancel your subscription automatically. Cancel it under Billing, then delete the account.'); }
+    }
     db.prepare('DELETE FROM accounts WHERE id = ?').run(acct.id);
     res.setHeader('Set-Cookie', 'sid=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0');
     return { ok: true };
@@ -348,6 +351,31 @@ export function createApp({ db, today = () => new Date().toISOString().slice(0, 
     if (!r.changes) throw new HttpError(404, 'Document not found.');
     return { ok: true };
   });
+
+
+  // ---- sample data so a new visitor sees a full dashboard ----
+  function addDays(iso, n) { const d = new Date(iso + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
+  route('POST', '/api/sample', true, (req, res, acct) => {
+    const t = today();
+    const base = { gl_occ: 1000000, gl_agg: 2000000, gl_addl: true, gl_subr: true, auto_csl: 1000000, wc_el: 1000000 };
+    const exp = n => ({ gl_exp: addDays(t, n), auto_exp: addDays(t, n), wc_exp: addDays(t, n), gl_eff: addDays(t, n - 365) });
+    const rows = [
+      ['Sample: Bright Line Electric', 'Electrical', { ...base, ...exp(200) }],
+      ['Sample: Delta Plumbing', 'Plumbing', { ...base, ...exp(-12) }],
+      ['Sample: Quick Paint Co', 'Painting', { ...base, ...exp(150), gl_occ: 500000, gl_addl: false }],
+      ['Sample: Summit Roofing', 'Roofing', { ...base, ...exp(18) }],
+      ['Sample: Oak Street Drywall', 'Drywall', null],
+      ['Sample: Northside HVAC', 'HVAC', { ...base, ...exp(300) }],
+    ];
+    if (db.prepare('SELECT COUNT(*) n FROM vendors WHERE account_id = ? AND is_sample = 1').get(acct.id).n) return { added: 0 };
+    const ins = db.prepare("INSERT INTO vendors (account_id, name, trade, email, is_sample, notes) VALUES (?, ?, ?, 'office@example.com', 1, 'Sample vendor. Remove sample data from the dashboard when you are done exploring.')");
+    for (const [name, trade, fields] of rows) {
+      const id = Number(ins.run(acct.id, name, trade).lastInsertRowid);
+      if (fields) { const cid = saveCert(acct, id, { insured: name.replace('Sample: ', ''), ...fields }, 'sample', null, null); db.prepare('UPDATE certs SET reviewed = 1 WHERE id = ?').run(cid); }
+    }
+    return { added: rows.length };
+  });
+  route('DELETE', '/api/sample', true, (req, res, acct) => ({ removed: Number(db.prepare('DELETE FROM vendors WHERE account_id = ? AND is_sample = 1').run(acct.id).changes) }));
 
   // ---- chase list: everyone who needs a request, with upload links ready ----
   const ensureToken = v => {

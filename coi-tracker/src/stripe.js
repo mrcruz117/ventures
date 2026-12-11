@@ -3,11 +3,11 @@ import crypto from 'node:crypto';
 
 export const stripeEnabled = () => Boolean(process.env.STRIPE_SECRET_KEY && process.env.STRIPE_PRICE_ID);
 
-async function call(pathname, params) {
+async function call(pathname, params, method = 'POST') {
   const res = await fetch('https://api.stripe.com/v1/' + pathname, {
-    method: 'POST',
+    method,
     headers: { Authorization: 'Bearer ' + process.env.STRIPE_SECRET_KEY, 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: new URLSearchParams(params).toString(),
+    body: method === 'GET' ? undefined : new URLSearchParams(params).toString(),
   });
   const json = await res.json();
   if (!res.ok) throw new Error(json?.error?.message || 'Stripe error');
@@ -44,4 +44,12 @@ export function verifyWebhook(rawBody, header, secret, toleranceSec = 300, now =
   const ok = sigs.some(s => s.length === expected.length && crypto.timingSafeEqual(Buffer.from(s), Buffer.from(expected)));
   if (!ok) return null;
   try { return JSON.parse(rawBody); } catch { return null; }
+}
+
+/** Cancel every active/trialing/past_due subscription for a customer immediately. Throws on failure. */
+export async function cancelSubscriptions(customer) {
+  const list = await call('subscriptions?' + new URLSearchParams({ customer, status: 'all', limit: '100' }), null, 'GET');
+  const live = (list.data || []).filter(s => ['active', 'trialing', 'past_due', 'unpaid', 'incomplete'].includes(s.status));
+  for (const sub of live) await call('subscriptions/' + encodeURIComponent(sub.id), {}, 'DELETE');
+  return live.length;
 }

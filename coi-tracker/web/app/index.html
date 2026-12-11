@@ -42,13 +42,14 @@
         <a class="btn ghost" href="/api/export.csv" id="exportCsv">Export CSV</a>
       </div>
     </div>
+    <div id="sampleBar"></div>
     <div id="weekly"></div>
     <div class="stats" id="stats"></div>
     <div class="toolbar"><div style="display:flex;gap:8px;flex-wrap:wrap;flex:1"><input id="search" type="search" placeholder="Search vendors" aria-label="Search vendors" style="max-width:320px"><select id="projFilter" aria-label="Filter by project" style="max-width:240px" class="hidden"></select></div><span class="muted" id="planInfo"></span></div>
     <div id="empty" class="card hidden" style="text-align:center">
       <h2 style="margin-top:0">Add your first vendor</h2>
       <p class="muted">Add a subcontractor or vendor, upload the certificate of insurance PDF they sent you, and we'll check it against your requirements.</p>
-      <button class="btn" id="addVendor2">+ Add vendor</button>
+      <div class="cta-row" style="justify-content:center"><button class="btn" id="addVendor2">+ Add vendor</button><button class="btn secondary" id="loadSample">Explore with sample vendors</button></div>
       <p class="hint">Already tracking subs in a spreadsheet? Use <strong>Import CSV</strong> above (<a href="/tools/coi-tracking-spreadsheet">template and column names</a>).</p>
     </div>
     <table class="list" id="vtable">

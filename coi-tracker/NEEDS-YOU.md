@@ -21,5 +21,6 @@ Things only MC can do. Ordered by unblock value.
 7. **Email provider (later).** To send expiration digests automatically we need a transactional
    email service account (e.g. Postmark, Resend, SES) and a sending domain. Until then everything is
    draft-and-copy from the user's own mailbox.
-8. **Legal pages.** Terms of service and privacy policy reviewed by someone qualified before taking
+8. **Legal pages.** Drafts exist at /privacy and /terms (marked DRAFT, with placeholders for company
+   name, contact, refunds, liability). Have someone qualified review and complete them before taking
    money (we store customers' vendors' insurance PDFs).

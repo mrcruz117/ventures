@@ -88,6 +88,9 @@ async function loadVendors() {
   const todo = c.expired + c.noncompliant + c.missing + c.expiring;
   $('#openChase').textContent = todo ? `Chase list (${todo})` : 'Chase list';
   renderWeekly();
+  const samples = vendors.filter(v => v.is_sample).length;
+  $('#sampleBar').innerHTML = samples ? `<p class="warn-box">You're looking at ${samples} sample vendors (they don't count toward your plan). Try opening one, drafting a renewal email or the chase list. <button class="btn small ghost" id="clearSample">Remove sample data</button></p>` : '';
+  if ($('#clearSample')) $('#clearSample').onclick = async () => { await api('/api/sample', { method: 'DELETE' }); await loadVendors(); };
   const lim = d.limits.vendors;
   $('#planInfo').dataset.plan = lim != null ? `Free plan: ${total} of ${lim} vendors` : '';
   render();
@@ -118,6 +121,8 @@ function render() {
   $('#vbody').querySelectorAll('[data-open]').forEach(b => b.onclick = () => openVendor(Number(b.dataset.open)));
 }
 $('#search').oninput = render;
+
+$('#loadSample').onclick = async () => { await api('/api/sample', { method: 'POST' }); await loadVendors(); };
 
 // ---------- this week ----------
 function renderWeekly() {

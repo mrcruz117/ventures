@@ -1,5 +1,25 @@
 # Log (newest first)
 
+## 2026-12-11 · Iteration 7: sample data, Stripe cancel-on-delete, draft legal pages
+
+Shipped
+- "Explore with sample vendors" on the empty dashboard: 6 sample vendors covering every status
+  (expired, short limits, missing, expiring, compliant), dated relative to today. They don't count
+  toward the free limit and can be removed in one click.
+- Account deletion now cancels the customer's Stripe subscriptions via the API first; if Stripe
+  fails, deletion is refused with instructions (tested with a mocked Stripe).
+- Draft privacy policy and terms (noindex, big DRAFT banner, placeholders for company/contact/
+  liability) describing exactly what the software stores, incl. the optional AI provider.
+  Linked from the footer as drafts. NEEDS-YOU #8 still applies: get them reviewed.
+- Tests: 33 unit/API + e2e (desktop/390px) incl. sample data load/remove.
+
+Next
+- Onboarding nudge after signup: 3-step checklist (set requirements, add first vendor, send first
+  request) shown until done.
+- Landing page: real product screenshots (generated from the sample dashboard) instead of text-only.
+- Parser hardening with real ACORD 25 samples (NEEDS-YOU #1).
+- Rate limiting on login/signup (brute force) and cleanup of old sessions.
+
 ## 2026-12-11 · Iteration 6: account settings, attention chips, keyboard access
 
 Shipped

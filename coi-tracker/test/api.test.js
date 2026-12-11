@@ -134,7 +134,7 @@ test('webhook signature rejects stale timestamps', () => {
 test('public pages, extract endpoint and static safety', async () => {
   const { call, close } = await start();
   try {
-    for (const p of ['/', '/tools/coi-checker', '/tools/coi-request-letter', '/tools/coi-tracking-spreadsheet', '/downloads/coi-tracking-template.csv', '/guides/how-to-read-an-acord-25', '/guides/certificate-holder-vs-additional-insured', '/guides/waiver-of-subrogation', '/app/', '/sitemap.xml', '/robots.txt']) {
+    for (const p of ['/', '/tools/coi-checker', '/tools/coi-request-letter', '/tools/coi-tracking-spreadsheet', '/downloads/coi-tracking-template.csv', '/guides/how-to-read-an-acord-25', '/guides/certificate-holder-vs-additional-insured', '/guides/waiver-of-subrogation', '/privacy', '/terms', '/app/', '/sitemap.xml', '/robots.txt']) {
       assert.equal((await call('GET', p)).status, 200, p);
     }
     assert.equal((await call('GET', '/nope')).status, 404);
@@ -331,11 +331,41 @@ test('account: change password signs out other sessions; delete removes everythi
   } finally { a.close(); b.close(); }
 });
 
-test('account delete is blocked while a Pro subscription is active', async () => {
+test('account delete cancels Stripe subscriptions first, refuses if that fails', async () => {
   const { call, db, close } = await start({ STRIPE_SECRET_KEY: 'sk', STRIPE_PRICE_ID: 'p' });
+  const realFetch = globalThis.fetch;
+  const stripeCalls = [];
+  let fail = true;
+  globalThis.fetch = async (url, init) => {
+    if (!String(url).startsWith('https://api.stripe.com/')) return realFetch(url, init);
+    stripeCalls.push(`${init.method} ${String(url).replace('https://api.stripe.com/v1/', '')}`);
+    if (fail) return new Response(JSON.stringify({ error: { message: 'boom' } }), { status: 500 });
+    if (init.method === 'GET') return new Response(JSON.stringify({ data: [{ id: 'sub_1', status: 'active' }, { id: 'sub_old', status: 'canceled' }] }));
+    return new Response(JSON.stringify({ id: 'sub_1', status: 'canceled' }));
+  };
   try {
     await call('POST', '/api/signup', { email: 'gc@example.com', password: 'longenough' });
-    db.prepare("UPDATE accounts SET plan = 'pro'").run();
+    db.prepare("UPDATE accounts SET plan = 'pro', stripe_customer = 'cus_1'").run();
     assert.equal((await call('POST', '/api/account/delete', { password: 'longenough' })).status, 409);
+    assert.equal(db.prepare('SELECT COUNT(*) n FROM accounts').get().n, 1);
+    fail = false; stripeCalls.length = 0;
+    assert.equal((await call('POST', '/api/account/delete', { password: 'longenough' })).status, 200);
+    assert.deepEqual(stripeCalls, ['GET subscriptions?customer=cus_1&status=all&limit=100', 'DELETE subscriptions/sub_1']);
+    assert.equal(db.prepare('SELECT COUNT(*) n FROM accounts').get().n, 0);
+  } finally { globalThis.fetch = realFetch; close(); }
+});
+
+test('sample data: loads once, excluded from free limit, removable', async () => {
+  const { call, close } = await start({ STRIPE_SECRET_KEY: 'sk', STRIPE_PRICE_ID: 'p' });
+  try {
+    await call('POST', '/api/signup', { email: 'gc@example.com', password: 'longenough' });
+    assert.equal((await call('POST', '/api/sample')).json.added, 6);
+    assert.equal((await call('POST', '/api/sample')).json.added, 0);
+    const d = (await call('GET', '/api/vendors')).json;
+    assert.deepEqual(d.counts, { ok: 2, expiring: 1, expired: 1, noncompliant: 1, missing: 1 });
+    for (let i = 0; i < 5; i++) assert.equal((await call('POST', '/api/vendors', { name: 'Real ' + i })).status, 200);
+    assert.equal((await call('POST', '/api/vendors', { name: 'Real 6' })).status, 402);
+    assert.equal((await call('DELETE', '/api/sample')).json.removed, 6);
+    assert.equal((await call('GET', '/api/vendors')).json.vendors.length, 5);
   } finally { close(); }
 });

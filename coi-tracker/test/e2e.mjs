@@ -61,6 +61,14 @@ for (const [label, viewport] of [['desktop', { width: 1280, height: 900 }], ['ph
   await page.click('#authBtn');
   await page.waitForSelector('#dash:not(.hidden)');
   check(await page.waitForSelector('#empty:not(.hidden)', { timeout: 5000 }).then(() => true, () => false), `${label}: empty state shown`);
+  await page.click('#loadSample');
+  await page.waitForSelector('#sampleBar .warn-box');
+  check((await page.$$('#vbody tr')).length === 6, `${label}: sample vendors loaded`);
+  check((await page.textContent('#stats')).includes('Expired'), `${label}: sample dashboard has stats`);
+  await shot('sample');
+  await page.click('#clearSample');
+  await page.waitForSelector('#empty:not(.hidden)');
+  check(true, `${label}: sample data removed`);
   await noHScroll('empty dashboard');
   await page.click('#addVendor2');
   await page.fill('#v_name', 'Delta Plumbing');
