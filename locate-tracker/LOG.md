@@ -1,5 +1,26 @@
 # Locate Tracker: log (newest first)
 
+## 2026-12-11: iteration 4, crew share links, positive response
+Shipped:
+- **Share with crew:** the job-site view has a "Share with crew" button that texts or copies a link.
+  The ticket rides inside the link's #fragment, so the crew member needs no app, account or server.
+  They see the same STOP/OK view and can save the ticket to their own phone. Shared links are
+  treated as untrusted: fields are whitelisted and capped, and bad links show a friendly error.
+- Positive response rules added or sourced: IL (since Jan 1, 2026, excavators must confirm in JULIE's
+  system that every utility posted a status; "no show/incomplete" request otherwise), NY (Ticket Check
+  if no email/fax), OH (OHIO811 positive response page), plus extra sources for CA and FL.
+- New SEO page: "811 positive response by state" with a pre-dig checklist.
+- Washington link now goes to the state utility commission page (811 web address unconfirmed:
+  digsafewashington.com vs callbeforeyoudig.com).
+- Tests: 29 unit/server, 60 Playwright checks (incl. share → open in a fresh browser → save), all pass.
+
+Next:
+- Still open: illinois1call.com unconfirmed; renewal timing (FL, MI, VA, WA); positive response
+  (AZ, PA, VA, WA); tolerance zone (IL, WA); NY ticket life after start; holiday lists.
+- More states: CO, NJ, IN, TN, MO, MN, WI, MA, MD, SC, AL, LA.
+- Consider: per-ticket photo of marks (stored on the device), and "days until expiry" push via
+  calendar already works; email reminders need hosting (NEEDS-YOU).
+
 ## 2026-12-11: iteration 3, 13 states, start windows as their own rule
 Shipped:
 - Added Illinois, New York, Michigan, Virginia, Washington (13 states now). Every rule is still

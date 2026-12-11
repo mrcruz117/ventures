@@ -30,7 +30,7 @@ const browser = await chromium.launch();
 let failed = false;
 try {
   for (const vp of [{ name: 'desktop', width: 1280, height: 900 }, { name: 'phone', width: 390, height: 844 }]) {
-    const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height } });
+    const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, permissions: ['clipboard-read', 'clipboard-write'] });
     const page = await ctx.newPage();
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
@@ -67,6 +67,9 @@ try {
     await page.goto(`${base}/states/`);
     await noHScroll('state index');
     if (shots) await page.screenshot({ path: `${shots}/${vp.name}-states.png`, fullPage: true });
+    await page.goto(`${base}/states/positive-response.html`);
+    check((await page.textContent('h1')).includes('positive response'), `${vp.name}: positive response page renders`);
+    await noHScroll('positive response page');
     await page.goto(`${base}/states/tolerance-zones.html`);
     check((await page.textContent('h1')).includes('Tolerance zone'), `${vp.name}: tolerance zone page renders`);
     await noHScroll('tolerance zone page');
@@ -99,6 +102,25 @@ try {
     await page.waitForFunction(() => document.querySelector('.site .big').textContent.includes('All clear'));
     check(true, `${vp.name}: all responses in -> All clear to dig`);
     await noHScroll('job-site view');
+
+    // Share with crew: the link opens in a fresh browser (a crew member's phone).
+    await page.evaluate(() => { delete Navigator.prototype.share; });
+    await page.click('#share-btn');
+    await page.waitForFunction(() => document.getElementById('share-msg').textContent.includes('copied'));
+    const link = await page.evaluate(() => navigator.clipboard.readText());
+    check(/\/app\.html#\/shared\/[A-Za-z0-9_-]+$/.test(link), `${vp.name}: share link copied`);
+    const crew = await browser.newContext({ viewport: { width: vp.width, height: vp.height } });
+    const cp = await crew.newPage();
+    cp.on('pageerror', (e) => errors.push(e.message));
+    await cp.goto(link.replace(/^https?:\/\/[^/]+/, base).replace('/app.html#', '/app.html?now=2026-03-05T08:00#'));
+    await cp.waitForSelector('.site .big');
+    check((await cp.textContent('.site .big')).includes('All clear') && (await cp.textContent('.tnum')).includes('2612345678'), `${vp.name}: crew sees shared ticket`);
+    await cp.click('#save-shared');
+    await cp.waitForSelector('#share-btn');
+    await cp.click('a.note');
+    await cp.waitForSelector('.ticket');
+    check((await cp.$$('.ticket')).length === 1, `${vp.name}: crew saved shared ticket`);
+    await crew.close();
     if (shots) await page.screenshot({ path: `${shots}/${vp.name}-site.png`, fullPage: true });
 
     await page.goto(`${base}/app.html?now=2026-03-17T08:00#/`);

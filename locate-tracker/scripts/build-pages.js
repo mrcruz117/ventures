@@ -117,14 +117,36 @@ function statesIndex() {
 <h1>811 ticket rules by state</h1>
 <p class="lede">Wait times and ticket expiration for each state, with the source for every rule. More states coming.</p>
 <table class="rules cmp"><tr><th>State</th><th>Wait before digging</th><th>Must start within</th><th>Ticket life</th></tr>${rows}</table>
-<p><a href="/states/tolerance-zones.html">Compare tolerance zones by state →</a></p>
+<p><a href="/states/tolerance-zones.html">Compare tolerance zones by state →</a><br><a href="/states/positive-response.html">Positive response rules by state →</a></p>
 <p class="note">Rules checked ${CHECKED_DATE}. Most are confirmed from search excerpts of the statute or one-call center pages, and are being re-checked against the full official text. Each state page shows the status of every rule.</p>`;
   return page({ title: '811 ticket expiration and wait times by state', description: 'How long an 811 locate ticket is good for, and how long to wait before digging, state by state, with sources.', path: '/states/', body });
 }
 
+function compareRows(key) {
+  return STATE_LIST.map((st) => `<tr><th><a href="/states/${st.slug}.html">${esc(st.name)}</a></th><td>${esc(st[key].text)}
+    <div class="src"><span class="tag ${st[key].status}">${STATUS_LABEL[st[key].status]}</span> ${st[key].sources.map((x) => `<a href="${esc(x.url)}" rel="nofollow noopener" target="_blank">${esc(x.title)}</a>`).join(' · ') || 'No source yet'}</div></td></tr>`).join('');
+}
+
+function positiveResponsePage() {
+  const body = `
+<p class="note"><a href="/states/">All states</a> › Positive response</p>
+<h1>811 positive response: how to know every utility has answered before you dig</h1>
+<p class="lede">After you call 811, each utility on your ticket posts a response: marked, clear (no lines in your area), or a problem. "Positive response" is the system that lets you see those answers. In most states you shouldn't dig until every utility on the ticket has responded.</p>
+<h2>What to check before the first shovel</h2>
+<ol>
+  <li>Your waiting period is over (see your state's page).</li>
+  <li>Every utility listed on the ticket has a response. "No response" is not the same as "clear".</li>
+  <li>Marks on the ground match the responses. A utility that says "marked" but left no paint or flags needs a call.</li>
+  <li>If a utility hasn't responded, follow your state's procedure (often: contact the center or the operator) instead of digging.</li>
+</ol>
+<h2>Positive response by state</h2>
+<table class="rules"><tr><th>State</th><th>What the rules say</th></tr>${compareRows('positiveResponse')}</table>
+<div class="card okbox"><p>Locate Tracker keeps a checklist of every utility on each ticket and shows STOP until they've all responded.</p><a class="btn primary" href="/app.html#/new">Track a ticket free</a></div>`;
+  return page({ title: '811 positive response by state: check every utility before you dig', description: 'What 811 positive response is, how to check it, and what each state requires before you dig, with sources.', path: '/states/positive-response.html', body });
+}
+
 function tolerancePage() {
-  const rows = STATE_LIST.map((st) => `<tr><th><a href="/states/${st.slug}.html">${esc(st.name)}</a></th><td>${esc(st.tolerance.text)}
-    <div class="src"><span class="tag ${st.tolerance.status}">${STATUS_LABEL[st.tolerance.status]}</span> ${st.tolerance.sources.map((x) => `<a href="${esc(x.url)}" rel="nofollow noopener" target="_blank">${esc(x.title)}</a>`).join(' · ') || 'No source yet'}</div></td></tr>`).join('');
+  const rows = compareRows('tolerance');
   const body = `
 <p class="note"><a href="/states/">All states</a> › Tolerance zones</p>
 <h1>Tolerance zone by state: how close can you dig to a marked line?</h1>
@@ -148,7 +170,7 @@ function landing() {
 <div class="grid2" style="margin-top:24px">
   <div class="card"><h2 style="margin-top:0">Paste, don't type</h2><p>Forwarded the 811 confirmation email to your phone? Paste it in. Ticket number, dates, address and the list of utilities fill in.</p></div>
   <div class="card"><h2 style="margin-top:0">Knows your state</h2><p>Wait time, ticket life and renewal timing for each state, with the source shown. Dates printed on your ticket always win.</p></div>
-  <div class="card"><h2 style="margin-top:0">Job-site view</h2><p>One big STOP or OK on the phone: ticket number, utilities still pending, tolerance zone, and a button to call 811.</p></div>
+  <div class="card"><h2 style="margin-top:0">Job-site view</h2><p>One big STOP or OK on the phone: ticket number, utilities still pending, tolerance zone, and a button to call 811. Text the ticket to your crew as a link; no app or account needed to open it.</p></div>
   <div class="card"><h2 style="margin-top:0">Reminders on your phone</h2><p>Add start, renew-by and last-day dates to your phone's calendar with alarms, in one tap.</p></div>
 </div>
 <h2>Supported states</h2>
@@ -184,7 +206,8 @@ write('index.html', landing());
 write('states/index.html', statesIndex());
 for (const st of STATE_LIST) write(`states/${st.slug}.html`, statePage(st));
 write('states/tolerance-zones.html', tolerancePage());
-const urls = ['/', '/states/', '/states/tolerance-zones.html', ...STATE_LIST.map((s) => `/states/${s.slug}.html`)];
+write('states/positive-response.html', positiveResponsePage());
+const urls = ['/', '/states/', '/states/tolerance-zones.html', '/states/positive-response.html', ...STATE_LIST.map((s) => `/states/${s.slug}.html`)];
 write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${BASE}${u}</loc><lastmod>${CHECKED_DATE}</lastmod></url>`).join('\n')}\n</urlset>\n`);
 write('robots.txt', `User-agent: *\nAllow: /\nDisallow: /app.html\nSitemap: ${BASE}/sitemap.xml\n`);
 console.log(`built ${urls.length} pages for ${BASE}`);

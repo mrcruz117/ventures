@@ -14,7 +14,7 @@ Things only MC can do. Ordered by unblock value.
    - Ohio, Arizona, Pennsylvania: `codes.ohio.gov`, `oups.org`, `azleg.gov`, `www.arizona811.com`, `www.pa1call.org`
    - Illinois, New York, Michigan, Virginia, Washington: `ilga.gov`, `www.illinois1call.com`, `udigny.org`,
      `dps.ny.gov`, `www.legislature.mi.gov`, `www.missdig811.org`, `law.lis.virginia.gov`, `va811.com`,
-     `app.leg.wa.gov`, `www.washington811.com`
+     `app.leg.wa.gov`, (Washington 811 web address unconfirmed: digsafewashington.com vs callbeforeyoudig.com)
 2. **Ten minutes with one crew.** Show the job-site view to a fence/irrigation/landscape foreman.
    Ask: "how do you track tickets now, and would you pay $19/mo for this?" Also ask them to forward
    you one real ticket email (any state) so the paste parser can be tuned to a real format.

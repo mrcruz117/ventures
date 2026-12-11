@@ -3,6 +3,7 @@ import { STATES, STATE_LIST } from './states.js';
 import { ticketStatus, endDate } from './engine.js';
 import { parseTicket } from './parse.js';
 import { buildIcs } from './ics.js';
+import { encodeTicket, decodeTicket } from './share.js';
 import { fmtDate, fmtDateTime } from './dates.js';
 
 const KEY = 'lt.tickets.v1';
@@ -102,7 +103,7 @@ function downloadIcs(items) {
   a.remove();
 }
 
-const RESP_OPTS = [['pending', 'Pending'], ['marked', 'Marked'], ['clear', 'Clear / no conflict'], ['conflict', 'Problem']];
+const RESP_OPTS = [['pending', 'Pending'], ['marked', 'Marked'], ['clear', 'Clear'], ['conflict', 'Problem']];
 function respRow(r = { name: '', status: 'pending' }) {
   return `<div class="resp"><input aria-label="Utility name" placeholder="Utility (e.g. gas, AT&T)" value="${esc(r.name)}">
     <select aria-label="Response">${RESP_OPTS.map(([v, l]) => `<option value="${v}" ${r.status === v ? 'selected' : ''}>${l}</option>`).join('')}</select>
@@ -215,14 +216,38 @@ function ruleLine(rule) {
 }
 
 function renderSite(id) {
-  const all = load();
-  const t = all.find((x) => x.id === id);
+  const t = load().find((x) => x.id === id);
   if (!t) { location.hash = '#/'; return; }
+  renderSiteView(t, false);
+}
+
+function renderShared(data) {
+  const t = decodeTicket(data);
+  if (!t) {
+    $('#view').innerHTML = '<div class="card"><h1>This share link is broken</h1><p>Ask for the link again, or add the ticket yourself.</p><a class="btn primary" href="#/">Your tickets</a></div>';
+    return;
+  }
+  renderSiteView(t, true);
+}
+
+async function shareTicket(t) {
+  const url = `${location.origin}/app.html#/shared/${encodeTicket(t)}`;
+  const title = `811 ticket ${t.ticketNumber || ''} ${t.job || ''}`.trim();
+  try {
+    if (navigator.share) { await navigator.share({ title, url }); return 'Shared.'; }
+  } catch { /* cancelled: fall back to copy */ }
+  try { await navigator.clipboard.writeText(url); return 'Link copied. Text it to your crew.'; } catch { /* no clipboard */ }
+  window.prompt('Copy this link and send it to your crew:', url);
+  return '';
+}
+
+function renderSiteView(t, shared) {
+  const id = t.id;
   const s = ticketStatus(t, nowFor(t));
   const st = STATES[t.state];
   $('#view').innerHTML = `
     <div class="site">
-      <a href="#/" class="note">← All tickets</a>
+      ${shared ? `<div class="warnbox" style="margin-bottom:8px">Shared ticket, as of when the link was sent. Changes here are not saved. <button class="btn small" id="save-shared">Save to my tickets</button></div>` : '<a href="#/" class="note">← All tickets</a>'}
       <div class="card">
         <span class="badge s-${s.code}">${s.canDig ? 'OK' : 'STOP'}</span>
         <div class="big">${esc(s.label)}</div>
@@ -234,14 +259,15 @@ function renderSite(id) {
           <div><b>Renew by</b>${fmtD(s.renewBy)}</div>
           ${endCell(s)}
         </div>
-        <div class="row"><a class="btn primary" href="tel:811">Call 811</a><a class="btn" href="${esc(st.centerUrl)}" target="_blank" rel="noopener">${esc(st.center.split(' (')[0])} site</a></div>
+        <div class="row"><a class="btn primary" href="tel:811">Call 811</a><a class="btn" href="${esc(st.centerUrl)}" target="_blank" rel="noopener">${esc(st.center.split(' (')[0])} site</a>${shared ? '' : '<button class="btn" id="share-btn">Share with crew</button>'}</div>
+        <div id="share-msg" class="note" aria-live="polite"></div>
       </div>
       <div class="card">
         <h2 style="margin-top:0">Utility responses</h2>
         <div id="site-resps">${(t.responses || []).length ? t.responses.map((r, i) => `
           <div class="resp"><span>${esc(r.name)}</span>
             <select data-i="${i}" aria-label="Response from ${esc(r.name)}">${RESP_OPTS.map(([v, l]) => `<option value="${v}" ${r.status === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div>`).join('')
-            : '<p class="note">No utilities listed. <a href="#/edit/' + encodeURIComponent(t.id) + '">Add them</a> from your ticket.</p>'}</div>
+            : shared ? '<p class="note">No utilities listed.</p>' : '<p class="note">No utilities listed. <a href="#/edit/' + encodeURIComponent(t.id) + '">Add them</a> from your ticket.</p>'}</div>
       </div>
       <div class="card">
         <h2 style="margin-top:0">${esc(st.name)} reminders</h2>
@@ -254,12 +280,23 @@ function renderSite(id) {
     </div>`;
   $('#site-resps').addEventListener('change', (e) => {
     const i = +e.target.dataset.i;
+    if (shared) { t.responses[i].status = e.target.value; renderSiteView(t, true); return; }
     const list = load();
     const tt = list.find((x) => x.id === id);
     tt.responses[i].status = e.target.value;
     save(list);
     renderSite(id);
   });
+  if ($('#share-btn')) $('#share-btn').onclick = async () => { $('#share-msg').textContent = await shareTicket(t); };
+  if ($('#save-shared')) $('#save-shared').onclick = () => {
+    const list = load();
+    const active = withStatus(list).filter((x) => x.s.code !== 'expired').length;
+    if (!license() && active >= FREE_LIMIT) { location.hash = '#/new'; return; }
+    const nid = Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+    list.push({ ...t, id: nid });
+    save(list);
+    location.hash = `#/site/${nid}`;
+  };
 }
 
 function route() {
@@ -268,6 +305,7 @@ function route() {
   if (h === '#/new') renderForm(null);
   else if ((m = /^#\/edit\/(.+)$/.exec(h))) renderForm(decodeURIComponent(m[1]));
   else if ((m = /^#\/site\/(.+)$/.exec(h))) renderSite(decodeURIComponent(m[1]));
+  else if ((m = /^#\/shared\/(.+)$/.exec(h))) renderShared(m[1]);
   else renderList();
   window.scrollTo(0, 0);
 }

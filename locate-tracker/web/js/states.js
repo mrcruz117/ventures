@@ -62,7 +62,10 @@ export const STATES = {
     positiveResponse: {
       status: 'excerpt',
       text: 'Operators respond electronically to the notification center with the status of their obligations (Gov. Code § 4216.3). Check every operator on the ticket has responded before digging.',
-      sources: [{ title: 'Cal. Gov. Code § 4216 definitions (public.law copy)', url: 'https://california.public.law/codes/government_code_section_4216' }],
+      sources: [
+        { title: 'Cal. Gov. Code § 4216 definitions (public.law copy)', url: 'https://california.public.law/codes/government_code_section_4216' },
+        { title: 'USA North 811: Electronic positive response', url: 'https://usanorth811.org/electronic-response' },
+      ],
     },
     tolerance: {
       status: 'excerpt',
@@ -107,6 +110,7 @@ export const STATES = {
       sources: [
         { title: 'Fla. Stat. ch. 556 (flsenate.gov)', url: 'https://flsenate.gov/Laws/Statutes/2022/Chapter556/All' },
         { title: 'Sunshine 811: Member positive response', url: 'https://sunshine811.com/member-positive-response' },
+        { title: 'Sunshine 811: About utility responses', url: 'https://sunshine811.com/about-responses' },
       ],
     },
     tolerance: {
@@ -289,7 +293,11 @@ export const STATES = {
       text: 'No fixed renewal date once work has started. Notify OHIO811 again if you miss the 16-day start window or if the markings are lost.',
       sources: [{ title: 'OHIO811 FAQ: When does an 811 ticket expire in Ohio?', url: 'https://oups.org/faq-items/when-does-an-811-ticket-expire-in-ohio/' }],
     },
-    positiveResponse: { status: 'unverified', text: 'Not yet verified for Ohio.', sources: [] },
+    positiveResponse: {
+      status: 'excerpt',
+      text: 'OHIO811 runs a positive response system where utilities post the status of your ticket. Check it before digging; details on OHIO811\'s positive response page.',
+      sources: [{ title: 'OHIO811: Positive response', url: 'https://oups.org/positive-response/' }],
+    },
     tolerance: {
       status: 'excerpt',
       text: '18 inches, per a 2017 federal summary of ORC 3781.29(D). Not yet confirmed against the current (2026) statute text.',
@@ -420,7 +428,11 @@ export const STATES = {
       text: 'If the project will run past 28 calendar days, give a subsequent notice, which gives another 28 days.',
       sources: [{ title: '220 ILCS 50 (2005 Justia copy)', url: 'https://law.justia.com/codes/illinois/2005/chapter23/1286.html' }],
     },
-    positiveResponse: { status: 'unverified', text: 'Not yet verified for Illinois.', sources: [] },
+    positiveResponse: {
+      status: 'excerpt',
+      text: 'Since January 1, 2026, you must confirm through JULIE\'s positive response system, before digging, that every utility on the notice has posted a status. If one has not responded, you may proceed only after making a "no show" or "incomplete" request through JULIE.',
+      sources: [{ title: 'Illinois Public Act 103-0614 (ilga.gov)', url: 'https://ilga.gov/ftp/Public%20Acts/103/103-0614.htm' }],
+    },
     tolerance: { status: 'unverified', text: 'Not yet verified for Illinois.', sources: [] },
     conflicts: [],
   },
@@ -460,7 +472,11 @@ export const STATES = {
       sources: [],
     },
     renew: { kind: 'unverified', status: 'unverified', text: 'Not yet verified.', sources: [] },
-    positiveResponse: { status: 'unverified', text: 'Not yet verified for New York.', sources: [] },
+    positiveResponse: {
+      status: 'excerpt',
+      text: 'Utilities post a status to your ticket. If you get no email or fax response, check the ticket\'s status (811 NYC & Long Island: Ticket Check, 877-811-7701, or managetickets.com) before starting.',
+      sources: [{ title: '811 NYC & Long Island: positive response', url: 'https://newyork-811.com/?p=17173' }],
+    },
     tolerance: {
       status: 'excerpt',
       text: '24 inches (per a 2017 federal summary of 16 NYCRR 753). Not yet confirmed in the current rule text.',
@@ -553,8 +569,8 @@ export const STATES = {
     code: 'WA',
     name: 'Washington',
     slug: 'washington',
-    center: 'Washington 811',
-    centerUrl: 'https://www.washington811.com/',
+    center: 'Washington 811 (state info: Utilities and Transportation Commission)',
+    centerUrl: 'https://www.utc.wa.gov/node/158',
     tz: 'America/Los_Angeles',
     holidays: CAUTIOUS_HOLIDAYS,
     wait: {
@@ -569,7 +585,7 @@ export const STATES = {
     },
     life: {
       kind: 'calendarDays', n: 45, from: 'notified', status: 'excerpt',
-      text: 'Utility markings expire 45 calendar days from the date you notified the locator service.',
+      text: 'Utility markings expire 45 calendar days from the date you notified the locator service (or when the project ends, if sooner).',
       sources: [{ title: 'RCW 19.122.030 (app.leg.wa.gov)', url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=19.122.030' }],
     },
     renew: { kind: 'byExpiry', status: 'unverified', text: 'Renewal timing not yet verified. Request a new locate before the 45 days run out if work continues.', sources: [] },
