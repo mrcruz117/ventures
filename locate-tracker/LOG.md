@@ -1,5 +1,25 @@
 # Locate Tracker: log (newest first)
 
+## 2026-12-11: iteration 8, 23 states
+Shipped:
+- Added Minnesota, Wisconsin, Massachusetts, Maryland, South Carolina (23 states), all "search
+  excerpt, pending official text" with sources.
+  - MN: 48 hours excl. notice day/weekends/holidays; 14-day life from the stated start; new notice
+    48 business hours before expiry; "Meet" ticket for jobs 1 mile+ (since Aug 2024).
+  - WI: 3 working days; start within 10 calendar days; re-notify if work stops >10 days; 18-inch zone.
+  - MA: 72 business hours; ticket 30 days (conflict: 2017 federal summary says no expiry while
+    digging continues; uses 30); 18-inch zone.
+  - MD: start date 3-12 business days after the ticket; valid 12 business days after the start date
+    (2026 statute text); owners respond within 2 business days.
+  - SC: 3 full working days; valid 15 working days from start; zone = half diameter + 24 in (2012 Act).
+- Engine: `countBaseDay` for working-day lives that count the start day as day 1 (SC).
+- Tests: 35 unit/server, 80 Playwright checks, all passing.
+
+Next:
+- More states: AL, LA, KY, OK, OR, UT, NV, IA, KS, AR, MS, CT.
+- Open rule items (renewal timing, positive response, tolerance zones, holidays).
+- Printable one-page ticket sheet for the truck; emergency-ticket note per state.
+
 ## 2026-12-11: iteration 7, works offline, installable, today summary
 Shipped:
 - **Offline / installable (PWA):** manifest, app icon (SVG + 180/192/512 PNG), and a service worker

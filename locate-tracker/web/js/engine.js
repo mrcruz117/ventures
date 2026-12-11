@@ -72,7 +72,9 @@ export function lastValidDay(state, notifiedAt) {
     // earliest possible expiry, which is the safe direction for a ticket life.
     let d = startOfDay(base);
     let counted = 0;
-    while (counted < l.n) {
+    // countBaseDay: "valid N working days from the start" with the start day as day 1 (earlier).
+    const n = l.countBaseDay ? l.n - 1 : l.n;
+    while (counted < n) {
       d = addDays(d, 1);
       if (dow(d) !== 0 && dow(d) !== 6) counted++;
     }

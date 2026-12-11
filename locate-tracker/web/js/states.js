@@ -797,6 +797,209 @@ export const STATES = {
     },
     conflicts: ['Notice period: 3 working days (Missouri One Call manual, MoDOT) vs 2 working days (2017 federal summary). The calculator uses 3.'],
   },
+  MN: {
+    code: 'MN',
+    name: 'Minnesota',
+    slug: 'minnesota',
+    center: 'Gopher State One Call',
+    centerUrl: 'https://www.gopherstateonecall.org/',
+    tz: 'America/Chicago',
+    holidays: CAUTIOUS_HOLIDAYS,
+    wait: {
+      kind: 'fullWorkingDays', n: 2, excludeNoticeDay: true, status: 'excerpt',
+      text: 'Notify at least 48 hours before digging, excluding the day of notification, Saturdays, Sundays and holidays, and no more than 14 calendar days before. Jobs one mile or longer need an on-site "Meet" ticket first (since Aug. 1, 2024).',
+      sources: [
+        { title: 'Minn. Stat. § 216D.04 (2025, revisor.mn.gov)', url: 'https://www.revisor.mn.gov/statutes/?id=216D.04' },
+        { title: 'MN DPS Office of Pipeline Safety: Alert Notice 01-2026', url: 'https://dps.mn.gov/divisions/ops/pipeline-operators/policies/alert-notices/al-01-2026' },
+      ],
+    },
+    maxAdvance: {
+      kind: 'calendarDays', n: 14, status: 'excerpt',
+      text: 'No more than 14 calendar days before beginning.',
+      sources: [{ title: 'Minn. Stat. § 216D.04 (2025, revisor.mn.gov)', url: 'https://www.revisor.mn.gov/statutes/?id=216D.04' }],
+    },
+    life: {
+      kind: 'calendarDays', n: 14, from: 'legalStart', status: 'excerpt',
+      text: 'A notice is valid for 14 calendar days from the start time stated on the notice. This tool counts from the earliest legal start (never later than the stated start), with that day as day 1.',
+      sources: [{ title: 'Minn. Stat. § 216D.04 subd. 1(c) (revisor.mn.gov)', url: 'https://www.revisor.mn.gov/statutes/?id=216D.04' }],
+    },
+    renew: {
+      kind: 'businessDaysBefore', n: 2, status: 'excerpt',
+      text: 'If work continues past expiration, serve an additional notice at least 48 hours (excluding weekends and holidays) before the original notice expires. Longer validity (up to 6 months) is possible by arrangement with the operators.',
+      sources: [{ title: 'Minn. Stat. § 216D.04 subd. 1(c) (revisor.mn.gov)', url: 'https://www.revisor.mn.gov/statutes/?id=216D.04' }],
+    },
+    positiveResponse: { status: 'unverified', text: 'Not yet verified for Minnesota.', sources: [] },
+    tolerance: {
+      status: 'excerpt',
+      text: '24 inches (per a 2017 federal summary citing § 216D.04 subd. 3). Not yet confirmed in the current text.',
+      sources: [{ title: 'PHMSA Minnesota state law summary (2017)', url: 'https://primis.phmsa.dot.gov/comm/StateDamagePrevention/State%20DP%20Law%20Summary/Minnesota%20State_DP_Law_Summary_%2020170807.pdf' }],
+    },
+    conflicts: [],
+  },
+
+  WI: {
+    code: 'WI',
+    name: 'Wisconsin',
+    slug: 'wisconsin',
+    center: 'Diggers Hotline',
+    centerUrl: 'https://www.diggershotline.com/',
+    tz: 'America/Chicago',
+    holidays: CAUTIOUS_HOLIDAYS,
+    wait: {
+      kind: 'fullWorkingDays', n: 3, excludeNoticeDay: true, status: 'excerpt',
+      text: 'Give notice at least 3 working days (not Saturdays, Sundays or legal holidays) before non-emergency digging.',
+      sources: [
+        { title: 'Wis. Stat. § 182.0175 (docs.legis.wisconsin.gov)', url: 'https://docs.legis.wisconsin.gov/statutes/statutes/182/0175/2?up=1' },
+        { title: 'PSC of Wisconsin: Diggers Hotline', url: 'https://psc.wi.gov/Pages/ForConsumers/DiggersHotline.aspx' },
+      ],
+    },
+    maxAdvance: { status: 'unverified', text: 'Not yet verified.', sources: [] },
+    startWindow: {
+      kind: 'calendarDays', n: 10, status: 'excerpt',
+      text: 'If work does not start within 10 calendar days of the scheduled start date, give a new 3-day notice. This tool counts from your call date, which is earlier.',
+      sources: [
+        { title: 'Diggers Hotline field manual (2021)', url: 'https://www.diggershotline.com/assets/uploads/2023/08/FIELD-MANUAL%20-%20SEPT%202021.pdf' },
+        { title: 'PHMSA Wisconsin state law summary (2017)', url: 'https://primis.phmsa.dot.gov/comm/StateDamagePrevention/State%20DP%20Law%20Summary/Wisconsin%20State_DP_Law_Summary_%2020170807.pdf' },
+      ],
+    },
+    life: {
+      kind: 'none', status: 'excerpt',
+      text: 'Once work has started, the ticket stays good while work continues. If work is interrupted for more than 10 calendar days, give a new 3-day notice.',
+      sources: [{ title: 'Diggers Hotline field manual (2021)', url: 'https://www.diggershotline.com/assets/uploads/2023/08/FIELD-MANUAL%20-%20SEPT%202021.pdf' }],
+    },
+    renew: {
+      kind: 'none', status: 'excerpt',
+      text: 'Re-notify if work stops for more than 10 calendar days. A relocate filed after a ticket expires is treated as a new ticket.',
+      sources: [{ title: 'Diggers Hotline field manual (2021)', url: 'https://www.diggershotline.com/assets/uploads/2023/08/FIELD-MANUAL%20-%20SEPT%202021.pdf' }],
+    },
+    positiveResponse: { status: 'unverified', text: 'Not yet verified for Wisconsin.', sources: [] },
+    tolerance: {
+      status: 'excerpt',
+      text: '18 inches on each side of a marked facility.',
+      sources: [
+        { title: 'PSC of Wisconsin: Natural gas excavator safety', url: 'https://psc.wi.gov/Pages/ServiceType/Energy/PipelineSafety/NaturalGasExcavatorSafety.aspx' },
+        { title: 'PHMSA Wisconsin state law summary (2017)', url: 'https://primis.phmsa.dot.gov/comm/StateDamagePrevention/State%20DP%20Law%20Summary/Wisconsin%20State_DP_Law_Summary_%2020170807.pdf' },
+      ],
+    },
+    conflicts: [],
+  },
+
+  MA: {
+    code: 'MA',
+    name: 'Massachusetts',
+    slug: 'massachusetts',
+    center: 'Dig Safe',
+    centerUrl: 'https://www.digsafe.com/',
+    tz: 'America/New_York',
+    holidays: CAUTIOUS_HOLIDAYS,
+    wait: {
+      kind: 'businessHours', n: 72, status: 'excerpt',
+      text: 'Contact Dig Safe at least 72 business hours before excavating; Saturdays, Sundays and holidays are not counted (G.L. c. 82, § 40A).',
+      sources: [{ title: 'Mass.gov: About Dig Safe', url: 'https://www.mass.gov/guides/about-dig-safe' }],
+    },
+    maxAdvance: { status: 'unverified', text: 'Not yet verified.', sources: [] },
+    life: {
+      kind: 'calendarDays', n: 30, from: 'notified', status: 'conflict',
+      text: 'Mass.gov and Dig Safe say a ticket is valid for 30 days. A 2017 federal summary says the ticket does not expire while digging is continuous. This tool uses 30 days.',
+      sources: [
+        { title: 'Mass.gov: About Dig Safe', url: 'https://www.mass.gov/guides/about-dig-safe' },
+        { title: 'Dig Safe: FAQs', url: 'https://www.digsafe.com/faqs' },
+        { title: 'PHMSA Massachusetts state law summary (2017)', url: 'https://primis.phmsa.dot.gov/comm/StateDamagePrevention/State%20DP%20Law%20Summary/Massachusetts%20State_DP_Law_Summary_%2020170807.pdf' },
+      ],
+    },
+    renew: { kind: 'byExpiry', status: 'unverified', text: 'Renewal timing not yet verified. Get a new ticket before 30 days run out if work continues.', sources: [] },
+    positiveResponse: { status: 'unverified', text: 'Not yet verified for Massachusetts.', sources: [] },
+    tolerance: {
+      status: 'excerpt',
+      text: '18 inches.',
+      sources: [
+        { title: 'Mass.gov: About Dig Safe', url: 'https://www.mass.gov/guides/about-dig-safe' },
+        { title: 'PHMSA Massachusetts state law summary (2017)', url: 'https://primis.phmsa.dot.gov/comm/StateDamagePrevention/State%20DP%20Law%20Summary/Massachusetts%20State_DP_Law_Summary_%2020170807.pdf' },
+      ],
+    },
+    conflicts: ['Ticket life: 30 days (Mass.gov, Dig Safe) vs no expiry during continuous digging (2017 federal summary). The calculator uses 30 days.'],
+  },
+
+  MD: {
+    code: 'MD',
+    name: 'Maryland',
+    slug: 'maryland',
+    center: 'Miss Utility (Maryland)',
+    centerUrl: 'https://www.missutility.net/maryland/',
+    tz: 'America/New_York',
+    holidays: CAUTIOUS_HOLIDAYS,
+    wait: {
+      kind: 'fullWorkingDays', n: 3, excludeNoticeDay: true, status: 'excerpt',
+      text: 'Select a start work date no sooner than 3 business days, and no later than 12 business days, after the ticket is made.',
+      sources: [
+        { title: 'Md. Code, Public Utilities § 12-124 (2026, mgaleg.maryland.gov)', url: 'https://mgaleg.maryland.gov/2026RS/Statute_Web/gpu/12-124.pdf' },
+        { title: 'Miss Utility: Maryland', url: 'https://www.missutility.net/maryland/' },
+      ],
+    },
+    maxAdvance: {
+      kind: 'businessDays', n: 12, status: 'excerpt',
+      text: 'The start work date can be no later than 12 business days after the ticket is made.',
+      sources: [{ title: 'Md. Code, Public Utilities § 12-124 (2026)', url: 'https://mgaleg.maryland.gov/2026RS/Statute_Web/gpu/12-124.pdf' }],
+    },
+    life: {
+      kind: 'workingDays', n: 12, from: 'legalStart', status: 'excerpt',
+      text: 'A ticket is valid for 12 business days after the selected start work date. This tool counts from the earliest legal start, which is never later than the date you select.',
+      sources: [
+        { title: 'Md. Code, Public Utilities § 12-124 (2026)', url: 'https://mgaleg.maryland.gov/2026RS/Statute_Web/gpu/12-124.pdf' },
+        { title: 'Miss Utility: Maryland', url: 'https://www.missutility.net/maryland/' },
+      ],
+    },
+    renew: { kind: 'byExpiry', status: 'unverified', text: 'Renewal timing not yet verified. Get a new ticket before the 12 business days run out if work continues.', sources: [] },
+    positiveResponse: {
+      status: 'excerpt',
+      text: 'Within 2 business days after the ticket reaches them, or before the selected start date, each owner must mark its facilities or respond through the one-call system.',
+      sources: [{ title: 'Md. Code, Public Utilities § 12-125 (2026)', url: 'https://mgaleg.maryland.gov/2026RS/Statute_Web/gpu/12-125.pdf' }],
+    },
+    tolerance: {
+      status: 'excerpt',
+      text: '18 inches (per a 2017 federal summary citing § 12-126(b)(1)).',
+      sources: [{ title: 'PHMSA Maryland state law summary (2017)', url: 'https://primis.phmsa.dot.gov/comm/StateDamagePrevention/State%20DP%20Law%20Summary/Maryland%20State_DP_Law_Summary_%2020170807.pdf' }],
+    },
+    conflicts: [],
+  },
+
+  SC: {
+    code: 'SC',
+    name: 'South Carolina',
+    slug: 'south-carolina',
+    center: 'SC811',
+    centerUrl: 'https://sc811.com/',
+    tz: 'America/New_York',
+    holidays: CAUTIOUS_HOLIDAYS,
+    wait: {
+      kind: 'fullWorkingDays', n: 3, excludeNoticeDay: true, status: 'excerpt',
+      text: 'Locators have 3 full working days to mark, not counting the day the request is submitted, weekends or holidays.',
+      sources: [
+        { title: 'SC811 Excavator Manual (2026)', url: 'https://sc811.com/wp-content/uploads/2026/05/Excavator-Manual-2026.pdf' },
+        { title: 'S.C. Code Title 58 ch. 36 (scstatehouse.gov)', url: 'https://scstatehouse.gov/code/t58c036.php' },
+      ],
+    },
+    maxAdvance: { status: 'unverified', text: 'Not yet verified.', sources: [] },
+    life: {
+      kind: 'workingDays', n: 15, from: 'legalStart', countBaseDay: true, status: 'excerpt',
+      text: 'A normal locate request is valid for 15 working days from its start time. This tool counts the start day as day 1, the earlier reading.',
+      sources: [
+        { title: 'SC811 Excavator Manual (2026)', url: 'https://sc811.com/wp-content/uploads/2026/05/Excavator-Manual-2026.pdf' },
+        { title: 'PHMSA South Carolina state law summary (2017)', url: 'https://primis.phmsa.dot.gov/comm/StateDamagePrevention/State%20DP%20Law%20Summary/South%20Carolina%20State_DP_Law_Summary_%2020170807.pdf' },
+      ],
+    },
+    renew: { kind: 'byExpiry', status: 'unverified', text: 'Renewal timing not yet verified. Get a new ticket before 15 working days run out if work continues.', sources: [] },
+    positiveResponse: { status: 'unverified', text: 'Not yet verified for South Carolina.', sources: [] },
+    tolerance: {
+      status: 'excerpt',
+      text: 'For a facility of known diameter: half the diameter plus 24 inches on each side (2012 Act text; current figure not yet confirmed). Subaqueous: 15 feet either side.',
+      sources: [
+        { title: 'SC811: State law (2012 Act)', url: 'https://sc811.com/wp-content/uploads/2024/07/State-law-2012-1.pdf' },
+        { title: 'SC811 Excavator Manual (2026)', url: 'https://sc811.com/wp-content/uploads/2026/05/Excavator-Manual-2026.pdf' },
+      ],
+    },
+    conflicts: [],
+  },
 };
 
 export const CHECKED_DATE = CHECKED;
