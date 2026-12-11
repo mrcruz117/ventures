@@ -174,6 +174,68 @@ export const GUIDES = {
       <p>Manual: immerse at 171°F (77°C) or above for at least 30 seconds (§4-501.111, §4-703.11).</p>
       <p>Test every new batch with the right test strips (§4-302.14) and write it down.</p>`,
   },
+  'thermometer-calibration': {
+    title: 'How to Calibrate a Food Thermometer (Ice Point Method) | FDA Food Code',
+    h1: 'How to calibrate a food thermometer',
+    description: 'Step-by-step ice-point and boiling-point calibration for probe thermometers, and the FDA Food Code 2022 accuracy rules (±2°F for food thermometers).',
+    body: () => html`
+      <p>Every reading in your logs is only as good as the thermometer. The ${EDITION} requires food thermometers scaled in Fahrenheit to be accurate to <strong>±2°F (±1°C)</strong> (§4-203.11(A)), and thermometers for air or water in equipment to <strong>±3°F (±1.5°C)</strong> (§4-203.11(B)). They must be calibrated per the manufacturer's instructions as often as needed to stay accurate (§4-502.11), and you need a thin probe for thin foods like burger patties (§4-302.12(B)).</p>
+      <h2>Ice-point method (most common)</h2>
+      <ol><li>Fill a glass to the top with crushed ice, then add cold water. Stir and let it sit 3 minutes.</li>
+      <li>Put the probe in the center of the glass, at least 2 inches deep, not touching the sides or bottom.</li>
+      <li>Wait until the reading holds steady. It should read <strong>32°F (0°C)</strong>.</li>
+      <li>If it's off, adjust: turn the calibration nut on a dial thermometer, or use the reset/calibrate button on a digital one. If it can't be adjusted and it's off by more than 2°F, replace it.</li></ol>
+      <h2>Boiling-point method</h2>
+      <p>Water boils at 212°F (100°C) at sea level, about 1°F lower for every 500 feet of elevation, so this is less reliable than the ice point unless you know your altitude.</p>
+      <h2>How often?</h2>
+      <p>Common practice: at the start of each shift or each day, after a drop, and whenever readings look odd. Write it down. ${BRAND} lets you note calibration in the cleaning checklist.</p>`,
+  },
+  'time-as-public-health-control': {
+    title: 'Time as a Public Health Control (TPHC): the 4-Hour and 6-Hour Rules',
+    h1: 'Time as a public health control (TPHC)',
+    description: 'How the FDA Food Code 2022 lets you hold food without temperature control for 4 hours (or 6 hours for cold food), what written procedures you need, and how to label it.',
+    body: () => html`
+      <p>Instead of keeping food hot (135°F+) or cold (41°F or below), you can control it with <strong>time</strong>, under ${EDITION} §3-501.19. It's common for buffets, food trucks, catering and pizza by the slice. Many health departments require you to submit your written procedure first.</p>
+      <h2>The 4-hour option (§3-501.19(B))</h2>
+      <ul><li>Food starts at 41°F or below, or 135°F or above, when you take it out of temperature control.</li>
+      <li>Mark it with the time it must be served or thrown out: 4 hours from removal.</li>
+      <li>Cook and serve, serve, or discard it within 4 hours. No putting it back under temperature control.</li>
+      <li>Unmarked food, or food past 4 hours, gets thrown out.</li></ul>
+      <h2>The 6-hour option for cold food (§3-501.19(C))</h2>
+      <ul><li>Food starts at 41°F or below and never goes above 70°F; you must monitor that.</li>
+      <li>Mark it with the 6-hour discard time. Discard it at 6 hours or as soon as it goes over 70°F.</li></ul>
+      <h2>Written procedures (§3-501.19(A))</h2>
+      <p>Write down which foods, how you mark the time, and what staff do at the deadline. Keep it on site and show it to the inspector on request. Not allowed for some foods in facilities serving highly susceptible populations (§3-501.19(D)).</p>`,
+  },
+  'food-truck-health-inspection-checklist': {
+    title: 'Food Truck Health Inspection Checklist (with FDA Food Code References)',
+    h1: 'Food truck health inspection checklist',
+    description: 'What inspectors look at on a food truck or cart: temperatures, handwashing, sanitizer, date marking, thermometers and records, with FDA Food Code 2022 section numbers.',
+    body: () => html`
+      <p>Mobile units are inspected against the same food safety rules as restaurants, plus local rules for water, wastewater and commissaries. Use this as a pre-inspection walk-through. Your local health department's checklist is the one that counts.</p>
+      <h2>People</h2>
+      <ul><li>Person in charge present and knowledgeable; certified food protection manager where required (§2-102.11, §2-102.12).</li>
+      <li>Employee illness reporting policy in place (§2-201.11).</li>
+      <li>No bare-hand contact with ready-to-eat food (§3-301.11).</li></ul>
+      <h2>Handwashing</h2>
+      <ul><li>Handwashing sink accessible, not blocked, with warm water, soap and paper towels (§5-205.11, §6-301.11, §6-301.12).</li></ul>
+      <h2>Temperatures</h2>
+      <ul><li>Cold food at 41°F or below; hot food at 135°F or above (§3-501.16).</li>
+      <li>Cooking temperatures reached and checked (§3-401.11); cooling done in 2 stages (§3-501.14).</li>
+      <li>Probe thermometer on board (thin probe for thin foods) and accurate (§4-302.12, §4-203.11).</li>
+      <li>Logs showing checks and corrective actions.</li></ul>
+      <h2>Cleaning and sanitizing</h2>
+      <ul><li>Sanitizer at the right strength with test strips on hand (§4-501.114, §4-302.14).</li>
+      <li>Wiping cloths stored in sanitizer between uses (§3-304.14).</li></ul>
+      <h2>Food storage</h2>
+      <ul><li>Ready-to-eat TCS food held more than 24 hours is date-marked, 7 days max at 41°F (§3-501.17).</li>
+      <li>Raw animal foods stored below ready-to-eat foods (§3-302.11).</li>
+      <li>Food from approved sources, with receipts (§3-201.11).</li></ul>
+      <h2>Paperwork</h2>
+      <ul><li>Permit posted; commissary agreement if your jurisdiction requires one.</li>
+      <li>Consumer advisory if you serve raw or undercooked animal food (§3-603.11).</li>
+      <li>Written TPHC procedure if you hold food on time instead of temperature (§3-501.19).</li></ul>`,
+  },
 };
 
 export function freeLogsIndex(base) {

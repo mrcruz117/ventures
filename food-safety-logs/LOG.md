@@ -1,5 +1,29 @@
 # Build log (newest first)
 
+## 2026-12-11 · Iteration 3: short kitchen codes, local limits, owner alerts, 3 guides
+
+Shipped
+- **Short kitchen links**: `/k/QPUX-BJFV` (8 chars, no look-alike characters, case- and
+  hyphen-insensitive, ~8.5e11 combinations). Easy to type from the poster without a QR. Old long
+  tokens still work. Brute-force guard: 30 unknown codes per IP per 10 min, then 429.
+- **Local limits** (owner dashboard): cold holding max (32–45°F), hot holding min (130–165°F),
+  freezer warning threshold. Anything changed from the Food Code default is labelled
+  "Local limit set by owner (FDA Food Code 2022 §…: 41°F)" on every record and the report.
+  Live preview on staff phones uses the same limits.
+- **Owner alerts** on the dashboard: units not checked yet today, cooling batches past a
+  deadline, out-of-range entries missing a corrective action.
+- **New guides**: thermometer calibration (§4-203.11, §4-502.11), time as a public health
+  control (§3-501.19), food truck health inspection checklist. Default cleaning list now
+  includes thermometer calibration.
+- Tests: 26 unit/integration + e2e at desktop and 390px. All green.
+
+Next
+- °C display/entry mode (Canada and caterers using metric probes).
+- Email reminders (needs an email provider: NEEDS-YOU) for missed checks and overdue cooling.
+- Offline queue (service worker) for walk-ins with no signal.
+- Owner onboarding checklist (print poster → first cooler check → first report).
+- More SEO: date marking (7-day rule), handwashing sink rules, catering transport temps.
+
 ## 2026-12-11 · Iteration 2: receiving log, terms, kitchen poster
 
 Shipped

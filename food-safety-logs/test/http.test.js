@@ -34,7 +34,7 @@ async function signup(s) {
 
 test('public pages render', async () => {
   const s = await start();
-  for (const p of ['/', '/free-logs', '/guides', '/logs/cooling-log', '/logs/food-temperature-log', '/guides/safe-holding-temperatures', '/sitemap.xml', '/robots.txt', '/terms', '/privacy', '/manifest.webmanifest', '/icon.svg', '/logs/receiving-log', '/style.css', '/rules.js', '/form.js']) {
+  for (const p of ['/', '/free-logs', '/guides', '/logs/cooling-log', '/logs/food-temperature-log', '/guides/safe-holding-temperatures', '/sitemap.xml', '/robots.txt', '/terms', '/privacy', '/manifest.webmanifest', '/icon.svg', '/logs/receiving-log', '/guides/thermometer-calibration', '/guides/time-as-public-health-control', '/guides/food-truck-health-inspection-checklist', '/style.css', '/rules.js', '/form.js']) {
     const r = await s.req(p);
     assert.equal(r.status, 200, p);
   }
@@ -165,4 +165,26 @@ test('signup requires accepting terms; poster and receiving log', async () => {
   const rep = await s.req('/app/report?from=2026-12-11&to=2026-12-11');
   assert.match(rep.text, /from Sysco/);
   assert.match(rep.text, /§3-202\.11\(A\)/);
+});
+
+test('short kitchen codes: case/hyphen insensitive; local limits; brute-force guard', async () => {
+  const s = await start();
+  const { k } = await signup(s);
+  assert.match(k, /^[A-Z2-9]{4}-[A-Z2-9]{4}$/);
+  assert.equal((await s.req(`/k/${k.replace('-', '').toLowerCase()}`)).status, 200);
+  await s.req('/app/limits', { method: 'POST', form: { coldMax: '45', hotMin: '135', freezerMax: '0' } });
+  let dash = await s.req('/app');
+  assert.match(dash.text, /Reset to Food Code defaults/);
+  assert.match(dash.text, /Not checked yet today: Walk-in cooler, Reach-in cooler, Freezer/);
+  const unit = /<option value="(\d+)" data-kind="cooler"/.exec((await s.req(`/k/${k}/log/equipment`)).text)[1];
+  let r = await s.req(`/k/${k}/log/equipment`, { method: 'POST', form: { equipment_id: unit, temp: '44', initials: 'A' } });
+  assert.equal(r.status, 303, '44°F accepted under local 45°F limit');
+  const rep = await s.req('/app/report');
+  assert.match(rep.text, /Local limit set by owner/);
+  r = await s.req('/app/limits', { method: 'POST', form: { coldMax: '60' } });
+  assert.equal(r.status, 303);
+  dash = await s.req('/app');
+  assert.match(dash.text, /between 32 and 45/);
+  for (let i = 0; i < 30; i++) await s.req(`/k/WRONG${i}`);
+  assert.equal((await s.req('/k/WRONGXX')).status, 429);
 });

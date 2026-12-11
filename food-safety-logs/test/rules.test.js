@@ -119,3 +119,17 @@ test('receiving (3-202.11)', () => {
   assert.equal(evaluate('receive', { temp: 35, category: 'cold', intact: false }).status, 'fail');
   assert.throws(() => evaluate('receive', { temp: 35, intact: true }), /category/);
 });
+
+test('local overrides change the limit and label the citation', async () => {
+  const { cleanOverrides } = await import('../src/rules.js');
+  const lim = cleanOverrides({ coldMax: '45', hotMin: '140', freezerMax: '0' });
+  assert.deepEqual(lim, { coldMax: 45, hotMin: 140 });
+  const r = evaluate('cooler', { temp: 44 }, lim);
+  assert.equal(r.status, 'ok');
+  assert.match(r.cite, /Local limit set by owner \(FDA Food Code 2022 §3-501\.16\(A\)\(2\): 41°F\)/);
+  assert.equal(evaluate('hot_hold', { temp: 138 }, lim).status, 'fail');
+  assert.equal(evaluate('hot_hold', { temp: 131, roast: true }, lim).status, 'ok'); // roast rule unchanged
+  assert.equal(evaluate('cooler', { temp: 44 }).status, 'fail'); // default unchanged
+  assert.throws(() => cleanOverrides({ coldMax: 50 }), /between 32 and 45/);
+  assert.throws(() => cleanOverrides({ hotMin: 'x' }), /between/);
+});

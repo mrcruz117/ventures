@@ -4,6 +4,8 @@ import { evaluate } from '/rules.js';
 const form = document.getElementById('logform');
 if (form) {
   const type = form.dataset.type;
+  let limits = {};
+  try { limits = JSON.parse(form.dataset.limits || '{}'); } catch {}
   const verdict = document.getElementById('verdict');
   const ca = document.getElementById('ca');
   const caSelect = document.getElementById('ca_select');
@@ -20,7 +22,7 @@ if (form) {
     const hasValue = type === 'sanitizer' ? f.ppm !== '' : f.temp !== '';
     if (!hasValue) { verdict.classList.add('hidden'); return; }
     let r;
-    try { r = evaluate(t, { ...f, roast: f.roast === '1', intact: f.intact === '1' }); } catch { verdict.classList.add('hidden'); return; }
+    try { r = evaluate(t, { ...f, roast: f.roast === '1', intact: f.intact === '1' }, limits); } catch { verdict.classList.add('hidden'); return; }
     verdict.className = `verdict ${r.status}`;
     verdict.innerHTML = `<span class="badge ${r.status}">${label[r.status]}</span> ${esc(r.message)}<small>Limit: ${esc(r.limit)} · ${esc(r.cite)}</small>`;
     const bad = r.status !== 'ok';

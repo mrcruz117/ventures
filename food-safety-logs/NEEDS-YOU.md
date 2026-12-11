@@ -27,3 +27,5 @@ Things only MC can do. Ordered by unblock value.
 6. **Search Console + Bing Webmaster** once live; submit `/sitemap.xml`.
 7. **Community posts (no pitching):** share the free printable logs in r/KitchenConfidential,
    r/foodtrucks, food-truck association Facebook groups, local restaurant association newsletters.
+9. **Email provider (for reminders).** Pick one with a free tier (Postmark, Resend, Amazon SES) and
+   a sending domain once you have one. I'll wire reminders to an env var; nothing sends until it's set.

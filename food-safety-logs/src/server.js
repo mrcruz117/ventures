@@ -2,8 +2,8 @@ import http from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, extname } from 'node:path';
-import { openDb, token } from './db.js';
-import { evaluate, coolingStatus } from './rules.js';
+import { openDb, formatCode } from './db.js';
+import { evaluate, coolingStatus, cleanOverrides } from './rules.js';
 import { billingConfig, canLog, createCheckout, createPortal, verifyWebhook, applyEvent } from './billing.js';
 import { localDate, startOfLocalDay, addDays } from './time.js';
 import * as V from './views.js';
@@ -55,6 +55,14 @@ export function createApp({ dbPath = ':memory:', env = process.env, now = () => 
     res.setHeader('Set-Cookie', cookie('flash', '', 0));
     try { return JSON.parse(c); } catch { return null; }
   }
+  // Brute-force guard for kitchen codes: 30 unknown-code hits per IP per 10 minutes.
+  const misses = new Map();
+  const tooManyMisses = (ip, t) => { const m = misses.get(ip); return !!m && t - m.since < 600_000 && m.n >= 30; };
+  const recordMiss = (ip, t) => {
+    const m = misses.get(ip);
+    if (!m || t - m.since >= 600_000) misses.set(ip, { since: t, n: 1 }); else m.n++;
+    if (misses.size > 10_000) misses.clear();
+  };
   const dayBounds = (loc, t) => { const d = localDate(t, loc.tz); return [startOfLocalDay(d, loc.tz), startOfLocalDay(addDays(d, 1), loc.tz)]; };
 
   async function handle(req, res) {
@@ -129,7 +137,7 @@ export function createApp({ dbPath = ':memory:', env = process.env, now = () => 
           tasks: db.tasks(loc.id), billing, canLogNow: canLog(loc, billing, t), flash, now: t,
         }));
       }
-      if (method === 'GET' && path === '/app/poster') return send(res, 200, V.posterPage({ loc, kurl: `${base}/k/${loc.kitchen_token}` }));
+      if (method === 'GET' && path === '/app/poster') return send(res, 200, V.posterPage({ loc, kurl: `${base}/k/${formatCode(loc.kitchen_token)}` }));
       if (method === 'GET' && (path === '/app/report' || path === '/app/report.csv')) {
         const today = localDate(t, loc.tz);
         let from = url.searchParams.get('from') || today; let to = url.searchParams.get('to') || from;
@@ -149,7 +157,11 @@ export function createApp({ dbPath = ':memory:', env = process.env, now = () => 
           else if ((m = /^\/app\/equipment\/(\d+)\/archive$/.exec(path))) db.archiveEquipment(loc.id, Number(m[1]));
           else if (path === '/app/tasks') db.addTask(loc.id, f.name);
           else if ((m = /^\/app\/tasks\/(\d+)\/archive$/.exec(path))) db.archiveTask(loc.id, Number(m[1]));
-          else if (path === '/app/reset-link') db.updateLocation(loc.id, { kitchen_token: token() });
+          else if (path === '/app/reset-link') db.updateLocation(loc.id, { kitchen_token: db.newKitchenCode() });
+          else if (path === '/app/limits') {
+            const limits = f.reset ? {} : cleanOverrides(f);
+            db.updateLocation(loc.id, { settings: JSON.stringify({ ...JSON.parse(loc.settings || '{}'), limits }) });
+          }
           else if (path === '/app/settings') {
             const fields = {};
             if (f.name && f.name.trim()) fields.name = f.name.trim().slice(0, 80);
@@ -175,9 +187,11 @@ export function createApp({ dbPath = ':memory:', env = process.env, now = () => 
     // Kitchen (staff) area: /k/:token/...
     let km;
     if ((km = /^\/k\/([\w-]+)(\/.*)?$/.exec(path))) {
+      const ip = req.socket.remoteAddress || '';
+      if (tooManyMisses(ip, t)) return send(res, 429, 'Too many attempts. Try again in a few minutes.', { 'Content-Type': 'text/plain' });
       const loc = db.locationByToken(km[1]);
-      if (!loc) return notFound(res);
-      const k = loc.kitchen_token;
+      if (!loc) { recordMiss(ip, t); return notFound(res); }
+      const k = formatCode(loc.kitchen_token);
       const sub = km[2] || '/';
       const allowed = canLog(loc, billing, t);
       const remember = (initials) => cookie('initials', initials, 180 * 86400);
@@ -210,7 +224,7 @@ export function createApp({ dbPath = ':memory:', env = process.env, now = () => 
               entryType = eq.kind;
             } else if (type !== 'sanitizer' && !String(f.item || '').trim()) throw new Error('Enter the food item');
             const input = { temp: f.temp, category: f.category, roast: f.roast === '1', intact: f.intact === '1', chemical: f.chemical, ppm: f.ppm, waterTemp: f.waterTemp, labelMin: f.labelMin, labelMax: f.labelMax };
-            const r = evaluate(entryType, input);
+            const r = evaluate(entryType, input, db.limits(loc));
             let ca = f.corrective_action === 'other' ? '' : String(f.corrective_action || '').trim();
             const note = String(f.note || '').trim().slice(0, 300);
             if (f.corrective_action === 'other') ca = note ? 'Other' : '';

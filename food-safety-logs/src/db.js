@@ -43,10 +43,18 @@ export const DEFAULT_EQUIPMENT = [
 ];
 export const DEFAULT_TASKS = [
   'Food-contact surfaces washed, rinsed, sanitized', 'Sanitizer buckets changed', 'Handwash sinks stocked (soap, towels)',
-  'Floors swept and mopped', 'Trash removed', 'Cutting boards washed and sanitized', 'Thermometers sanitized',
+  'Floors swept and mopped', 'Trash removed', 'Cutting boards washed and sanitized', 'Thermometers sanitized', 'Thermometer calibrated (ice point, 32°F)',
 ];
 
 export const token = (n = 18) => randomBytes(n).toString('base64url');
+
+// Kitchen codes: 8 chars, no look-alikes (0/O, 1/I/L). 31^8 ≈ 8.5e11 combinations.
+const CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+export function kitchenCode() {
+  const b = randomBytes(8);
+  return Array.from(b, (x) => CODE_ALPHABET[x % CODE_ALPHABET.length]).join('');
+}
+export const formatCode = (c) => (/^[A-Z2-9]{8}$/.test(c) ? `${c.slice(0, 4)}-${c.slice(4)}` : c);
 
 export function hashPassword(pw) {
   const salt = randomBytes(16);
@@ -64,6 +72,8 @@ export function openDb(path = ':memory:') {
   const db = new DatabaseSync(path);
   db.exec('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;');
   db.exec(SCHEMA);
+  const cols = db.prepare('PRAGMA table_info(locations)').all().map((c) => c.name);
+  if (!cols.includes('settings')) db.exec("ALTER TABLE locations ADD COLUMN settings TEXT NOT NULL DEFAULT '{}'");
   const q = (sql) => db.prepare(sql);
   const TRIAL_DAYS = 30;
 
@@ -79,7 +89,7 @@ export function openDb(path = ':memory:') {
       const u = q('INSERT INTO users (email, pw_hash, created_at) VALUES (?, ?, ?)').run(email, hashPassword(password), now);
       const userId = Number(u.lastInsertRowid);
       const l = q('INSERT INTO locations (user_id, name, tz, kitchen_token, trial_ends, created_at) VALUES (?, ?, ?, ?, ?, ?)')
-        .run(userId, name, tz, token(), now + TRIAL_DAYS * 86400_000, now);
+        .run(userId, name, tz, api.newKitchenCode(), now + TRIAL_DAYS * 86400_000, now);
       const locId = Number(l.lastInsertRowid);
       for (const [n, k] of DEFAULT_EQUIPMENT) api.addEquipment(locId, n, k);
       for (const t of DEFAULT_TASKS) api.addTask(locId, t);
@@ -101,11 +111,19 @@ export function openDb(path = ':memory:') {
     },
     deleteSession(t) { q('DELETE FROM sessions WHERE token = ?').run(t); },
     locationForUser(userId) { return q('SELECT * FROM locations WHERE user_id = ? ORDER BY id LIMIT 1').get(userId); },
-    locationByToken(t) { return t ? q('SELECT * FROM locations WHERE kitchen_token = ?').get(t) : null; },
+    locationByToken(t) {
+      if (!t) return null;
+      return q('SELECT * FROM locations WHERE kitchen_token = ?').get(t)
+        || q('SELECT * FROM locations WHERE kitchen_token = ?').get(String(t).toUpperCase().replace(/-/g, '')) || null;
+    },
+    newKitchenCode() {
+      for (;;) { const c = kitchenCode(); if (!q('SELECT 1 FROM locations WHERE kitchen_token = ?').get(c)) return c; }
+    },
+    limits(loc) { try { return JSON.parse(loc.settings || '{}').limits || {}; } catch { return {}; } },
     locationById(id) { return q('SELECT * FROM locations WHERE id = ?').get(id); },
     locationByCustomer(c) { return q('SELECT * FROM locations WHERE stripe_customer = ?').get(c); },
     updateLocation(id, fields) {
-      const allowed = ['name', 'tz', 'plan_status', 'stripe_customer', 'stripe_subscription', 'kitchen_token'];
+      const allowed = ['name', 'tz', 'plan_status', 'stripe_customer', 'stripe_subscription', 'kitchen_token', 'settings'];
       for (const [k, v] of Object.entries(fields)) {
         if (!allowed.includes(k)) throw new Error(`bad field ${k}`);
         q(`UPDATE locations SET ${k} = ? WHERE id = ?`).run(v, id);

@@ -1,7 +1,10 @@
 import { html, raw, page, statusBadge, BRAND } from './html.js';
-import { COOK_CATEGORIES, REHEAT_CATEGORIES, RECEIVING_CATEGORIES, CORRECTIVE_ACTIONS, EDITION, LOCAL_NOTE, COOLING, coolingStatus, fmtF } from './rules.js';
+import { OVERRIDE_BOUNDS, COOK_CATEGORIES, REHEAT_CATEGORIES, RECEIVING_CATEGORIES, CORRECTIVE_ACTIONS, EDITION, LOCAL_NOTE, COOLING, coolingStatus, fmtF } from './rules.js';
 import { fmtTime, fmtDateTime } from './time.js';
 import { refTable } from './seo.js';
+import { formatCode } from './db.js';
+
+export const locLimits = (loc) => { try { return JSON.parse(loc.settings || '{}').limits || {}; } catch { return {}; } };
 
 export const LOG_TYPES = {
   equipment: { label: 'Cooler / freezer check', icon: '❄️' },
@@ -143,7 +146,7 @@ export function logForm({ loc, k, type, equipment, values = {}, error, result })
     body: String(html`<header class="kbar"><a href="/k/${k}">← ${loc.name}</a></header>
     <h1>${t.icon} ${t.label}</h1>
     ${error ? html`<div class="flash fail">${error}</div>` : ''}
-    <form method="post" class="stack" id="logform" data-type="${type}">
+    <form method="post" class="stack" id="logform" data-type="${type}" data-limits="${JSON.stringify(locLimits(loc))}">
       ${fields}
       <div id="verdict" class="verdict ${result ? result.status : 'hidden'}" aria-live="polite">${result ? html`${statusBadge(result.status)} ${result.message}<small>Limit: ${result.limit} · ${result.cite}</small>` : ''}</div>
       ${caFields(caType, values, result && result.status !== 'ok')}
@@ -241,15 +244,23 @@ export function entriesTable(entries, tz, withDate = true) {
 }
 
 export function ownerDash({ loc, user, base, todayEntries, cooling, equipment, tasks, billing, canLogNow, flash, now }) {
-  const kurl = `${base}/k/${loc.kitchen_token}`;
+  const kurl = `${base}/k/${formatCode(loc.kitchen_token)}`;
+  const limits = locLimits(loc);
+  const checked = new Set(todayEntries.filter((e) => e.equipment_id).map((e) => e.equipment_id));
+  const unchecked = equipment.filter((e) => e.kind !== 'hot_hold' && !checked.has(e.id));
+  const overdue = cooling.filter((b) => coolingStatus({ startedAt: b.started_at, ambient: !!b.ambient, readings: b.readings }, now).status === 'fail');
+  const missedFails = todayEntries.filter((e) => e.status === 'fail' && !e.corrective_action).length;
   const daysLeft = Math.max(0, Math.ceil((loc.trial_ends - now) / 86400_000));
   const today = new Intl.DateTimeFormat('en-CA', { timeZone: loc.tz }).format(new Date(now));
   return page({
     title: `${loc.name} | ${BRAND}`,
     body: String(html`<h1>${loc.name}</h1>${flashBox(flash)}
+    ${overdue.length ? html`<div class="flash fail">⏱️ ${overdue.length} cooling batch(es) missed a deadline: ${overdue.map((b) => b.item).join(', ')}. Staff must record a corrective action.</div>` : ''}
+    ${unchecked.length ? html`<div class="flash warn">Not checked yet today: ${unchecked.map((u) => u.name).join(', ')}.</div>` : html`<div class="flash">All coolers and freezers checked today.</div>`}
+    ${missedFails ? html`<div class="flash fail">${missedFails} out-of-range entries without a corrective action.</div>` : ''}
     <section class="card"><h2>Your kitchen link</h2>
       <p>Anyone with this link can add log entries (no login). Bookmark it on the kitchen phone or share it with your crew. Don't post it publicly.</p>
-      <p class="kurl"><input readonly value="${kurl}" id="kurl" onclick="this.select()"> <button class="btn" type="button" onclick="navigator.clipboard.writeText(document.getElementById('kurl').value);this.textContent='Copied'">Copy</button> <a class="btn ghost" href="/k/${loc.kitchen_token}">Open</a></p>
+      <p class="kurl"><input readonly value="${kurl}" id="kurl" onclick="this.select()"> <button class="btn" type="button" onclick="navigator.clipboard.writeText(document.getElementById('kurl').value);this.textContent='Copied'">Copy</button> <a class="btn ghost" href="${kurl}">Open</a></p>
       <p><a class="btn ghost" href="/app/poster">Print a kitchen poster</a></p>
       <form method="post" action="/app/reset-link" onsubmit="return confirm('Old link will stop working. Continue?')"><button class="linkish">Reset link (if it was shared by mistake)</button></form></section>
     <section class="card"><h2>Inspection report</h2>
@@ -267,6 +278,10 @@ export function ownerDash({ loc, user, base, todayEntries, cooling, equipment, t
     <section class="card"><h2>Cleaning tasks</h2>
       <ul class="list">${tasks.map((t) => html`<li class="unit"><span>${t.name}</span><form method="post" action="/app/tasks/${t.id}/archive"><button class="linkish">Remove</button></form></li>`)}</ul>
       <form method="post" action="/app/tasks" class="row"><input name="name" placeholder="New task" required maxlength="100"><button class="btn">Add</button></form></section>
+    <section class="card"><h2>Local limits</h2>
+      <p>Defaults follow the FDA Food Code 2022. Change these only if your health department uses a different limit (some allow 45°F for older coolers; some require hotter hot holding). Changed limits are labelled "Local limit set by owner" on every record.</p>
+      <form method="post" action="/app/limits" class="row">${Object.entries(OVERRIDE_BOUNDS).map(([key, b]) => html`<label>${b.label}<input type="number" name="${key}" min="${b.min}" max="${b.max}" step="1" value="${limits[key] ?? b.default}"></label>`)}<button class="btn">Save limits</button></form>
+      ${Object.keys(limits).length ? html`<form method="post" action="/app/limits"><input type="hidden" name="reset" value="1"><button class="linkish">Reset to Food Code defaults</button></form>` : ''}</section>
     <section class="card"><h2>Settings</h2><form method="post" action="/app/settings" class="stack">
       <label>Business name<input name="name" value="${loc.name}" maxlength="80"></label>
       <label>Time zone<input name="tz" value="${loc.tz}"></label><button class="btn ghost">Save</button></form>

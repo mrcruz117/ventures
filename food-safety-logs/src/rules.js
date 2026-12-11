@@ -98,8 +98,27 @@ export const CORRECTIVE_ACTIONS = {
 
 // Status: 'ok' | 'warn' | 'fail'
 const res = (status, limit, cite, message) => ({ status, limit, cite: `${EDITION} §${cite}`, message });
+const local = (r, codeValue, why) => ({ ...r, cite: `Local limit set by owner (${r.cite}: ${why || codeValue + '°F'})` });
 
-export function evaluate(type, input) {
+// Owner-set local limits. Only these three can be changed, within sane bounds.
+export const OVERRIDE_BOUNDS = {
+  coldMax: { min: 32, max: 45, default: 41, label: 'Cold holding max °F', cite: '3-501.16(A)(2)' },
+  hotMin: { min: 130, max: 165, default: 135, label: 'Hot holding min °F', cite: '3-501.16(A)(1)' },
+  freezerMax: { min: -20, max: 32, default: 0, label: 'Freezer max °F (warning above)', cite: '3-501.11' },
+};
+export function cleanOverrides(raw = {}) {
+  const out = {};
+  for (const [k, b] of Object.entries(OVERRIDE_BOUNDS)) {
+    const v = raw[k];
+    if (v === '' || v == null) continue;
+    const n = Number(v);
+    if (!Number.isFinite(n) || n < b.min || n > b.max) throw new Error(`${b.label} must be between ${b.min} and ${b.max}`);
+    if (n !== b.default) out[k] = n;
+  }
+  return out;
+}
+
+export function evaluate(type, input, limits = {}) {
   const t = Number(input.temp);
   const needTemp = !['sanitizer', 'cleaning'].includes(type);
   if (needTemp && (input.temp === '' || input.temp == null || !Number.isFinite(t))) {
@@ -109,18 +128,30 @@ export function evaluate(type, input) {
   switch (type) {
     case 'cooler':
     case 'cold_hold':
-      return t <= COLD_HOLD_MAX
-        ? res('ok', `≤ ${fmtF(COLD_HOLD_MAX)}`, '3-501.16(A)(2)', 'Within cold holding limit')
-        : res('fail', `≤ ${fmtF(COLD_HOLD_MAX)}`, '3-501.16(A)(2)', `Above ${COLD_HOLD_MAX}°F cold holding limit`);
+    {
+      const max = limits.coldMax ?? COLD_HOLD_MAX;
+      const r = t <= max
+        ? res('ok', `≤ ${fmtF(max)}`, '3-501.16(A)(2)', 'Within cold holding limit')
+        : res('fail', `≤ ${fmtF(max)}`, '3-501.16(A)(2)', `Above ${max}°F cold holding limit`);
+      return limits.coldMax != null ? local(r, COLD_HOLD_MAX) : r;
+    }
     case 'freezer':
       if (t > 32) return res('fail', 'Frozen', '3-501.11', 'Food may not be frozen');
-      if (t > FREEZER_ADVISORY_MAX) return res('warn', `≤ ${fmtF(0)} recommended`, '3-501.11', 'Above 0°F (USDA recommendation); keep food frozen');
-      return res('ok', `≤ ${fmtF(0)} recommended`, '3-501.11', 'Frozen');
+      {
+        const fm = limits.freezerMax ?? FREEZER_ADVISORY_MAX;
+        const r = t > fm
+          ? res('warn', `≤ ${fmtF(fm)} recommended`, '3-501.11', `Above ${fm}°F; keep food frozen`)
+          : res('ok', `≤ ${fmtF(fm)} recommended`, '3-501.11', 'Frozen');
+        return limits.freezerMax != null ? local(r, 0, '0°F is a USDA recommendation') : r;
+      }
     case 'hot_hold': {
-      const min = input.roast ? HOT_HOLD_ROAST_MIN : HOT_HOLD_MIN;
-      return t >= min
+      const base = input.roast ? HOT_HOLD_ROAST_MIN : HOT_HOLD_MIN;
+      const useLocal = limits.hotMin != null && !input.roast;
+      const min = useLocal ? limits.hotMin : base;
+      const r = t >= min
         ? res('ok', `≥ ${fmtF(min)}`, '3-501.16(A)(1)', 'Within hot holding limit')
         : res('fail', `≥ ${fmtF(min)}`, '3-501.16(A)(1)', `Below ${min}°F hot holding limit`);
+      return useLocal ? local(r, HOT_HOLD_MIN) : r;
     }
     case 'cook':
     case 'reheat': {
