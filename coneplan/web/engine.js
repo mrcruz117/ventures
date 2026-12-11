@@ -51,6 +51,7 @@ const SIGNS = {
   'W21-5': 'SHOULDER WORK',
   'W21-1a': 'Worker symbol',
   'G20-2': 'END ROAD WORK',
+  'G20-4': 'PILOT CAR FOLLOW ME',
   'R9-9': 'SIDEWALK CLOSED',
   'R9-10': 'SIDEWALK CLOSED, USE OTHER SIDE (arrow)',
   'R9-11': 'SIDEWALK CLOSED AHEAD, CROSS HERE (arrow)',
@@ -171,7 +172,11 @@ export function plan(input) {
     notes.push('Set the same signs and taper for the opposing direction, with a flagger at each end.');
     notes.push('Flaggers must be trained and certified as your state requires, wear high-visibility apparel, and use STOP/SLOW paddles.');
     notes.push('Where one flagger can see both ends and traffic is light, one flagger may be enough; most permits expect two.');
-    if (workLength > 800) notes.push('Over about 800 ft, flaggers usually cannot see each other: use radios or a pilot car (TA-10 notes).');
+    if (input.pilotCar) {
+      title = 'Lane closure on a two-lane road, using flaggers and a pilot car';
+      notes.push('Pilot car: mount PILOT CAR FOLLOW ME (G20-4) on the top or rear of the vehicle. The pilot car leads each queue through, coordinated with the flagger at each end (Ch. 6E; 2009 ed. 6C.13).');
+      notes.push('Flaggers need radios to tell each other which queue the pilot car is leading and when the last vehicle has passed.');
+    } else if (workLength > 800) notes.push('Over about 800 ft, flaggers usually cannot see each other: use radios or a pilot car (TA-10 notes). Tick "pilot car" to add it to the plan.');
   } else {
     const L = taperLengthL(laneWidth, speed);
     upstreamTaper = roundUp(L);
@@ -233,6 +238,10 @@ export function plan(input) {
   if (arrowBoard !== 'none') equipment.push({ item: `Arrow board, flashing arrow ${side === 'right' ? 'left' : 'right'} (${arrowBoard})`, qty: 1 });
   if (flaggers) equipment.push({ item: 'Flagger with STOP/SLOW paddle', qty: flaggers });
   if (flaggers) equipment.push({ item: 'W3-4 BE PREPARED TO STOP (optional)', qty: 2 });
+  if (flaggers && input.pilotCar) {
+    equipment.push({ item: 'Pilot car with G20-4 PILOT CAR FOLLOW ME sign', qty: 1 });
+    equipment.push({ item: 'Two-way radios (flaggers and pilot car driver)', qty: 3 });
+  }
 
   return {
     ta,

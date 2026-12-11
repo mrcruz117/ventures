@@ -2,6 +2,20 @@
 
 Newest first. Each loop iteration: what shipped, what's next.
 
+## 2026-12-11 — iteration 11
+Shipped
+- Pilot car option for two-lane flagger plans: G20-4 car, radios, coordination notes; long zones
+  without it now point to the option. 1 new test (17 total). Source in VERIFY.md.
+- Buffer space table page (20–75 mph: buffer, merging and shoulder tapers, cone spacing), static
+  HTML generated from the engine so it can't drift. All content pages share one footer now.
+- Siblings all green: COI 39, CrewTalk 73, TempLog 42, Locate 35.
+
+Next (in order)
+0. Once mutcd.fhwa.dot.gov is reachable: read Part 6 and the FHWA state info page; close VERIFY.md.
+1. Fill the state list (one sourced state DOT page per state) and flag known Part 6 differences.
+2. Split the city page into one page per city once each has enough to say.
+3. Map mode: place the layout on the real street.
+
 ## 2026-12-11 — iteration 10
 Shipped
 - City permit page now covers nine cities: added New York City, San Diego, Austin, Dallas,

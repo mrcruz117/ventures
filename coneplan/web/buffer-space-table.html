@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Buffer Space Table (MUTCD) — work zone buffer length by speed | ConePlan</title>
+<meta name="description" content="MUTCD longitudinal buffer space by posted speed, 20 to 75 mph, with merging taper, shoulder taper and cone spacing for each speed. Free table with sources.">
+<meta property="og:title" content="Work zone buffer space by speed (MUTCD)">
+<meta property="og:description" content="Buffer length, taper and cone spacing for every speed from 20 to 75 mph.">
+<meta property="og:image" content="og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="/buffer-space-table.html">
+<link rel="stylesheet" href="styles.css">
+<style>
+  .calc { display: grid; gap: 20px; }
+  @media (min-width: 900px) { .calc { grid-template-columns: 320px minmax(0, 1fr); align-items: start; } }
+  .results { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+  .stat { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+  .stat b { display: block; font: 700 26px/1.1 var(--mono); }
+  .stat span { font-size: 13px; color: var(--ink2); }
+  .stat.main { border-color: var(--accent); }
+  article.prose { max-width: 72ch; margin-top: 28px; }
+  article.prose h2 { font-size: 22px; margin: 24px 0 8px; }
+  article.prose p, article.prose li { color: var(--ink); }
+  .cta { display: inline-block; margin-top: 14px; background: var(--accent); color: #fff; font-weight: 700; padding: 12px 18px; border-radius: 999px; text-decoration: none; }
+  table.ref { border-collapse: collapse; font-size: 14px; margin: 8px 0; }
+  table.ref th, table.ref td { border-bottom: 1px solid var(--line); padding: 5px 14px 5px 0; text-align: left; font-family: var(--mono); }
+</style>
+<style> .wide { overflow-x: auto; } table.ref td, table.ref th { white-space: nowrap; } </style>
+</head>
+<body>
+<header class="site"><a class="brand" href="./"><span class="cone" aria-hidden="true"></span>ConePlan</a><span class="tag">Traffic control plans for your permit</span></header>
+<main>
+  <section class="hero">
+    <h1>Buffer space table</h1>
+    <p>The longitudinal buffer space is the empty stretch between the end of the taper and the start of the work. It gives a driver who misses the merge room to stop before reaching your crew. Its length comes from the posted speed.</p>
+  </section>
+  <article class="prose">
+    <h2>Buffer space, tapers and cone spacing by speed</h2>
+    <div class="wide">
+    <table class="ref">
+      <thead><tr><th>Speed</th><th>Buffer space</th><th>Merging taper, 12 ft lane</th><th>Shoulder taper, 8 ft</th><th>Cones in taper</th><th>Cones along work</th></tr></thead>
+      <tbody>
+        <tr><td>20 mph</td><td>115 ft</td><td>80 ft</td><td>20 ft</td><td>20 ft</td><td>40 ft</td></tr>
+        <tr><td>25 mph</td><td>155 ft</td><td>125 ft</td><td>30 ft</td><td>25 ft</td><td>50 ft</td></tr>
+        <tr><td>30 mph</td><td>200 ft</td><td>180 ft</td><td>40 ft</td><td>30 ft</td><td>60 ft</td></tr>
+        <tr><td>35 mph</td><td>250 ft</td><td>245 ft</td><td>55 ft</td><td>35 ft</td><td>70 ft</td></tr>
+        <tr><td>40 mph</td><td>305 ft</td><td>320 ft</td><td>75 ft</td><td>40 ft</td><td>80 ft</td></tr>
+        <tr><td>45 mph</td><td>360 ft</td><td>540 ft</td><td>120 ft</td><td>45 ft</td><td>90 ft</td></tr>
+        <tr><td>50 mph</td><td>425 ft</td><td>600 ft</td><td>135 ft</td><td>50 ft</td><td>100 ft</td></tr>
+        <tr><td>55 mph</td><td>495 ft</td><td>660 ft</td><td>150 ft</td><td>55 ft</td><td>110 ft</td></tr>
+        <tr><td>60 mph</td><td>570 ft</td><td>720 ft</td><td>160 ft</td><td>60 ft</td><td>120 ft</td></tr>
+        <tr><td>65 mph</td><td>645 ft</td><td>780 ft</td><td>175 ft</td><td>65 ft</td><td>130 ft</td></tr>
+        <tr><td>70 mph</td><td>730 ft</td><td>840 ft</td><td>190 ft</td><td>70 ft</td><td>140 ft</td></tr>
+        <tr><td>75 mph</td><td>820 ft</td><td>900 ft</td><td>200 ft</td><td>75 ft</td><td>150 ft</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="small">Buffer: stopping sight distance table (Table 6C-2 in the 2009 edition). Tapers: L = W × S² ÷ 60 at 40 mph or less, L = W × S at 45 mph or more; merging taper at least L, shoulder taper at least L ÷ 3, rounded up to 5 ft. Cone spacing: at most 1.0 × S in tapers and 2.0 × S along the tangent (Ch. 6K; 2009 ed. 6F.63).</p>
+    <h2>Using the buffer</h2>
+    <ul>
+      <li>Keep the buffer empty: no equipment, materials, vehicles or workers.</li>
+      <li>Measure it from the end of the taper to the first point of the work, along the closed lane or shoulder.</li>
+      <li>Line it with cones at the tangent spacing, the same as along the work area.</li>
+      <li>Your state manual or permit office may ask for a different length; check it.</li>
+    </ul>
+    <a class="cta" href="./">Build a full plan with the buffer drawn in →</a>
+  </article>
+</main>
+<footer class="site"><p>ConePlan · <a href="./">Build a plan</a> · <a href="lane-closure-plan.html">Lane closures</a> · <a href="flagger-traffic-control-plan.html">Flagger plans</a> · <a href="shoulder-closure-plan.html">Shoulder work</a> · <a href="sidewalk-closure-plan.html">Sidewalk closures</a> · <a href="taper-length-calculator.html">Taper calculator</a> · <a href="cone-spacing-calculator.html">Cone spacing calculator</a> · <a href="traffic-control-plan-permit-requirements.html">City permit requirements</a></p></footer>
+</body>
+</html>

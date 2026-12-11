@@ -15,13 +15,14 @@ for (const s of SPEEDS) speedSel.add(new Option(`${s} mph`, s));
 for (const [code, name] of Object.entries(STATE_NAMES)) form.elements.state.add(new Option(name, code));
 speedSel.value = '35';
 
-const FIELDS = ['state', 'setting', 'speed', 'road', 'closure', 'detour', 'walkwayInRoad', 'minorStreet', 'encroach', 'side', 'laneWidth', 'shoulderWidth', 'workLength', 'night', 'company', 'location', 'dates', 'permit', 'phone'];
+const FIELDS = ['state', 'setting', 'speed', 'road', 'closure', 'detour', 'walkwayInRoad', 'minorStreet', 'pilotCar', 'encroach', 'side', 'laneWidth', 'shoulderWidth', 'workLength', 'night', 'company', 'location', 'dates', 'permit', 'phone'];
 
 export function planKey(i) {
   const base = [i.speed, i.setting, i.road, i.closure, i.side, i.laneWidth, i.shoulderWidth, i.workLength, i.night ? 'n' : 'd'];
   if (i.closure === 'sidewalk') base.push(i.detour, i.walkwayInRoad ? 'r' : 's');
   if (i.closure === 'shoulder' && i.encroach) base.push(`e${i.encroach}`);
   if (i.closure === 'lane' && i.minorStreet) base.push('m');
+  if (i.pilotCar) base.push('p');
   return base.join('-');
 }
 
@@ -87,6 +88,7 @@ function readInput() {
     detour: f.detour.value,
     walkwayInRoad: f.walkwayInRoad.checked,
     minorStreet: f.road.value === 'two-lane' && f.closure.value === 'lane' && f.minorStreet.checked,
+    pilotCar: f.road.value === 'two-lane' && f.closure.value === 'lane' && !f.minorStreet.checked && f.pilotCar.checked,
     encroach: f.road.value === 'two-lane' && f.closure.value === 'shoulder' ? Number(f.encroach.value) || 0 : 0,
     side: f.side.value,
     laneWidth: Number(f.laneWidth.value),
@@ -110,6 +112,7 @@ function syncVisibility(input) {
   show('side', !(input.road === 'two-lane' && input.closure === 'lane'));
   show('road', !walk);
   show('minor', input.closure === 'lane' && input.road === 'two-lane');
+  show('pilot', input.closure === 'lane' && input.road === 'two-lane' && !form.elements.minorStreet.checked);
   show('encroach', input.closure === 'shoulder' && input.road === 'two-lane');
   show('lane', !walk);
 }

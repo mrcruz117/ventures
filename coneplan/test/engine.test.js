@@ -106,3 +106,14 @@ test('minor street lane closure uses TA-18 without flaggers', () => {
   assert.ok(!p.equipment.some((e) => /Flagger/.test(e.item)));
   assert.ok(plan({ ...base, road: 'two-lane', speed: 35, minorStreet: true }).errors);
 });
+
+test('pilot car adds the G20-4 car, radios and coordination notes to a flagger plan', () => {
+  const p = plan({ ...base, road: 'two-lane', speed: 45, setting: 'rural', workLength: 1500, pilotCar: true });
+  assert.equal(p.ta, 'TA-10');
+  assert.match(p.title, /pilot car/);
+  assert.ok(p.equipment.some((e) => /G20-4/.test(e.item)));
+  assert.ok(p.notes.some((n) => /G20-4/.test(n)));
+  const noPilot = plan({ ...base, road: 'two-lane', speed: 45, setting: 'rural', workLength: 1500 });
+  assert.ok(noPilot.notes.some((n) => /pilot car/.test(n)));
+  assert.ok(!noPilot.equipment.some((e) => /G20-4/.test(e.item)));
+});
