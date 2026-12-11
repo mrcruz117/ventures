@@ -13,7 +13,7 @@ npm run e2e          # Playwright browser check, desktop + 390px phone (needs pl
 ```
 
 Env vars: `PORT`, `DB_PATH`, `BASE_URL` (e.g. https://templog.example; enables Secure cookies),
-`STRIPE_SECRET_KEY`, `STRIPE_PRICE_ID`, `STRIPE_WEBHOOK_SECRET`. Billing stays off (everything free)
+`STRIPE_SECRET_KEY`, `STRIPE_PRICE_ID`, `STRIPE_WEBHOOK_SECRET`, `POSTMARK_TOKEN`, `EMAIL_FROM` (owner alerts; off until both set), `ALERTS_LOOP=0` to disable the alert loop. Billing stays off (everything free)
 until both `STRIPE_SECRET_KEY` and `STRIPE_PRICE_ID` are set. Webhook endpoint: `POST /stripe/webhook`
 (events: `checkout.session.completed`, `customer.subscription.updated`, `customer.subscription.deleted`).
 

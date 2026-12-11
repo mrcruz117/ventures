@@ -45,7 +45,8 @@ export function landing(base, billingEnabled) {
   <a class="btn big" href="/signup">Start 30-day free trial</a></div>
   ${billingEnabled ? '' : html`<p class="muted">Early access: billing isn't switched on yet, so it's free for now.</p>`}
 </section>
-<section><h2>The limits we check against</h2>${refTable()}</section>`),
+<section><h2>The limits we check against</h2>${refTable()}</section>
+${faqSection()}`),
   });
 }
 
@@ -247,7 +248,7 @@ export function entriesTable(entries, tz, withDate = true, u = 'F') {
   </tbody></table>`;
 }
 
-export function ownerDash({ loc, user, base, todayEntries, cooling, equipment, tasks, counts = { entries: 0, equipmentChecks: 0, cooling: 0 }, billing, canLogNow, flash, now }) {
+export function ownerDash({ loc, user, base, todayEntries, cooling, equipment, tasks, counts = { entries: 0, equipmentChecks: 0, cooling: 0 }, emailEnabled = false, billing, canLogNow, flash, now }) {
   const kurl = `${base}/k/${formatCode(loc.kitchen_token)}`;
   const limits = locLimits(loc);
   const checked = new Set(todayEntries.filter((e) => e.equipment_id).map((e) => e.equipment_id));
@@ -290,6 +291,7 @@ export function ownerDash({ loc, user, base, todayEntries, cooling, equipment, t
     <section class="card"><h2>Settings</h2><form method="post" action="/app/settings" class="stack">
       <label>Business name<input name="name" value="${loc.name}" maxlength="80"></label>
       <label>Time zone<input name="tz" value="${loc.tz}"></label>
+      <label class="check"><input type="checkbox" name="alerts" value="1" ${(() => { try { return JSON.parse(loc.settings || '{}').alerts !== false; } catch { return true; } })() ? raw('checked') : ''}> Email me when cooling misses a deadline or a cooler/freezer isn't checked by 2pm${emailEnabled ? '' : ' (email isn\'t set up on this server yet)'}</label>
       <label>Temperature units<select name="units"><option value="F" ${unitsOf(loc) === 'F' ? raw('selected') : ''}>°F (Fahrenheit)</option><option value="C" ${unitsOf(loc) === 'C' ? raw('selected') : ''}>°C (Celsius)</option></select></label><button class="btn ghost">Save</button></form>
       <p class="muted">Signed in as ${user.email}.</p><form method="post" action="/logout"><button class="linkish">Log out</button></form></section>`),
   });
@@ -372,4 +374,20 @@ export function weekPage({ loc, days, equipment, entries, batches, prev, next })
       })}</tr>`)}
     </tbody></table></div>`),
   });
+}
+
+export const FAQ = [
+  ['Do my cooks need an account or an app?', 'No. You get a private kitchen link (a short code like /k/QPUX-BJFV). Anyone with it can log from their own phone with their initials. Nothing to install; it can be added to the home screen.'],
+  ['What happens if there is no signal in the walk-in?', 'The entry is saved on the phone and sent automatically when the signal comes back. The report shows it was entered offline and when it synced.'],
+  ['Where do the temperature limits come from?', 'From the FDA Food Code 2022, with the section number shown on every reading. If your health department uses different limits (for example 45°F for older coolers), you can change the cold holding, hot holding and freezer limits and they are labelled as local limits.'],
+  ['Will this pass my health inspection?', 'TempLog helps you keep complete, readable records with corrective actions, which is what inspectors ask to see. It is a record-keeping tool, not food-safety advice: your inspector and local code decide what is required.'],
+  ['Do I need temperature sensors?', 'No. TempLog works with the probe thermometer you already have.'],
+  ['What happens to my records if I cancel?', 'They stay readable and exportable (PDF and CSV). Only new logging stops.'],
+  ['Does it work for food trucks and caterers?', 'Yes. It is built for one location with a small crew: food trucks, carts, caterers, cafés and independent restaurants.'],
+];
+
+function faqSection() {
+  const ld = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: FAQ.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) };
+  return html`<section class="faq"><h2>Questions</h2>${FAQ.map(([q, a]) => html`<details><summary>${q}</summary><p>${a}</p></details>`)}
+  <script type="application/ld+json">${raw(JSON.stringify(ld).replace(/</g, '\\u003c'))}</script></section>`;
 }

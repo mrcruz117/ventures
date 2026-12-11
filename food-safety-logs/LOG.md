@@ -1,5 +1,23 @@
 # Build log (newest first)
 
+## 2026-12-11 · Iteration 6: email alerts (off until configured), FAQ
+
+Shipped
+- **Owner email alerts** (`src/alerts.js`), off unless `POSTMARK_TOKEN` + `EMAIL_FROM` are set:
+  - cooling batch missed a deadline (once per batch), with the usual corrective action;
+  - by 2pm local, any cooler/freezer not checked yet today (once per day, skipped on signup day).
+  - Sent at most once (notifications table); a failed send is retried on the next 5-minute pass.
+  - Owner can turn alerts off in Settings. `ALERTS_LOOP=0` disables the loop.
+- **Landing FAQ** (7 questions) with schema.org FAQPage JSON-LD for rich results.
+- Visible keyboard focus outline everywhere.
+- Tests: 34 unit/integration (4 new for alerts) + e2e at desktop and 390px. All green.
+
+Next
+- Offline queue for cooling readings and the cleaning checklist.
+- Owner can add a second email (manager) for alerts.
+- SEO: handwashing sink rules, ice machine cleaning, "what inspectors look for in temperature logs".
+- Deploy readiness: `/healthz` exists; add a backup note (Litestream) and a production checklist in README.
+
 ## 2026-12-11 · Iteration 5: offline logging, week at a glance
 
 Shipped

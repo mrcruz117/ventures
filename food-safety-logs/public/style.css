@@ -110,3 +110,7 @@ td.cell.warn { background: var(--warnbg); color: var(--warn); font-weight: 700; 
 td.cell.fail { background: var(--failbg); color: var(--fail); font-weight: 700; }
 td.cell.missing { background: #fff7ed; color: #9a3412; }
 td.cell.none { color: #cbd5e1; }
+:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
+.faq details { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; margin: 8px 0; }
+.faq summary { font-weight: 600; cursor: pointer; }
+.faq p { margin: 8px 0 0; }

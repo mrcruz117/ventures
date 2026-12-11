@@ -33,6 +33,9 @@ CREATE TABLE IF NOT EXISTS cooling_batches (
   start_temp REAL NOT NULL, started_at INTEGER NOT NULL, initials TEXT NOT NULL,
   status TEXT NOT NULL DEFAULT 'in_progress', closed_at INTEGER, corrective_action TEXT, note TEXT
 );
+CREATE TABLE IF NOT EXISTS notifications (
+  location_id INTEGER NOT NULL, key TEXT NOT NULL, sent_at INTEGER NOT NULL, PRIMARY KEY (location_id, key)
+);
 CREATE TABLE IF NOT EXISTS cooling_readings (
   id INTEGER PRIMARY KEY, batch_id INTEGER NOT NULL, temp REAL NOT NULL, at INTEGER NOT NULL, initials TEXT NOT NULL
 );
@@ -113,6 +116,13 @@ export function openDb(path = ':memory:') {
       return q('SELECT users.* FROM sessions JOIN users ON users.id = sessions.user_id WHERE token = ? AND expires_at > ?').get(t, now) || null;
     },
     deleteSession(t) { q('DELETE FROM sessions WHERE token = ?').run(t); },
+    allLocations() { return q('SELECT * FROM locations ORDER BY id').all(); },
+    ownerOf(loc) { return q('SELECT * FROM users WHERE id = ?').get(loc.user_id); },
+    alertsOn(loc) { try { return JSON.parse(loc.settings || '{}').alerts !== false; } catch { return true; } },
+    claimNotification(locId, key, now) {
+      try { q('INSERT INTO notifications (location_id, key, sent_at) VALUES (?, ?, ?)').run(locId, key, now); return true; } catch { return false; }
+    },
+    releaseNotification(locId, key) { q('DELETE FROM notifications WHERE location_id = ? AND key = ?').run(locId, key); },
     locationForUser(userId) { return q('SELECT * FROM locations WHERE user_id = ? ORDER BY id LIMIT 1').get(userId); },
     locationByToken(t) {
       if (!t) return null;

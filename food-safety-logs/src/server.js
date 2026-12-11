@@ -8,6 +8,7 @@ import { billingConfig, canLog, createCheckout, createPortal, verifyWebhook, app
 import { localDate, startOfLocalDay, addDays } from './time.js';
 import * as V from './views.js';
 import { termsPage, privacyPage } from './legal.js';
+import { emailConfig, postmarkSender, runAlerts } from './alerts.js';
 import { freeLogsIndex, guidesIndex, logPage, guidePage, sitemap } from './seo.js';
 import { page, html } from './html.js';
 
@@ -38,6 +39,7 @@ const cleanInitials = (s) => String(s || '').trim().toUpperCase().replace(/[^A-Z
 export function createApp({ dbPath = ':memory:', env = process.env, now = () => Date.now(), fetchImpl } = {}) {
   const db = openDb(dbPath);
   const billing = billingConfig(env);
+  const email = emailConfig(env);
   const baseUrlFor = (req) => env.BASE_URL || `http://${req.headers.host}`;
   const secure = String(env.BASE_URL || '').startsWith('https');
 
@@ -134,7 +136,7 @@ export function createApp({ dbPath = ':memory:', env = process.env, now = () => 
         const flash = takeFlash(req, res) || (url.searchParams.get('billing') === 'success' ? { text: 'Subscribed. Thanks!' } : null);
         return send(res, 200, V.ownerDash({
           loc, user, base, todayEntries: db.entries(loc.id, a, b), cooling: db.openCooling(loc.id), equipment: db.equipment(loc.id),
-          tasks: db.tasks(loc.id), counts: db.counts(loc.id), billing, canLogNow: canLog(loc, billing, t), flash, now: t,
+          tasks: db.tasks(loc.id), counts: db.counts(loc.id), emailEnabled: email.enabled, billing, canLogNow: canLog(loc, billing, t), flash, now: t,
         }));
       }
       if (method === 'GET' && path === '/app/poster') db.markSeen(loc, 'poster');
@@ -177,7 +179,7 @@ export function createApp({ dbPath = ':memory:', env = process.env, now = () => 
             const fields = {};
             if (f.name && f.name.trim()) fields.name = f.name.trim().slice(0, 80);
             if (f.tz) { try { new Intl.DateTimeFormat('en', { timeZone: f.tz }); fields.tz = f.tz; } catch { throw new Error('Unknown time zone (use e.g. America/Chicago)'); } }
-            if (f.units === 'C' || f.units === 'F') fields.settings = JSON.stringify({ ...JSON.parse(loc.settings || '{}'), units: f.units });
+            if (f.units === 'C' || f.units === 'F') fields.settings = JSON.stringify({ ...JSON.parse(loc.settings || '{}'), units: f.units, alerts: f.alerts === '1' });
             db.updateLocation(loc.id, fields);
           } else if (path === '/app/billing/checkout') {
             if (!billing.enabled) throw new Error('Billing is not enabled on this server');
@@ -336,7 +338,16 @@ export function createApp({ dbPath = ':memory:', env = process.env, now = () => 
       if (!res.headersSent) send(res, 500, page({ title: 'Error', body: String(html`<h1>Something went wrong</h1><p>${e.message}</p>`) }));
     });
   });
-  return { server, db };
+  // Alerts loop: every 5 minutes when email is configured.
+  const alertTick = (send) => runAlerts(db, { now: now(), send, baseUrl: email.baseUrl });
+  let timer = null;
+  if (email.enabled && env.ALERTS_LOOP !== '0') {
+    const send = postmarkSender(email, fetchImpl);
+    timer = setInterval(() => alertTick(send).catch((e) => console.error(e)), 5 * 60_000);
+    timer.unref();
+  }
+  server.on('close', () => timer && clearInterval(timer));
+  return { server, db, alertTick };
 }
 
 function csvCell(v) { const s = String(v ?? ''); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; }
