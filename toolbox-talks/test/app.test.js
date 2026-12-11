@@ -86,6 +86,10 @@ test('full flow: signup → recommend → meeting → crew signs → record + CS
 
   const { id, code, page } = await newMeeting(ctx.base, cookie);
   assert.match(page, /<svg/); // QR code
+  const printed = await (await req(ctx.base, `/app/meetings/${id}/print`, { cookie })).text();
+  assert.match(printed, /class="print-qr"/);
+  assert.ok(printed.includes(`/s/${code}`));
+  assert.match(printed, /412 Oak St/);
 
   const signPage = await (await req(ctx.base, `/s/${code}`, { headers: { 'accept-language': 'es-MX,es;q=0.9' } })).text();
   assert.match(signPage, /lang-es/);

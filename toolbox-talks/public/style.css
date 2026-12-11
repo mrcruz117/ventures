@@ -79,3 +79,5 @@ label.btn input[type=file] { display:none; }
 .st { border-radius:4px; padding:1px 6px; font-size:.8rem; white-space:nowrap; } .st-ok { background:#d3f9d8; } .st-due { background:#fff3bf; } .st-late, .st-none { background:#ffe3e3; }
 .steps li { margin-bottom:.8em; }
 .faq details { border-bottom:1px solid var(--line); padding:10px 0; } .faq summary { font-weight:700; cursor:pointer; } .faq p { margin:.5em 0 0; }
+.print-qr { display:flex; gap:14px; align-items:center; margin:10px 0; } .print-qr .qr svg { width:110px; height:110px; margin:0; } .print-qr p { margin:0; }
+p > .btn, .actions .btn { margin: 0 6px 8px 0; }

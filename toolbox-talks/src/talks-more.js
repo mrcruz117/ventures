@@ -11,6 +11,7 @@ export const MORE_ACTIVITIES = {
   hot_work: { en: 'Welding, torches, fuel storage', es: 'Soldadura, sopletes, almacenamiento de combustible' },
   new_site: { en: 'New job site / new crew members', es: 'Obra nueva / trabajadores nuevos' },
   stairs: { en: 'Stairs / changes in level', es: 'Escaleras fijas / cambios de nivel' },
+  forklifts: { en: 'Forklifts / telehandlers', es: 'Montacargas / manipuladores telescópicos' },
 };
 
 export const MORE_TALKS = [
@@ -537,6 +538,55 @@ export const MORE_TALKS = [
       { label: '29 CFR 1926.1051 — General requirements (stairways and ladders)', url: std('1926.1051') },
       { label: '29 CFR 1926.1052 — Stairways', url: std('1926.1052') },
       { label: 'OSHA: Stairways and Ladders guide (OSHA 3124)', url: 'https://www.osha.gov/sites/default/files/publications/osha3124.pdf' },
+    ],
+  },
+  {
+    slug: 'forklifts-and-telehandlers',
+    slugEs: 'montacargas-y-manipuladores-telescopicos',
+    trades: ['general', 'framing', 'roofing', 'concrete', 'excavation'],
+    activities: ['forklifts', 'equipment'],
+    en: {
+      title: 'Forklifts and Telehandlers',
+      summary: 'Rough-terrain forklifts and telehandlers tip over, drop loads and run over people on foot. Only trained, evaluated operators drive them.',
+      why: 'Forklift and telehandler incidents often involve tip-overs on uneven ground and workers on foot near a moving machine or under a raised load.',
+      points: [
+        'Only operators who have completed training and an evaluation may drive a forklift or telehandler. In construction, the requirements are the same as 29 CFR 1910.178(l) (1926.602(d)).',
+        'Each operator\'s performance must be evaluated at least once every three years (1910.178(l)(4)(iii)).',
+        'No one may stand or pass under the raised forks or load, loaded or empty (1910.178(m)(2)).',
+        'No riders. Unauthorized people may not ride on the truck (1910.178(m)(3)).',
+        'Before leaving the machine unattended: forks fully lowered, controls in neutral, power off, brakes set (1910.178(m)(5)(i)).',
+        'Use the load chart for the boom angle and extension you are using. A load that is fine close in can tip the machine when the boom is extended.',
+        'Wear the seat belt where the machine has one, travel with the load low, and keep people on foot out of the travel path.',
+      ],
+      questions: [
+        'Who on this job is trained and evaluated to run the telehandler?',
+        'Where is the ground soft, sloped or uneven where it will travel?',
+        'How will we keep people on foot clear when it is moving loads?',
+      ],
+    },
+    es: {
+      title: 'Montacargas y manipuladores telescópicos',
+      summary: 'Los montacargas todo terreno y manipuladores telescópicos se voltean, dejan caer cargas y atropellan a personas a pie. Solo operadores capacitados y evaluados los manejan.',
+      why: 'Los incidentes con montacargas y manipuladores telescópicos muchas veces son volcaduras en suelo disparejo y trabajadores a pie cerca de una máquina en movimiento o debajo de una carga levantada.',
+      points: [
+        'Solo los operadores que completaron capacitación y una evaluación pueden manejar un montacargas o manipulador telescópico. En la construcción, los requisitos son los mismos de 29 CFR 1910.178(l) (1926.602(d)).',
+        'El desempeño de cada operador debe evaluarse al menos una vez cada tres años (1910.178(l)(4)(iii)).',
+        'Nadie puede pararse ni pasar debajo de las horquillas o la carga levantada, con carga o sin carga (1910.178(m)(2)).',
+        'Sin pasajeros. Las personas no autorizadas no pueden subirse a la máquina (1910.178(m)(3)).',
+        'Antes de dejar la máquina sola: horquillas completamente abajo, controles en neutral, motor apagado y frenos puestos (1910.178(m)(5)(i)).',
+        'Use la tabla de carga para el ángulo y la extensión de la pluma que está usando. Una carga que está bien cerca de la máquina puede voltearla cuando la pluma está extendida.',
+        'Use el cinturón de seguridad donde la máquina lo tenga, maneje con la carga abajo y mantenga a las personas a pie fuera del camino.',
+      ],
+      questions: [
+        '¿Quién en esta obra está capacitado y evaluado para manejar el manipulador telescópico?',
+        '¿Dónde está el suelo blando, inclinado o disparejo por donde va a pasar?',
+        '¿Cómo vamos a mantener lejos a las personas a pie cuando esté moviendo cargas?',
+      ],
+    },
+    sources: [
+      { label: '29 CFR 1926.602 — Material handling equipment', url: std('1926.602') },
+      { label: '29 CFR 1910.178 — Powered industrial trucks', url: std1910('1910.178') },
+      { label: 'OSHA: Powered Industrial Trucks (Forklifts)', url: 'https://www.osha.gov/powered-industrial-trucks' },
     ],
   },
 ];

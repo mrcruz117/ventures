@@ -1,5 +1,21 @@
 # Log (newest first)
 
+## 2026-12-11 — Iteration 8: printout with QR, forklift talk, phone review
+
+Shipped
+- Meeting-specific printout (`/app/meetings/:id/print`): bilingual talk + attendance sheet pre-filled with company, date, site and leader, plus the meeting's QR code so workers can sign on their phones from the paper copy. Linked from the meeting page; the paper-sheet photo flow now points to it.
+- New talk: forklifts and telehandlers (1926.602(d) → 1910.178(l) training, 3-year evaluation, no one under raised forks, no riders, parking unattended). Library: 26 talks. New activity "Forklifts / telehandlers".
+- Phone-width screenshot review of dashboard, meeting, printout, email preview, 404. Fixed: stacked buttons had no spacing.
+- Tests: 70 passing; e2e green at both widths. Static export 139 pages.
+
+Unverified
+- 1910.178(m)(5)(i) (unattended truck: forks lowered, controls neutral, power off, brakes set): paragraph number from memory; the text matches OSHA's rule, the sub-paragraph label should be click-checked.
+
+Next
+- Dashboard: the activity checklist is 21 items long on a phone — group it (e.g. 8 common + "more").
+- More talks: confined spaces (attics/crawlspaces), lead in renovation (EPA RRP + 1926.62), PPE overview, distracted work.
+- "Try a demo" on the landing page: opens a sample meeting with sample signatures, no signup.
+
 ## 2026-12-11 — Iteration 7: weekly reminder email, landing FAQ, plan-next-week
 
 Shipped

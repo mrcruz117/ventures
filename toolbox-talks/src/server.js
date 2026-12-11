@@ -211,6 +211,14 @@ export function createApp({ db = openDb(), env = process.env, fetchImpl = fetch 
     send(res, 200, V.meetingPage({ meeting: m, talk: getTalk(m.talk_slug), signatures: db.signatures(m.id), signUrl, qrSvg, photos: db.photoCount(m.id) }));
   }));
 
+  on('GET', '/app/meetings/(\\d+)/print', authed(async (req, res, [id], company) => {
+    const m = ownMeeting(company, id, req);
+    if (!m) return notFound(res);
+    const signUrl = `${baseUrlOf(req)}/s/${m.sign_code}`;
+    const qrSvg = await QRCode.toString(signUrl, { type: 'svg', margin: 1, errorCorrectionLevel: 'M' });
+    send(res, 200, V.printTalk(getTalk(m.talk_slug), { meeting: m, company, tailoring: m.tailoring, qrSvg, signUrl }));
+  }));
+
   on('GET', '/app/meetings/(\\d+)/signers.json', authed((req, res, [id], company) => {
     const m = ownMeeting(company, id, req);
     if (!m) return send(res, 404, '{}', 'application/json');

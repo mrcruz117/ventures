@@ -182,7 +182,7 @@ function signSheetRows(n) {
   return Array.from({ length: n }, (_, i) => `<tr><td>${i + 1}</td><td></td><td></td><td></td></tr>`).join('');
 }
 
-export function printTalk(talk, { meeting = null, company = null, signatures = null, tailoring = null, photos = [] } = {}) {
+export function printTalk(talk, { meeting = null, company = null, signatures = null, tailoring = null, photos = [], qrSvg = '', signUrl = '' } = {}) {
   const header = meeting
     ? `<table class="meta"><tr><th>Company / Empresa</th><td>${esc(company?.name)}</td><th>Date / Fecha</th><td>${esc(meeting.meeting_date)}</td></tr>
        <tr><th>Job site / Obra</th><td>${esc(meeting.site)}</td><th>Led by / Dirigida por</th><td>${esc(meeting.leader)}</td></tr></table>`
@@ -199,6 +199,7 @@ ${header}
 <div class="side-by-side">${talkArticle(talk, 'en', tailoring, { headingTag: 'h2' })}${talkArticle(talk, 'es', tailoring, { headingTag: 'h2' })}</div>
 <h2 class="pb">Attendance / Asistencia — ${esc(talk.en.title)}</h2>
 ${header}
+${qrSvg ? `<div class="print-qr"><div class="qr">${qrSvg}</div><p><strong>Sign on your phone: scan this code.</strong><br>Firme en su celular: escanee este código.<br><span class="small">${esc(signUrl)}</span></p></div>` : ''}
 ${sigTable}
 <p class="small">By signing, I confirm I attended this safety talk and understood it. / Al firmar, confirmo que asistí a esta charla de seguridad y la entendí.</p>
 ${photos.map((p, i) => `<h2 class="pb">Paper sign-in sheet ${i + 1} / Hoja de firmas en papel</h2><p class="small">Uploaded ${esc(p.created_at)} UTC</p><img class="paper" alt="Paper sign-in sheet ${i + 1}" src="${esc(p.data)}">`).join('')}
@@ -293,11 +294,11 @@ export function meetingPage({ meeting, talk, signatures, signUrl, qrSvg, photos 
 <h2>Signed (<span id="count">${signatures.length}</span>)</h2>
 <p class="small noprint" id="live">This list updates on its own while the crew signs.</p>
 <ul class="signed" id="signed" data-src="/app/meetings/${meeting.id}/signers.json">${signatures.map((s) => `<li>${esc(s.name)} <span class="small">${esc(s.signed_at)} · ${esc(s.lang.toUpperCase())}</span></li>`).join('')}</ul>
-<p><a class="btn" href="/app/meetings/${meeting.id}/record">Print record with signatures</a> <a class="btn ghost" href="/app?go=1#plan">Plan next week's talk</a></p>
+<p><a class="btn" href="/app/meetings/${meeting.id}/record">Print record with signatures</a> <a class="btn ghost" href="/app/meetings/${meeting.id}/print">Print talk + sign-in sheet with QR</a> <a class="btn ghost" href="/app?go=1#plan">Plan next week's talk</a></p>
 </section>
 <section class="card">
 <h2>Paper sign-in sheet</h2>
-<p>No phones or no signal? Print a <a href="/talks/${talk.slug}/print">paper sheet</a>, have the crew sign it, then take a photo of it here. It is attached to this meeting's record.</p>
+<p>No phones or no signal? Print the <a href="/app/meetings/${meeting.id}/print">talk and sign-in sheet</a>, have the crew sign it, then take a photo of it here. It is attached to this meeting's record.</p>
 <p class="small" id="photo-count">${photos} photo${photos === 1 ? '' : 's'} attached.</p>
 <form id="photo-form" data-action="/app/meetings/${meeting.id}/photos"><label class="btn ghost">Take or choose photo<input type="file" accept="image/*" capture="environment" id="photo" hidden></label></form>
 <p class="error" id="photo-err" hidden></p>
