@@ -88,6 +88,7 @@ try {
     await page.click('button[type=submit]');
     await page.waitForSelector('.ticket');
     check((await page.textContent('.ticket .badge')).includes('Waiting'), `${vp.name}: new ticket is in waiting period`);
+    check((await page.textContent('.today')).includes('not yet'), `${vp.name}: today summary shows the blocked ticket`);
     check((await page.textContent('.ticket')).includes('from ticket'), `${vp.name}: printed dates used`);
     await noHScroll('list');
     if (shots) await page.screenshot({ path: `${shots}/${vp.name}-list.png`, fullPage: true });
@@ -172,6 +173,17 @@ try {
     await page.waitForSelector('a[href="#/archive"]');
     check((await page.textContent('a[href="#/archive"]')).includes('(2)'), `${vp.name}: job done archives the ticket`);
     await noHScroll('list with archive');
+
+    // Offline: after one online visit, the app and job-site view still open with no network.
+    await page.goto(`${base}/app.html?now=2026-03-05T08:00#/`);
+    await page.evaluate(() => navigator.serviceWorker.ready);
+    await page.reload();
+    await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
+    await ctx.setOffline(true);
+    await page.goto(`${base}/app.html?now=2026-03-05T08:00#/archive`);
+    await page.waitForSelector('h1');
+    check((await page.textContent('h1')).includes('Finished'), `${vp.name}: app opens offline`);
+    await ctx.setOffline(false);
 
     check(errors.length === 0, `${vp.name}: no console errors ${errors.join(' | ')}`);
     await ctx.close();

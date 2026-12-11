@@ -6,11 +6,17 @@
 <title>Your 811 tickets · Locate Tracker</title>
 <meta name="robots" content="noindex">
 <link rel="stylesheet" href="/style.css">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icons/icon-180.png">
+<link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#e2571e">
+<meta name="apple-mobile-web-app-capable" content="yes">
 </head>
 <body>
 <header class="top"><a class="logo" href="/">Locate<span>Tracker</span></a><nav><a href="/app.html#/">Tickets</a><a href="/states/">State rules</a></nav></header>
 <main id="view"><p>Loading…</p></main>
 <footer>Not legal advice. The dates and responses on your actual ticket, and your state's one-call center, are the authority.</footer>
 <script type="module" src="/js/app.js"></script>
+<script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 </body>
 </html>

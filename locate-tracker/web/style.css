@@ -79,3 +79,5 @@ table.rules.cmp th { width: auto; }
 .photo { position: relative; }
 .photo img { width: 96px; height: 96px; object-fit: cover; border-radius: 8px; border: 1px solid var(--line); display: block; }
 .photo button { position: absolute; top: 2px; right: 2px; min-height: 28px; padding: 2px 8px; background: var(--card); }
+.today .todayrow { margin-top: 6px; font-size: 15px; }
+.today .badge { min-width: 28px; text-align: center; }

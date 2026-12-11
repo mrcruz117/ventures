@@ -57,6 +57,32 @@ const newId = () => Math.random().toString(36).slice(2, 10) + Date.now().toStrin
 // Tickets that count toward the free plan: not archived (job done / renewed) and not expired.
 const activeCount = (list) => withStatus(list.filter((t) => !t.archived)).filter((x) => x.s.code !== 'expired').length;
 
+// One glance at the top of the list: what can be dug today, what is blocked, what needs renewing.
+export function todaySummary(items) {
+  const out = { canDig: [], blocked: [], renewWeek: [], expired: [] };
+  for (const { t, s } of items) {
+    if (s.code === 'expired' || s.code === 'startwindow') { out.expired.push(t); continue; }
+    if (s.canDig) out.canDig.push(t); else out.blocked.push(t);
+    const due = s.renewBy || s.startBy;
+    if (due && s.daysLeft !== null && s.daysLeft <= 7) out.renewWeek.push(t);
+    else if (s.code === 'renew') out.renewWeek.push(t);
+  }
+  return out;
+}
+
+function todayCard(items) {
+  const sum = todaySummary(items);
+  const names = (list) => list.map((t) => esc(t.job || t.ticketNumber || 'ticket')).join(', ');
+  const line = (n, label, cls, list) => (n ? `<div class="todayrow"><span class="badge ${cls}">${n}</span> ${label}${list ? `: <span class="meta">${names(list)}</span>` : ''}</div>` : '');
+  return `<section class="card today" aria-label="Today">
+    <b>Today</b>
+    ${line(sum.canDig.length, 'OK to dig', 's-clear', sum.canDig)}
+    ${line(sum.blocked.length, 'not yet (waiting or responses pending)', 's-waiting', sum.blocked)}
+    ${line(sum.renewWeek.length, 'renew or start this week', 's-renew', sum.renewWeek)}
+    ${line(sum.expired.length, 'expired - do not dig', 's-expired', sum.expired)}
+  </section>`;
+}
+
 function renderList() {
   const all = load();
   const archived = all.filter((t) => t.archived).length;
@@ -71,6 +97,7 @@ function renderList() {
         ${items.length ? '<button class="btn" id="ics-btn" title="Add start, renew and expiry dates to your phone calendar">Calendar reminders</button>' : ''}
       </div>
     </div>
+    ${items.length ? todayCard(items) : ''}
     ${!license() ? `<p class="note">Free plan: ${active}/${FREE_LIMIT} active tickets. <a href="/#pricing">Upgrade</a> for unlimited.</p>` : ''}
     ${items.length ? items.map(({ t, s }) => `
       <article class="card ticket" data-id="${esc(t.id)}">
