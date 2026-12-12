@@ -279,3 +279,8 @@ test('SD, ND, WY, AK, HI, DC', () => {
   assert.equal(ymd(dc.lastValidDay), '2026-03-16');
   assert.equal(Object.keys(STATES).length, 51);
 });
+
+test('IN renew 2 working days before expiry', () => {
+  const r = d('IN', '2026-03-02T15:00'); // expires Sun Mar 22
+  assert.equal(ymd(r.renewBy), '2026-03-19'); // Fri 20, Thu 19
+});

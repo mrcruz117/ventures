@@ -334,7 +334,14 @@ export const STATES = {
       text: 'If digging will run past the 15 working days, notify at least 2 working days before the marks expire.',
       sources: [{ title: 'A.R.S. § 40-360.22 (azleg.gov)', url: 'https://azleg.gov/ars/40/00360-22.htm' }],
     },
-    positiveResponse: { status: 'unverified', text: 'Not yet verified for Arizona.', sources: [] },
+    positiveResponse: {
+      status: 'excerpt',
+      text: 'You may not begin excavating until every facility is located and marked, or you are told marking is unnecessary (A.R.S. § 40-360.22). Responses are exchanged through Arizona 811\'s interactive positive response system. Fines up to $5,000 per violation.',
+      sources: [
+        { title: 'Arizona Corporation Commission: Underground facilities law', url: 'https://www.azcc.gov/safety/pipeline/underground-facilities-law' },
+        { title: 'A.R.S. § 40-360.21 definitions (azleg.gov)', url: 'https://www.azleg.gov/ars/40/00360-21.htm' },
+      ],
+    },
     tolerance: {
       status: 'excerpt',
       text: '24 inches or less from a facility marked with stakes or paint.',
@@ -660,8 +667,22 @@ export const STATES = {
       text: 'For longer projects, request an update or new ticket at least 2 business days before the marks expire.',
       sources: [{ title: 'Denver Water: Locate lines before digging', url: 'https://www.denverwater.org/contractors/construction-information/locate-lines-before-digging' }],
     },
-    positiveResponse: { status: 'unverified', text: 'Not yet verified for Colorado.', sources: [] },
-    tolerance: { status: 'unverified', text: 'Not yet verified for Colorado.', sources: [] },
+    positiveResponse: {
+      status: 'excerpt',
+      text: 'Start digging only once your online ticket shows a Positive Response status and you have checked that all physical marks are complete. After the "locate by" date, review the positive responses before excavating, and keep them on site to compare with the marks.',
+      sources: [
+        { title: 'Colorado 811: Before you dig', url: 'https://www.colorado811.org/professional-excavators/before-you-dig' },
+        { title: 'Denver Water: Locate lines before digging', url: 'https://www.denverwater.org/contractors/construction-information/locate-lines-before-digging' },
+      ],
+    },
+    tolerance: {
+      status: 'excerpt',
+      text: '18 inches from the marks in every direction (C.R.S. § 9-1.5-103(4)(c)(I)); dig only by hand inside it.',
+      sources: [
+        { title: 'Colorado 811: What you need to know', url: 'https://colorado811.org/residential-digging/what-you-need-to-know' },
+        { title: 'PHMSA Colorado state law summary (2017)', url: 'https://primis.phmsa.dot.gov/comm/StateDamagePrevention/State%20DP%20Law%20Summary/Colorado%20State_DP_Law_Summary_%2020170807.pdf' },
+      ],
+    },
     conflicts: ['Notice period: 2 business days (statute, per federal summary) vs 3 business days (Colorado 811 excavator page). The calculator uses 3.'],
   },
 
@@ -735,7 +756,14 @@ export const STATES = {
         { title: 'Indiana 811: IURC rule changes for excavators', url: 'https://indiana811.org/wp-content/uploads/2023/09/IURC-Rule-Making-Changes-to-811-for-excavator.pdf' },
       ],
     },
-    renew: { kind: 'byExpiry', status: 'unverified', text: 'Renewal timing not yet verified. Get a new ticket before it expires if work continues.', sources: [] },
+    renew: {
+      kind: 'businessDaysBefore', n: 2, status: 'excerpt',
+      text: 'If digging won\'t finish before expiration, create an extension (marks still visible) or a remark at least 2 full working days before the ticket expires.',
+      sources: [
+        { title: 'Indiana 811: Exactix Pro quick reference (2024)', url: 'https://indiana811.org/wp-content/uploads/2024/02/IN-Exactix-Pro-Quick-Reference-Guide-01-2024.pdf' },
+        { title: 'Indiana 811: FAQs for pros', url: 'https://indiana811.org/pros/faqs-pros/' },
+      ],
+    },
     positiveResponse: {
       status: 'excerpt',
       text: 'Operators report through positive response that the area is marked or clear. If all of them have, you may start before the 2 working days are up.',
@@ -783,7 +811,11 @@ export const STATES = {
       text: 'If the job will run past 15 days, request an update 3 working days before the ticket expires.',
       sources: [{ title: 'Tennessee 811: FAQ', url: 'https://www.tenn811.com/faq' }],
     },
-    positiveResponse: { status: 'unverified', text: 'Not yet verified for Tennessee.', sources: [] },
+    positiveResponse: {
+      status: 'excerpt',
+      text: 'You can dig once every utility on the ticket has responded through Positive Response, or your legal start date and time has arrived. Compare response codes to the marks on site. If not all utilities have responded after 3 working days, or you see signs of unmarked lines, the law requires a 2nd Notice through 811 (calling the utility directly does not count).',
+      sources: [{ title: 'Tennessee 811: Positive response information', url: 'https://tenn811.com/positive-response' }],
+    },
     tolerance: {
       status: 'excerpt',
       text: 'The width of the buried facility plus 2 feet (24 inches) on each side. Use reasonable care inside it.',
@@ -868,7 +900,15 @@ export const STATES = {
       text: 'If work continues past expiration, serve an additional notice at least 48 hours (excluding weekends and holidays) before the original notice expires. Longer validity (up to 6 months) is possible by arrangement with the operators.',
       sources: [{ title: 'Minn. Stat. § 216D.04 subd. 1(c) (revisor.mn.gov)', url: 'https://www.revisor.mn.gov/statutes/?id=216D.04' }],
     },
-    positiveResponse: { status: 'unverified', text: 'Not yet verified for Minnesota.', sources: [] },
+    positiveResponse: {
+      status: 'excerpt',
+      text: 'Since August 1, 2026, operators must send an electronic positive response through Gopher State One Call. Check GSOC\'s Positive Response site before digging to see whether each utility has responded or visited the site.',
+      sources: [
+        { title: 'MN DPS Office of Pipeline Safety: Alert Notice 02-2026', url: 'https://dps.mn.gov/divisions/ops/pipeline-operators/policies/alert-notices/al-02-2026' },
+        { title: 'League of Minnesota Cities: notice from Gopher State One Call', url: 'https://www.lmc.org/news-publications/publications/city-spot/minnesota-facility-operators/' },
+        { title: 'Gopher State One Call: How GSOC works', url: 'https://www.gopherstateonecall.org/13-homeowners/24-how-gsoc-works' },
+      ],
+    },
     tolerance: {
       status: 'excerpt',
       text: '24 inches (per a 2017 federal summary citing § 216D.04 subd. 3). Not yet confirmed in the current text.',

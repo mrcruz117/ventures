@@ -1,5 +1,22 @@
 # Locate Tracker: log (newest first)
 
+## 2026-12-12: iteration 18, positive response for AZ CO TN MN; IN renewal
+Shipped:
+- AZ: no excavating until all facilities are marked or you're told marking is unnecessary; interactive
+  positive response system; fines up to $5,000 (AZ Corporation Commission).
+- CO: dig only after the online ticket shows Positive Response and marks are verified; tolerance zone
+  now sourced (18 in, hand dig only).
+- TN: dig once all utilities responded or the legal start arrives; 2nd Notice legally required if
+  responses are missing after 3 working days or lines look unmarked.
+- MN: electronic positive response mandatory since Aug 1, 2026; check GSOC's PR site.
+- IN: extensions/remarks at least 2 full working days before expiry (renew-by now computed).
+- Tests: 42 unit/server, 84 Playwright checks, all passing.
+
+Next:
+- Positive response / renewal for MO, WI, MD, SC, KY, OK, OR, AL, LA, IA.
+- Remaining disputes: TX, GA, CO (notice), MO, MA, KY, IA, UT, NM, DE, SD, DC.
+- Center URLs still unconfirmed: AR, NM, NE, WV, MT, SD, AK, HI.
+
 ## 2026-12-12: iteration 17, three disputes resolved
 Shipped:
 - Alabama ticket life: 20 working days from the proposed start (Ala. Code 37-15-4(d), in effect since
