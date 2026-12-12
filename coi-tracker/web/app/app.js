@@ -21,6 +21,20 @@ let me = null, vendors = [], projects = [], filter = 'all', projFilter = '', cur
 
 // ---------- auth ----------
 let signup = true;
+const inviteToken = new URLSearchParams(location.search).get('invite');
+let joinInfo = null;
+async function showJoin() {
+  try { joinInfo = await api('/api/invites/' + encodeURIComponent(inviteToken)); }
+  catch (err) { $('#auth').classList.remove('hidden'); $('#authErr').textContent = err.message; return; }
+  $('#auth').classList.remove('hidden'); $('#dash').classList.add('hidden');
+  $('#authTitle').textContent = `Join ${joinInfo.company} on CertCheck`;
+  $('#authSub').textContent = 'Choose a password to finish setting up your login.';
+  $('#authSub').classList.remove('hidden');
+  $('#companyField').classList.add('hidden');
+  $('#email').value = joinInfo.email; $('#email').readOnly = true;
+  $('#authBtn').textContent = 'Join team';
+  $('#authToggle').classList.add('hidden');
+}
 function showAuth() {
   $('#auth').classList.remove('hidden'); $('#dash').classList.add('hidden');
   $('#topnav').innerHTML = '<a href="/tools/coi-checker">Free COI checker</a><a href="/#pricing">Pricing</a>';
@@ -39,23 +53,28 @@ $('#authToggle').onclick = e => { e.preventDefault(); toggleAuth(!signup); };
 $('#authForm').onsubmit = async e => {
   e.preventDefault(); $('#authErr').textContent = '';
   try {
-    await api(signup ? '/api/signup' : '/api/login', { method: 'POST', body: { email: $('#email').value, password: $('#password').value, company: $('#company').value } });
+    if (joinInfo) {
+      await api(`/api/invites/${encodeURIComponent(inviteToken)}/accept`, { method: 'POST', body: { password: $('#password').value } });
+      joinInfo = null; history.replaceState(null, '', '/app/');
+    } else await api(signup ? '/api/signup' : '/api/login', { method: 'POST', body: { email: $('#email').value, password: $('#password').value, company: $('#company').value } });
     await boot();
   } catch (err) { $('#authErr').textContent = err.message; }
 };
 
 // ---------- dashboard ----------
 async function boot() {
+  if (inviteToken && !joinInfo && location.search.includes('invite=')) return showJoin();
   try { me = await api('/api/me'); } catch (e) { if (e.status === 401) return showAuth(); throw e; }
   $('#auth').classList.add('hidden'); $('#dash').classList.remove('hidden');
   const nav = [];
-  if (me.limits.billing && me.plan !== 'pro') nav.push('<a href="#" id="upgrade"><strong>Upgrade to Pro</strong></a>');
-  if (me.limits.billing && me.hasCustomer) nav.push('<a href="#" id="billing">Billing</a>');
+  const owner = me.role !== 'member';
+  if (owner && me.limits.billing && me.plan !== 'pro') nav.push('<a href="#" id="upgrade"><strong>Upgrade to Pro</strong></a>');
+  if (owner && me.limits.billing && me.hasCustomer) nav.push('<a href="#" id="billing">Billing</a>');
   nav.push('<a href="/tools/coi-request-letter">Letter generator</a>', '<a href="#" id="account">Account</a>', '<a href="#" id="logout">Log out</a>');
   $('#topnav').innerHTML = nav.join('');
   $('#logout').onclick = async e => { e.preventDefault(); await api('/api/logout', { method: 'POST' }); location.href = '/'; };
   if ($('#upgrade')) $('#upgrade').onclick = upgrade;
-  $('#account').onclick = e => { e.preventDefault(); $('#acctEmail').textContent = `Signed in as ${me.email}${me.limits.billing ? ` · ${me.plan === 'pro' ? 'Pro' : 'Free'} plan` : ''}`; $('#pwMsg').textContent = ''; $('#delMsg').textContent = ''; $('#acctDlg').showModal(); };
+  $('#account').onclick = e => { e.preventDefault(); $('#acctEmail').textContent = `Signed in as ${me.email}${me.limits.billing ? ` · ${me.plan === 'pro' ? 'Pro' : 'Free'} plan` : ''}`; $('#pwMsg').textContent = ''; $('#delMsg').textContent = ''; $('#delDetails').classList.toggle('hidden', me.role === 'member'); $('#inviteForm').classList.toggle('hidden', me.role === 'member'); $('#invMsg').textContent = ''; loadTeam(); $('#acctDlg').showModal(); };
   if ($('#billing')) $('#billing').onclick = async e => { e.preventDefault(); location.href = (await api('/api/billing/portal', { method: 'POST' })).url; };
   $('#coName').textContent = me.company ? `${me.company}: vendors` : 'Vendors';
   await loadProjects();
@@ -135,7 +154,7 @@ function renderOnboard() {
     [real.some(v => v.last_requested), 'Send your first request or renewal email', 'chase'],
   ];
   const done = steps.every(s => s[0]);
-  if (done || store.get('onboardDismissed')) { $('#onboard').innerHTML = ''; return; }
+  if (done || me.role === 'member' || store.get('onboardDismissed')) { $('#onboard').innerHTML = ''; return; }
   $('#onboard').innerHTML = `<div class="card onboard" style="margin-top:16px"><strong>Get set up</strong> <span class="muted">(${steps.filter(s => s[0]).length} of 3)</span>
     <ol>${steps.map(([ok, text, act]) => `<li class="${ok ? 'done' : ''}">${ok ? esc(text) : `<a href="#" data-step="${act}">${esc(text)}</a>`}</li>`).join('')}</ol>
     <p style="margin:8px 0 0"><a href="#" id="dismissOnboard" class="hint">Hide this</a></p></div>`;
@@ -166,6 +185,27 @@ function renderWeekly() {
     else { idFilter = { ids: new Set(names.map(v => v.id)), label: b.textContent }; render(); }
   });
 }
+
+// ---------- team ----------
+async function loadTeam() {
+  const t = await api('/api/team');
+  const owner = me.role !== 'member';
+  $('#team').innerHTML = `<ul>${t.users.map(u => `<li>${esc(u.email)} <span class="muted">· ${u.role}</span>${owner && u.role !== 'owner' ? ` <button class="btn ghost small" type="button" data-rmuser="${u.id}">Remove</button>` : ''}</li>`).join('')}
+    ${t.invites.map(i => `<li>${esc(i.email)} <span class="muted">· invited, link not used yet</span> <button class="btn ghost small" type="button" data-copyinv="${esc(i.url)}">Copy link</button> <button class="btn ghost small" type="button" data-rminv="${esc(i.token)}">Cancel</button></li>`).join('')}</ul>
+    ${t.limit != null ? `<p class="hint">${t.limit === 1 ? 'Teammates are included with Pro (up to 3 users).' : `Pro includes ${t.limit} users.`}</p>` : ''}`;
+  $('#team').querySelectorAll('[data-rmuser]').forEach(b => b.onclick = async () => { if (confirm('Remove this teammate? They are signed out immediately.')) { await api('/api/team/users/' + b.dataset.rmuser, { method: 'DELETE' }); loadTeam(); } });
+  $('#team').querySelectorAll('[data-rminv]').forEach(b => b.onclick = async () => { await api('/api/team/invites/' + b.dataset.rminv, { method: 'DELETE' }); loadTeam(); });
+  $('#team').querySelectorAll('[data-copyinv]').forEach(b => b.onclick = () => navigator.clipboard.writeText(b.dataset.copyinv).then(() => { b.textContent = 'Copied'; }).catch(() => prompt('Copy this link', b.dataset.copyinv)));
+}
+$('#inviteForm').onsubmit = async e => {
+  e.preventDefault();
+  try {
+    const r = await api('/api/team/invites', { method: 'POST', body: { email: $('#inv_email').value } });
+    $('#invMsg').innerHTML = `Send this link to ${esc(r.email)} (valid 7 days):<br><input readonly value="${esc(r.url)}" id="invLink" style="margin-top:6px">`;
+    $('#invLink').select(); $('#inv_email').value = '';
+    loadTeam();
+  } catch (err) { $('#invMsg').innerHTML = `<span class="error">${esc(err.message)}</span>`; }
+};
 
 // ---------- account ----------
 $('#pwForm').onsubmit = async e => {
@@ -244,7 +284,7 @@ function renderVendorStatus() {
   if ($('#editCert')) $('#editCert').onclick = () => showReview(v.cert.id, v.cert.fields, [], v.cert.method);
   $('#docs').innerHTML = v.docs?.length ? `<ul>${v.docs.map(d => `<li>${esc(d.label)}: <a href="/api/docs/${d.id}/pdf" target="_blank" rel="noopener">${esc(d.filename || 'PDF')}</a> <span class="muted">· ${esc(d.uploaded.slice(0, 10))}</span> <button class="btn ghost small" data-deldoc="${d.id}" type="button">Remove</button></li>`).join('')}</ul>` : '<p class="muted">None attached.</p>';
   $('#docs').querySelectorAll('[data-deldoc]').forEach(b => b.onclick = async () => { if (confirm('Remove this document?')) { await api('/api/docs/' + b.dataset.deldoc, { method: 'DELETE' }); await openVendor(current.id); } });
-  $('#history').innerHTML = v.history?.length ? `<h4>Certificates on file</h4><ul>${v.history.map(c => `<li>${esc(c.filename || 'Entered by hand')} <span class="muted">· uploaded ${esc(c.uploaded.slice(0, 10))}${c.reviewed ? '' : ' · not reviewed yet'}</span>${c.has_pdf ? ` · <a href="/api/certs/${c.id}/pdf" target="_blank" rel="noopener">View PDF</a>` : ''}</li>`).join('')}</ul>` : '';
+  $('#history').innerHTML = v.history?.length ? `<h4>Certificates on file</h4><ul>${v.history.map(c => `<li>${esc(c.filename || 'Entered by hand')} <span class="muted">· uploaded ${esc(c.uploaded.slice(0, 10))}${c.source === 'vendor' ? ' by the vendor' : c.by_email ? ' by ' + esc(c.by_email) : ''}${c.reviewed ? '' : ' · not reviewed yet'}</span>${c.has_pdf ? ` · <a href="/api/certs/${c.id}/pdf" target="_blank" rel="noopener">View PDF</a>` : ''}</li>`).join('')}</ul>` : '';
 }
 
 $('#vendorForm').onsubmit = async e => {
@@ -433,6 +473,11 @@ function openReqs(scope = '') {
   $('#r_scope').value = scope;
   $('#r_company').value = me.company || '';
   scopeChanged();
+  const member = me.role === 'member';
+  $('#r_memberNote').classList.toggle('hidden', !member);
+  $('#r_actions').classList.toggle('hidden', member);
+  $('#reqForm').querySelectorAll('input').forEach(i => { i.disabled = member; });
+  [...$('#r_scope').options].forEach(o => { if (o.value === 'new') o.hidden = member; });
   rdlg.showModal();
 }
 $('#r_scope').onchange = scopeChanged;

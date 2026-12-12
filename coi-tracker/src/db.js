@@ -35,6 +35,15 @@ export function openDb(file) {
       account_id INTEGER NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
       kind TEXT NOT NULL, filename TEXT, pdf BLOB NOT NULL, uploaded TEXT NOT NULL DEFAULT (datetime('now'))
     );
+    CREATE TABLE IF NOT EXISTS users (
+      id INTEGER PRIMARY KEY, account_id INTEGER NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+      email TEXT UNIQUE NOT NULL, pw_hash TEXT NOT NULL, role TEXT NOT NULL DEFAULT 'member',
+      created TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+    CREATE TABLE IF NOT EXISTS invites (
+      token TEXT PRIMARY KEY, account_id INTEGER NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+      email TEXT NOT NULL, created TEXT NOT NULL DEFAULT (datetime('now'))
+    );
     CREATE TABLE IF NOT EXISTS projects (
       id INTEGER PRIMARY KEY, account_id INTEGER NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
       name TEXT NOT NULL, requirements TEXT NOT NULL, created TEXT NOT NULL DEFAULT (datetime('now'))
@@ -48,7 +57,16 @@ export function openDb(file) {
   if (!cols.includes('project_id')) db.exec('ALTER TABLE vendors ADD COLUMN project_id INTEGER REFERENCES projects(id) ON DELETE SET NULL');
   if (!cols.includes('is_sample')) db.exec('ALTER TABLE vendors ADD COLUMN is_sample INTEGER NOT NULL DEFAULT 0');
   if (!cols.includes('last_requested')) db.exec('ALTER TABLE vendors ADD COLUMN last_requested TEXT');
+  // multi-user migration: every account gets an owner user; sessions point at users
+  db.exec(`INSERT INTO users (account_id, email, pw_hash, role)
+    SELECT a.id, a.email, a.pw_hash, 'owner' FROM accounts a WHERE NOT EXISTS (SELECT 1 FROM users u WHERE u.account_id = a.id AND u.role = 'owner')`);
+  const scols = db.prepare('PRAGMA table_info(sessions)').all().map(c => c.name);
+  if (!scols.includes('user_id')) db.exec('ALTER TABLE sessions ADD COLUMN user_id INTEGER REFERENCES users(id) ON DELETE CASCADE');
+  db.exec(`UPDATE sessions SET user_id = (SELECT id FROM users u WHERE u.account_id = sessions.account_id AND u.role = 'owner') WHERE user_id IS NULL`);
   const ccols = db.prepare('PRAGMA table_info(certs)').all().map(c => c.name);
   if (!ccols.includes('source')) db.exec("ALTER TABLE certs ADD COLUMN source TEXT NOT NULL DEFAULT 'owner'");
+  if (!ccols.includes('by_user')) db.exec('ALTER TABLE certs ADD COLUMN by_user INTEGER REFERENCES users(id) ON DELETE SET NULL');
+  const dcols = db.prepare('PRAGMA table_info(docs)').all().map(c => c.name);
+  if (!dcols.includes('by_user')) db.exec('ALTER TABLE docs ADD COLUMN by_user INTEGER REFERENCES users(id) ON DELETE SET NULL');
   return db;
 }

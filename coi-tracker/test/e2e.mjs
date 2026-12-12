@@ -176,7 +176,30 @@ for (const [label, viewport] of [['desktop', { width: 1280, height: 900 }], ['ph
   await page.click('#pwForm button');
   await page.waitForFunction(() => document.querySelector('#pwMsg').textContent.includes('Password changed'));
   check(true, `${label}: password changed`);
+  await page.fill('#inv_email', `office-${label}@example.com`);
+  await page.click('#inviteForm button');
+  await page.waitForSelector('#invLink');
+  const invite = await page.inputValue('#invLink');
   await shot('account');
+  {
+    const mctx = await browser.newContext({ viewport });
+    const mp = await mctx.newPage();
+    mp.on('pageerror', e => errors.push('member: ' + e.message));
+    await mp.goto(invite.replace(/^https?:\/\/[^/]+/, base));
+    await mp.waitForFunction(() => document.querySelector('#authTitle').textContent.startsWith('Join'));
+    check((await mp.inputValue('#email')) === `office-${label}@example.com`, `${label}: invite prefills email`);
+    await mp.fill('#password', 'memberpass1');
+    await mp.click('#authBtn');
+    await mp.waitForSelector('#vbody tr');
+    check((await mp.textContent('#vbody')).includes('Delta Plumbing'), `${label}: member sees the team's vendors`);
+    check(!(await mp.$('#onboard .onboard')), `${label}: no owner onboarding for member`);
+    await mp.click('#openReqs');
+    check(await mp.isVisible('#r_memberNote') && await mp.isDisabled('#r_gl_occ'), `${label}: member requirements are read-only`);
+    await mctx.close();
+  }
+  await page.click('#acctDlg [data-close]'); await page.click('#account');
+  await page.waitForFunction(() => document.querySelector('#team').textContent.includes('member'));
+  check(true, `${label}: owner sees member in team list`);
   await page.click('#acctDlg details summary');
   await page.fill('#del_pw', 'evenlonger1');
   await page.click('#delForm button');

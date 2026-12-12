@@ -388,3 +388,88 @@ test('login brute force is rate limited; old sessions expire', async () => {
     fresh.close();
   } finally { close(); }
 });
+
+test('team: owner invites member by link; member roles enforced; removal kills sessions', async () => {
+  const { call, server, db, close } = await start();
+  const base = `http://127.0.0.1:${server.address().port}`;
+  const as = cookie => async (method, path, body) => {
+    const res = await fetch(base + path, { method, headers: { cookie, 'content-type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
+    return { status: res.status, json: await res.json().catch(() => null) };
+  };
+  try {
+    await call('POST', '/api/signup', { email: 'owner@example.com', password: 'longenough', company: 'Rivera Builders' });
+    const inv = (await call('POST', '/api/team/invites', { email: 'Office@Example.com' })).json;
+    assert.match(inv.url, /\/app\/\?invite=[\w-]+$/);
+    assert.equal((await call('POST', '/api/team/invites', { email: 'owner@example.com' })).status, 409);
+    const token = inv.url.split('invite=')[1];
+    assert.deepEqual((await fetch(`${base}/api/invites/${token}`).then(r => r.json())), { email: 'office@example.com', company: 'Rivera Builders' });
+    const short = await fetch(`${base}/api/invites/${token}/accept`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ password: 'x' }) });
+    assert.equal(short.status, 400);
+    const acc = await fetch(`${base}/api/invites/${token}/accept`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ password: 'memberpass' }) });
+    assert.equal(acc.status, 200);
+    const member = as(acc.headers.get('set-cookie').split(';')[0]);
+    assert.equal((await fetch(`${base}/api/invites/${token}`)).status, 404, 'invite single-use');
+
+    const me = (await member('GET', '/api/me')).json;
+    assert.deepEqual([me.email, me.role, me.company], ['office@example.com', 'member', 'Rivera Builders']);
+    // member can work vendors; uploads are attributed
+    const v = (await member('POST', '/api/vendors', { name: 'Shared Sub' })).json;
+    const up = await fetch(`${base}/api/vendors/${v.id}/certs`, { method: 'POST', headers: { cookie: (await acc.headers.get('set-cookie')).split(';')[0], 'content-type': 'application/pdf' }, body: pdf('good.pdf') });
+    assert.equal(up.status, 200);
+    const hist = (await call('GET', `/api/vendors/${v.id}`)).json.history;
+    assert.equal(hist[0].by_email, 'office@example.com');
+    // owner-only routes
+    for (const [m, p, b] of [['PUT', '/api/requirements', {}], ['POST', '/api/projects', { name: 'X' }], ['POST', '/api/team/invites', { email: 'z@example.com' }], ['POST', '/api/account/delete', { password: 'memberpass' }], ['PUT', '/api/me', { company: 'Hacked' }], ['POST', '/api/billing/checkout']]) {
+      assert.equal((await member(m, p, b)).status, 403, `${m} ${p}`);
+    }
+    // member login works and lockout is per email
+    assert.equal((await fetch(`${base}/api/login`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: 'office@example.com', password: 'memberpass' }) })).status, 200);
+    // team list
+    const team = (await call('GET', '/api/team')).json;
+    assert.deepEqual(team.users.map(u => [u.email, u.role]), [['owner@example.com', 'owner'], ['office@example.com', 'member']]);
+    const memberId = team.users[1].id;
+    assert.equal((await call('DELETE', `/api/team/users/${team.users[0].id}`)).status, 400, 'owner not removable');
+    assert.equal((await call('DELETE', `/api/team/users/${memberId}`)).status, 200);
+    assert.equal((await member('GET', '/api/me')).status, 401, 'removed member signed out');
+    assert.equal(db.prepare('SELECT COUNT(*) n FROM certs WHERE by_user IS NULL').get().n, 1, 'history kept, attribution cleared');
+  } finally { close(); }
+});
+
+test('team: free plan cannot invite; Pro allows 3 users total', async () => {
+  const { call, db, close } = await start({ STRIPE_SECRET_KEY: 'sk', STRIPE_PRICE_ID: 'p' });
+  try {
+    await call('POST', '/api/signup', { email: 'owner@example.com', password: 'longenough' });
+    assert.equal((await call('POST', '/api/team/invites', { email: 'a@example.com' })).status, 402);
+    db.prepare("UPDATE accounts SET plan = 'pro'").run();
+    assert.equal((await call('POST', '/api/team/invites', { email: 'a@example.com' })).status, 200);
+    assert.equal((await call('POST', '/api/team/invites', { email: 'b@example.com' })).status, 200);
+    assert.equal((await call('POST', '/api/team/invites', { email: 'c@example.com' })).status, 402);
+    assert.equal((await call('POST', '/api/team/invites', { email: 'a@example.com' })).status, 200, 're-inviting replaces the old link');
+  } finally { close(); }
+});
+
+test('migration: legacy single-user accounts and sessions keep working', async () => {
+  const { DatabaseSync } = await import('node:sqlite');
+  const os = await import('node:os');
+  const path = await import('node:path');
+  const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'coi-')), 'legacy.db');
+  const legacy = new DatabaseSync(file);
+  legacy.exec(`CREATE TABLE accounts (id INTEGER PRIMARY KEY, email TEXT UNIQUE NOT NULL, pw_hash TEXT NOT NULL, company TEXT NOT NULL DEFAULT '', plan TEXT NOT NULL DEFAULT 'free', stripe_customer TEXT, requirements TEXT, created TEXT NOT NULL DEFAULT (datetime('now')));
+    CREATE TABLE sessions (token TEXT PRIMARY KEY, account_id INTEGER NOT NULL REFERENCES accounts(id) ON DELETE CASCADE, created TEXT NOT NULL DEFAULT (datetime('now')));`);
+  const salt = 'abcd';
+  const h = salt + ':' + crypto.scryptSync('longenough', salt, 32).toString('hex');
+  legacy.prepare('INSERT INTO accounts (email, pw_hash, company) VALUES (?, ?, ?)').run('old@example.com', h, 'Old Co');
+  legacy.prepare('INSERT INTO sessions (token, account_id) VALUES (?, 1)').run('legacysid');
+  legacy.close();
+  const db = openDb(file);
+  const server = http.createServer(createApp({ db }));
+  await new Promise(r => server.listen(0, r));
+  const base = `http://127.0.0.1:${server.address().port}`;
+  try {
+    const me = await (await fetch(base + '/api/me', { headers: { cookie: 'sid=legacysid' } })).json();
+    assert.deepEqual([me.email, me.role, me.company], ['old@example.com', 'owner', 'Old Co']);
+    assert.equal((await fetch(base + '/api/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: 'old@example.com', password: 'longenough' }) })).status, 200);
+    openDb(file); // idempotent
+    assert.equal(db.prepare('SELECT COUNT(*) n FROM users').get().n, 1);
+  } finally { server.close(); }
+});

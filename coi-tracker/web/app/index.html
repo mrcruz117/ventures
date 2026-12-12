@@ -142,9 +142,18 @@
       <p id="pwMsg" role="status"></p>
       <button class="btn">Change password</button>
     </form>
+    <h4>Team</h4>
+    <div id="team"></div>
+    <form id="inviteForm" class="hidden" style="margin-top:8px">
+      <div class="cta-row" style="align-items:end;margin:0">
+        <div style="flex:1;min-width:200px"><label for="inv_email">Invite a teammate by email</label><input id="inv_email" type="email" required placeholder="office@yourcompany.com"></div>
+        <button class="btn ghost">Create invite link</button>
+      </div>
+      <p id="invMsg" role="status"></p>
+    </form>
     <h4>Your data</h4>
     <p><a href="/api/export.csv">Download all vendors and certificate details (CSV)</a></p>
-    <details style="margin-top:20px"><summary style="cursor:pointer;color:var(--bad);font-weight:600">Delete account</summary>
+    <details style="margin-top:20px" id="delDetails"><summary style="cursor:pointer;color:var(--bad);font-weight:600">Delete account</summary>
       <form id="delForm" style="margin-top:12px">
         <p>This permanently deletes your account, vendors, certificates, endorsements and upload links. It can't be undone.</p>
         <div class="field"><label for="del_pw">Password</label><input id="del_pw" type="password" autocomplete="current-password" required></div>
@@ -173,7 +182,8 @@
       <div class="field"><label class="check"><input type="checkbox" id="r_require_addl">Require additional insured status on GL</label></div>
       <div class="field"><label class="check"><input type="checkbox" id="r_require_subr">Require waiver of subrogation on GL</label></div>
       <div class="field" id="r_companyRow"><label for="r_company">Your company name (certificate holder)</label><input id="r_company"></div>
-      <div class="cta-row"><button class="btn">Save requirements</button><button class="btn danger small hidden" type="button" id="r_delete">Delete project</button></div>
+      <p class="notice hidden" id="r_memberNote">Only the account owner can change requirements.</p>
+      <div class="cta-row" id="r_actions"><button class="btn">Save requirements</button><button class="btn danger small hidden" type="button" id="r_delete">Delete project</button></div>
     </form>
   </div>
 </dialog>

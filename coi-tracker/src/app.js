@@ -65,12 +65,15 @@ export function createApp({ db, today = () => new Date().toISOString().slice(0, 
 
   const q = {
     accountByEmail: db.prepare('SELECT * FROM accounts WHERE email = ?'),
+    userByEmail: db.prepare('SELECT * FROM users WHERE email = ?'),
     accountById: db.prepare('SELECT * FROM accounts WHERE id = ?'),
-    session: db.prepare(`SELECT a.* FROM sessions s JOIN accounts a ON a.id = s.account_id WHERE s.token = ? AND s.created >= datetime('now', '-60 days')`),
+    session: db.prepare(`SELECT a.*, u.id AS user_id, u.email AS user_email, u.role AS user_role, u.pw_hash AS user_pw_hash
+      FROM sessions s JOIN users u ON u.id = s.user_id JOIN accounts a ON a.id = u.account_id
+      WHERE s.token = ? AND s.created >= datetime('now', '-60 days')`),
     vendors: db.prepare('SELECT * FROM vendors WHERE account_id = ? ORDER BY name COLLATE NOCASE'),
     vendor: db.prepare('SELECT * FROM vendors WHERE id = ? AND account_id = ?'),
     latestCert: db.prepare('SELECT id, vendor_id, fields, method, filename, reviewed, uploaded, source FROM certs WHERE vendor_id = ? ORDER BY id DESC LIMIT 1'),
-    certs: db.prepare('SELECT id, vendor_id, fields, method, filename, reviewed, uploaded, source, pdf IS NOT NULL AS has_pdf FROM certs WHERE vendor_id = ? ORDER BY id DESC'),
+    certs: db.prepare('SELECT c.id, c.vendor_id, c.fields, c.method, c.filename, c.reviewed, c.uploaded, c.source, c.pdf IS NOT NULL AS has_pdf, u.email AS by_email FROM certs c LEFT JOIN users u ON u.id = c.by_user WHERE c.vendor_id = ? ORDER BY c.id DESC'),
     cert: db.prepare('SELECT * FROM certs WHERE id = ? AND account_id = ?'),
     vendorCount: db.prepare('SELECT COUNT(*) AS n FROM vendors WHERE account_id = ? AND is_sample = 0'),
   };
@@ -82,9 +85,9 @@ export function createApp({ db, today = () => new Date().toISOString().slice(0, 
   };
   const reqsFor = acct => ({ ...DEFAULT_REQUIREMENTS, ...(acct.requirements ? JSON.parse(acct.requirements) : {}) });
 
-  function startSession(res, accountId) {
+  function startSession(res, user) {
     const token = crypto.randomBytes(32).toString('hex');
-    db.prepare('INSERT INTO sessions (token, account_id) VALUES (?, ?)').run(token, accountId);
+    db.prepare('INSERT INTO sessions (token, account_id, user_id) VALUES (?, ?, ?)').run(token, user.account_id, user.id);
     res.setHeader('Set-Cookie', `sid=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${60 * 60 * 24 * 60}${secureCookie ? '; Secure' : ''}`);
   }
 
@@ -104,8 +107,8 @@ export function createApp({ db, today = () => new Date().toISOString().slice(0, 
   }
 
   function saveCert(acct, vendorId, fields, method, filename, pdf, source = 'owner') {
-    const r = db.prepare('INSERT INTO certs (vendor_id, account_id, fields, method, filename, pdf, source) VALUES (?, ?, ?, ?, ?, ?, ?)')
-      .run(vendorId, acct.id, JSON.stringify(fields), method, filename || null, pdf || null, source);
+    const r = db.prepare('INSERT INTO certs (vendor_id, account_id, fields, method, filename, pdf, source, by_user) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
+      .run(vendorId, acct.id, JSON.stringify(fields), method, filename || null, pdf || null, source, acct.user_id || null);
     return Number(r.lastInsertRowid);
   }
 
@@ -134,6 +137,7 @@ export function createApp({ db, today = () => new Date().toISOString().slice(0, 
   }
 
   const routes = [];
+  // auth: false (public), true (any signed-in user), 'owner' (account owner only)
   const route = (method, pattern, auth, fn) => routes.push({ method, re: new RegExp('^' + pattern.replace(/:(\w+)/g, '(?<$1>[^/]+)') + '$'), auth, fn });
 
   route('GET', '/api/config', false, () => ({ billing: stripeEnabled(), ai: aiEnabled(), freeVendors: FREE_VENDORS }));
@@ -145,10 +149,12 @@ export function createApp({ db, today = () => new Date().toISOString().slice(0, 
     const e = String(email || '').trim().toLowerCase();
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) throw new HttpError(400, 'Enter a valid email.');
     if (String(password || '').length < 8) throw new HttpError(400, 'Password must be at least 8 characters.');
-    if (q.accountByEmail.get(e)) throw new HttpError(409, 'An account with that email already exists. Log in instead.');
+    if (q.accountByEmail.get(e) || q.userByEmail.get(e)) throw new HttpError(409, 'An account with that email already exists. Log in instead.');
     hitLimit(ipKey);
-    const r = db.prepare('INSERT INTO accounts (email, pw_hash, company) VALUES (?, ?, ?)').run(e, hashPw(String(password)), String(company || '').slice(0, 120));
-    startSession(res, Number(r.lastInsertRowid));
+    const h = hashPw(String(password));
+    const r = db.prepare('INSERT INTO accounts (email, pw_hash, company) VALUES (?, ?, ?)').run(e, h, String(company || '').slice(0, 120));
+    const u = db.prepare("INSERT INTO users (account_id, email, pw_hash, role) VALUES (?, ?, ?, 'owner')").run(Number(r.lastInsertRowid), e, h);
+    startSession(res, { id: Number(u.lastInsertRowid), account_id: Number(r.lastInsertRowid) });
     return { ok: true };
   });
 
@@ -157,9 +163,9 @@ export function createApp({ db, today = () => new Date().toISOString().slice(0, 
     const e = String(email || '').trim().toLowerCase();
     const keys = ['login-ip:' + clientIp(req), 'login-email:' + e];
     if (tooMany(keys[0], 30, 15 * 60_000) || tooMany(keys[1], 10, 15 * 60_000)) throw new HttpError(429, 'Too many failed attempts. Wait 15 minutes and try again.');
-    const a = q.accountByEmail.get(e);
-    if (!a || !checkPw(String(password || ''), a.pw_hash)) { keys.forEach(hitLimit); throw new HttpError(401, 'Wrong email or password.'); }
-    startSession(res, a.id);
+    const u = q.userByEmail.get(e);
+    if (!u || !checkPw(String(password || ''), u.pw_hash)) { keys.forEach(hitLimit); throw new HttpError(401, 'Wrong email or password.'); }
+    startSession(res, u);
     return { ok: true };
   });
 
@@ -187,15 +193,17 @@ export function createApp({ db, today = () => new Date().toISOString().slice(0, 
   // ---- account settings ----
   route('PUT', '/api/account/password', true, async (req, res, acct) => {
     const { current, next } = await readJson(req);
-    if (!checkPw(String(current || ''), acct.pw_hash)) throw new HttpError(403, 'Current password is wrong.');
+    if (!checkPw(String(current || ''), acct.user_pw_hash)) throw new HttpError(403, 'Current password is wrong.');
     if (String(next || '').length < 8) throw new HttpError(400, 'New password must be at least 8 characters.');
-    db.prepare('UPDATE accounts SET pw_hash = ? WHERE id = ?').run(hashPw(String(next)), acct.id);
-    db.prepare('DELETE FROM sessions WHERE account_id = ? AND token != ?').run(acct.id, cookies(req).sid);
+    const h = hashPw(String(next));
+    db.prepare('UPDATE users SET pw_hash = ? WHERE id = ?').run(h, acct.user_id);
+    if (acct.user_role === 'owner') db.prepare('UPDATE accounts SET pw_hash = ? WHERE id = ?').run(h, acct.id);
+    db.prepare('DELETE FROM sessions WHERE user_id = ? AND token != ?').run(acct.user_id, cookies(req).sid);
     return { ok: true };
   });
-  route('POST', '/api/account/delete', true, async (req, res, acct) => {
+  route('POST', '/api/account/delete', 'owner', async (req, res, acct) => {
     const { password } = await readJson(req);
-    if (!checkPw(String(password || ''), acct.pw_hash)) throw new HttpError(403, 'Password is wrong.');
+    if (!checkPw(String(password || ''), acct.user_pw_hash)) throw new HttpError(403, 'Password is wrong.');
     if (stripeEnabled() && acct.stripe_customer) {
       try { await cancelSubscriptions(acct.stripe_customer); }
       catch (e) { console.error('Stripe cancel failed:', e.message); throw new HttpError(409, 'We could not cancel your subscription automatically. Cancel it under Billing, then delete the account.'); }
@@ -205,16 +213,67 @@ export function createApp({ db, today = () => new Date().toISOString().slice(0, 
     return { ok: true };
   });
 
+
+  // ---- team: owner invites members by link ----
+  const INVITE_DAYS = 7;
+  const userLimit = acct => !stripeEnabled() ? null : acct.plan === 'pro' ? 3 : 1;
+  const userCount = acct => db.prepare('SELECT COUNT(*) n FROM users WHERE account_id = ?').get(acct.id).n + db.prepare(`SELECT COUNT(*) n FROM invites WHERE account_id = ? AND created >= datetime('now', '-${INVITE_DAYS} days')`).get(acct.id).n;
+  route('GET', '/api/team', true, (req, res, acct) => ({
+    users: db.prepare('SELECT id, email, role, created FROM users WHERE account_id = ? ORDER BY role DESC, email').all(acct.id),
+    invites: acct.user_role === 'owner' ? db.prepare(`SELECT token, email, created FROM invites WHERE account_id = ? AND created >= datetime('now', '-${INVITE_DAYS} days') ORDER BY created DESC`).all(acct.id).map(i => ({ ...i, url: `${baseUrl}/app/?invite=${i.token}` })) : [],
+    limit: userLimit(acct),
+  }));
+  route('POST', '/api/team/invites', 'owner', async (req, res, acct) => {
+    const e = String((await readJson(req)).email || '').trim().toLowerCase();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) throw new HttpError(400, 'Enter a valid email.');
+    if (q.userByEmail.get(e) || q.accountByEmail.get(e)) throw new HttpError(409, 'That email already has a CertCheck login.');
+    const lim = userLimit(acct);
+    const existing = db.prepare(`SELECT COUNT(*) n FROM invites WHERE account_id = ? AND email = ? AND created >= datetime('now', '-${INVITE_DAYS} days')`).get(acct.id, e).n;
+    if (lim != null && userCount(acct) - existing >= lim) throw new HttpError(402, lim === 1 ? 'Team members are part of Pro. Upgrade to invite up to 2 teammates.' : `Pro includes ${lim} users. Remove someone to invite another.`);
+    db.prepare('DELETE FROM invites WHERE account_id = ? AND email = ?').run(acct.id, e);
+    const token = crypto.randomBytes(24).toString('base64url');
+    db.prepare('INSERT INTO invites (token, account_id, email) VALUES (?, ?, ?)').run(token, acct.id, e);
+    return { url: `${baseUrl}/app/?invite=${token}`, email: e };
+  });
+  route('DELETE', '/api/team/invites/:token', 'owner', (req, res, acct, p) => {
+    db.prepare('DELETE FROM invites WHERE token = ? AND account_id = ?').run(p.token, acct.id);
+    return { ok: true };
+  });
+  route('DELETE', '/api/team/users/:id', 'owner', (req, res, acct, p) => {
+    const u = db.prepare('SELECT * FROM users WHERE id = ? AND account_id = ?').get(Number(p.id), acct.id);
+    if (!u) throw new HttpError(404, 'User not found.');
+    if (u.role === 'owner') throw new HttpError(400, 'The owner cannot be removed.');
+    db.prepare('DELETE FROM sessions WHERE user_id = ?').run(u.id);
+    db.prepare('DELETE FROM users WHERE id = ?').run(u.id);
+    return { ok: true };
+  });
+  const getInvite = token => {
+    const i = /^[\w-]{20,64}$/.test(token) ? db.prepare(`SELECT i.*, a.company FROM invites i JOIN accounts a ON a.id = i.account_id WHERE i.token = ? AND i.created >= datetime('now', '-${INVITE_DAYS} days')`).get(token) : null;
+    if (!i) throw new HttpError(404, 'This invite link is not valid or has expired. Ask for a new one.');
+    return i;
+  };
+  route('GET', '/api/invites/:token', false, (req, res, _a, p) => { const i = getInvite(p.token); return { email: i.email, company: i.company || 'your team' }; });
+  route('POST', '/api/invites/:token/accept', false, async (req, res, _a, p) => {
+    const i = getInvite(p.token);
+    const { password } = await readJson(req);
+    if (String(password || '').length < 8) throw new HttpError(400, 'Password must be at least 8 characters.');
+    if (q.userByEmail.get(i.email)) throw new HttpError(409, 'That email already has a login.');
+    const r = db.prepare("INSERT INTO users (account_id, email, pw_hash, role) VALUES (?, ?, ?, 'member')").run(i.account_id, i.email, hashPw(String(password)));
+    db.prepare('DELETE FROM invites WHERE token = ?').run(i.token);
+    startSession(res, { id: Number(r.lastInsertRowid), account_id: i.account_id });
+    return { ok: true };
+  });
+
   route('GET', '/api/me', true, (req, res, acct) => ({
-    email: acct.email, company: acct.company, plan: acct.plan, limits: limitsFor(acct), requirements: reqsFor(acct), requirementsSet: !!acct.requirements,
+    email: acct.user_email, role: acct.user_role, company: acct.company, plan: acct.plan, limits: limitsFor(acct), requirements: reqsFor(acct), requirementsSet: !!acct.requirements,
     hasCustomer: !!acct.stripe_customer,
   }));
-  route('PUT', '/api/me', true, async (req, res, acct) => {
+  route('PUT', '/api/me', 'owner', async (req, res, acct) => {
     const { company } = await readJson(req);
     db.prepare('UPDATE accounts SET company = ? WHERE id = ?').run(String(company || '').slice(0, 120), acct.id);
     return { ok: true };
   });
-  route('PUT', '/api/requirements', true, async (req, res, acct) => {
+  route('PUT', '/api/requirements', 'owner', async (req, res, acct) => {
     const r = cleanReqs(await readJson(req));
     db.prepare('UPDATE accounts SET requirements = ? WHERE id = ?').run(JSON.stringify(r), acct.id);
     return r;
@@ -268,7 +327,7 @@ export function createApp({ db, today = () => new Date().toISOString().slice(0, 
   route('GET', '/api/vendors/:id', true, (req, res, acct, p) => {
     const v = getVendor(p.id, acct);
     const history = q.certs.all(v.id).map(c => ({ ...c, fields: JSON.parse(c.fields), has_pdf: !!c.has_pdf, reviewed: !!c.reviewed }));
-    const docs = db.prepare('SELECT id, kind, filename, uploaded FROM docs WHERE vendor_id = ? ORDER BY id DESC').all(v.id).map(d => ({ ...d, label: DOC_KINDS[d.kind] }));
+    const docs = db.prepare('SELECT d.id, d.kind, d.filename, d.uploaded, u.email AS by_email FROM docs d LEFT JOIN users u ON u.id = d.by_user WHERE d.vendor_id = ? ORDER BY d.id DESC').all(v.id).map(d => ({ ...d, label: DOC_KINDS[d.kind] }));
     return { ...vendorView(v, acct), history, docs };
   });
   route('PUT', '/api/vendors/:id', true, async (req, res, acct, p) => {
@@ -329,14 +388,14 @@ export function createApp({ db, today = () => new Date().toISOString().slice(0, 
   // ---- projects: named requirement sets that vendors can be assigned to ----
   const projectView = p => ({ id: p.id, name: p.name, requirements: { ...DEFAULT_REQUIREMENTS, ...JSON.parse(p.requirements) } });
   route('GET', '/api/projects', true, (req, res, acct) => ({ projects: db.prepare('SELECT * FROM projects WHERE account_id = ? ORDER BY name COLLATE NOCASE').all(acct.id).map(projectView) }));
-  route('POST', '/api/projects', true, async (req, res, acct) => {
+  route('POST', '/api/projects', 'owner', async (req, res, acct) => {
     const b = await readJson(req);
     const name = String(b.name || '').trim().slice(0, 120);
     if (!name) throw new HttpError(400, 'Project name is required.');
     const r = db.prepare('INSERT INTO projects (account_id, name, requirements) VALUES (?, ?, ?)').run(acct.id, name, JSON.stringify(cleanReqs(b.requirements || reqsFor(acct))));
     return projectView(projectReqs.get(Number(r.lastInsertRowid), acct.id));
   });
-  route('PUT', '/api/projects/:id', true, async (req, res, acct, p) => {
+  route('PUT', '/api/projects/:id', 'owner', async (req, res, acct, p) => {
     const cur = projectReqs.get(Number(p.id), acct.id);
     if (!cur) throw new HttpError(404, 'Project not found.');
     const b = await readJson(req);
@@ -344,7 +403,7 @@ export function createApp({ db, today = () => new Date().toISOString().slice(0, 
     db.prepare('UPDATE projects SET name = ?, requirements = ? WHERE id = ?').run(name, JSON.stringify(cleanReqs(b.requirements || {})), cur.id);
     return projectView(projectReqs.get(cur.id, acct.id));
   });
-  route('DELETE', '/api/projects/:id', true, (req, res, acct, p) => {
+  route('DELETE', '/api/projects/:id', 'owner', (req, res, acct, p) => {
     const r = db.prepare('DELETE FROM projects WHERE id = ? AND account_id = ?').run(Number(p.id), acct.id);
     if (!r.changes) throw new HttpError(404, 'Project not found.');
     return { ok: true };
@@ -359,7 +418,7 @@ export function createApp({ db, today = () => new Date().toISOString().slice(0, 
     const buf = await readBody(req, MAX_PDF);
     if (!isPdf(buf)) throw new HttpError(400, 'That file is not a PDF.');
     const name = String(req.headers['x-filename'] || 'endorsement.pdf').replace(/[^\w.\- ]/g, '_').slice(0, 120);
-    const r = db.prepare('INSERT INTO docs (vendor_id, account_id, kind, filename, pdf) VALUES (?, ?, ?, ?, ?)').run(v.id, acct.id, kind, name, buf);
+    const r = db.prepare('INSERT INTO docs (vendor_id, account_id, kind, filename, pdf, by_user) VALUES (?, ?, ?, ?, ?, ?)').run(v.id, acct.id, kind, name, buf, acct.user_id);
     return { id: Number(r.lastInsertRowid), vendor: vendorView(v, acct) };
   });
   route('GET', '/api/docs/:id/pdf', true, (req, res, acct, p) => {
@@ -473,12 +532,12 @@ export function createApp({ db, today = () => new Date().toISOString().slice(0, 
     return undefined;
   });
 
-  route('POST', '/api/billing/checkout', true, async (req, res, acct) => {
+  route('POST', '/api/billing/checkout', 'owner', async (req, res, acct) => {
     if (!stripeEnabled()) throw new HttpError(400, 'Billing is not configured on this server; everything is already unlocked.');
     const s = await checkoutSession(acct, baseUrl);
     return { url: s.url };
   });
-  route('POST', '/api/billing/portal', true, async (req, res, acct) => {
+  route('POST', '/api/billing/portal', 'owner', async (req, res, acct) => {
     if (!stripeEnabled() || !acct.stripe_customer) throw new HttpError(400, 'No subscription found.');
     const s = await portalSession(acct, baseUrl);
     return { url: s.url };
@@ -538,6 +597,7 @@ export function createApp({ db, today = () => new Date().toISOString().slice(0, 
           const sid = cookies(req).sid;
           acct = sid ? q.session.get(sid) : null;
           if (!acct) throw new HttpError(401, 'Please log in.');
+          if (r.auth === 'owner' && acct.user_role !== 'owner') throw new HttpError(403, 'Only the account owner can do that.');
         }
         const out = await r.fn(req, res, acct, m.groups || {});
         if (out !== undefined) { res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(out)); }

@@ -1,5 +1,28 @@
 # Log (newest first)
 
+## 2026-12-12 · Iteration 11: multi-user accounts
+
+Shipped
+- Users per account (owner / member) per docs/multi-user.md. Automatic migration: every existing
+  account gets an owner user with the same email + password hash; existing sessions keep working
+  (tested against a hand-built legacy database).
+- Owner invites a teammate from Account: gets a 7-day, single-use link to send themselves (no email
+  provider). The link opens "Join <company>" with the email fixed; the teammate picks a password.
+- Members can do everything with vendors, certificates, chase list, reports and export. Owner-only:
+  requirements/projects, billing, invites/removal, company name, account deletion (403 otherwise;
+  UI shows requirements read-only, hides billing and deletion).
+- Removing a member signs them out at once; their uploads stay, attribution cleared.
+- Certificate history shows who uploaded (teammate email, or "by the vendor").
+- Plans: free = 1 user, Pro = 3 users (no limit in free mode without Stripe). Landing + privacy
+  draft updated.
+- Tests: 42 unit/API + e2e (desktop/390px) incl. invite, join, member restrictions.
+
+Next
+- Activity log per vendor (requested, uploaded, reviewed, by whom) — now possible with users.
+- Owner transfer (make a member the owner) — small, needed when office managers take over.
+- SEO page targeting "certificate of insurance expiration tracking" (product-led explainer).
+- Real ACORD 25 samples (NEEDS-YOU #1) still the top unknown.
+
 ## 2026-12-11 · Iteration 10: stale/future certificates, decoy-proof parsing, multi-user design
 
 Shipped

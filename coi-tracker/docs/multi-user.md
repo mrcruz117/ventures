@@ -1,4 +1,4 @@
-# Design: multiple users per account (not built yet)
+# Design: multiple users per account (built 2026-12-12; see LOG.md)
 
 ## Why
 A typical buyer has two people touching COIs: the owner/PM who sets requirements and pays, and an
