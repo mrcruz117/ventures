@@ -2,6 +2,12 @@
 
 Newest first. Each loop iteration: what shipped, what's next.
 
+## 2026-12-12 — iteration 15
+Shipped
+- Four more cities: Seattle, Denver, Philadelphia, San Jose (13 total, each with its own page;
+  40 links to the cities' own pages on the hub).
+- Siblings all green: COI 46, CrewTalk 81, TempLog 47, Locate 40.
+
 ## 2026-12-12 — iteration 14
 Shipped
 - One page per city (9), generated from the hub page by `npm run gen` (scripts/gen-city-pages.mjs);
@@ -13,7 +19,7 @@ Shipped
 Next (in order)
 0. Once mutcd.fhwa.dot.gov is reachable: read Part 6 and the FHWA state info page; close VERIFY.md.
 1. Whatever MC's first conversations say is missing (see LAUNCH.md).
-2. More cities (Seattle, Denver, Philadelphia, Jacksonville, San Jose, Fort Worth, Columbus).
+2. More cities (Jacksonville, Fort Worth, Columbus, Charlotte, Indianapolis, Boston, Nashville).
 3. More states in the picker as sources turn up.
 4. Map mode: place the layout on the real street.
 
