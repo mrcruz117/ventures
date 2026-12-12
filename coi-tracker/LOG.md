@@ -1,5 +1,23 @@
 # Log (newest first)
 
+## 2026-12-12 · Iteration 17: health check, backups that are proven to restore
+
+Shipped
+- `GET /healthz` (checks the database) for uptime monitors.
+- `npm run backup` / scripts/backup.mjs: online SQLite backup via node:sqlite (safe while running,
+  no sqlite3 CLI needed).
+- `npm run verify-backup <file>` / scripts/verify-backup.mjs: restore drill on a temp copy:
+  integrity check, row counts, PDF headers intact, app boots on it, /healthz + home page 200.
+- Test proves a backup taken while the app is serving restores with all data.
+- DEPLOY.md: cron backup, monthly restore drill, how to restore, uptime monitor, logs via journald
+  (chose journald over a custom log file: systemd already captures and rotates stderr).
+- Tests: 49 unit/API + e2e (desktop/390px); all passing.
+
+Next
+- Reliability is in place for a first deployment. Remaining code work is low-value until MC talks
+  to users (LAUNCH.md). Candidate small items: a `/status` page for customers, an in-app
+  "What's new" note, per-account usage stats for MC (vendors, certificates, uploads per week).
+
 ## 2026-12-12 · Iteration 16: duplicate suggestions, keyboard shortcuts
 
 Shipped

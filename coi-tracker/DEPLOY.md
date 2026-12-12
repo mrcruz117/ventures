@@ -44,18 +44,37 @@ and is used in canonical links, upload links and Stripe redirects).
 3. Turn on the customer portal in Stripe's billing settings (used by the Billing link).
 4. `systemctl restart certcheck`.
 
-## 6. Backups
+## 6. Backups (and prove they restore)
 
-SQLite runs in WAL mode; use the online backup command rather than copying the file:
+SQLite runs in WAL mode, so don't copy the file while the app runs. Use the built-in online
+backup script (no sqlite3 CLI needed):
 
 ```sh
 # /etc/cron.daily/certcheck-backup
 #!/bin/sh
-sqlite3 /var/lib/certcheck/coi.db ".backup /var/lib/certcheck/backup-$(date +%F).db"
-find /var/lib/certcheck -name 'backup-*.db' -mtime +14 -delete
+cd /opt/certcheck/coi-tracker
+sudo -u certcheck node scripts/backup.mjs /var/lib/certcheck/coi.db /var/lib/certcheck/backups
+find /var/lib/certcheck/backups -name 'coi-*.db' -mtime +14 -delete
 ```
 
+Restore drill (run it monthly, and once right after setting up backups):
+
+```sh
+node scripts/verify-backup.mjs /var/lib/certcheck/backups/<latest>.db
+```
+
+It copies the backup to a temp file, runs SQLite's integrity check, counts accounts, vendors and
+certificates, checks stored PDFs are intact, starts the app on the copy and hits `/healthz` and
+the home page. Exit code 0 means the backup is usable. To actually restore: stop the service,
+copy the backup over `coi.db` (remove any `coi.db-wal` / `coi.db-shm`), start the service.
+
 Copy backups off the server too (they contain customers' certificate PDFs; encrypt them).
+
+## Monitoring
+
+- `GET /healthz` returns `{"ok":true}` when the app and database respond. Point any free uptime
+  monitor at `https://<domain>/healthz`.
+- Logs: `journalctl -u certcheck -f` (systemd keeps and rotates them; errors are logged there).
 
 ## 7. Update
 

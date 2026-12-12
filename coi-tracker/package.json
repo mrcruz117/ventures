@@ -9,7 +9,9 @@
     "test": "node --no-warnings --test test/*.test.js",
     "e2e": "node --no-warnings test/e2e.mjs",
     "fixtures": "python3 scripts/make_fixtures.py && python3 scripts/make_variants.py",
-    "screenshots": "node --no-warnings scripts/screenshots.mjs"
+    "screenshots": "node --no-warnings scripts/screenshots.mjs",
+    "backup": "node --no-warnings scripts/backup.mjs",
+    "verify-backup": "node --no-warnings scripts/verify-backup.mjs"
   },
   "engines": {
     "node": ">=22.13"

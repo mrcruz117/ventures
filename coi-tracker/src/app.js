@@ -156,6 +156,11 @@ export function createApp({ db, today = () => new Date().toISOString().slice(0, 
   // auth: false (public), true (any signed-in user), 'owner' (account owner only)
   const route = (method, pattern, auth, fn) => routes.push({ method, re: new RegExp('^' + pattern.replace(/:(\w+)/g, '(?<$1>[^/]+)') + '$'), auth, fn });
 
+  route('GET', '/healthz', false, () => {
+    const ok = db.prepare('SELECT 1 AS ok').get().ok === 1;
+    if (!ok) throw new HttpError(503, 'database unavailable');
+    return { ok: true };
+  });
   route('GET', '/api/config', false, () => ({ billing: stripeEnabled(), ai: aiEnabled(), freeVendors: FREE_VENDORS }));
 
   route('POST', '/api/signup', false, async (req, res) => {
@@ -683,7 +688,7 @@ export function createApp({ db, today = () => new Date().toISOString().slice(0, 
     res.setHeader('X-Frame-Options', 'DENY');
     const url = new URL(req.url, 'http://x');
     try {
-      if (!url.pathname.startsWith('/api/')) {
+      if (!url.pathname.startsWith('/api/') && url.pathname !== '/healthz') {
         if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405); return res.end(); }
         return serveStatic(req, res, url.pathname);
       }
