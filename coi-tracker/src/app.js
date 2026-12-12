@@ -55,7 +55,15 @@ export function createApp({ db, today = () => new Date().toISOString().slice(0, 
   }
   function hitLimit(key) { (limiter.get(key) || limiter.set(key, []).get(key)).push(Date.now()); }
   const SESSION_DAYS = 60;
-  const cleanup = () => db.prepare(`DELETE FROM sessions WHERE created < datetime('now', '-${SESSION_DAYS} days')`).run();
+  // Retention: for accounts that set it, drop the PDF of superseded certificates older than N years.
+  // The extracted fields and history stay; the current certificate per vendor is never touched.
+  const applyRetention = (accountId = null) => db.prepare(`UPDATE certs SET pdf = NULL
+    WHERE pdf IS NOT NULL AND id IN (
+      SELECT c.id FROM certs c JOIN accounts a ON a.id = c.account_id
+      WHERE a.retention_years IS NOT NULL AND (? IS NULL OR a.id = ?)
+        AND c.uploaded < datetime('now', '-' || a.retention_years || ' years')
+        AND c.id < (SELECT MAX(id) FROM certs c2 WHERE c2.vendor_id = c.vendor_id))`).run(accountId, accountId).changes;
+  const cleanup = () => { db.prepare(`DELETE FROM sessions WHERE created < datetime('now', '-${SESSION_DAYS} days')`).run(); applyRetention(); };
   cleanup();
   setInterval(() => {
     cleanup();
@@ -286,8 +294,15 @@ export function createApp({ db, today = () => new Date().toISOString().slice(0, 
     return { ok: true };
   });
 
+  route('PUT', '/api/account/retention', 'owner', async (req, res, acct) => {
+    const { years } = await readJson(req);
+    const y = years == null || years === '' ? null : Number(years);
+    if (y != null && !(Number.isInteger(y) && y >= 1 && y <= 10)) throw new HttpError(400, 'Choose between 1 and 10 years, or keep forever.');
+    db.prepare('UPDATE accounts SET retention_years = ? WHERE id = ?').run(y, acct.id);
+    return { years: y, removed: y == null ? 0 : applyRetention(acct.id) };
+  });
   route('GET', '/api/me', true, (req, res, acct) => ({
-    email: acct.user_email, role: acct.user_role, company: acct.company, plan: acct.plan, limits: limitsFor(acct), requirements: reqsFor(acct), requirementsSet: !!acct.requirements,
+    email: acct.user_email, role: acct.user_role, company: acct.company, plan: acct.plan, limits: limitsFor(acct), requirements: reqsFor(acct), requirementsSet: !!acct.requirements, retentionYears: acct.retention_years ?? null,
     hasCustomer: !!acct.stripe_customer,
   }));
   route('PUT', '/api/me', 'owner', async (req, res, acct) => {

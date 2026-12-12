@@ -74,7 +74,7 @@ async function boot() {
   $('#topnav').innerHTML = nav.join('');
   $('#logout').onclick = async e => { e.preventDefault(); await api('/api/logout', { method: 'POST' }); location.href = '/'; };
   if ($('#upgrade')) $('#upgrade').onclick = upgrade;
-  $('#account').onclick = e => { e.preventDefault(); $('#acctEmail').textContent = `Signed in as ${me.email}${me.limits.billing ? ` · ${me.plan === 'pro' ? 'Pro' : 'Free'} plan` : ''}`; $('#pwMsg').textContent = ''; $('#delMsg').textContent = ''; $('#delDetails').classList.toggle('hidden', me.role === 'member'); $('#inviteForm').classList.toggle('hidden', me.role === 'member'); $('#invMsg').textContent = ''; loadTeam(); $('#acctDlg').showModal(); };
+  $('#account').onclick = e => { e.preventDefault(); $('#acctEmail').textContent = `Signed in as ${me.email}${me.limits.billing ? ` · ${me.plan === 'pro' ? 'Pro' : 'Free'} plan` : ''}`; $('#pwMsg').textContent = ''; $('#delMsg').textContent = ''; $('#delDetails').classList.toggle('hidden', me.role === 'member'); $('#inviteForm').classList.toggle('hidden', me.role === 'member'); $('#invMsg').textContent = ''; loadTeam(); $('#retRow').classList.toggle('hidden', me.role === 'member'); $('#retention').value = me.retentionYears ?? ''; $('#retMsg').textContent = ''; $('#acctDlg').showModal(); };
   if ($('#billing')) $('#billing').onclick = async e => { e.preventDefault(); location.href = (await api('/api/billing/portal', { method: 'POST' })).url; };
   $('#coName').textContent = me.company ? `${me.company}: vendors` : 'Vendors';
   await loadProjects();
@@ -185,6 +185,16 @@ function renderWeekly() {
     else { idFilter = { ids: new Set(names.map(v => v.id)), label: b.textContent }; render(); }
   });
 }
+
+$('#retention').onchange = async () => {
+  const v = $('#retention').value;
+  if (v && !confirm(`Delete replaced certificate PDFs older than ${v} year${v === '1' ? '' : 's'}? This can't be undone.`)) { $('#retention').value = me.retentionYears ?? ''; return; }
+  try {
+    const r = await api('/api/account/retention', { method: 'PUT', body: { years: v ? Number(v) : null } });
+    me.retentionYears = r.years;
+    $('#retMsg').textContent = r.years ? `Saved. ${r.removed} old PDF${r.removed === 1 ? '' : 's'} removed now; more are removed automatically as they age.` : 'Saved. Old PDFs are kept.';
+  } catch (err) { $('#retMsg').textContent = err.message; }
+};
 
 // ---------- team ----------
 async function loadTeam() {

@@ -1,5 +1,24 @@
 # Log (newest first)
 
+## 2026-12-12 · Iteration 14: data retention, structured data, fresh screenshots
+
+Shipped
+- Retention setting (Account → "Keep old certificate PDFs": forever / 1–10 years, owner only, with
+  confirm). Deletes only the PDF of *replaced* certificates older than the setting; each vendor's
+  current certificate and all extracted details/history are kept. Runs on save and every 6 hours.
+  Privacy-friendly and keeps storage bounded.
+- Landing page: SoftwareApplication JSON-LD (Free $0 / Pro $29 per month). Skipped FAQ markup:
+  Google limits FAQ rich results to authoritative government/health sites (my understanding, not
+  re-checked this iteration), so low value.
+- Landing screenshots regenerated (current UI; onboarding card hidden in the marketing shot).
+- Tests: 45 unit/API + e2e (desktop/390px); all passing.
+
+Next
+- Mention retention in the draft privacy policy.
+- Bulk actions on the dashboard (select vendors → assign project / copy requests / delete).
+- Vendor merge (duplicate vendor names from imports).
+- Real ACORD 25 samples (NEEDS-YOU #1); outreach plan in LAUNCH.md.
+
 ## 2026-12-12 · Iteration 13: vendor endorsement uploads, repeat-request nudges
 
 Shipped

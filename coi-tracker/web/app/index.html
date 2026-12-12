@@ -154,6 +154,10 @@
     </form>
     <h4>Your data</h4>
     <p><a href="/api/export.csv">Download all vendors and certificate details (CSV)</a></p>
+    <div class="field" id="retRow"><label for="retention">Keep old certificate PDFs</label>
+      <select id="retention" style="max-width:320px"><option value="">Forever</option><option value="1">1 year</option><option value="2">2 years</option><option value="3">3 years</option><option value="5">5 years</option><option value="7">7 years</option><option value="10">10 years</option></select>
+      <p class="hint">Older PDFs of replaced certificates are deleted after this long. Each vendor's current certificate and all extracted details are always kept.</p>
+      <p id="retMsg" role="status"></p></div>
     <details style="margin-top:20px" id="delDetails"><summary style="cursor:pointer;color:var(--bad);font-weight:600">Delete account</summary>
       <form id="delForm" style="margin-top:12px">
         <p>This permanently deletes your account, vendors, certificates, endorsements and upload links. It can't be undone.</p>

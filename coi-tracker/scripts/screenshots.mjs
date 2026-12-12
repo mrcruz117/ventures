@@ -22,7 +22,7 @@ await page.click('#authBtn');
 await page.waitForSelector('#loadSample');
 await page.click('#loadSample');
 await page.waitForSelector('#sampleBar .warn-box');
-await page.evaluate(() => { document.querySelector('#sampleBar').innerHTML = ''; document.querySelectorAll('#vbody strong').forEach(s => s.textContent = s.textContent.replace('Sample: ', '')); });
+await page.evaluate(() => { document.querySelector('#sampleBar').innerHTML = ''; document.querySelector('#onboard').innerHTML = ''; document.querySelectorAll('#vbody strong').forEach(s => s.textContent = s.textContent.replace('Sample: ', '')); });
 await page.screenshot({ path: path.join(out, 'dashboard.jpg'), type: 'jpeg', quality: 78, clip: { x: 0, y: 0, width: 1200, height: 760 } });
 await page.click('#openChase');
 await page.waitForSelector('#chaseDlg[open]');

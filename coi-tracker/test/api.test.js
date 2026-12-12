@@ -529,3 +529,23 @@ test('vendor can upload endorsements via link; chase list nudges repeat requests
     assert.equal(c.producer, 'Harbor Risk Partners');
   } finally { close(); }
 });
+
+test('retention: superseded PDFs older than the setting are dropped, current kept', async () => {
+  const { call, db, close } = await start();
+  try {
+    await call('POST', '/api/signup', { email: 'gc@example.com', password: 'longenough' });
+    const v = (await call('POST', '/api/vendors', { name: 'Old Docs' })).json;
+    for (const f of ['expired.pdf', 'low-limits.pdf', 'good.pdf']) await call('POST', `/api/vendors/${v.id}/certs`, pdf(f), { 'content-type': 'application/pdf' });
+    db.prepare("UPDATE certs SET uploaded = datetime('now', '-4 years') WHERE id IN (SELECT id FROM certs ORDER BY id LIMIT 1)").run();
+    db.prepare("UPDATE certs SET uploaded = datetime('now', '-1 years') WHERE id = (SELECT id FROM certs ORDER BY id LIMIT 1 OFFSET 1)").run();
+    db.prepare("UPDATE certs SET uploaded = datetime('now', '-5 years') WHERE id = (SELECT MAX(id) FROM certs)").run(); // current one, old but kept
+    assert.equal((await call('PUT', '/api/account/retention', { years: 0 })).status, 400);
+    const r = (await call('PUT', '/api/account/retention', { years: 3 })).json;
+    assert.deepEqual(r, { years: 3, removed: 1 });
+    const hist = (await call('GET', `/api/vendors/${v.id}`)).json.history;
+    assert.deepEqual(hist.map(h => h.has_pdf), [true, true, false]);
+    assert.equal(hist[2].fields.gl_exp, '2026-01-01', 'fields kept');
+    assert.equal((await call('GET', '/api/me')).json.retentionYears, 3);
+    assert.deepEqual((await call('PUT', '/api/account/retention', { years: null })).json, { years: null, removed: 0 });
+  } finally { close(); }
+});
