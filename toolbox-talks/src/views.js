@@ -233,7 +233,7 @@ const TRADE_ACTIVITIES = {
   landscaping: ['mowing', 'trenching', 'equipment', 'chemicals', 'lifting', 'noise_dust', 'powerlines'],
   concrete: ['concrete_pour', 'concrete_cutting', 'trenching', 'equipment', 'lifting', 'chemicals', 'scaffold'],
   framing: ['power_tools', 'heights', 'ladders', 'scaffold', 'lifting', 'housekeeping', 'forklifts'],
-  painting: ['ladders', 'scaffold', 'lifts', 'chemicals', 'heights', 'powerlines', 'housekeeping'],
+  painting: ['ladders', 'scaffold', 'old_paint', 'lifts', 'chemicals', 'heights', 'housekeeping'],
   excavation: ['trenching', 'equipment', 'powerlines', 'concrete_cutting', 'forklifts', 'noise_dust', 'new_site'],
 };
 export function topActivities(trade, now = new Date()) {

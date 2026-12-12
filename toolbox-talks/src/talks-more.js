@@ -12,6 +12,7 @@ export const MORE_ACTIVITIES = {
   new_site: { en: 'New job site / new crew members', es: 'Obra nueva / trabajadores nuevos' },
   stairs: { en: 'Stairs / changes in level', es: 'Escaleras fijas / cambios de nivel' },
   forklifts: { en: 'Forklifts / telehandlers', es: 'Montacargas / manipuladores telescópicos' },
+  old_paint: { en: 'Old paint (buildings before 1978)', es: 'Pintura vieja (edificios antes de 1978)' },
 };
 
 export const MORE_TALKS = [
@@ -587,6 +588,104 @@ export const MORE_TALKS = [
       { label: '29 CFR 1926.602 — Material handling equipment', url: std('1926.602') },
       { label: '29 CFR 1910.178 — Powered industrial trucks', url: std1910('1910.178') },
       { label: 'OSHA: Powered Industrial Trucks (Forklifts)', url: 'https://www.osha.gov/powered-industrial-trucks' },
+    ],
+  },
+  {
+    slug: 'ppe-basics-who-pays',
+    slugEs: 'equipo-de-proteccion-personal-quien-paga',
+    trades: ['general', 'roofing', 'electrical', 'landscaping', 'concrete', 'framing', 'painting', 'excavation'],
+    activities: ['new_site', 'noise_dust'],
+    en: {
+      title: 'PPE Basics: The Right Gear, and Who Pays for It',
+      summary: 'Personal protective equipment is the last line of defense. It has to fit the hazard, fit the worker, and be in good shape. In most cases the employer pays for it.',
+      why: 'PPE only works when it matches the job and is actually worn. Workers sometimes skip gear they had to buy themselves or that does not fit.',
+      points: [
+        'The employer must provide, and make sure workers use, the protective equipment needed for the hazards of the job, and keep it in reliable condition (29 CFR 1926.95(a)).',
+        'Required PPE must be provided at no cost to workers, with a few exceptions (1926.95(d)(1)).',
+        'Exception: non-specialty safety-toe boots and non-specialty prescription safety glasses, if the employer lets workers wear them off the job site (1926.95(d)(2)). Specialty gear, like steel-toe rubber boots, is still paid by the employer.',
+        'Everyday clothing and normal work boots, and ordinary cold-weather or rain gear, are not covered (1926.95(d)(4)).',
+        'The employer pays for replacement PPE, unless the worker lost it or damaged it on purpose (1926.95(d)(5)).',
+        'Safety-toe footwear must meet ASTM F2412 and F2413 (or the older ANSI Z41) (1926.96).',
+        'Gear that is cracked, worn out or does not fit is not protection. Tell your foreman and get it replaced.',
+      ],
+      questions: [
+        'What PPE does this week\'s work need, task by task?',
+        'Is anyone wearing gear that is damaged or does not fit?',
+        'Where do we get replacements on this job?',
+      ],
+    },
+    es: {
+      title: 'Equipo de protección personal: el equipo correcto y quién lo paga',
+      summary: 'El equipo de protección personal es la última línea de defensa. Tiene que ser el correcto para el peligro, quedarle al trabajador y estar en buen estado. En la mayoría de los casos lo paga el empleador.',
+      why: 'El equipo de protección solo funciona cuando es el correcto para el trabajo y de verdad se usa. A veces los trabajadores no usan equipo que tuvieron que comprar ellos mismos o que no les queda.',
+      points: [
+        'El empleador debe dar, y asegurarse de que los trabajadores usen, el equipo de protección necesario para los peligros del trabajo, y mantenerlo en buen estado (29 CFR 1926.95(a)).',
+        'El equipo de protección requerido debe darse sin costo para los trabajadores, con algunas excepciones (1926.95(d)(1)).',
+        'Excepción: botas con casquillo de seguridad y lentes de seguridad graduados que no sean especiales, si el empleador permite usarlos fuera de la obra (1926.95(d)(2)). El equipo especial, como botas de hule con casquillo de acero, lo sigue pagando el empleador.',
+        'La ropa de diario y las botas normales de trabajo, y la ropa común para frío o lluvia, no están incluidas (1926.95(d)(4)).',
+        'El empleador paga el equipo de reemplazo, a menos que el trabajador lo haya perdido o dañado a propósito (1926.95(d)(5)).',
+        'El calzado con casquillo de seguridad debe cumplir con ASTM F2412 y F2413 (o la norma anterior ANSI Z41) (1926.96).',
+        'El equipo rajado, gastado o que no queda no protege. Avise a su mayordomo y pida que se lo cambien.',
+      ],
+      questions: [
+        '¿Qué equipo de protección necesita el trabajo de esta semana, tarea por tarea?',
+        '¿Alguien trae equipo dañado o que no le queda?',
+        '¿Dónde conseguimos repuestos en esta obra?',
+      ],
+    },
+    sources: [
+      { label: '29 CFR 1926.95 — Criteria for personal protective equipment', url: std('1926.95') },
+      { label: '29 CFR 1926.96 — Occupational foot protection', url: std('1926.96') },
+      { label: 'OSHA: Personal Protective Equipment — Payment', url: 'https://www.osha.gov/personal-protective-equipment/payments' },
+    ],
+  },
+  {
+    slug: 'lead-safe-renovation',
+    slugEs: 'renovacion-segura-con-plomo',
+    trades: ['painting', 'general', 'framing', 'roofing', 'electrical'],
+    activities: ['old_paint', 'noise_dust'],
+    en: {
+      title: 'Lead Paint in Older Buildings',
+      summary: 'Sanding, scraping, cutting or demolishing old painted surfaces can release lead dust that harms workers and the families they go home to. Homes built before 1978 have special rules.',
+      why: 'Lead builds up in the body and damages the brain, nerves and kidneys. Workers can carry lead dust home on clothes and shoes and expose their children.',
+      points: [
+        'OSHA limits worker lead exposure to 50 micrograms per cubic meter over an 8-hour day (29 CFR 1926.62(c)(1)).',
+        'For tasks like manual scraping and sanding, heat gun use, and power tool cleaning, the employer must protect workers as if they are overexposed until an exposure assessment shows otherwise (1926.62(d)(2)).',
+        'In homes and child-occupied facilities built before 1978, renovation that disturbs painted surfaces must be done by an EPA-certified firm following lead-safe work practices (EPA Renovation, Repair and Painting Rule, 40 CFR 745 subpart E).',
+        'Small jobs are exempt from the EPA rule only if they disturb 6 square feet or less per room inside or 20 square feet or less outside, use no prohibited practices, and do not involve window replacement or demolition of painted surfaces (40 CFR 745.83).',
+        'Never use open-flame burning or torching on painted surfaces, and keep heat guns below 1,100°F (40 CFR 745.85(a)(3)). Power sanding or grinding needs a HEPA vacuum shroud.',
+        'Contain the work area, mist surfaces before scraping, clean with HEPA vacuums and wet wiping, never dry sweep.',
+        'Wash hands and face before eating, drinking or smoking, and change out of dusty clothes and shoes before going home.',
+      ],
+      questions: [
+        'Which buildings on our schedule were built before 1978?',
+        'Is our company EPA-certified, and who is the certified renovator on this job?',
+        'Where will we wash up and change before leaving the site?',
+      ],
+    },
+    es: {
+      title: 'Pintura con plomo en edificios viejos',
+      summary: 'Lijar, raspar, cortar o demoler superficies con pintura vieja puede soltar polvo de plomo que daña a los trabajadores y a las familias con las que regresan a casa. Las casas construidas antes de 1978 tienen reglas especiales.',
+      why: 'El plomo se acumula en el cuerpo y daña el cerebro, los nervios y los riñones. Los trabajadores pueden llevar polvo de plomo a casa en la ropa y los zapatos y exponer a sus hijos.',
+      points: [
+        'OSHA limita la exposición de los trabajadores al plomo a 50 microgramos por metro cúbico en un día de 8 horas (29 CFR 1926.62(c)(1)).',
+        'En tareas como raspar y lijar a mano, usar pistola de calor y limpiar con herramientas eléctricas, el empleador debe proteger a los trabajadores como si estuvieran sobreexpuestos hasta que una evaluación de exposición demuestre lo contrario (1926.62(d)(2)).',
+        'En casas e instalaciones con niños construidas antes de 1978, las renovaciones que tocan superficies pintadas deben hacerlas empresas certificadas por la EPA siguiendo prácticas de trabajo seguras con plomo (Regla de Renovación, Reparación y Pintura de la EPA, 40 CFR 745 subparte E).',
+        'Los trabajos pequeños quedan fuera de la regla de la EPA solo si tocan 6 pies cuadrados o menos por cuarto adentro o 20 pies cuadrados o menos afuera, no usan prácticas prohibidas y no incluyen cambio de ventanas ni demolición de superficies pintadas (40 CFR 745.83).',
+        'Nunca queme ni use soplete sobre superficies pintadas, y mantenga las pistolas de calor por debajo de 1,100°F (40 CFR 745.85(a)(3)). Lijar o esmerilar con herramienta eléctrica requiere una cubierta con aspiradora HEPA.',
+        'Aísle el área de trabajo, rocíe agua en las superficies antes de raspar, limpie con aspiradoras HEPA y trapos mojados, y nunca barra en seco.',
+        'Lávese las manos y la cara antes de comer, beber o fumar, y cámbiese la ropa y los zapatos con polvo antes de irse a casa.',
+      ],
+      questions: [
+        '¿Qué edificios en nuestro plan se construyeron antes de 1978?',
+        '¿Nuestra empresa está certificada por la EPA y quién es el renovador certificado en esta obra?',
+        '¿Dónde nos vamos a lavar y cambiar antes de salir de la obra?',
+      ],
+    },
+    sources: [
+      { label: '29 CFR 1926.62 — Lead (construction)', url: std('1926.62') },
+      { label: 'EPA: Lead Renovation, Repair and Painting Program', url: 'https://www.epa.gov/lead/renovation-repair-and-painting-program' },
+      { label: '40 CFR 745.85 — Work practice standards (eCFR)', url: 'https://www.ecfr.gov/current/title-40/chapter-I/subchapter-R/part-745/subpart-E/section-745.85' },
     ],
   },
 ];

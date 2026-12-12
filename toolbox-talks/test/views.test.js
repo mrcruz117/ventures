@@ -12,6 +12,7 @@ test('top activities per trade are relevant and capped', () => {
   assert.ok(topActivities('roofing').includes('heights'));
   assert.ok(topActivities('landscaping').includes('mowing'));
   assert.ok(topActivities('excavation').includes('trenching'));
+  assert.ok(topActivities('painting').includes('old_paint'));
   assert.ok(topActivities('roofing', new Date('2026-07-01')).includes('heat'));
   assert.ok(topActivities('roofing', new Date('2026-12-01')).includes('cold'));
   assert.ok(!topActivities('roofing', new Date('2026-04-01')).includes('heat'));

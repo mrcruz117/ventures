@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { TALKS, ACTIVITIES, TRADES } from '../src/talks.js';
 
-const OFFICIAL = /^https:\/\/(www\.osha\.gov|www\.dir\.ca\.gov|lni\.wa\.gov|www\.cdc\.gov)\//;
+const OFFICIAL = /^https:\/\/(www\.osha\.gov|www\.dir\.ca\.gov|lni\.wa\.gov|www\.cdc\.gov|www\.epa\.gov|www\.ecfr\.gov)\//;
 
 test('library has unique slugs in both languages', () => {
   const all = TALKS.flatMap((t) => [t.slug, t.slugEs]);

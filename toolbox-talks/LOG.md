@@ -1,5 +1,21 @@
 # Log (newest first)
 
+## 2026-12-12 — Iteration 14: PPE and lead talks (28 talks)
+
+Shipped
+- "PPE Basics: The Right Gear, and Who Pays for It" (1926.95(a), (d)(1)–(5), 1926.96): employer pays for required PPE except non-specialty safety-toe boots and prescription safety glasses worn off-site; specialty gear (e.g. steel-toe rubber boots) is still employer-paid; replacements too unless lost or damaged on purpose. Payment rules checked against OSHA's PPE payment page and the 2007 final rule.
+- "Lead Paint in Older Buildings" (1926.62(c)(1), (d)(2); EPA RRP 40 CFR 745.83, 745.85(a)(3)): PEL, presumed exposure for scraping/sanding/heat-gun tasks, pre-1978 homes need an EPA-certified firm, the 6 sq ft / 20 sq ft minor-repair limits, no open flame, heat guns under 1,100°F, HEPA, take-home lead. EPA thresholds and prohibited practices checked against eCFR/EPA sources.
+- New activity "Old paint (buildings before 1978)", in painters' default checklist. Content tests now allow epa.gov and ecfr.gov sources.
+- Library: 28 talks. Static export 145 pages. Tests: 80 passing; e2e green.
+
+Unverified
+- 1926.96's referenced footwear standards (ASTM F2412/F2413, older ANSI Z41): from memory of the 2009 PPE update; click-check the current text.
+
+Next
+- Distracted work / phones talk only if a solid OSHA/NIOSH source can be found; otherwise skip.
+- Confined spaces in residential (attics, crawlspaces): 1926 Subpart AA (1926.1200-1213) — research carefully before writing; it is easy to get wrong.
+- Keep iterations small; the bottleneck is now MC's conversations (LAUNCH.md).
+
 ## 2026-12-12 — Iteration 13: draft terms and privacy
 
 Shipped
