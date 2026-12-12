@@ -11,7 +11,8 @@
     "fixtures": "python3 scripts/make_fixtures.py && python3 scripts/make_variants.py",
     "screenshots": "node --no-warnings scripts/screenshots.mjs",
     "backup": "node --no-warnings scripts/backup.mjs",
-    "verify-backup": "node --no-warnings scripts/verify-backup.mjs"
+    "verify-backup": "node --no-warnings scripts/verify-backup.mjs",
+    "stats": "node --no-warnings scripts/stats.mjs"
   },
   "engines": {
     "node": ">=22.13"

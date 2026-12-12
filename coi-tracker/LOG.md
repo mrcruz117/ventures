@@ -1,5 +1,21 @@
 # Log (newest first)
 
+## 2026-12-12 · Iteration 18: operator stats, property-manager page
+
+Shipped
+- Aggregate daily counters (no per-visitor data): signups, free-checker uploads, sample loads,
+  vendor-link uploads. `npm run stats [db]` prints accounts, Pro count, users, accounts active in
+  30 days, vendors, certificates, vendor-link uploads, signups by week, and 28-day counters.
+  This is how MC will see whether the free tools convert once live.
+- /for/property-managers: landing page for the second segment (per-property requirements via
+  projects, vendor upload links, printable report for owners/boards, team). No legal claims;
+  footer + sitemap link.
+- Tests: 50 unit/API + e2e (desktop/390px); all passing.
+
+Next
+- Mostly waiting on real-user input (LAUNCH.md). Possible small items: /for/general-contractors
+  variant of the home page for ads/outreach links; a changelog page; tidy README for a new dev.
+
 ## 2026-12-12 · Iteration 17: health check, backups that are proven to restore
 
 Shipped

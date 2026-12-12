@@ -114,6 +114,8 @@ export function createApp({ db, today = () => new Date().toISOString().slice(0, 
     return { ...v, cert: c ? { id: c.id, fields, method: c.method, filename: c.filename, reviewed: !!c.reviewed, uploaded: c.uploaded, source: c.source } : null, ...ev, upload_token: undefined, requirements: reqs, project: v.project_id ? projectReqs.get(v.project_id, acct.id)?.name || null : null, uploadUrl: v.upload_token ? `${baseUrl}/u/${v.upload_token}` : null };
   }
 
+  // Aggregate daily counters only (no per-visitor data): how the free tools and signups are doing.
+  const bump = key => db.prepare("INSERT INTO metrics (day, key, n) VALUES (date('now'), ?, 1) ON CONFLICT(day, key) DO UPDATE SET n = n + 1").run(key);
   const lastAct = db.prepare('SELECT kind, user_id, date(at) AS d FROM activity WHERE vendor_id = ? ORDER BY id DESC LIMIT 1');
   function logAct(acct, vendorId, kind, detail = '') {
     const last = lastAct.get(vendorId);
@@ -176,6 +178,7 @@ export function createApp({ db, today = () => new Date().toISOString().slice(0, 
     const r = db.prepare('INSERT INTO accounts (email, pw_hash, company) VALUES (?, ?, ?)').run(e, h, String(company || '').slice(0, 120));
     const u = db.prepare("INSERT INTO users (account_id, email, pw_hash, role) VALUES (?, ?, ?, 'owner')").run(Number(r.lastInsertRowid), e, h);
     startSession(res, { id: Number(u.lastInsertRowid), account_id: Number(r.lastInsertRowid) });
+    bump('signup');
     return { ok: true };
   });
 
@@ -207,6 +210,7 @@ export function createApp({ db, today = () => new Date().toISOString().slice(0, 
     const buf = await readBody(req, MAX_PDF);
     if (!isPdf(buf)) throw new HttpError(400, 'That file is not a PDF.');
     const r = await extractPdf(buf);
+    bump('checker_upload');
     return { fields: r.fields, method: r.method, found: r.found, missingCore: r.missingCore, error: r.error };
   });
 
@@ -523,6 +527,7 @@ export function createApp({ db, today = () => new Date().toISOString().slice(0, 
   // ---- sample data so a new visitor sees a full dashboard ----
   function addDays(iso, n) { const d = new Date(iso + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
   route('POST', '/api/sample', true, (req, res, acct) => {
+    bump('sample_loaded');
     const t = today();
     const base = { gl_occ: 1000000, gl_agg: 2000000, gl_addl: true, gl_subr: true, auto_csl: 1000000, wc_el: 1000000 };
     const exp = n => ({ gl_exp: addDays(t, n), auto_exp: addDays(t, n), wc_exp: addDays(t, n), gl_eff: addDays(t, n - 365) });
@@ -618,6 +623,7 @@ export function createApp({ db, today = () => new Date().toISOString().slice(0, 
     const r = await extractWithAi(buf, limitsFor(acct).ai);
     const name = String(req.headers['x-filename'] || 'certificate.pdf').replace(/[^\w.\- ]/g, '_').slice(0, 120);
     saveCert(acct, v.id, r.fields, r.method, name, buf, 'vendor');
+    bump('vendor_link_upload');
     const ev = evaluate(r.missingCore.length >= 3 ? null : r.fields, reqsForVendor(v, acct), today());
     // Tell the uploader what we could see, without exposing anything else in the account.
     return { received: true, readable: r.missingCore.length < 3, status: r.missingCore.length >= 3 ? 'unreadable' : ev.status, issues: ev.issues.filter(i => i.level !== 'note').map(i => i.msg) };

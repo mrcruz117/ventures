@@ -28,3 +28,21 @@ test('online backup of a live database restores and passes smoke checks', async 
     assert.deepEqual([r.integrity, r.accounts, r.users, r.vendors, r.certs, r.pdfsReadable], ['ok', 1, 1, 1, 1, 1]);
   } finally { server.close(); db.close(); fs.rmSync(dir, { recursive: true, force: true }); }
 });
+
+test('stats: counts accounts, usage metrics and excludes sample data', async () => {
+  const { stats } = await import('../scripts/stats.mjs');
+  const db = openDb(':memory:');
+  const server = http.createServer(createApp({ db }));
+  await new Promise(r => server.listen(0, r));
+  const base = `http://127.0.0.1:${server.address().port}`;
+  try {
+    const su = await fetch(base + '/api/signup', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: 'gc@example.com', password: 'longenough' }) });
+    const cookie = su.headers.get('set-cookie').split(';')[0];
+    await fetch(base + '/api/sample', { method: 'POST', headers: { cookie } });
+    await fetch(base + '/api/extract', { method: 'POST', headers: { 'content-type': 'application/pdf' }, body: fs.readFileSync(new URL('./fixtures/good.pdf', import.meta.url)) });
+    const s = stats(db);
+    assert.deepEqual([s.accounts, s.users, s.vendors, s.certificates, s.pro], [1, 1, 0, 0, 0]);
+    assert.deepEqual(s.last28Days, { checker_upload: 1, sample_loaded: 1, signup: 1 });
+    assert.equal(s.signupsByWeek[0].n, 1);
+  } finally { server.close(); }
+});

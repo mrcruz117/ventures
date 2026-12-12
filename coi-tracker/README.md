@@ -36,6 +36,12 @@ npm run fixtures # regenerate synthetic certificate PDFs (python3 + reportlab)
 Static pages are written in `web/_src/` and built with `python3 scripts/partials.py` (adds shared
 header/footer). The built files in `web/` are committed.
 
+## Operating
+
+- `npm run stats [db]`: business stats (accounts, usage, signups by week).
+- `npm run backup` / `npm run verify-backup <file>`: online backup and restore drill. See DEPLOY.md.
+- `GET /healthz`: uptime check.
+
 ## Layout
 
 - `src/extract.js`: PDF text layer + form fields -> positioned lines -> certificate fields
