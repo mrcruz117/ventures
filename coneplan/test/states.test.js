@@ -16,6 +16,8 @@ test('own-manual states say so, supplements say so, the rest get a generic line'
   assert.equal(manualFor('TN').kind, 'national');
   assert.match(manualFor('FL').extra, /Index 102/);
   assert.equal(manualFor('MA').kind, 'supplement');
+  assert.match(manualFor('MD').manual, /2011/);
+  assert.match(manualFor('NJ').manual, /16:27/);
   const g = manualFor('NC');
   assert.equal(g.kind, 'unknown');
   assert.match(g.line, /North Carolina/);

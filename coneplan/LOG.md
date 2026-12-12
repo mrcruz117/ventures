@@ -2,6 +2,14 @@
 
 Newest first. Each loop iteration: what shipped, what's next.
 
+## 2026-12-12 — iteration 27
+Shipped
+- State picker: Maryland (own manual, MdMUTCD 2011; SHA reviewing it against the 11th edition,
+  plan says to check for an update) and New Jersey (national MUTCD by reference in N.J.A.C. 16:27;
+  edition not named since none is confirmed). 22 of 51 named; landing copy updated.
+- npm test 26/26, e2e 7/7.
+- Siblings all green: COI 58, CrewTalk 83, TempLog 50, Locate 51.
+
 ## 2026-12-12 — iteration 26
 Shipped
 - Landing page "What you get" section under the builder: one printed page, work that moves

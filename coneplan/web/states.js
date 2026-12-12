@@ -41,6 +41,9 @@ const KNOWN = {
   FL: { kind: 'national', manual: 'national MUTCD 11th edition (adopted by Florida Rule 14-15.010)',
         extra: 'On state (FDOT) right-of-way, work zones also follow FDOT\'s Standard Plans (Index 102 series); Jacksonville points to them for city streets too.' },
   MA: { kind: 'supplement', manual: 'national MUTCD 11th edition with the Massachusetts Amendments (MassDOT Policy Directive P-26-003, March 2026)' },
+  MD: { kind: 'state', manual: 'Maryland MUTCD (MdMUTCD, 2011 edition)',
+        extra: 'Maryland SHA is reviewing the 2011 MdMUTCD against the national 11th edition; check whether an updated MdMUTCD has been issued.' },
+  NJ: { kind: 'national', manual: 'national MUTCD (adopted by reference in N.J.A.C. 16:27)' },
   OR: { kind: 'supplement', manual: 'national MUTCD 11th edition with the Oregon Supplement' },
 };
 
