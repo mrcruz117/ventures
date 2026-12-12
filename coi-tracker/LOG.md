@@ -1,5 +1,12 @@
 # Log (newest first)
 
+## 2026-12-12 · Launch kit
+
+- LAUNCH.md for MC: who pays and why $29, where to find the first ten without ads (network,
+  insurance agents, associations, permit lists, communities), three message drafts, a five-question
+  ten-minute interview, go/change/stop criteria. Unverified assumptions are marked. Linked from
+  NEEDS-YOU.md.
+
 ## 2026-12-12 · Iteration 11: multi-user accounts
 
 Shipped

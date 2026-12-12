@@ -2,6 +2,8 @@
 
 Things only MC can do. Ordered by unblock value.
 
+0. **Read LAUNCH.md** (who pays, where to find the first ten, message drafts, interview script,
+   go/change/stop criteria).
 1. **Show it to 3 real users.** A GC office manager, a property manager, a remodeler. Ask them to
    upload two real certificates from their files into the free checker (`npm start`, then
    /tools/coi-checker) and tell us what it got wrong. Real ACORD 25 PDFs are the biggest unknown:
