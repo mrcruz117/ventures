@@ -2,6 +2,19 @@
 
 Newest first. Each loop iteration: what shipped, what's next.
 
+## 2026-12-12 — iteration 18
+Shipped
+- Three more cities: Nashville (NDOT permit; TCP with the application for <7-day closures, 7+ days
+  goes to the closure committee), Boston (street occupancy permit; traffic plan + police detail;
+  BTD reviews TMPs) and Jacksonville (approved MOT plan; FDOT Index 102 standards). 19 total.
+  Checked at 1300px and 390px; plan buttons preselect TN/MA/FL.
+- Siblings all green: COI 50, CrewTalk 83, TempLog 50, Locate 41.
+
+Skipped
+- Indianapolis: no city page on what DPW wants in a TCP turned up (only Indiana's 2025 IMUTCD,
+  effective Jan 16, 2026, which states.js already has). North Carolina: still no source for an
+  NCDOT adoption or supplement.
+
 ## 2026-12-12 — iteration 17
 Shipped
 - Three more cities: Fort Worth (TCP with every street use permit; sealed site-specific plan may be
