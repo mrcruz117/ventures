@@ -1632,6 +1632,204 @@ export const STATES = {
     },
     conflicts: [],
   },
+  MT: {
+    code: 'MT',
+    name: 'Montana',
+    slug: 'montana',
+    center: 'Montana 811',
+    centerUrl: null,
+    tz: 'America/Denver',
+    holidays: CAUTIOUS_HOLIDAYS,
+    wait: {
+      kind: 'fullWorkingDays', n: 2, excludeNoticeDay: true, status: 'excerpt',
+      text: 'Give 2 business days\' notice. Facility owners locate and mark within 2 business days (5 in some cases).',
+      sources: [{ title: 'MCA § 69-4-503 (2023, archive.legmt.gov)', url: 'https://archive.legmt.gov/bills/mca/title_0690/chapter_0040/part_0050/section_0030/0690-0040-0050-0030.html' }],
+    },
+    maxAdvance: { status: 'unverified', text: 'Not yet verified.', sources: [] },
+    startWindow: {
+      kind: 'calendarDays', n: 30, status: 'excerpt',
+      text: 'If excavation has not happened within 30 days of the marking being completed, ask for a new locate before digging. This tool counts from your call, which is earlier.',
+      sources: [{ title: 'MCA § 69-4-503 (2023, archive.legmt.gov)', url: 'https://archive.legmt.gov/bills/mca/title_0690/chapter_0040/part_0050/section_0030/0690-0040-0050-0030.html' }],
+    },
+    life: {
+      kind: 'none', status: 'excerpt',
+      text: 'The statute\'s 30-day rule is about when digging must start; marks are listed as valid 30 days. Re-request if marks are lost.',
+      sources: [{ title: 'MCA § 69-4-503 (2023, archive.legmt.gov)', url: 'https://archive.legmt.gov/bills/mca/title_0690/chapter_0040/part_0050/section_0030/0690-0040-0050-0030.html' }],
+    },
+    renew: { kind: 'none', status: 'unverified', text: 'Not yet verified.', sources: [] },
+    positiveResponse: { status: 'unverified', text: 'Not yet verified for Montana.', sources: [] },
+    tolerance: {
+      status: 'excerpt',
+      text: '18 inches from the outside lateral dimensions of both sides of the facility.',
+      sources: [
+        { title: 'PHMSA Montana state law summary (2017)', url: 'https://primis.phmsa.dot.gov/comm/StateDamagePrevention/State%20DP%20Law%20Summary/Montana%20State_DP_Law_Summary_%2020170807.pdf' },
+        { title: 'MT DLI: underground facility incident report form (2022)', url: 'https://bsd.dli.mt.gov/_docs/building-codes-permits/UFPPIncidentReportForm8-2022.pdf' },
+      ],
+    },
+    conflicts: [],
+  },
+
+  ME: {
+    code: 'ME',
+    name: 'Maine',
+    slug: 'maine',
+    center: 'Dig Safe',
+    centerUrl: 'https://www.digsafe.com/',
+    tz: 'America/New_York',
+    holidays: CAUTIOUS_HOLIDAYS,
+    wait: {
+      kind: 'businessHours', n: 72, status: 'excerpt',
+      text: 'Notify Dig Safe at least 72 hours before excavating, excluding Saturdays, Sundays and Maine legal holidays, and no more than 30 calendar days before.',
+      sources: [
+        { title: '23 M.R.S. § 3360-A (legislature.maine.gov)', url: 'https://legislature.maine.gov/statutes/23/title23sec3360-A.html' },
+        { title: 'PHMSA Maine state law summary (2017)', url: 'https://primis.phmsa.dot.gov/comm/StateDamagePrevention/State%20DP%20Law%20Summary/Maine%20State_DP_Law_Summary_%2020170807.pdf' },
+      ],
+    },
+    maxAdvance: {
+      kind: 'calendarDays', n: 30, status: 'excerpt',
+      text: 'No more than 30 calendar days before excavation.',
+      sources: [{ title: 'PHMSA Maine state law summary (2017)', url: 'https://primis.phmsa.dot.gov/comm/StateDamagePrevention/State%20DP%20Law%20Summary/Maine%20State_DP_Law_Summary_%2020170807.pdf' }],
+    },
+    startWindow: {
+      kind: 'calendarDays', n: 30, status: 'excerpt',
+      text: 'Excavation must begin within 30 days of notification.',
+      sources: [{ title: '23 M.R.S. § 3360-A (legislature.maine.gov)', url: 'https://legislature.maine.gov/statutes/23/title23sec3360-A.html' }],
+    },
+    life: {
+      kind: 'calendarDays', n: 60, from: 'notified', status: 'excerpt',
+      text: 'Ticket life of 60 days (per a 2017 federal summary citing § 3360-A and PUC Rule ch. 895).',
+      sources: [{ title: 'PHMSA Maine state law summary (2017)', url: 'https://primis.phmsa.dot.gov/comm/StateDamagePrevention/State%20DP%20Law%20Summary/Maine%20State_DP_Law_Summary_%2020170807.pdf' }],
+    },
+    renew: { kind: 'byExpiry', status: 'unverified', text: 'Renewal timing not yet verified.', sources: [] },
+    positiveResponse: { status: 'unverified', text: 'Not yet verified for Maine.', sources: [] },
+    tolerance: {
+      status: 'excerpt',
+      text: '18 inches (PUC Rule ch. 895 § 4(C)(2), per a 2017 federal summary).',
+      sources: [{ title: 'PHMSA Maine state law summary (2017)', url: 'https://primis.phmsa.dot.gov/comm/StateDamagePrevention/State%20DP%20Law%20Summary/Maine%20State_DP_Law_Summary_%2020170807.pdf' }],
+    },
+    conflicts: [],
+  },
+
+  VT: {
+    code: 'VT',
+    name: 'Vermont',
+    slug: 'vermont',
+    center: 'Dig Safe',
+    centerUrl: 'https://www.digsafe.com/',
+    tz: 'America/New_York',
+    holidays: CAUTIOUS_HOLIDAYS,
+    wait: {
+      kind: 'businessHours', n: 48, status: 'excerpt',
+      text: 'Call at least two business days (48 working hours), and no more than 30 days, before starting work. Premark the dig area before you call.',
+      sources: [
+        { title: 'VT Public Service Dept.: Toolbox talk, Call Before You Dig', url: 'https://PublicService.vermont.gov/sites/dps/files/documents/Dig_Safe/Training/Toolbox_Talks-Call_Before_You_Dig.pdf' },
+        { title: 'Vt. PUC Rule 3.800 (Cornell LII copy)', url: 'https://www.law.cornell.edu/regulations/vermont/30-008-Code-Vt-R-30-000-008-X' },
+        { title: 'Dig Safe: FAQs', url: 'https://www.digsafe.com/faqs' },
+      ],
+    },
+    maxAdvance: {
+      kind: 'calendarDays', n: 30, status: 'excerpt',
+      text: 'No more than 30 days before excavation.',
+      sources: [{ title: 'Vt. PUC Rule 3.800 (Cornell LII copy)', url: 'https://www.law.cornell.edu/regulations/vermont/30-008-Code-Vt-R-30-000-008-X' }],
+    },
+    life: {
+      kind: 'calendarDays', n: 30, from: 'notified', status: 'excerpt',
+      text: 'Tickets are valid for 30 days, or until the markings fade or are destroyed.',
+      sources: [{ title: 'Dig Safe: FAQs', url: 'https://www.digsafe.com/faqs' }, { title: '30 V.S.A. ch. 86 (legislature.vermont.gov)', url: 'https://legislature.vermont.gov/statutes/fullchapter/30/086' }],
+    },
+    renew: { kind: 'byExpiry', status: 'unverified', text: 'Renewal timing not yet verified.', sources: [] },
+    positiveResponse: { status: 'unverified', text: 'Not yet verified for Vermont.', sources: [] },
+    tolerance: {
+      status: 'excerpt',
+      text: '18 inches (30 V.S.A. § 7001(7), per a 2017 federal summary).',
+      sources: [{ title: 'PHMSA Vermont state law summary (2017)', url: 'https://primis.phmsa.dot.gov/comm/StateDamagePrevention/State%20DP%20Law%20Summary/Vermont%20State_DP_Law_Summary_%2020170807.pdf' }],
+    },
+    conflicts: [],
+  },
+
+  RI: {
+    code: 'RI',
+    name: 'Rhode Island',
+    slug: 'rhode-island',
+    center: 'Dig Safe',
+    centerUrl: 'https://ripuc.ri.gov/digsafe/index.html',
+    tz: 'America/New_York',
+    holidays: CAUTIOUS_HOLIDAYS,
+    wait: {
+      kind: 'businessHours', n: 72, status: 'excerpt',
+      text: 'Notify at least 72 hours before excavation (excluding weekends and holidays) and no more than 30 days before.',
+      sources: [{ title: 'RI PUC: Dig Safe', url: 'https://ripuc.ri.gov/digsafe/index.html' }],
+    },
+    maxAdvance: {
+      kind: 'calendarDays', n: 30, status: 'excerpt',
+      text: 'No more than 30 days before excavation.',
+      sources: [{ title: 'RI PUC: Dig Safe', url: 'https://ripuc.ri.gov/digsafe/index.html' }],
+    },
+    startWindow: {
+      kind: 'calendarDays', n: 30, status: 'excerpt',
+      text: 'Work must begin within 30 days.',
+      sources: [
+        { title: 'RI PUC: Dig Safe', url: 'https://ripuc.ri.gov/digsafe/index.html' },
+        { title: 'Rhode Island Energy: call 811 before digging', url: 'https://news.pplweb.com/Rhode-Island-Energy-Reminds-Customers-to-Always-Call-811-Before-Digging' },
+      ],
+    },
+    life: {
+      kind: 'none', status: 'excerpt',
+      text: 'Dig Safe says Rhode Island tickets do not expire as long as the marks are maintained (once work has started within 30 days).',
+      sources: [{ title: 'Dig Safe: FAQs', url: 'https://www.digsafe.com/faqs' }],
+    },
+    renew: { kind: 'none', status: 'excerpt', text: 'Request re-marking if marks are lost; utilities re-mark within 48 hours (§ 39-1.2-12).', sources: [{ title: 'RI PUC: Dig Safe', url: 'https://ripuc.ri.gov/digsafe/index.html' }] },
+    positiveResponse: { status: 'unverified', text: 'Not yet verified for Rhode Island.', sources: [] },
+    tolerance: { status: 'unverified', text: 'Not yet verified for Rhode Island.', sources: [] },
+    conflicts: [],
+  },
+
+  DE: {
+    code: 'DE',
+    name: 'Delaware',
+    slug: 'delaware',
+    center: 'Miss Utility of Delmarva (Delmarva 811)',
+    centerUrl: 'https://missutility.net/delaware',
+    tz: 'America/New_York',
+    holidays: CAUTIOUS_HOLIDAYS,
+    wait: {
+      kind: 'fullWorkingDays', n: 2, excludeNoticeDay: true, status: 'excerpt',
+      text: 'Give notice at least 2 and no more than 10 working days before work starts. The day of the call does not count; working days exclude weekends and state, federal and operator holidays.',
+      sources: [
+        { title: '26 Del. C. § 806 (FindLaw copy)', url: 'https://codes.findlaw.com/de/title-26-public-utilities/de-code-sect-26-806/' },
+        { title: 'Miss Utility: Delaware', url: 'https://missutility.net/delaware' },
+      ],
+    },
+    maxAdvance: {
+      kind: 'workingDays', n: 10, status: 'excerpt',
+      text: 'No more than 10 working days before work starts.',
+      sources: [{ title: '26 Del. C. § 806 (FindLaw copy)', url: 'https://codes.findlaw.com/de/title-26-public-utilities/de-code-sect-26-806/' }],
+    },
+    startWindow: {
+      kind: 'calendarDays', n: 10, status: 'conflict',
+      text: 'Work must start within 10 days of the call. Delmarva 811\'s 2024 presentation says 10 calendar days; other material implies working days. This tool uses 10 calendar days.',
+      sources: [
+        { title: 'Miss Utility: Delaware', url: 'https://missutility.net/delaware' },
+        { title: 'Delmarva 811 presentation to DE PSC (2024)', url: 'https://depsc.delaware.gov/wp-content/uploads/sites/54/2025/01/2024-DELMARVA811-Presentation.pdf' },
+      ],
+    },
+    life: {
+      kind: 'none', status: 'excerpt',
+      text: 'An active ticket does not expire as long as work starts within 10 days, continues, keeps the same scope, and the marks stay visible.',
+      sources: [{ title: 'Miss Utility: Delaware', url: 'https://missutility.net/delaware' }],
+    },
+    renew: { kind: 'none', status: 'excerpt', text: 'Get a new ticket if work stops, the scope changes, or the marks are no longer visible.', sources: [{ title: 'Miss Utility: Delaware', url: 'https://missutility.net/delaware' }] },
+    positiveResponse: { status: 'unverified', text: 'Not yet verified for Delaware.', sources: [] },
+    tolerance: {
+      status: 'excerpt',
+      text: '24 inches; no mechanized equipment within 24 inches of the mark and the utility.',
+      sources: [
+        { title: 'PHMSA Delaware state law summary (2017)', url: 'https://primis.phmsa.dot.gov/comm/StateDamagePrevention/State%20DP%20Law%20Summary/Delaware%20State_DP_Law_Summary_%2020170807.pdf' },
+        { title: 'Delmarva 811 presentation to DE PSC (2024)', url: 'https://depsc.delaware.gov/wp-content/uploads/sites/54/2025/01/2024-DELMARVA811-Presentation.pdf' },
+      ],
+    },
+    conflicts: ['Start window: 10 calendar days (Delmarva 811, 2024) vs 10 working days. The calculator uses 10 calendar days.'],
+  },
 };
 
 export const CHECKED_DATE = CHECKED;

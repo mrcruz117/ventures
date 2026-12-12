@@ -248,3 +248,17 @@ test('NM, NE, ID, WV, NH', () => {
   assert.equal(ymd(wv.renewBy), '2026-03-12');
   assert.equal(ymdhm(d('NH', '2026-03-06T09:00').start), '2026-03-11T09:00');
 });
+
+test('MT, ME, VT, RI, DE', () => {
+  const mt = d('MT', '2026-03-02T10:00');
+  assert.equal(ymd(mt.startBy), '2026-03-31');
+  assert.equal(mt.lastValidDay, null);
+  const me = d('ME', '2026-03-02T10:00');
+  assert.equal(ymd(me.startBy), '2026-03-31');
+  assert.equal(ymd(me.lastValidDay), '2026-04-30');
+  assert.equal(ymdhm(d('VT', '2026-03-06T15:00').start), '2026-03-10T15:00');
+  assert.equal(ymd(d('RI', '2026-03-02T10:00').startBy), '2026-03-31');
+  const de = d('DE', '2026-03-02T10:00');
+  assert.equal(ymd(de.start), '2026-03-05');
+  assert.equal(ymd(de.startBy), '2026-03-11');
+});

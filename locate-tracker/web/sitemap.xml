@@ -10,6 +10,7 @@
   <url><loc>https://locatetracker.example/states/california.html</loc><lastmod>2026-12-11</lastmod></url>
   <url><loc>https://locatetracker.example/states/colorado.html</loc><lastmod>2026-12-11</lastmod></url>
   <url><loc>https://locatetracker.example/states/connecticut.html</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://locatetracker.example/states/delaware.html</loc><lastmod>2026-12-11</lastmod></url>
   <url><loc>https://locatetracker.example/states/florida.html</loc><lastmod>2026-12-11</lastmod></url>
   <url><loc>https://locatetracker.example/states/georgia.html</loc><lastmod>2026-12-11</lastmod></url>
   <url><loc>https://locatetracker.example/states/idaho.html</loc><lastmod>2026-12-11</lastmod></url>
@@ -19,12 +20,14 @@
   <url><loc>https://locatetracker.example/states/kansas.html</loc><lastmod>2026-12-11</lastmod></url>
   <url><loc>https://locatetracker.example/states/kentucky.html</loc><lastmod>2026-12-11</lastmod></url>
   <url><loc>https://locatetracker.example/states/louisiana.html</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://locatetracker.example/states/maine.html</loc><lastmod>2026-12-11</lastmod></url>
   <url><loc>https://locatetracker.example/states/maryland.html</loc><lastmod>2026-12-11</lastmod></url>
   <url><loc>https://locatetracker.example/states/massachusetts.html</loc><lastmod>2026-12-11</lastmod></url>
   <url><loc>https://locatetracker.example/states/michigan.html</loc><lastmod>2026-12-11</lastmod></url>
   <url><loc>https://locatetracker.example/states/minnesota.html</loc><lastmod>2026-12-11</lastmod></url>
   <url><loc>https://locatetracker.example/states/mississippi.html</loc><lastmod>2026-12-11</lastmod></url>
   <url><loc>https://locatetracker.example/states/missouri.html</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://locatetracker.example/states/montana.html</loc><lastmod>2026-12-11</lastmod></url>
   <url><loc>https://locatetracker.example/states/nebraska.html</loc><lastmod>2026-12-11</lastmod></url>
   <url><loc>https://locatetracker.example/states/nevada.html</loc><lastmod>2026-12-11</lastmod></url>
   <url><loc>https://locatetracker.example/states/new-hampshire.html</loc><lastmod>2026-12-11</lastmod></url>
@@ -36,10 +39,12 @@
   <url><loc>https://locatetracker.example/states/oklahoma.html</loc><lastmod>2026-12-11</lastmod></url>
   <url><loc>https://locatetracker.example/states/oregon.html</loc><lastmod>2026-12-11</lastmod></url>
   <url><loc>https://locatetracker.example/states/pennsylvania.html</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://locatetracker.example/states/rhode-island.html</loc><lastmod>2026-12-11</lastmod></url>
   <url><loc>https://locatetracker.example/states/south-carolina.html</loc><lastmod>2026-12-11</lastmod></url>
   <url><loc>https://locatetracker.example/states/tennessee.html</loc><lastmod>2026-12-11</lastmod></url>
   <url><loc>https://locatetracker.example/states/texas.html</loc><lastmod>2026-12-11</lastmod></url>
   <url><loc>https://locatetracker.example/states/utah.html</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://locatetracker.example/states/vermont.html</loc><lastmod>2026-12-11</lastmod></url>
   <url><loc>https://locatetracker.example/states/virginia.html</loc><lastmod>2026-12-11</lastmod></url>
   <url><loc>https://locatetracker.example/states/washington.html</loc><lastmod>2026-12-11</lastmod></url>
   <url><loc>https://locatetracker.example/states/west-virginia.html</loc><lastmod>2026-12-11</lastmod></url>

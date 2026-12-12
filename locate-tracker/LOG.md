@@ -1,5 +1,22 @@
 # Locate Tracker: log (newest first)
 
+## 2026-12-12: iteration 14, 45 states
+Shipped:
+- Added Montana, Maine, Vermont, Rhode Island, Delaware (45 states), all "search excerpt, pending
+  official text".
+  - MT: 2 business days; dig within 30 days of marking or re-request; 18-inch zone.
+  - ME: 72 business hours, max 30 days; start within 30 days; 60-day life (2017 summary).
+  - VT: 48 working hours, max 30 days; premark; valid 30 days or until marks fade.
+  - RI: 72 business hours, max 30 days; start within 30 days; no expiry while marks are maintained.
+  - DE: 2-10 working days (call day not counted); start within 10 days (calendar vs working
+    disputed, uses calendar); no expiry while work is continuous; 24-inch zone.
+- Tests: 40 unit/server, 84 Playwright checks, all passing.
+
+Next:
+- Remaining: SD, ND, WY, AK, HI, DC.
+- Center URLs unconfirmed: AL, KS, AR, NM, NE, WV, MT.
+- Then: a pass over open rule items (renewal timing, positive response, tolerance zones, holidays).
+
 ## 2026-12-12: iteration 13, 40 states
 Shipped:
 - Added New Mexico, Nebraska, Idaho, West Virginia, New Hampshire (40 states), all "search excerpt,
