@@ -2,6 +2,18 @@
 
 Newest first. Each loop iteration: what shipped, what's next.
 
+## 2026-12-12 — iteration 16
+Shipped
+- State picker: Washington (WAC 468-95, with its own temporary sign spacing table flagged on the
+  plan) and Pennsylvania (67 Pa. Code Ch. 212; Pub 213 for work zones), both from official sources.
+  17 of 51 listed. Seattle's plan button now lands on a real Washington note.
+- COMPARE.md refreshed (Locate tracker covers all 50 states + DC; ConePlan has 13 city pages).
+- Siblings all green: COI 48, CrewTalk 82, TempLog 47, Locate 41.
+
+Learned
+- Washington changes the temporary sign spacing table. Worth reading WAC 468-95-300 and offering
+  Washington's distances in the engine when the state is WA (next to verify, then build).
+
 ## 2026-12-12 — iteration 15
 Shipped
 - Four more cities: Seattle, Denver, Philadelphia, San Jose (13 total, each with its own page;
