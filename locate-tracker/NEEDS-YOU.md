@@ -20,7 +20,8 @@ Things only MC can do. Ordered by unblock value. The step-by-step launch kit is 
    you one real ticket email (any state) so the paste parser can be tuned to a real format.
 3. **Domain** (~$12/yr), e.g. locatetracker.com / digticket.app. Then build with
    `BASE_URL=https://yourdomain npm run build` so canonical URLs and the sitemap are right.
-4. **Hosting**: `npm start` runs anywhere with Node 22 (Render, Fly, a $5 VPS). The `web/` folder
+4. **Hosting**: `npm start` runs anywhere with Node 22 (Render, Fly, a $5 VPS), or use the Dockerfile
+   (not yet built and run anywhere; first deploy will show if it needs a tweak). The `web/` folder
    alone also works as a static site (free plan only, no payments).
 5. **Stripe**: create a $19/mo recurring Price, then set `STRIPE_SECRET_KEY`, `STRIPE_PRICE_CREW`,
    `TOKEN_SECRET` (any long random string) and `BASE_URL`.

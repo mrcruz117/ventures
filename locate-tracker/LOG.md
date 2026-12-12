@@ -1,5 +1,15 @@
 # Locate Tracker: log (newest first)
 
+## 2026-12-12: iteration 26, docs and hosting prep
+Shipped:
+- README rewritten to match the product as it is now; PLAN.md gets a "where it stands" section.
+- Dockerfile (node:22-alpine, non-root, port 8080) + .dockerignore. Untested: no Docker daemon here.
+- `npm run check` runs build + unit tests + browser check in one go.
+
+Next:
+- Polish: Spanish for the add-ticket form (if interviews say crews add tickets).
+- Rule research only where search still helps.
+
 ## 2026-12-12: iteration 25, VA and WA renewal, VT positive response
 Shipped:
 - VA renewal: request an Update ticket 3 working days before expiry; extends another 15 working days

@@ -55,6 +55,13 @@ Stripe Checkout is coded; it stays off until `STRIPE_SECRET_KEY`, `STRIPE_PRICE_
 - Holiday lists are not verified per state; we count a broad set (only ever delays the start estimate).
 - Local-only storage: a lost phone loses tickets. Sync is the first paid feature to build.
 
+## Where it stands (2026-12-12)
+- Built and tested: everything in README.md. 51 rule sets; none verified against official text yet
+  (the build environment can't open statute sites). Sources disagree in about a dozen states; the app
+  uses the cautious value and says so.
+- Not built (needs MC): hosting, domain, Stripe, email/SMS reminders, crew sync. See NEEDS-YOU.md.
+- Next decision is MC's: the ten crew conversations in LAUNCH.md decide go / change / stop.
+
 ## Roadmap
 1. (done) MVP: 5 states (CA, FL, GA, NC, TX), paste parser, tracker, job-site view, .ics, state pages.
    (done) OH, AZ, PA, IL, NY, MI, VA, WA; tolerance-zone and positive-response pages;
