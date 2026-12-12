@@ -1,5 +1,22 @@
 # Locate Tracker: log (newest first)
 
+## 2026-12-12: iteration 13, 40 states
+Shipped:
+- Added New Mexico, Nebraska, Idaho, West Virginia, New Hampshire (40 states), all "search excerpt,
+  pending official text".
+  - NM: 2 working days; life 15 vs 10 working days disputed (uses 10 from start); width + 18 in.
+  - NE: 2-10 business days; expires 17 calendar days after the start date (14 for a refresh).
+  - ID: 2-10 business days + 8 business hours for utilities (start estimate set to 5 p.m.); life
+    unverified; 24-inch zone; white-line pre-marking.
+  - WV: 48 hours / 2 working days, max 10 days; update past 15 days; extend 48 h before expiry.
+  - NH: 72 business hours; premark required; 30-day ticket; 18-inch zone.
+- Tests: 39 unit/server, 84 Playwright checks, all passing.
+
+Next:
+- Remaining: MT, ME, VT, RI, DE, SD, ND, WY, AK, HI, DC.
+- Center URLs unconfirmed: AL, KS, AR, NM, NE, WV.
+- Open rule items (renewal timing, positive response, tolerance zones, holidays).
+
 ## 2026-12-12: iteration 12, 35 states
 Shipped:
 - Added Utah, Nevada, Arkansas, Mississippi, Connecticut (35 states), all "search excerpt, pending

@@ -1445,6 +1445,193 @@ export const STATES = {
     },
     conflicts: [],
   },
+  NM: {
+    code: 'NM',
+    name: 'New Mexico',
+    slug: 'new-mexico',
+    center: 'New Mexico 811',
+    centerUrl: null,
+    tz: 'America/Denver',
+    holidays: CAUTIOUS_HOLIDAYS,
+    wait: {
+      kind: 'fullWorkingDays', n: 2, excludeNoticeDay: true, status: 'excerpt',
+      text: 'Contact the one-call center at least 2 working days before digging.',
+      sources: [
+        { title: 'NM811 pipeline safety handbook (NM PRC, 2019)', url: 'https://www.prc.nm.gov/wp-content/uploads/2021/06/NM811_ENG_Pipleline_Safety_book_2019.pdf' },
+        { title: '18.60.5 NMAC (srca.nm.gov)', url: 'https://www.srca.nm.gov/parts/title18/18.060.0005.html' },
+      ],
+    },
+    maxAdvance: { status: 'unverified', text: 'Not yet verified.', sources: [] },
+    life: {
+      kind: 'workingDays', n: 10, from: 'legalStart', countBaseDay: true, status: 'conflict',
+      text: 'The current rule (18.60.5.13 NMAC) appears to make a ticket good for 15 working days from its work-to-begin time; a 2017 federal summary says line locations must be reaffirmed every 10 working days. This tool uses 10 working days from the start until verified.',
+      sources: [
+        { title: '18.60.5.13 NMAC (Justia copy)', url: 'https://regulations.justia.com/states/new-mexico/title-18/chapter-60/part-5/section-18-60-5-13' },
+        { title: 'PHMSA New Mexico state law summary (2017)', url: 'https://primis.phmsa.dot.gov/comm/StateDamagePrevention/State%20DP%20Law%20Summary/New%20Mexico%20State_DP_Law_Summary_%2020170807.pdf' },
+      ],
+    },
+    renew: { kind: 'byExpiry', status: 'unverified', text: 'Renewal timing not yet verified.', sources: [] },
+    positiveResponse: { status: 'unverified', text: 'Not yet verified for New Mexico.', sources: [] },
+    tolerance: {
+      status: 'excerpt',
+      text: 'The width of the marked facility plus 18 inches on each outside edge.',
+      sources: [{ title: 'NM811 pipeline safety handbook (NM PRC, 2019)', url: 'https://www.prc.nm.gov/wp-content/uploads/2021/06/NM811_ENG_Pipleline_Safety_book_2019.pdf' }],
+    },
+    conflicts: ['Ticket life: 15 working days (current rule text, per search) vs 10 working days (2017 federal summary). The calculator uses 10.'],
+  },
+
+  NE: {
+    code: 'NE',
+    name: 'Nebraska',
+    slug: 'nebraska',
+    center: 'Nebraska 811',
+    centerUrl: null,
+    tz: 'America/Chicago',
+    holidays: CAUTIOUS_HOLIDAYS,
+    wait: {
+      kind: 'fullWorkingDays', n: 2, excludeNoticeDay: true, status: 'excerpt',
+      text: 'Notify the center at least 2 full business days, and no more than 10 business days, before excavating. Operators respond within 2 business days of receiving the ticket.',
+      sources: [{ title: 'Neb. Rev. Stat. § 76-2321 (nebraskalegislature.gov)', url: 'https://www.nebraskalegislature.gov/laws/statutes.php?statute=76-2321' }],
+    },
+    maxAdvance: {
+      kind: 'businessDays', n: 10, status: 'excerpt',
+      text: 'No more than 10 business days before excavating.',
+      sources: [{ title: 'Neb. Rev. Stat. § 76-2321 (nebraskalegislature.gov)', url: 'https://www.nebraskalegislature.gov/laws/statutes.php?statute=76-2321' }],
+    },
+    life: {
+      kind: 'calendarDays', n: 17, from: 'legalStart', lastDay: 'nthDayAfter', status: 'excerpt',
+      text: 'A normal ticket expires 17 calendar days after the excavation start date on the ticket (14 days for a refresh). This tool counts from the earliest legal start, which is never later.',
+      sources: [
+        { title: 'Neb. Rev. Stat. § 76-2323 (Justia copy, 2023)', url: 'https://law.justia.com/codes/nebraska/chapter-76/statute-76-2323/' },
+        { title: 'NE State Fire Marshal: fine schedule (2026)', url: 'https://sfm.nebraska.gov/sites/default/files/doc/Underground%20Excavation%20Safety%20Commitee%20Fine%20Schedule%20updated%2020260121.pdf' },
+      ],
+    },
+    renew: { kind: 'byExpiry', status: 'unverified', text: 'Renewal timing not yet verified. A refresh ticket lasts 14 days.', sources: [] },
+    positiveResponse: { status: 'unverified', text: 'Not yet verified for Nebraska.', sources: [] },
+    tolerance: {
+      status: 'excerpt',
+      text: '18 inches on either side of the mark, plus half the width of the facility.',
+      sources: [
+        { title: 'PHMSA Nebraska state law summary (2017)', url: 'https://primis.phmsa.dot.gov/comm/StateDamagePrevention/State%20DP%20Law%20Summary/Nebraska%20State_DP_Law_Summary_%2020170807.pdf' },
+        { title: 'UNL Extension: submit a request before you dig', url: 'https://water.unl.edu/no-matter-where-you-live-submit-request-you-dig-0/' },
+      ],
+    },
+    conflicts: [],
+  },
+
+  ID: {
+    code: 'ID',
+    name: 'Idaho',
+    slug: 'idaho',
+    center: 'Digline / Kootenai County / Pelican (by county)',
+    centerUrl: 'https://dopl.idaho.gov/dpb/',
+    tz: 'America/Boise',
+    holidays: CAUTIOUS_HOLIDAYS,
+    wait: {
+      kind: 'fullWorkingDays', n: 2, excludeNoticeDay: true, startTime: '17:00', status: 'excerpt',
+      text: 'Contact a one-number notification service at least 2 and no more than 10 business days before excavating; utilities then get 8 more business hours to respond. This tool puts the earliest start at 5:00 p.m. after the 2 business days.',
+      sources: [{ title: 'Idaho Damage Prevention Board FAQ', url: 'https://damageprevention.dbs.idaho.gov/?p=82' }],
+    },
+    maxAdvance: {
+      kind: 'businessDays', n: 10, status: 'excerpt',
+      text: 'No more than 10 business days before excavation.',
+      sources: [{ title: 'Idaho Damage Prevention Board FAQ', url: 'https://damageprevention.dbs.idaho.gov/?p=82' }],
+    },
+    life: { kind: 'unverified', status: 'unverified', text: 'Ticket life not yet verified. Use the expiration on your ticket.', sources: [] },
+    renew: { kind: 'unverified', status: 'unverified', text: 'Not yet verified.', sources: [] },
+    positiveResponse: { status: 'unverified', text: 'Not yet verified for Idaho.', sources: [] },
+    tolerance: {
+      status: 'excerpt',
+      text: '24 inches (Idaho Code § 55-2207(2)(a), per a 2017 federal summary). Pre-mark the dig path in white paint as needed.',
+      sources: [
+        { title: 'PHMSA Idaho state law summary (2017)', url: 'https://primis.phmsa.dot.gov/comm/StateDamagePrevention/State%20DP%20Law%20Summary/Idaho%20State_DP_Law_Summary_%2020170807.pdf' },
+        { title: 'Idaho Damage Prevention Board FAQ', url: 'https://damageprevention.dbs.idaho.gov/?p=82' },
+      ],
+    },
+    conflicts: [],
+  },
+
+  WV: {
+    code: 'WV',
+    name: 'West Virginia',
+    slug: 'west-virginia',
+    center: 'WV811',
+    centerUrl: null,
+    tz: 'America/New_York',
+    holidays: CAUTIOUS_HOLIDAYS,
+    wait: {
+      kind: 'fullWorkingDays', n: 2, excludeNoticeDay: true, status: 'excerpt',
+      text: 'Make the ticket no more than 10 days and at least 48 hours (2 working days, holidays excluded) before digging.',
+      sources: [
+        { title: 'WV PSC / WV811 presentation (2026)', url: 'https://gowv.com/wp-content/uploads/2026/04/2026_WV-811.pdf' },
+        { title: 'W. Va. Code § 24C-1-5', url: 'https://code.wvlegislature.gov/24C-1-5/' },
+      ],
+    },
+    maxAdvance: {
+      kind: 'calendarDays', n: 10, status: 'excerpt',
+      text: 'No more than 10 days before digging.',
+      sources: [{ title: 'WV PSC / WV811 presentation (2026)', url: 'https://gowv.com/wp-content/uploads/2026/04/2026_WV-811.pdf' }],
+    },
+    life: {
+      kind: 'calendarDays', n: 15, from: 'notified', status: 'excerpt',
+      text: 'WV811 says to update or re-mark when work will go past 15 days or marks are destroyed. (A 2017 federal summary says the statute does not address ticket life.)',
+      sources: [{ title: 'WV PSC / WV811 presentation (2026)', url: 'https://gowv.com/wp-content/uploads/2026/04/2026_WV-811.pdf' }],
+    },
+    renew: {
+      kind: 'businessDaysBefore', n: 2, status: 'excerpt',
+      text: 'A ticket can be extended if the extension is filed at least 48 hours before it expires.',
+      sources: [{ title: 'WV PSC / WV811 presentation (2026)', url: 'https://gowv.com/wp-content/uploads/2026/04/2026_WV-811.pdf' }],
+    },
+    positiveResponse: {
+      status: 'excerpt',
+      text: 'If an operator does not respond, call again before digging (per a 2017 federal summary).',
+      sources: [{ title: 'PHMSA West Virginia state law summary (2017)', url: 'https://primis.phmsa.dot.gov/comm/StateDamagePrevention/State%20DP%20Law%20Summary/West%20Virginia%20State_DP_Law_Summary_%2020170807.pdf' }],
+    },
+    tolerance: {
+      status: 'excerpt',
+      text: '24 inches (W. Va. Code § 24C-1-3(d)(1)); hand dig or vacuum/soft excavate inside it.',
+      sources: [{ title: 'PHMSA West Virginia state law summary (2017)', url: 'https://primis.phmsa.dot.gov/comm/StateDamagePrevention/State%20DP%20Law%20Summary/West%20Virginia%20State_DP_Law_Summary_%2020170807.pdf' }],
+    },
+    conflicts: [],
+  },
+
+  NH: {
+    code: 'NH',
+    name: 'New Hampshire',
+    slug: 'new-hampshire',
+    center: 'Dig Safe',
+    centerUrl: 'https://www.digsafe.com/',
+    tz: 'America/New_York',
+    holidays: CAUTIOUS_HOLIDAYS,
+    wait: {
+      kind: 'businessHours', n: 72, status: 'excerpt',
+      text: 'Notify Dig Safe at least 72 hours before excavating, not counting Saturdays, Sundays and legal holidays. Premark the perimeter of the dig site (white lining) before you notify.',
+      sources: [
+        { title: 'RSA 374:51 (gc.nh.gov)', url: 'https://gc.nh.gov/rsa/html/XXXIV/374/374-51.htm' },
+        { title: 'NH Puc 805.01 (Justia copy)', url: 'https://regulations.justia.com/states/new-hampshire/puc/chapter-puc-800/part-puc-805/section-puc-805-01/' },
+      ],
+    },
+    maxAdvance: { status: 'unverified', text: 'Not yet verified.', sources: [] },
+    life: {
+      kind: 'calendarDays', n: 30, from: 'notified', status: 'excerpt',
+      text: 'Ticket life is 30 days (RSA 374:51 VI); Dig Safe says the project must start within 30 days of the ticket being issued or the ticket expires. (One Dig Safe chart shows 60 days for NH, which looks like an error.)',
+      sources: [
+        { title: 'PHMSA New Hampshire state law summary (2017)', url: 'https://primis.phmsa.dot.gov/comm/StateDamagePrevention/State%20DP%20Law%20Summary/New%20Hampshire%20State_DP_Law_Summary_%2020170807.pdf' },
+        { title: 'Dig Safe: FAQs', url: 'https://digsafe.com/faqs' },
+      ],
+    },
+    renew: { kind: 'byExpiry', status: 'unverified', text: 'Renewal timing not yet verified.', sources: [] },
+    positiveResponse: { status: 'unverified', text: 'Not yet verified for New Hampshire.', sources: [] },
+    tolerance: {
+      status: 'excerpt',
+      text: '18 inches (Puc 802.16).',
+      sources: [
+        { title: 'PHMSA New Hampshire state law summary (2017)', url: 'https://primis.phmsa.dot.gov/comm/StateDamagePrevention/State%20DP%20Law%20Summary/New%20Hampshire%20State_DP_Law_Summary_%2020170807.pdf' },
+        { title: 'Dig Safe: FAQs', url: 'https://digsafe.com/faqs' },
+      ],
+    },
+    conflicts: [],
+  },
 };
 
 export const CHECKED_DATE = CHECKED;
