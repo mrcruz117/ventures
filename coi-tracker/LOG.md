@@ -1,5 +1,17 @@
 # Log (newest first)
 
+## 2026-12-12 · Iteration 43: new-user walkthrough on a phone
+
+- No new input from MC.
+- Walked signup → requirements → add vendor → upload → review → email draft → dashboard at 390 px
+  with screenshots. Fixed:
+  - Empty account: five "0" stat cards and the search bar pushed "Add your first vendor" below the
+    fold; they're now hidden until there's a vendor.
+  - Stat cards on phones: compact 3-column grid (was 2 tall columns).
+  - After adding a new vendor, the details form stayed expanded above the upload step; it now
+    collapses so the certificate upload is next.
+- Tests: 68 unit/API + e2e; all passing.
+
 ## 2026-12-12 · Iteration 42: Spanish guide for subcontractors
 
 - No new input from MC.

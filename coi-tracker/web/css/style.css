@@ -111,3 +111,10 @@ code { overflow-wrap: anywhere; background: var(--gray-bg); padding: 1px 4px; bo
 figcaption { color: var(--muted); font-size: .9rem; margin-top: 8px; }
 .onboard ol { margin: 8px 0 0; padding-left: 20px; }
 .onboard li.done { color: var(--muted); text-decoration: line-through; }
+@media (max-width: 700px) {
+  .stats { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .stats .stat:first-child { grid-column: auto; }
+  .stat { padding: 8px 10px; }
+  .stat b { font-size: 1.25rem; }
+  .stat span { font-size: .75rem; line-height: 1.2; display: block; }
+}

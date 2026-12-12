@@ -140,6 +140,9 @@ function render() {
     .filter(v => !term || (v.name + ' ' + v.trade + ' ' + v.contact).toLowerCase().includes(term))
     .sort((a, b) => rank[a.status] - rank[b.status] || (a.nextExpiry || '9').localeCompare(b.nextExpiry || '9'));
   $('#empty').classList.toggle('hidden', vendors.length > 0);
+  // Nothing to count yet: keep the "add your first vendor" prompt near the top.
+  $('#stats').classList.toggle('hidden', vendors.length === 0);
+  $('#search').closest('.toolbar').classList.toggle('hidden', vendors.length === 0);
   $('#planInfo').innerHTML = idFilter ? `Showing: ${esc(idFilter.label)} · <a href="#" id="clearIds">show all</a>` : $('#planInfo').dataset.plan || '';
   if ($('#clearIds')) $('#clearIds').onclick = e => { e.preventDefault(); idFilter = null; render(); };
   $('#vtable').classList.toggle('hidden', vendors.length === 0);
@@ -428,7 +431,7 @@ $('#vendorForm').onsubmit = async e => {
   body.lang = $('#v_lang').value;
   try {
     if (current) { await api('/api/vendors/' + current.id, { method: 'PUT', body }); await openVendor(current.id); }
-    else { const v = await api('/api/vendors', { method: 'POST', body }); await openVendor(v.id); }
+    else { const v = await api('/api/vendors', { method: 'POST', body }); $('#vDetails').open = false; await openVendor(v.id); }
   } catch (err) {
     $('#vErr').innerHTML = esc(err.message) + (err.status === 402 ? ' <a href="#" id="upInline">Upgrade</a>' : '');
     if ($('#upInline')) $('#upInline').onclick = upgrade;
