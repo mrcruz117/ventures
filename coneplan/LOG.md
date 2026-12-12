@@ -2,6 +2,21 @@
 
 Newest first. Each loop iteration: what shipped, what's next.
 
+## 2026-12-12 — iteration 14
+Shipped
+- One page per city (9), generated from the hub page by `npm run gen` (scripts/gen-city-pages.mjs);
+  each has its own title and description, a "Build a plan" button with the state preselected, and
+  sources. The hub's city list links to them; the sitemap picks them up automatically. A test fails
+  if a city page is stale.
+- Siblings all green: COI 45, CrewTalk 80, TempLog 46, Locate 39.
+
+Next (in order)
+0. Once mutcd.fhwa.dot.gov is reachable: read Part 6 and the FHWA state info page; close VERIFY.md.
+1. Whatever MC's first conversations say is missing (see LAUNCH.md).
+2. More cities (Seattle, Denver, Philadelphia, Jacksonville, San Jose, Fort Worth, Columbus).
+3. More states in the picker as sources turn up.
+4. Map mode: place the layout on the real street.
+
 ## 2026-12-12 — iteration 13
 Shipped
 - State picker: Georgia (national as is), Ohio, Illinois, Arizona (supplements; Phoenix barricade

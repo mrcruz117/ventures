@@ -17,6 +17,8 @@ import (
 	"net/http"
 	"net/url"
 	"os"
+	"path/filepath"
+	"sort"
 	"strings"
 	"time"
 )
@@ -220,6 +222,18 @@ func (s *server) stripe(method, path string, form url.Values, out any) error {
 
 var publicPages = []string{"/", "/taper-length-calculator.html", "/sidewalk-closure-plan.html", "/cone-spacing-calculator.html", "/lane-closure-plan.html", "/flagger-traffic-control-plan.html", "/shoulder-closure-plan.html", "/traffic-control-plan-permit-requirements.html", "/buffer-space-table.html"}
 
+func (s *server) sitemapPages() []string {
+	pages := append([]string{}, publicPages...)
+	cities, _ := filepath.Glob(filepath.Join(s.cfg.WebDir, "traffic-control-plan-*.html"))
+	sort.Strings(cities)
+	for _, c := range cities {
+		if p := "/" + filepath.Base(c); p != "/traffic-control-plan-permit-requirements.html" {
+			pages = append(pages, p)
+		}
+	}
+	return pages
+}
+
 func (s *server) handleRobots(w http.ResponseWriter, _ *http.Request) {
 	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
 	fmt.Fprintf(w, "User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: %s/sitemap.xml\n", s.cfg.BaseURL)
@@ -228,7 +242,7 @@ func (s *server) handleRobots(w http.ResponseWriter, _ *http.Request) {
 func (s *server) handleSitemap(w http.ResponseWriter, _ *http.Request) {
 	w.Header().Set("Content-Type", "application/xml; charset=utf-8")
 	fmt.Fprint(w, `<?xml version="1.0" encoding="UTF-8"?>`+"\n"+`<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">`+"\n")
-	for _, p := range publicPages {
+	for _, p := range s.sitemapPages() {
 		fmt.Fprintf(w, "  <url><loc>%s%s</loc></url>\n", s.cfg.BaseURL, p)
 	}
 	fmt.Fprint(w, "</urlset>\n")

@@ -108,6 +108,7 @@ func TestRobotsAndSitemap(t *testing.T) {
 	for _, c := range []struct{ path, want string }{
 		{"/robots.txt", "Sitemap: https://coneplan.test/sitemap.xml"},
 		{"/sitemap.xml", "<loc>https://coneplan.test/sidewalk-closure-plan.html</loc>"},
+		{"/sitemap.xml", "<loc>https://coneplan.test/traffic-control-plan-los-angeles.html</loc>"},
 		{"/", `<meta property="og:image" content="https://coneplan.test/og.png">`},
 		{"/cone-spacing-calculator.html", `content="https://coneplan.test/og.png"`},
 	} {
@@ -117,7 +118,7 @@ func TestRobotsAndSitemap(t *testing.T) {
 			t.Fatalf("%s: missing %q in %s", c.path, c.want, b)
 		}
 	}
-	for _, p := range publicPages {
+	for _, p := range newServer(config{WebDir: "../web"}).sitemapPages() {
 		res, _ := http.Get(s.URL + p)
 		if res.StatusCode != 200 {
 			t.Fatalf("sitemap page %s: %d", p, res.StatusCode)
