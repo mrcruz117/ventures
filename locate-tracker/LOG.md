@@ -1,5 +1,32 @@
 # Locate Tracker: log (newest first)
 
+## 2026-12-12: iteration 15, all 50 states + DC
+Shipped:
+- Added South Dakota, North Dakota, Wyoming, Alaska, Hawaii, District of Columbia. Coverage is now
+  all 50 states and DC (51 rule sets, 55 generated pages). Landing/index copy updated.
+  - SD: 2 working days; 21-day life (working vs calendar disputed, uses calendar from start).
+  - ND: 48 business hours; 21 calendar days from the start; 24-inch zone.
+  - WY: 2-14 business days; 14 business days' life; 24-inch zone.
+  - AK: 2-15 working days (remote 10-20); begin within 15 working days; life unverified.
+  - HI: 5 working days; life unverified; 30-inch zone (2017 summary).
+  - DC: 48 h (code) vs 96 h (Miss Utility), uses 96; valid 15 days; 18-inch zone.
+- Verification status across all 51 (every non-unverified rule is a search excerpt, none official yet):
+  - waiting period: 46 excerpt, 5 disputed
+  - ticket life: 38 excerpt, 8 disputed, 5 unverified (app asks for the ticket's date)
+  - renewal timing: 18 excerpt, 33 unverified
+  - positive response: 14 excerpt, 37 unverified
+  - tolerance zone: 40 excerpt, 1 disputed, 10 unverified
+  - disputed somewhere: TX GA OH CO MO MA AL KY OR IA UT MS NM DE SD DC
+  - no confirmed center link: AL KS AR NM NE WV MT SD AK HI
+- Tests: 41 unit/server, 84 Playwright checks, all passing.
+
+Next:
+- Fill renewal timing and positive response for the biggest states first (by contractor count):
+  CA, TX, FL, NY, PA, IL, OH, GA, NC, MI.
+- Confirm missing center URLs.
+- Resolve disputes where a newer official source exists (e.g. MS 2025 amendment effective date,
+  OR 2025 rulemaking, AL 2022 code).
+
 ## 2026-12-12: iteration 14, 45 states
 Shipped:
 - Added Montana, Maine, Vermont, Rhode Island, Delaware (45 states), all "search excerpt, pending

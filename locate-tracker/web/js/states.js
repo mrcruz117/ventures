@@ -1830,6 +1830,209 @@ export const STATES = {
     },
     conflicts: ['Start window: 10 calendar days (Delmarva 811, 2024) vs 10 working days. The calculator uses 10 calendar days.'],
   },
+  SD: {
+    code: 'SD',
+    name: 'South Dakota',
+    slug: 'south-dakota',
+    center: 'South Dakota 811',
+    centerUrl: null,
+    tz: 'America/Chicago',
+    holidays: CAUTIOUS_HOLIDAYS,
+    wait: {
+      kind: 'fullWorkingDays', n: 2, excludeNoticeDay: true, status: 'excerpt',
+      text: 'Give at least 2 working days\' notice before digging (SDCL 49-7A-5, per a 2017 federal summary).',
+      sources: [
+        { title: 'PHMSA South Dakota state law summary (2017)', url: 'https://primis.phmsa.dot.gov/comm/StateDamagePrevention/State%20DP%20Law%20Summary/South%20Dakota%20State_DP_Law_Summary_%2020170807.pdf' },
+        { title: 'SDCL ch. 49-7A (sdlegislature.gov)', url: 'https://sdlegislature.gov/Statutes/49-7A' },
+      ],
+    },
+    maxAdvance: { status: 'unverified', text: 'Not yet verified.', sources: [] },
+    life: {
+      kind: 'calendarDays', n: 21, from: 'legalStart', status: 'conflict',
+      text: 'Ticket life is 21 days. Some sources say 21 working days while marks are visible; a proposed board rule says no more than 21 calendar days from the start date on the ticket. This tool uses 21 calendar days from the earliest legal start.',
+      sources: [
+        { title: 'PHMSA South Dakota state law summary (2017)', url: 'https://primis.phmsa.dot.gov/comm/StateDamagePrevention/State%20DP%20Law%20Summary/South%20Dakota%20State_DP_Law_Summary_%2020170807.pdf' },
+        { title: 'SD One Call Board: proposed rule, update tickets', url: 'https://boardsandcommissions.sd.gov/bcuploads/Proposed%20Rule%20-%20Update%20Tickets.pdf' },
+      ],
+    },
+    renew: { kind: 'byExpiry', status: 'unverified', text: 'Renewal timing not yet verified.', sources: [] },
+    positiveResponse: { status: 'unverified', text: 'Not yet verified for South Dakota.', sources: [] },
+    tolerance: { status: 'unverified', text: 'Not yet verified for South Dakota.', sources: [] },
+    conflicts: ['Ticket life: 21 working days vs 21 calendar days from the start date. The calculator uses calendar days.'],
+  },
+
+  ND: {
+    code: 'ND',
+    name: 'North Dakota',
+    slug: 'north-dakota',
+    center: 'North Dakota One Call (811)',
+    centerUrl: 'https://psc.nd.gov/jurisdiction/damageprev/index.php',
+    tz: 'America/Chicago',
+    holidays: CAUTIOUS_HOLIDAYS,
+    wait: {
+      kind: 'businessHours', n: 48, status: 'excerpt',
+      text: 'Notify 8-1-1 at least 48 hours before digging, excluding weekends and holidays.',
+      sources: [
+        { title: 'ND PSC: One Call and damage prevention', url: 'https://psc.nd.gov/jurisdiction/damageprev/index.php' },
+        { title: 'ND One Call locate request handbook (2020)', url: 'https://cms7files.revize.com/cityofhoracend/Departments/Building%20Permits%20and%20Inspections/811%20-%20ND%20One%20Call%20-%20Locate%20Request%20Handbook%20(2020).pdf' },
+      ],
+    },
+    maxAdvance: { status: 'unverified', text: 'Not yet verified.', sources: [] },
+    life: {
+      kind: 'calendarDays', n: 21, from: 'legalStart', status: 'excerpt',
+      text: 'A ticket is valid for 21 calendar days from the start time stated on it. This tool counts from the earliest legal start, which is never later.',
+      sources: [{ title: 'ND One Call locate request handbook (2020)', url: 'https://cms7files.revize.com/cityofhoracend/Departments/Building%20Permits%20and%20Inspections/811%20-%20ND%20One%20Call%20-%20Locate%20Request%20Handbook%20(2020).pdf' }],
+    },
+    renew: { kind: 'byExpiry', status: 'unverified', text: 'Renewal timing not yet verified.', sources: [] },
+    positiveResponse: { status: 'unverified', text: 'Not yet verified for North Dakota.', sources: [] },
+    tolerance: {
+      status: 'excerpt',
+      text: '24 inches (N.D.C.C. 49-23-05, per a 2017 federal summary).',
+      sources: [{ title: 'PHMSA North Dakota state law summary (2017)', url: 'https://primis.phmsa.dot.gov/comm/StateDamagePrevention/State%20DP%20Law%20Summary/North%20Dakota%20State_DP_Law_Summary_%2020170807.pdf' }],
+    },
+    conflicts: [],
+  },
+
+  WY: {
+    code: 'WY',
+    name: 'Wyoming',
+    slug: 'wyoming',
+    center: 'One-Call of Wyoming',
+    centerUrl: 'https://dot.state.wy.us/home/engineering_technical_programs/utilities_section/One_Call.html',
+    tz: 'America/Denver',
+    holidays: CAUTIOUS_HOLIDAYS,
+    wait: {
+      kind: 'fullWorkingDays', n: 2, excludeNoticeDay: true, status: 'excerpt',
+      text: 'Give notice at least 2 full business days, and no more than 14 business days, before excavating.',
+      sources: [
+        { title: 'Wyo. Stat. § 37-12-302 (CounselStack copy)', url: 'https://law.counselstack.com/statute/wy/37-12-302' },
+        { title: 'WYDOT: One-Call of Wyoming', url: 'https://dot.state.wy.us/home/engineering_technical_programs/utilities_section/One_Call.html' },
+      ],
+    },
+    maxAdvance: {
+      kind: 'businessDays', n: 14, status: 'excerpt',
+      text: 'No more than 14 business days before excavating.',
+      sources: [{ title: 'Wyo. Stat. § 37-12-302 (CounselStack copy)', url: 'https://law.counselstack.com/statute/wy/37-12-302' }],
+    },
+    life: {
+      kind: 'workingDays', n: 14, from: 'notified', status: 'excerpt',
+      text: 'Ticket life of 14 business days (§ 37-12-302(c)). This tool counts weekdays only from your call, so its date is never late.',
+      sources: [{ title: 'PHMSA Wyoming state law summary (2017)', url: 'https://primis.phmsa.dot.gov/comm/StateDamagePrevention/State%20DP%20Law%20Summary/Wyoming%20State_DP_Law_Summary_%2020170807.pdf' }],
+      caveat: 'A 2026 interim committee draft proposes amending § 37-12-302; not enacted as far as found.',
+    },
+    renew: { kind: 'byExpiry', status: 'unverified', text: 'Renewal timing not yet verified.', sources: [] },
+    positiveResponse: { status: 'unverified', text: 'Not yet verified for Wyoming.', sources: [] },
+    tolerance: {
+      status: 'excerpt',
+      text: '24 inches (§ 37-12-302(d), per a 2017 federal summary).',
+      sources: [{ title: 'PHMSA Wyoming state law summary (2017)', url: 'https://primis.phmsa.dot.gov/comm/StateDamagePrevention/State%20DP%20Law%20Summary/Wyoming%20State_DP_Law_Summary_%2020170807.pdf' }],
+    },
+    conflicts: [],
+  },
+
+  AK: {
+    code: 'AK',
+    name: 'Alaska',
+    slug: 'alaska',
+    center: 'Alaska Digline (811)',
+    centerUrl: null,
+    tz: 'America/Anchorage',
+    holidays: CAUTIOUS_HOLIDAYS,
+    wait: {
+      kind: 'fullWorkingDays', n: 2, excludeNoticeDay: true, startTime: '08:00', status: 'excerpt',
+      text: 'Give notice at least 2 and no more than 15 working days before excavation (remote or unstaffed sites: 10 to 20 working days). Digline counts business days from 8 a.m. to 5 p.m.; this tool puts the earliest start at 8 a.m. after 2 full working days.',
+      sources: [
+        { title: 'AS 42.30.400 (FindLaw copy)', url: 'https://codes.findlaw.com/ak/title-42-public-utilities-and-carriers-and-energy-programs/ak-st-sect-42-30-400/' },
+        { title: 'Alaska Digline excavator handbook (2026)', url: 'https://cdn.pelicancorp.com/pdfs/26-ak811-excavator-handbook.pdf' },
+      ],
+    },
+    maxAdvance: {
+      kind: 'workingDays', n: 15, status: 'excerpt',
+      text: 'No more than 15 working days before excavation (20 for remote sites).',
+      sources: [{ title: 'AS 42.30.400 (FindLaw copy)', url: 'https://codes.findlaw.com/ak/title-42-public-utilities-and-carriers-and-energy-programs/ak-st-sect-42-30-400/' }],
+    },
+    startWindow: {
+      kind: 'workingDays', n: 15, status: 'excerpt',
+      text: 'The project should begin within 15 working days of the call.',
+      sources: [{ title: 'Alaska Digline excavator handbook (2026)', url: 'https://cdn.pelicancorp.com/pdfs/26-ak811-excavator-handbook.pdf' }],
+    },
+    life: { kind: 'unverified', status: 'unverified', text: 'Ticket life after work starts is not verified yet. Use the dates on your ticket.', sources: [] },
+    renew: { kind: 'unverified', status: 'unverified', text: 'Not yet verified.', sources: [] },
+    positiveResponse: { status: 'unverified', text: 'Not yet verified for Alaska.', sources: [] },
+    tolerance: { status: 'unverified', text: 'Not yet verified for Alaska.', sources: [] },
+    conflicts: [],
+  },
+
+  HI: {
+    code: 'HI',
+    name: 'Hawaii',
+    slug: 'hawaii',
+    center: 'Hawaii One Call Center',
+    centerUrl: null,
+    tz: 'Pacific/Honolulu',
+    holidays: CAUTIOUS_HOLIDAYS,
+    wait: {
+      kind: 'fullWorkingDays', n: 5, excludeNoticeDay: true, status: 'excerpt',
+      text: 'Give at least 5 working days\' notice before excavating. Notices made after 5 p.m. or on holidays start counting at the next business day. This tool does not count the day you call.',
+      sources: [
+        { title: 'PHMSA Hawaii state law summary (2017)', url: 'https://primis.phmsa.dot.gov/comm/StateDamagePrevention/State%20DP%20Law%20Summary/Hawaii%20State_DP_Law_Summary_%2020170807.pdf' },
+        { title: 'Dig Safely Hawaii excavator guide (6th ed.)', url: 'https://cca.hawaii.gov/pvl/files/2021/04/Hawaii-ExcavatorGuide_Sixth-Edition-1.pdf' },
+      ],
+    },
+    maxAdvance: { status: 'unverified', text: 'Not yet verified.', sources: [] },
+    life: { kind: 'unverified', status: 'unverified', text: 'Ticket life not yet verified. Use the expiration on your ticket.', sources: [] },
+    renew: { kind: 'unverified', status: 'unverified', text: 'Not yet verified.', sources: [] },
+    positiveResponse: {
+      status: 'excerpt',
+      text: 'Operators respond within 5 working days of notification, or before excavation starts.',
+      sources: [{ title: 'HAR § 6-83-63 (Justia copy)', url: 'https://regulations.justia.com/states/hawaii/title-6/public-utilities-commission/chapter-83/subchapter-4/section-6-83-63' }],
+    },
+    tolerance: {
+      status: 'excerpt',
+      text: '30 inches (per a 2017 federal summary).',
+      sources: [{ title: 'PHMSA Hawaii state law summary (2017)', url: 'https://primis.phmsa.dot.gov/comm/StateDamagePrevention/State%20DP%20Law%20Summary/Hawaii%20State_DP_Law_Summary_%2020170807.pdf' }],
+    },
+    conflicts: [],
+  },
+
+  DC: {
+    code: 'DC',
+    name: 'District of Columbia',
+    slug: 'district-of-columbia',
+    center: 'Miss Utility (DC)',
+    centerUrl: 'https://www.missutility.net/washington-dc/',
+    tz: 'America/New_York',
+    holidays: CAUTIOUS_HOLIDAYS,
+    wait: {
+      kind: 'businessHours', n: 96, status: 'conflict',
+      text: 'The D.C. Code says at least 48 hours (excluding weekends and legal holidays) and no more than 10 days before excavation. Miss Utility\'s DC page says at least 96 hours. This tool uses 96 business hours.',
+      sources: [
+        { title: 'D.C. Code § 34-2704 (code.dccouncil.gov)', url: 'https://code.dccouncil.gov/us/dc/council/code/sections/34-2704' },
+        { title: 'Miss Utility: Washington, DC', url: 'https://www.missutility.net/washington-dc/' },
+      ],
+    },
+    maxAdvance: {
+      kind: 'calendarDays', n: 10, status: 'excerpt',
+      text: 'No more than 10 days before excavation.',
+      sources: [{ title: 'D.C. Code § 34-2704 (code.dccouncil.gov)', url: 'https://code.dccouncil.gov/us/dc/council/code/sections/34-2704' }],
+    },
+    life: {
+      kind: 'calendarDays', n: 15, from: 'notified', status: 'excerpt',
+      text: 'A DC request is valid for 15 days from the date and time it was submitted (Miss Utility brochure; some directories say 15 business days). This tool uses 15 calendar days.',
+      sources: [{ title: 'Miss Utility homeowner brochure (2025)', url: 'https://www.missutility.net/wp-content/uploads/2025/09/2025-missu-homeowner-brochure-eng.pdf' }],
+    },
+    renew: { kind: 'byExpiry', status: 'unverified', text: 'Renewal timing not yet verified.', sources: [] },
+    positiveResponse: { status: 'unverified', text: 'Not yet verified for DC.', sources: [] },
+    tolerance: {
+      status: 'excerpt',
+      text: '18 inches from the nearest point of the facility.',
+      sources: [
+        { title: 'D.C. Code § 34-2704 (code.dccouncil.gov)', url: 'https://code.dccouncil.gov/us/dc/council/code/sections/34-2704' },
+        { title: 'Miss Utility: homeowners', url: 'https://www.missutility.net/homeowner/' },
+      ],
+    },
+    conflicts: ['Notice: 48 hours (D.C. Code) vs 96 hours (Miss Utility). The calculator uses 96 business hours.'],
+  },
 };
 
 export const CHECKED_DATE = CHECKED;

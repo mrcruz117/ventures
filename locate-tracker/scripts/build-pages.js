@@ -117,7 +117,7 @@ function statesIndex() {
     <td>${esc(st.life.kind === 'none' ? 'No fixed expiry' : lifeSummary(st))}${st.conflicts.length ? ' <span class="tag conflict">disputed</span>' : ''}</td></tr>`).join('');
   const body = `
 <h1>811 ticket rules by state</h1>
-<p class="lede">Wait times and ticket expiration for each state, with the source for every rule. More states coming.</p>
+<p class="lede">Wait times and ticket expiration for each state, with the source for every rule. All 50 states and DC.</p>
 <table class="rules cmp"><tr><th>State</th><th>Wait before digging</th><th>Must start within</th><th>Ticket life</th></tr>${rows}</table>
 <p><a href="/states/tolerance-zones.html">Compare tolerance zones by state →</a><br><a href="/states/positive-response.html">Positive response rules by state →</a></p>
 <p class="note">Rules checked ${CHECKED_DATE}. Most are confirmed from search excerpts of the statute or one-call center pages, and are being re-checked against the full official text. Each state page shows the status of every rule.</p>`;
@@ -175,8 +175,8 @@ function landing() {
   <div class="card"><h2 style="margin-top:0">Job-site view</h2><p>One big STOP or OK on the phone: ticket number, utilities still pending, tolerance zone, and a button to call 811. Text the ticket to your crew as a link; no app or account needed to open it.</p></div>
   <div class="card"><h2 style="margin-top:0">Reminders on your phone</h2><p>Add start, renew-by and last-day dates to your phone's calendar with alarms, in one tap.</p></div>
 </div>
-<h2>Supported states</h2>
-<p>${STATE_LIST.map((st) => `<a href="/states/${st.slug}.html">${esc(st.name)}</a>`).join(' · ')}. More on the way.</p>
+<h2>All 50 states and DC</h2>
+<p>${STATE_LIST.map((st) => `<a href="/states/${st.slug}.html">${esc(st.name)}</a>`).join(' · ')}.</p>
 <h2 id="pricing">Pricing</h2>
 <div class="grid2">
   <div class="card"><h3>Free</h3><div class="price">$0</div><p>Up to 3 active tickets (finished jobs don't count), on one device. Photos of marks, crew share links, every state rule and calculator.</p><a class="btn" href="/app.html#/new">Start free</a></div>

@@ -262,3 +262,19 @@ test('MT, ME, VT, RI, DE', () => {
   assert.equal(ymd(de.start), '2026-03-05');
   assert.equal(ymd(de.startBy), '2026-03-11');
 });
+
+test('SD, ND, WY, AK, HI, DC', () => {
+  assert.equal(ymd(d('SD', '2026-03-02T10:00').lastValidDay), '2026-03-25'); // start Thu Mar 5 + 20
+  const nd = d('ND', '2026-03-02T10:00');
+  assert.equal(ymdhm(nd.start), '2026-03-04T10:00');
+  assert.equal(ymd(nd.lastValidDay), '2026-03-24');
+  assert.equal(ymd(d('WY', '2026-03-02T10:00').lastValidDay), '2026-03-20');
+  const ak = d('AK', '2026-03-02T10:00');
+  assert.equal(ymdhm(ak.start), '2026-03-05T08:00');
+  assert.equal(ymd(ak.startBy), '2026-03-23');
+  assert.equal(ymd(d('HI', '2026-03-02T10:00').start), '2026-03-10');
+  const dc = d('DC', '2026-03-02T10:00');
+  assert.equal(ymdhm(dc.start), '2026-03-06T10:00');
+  assert.equal(ymd(dc.lastValidDay), '2026-03-16');
+  assert.equal(Object.keys(STATES).length, 51);
+});
