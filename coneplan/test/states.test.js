@@ -10,9 +10,11 @@ test('own-manual states say so, supplements say so, the rest get a generic line'
   assert.equal(manualFor('TX').kind, 'state');
   assert.match(manualFor('CA').extra, /WATCH/);
   assert.equal(manualFor('CO').kind, 'supplement');
-  const g = manualFor('GA');
+  assert.equal(manualFor('GA').kind, 'national');
+  assert.match(manualFor('AZ').extra, /Barricade Manual/);
+  const g = manualFor('FL');
   assert.equal(g.kind, 'unknown');
-  assert.match(g.line, /Georgia/);
+  assert.match(g.line, /Florida/);
   assert.equal(manualFor('XX'), null);
   assert.equal(manualFor(''), null);
 });

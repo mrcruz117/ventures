@@ -2,6 +2,12 @@
 
 Newest first. Each loop iteration: what shipped, what's next.
 
+## 2026-12-12 — iteration 13
+Shipped
+- State picker: Georgia (national as is), Ohio, Illinois, Arizona (supplements; Phoenix barricade
+  manual note). Florida left generic because sources conflict; NC, PA, WA not found. 15 of 51 listed.
+- Siblings all green: COI 44, CrewTalk 78, TempLog 45, Locate 38.
+
 ## 2026-12-12 — iteration 12
 Shipped
 - LAUNCH.md for MC: buyers, first-ten channels, message drafts, interview script, go/stop rules.

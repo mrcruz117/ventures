@@ -13,7 +13,7 @@ export const STATE_NAMES = {
   VT: 'Vermont', VA: 'Virginia', WA: 'Washington', WV: 'West Virginia', WI: 'Wisconsin', WY: 'Wyoming',
 };
 
-// kind: 'state' = the state publishes its own MUTCD edition; 'supplement' = national MUTCD plus a state supplement.
+// kind: 'state' = own MUTCD edition; 'supplement' = national MUTCD plus a state supplement; 'national' = national MUTCD as is.
 const KNOWN = {
   CA: { kind: 'state', manual: 'California MUTCD (CA MUTCD 2014 with revisions; a new edition is in draft)',
         extra: 'Los Angeles also requires the WATCH manual for work in city streets.' },
@@ -27,6 +27,11 @@ const KNOWN = {
   CO: { kind: 'supplement', manual: 'national MUTCD 11th edition with the Colorado State Supplement (effective Jan 18, 2026)' },
   NY: { kind: 'supplement', manual: 'national MUTCD with the New York State Supplement',
         extra: 'In New York City, lane closures follow NYC DOT (OCMC) stipulations and MPT plans.' },
+  OH: { kind: 'supplement', manual: 'national MUTCD 11th edition with the Ohio supplement' },
+  IL: { kind: 'supplement', manual: 'national MUTCD 11th edition with the Illinois Supplement' },
+  AZ: { kind: 'supplement', manual: 'national MUTCD 11th edition with the Arizona Supplement',
+        extra: 'Phoenix and nearby cities also require the City of Phoenix Traffic Barricade Manual for work in their streets.' },
+  GA: { kind: 'national', manual: 'national MUTCD 11th edition' },
   OR: { kind: 'supplement', manual: 'national MUTCD 11th edition with the Oregon Supplement' },
 };
 
@@ -42,6 +47,8 @@ export function manualFor(code) {
   }
   const line = k.kind === 'state'
     ? `${name} uses its own manual, the ${k.manual}. Its Part 6 is based on the national MUTCD but may change details; check this plan against it.`
-    : `${name} uses the ${k.manual}. Check the supplement's Part 6 changes against this plan.`;
+    : k.kind === 'national'
+      ? `${name} uses the ${k.manual} as published, which this plan is based on.`
+      : `${name} uses the ${k.manual}. Check the supplement's Part 6 changes against this plan.`;
   return { code, name, kind: k.kind, manual: k.manual, line, extra: k.extra || '' };
 }
