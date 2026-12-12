@@ -70,6 +70,9 @@ try {
     await page.goto(`${base}/states/positive-response.html`);
     check((await page.textContent('h1')).includes('positive response'), `${vp.name}: positive response page renders`);
     await noHScroll('positive response page');
+    await page.goto(`${base}/states/changes.html`);
+    check((await page.textContent('h1')).includes('811 law changes'), `${vp.name}: law changes page renders`);
+    await noHScroll('law changes page');
     await page.goto(`${base}/states/tolerance-zones.html`);
     check((await page.textContent('h1')).includes('Tolerance zone'), `${vp.name}: tolerance zone page renders`);
     await noHScroll('tolerance zone page');

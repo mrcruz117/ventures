@@ -284,3 +284,12 @@ test('IN renew 2 working days before expiry', () => {
   const r = d('IN', '2026-03-02T15:00'); // expires Sun Mar 22
   assert.equal(ymd(r.renewBy), '2026-03-19'); // Fri 20, Thu 19
 });
+
+test('recent changes reference known states with sources', async () => {
+  const { RECENT_CHANGES } = await import('../web/js/states.js');
+  for (const c of RECENT_CHANGES) {
+    assert.ok(STATES[c.state], c.state);
+    assert.match(c.source.url, /^https:\/\//);
+    assert.match(c.date, /^\d{4}(-\d{2}-\d{2})?$/);
+  }
+});

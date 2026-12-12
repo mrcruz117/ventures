@@ -146,6 +146,7 @@ export const STATES = {
         { title: '16 Tex. Admin. Code § 18.3 (Cornell LII copy)', url: 'https://www.law.cornell.edu/regulations/texas/16-Tex-Admin-Code-SS-18-3' },
         { title: 'Texas Gas Service (2026): 14 calendar days', url: 'https://www.texasgasservice.com/blog/2026/tgs/811-day' },
         { title: 'RRC excavator brochure: 14 working days', url: 'https://rrc.texas.gov/media/bwciof3s/excavator-brochure-english.pdf' },
+        { title: 'Texas PUC filing (2022): 14 working days under RRC rule 18.1', url: 'https://interchange.puc.texas.gov/Documents/52807_19_1202780.PDF' },
       ],
     },
     renew: {
@@ -186,6 +187,7 @@ export const STATES = {
       sources: [
         { title: 'Georgia 811 FAQ', url: 'https://georgia811.com/?p=3343' },
         { title: 'O.C.G.A. § 25-9-6 (2019, Justia copy)', url: 'https://law.justia.com/codes/georgia/2019/title-25/chapter-9/section-25-9-6/' },
+        { title: 'Georgia 811 Excavator Guide (2026): at least 3 business days', url: 'https://georgia811.com/wp-content/uploads/2026/02/2026-Excavator-Guide-English.pdf' },
       ],
     },
     maxAdvance: {
@@ -861,7 +863,11 @@ export const STATES = {
       caveat: 'A 2025 bill (SB 133) proposed replacing parts of chapter 319; enactment not confirmed.',
     },
     renew: { kind: 'none', status: 'unverified', text: 'Not yet verified.', sources: [] },
-    positiveResponse: { status: 'unverified', text: 'Not yet verified for Missouri.', sources: [] },
+    positiveResponse: {
+      status: 'excerpt',
+      text: 'The law does not require operators to contact the excavator, but you must call again if an operator has not responded (per a 2017 federal summary).',
+      sources: [{ title: 'PHMSA Missouri state law summary (2017)', url: 'https://primis.phmsa.dot.gov/comm/StateDamagePrevention/State%20DP%20Law%20Summary/Missouri%20State_DP_Law_Summary_%2020170807.pdf' }],
+    },
     tolerance: {
       status: 'excerpt',
       text: '24 inches (per a 2017 federal summary citing RSMo 319.015(1)).',
@@ -952,7 +958,11 @@ export const STATES = {
       text: 'Re-notify if work stops for more than 10 calendar days. A relocate filed after a ticket expires is treated as a new ticket.',
       sources: [{ title: 'Diggers Hotline field manual (2021)', url: 'https://www.diggershotline.com/assets/uploads/2023/08/FIELD-MANUAL%20-%20SEPT%202021.pdf' }],
     },
-    positiveResponse: { status: 'unverified', text: 'Not yet verified for Wisconsin.', sources: [] },
+    positiveResponse: {
+      status: 'excerpt',
+      text: 'Positive response is a voluntary program: locators that participate post the field status of the marks to your ticket (shown in ticket details and in emails if you give an email address). "Not Participating" or "No Response" does not mean clear; check the marks on site.',
+      sources: [{ title: 'Diggers Hotline: Positive response info', url: 'https://www.diggershotline.com/positive-response-info' }],
+    },
     tolerance: {
       status: 'excerpt',
       text: '18 inches on each side of a marked facility.',
@@ -2120,3 +2130,27 @@ export const STATES = {
 
 export const CHECKED_DATE = CHECKED;
 export const STATE_LIST = Object.values(STATES).sort((a, b) => a.name.localeCompare(b.name));
+
+// Recent rule changes (newest first). Each item restates a rule already sourced above.
+export const RECENT_CHANGES = [
+  { state: 'MN', date: '2026-08-01', text: 'Electronic positive response from every operator through Gopher State One Call became mandatory.',
+    source: { title: 'MN DPS Office of Pipeline Safety: Alert Notice 02-2026', url: 'https://dps.mn.gov/divisions/ops/pipeline-operators/policies/alert-notices/al-02-2026' } },
+  { state: 'OH', date: '2026-06-09', text: 'House Bill 227: utilities get 2 working days (not counting the day of notice), and digging must start within 16 calendar days of notifying OHIO811 (replacing the 48-hour / 10-working-day rules).',
+    source: { title: 'OHIO811: Understanding HB 227', url: 'https://oups.org/wp-content/uploads/2026/03/Understanding-HB-227_Summary-Outline_03182026.pdf' } },
+  { state: 'OR', date: '2026', text: 'Ticket life cut from 45 to 30 calendar days (OAR 952-001-0010(23)).',
+    source: { title: 'Dig Safely Oregon: rulemaking', url: 'https://digsafelyoregon.com/rulemaking/' } },
+  { state: 'WA', date: '2026-01-01', text: 'No excavation until every operator in the notice area has given a positive response (RCW 19.122.030).',
+    source: { title: 'RCW 19.122.030', url: 'https://lawfilesext.leg.wa.gov/Law/RCW/RCW%20%2019%20%20TITLE/RCW%20%2019%20.122%20%20CHAPTER/RCW%20%2019%20.122%20.030.htm' } },
+  { state: 'IL', date: '2026-01-01', text: 'Excavators must confirm in JULIE\'s positive response system that every utility posted a status before digging.',
+    source: { title: 'Illinois Public Act 103-0614', url: 'https://ilga.gov/ftp/Public%20Acts/103/103-0614.htm' } },
+  { state: 'WA', date: '2025-07-27', text: 'Changes to Washington\'s dig law took effect.',
+    source: { title: 'WA UTC news release', url: 'https://www.utc.wa.gov/news/2025/changes-washington-dig-law-take-effect-july-27' } },
+  { state: 'MS', date: '2025', text: 'HB 1191 extended ticket life from 14 to 20 calendar days.',
+    source: { title: 'Mississippi 811: 2025 amendments summary', url: 'https://ms811.org/wp-content/uploads/2025/04/2025-Excavation-Law-Amendments-Summary.pdf' } },
+  { state: 'IN', date: '2025-01-01', text: 'HB 1122: tolerance zone became the facility width plus 2 feet each side, and digging may start before 2 working days if every operator has positively responded.',
+    source: { title: 'Indiana 811: law change, January 2025', url: 'https://indiana811.org/wp-content/uploads/2024/10/Website-Law-Change-Jan.-2025.pdf' } },
+  { state: 'MN', date: '2024-08-01', text: 'Jobs one mile or longer need an on-site "Meet" ticket; digging starts at least 48 business hours after the meeting.',
+    source: { title: 'Minn. Stat. § 216D.04', url: 'https://www.revisor.mn.gov/statutes/?id=216D.04' } },
+  { state: 'LA', date: '2023-08-01', text: 'HB 292: work must start within 120 hours of the mark-by time; the statute\'s holiday list was removed.',
+    source: { title: 'Louisiana HB 292 (2023) digest', url: 'https://www.legis.la.gov/legis/ViewDocument.aspx?d=1336815' } },
+];

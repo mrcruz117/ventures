@@ -5,7 +5,7 @@ import { writeFileSync, mkdirSync, readFileSync, readdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { STATE_LIST, CHECKED_DATE } from '../web/js/states.js';
+import { STATE_LIST, CHECKED_DATE, STATES, RECENT_CHANGES } from '../web/js/states.js';
 import { computeDeadlines, lifeSummary } from '../web/js/engine.js';
 import { holidayList } from '../web/js/holidays.js';
 import { fmtDate, fmtDateTime } from '../web/js/dates.js';
@@ -119,7 +119,7 @@ function statesIndex() {
 <h1>811 ticket rules by state</h1>
 <p class="lede">Wait times and ticket expiration for each state, with the source for every rule. All 50 states and DC.</p>
 <table class="rules cmp"><tr><th>State</th><th>Wait before digging</th><th>Must start within</th><th>Ticket life</th></tr>${rows}</table>
-<p><a href="/states/tolerance-zones.html">Compare tolerance zones by state →</a><br><a href="/states/positive-response.html">Positive response rules by state →</a></p>
+<p><a href="/states/tolerance-zones.html">Compare tolerance zones by state →</a><br><a href="/states/positive-response.html">Positive response rules by state →</a><br><a href="/states/changes.html">Recent 811 law changes →</a></p>
 <p class="note">Rules checked ${CHECKED_DATE}. Most are confirmed from search excerpts of the statute or one-call center pages, and are being re-checked against the full official text. Each state page shows the status of every rule.</p>`;
   return page({ title: '811 ticket expiration and wait times by state', description: 'How long an 811 locate ticket is good for, and how long to wait before digging, state by state, with sources.', path: '/states/', body });
 }
@@ -162,6 +162,19 @@ function tolerancePage() {
 </ul>
 <div class="card okbox"><p>Keep each ticket's tolerance zone, utility responses and expiration on your phone.</p><a class="btn primary" href="/app.html#/new">Track a ticket free</a></div>`;
   return page({ title: 'Tolerance zone by state: 811 marking tolerance (18 vs 24 inches)', description: 'How wide the 811 tolerance zone is in each state, with the source for each rule, and what you must do inside it.', path: '/states/tolerance-zones.html', body });
+}
+
+function changesPage() {
+  const rows = RECENT_CHANGES.map((c) => `<tr><th>${esc(c.date)}<br><a href="/states/${STATES[c.state].slug}.html">${esc(STATES[c.state].name)}</a></th>
+    <td>${esc(c.text)}<div class="src"><a href="${esc(c.source.url)}" rel="nofollow noopener" target="_blank">${esc(c.source.title)}</a></div></td></tr>`).join('');
+  const body = `
+<p class="note"><a href="/states/">All states</a> › Recent changes</p>
+<h1>811 law changes, 2023–2026: what's different now</h1>
+<p class="lede">Several states changed their call-before-you-dig rules recently. Guides, crew habits and old handouts may still show the old numbers.</p>
+<table class="rules"><tr><th>When / state</th><th>What changed</th></tr>${rows}</table>
+<p class="note">Effective dates come from the sources linked; where only a year is known, only the year is shown. Rules checked ${CHECKED_DATE}, from search excerpts pending a check against the official text.</p>
+<div class="card okbox"><p>Locate Tracker uses the current rules for each state and shows the source.</p><a class="btn primary" href="/app.html#/new">Track a ticket free</a></div>`;
+  return page({ title: '811 law changes 2023-2026 by state: new dig rules', description: 'Recent changes to 811 call-before-you-dig laws: Ohio HB 227, Washington positive response, Minnesota, Illinois, Indiana, Mississippi, Oregon, Louisiana.', path: '/states/changes.html', body });
 }
 
 function landing() {
@@ -209,7 +222,8 @@ write('states/index.html', statesIndex());
 for (const st of STATE_LIST) write(`states/${st.slug}.html`, statePage(st));
 write('states/tolerance-zones.html', tolerancePage());
 write('states/positive-response.html', positiveResponsePage());
-const urls = ['/', '/states/', '/states/tolerance-zones.html', '/states/positive-response.html', ...STATE_LIST.map((s) => `/states/${s.slug}.html`)];
+write('states/changes.html', changesPage());
+const urls = ['/', '/states/', '/states/tolerance-zones.html', '/states/positive-response.html', '/states/changes.html', ...STATE_LIST.map((s) => `/states/${s.slug}.html`)];
 write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${BASE}${u}</loc><lastmod>${CHECKED_DATE}</lastmod></url>`).join('\n')}\n</urlset>\n`);
 write('robots.txt', `User-agent: *\nAllow: /\nDisallow: /app.html\nSitemap: ${BASE}/sitemap.xml\n`);
 console.log(`built ${urls.length} pages for ${BASE}`);

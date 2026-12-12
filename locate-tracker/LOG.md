@@ -1,5 +1,22 @@
 # Locate Tracker: log (newest first)
 
+## 2026-12-12: iteration 19, law-changes page, TX/GA sources, WI/MO positive response
+Shipped:
+- New SEO page /states/changes.html: "811 law changes, 2023–2026" (MN, OH HB 227, OR, WA, IL, MS,
+  IN HB 1122, LA HB 292), each with its source. Data in `RECENT_CHANGES` in states.js; tested.
+- Texas: added a 2022 PUC filing citing RRC rule 18.1 = 14 working days. Still disputed against
+  Texas Gas Service's 2026 "14 calendar days"; the calculator keeps the earlier (calendar) date.
+- Georgia: added the 2026 Excavator Guide (3 business days). Still disputed against older statute text
+  (48 hours / 2 business days); calculator keeps 3.
+- WI positive response: voluntary program; "Not Participating/No Response" isn't clear.
+- MO positive response: call again if an operator hasn't responded (2017 summary).
+- Tests: 43 unit/server, 88 Playwright checks, all passing.
+
+Next:
+- Positive response / renewal for MD, SC, KY, OK, OR, AL, LA, IA, CT, UT, NV.
+- Remaining disputes: TX, GA, CO, MO, MA, KY, IA, UT, NM, DE, SD, DC (need official text; see NEEDS-YOU #1).
+- Center URLs still unconfirmed: AR, NM, NE, WV, MT, SD, AK, HI.
+
 ## 2026-12-12: iteration 18, positive response for AZ CO TN MN; IN renewal
 Shipped:
 - AZ: no excavating until all facilities are marked or you're told marking is unnecessary; interactive
