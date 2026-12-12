@@ -1,8 +1,8 @@
 // Share a ticket with the crew as a link. The ticket travels inside the link's #fragment, which
 // browsers never send to the server, so sharing needs no account and no backend.
-import { STATES } from './states.js';
+import { STATES, ZONES } from './states.js';
 
-const FIELDS = ['state', 'ticketNumber', 'job', 'address', 'notifiedAt', 'printedStart', 'printedExpires', 'notes', 'workStarted'];
+const FIELDS = ['state', 'tz', 'ticketNumber', 'job', 'address', 'notifiedAt', 'printedStart', 'printedExpires', 'notes', 'workStarted'];
 const STATUSES = new Set(['pending', 'marked', 'clear', 'conflict']);
 
 function b64urlEncode(str) {
@@ -27,7 +27,7 @@ export function encodeTicket(t) {
 export function decodeTicket(s) {
   let o;
   try { o = JSON.parse(b64urlDecode(String(s || ''))); } catch { return null; }
-  if (!o || typeof o !== 'object' || !STATES[o.state]) return null;
+  if (!o || typeof o !== 'object' || !Object.hasOwn(STATES, o.state)) return null;
   const str = (v, n) => (typeof v === 'string' ? v.slice(0, n) : undefined);
   const date = (v) => (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2})?$/.test(v) ? v : undefined);
   const t = {
@@ -40,6 +40,7 @@ export function decodeTicket(s) {
     printedExpires: date(o.printedExpires),
     notes: str(o.notes, 500),
     workStarted: o.workStarted === true,
+    tz: ZONES[o.state] && ZONES[o.state].some(([id]) => id === o.tz) ? o.tz : undefined,
     responses: Array.isArray(o.responses)
       ? o.responses.slice(0, 40).filter((r) => Array.isArray(r) && typeof r[0] === 'string')
         .map(([name, status]) => ({ name: name.slice(0, 80), status: STATUSES.has(status) ? status : 'pending' }))

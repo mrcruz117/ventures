@@ -1,5 +1,5 @@
 // Locate Tracker app: tickets live in this browser (localStorage). No account needed.
-import { STATES, STATE_LIST } from './states.js';
+import { STATES, STATE_LIST, ZONES, ticketZone } from './states.js';
 import { ticketStatus, endDate } from './engine.js';
 import { parseTicket } from './parse.js';
 import { buildIcs } from './ics.js';
@@ -31,7 +31,7 @@ export function nowIn(tz, at = new Date()) {
   return `${parts.year}-${parts.month}-${parts.day}T${parts.hour}:${parts.minute}`;
 }
 const testNow = new URLSearchParams(location.search).get('now'); // for tests and demos
-const nowFor = (t) => testNow || nowIn(STATES[t.state].tz);
+const nowFor = (t) => testNow || nowIn(ticketZone(t));
 
 const URGENCY = { expired: 0, startwindow: 0, conflict: 1, renew: 2, pending: 3, check: 4, unknown: 5, waiting: 6, noexpiry: 7, clear: 8 };
 
@@ -238,7 +238,8 @@ function renderForm(id, renewFromId) {
       <textarea id="paste" placeholder="Paste your 811 confirmation here and press Fill in"></textarea>
       <div class="row" style="margin:8px 0 16px"><button type="button" class="btn" id="fill">Fill in from paste</button><span id="fillmsg" class="note"></span></div>
       <div class="grid2">
-        <div><label for="state">State</label><select id="state" name="state">${opt}</select></div>
+        <div><label for="state">State</label><select id="state" name="state">${opt}</select>
+          <div id="tzwrap" style="margin-top:8px"></div></div>
         <div><label for="ticketNumber">Ticket number</label><input id="ticketNumber" name="ticketNumber" value="${esc(t.ticketNumber)}" inputmode="text"></div>
         <div><label for="job">Job name <small>(customer, job #)</small></label><input id="job" name="job" value="${esc(t.job)}"></div>
         <div><label for="address">Dig site address</label><input id="address" name="address" value="${esc(t.address)}"></div>
@@ -265,6 +266,7 @@ function renderForm(id, renewFromId) {
   const readForm = () => ({
     ...t,
     state: form.state.value,
+    tz: form.tz ? form.tz.value : undefined,
     ticketNumber: form.ticketNumber.value.trim(),
     job: form.job.value.trim(),
     address: form.address.value.trim(),
@@ -286,6 +288,15 @@ function renderForm(id, renewFromId) {
   };
   form.addEventListener('input', preview);
   form.addEventListener('change', preview);
+  // Time zone picker for states that span two zones.
+  const zonePicker = () => {
+    const z = ZONES[form.state.value];
+    const cur = form.tz ? form.tz.value : t.tz;
+    $('#tzwrap').innerHTML = z ? `<label for="tz">Time zone at the dig site <small>(this state has two)</small></label>
+      <select id="tz" name="tz">${z.map(([id, l]) => `<option value="${id}" ${id === cur ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>` : '';
+  };
+  form.state.addEventListener('change', () => { zonePicker(); preview(); });
+  zonePicker();
   preview();
 
   $('#addresp').onclick = () => { $('#resps').insertAdjacentHTML('beforeend', respRow()); };

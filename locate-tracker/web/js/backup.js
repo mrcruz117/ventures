@@ -9,7 +9,7 @@ export function mergeBackup(current, text) {
   const byId = new Map(current.map((t) => [t.id, t]));
   let added = 0;
   for (const t of tickets) {
-    if (!t || typeof t.id !== 'string' || !STATES[t.state] || !t.notifiedAt) continue;
+    if (!t || typeof t.id !== 'string' || !Object.hasOwn(STATES, t.state) || !t.notifiedAt) continue;
     if (!byId.has(t.id)) added++;
     byId.set(t.id, t);
   }

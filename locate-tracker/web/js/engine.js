@@ -20,10 +20,14 @@ function nextWorkingDay(dt, cal) {
 }
 
 // Earliest legal start, or null when the state's wait rule is not verified.
-export function legalStart(state, notifiedAt) {
+export function legalStart(state, notifiedAt, { earliest = false } = {}) {
   const w = state.wait;
   if (!w || w.status === 'unverified') return null;
-  const cal = makeCalendar(state, notifiedAt);
+  // earliest: weekends only, no holidays, no rolling, no start time. Used as the base for ticket
+  // lives and start windows "counted from the start", which must never come out late.
+  const cal = earliest
+    ? { isWorkingDay: (dt) => dow(dt) !== 0 && dow(dt) !== 6 }
+    : makeCalendar(state, notifiedAt);
   if (w.kind === 'fullWorkingDays') {
     // Count n full working days after the notice day, then start at the beginning of the
     // next working day (rolling past weekends/holidays keeps the estimate on the safe side).
@@ -33,6 +37,7 @@ export function legalStart(state, notifiedAt) {
       d = addDays(d, 1);
       if (cal.isWorkingDay(d)) counted++;
     }
+    if (earliest) return addDays(d, 1);
     const day = nextWorkingDay(addDays(d, 1), cal);
     if (w.startTime) {
       const [h, m] = w.startTime.split(':').map(Number);
@@ -59,11 +64,16 @@ export function legalStart(state, notifiedAt) {
 // Last day the ticket is valid (a date; valid through the end of that day), or null if the
 // state's ticket life is not verified. "Valid N days from notice" is read with the notice day
 // as day 1, which gives the earlier of the two possible readings.
-export function lastValidDay(state, notifiedAt) {
+// Base date for rules counted "from the start": the start printed on the ticket if there is one,
+// otherwise the earliest possible legal start (so the deadline can only come out early).
+function startBase(state, notifiedAt, printedStart) {
+  return printedStart || legalStart(state, notifiedAt, { earliest: true }) || notifiedAt;
+}
+
+export function lastValidDay(state, notifiedAt, printedStart = null) {
   const l = state.life;
   if (!l || l.kind === 'unverified' || l.status === 'unverified') return null;
-  // life.from 'legalStart': the clock starts at the earliest legal start, not the call.
-  const base = l.from === 'legalStart' ? (legalStart(state, notifiedAt) || notifiedAt) : notifiedAt;
+  const base = l.from === 'legalStart' ? startBase(state, notifiedAt, printedStart) : notifiedAt;
   // life.lastDay 'nthDayAfter': the rule says "N days after" the date, so the last day is base + N.
   // Otherwise the base day counts as day 1 (base + N - 1), the earlier reading.
   if (l.kind === 'calendarDays') return addDays(startOfDay(base), l.lastDay === 'nthDayAfter' ? l.n : l.n - 1);
@@ -87,13 +97,12 @@ export function lastValidDay(state, notifiedAt) {
 // Some states require digging to START within a window after notice (state.startWindow), e.g.
 // Ohio 16 calendar days, New York 10 working days, Illinois 14 calendar days. Notice day counts as
 // day 1 for calendar days; working days are counted on weekdays only. Both give the earliest date.
-export function startBy(state, notifiedAt) {
+export function startBy(state, notifiedAt, printedStart = null) {
   const w = state.startWindow;
   if (!w || w.status === 'unverified') return null;
-  // from 'legalStart': the rule counts from the scheduled start / mark-by time, which is never
-  // earlier than the legal start. Counting from the call instead could put the deadline before
-  // digging is even allowed in holiday weeks.
-  const base = w.from === 'legalStart' ? (legalStart(state, notifiedAt) || notifiedAt) : notifiedAt;
+  // from 'legalStart': the rule counts from the scheduled start / mark-by time (printed start,
+  // else the earliest possible start). Counting from the call could put it before digging is allowed.
+  const base = w.from === 'legalStart' ? startBase(state, notifiedAt, printedStart) : notifiedAt;
   if (w.kind === 'calendarDays') return addDays(startOfDay(base), w.n - 1);
   if (w.kind === 'workingDays') {
     let d = startOfDay(base);
@@ -126,25 +135,24 @@ export function renewBy(state, lastDay, notifiedAt) {
 }
 
 export function computeDeadlines(stateCode, notifiedAtStr) {
-  const state = STATES[stateCode];
+  const state = Object.hasOwn(STATES, stateCode) ? STATES[stateCode] : null;
   if (!state) throw new Error(`unsupported state ${stateCode}`);
   const notifiedAt = typeof notifiedAtStr === 'string' ? parseWall(notifiedAtStr) : notifiedAtStr;
   if (!notifiedAt) throw new Error('bad notice date');
   const start = legalStart(state, notifiedAt);
   const last = lastValidDay(state, notifiedAt);
   const renew = renewBy(state, last, notifiedAt);
-  return { state, notifiedAt, start, lastValidDay: last, renewBy: renew, startBy: startBy(state, notifiedAt) };
+  let sb = startBy(state, notifiedAt);
+  // Never ask a crew to start before they are allowed to (can only happen in holiday weeks).
+  if (sb && start && sb < startOfDay(start)) sb = startOfDay(start);
+  return { state, notifiedAt, start, lastValidDay: last, renewBy: renew, startBy: sb };
 }
 
 // Start-by date for a ticket. Windows counted from the legal start follow a printed start date if
 // the ticket has one; and a start-by date is never earlier than the start itself.
 function windowEnd(est, printedStart) {
-  const st = est.state;
   if (!est.startBy) return null;
-  let end = est.startBy;
-  if (printedStart && st.startWindow && st.startWindow.from === 'legalStart') {
-    end = startBy({ ...st, wait: { ...st.wait, status: 'unverified' } }, printedStart);
-  }
+  const end = printedStart ? startBy(est.state, est.notifiedAt, printedStart) : est.startBy;
   const startDay = startOfDay(printedStart || est.start || est.notifiedAt);
   return end < startDay ? startDay : end;
 }
@@ -158,8 +166,11 @@ export function ticketStatus(ticket, nowStr) {
   const printedStart = parseWall(ticket.printedStart);
   const printedExp = parseWall(ticket.printedExpires);
   const start = printedStart || est.start;
-  const lastDay = printedExp ? startOfDay(printedExp) : est.lastValidDay;
-  const renew = printedExp ? renewBy(est.state, lastDay, est.notifiedAt) : est.renewBy;
+  const lastDay = printedExp ? startOfDay(printedExp)
+    : printedStart ? lastValidDay(est.state, est.notifiedAt, printedStart) : est.lastValidDay;
+  // A printed expiry with a time (e.g. 06:00) ends at that time, not at midnight.
+  const expiredByTime = printedExp && (printedExp.getUTCHours() || printedExp.getUTCMinutes()) && now >= printedExp;
+  const renew = (printedExp || printedStart) ? renewBy(est.state, lastDay, est.notifiedAt) : est.renewBy;
   const responses = ticket.responses || [];
   const pending = responses.filter((r) => r.status === 'pending' || !r.status);
   const conflicts = responses.filter((r) => r.status === 'conflict');
@@ -179,7 +190,7 @@ export function ticketStatus(ticket, nowStr) {
 
   const due = (!ticket.workStarted && out.startBy) || renew;
   if (due) out.daysToDue = daysBetween(now, due);
-  if (lastDay && startOfDay(now) > lastDay) return { ...out, code: 'expired', label: 'Expired - do not dig', canDig: false };
+  if ((lastDay && startOfDay(now) > lastDay) || expiredByTime) return { ...out, code: 'expired', label: 'Expired - do not dig', canDig: false };
   if (out.startBy && !ticket.workStarted && start && now >= start && startOfDay(now) > out.startBy) return { ...out, code: 'startwindow', label: 'Start window passed - notify 811 again', canDig: false };
   if (!start) return { ...out, code: 'unknown', label: 'Enter the start date from your ticket', canDig: false };
   if (now < start) return { ...out, code: 'waiting', label: 'Waiting period - do not dig yet', canDig: false };

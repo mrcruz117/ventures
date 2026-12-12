@@ -2205,3 +2205,29 @@ export const RECENT_CHANGES = [
   { state: 'LA', date: '2023-08-01', text: 'HB 292: work must start within 120 hours of the mark-by time; the statute\'s holiday list was removed.',
     source: { title: 'Louisiana HB 292 (2023) digest', url: 'https://www.legis.la.gov/legis/ViewDocument.aspx?d=1336815' } },
 ];
+
+// States that span more than one time zone. The first zone is the state's default (state.tz).
+// A ticket can pick its zone so "now" is read on the right clock at the dig site.
+export const ZONES = {
+  AK: [['America/Anchorage', 'Alaska time'], ['America/Adak', 'Hawaii-Aleutian time (western Aleutians)']],
+  AZ: [['America/Phoenix', 'Arizona (no daylight saving)'], ['America/Denver', 'Mountain with DST (Navajo Nation)']],
+  FL: [['America/New_York', 'Eastern'], ['America/Chicago', 'Central (western Panhandle)']],
+  ID: [['America/Boise', 'Mountain (southern Idaho)'], ['America/Los_Angeles', 'Pacific (northern Idaho)']],
+  IN: [['America/Indiana/Indianapolis', 'Eastern'], ['America/Chicago', 'Central (NW and SW corners)']],
+  KS: [['America/Chicago', 'Central'], ['America/Denver', 'Mountain (four western counties)']],
+  KY: [['America/New_York', 'Eastern'], ['America/Chicago', 'Central (western Kentucky)']],
+  MI: [['America/Detroit', 'Eastern'], ['America/Menominee', 'Central (four Upper Peninsula counties)']],
+  ND: [['America/Chicago', 'Central'], ['America/Denver', 'Mountain (southwest)']],
+  NE: [['America/Chicago', 'Central'], ['America/Denver', 'Mountain (western Nebraska)']],
+  OR: [['America/Los_Angeles', 'Pacific'], ['America/Boise', 'Mountain (most of Malheur County)']],
+  SD: [['America/Chicago', 'Central'], ['America/Denver', 'Mountain (West River)']],
+  TN: [['America/Chicago', 'Central'], ['America/New_York', 'Eastern (East Tennessee)']],
+  TX: [['America/Chicago', 'Central'], ['America/Denver', 'Mountain (El Paso, Hudspeth)']],
+};
+
+// The time zone to read "now" in for a ticket: its own zone if valid for the state, else the default.
+export function ticketZone(t) {
+  const z = ZONES[t.state];
+  if (t.tz && z && z.some(([id]) => id === t.tz)) return t.tz;
+  return STATES[t.state].tz;
+}

@@ -1,5 +1,28 @@
 # Locate Tracker: log (newest first)
 
+## 2026-12-12: iteration 30, independent review: 5 bugs fixed
+An independent reviewer (fresh agent, no access to my conclusions) tried concrete inputs against the
+engine and confirmed five bugs. All fixed, each with a regression test (test/review-regressions.test.js):
+1. **Late expiry / wrong "OK to dig".** Lives and start windows counted "from the start" used the
+   cautious (late) legal-start estimate and ignored a printed start. TN example: printed start Nov 13
+   gave last day Nov 30 and "renew, can dig" on Nov 28; correct is Nov 27 and expired. Now they count
+   from the printed start, else the earliest possible start (weekends only, no holidays). Affected:
+   TN MN OK UT ND MD SC AL NM NE SD (life), MI WI LA MT (start window).
+2. **Crash from inherited keys.** A share link or backup with state "constructor"/"toString" was
+   accepted; a bad backup bricked the list. Now `Object.hasOwn(STATES, ...)` everywhere.
+3. **One time zone per state.** Split states (FL panhandle, east TN, El Paso, western KY, IN corners,
+   MI UP, north ID, Malheur OR, western KS/NE/SD/ND, Aleutians, Navajo Nation) read "now" on the wrong
+   clock, so OK/expired could flip an hour early or late. Tickets in those 14 states now have a
+   time-zone picker; the zone travels in share links.
+4. **Printed expiry time ignored.** "Expires 06:00" stayed diggable all day. Engine now honors a time
+   when one is present (the form still takes a date only; paste can supply the time).
+5. **Calendar escaping.** Semicolons weren't escaped in .ics text.
+- Tests: 59 unit/server/page, Playwright check passing (`npm run check`).
+
+Next:
+- Let the form keep a printed expiry time (datetime input).
+- Polish; rule research only where search still helps.
+
 ## 2026-12-12: iteration 29, start-by deadlines in reminders
 Shipped:
 - Calendar export now includes a "start digging by" event (alarms 2 days before and on the day) for

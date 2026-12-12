@@ -85,6 +85,7 @@ try {
     check((await page.textContent('#fillmsg')).includes('2 utilities'), `${vp.name}: paste filled utilities`);
     check(await page.inputValue('#ticketNumber') === '2612345678', `${vp.name}: paste filled ticket number`);
     check(await page.inputValue('#state') === 'TX', `${vp.name}: paste picked Texas`);
+    check(await page.inputValue('#tz') === 'America/Chicago', `${vp.name}: Texas shows a time-zone picker (Central default)`);
     await page.fill('#job', 'Garcia backyard fence');
     await noHScroll('form');
     if (shots) await page.screenshot({ path: `${shots}/${vp.name}-form.png`, fullPage: true });
