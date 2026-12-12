@@ -2,6 +2,22 @@
 
 Newest first. Each loop iteration: what shipped, what's next.
 
+## 2026-12-12 — iteration 12
+Shipped
+- LAUNCH.md for MC: buyers, first-ten channels, message drafts, interview script, go/stop rules.
+  The four other ventures wrote theirs; top-level COMPARE.md recommends ConePlan + COI tracker first.
+- DEPLOY.md with deploy/ (systemd unit, env example, Caddyfile). Dry run here: built the linux
+  binary as the guide says, ran it with the example env (healthz, config, robots, sitemap with 9
+  pages, absolute og:image, traversal 404), and the full paid flow against a fake Stripe.
+- Siblings all green: COI 43, CrewTalk 77, TempLog 44, Locate 37.
+
+Next (in order)
+0. Once mutcd.fhwa.dot.gov is reachable: read Part 6 and the FHWA state info page; close VERIFY.md.
+1. Whatever MC's first conversations say is missing (see LAUNCH.md).
+2. Fill the state list (one sourced state DOT page per state) and flag known Part 6 differences.
+3. Split the city page into one page per city once each has enough to say.
+4. Map mode: place the layout on the real street.
+
 ## 2026-12-11 — iteration 11
 Shipped
 - Pilot car option for two-lane flagger plans: G20-4 car, radios, coordination notes; long zones

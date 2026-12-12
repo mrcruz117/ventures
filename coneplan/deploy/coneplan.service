@@ -1,0 +1,17 @@
+[Unit]
+Description=ConePlan
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=coneplan
+EnvironmentFile=/etc/coneplan.env
+ExecStart=/opt/coneplan/bin/coneplan
+Restart=on-failure
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
