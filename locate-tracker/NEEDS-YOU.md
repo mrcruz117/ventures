@@ -1,6 +1,6 @@
 # Locate Tracker: needs you
 
-Things only MC can do. Ordered by unblock value.
+Things only MC can do. Ordered by unblock value. The step-by-step launch kit is in LAUNCH.md.
 
 1. **Let the build environment read official statute sites** (biggest blocker for rule accuracy).
    Every rule today is from search excerpts and is labeled "pending official text". To verify against

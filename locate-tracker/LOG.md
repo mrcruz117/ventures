@@ -1,5 +1,10 @@
 # Locate Tracker: log (newest first)
 
+## 2026-12-12: launch kit
+- Wrote LAUNCH.md for MC: who pays (fence, irrigation, pool, small plumbing/excavation crews with
+  several open tickets), where to find the first ten without ads, three message drafts, a five-question
+  interview, and go / change / stop criteria. Nothing sent; unverified claims marked.
+
 ## 2026-12-12: iteration 10, 28 states
 Shipped:
 - Added Alabama, Louisiana, Kentucky, Oklahoma, Oregon (28 states), all "search excerpt, pending
