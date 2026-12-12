@@ -1,5 +1,16 @@
 # Log (newest first)
 
+## 2026-12-12 · Iteration 30: decision on in-app browser reading, landing copy
+
+- No new input from MC.
+- Decision: keep server-side reading in the app (dashboard upload, vendor upload page). The app
+  must store the PDF anyway (history, "Open the PDF to compare", endorsements), and server reading
+  enables the optional AI fallback for Pro. Browser reading would add a second code path with no
+  privacy gain there. Only the free checker reads locally.
+- Landing, property-manager and landlord pages now say the free checker reads the PDF in your
+  browser and nothing is uploaded. Screenshots unchanged (app UI didn't change).
+- Tests: 59 unit/API + e2e; all passing.
+
 ## 2026-12-12 · Iteration 29: free checker reads PDFs in the browser
 
 - No new input from MC.
