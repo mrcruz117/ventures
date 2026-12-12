@@ -1,5 +1,18 @@
 # Locate Tracker: log (newest first)
 
+## 2026-12-12: iteration 25, VA and WA renewal, VT positive response
+Shipped:
+- VA renewal: request an Update ticket 3 working days before expiry; extends another 15 working days
+  (may get a new ticket number); expired-ticket digging is a violation; Remark for faded marks.
+- WA renewal: marks maintained up to 45 days, then a new locate (additional notice) before more digging.
+- VT positive response: inspect site; if unmarked, call Dig Safe for a remark before digging.
+- NJ and SC renewal, and Dig Safe's positive response for MA/NH/ME/RI: searches found nothing usable.
+- Tests: 49 unit/server/page, 92 Playwright checks, all passing.
+
+Next:
+- The remaining gaps are mostly small states where search excerpts come up empty; these need the
+  official text (NEEDS-YOU #1). Reduce iteration cadence on rule research; keep polishing product.
+
 ## 2026-12-12: iteration 24, Spanish ticket list
 Shipped:
 - Ticket list and "Today" card in Spanish (status badges, days left, dates, buttons) with the same

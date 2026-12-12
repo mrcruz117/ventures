@@ -582,7 +582,14 @@ export const STATES = {
       text: 'A notice is valid for 15 working days from 7:00 a.m. on the next working day after the request, or 15 working days after a scheduled excavation date given to the center, whichever is later. This tool counts weekdays only (holidays not skipped), so its date is never late.',
       sources: [{ title: 'Va. Code § 56-265.17 (law.lis.virginia.gov)', url: 'https://law.lis.virginia.gov/vacode/title56/chapter10.3/section56-265.17/' }],
     },
-    renew: { kind: 'byExpiry', status: 'unverified', text: 'Renewal timing not yet verified. Get a new ticket before the 15 working days run out if work continues.', sources: [] },
+    renew: {
+      kind: 'businessDaysBefore', n: 3, status: 'excerpt',
+      text: 'If the job will take longer than 15 working days, contact VA811 3 working days before expiration and request an Update ticket; it extends the ticket another 15 working days (the update may get a new ticket number). Excavating on an expired ticket violates Virginia law. Faded marks: ask for a Remark.',
+      sources: [
+        { title: 'Virginia 811: Excavator FAQ', url: 'https://va811.com/excavators/questions-from-excavators/' },
+        { title: 'Virginia 811: Ticket types (2026)', url: 'https://va811.com/wp-content/uploads/2026/05/Ticket-Types-5-15-26.pdf' },
+      ],
+    },
     positiveResponse: {
       status: 'excerpt',
       text: 'No excavation may begin before you review and heed the positive response marking status of the area (Va. Code § 56-265.24(A)). Check at VA811.com, by calling 811, or the SCC positive response line 1-800-552-3120. If you find unmarked lines the system doesn\'t show, don\'t start: call 811 and request a Three Hour Notice.',
@@ -626,7 +633,14 @@ export const STATES = {
       text: 'Utility markings expire 45 calendar days from the date you notified the locator service (or when the project ends, if sooner).',
       sources: [{ title: 'RCW 19.122.030 (app.leg.wa.gov)', url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=19.122.030' }],
     },
-    renew: { kind: 'byExpiry', status: 'unverified', text: 'Renewal timing not yet verified. Request a new locate before the 45 days run out if work continues.', sources: [] },
+    renew: {
+      kind: 'byExpiry', status: 'excerpt',
+      text: 'Keep the marks maintained for up to 45 days; after that, request a new locate (additional notice to the one-number locator service) before digging further.',
+      sources: [
+        { title: 'WA UTC: Changes to dig law take effect July 27 (2025)', url: 'https://www.utc.wa.gov/news/2025/changes-washington-dig-law-take-effect-july-27' },
+        { title: 'RCW 19.122.030', url: 'https://lawfilesext.leg.wa.gov/Law/RCW/RCW%20%2019%20%20TITLE/RCW%20%2019%20.122%20%20CHAPTER/RCW%20%2019%20.122%20.030.htm' },
+      ],
+    },
     positiveResponse: {
       status: 'excerpt',
       text: 'Since January 1, 2026, you may not start excavating until you have received a positive response from every operator with facilities in the notice area. Before notifying, mark the dig boundary with white lining (or white pin flags) and give the work-to-begin date in the notice.',
@@ -1864,7 +1878,11 @@ export const STATES = {
       sources: [{ title: 'Dig Safe: FAQs', url: 'https://www.digsafe.com/faqs' }, { title: '30 V.S.A. ch. 86 (legislature.vermont.gov)', url: 'https://legislature.vermont.gov/statutes/fullchapter/30/086' }],
     },
     renew: { kind: 'byExpiry', status: 'unverified', text: 'Renewal timing not yet verified.', sources: [] },
-    positiveResponse: { status: 'unverified', text: 'Not yet verified for Vermont.', sources: [] },
+    positiveResponse: {
+      status: 'excerpt',
+      text: 'Inspect the job site before digging; if the ticket has not been marked, call Dig Safe for a remark before you dig.',
+      sources: [{ title: 'VT Public Service Dept.: Toolbox talk, site inspection', url: 'https://PublicService.vermont.gov/sites/dps/files/documents/Dig_Safe/Training/Toolbox_Talks-Site_Inspection.pdf' }],
+    },
     tolerance: {
       status: 'excerpt',
       text: '18 inches (30 V.S.A. § 7001(7), per a 2017 federal summary).',

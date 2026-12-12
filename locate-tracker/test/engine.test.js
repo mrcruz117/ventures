@@ -293,3 +293,8 @@ test('recent changes reference known states with sources', async () => {
     assert.match(c.date, /^\d{4}(-\d{2}-\d{2})?$/);
   }
 });
+
+test('VA renew 3 working days before the 15th working day', () => {
+  const r = d('VA', '2026-03-02T10:00'); // last day Mon Mar 23
+  assert.equal(ymd(r.renewBy), '2026-03-18'); // Fri 20, Thu 19, Wed 18
+});
