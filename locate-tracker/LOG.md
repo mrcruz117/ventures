@@ -1,5 +1,11 @@
 # Locate Tracker: log (newest first)
 
+## 2026-12-12: iteration 37, icon matches the new brand color
+- App icon (SVG + 180/192/512 PNG) re-rendered in #c2410c to match the darker brand from iteration 36.
+- State of the venture: the product is feature-complete for a first test with crews. What moves it
+  forward now is MC's part: verify rules against official text (NEEDS-YOU #1), collect real ticket
+  emails, and run the 10 crew conversations (LAUNCH.md). Loop iterations from here are maintenance.
+
 ## 2026-12-12: iteration 36, outdoor readability and labels
 - Contrast audit of every theme color pair. White on the orange primary buttons ("Call 811", "Add
   ticket") was 3.7:1, under the 4.5:1 guideline; brand darkened #e2571e → #c2410c (5.2:1). "OK" green
