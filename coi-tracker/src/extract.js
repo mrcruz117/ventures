@@ -71,11 +71,20 @@ const LIMITS = {
   wc: [['wc_el', /E\.?\s?L\.?\s*EACH ACCIDENT/]],
 };
 
+// Short forms like "$1M", "$1.5 MIL", "$500K" are only accepted with a $ sign, so stray numbers
+// with a letter after them aren't mistaken for limits.
+const SHORT_MONEY_RE = /\$\s*(\d+(?:\.\d+)?)\s*(MM|MIL|MILLION|M|K)\b/gi;
 function lastMoney(text) {
-  let m, last = null;
+  let m, last = null, lastIdx = -1;
   MONEY_RE.lastIndex = 0;
-  while ((m = MONEY_RE.exec(text))) last = m[1];
-  return last ? parseMoney(last) : null;
+  while ((m = MONEY_RE.exec(text))) { last = parseMoney(m[1]); lastIdx = m.index; }
+  SHORT_MONEY_RE.lastIndex = 0;
+  while ((m = SHORT_MONEY_RE.exec(text))) {
+    if (m.index < lastIdx) continue;
+    const mult = /^k$/i.test(m[2]) ? 1e3 : 1e6;
+    last = Math.round(parseFloat(m[1]) * mult); lastIdx = m.index;
+  }
+  return last;
 }
 
 function datesIn(text) {

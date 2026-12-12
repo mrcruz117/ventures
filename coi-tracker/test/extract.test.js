@@ -116,3 +116,15 @@ test('variant: dash-separated dates; date-like policy numbers are ignored', asyn
   assert.deepEqual([f.issued, f.gl_eff, f.gl_exp, f.gl_occ, f.gl_agg, f.auto_eff, f.auto_exp, f.auto_csl, f.insured],
     ['2026-11-02', '2026-05-01', '2027-05-01', 1e6, 2e6, '2026-05-01', '2027-05-01', 1e6, 'Northgate Framing LLC']);
 });
+
+test('limits written as $1,000,000.00, $1M, $1.5 MIL, $500K', () => {
+  const items = [
+    { s: 'COMMERCIAL GENERAL LIABILITY', x: 70, y: 556 }, { s: 'EACH OCCURRENCE', x: 475, y: 556 }, { s: '$1,000,000.00', x: 545, y: 556 },
+    { s: 'GENERAL AGGREGATE', x: 475, y: 544 }, { s: '$2M', x: 545, y: 544 },
+    { s: 'AUTOMOBILE LIABILITY', x: 70, y: 500 }, { s: 'COMBINED SINGLE LIMIT', x: 475, y: 500 }, { s: '$1.5 MIL', x: 545, y: 500 },
+    { s: 'WORKERS COMPENSATION', x: 70, y: 450 }, { s: 'E.L. EACH ACCIDENT', x: 475, y: 450 }, { s: '$500K', x: 545, y: 450 },
+    { s: 'UMBRELLA LIAB', x: 70, y: 420 }, { s: 'EACH OCCURRENCE', x: 475, y: 420 }, { s: '5M', x: 545, y: 420 },
+  ];
+  const f = fieldsFromItems(items);
+  assert.deepEqual([f.gl_occ, f.gl_agg, f.auto_csl, f.wc_el, f.umb_occ], [1e6, 2e6, 1.5e6, 5e5, undefined]);
+});

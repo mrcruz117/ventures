@@ -1,5 +1,16 @@
 # Log (newest first)
 
+## 2026-12-12 · Iteration 22: ACORD 25/27/28 guide, short-form limits
+
+- No new input from MC.
+- New sourced guide: "ACORD 25 vs 27 vs 28" (liability certificate vs evidence-of-property forms,
+  who asks for which, all are evidence not coverage; sources incl. ACORD's certificates FAQ).
+  States plainly that CertCheck reads ACORD 25 only. Footer + sitemap. Skipped an ACORD 26 claim
+  that only a vendor blog supported.
+- Parser: limits like "$1M", "$1.5 MIL", "$500K" are read (only with a $ sign, so stray numbers
+  aren't mistaken for limits); "$1,000,000.00" confirmed.
+- Tests: 54 unit/API + e2e; all passing.
+
 ## 2026-12-12 · Iteration 21: P&NC guide, dash-date parsing
 
 - No new input from MC yet (no real samples, NEEDS-YOU unchanged).
