@@ -1,5 +1,16 @@
 # Log (newest first)
 
+## 2026-12-12 · Iteration 38: GO-LIVE checklist, landing catch-up
+
+- No new input from MC.
+- GO-LIVE.md: one-page checklist in order (name/legal/Spanish review → required server settings →
+  smoke test → Stripe → optional AI / digest / email intake with what each switches on → after
+  launch). Linked from NEEDS-YOU and README.
+- Landing: Free plan lists English/Spanish vendor emails and upload page; FAQ adds Spanish and the
+  no-signup demo. Deliberately not advertising the weekly summary or email intake until they're
+  configured (GO-LIVE has ready-to-paste lines for when they are).
+- Tests: 67 unit/API + e2e; all passing.
+
 ## 2026-12-12 · Iteration 37: weekly owner digest (off until configured)
 
 - No new input from MC.

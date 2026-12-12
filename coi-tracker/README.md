@@ -4,7 +4,7 @@ Certificate-of-insurance tracking for small general contractors, property manage
 Upload a subcontractor's ACORD 25 PDF, check it against your requirements, see who is expired /
 expiring / short, and draft the renewal email. See [PLAN.md](PLAN.md) for the business plan,
 [LOG.md](LOG.md) for progress, [NEEDS-YOU.md](NEEDS-YOU.md) for owner actions,
-[LAUNCH.md](LAUNCH.md) for the outreach kit, [DEPLOY.md](DEPLOY.md) to go live.
+[LAUNCH.md](LAUNCH.md) for the outreach kit, [GO-LIVE.md](GO-LIVE.md) and [DEPLOY.md](DEPLOY.md) to go live.
 
 ## Run
 
