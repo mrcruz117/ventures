@@ -1,5 +1,12 @@
 # Build log (newest first)
 
+## 2026-12-12 · Launch kit
+
+- Wrote `LAUNCH.md` (asked for by the orchestrating session): who pays and why, where to find the first
+  ten without ads (inspection results, commissaries, food truck groups, food-handler instructors),
+  four message drafts (English, Spanish, group reply, commissary), a five-question ten-minute interview,
+  and go / change / stop criteria. Unverified claims are marked. Nothing sent.
+
 ## 2026-12-12 · Iteration 11: citation audit
 
 Shipped

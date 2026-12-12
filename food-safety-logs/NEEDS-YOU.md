@@ -2,7 +2,8 @@
 
 Things only MC can do. Ordered by unblock value.
 
-1. **Show it to two kitchen people (15 min each).** A food-truck owner and a small-restaurant
+1. **Start with LAUNCH.md.** It has the target buyer, where to find them, message drafts (EN/ES), the
+   interview script and go/stop criteria. Then: **show it to two kitchen people (15 min each).** A food-truck owner and a small-restaurant
    chef/manager. Run `npm start`, open the kitchen link on your phone, log a cooler temp and start a
    cooling batch. Ask: "Would your crew actually do this instead of the clipboard? What would your
    inspector want to see that's missing?" Also ask which state/county they're in and whether their
