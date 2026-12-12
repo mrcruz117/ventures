@@ -1,5 +1,6 @@
 import { plan, SPEEDS, defaultSetting, SETTINGS } from './engine.js';
 import { manualFor, STATE_NAMES } from './states.js';
+import { crewSummaryEs } from './es.js';
 import { PHASE_FIELDS, MAX_PHASES, inputFrom, planKey, combinedKey, encodePhases, decodePhases } from './phases.js';
 
 export { planKey };
@@ -21,7 +22,7 @@ for (const s of SPEEDS) speedSel.add(new Option(`${s} mph`, s));
 for (const [code, name] of Object.entries(STATE_NAMES)) form.elements.state.add(new Option(name, code));
 speedSel.value = '35';
 
-const FIELDS = ['state', 'setting', 'speed', 'road', 'closure', 'detour', 'walkwayInRoad', 'minorStreet', 'pilotCar', 'encroach', 'side', 'laneWidth', 'shoulderWidth', 'workLength', 'night', 'label', 'company', 'location', 'dates', 'permit', 'phone'];
+const FIELDS = ['state', 'setting', 'speed', 'road', 'closure', 'detour', 'walkwayInRoad', 'minorStreet', 'pilotCar', 'encroach', 'side', 'laneWidth', 'shoulderWidth', 'workLength', 'night', 'label', 'spanish', 'company', 'location', 'dates', 'permit', 'phone'];
 
 function tokens() {
   try { return JSON.parse(localStorage.getItem('coneplan.tokens') || '{}'); } catch { return {}; }
@@ -331,6 +332,13 @@ function sidewalkDiagram(p) {
 
 // ---------- sheet ----------
 
+function esBlock(p) {
+  const es = crewSummaryEs(p);
+  return `<section class="es" lang="es"><h3>Resumen para la cuadrilla</h3>
+    <ul class="es-rows">${es.rows.map(([k, v]) => `<li><span>${esc(k)}</span> <b>${esc(v)}</b></li>`).join('')}</ul>
+    <p class="small">Señales, en el orden en que las ven los conductores: ${es.signs.map(([c, w]) => `<b>${esc(c)}</b> ${esc(w)}`).join(' · ')}</p></section>`;
+}
+
 function sheetHTML(p, man, { idx, n, locked, current }) {
   const i = p.input;
   const notes = man ? [man.line, ...(man.extra ? [man.extra] : []), ...p.notes] : p.notes;
@@ -380,6 +388,7 @@ function sheetHTML(p, man, { idx, n, locked, current }) {
       </table>
       ${p.totalLength ? `<p class="small">Total zone length about ${ft(p.totalLength)}.</p>` : ''}
     </section>
+    ${i.spanish ? esBlock(p) : ''}
     <section>
       <h3>Notes</h3>
       <ul class="notes">${notes.map((n) => `<li>${esc(n)}</li>`).join('')}</ul>

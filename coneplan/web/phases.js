@@ -21,6 +21,7 @@ export function inputFrom(raw) {
     workLength: Number(raw.workLength),
     night: Boolean(raw.night),
     label: String(raw.label || '').slice(0, 40),
+    spanish: Boolean(raw.spanish),
     company: raw.company || '',
     location: raw.location || '',
     dates: raw.dates || '',

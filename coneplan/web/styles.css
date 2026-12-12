@@ -155,3 +155,20 @@ button.print:disabled { opacity: .7; cursor: progress; }
   .phase-page + .phase-page { break-before: page; }
   .sheetcol { display: block; }
 }
+.es-rows { list-style: none; margin: 0 0 4px; padding: 0; display: grid; gap: 2px; font-size: 14px; }
+.es-rows li { display: flex; justify-content: space-between; gap: 10px; border-bottom: 1px solid var(--line); padding: 2px 0; }
+.es .t th { font-weight: 500; }
+@media print {
+  .cols > section.es { grid-column: 1 / -1; }
+  .phase-page:has(section.es) .diagram-wrap .diagram { max-height: 1.5in; }
+  .phase-page:has(section.es) .cols h3 { margin: 3px 0 2px; }
+  .phase-page:has(section.es) .notes { column-count: 4; column-gap: 14px; }
+  .phase-page:has(section.es) .sheet-foot { font-size: 8px; margin-top: 3px; padding-top: 2px; }
+  .es-rows { display: block; column-count: 4; column-gap: 16px; font-size: 9px; }
+  .es-rows li { break-inside: avoid; padding: 1px 0; }
+  .es .small { font-size: 9px; margin: 2px 0 0; }
+}
+.cols > section { min-width: 0; }
+.es-rows li { flex-wrap: wrap; }
+.es-rows b { white-space: nowrap; margin-left: auto; }
+.es .small { overflow-wrap: anywhere; }

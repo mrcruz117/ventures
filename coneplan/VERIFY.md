@@ -45,3 +45,11 @@ Checked 2026-12-11.
 
 To finish: allow the host `mutcd.fhwa.dot.gov` (and `www.in.gov` for Indiana's 11th-ed. Part 6
 copy) in the environment, then read Part 6 and close every "not yet confirmed" line.
+
+## Spanish crew summary (web/es.js)
+
+| Claim | Status | Source |
+|---|---|---|
+| Terms: transición (taper), espacio de protección (buffer space), área de trabajo (work area), transición final (downstream taper), conos o tambores, abanderados (flaggers), pies | **Not reviewed by a native speaker.** "Abanderado" appears in Spanish flagger handbooks (KDOT, NCSU/ARTBA); "espacio de protección" appears near "buffer space" in an OSHA-grant Spanish TTC guide (search excerpt only); "transición" is the usual word but unconfirmed. Each row also prints the English term, and every number and sign code matches the English plan (tested). Marked "beta" in the form. | [ARTBA clearinghouse: Manual de Abanderados](https://workzonesafety.org/publication/flaggers-handbook-manual-de-abanderados-y-banderilleros/), [KDOT flagger handbook](https://ksdot.gov/home/showpublisheddocument/1539/638736535566470000) |
+
+To finish: have a bilingual crew lead read one printed plan with the box checked (5 minutes).

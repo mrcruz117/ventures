@@ -2,6 +2,24 @@
 
 Newest first. Each loop iteration: what shipped, what's next.
 
+## 2026-12-12 — iteration 22
+Shipped
+- Spanish crew summary (beta): "Add a Spanish summary for the crew" checkbox prints "Resumen para
+  la cuadrilla" with taper, buffer, work area, downstream taper, cone spacing, cone/drum count and
+  flaggers, plus sign order by code with distances; sidewalk plans get a pedestrian version. Each
+  row keeps the English term in parentheses. web/es.js + 2 tests (numbers and sign codes match the
+  English plan exactly). Not in the unlock key.
+- Print: with the summary on, it's a full-width four-column band and the diagram prints a little
+  smaller; all 7 layouts × WA/CA/AZ print on one page with and without it (PDF page counts).
+  Phone layout fixed so long values don't clip.
+- Wording not reviewed by a native speaker (official glossaries are blocked here); listed in
+  VERIFY.md with a 5-minute review ask.
+- Siblings all green: COI 54, CrewTalk 83, TempLog 50, Locate 43.
+
+Next
+- More product depth: arrow board / night lighting details, or a "what changed" note per phase.
+- Item 1 (MC's conversations) remains the real next step.
+
 ## 2026-12-12 — iteration 21
 Shipped
 - Phase names: with 2+ phases, an optional "Name of this phase" field (40 chars, e.g. "East half",
