@@ -1,5 +1,20 @@
 # Log (newest first)
 
+## 2026-12-12 — Iteration 15: confined spaces talk (29 talks)
+
+Shipped
+- "Confined Spaces: Attics, Crawlspaces and Vaults" (1926.1202 definitions, 1926.1203(a) competent person identifies spaces, 1926.1204/1209/1211 permit program, attendant, rescue). Written to match OSHA's residential fact sheet (OSHA 3914) and FAQ: most attics with a full door or pull-down stair are not confined spaces; residential spaces are rarely permit-required but can be (extreme heat, exposed live wiring). Adds CO from gas tools and "don't go in after a downed coworker".
+- New activity "Attics, crawlspaces, vaults, tanks"; in electricians' default checklist.
+- The content test caught three cited sections missing from the talk's sources; added them.
+- Library: 29 talks. Static export 148 pages. Tests: 81 passing; e2e green.
+
+Unverified
+- Section titles for 1926.1204, 1926.1209 and 1926.1211 are from memory of Subpart AA's structure (definitions and attendant/rescue terms were confirmed via eCFR search results).
+
+Next
+- Content is ahead of the business. Prefer polish that helps the first ten conversations: e.g., a one-page printable "leave-behind" PDF/flyer (EN/ES) for supply counters with a QR to the free talks.
+- Otherwise idle-check: run tests, look for regressions, keep LOG current.
+
 ## 2026-12-12 — Iteration 14: PPE and lead talks (28 talks)
 
 Shipped

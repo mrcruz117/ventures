@@ -13,6 +13,7 @@ export const MORE_ACTIVITIES = {
   stairs: { en: 'Stairs / changes in level', es: 'Escaleras fijas / cambios de nivel' },
   forklifts: { en: 'Forklifts / telehandlers', es: 'Montacargas / manipuladores telescópicos' },
   old_paint: { en: 'Old paint (buildings before 1978)', es: 'Pintura vieja (edificios antes de 1978)' },
+  confined: { en: 'Attics, crawlspaces, vaults, tanks', es: 'Áticos, espacios bajo el piso, bóvedas, tanques' },
 };
 
 export const MORE_TALKS = [
@@ -686,6 +687,61 @@ export const MORE_TALKS = [
       { label: '29 CFR 1926.62 — Lead (construction)', url: std('1926.62') },
       { label: 'EPA: Lead Renovation, Repair and Painting Program', url: 'https://www.epa.gov/lead/renovation-repair-and-painting-program' },
       { label: '40 CFR 745.85 — Work practice standards (eCFR)', url: 'https://www.ecfr.gov/current/title-40/chapter-I/subchapter-R/part-745/subpart-E/section-745.85' },
+    ],
+  },
+  {
+    slug: 'confined-spaces-attics-crawlspaces',
+    slugEs: 'espacios-confinados-aticos-y-espacios-bajo-el-piso',
+    trades: ['electrical', 'general', 'framing', 'excavation', 'painting'],
+    activities: ['confined', 'heat'],
+    en: {
+      title: 'Confined Spaces: Attics, Crawlspaces and Vaults',
+      summary: 'Most attics are not confined spaces, but some crawlspaces, vaults, pits and tanks are, and a few can kill in minutes. Know which is which before anyone goes in.',
+      why: 'Confined space deaths often involve air that looks and smells normal, and coworkers who go in to help and are overcome too.',
+      points: [
+        'A confined space is big enough to enter, has limited or restricted ways in and out, and is not designed for people to stay in. All three must be true (29 CFR 1926.1202).',
+        'Before work starts, a competent person must identify the confined spaces on the job and which of them are permit-required (1926.1203(a)).',
+        'A permit-required space has, or could have, a hazardous atmosphere, something that could engulf you, a shape that could trap you, or another serious hazard (1926.1202).',
+        'OSHA says an attic with a full-size doorway or stair-type pull-down stairs usually is not a confined space. A crawlspace reached through a small hatch may be one.',
+        'Residential spaces are rarely permit-required, but they can be, for example with extreme attic heat or exposed live wiring. Fumes from spray foam, adhesives or solvents, and engine exhaust from tools near an opening, can also build up.',
+        'Never run gas-powered generators, saws or pumps inside or near the opening of an enclosed space: carbon monoxide has no smell.',
+        'A permit space needs a written permit, air testing, an attendant who stays outside, and a rescue plan before anyone enters (1926.1204, 1926.1209, 1926.1211).',
+        'If someone collapses inside, do not go in after them unless you are trained and equipped for rescue. Call 911 and the rescue team.',
+      ],
+      questions: [
+        'Which spaces on this job are hard to get in and out of?',
+        'What could make the air bad in there: heat, fumes, engines nearby?',
+        'If someone went down in there, how would we get them out without going in?',
+      ],
+    },
+    es: {
+      title: 'Espacios confinados: áticos, espacios bajo el piso y bóvedas',
+      summary: 'La mayoría de los áticos no son espacios confinados, pero algunos espacios bajo el piso, bóvedas, fosas y tanques sí lo son, y unos pocos pueden matar en minutos. Sepa cuál es cuál antes de que alguien entre.',
+      why: 'Las muertes en espacios confinados muchas veces tienen que ver con aire que se ve y huele normal, y con compañeros que entran a ayudar y también se desmayan.',
+      points: [
+        'Un espacio confinado es lo bastante grande para entrar, tiene entradas y salidas limitadas o difíciles, y no está diseñado para que la gente esté ahí. Las tres cosas deben cumplirse (29 CFR 1926.1202).',
+        'Antes de empezar, una persona competente debe identificar los espacios confinados de la obra y cuáles de ellos requieren permiso (1926.1203(a)).',
+        'Un espacio que requiere permiso tiene, o podría tener, aire peligroso, algo que lo podría sepultar, una forma que lo podría atrapar, u otro peligro grave (1926.1202).',
+        'OSHA dice que un ático con puerta de tamaño normal o escalera plegable tipo escalera normalmente no es un espacio confinado. Un espacio bajo el piso al que se entra por una tapa pequeña puede serlo.',
+        'Los espacios en casas rara vez requieren permiso, pero puede pasar, por ejemplo con calor extremo en el ático o cables eléctricos expuestos con corriente. Los vapores de espuma en aerosol, pegamentos o solventes, y el humo de motores cerca de la entrada, también se pueden acumular.',
+        'Nunca use generadores, sierras o bombas de gasolina dentro o cerca de la entrada de un espacio cerrado: el monóxido de carbono no tiene olor.',
+        'Un espacio que requiere permiso necesita un permiso por escrito, pruebas del aire, un vigilante que se quede afuera y un plan de rescate antes de que alguien entre (1926.1204, 1926.1209, 1926.1211).',
+        'Si alguien se desmaya adentro, no entre por él a menos que esté capacitado y equipado para rescate. Llame al 911 y al equipo de rescate.',
+      ],
+      questions: [
+        '¿Qué espacios en esta obra son difíciles para entrar y salir?',
+        '¿Qué podría hacer que el aire se ponga malo ahí: calor, vapores, motores cerca?',
+        'Si alguien se desmaya ahí adentro, ¿cómo lo sacaríamos sin entrar?',
+      ],
+    },
+    sources: [
+      { label: '29 CFR 1926.1202 — Definitions (confined spaces in construction)', url: std('1926.1202') },
+      { label: '29 CFR 1926.1203 — General requirements', url: std('1926.1203') },
+      { label: '29 CFR 1926.1204 — Permit-required confined space program', url: std('1926.1204') },
+      { label: '29 CFR 1926.1209 — Duties of attendants', url: std('1926.1209') },
+      { label: '29 CFR 1926.1211 — Rescue and emergency services', url: std('1926.1211') },
+      { label: 'OSHA Fact Sheet: Confined Spaces in Residential Construction (OSHA 3914)', url: 'https://www.osha.gov/sites/default/files/publications/OSHA3914.pdf' },
+      { label: 'OSHA: Confined Spaces in Construction — FAQ', url: 'https://www.osha.gov/confined-spaces-construction/faq' },
     ],
   },
 ];

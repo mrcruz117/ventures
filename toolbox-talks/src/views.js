@@ -229,7 +229,7 @@ ${error ? `<p class="error">${esc(error)}</p>` : ''}
 const TRADE_ACTIVITIES = {
   general: ['heights', 'ladders', 'scaffold', 'power_tools', 'electrical', 'equipment', 'housekeeping'],
   roofing: ['heights', 'ladders', 'power_tools', 'lifting', 'hot_work', 'powerlines', 'housekeeping'],
-  electrical: ['electrical', 'ladders', 'lifts', 'powerlines', 'power_tools', 'heights', 'trenching'],
+  electrical: ['electrical', 'ladders', 'lifts', 'powerlines', 'power_tools', 'confined', 'trenching'],
   landscaping: ['mowing', 'trenching', 'equipment', 'chemicals', 'lifting', 'noise_dust', 'powerlines'],
   concrete: ['concrete_pour', 'concrete_cutting', 'trenching', 'equipment', 'lifting', 'chemicals', 'scaffold'],
   framing: ['power_tools', 'heights', 'ladders', 'scaffold', 'lifting', 'housekeeping', 'forklifts'],
