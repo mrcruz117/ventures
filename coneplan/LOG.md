@@ -2,6 +2,15 @@
 
 Newest first. Each loop iteration: what shipped, what's next.
 
+## 2026-12-12 — iteration 26
+Shipped
+- Landing page "What you get" section under the builder: one printed page, work that moves
+  (phases), your state's manual (20 states named from cited sources, the rest get a reminder),
+  Spanish crew summary (beta), and the price line ($29 per plan, preview free). Hidden in print;
+  no sideways scroll at 390px. Copy checked against what's built.
+- npm test 26/26, e2e 7/7, go test ok.
+- Siblings all green: COI 56, CrewTalk 83, TempLog 50, Locate 49.
+
 ## 2026-12-12 — iteration 25
 Shipped
 - Phase sheets 2+ say what changed from the phase before ("Changes from phase 1: left side instead

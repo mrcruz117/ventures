@@ -174,3 +174,10 @@ button.print:disabled { opacity: .7; cursor: progress; }
 .es .small { overflow-wrap: anywhere; }
 .meta.changes { font-weight: 600; color: var(--accent-ink); }
 @media print { .meta.changes { color: #000; margin-top: 0; font-size: 9px; line-height: 1.2; } .phase-page:has(.changes) .titleblock { margin: 3px 0; } }
+.features { margin: 32px 0 8px; }
+.features h2 { margin: 0 0 12px; }
+.feature-grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.feature-grid > div { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+.feature-grid h3 { margin: 0 0 6px; font-size: 16px; }
+.feature-grid p { margin: 0; color: var(--ink2); font-size: 14px; }
+.beta { font: 700 10px var(--font); text-transform: uppercase; letter-spacing: .06em; background: var(--accent); color: #fff; border-radius: 4px; padding: 1px 5px; vertical-align: 2px; }
