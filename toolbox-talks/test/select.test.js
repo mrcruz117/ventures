@@ -26,3 +26,10 @@ test('deterministic order', () => {
   const b = recommend({ trade: 'general', activities: [] }).map((r) => r.talk.slug);
   assert.deepEqual(a, b);
 });
+
+test('with no work selected, this month\'s picks for the trade lead', () => {
+  const r = recommend({ trade: 'roofing', seasonal: ['cold-stress', 'ladder-safety'] });
+  assert.ok(['cold-stress', 'ladder-safety'].includes(r[0].talk.slug));
+  // Matching this week's work still beats the seasonal nudge.
+  assert.equal(recommend({ trade: 'excavation', activities: ['trenching'], seasonal: ['cold-stress'] })[0].talk.slug, 'trenching-and-excavation');
+});

@@ -103,7 +103,7 @@ export function createApp({ db = openDb(), env = process.env, fetchImpl = fetch 
     if (!name) return send(res, 400, V.startPage({ error: 'Company name is required.' }));
     const trade = TRADES[f.get('trade')] ? f.get('trade') : 'general';
     const c = db.createCompany({ name, email: clean(f.get('email'), 200), trade });
-    redirect(res, `/app?trade=${trade}&welcome=1`, { 'set-cookie': cookieFor(req, c.admin_token) });
+    redirect(res, `/app?trade=${trade}&welcome=1&go=1`, { 'set-cookie': cookieFor(req, c.admin_token) });
   });
   on('GET', '/a/([A-Za-z0-9_-]+)', (req, res, [tok]) => {
     const c = db.companyByToken(tok);
@@ -178,9 +178,9 @@ export function createApp({ db = openDb(), env = process.env, fetchImpl = fetch 
     const trade = TRADES[u.searchParams.get('trade')] ? u.searchParams.get('trade') : company.trade || 'general';
     const activities = u.searchParams.getAll('a').filter((a) => ACTIVITIES[a]);
     const wantRecs = u.searchParams.has('go') || activities.length > 0;
-    const recs = wantRecs ? recommend({ trade, activities, recentSlugs: all.map((m) => m.talk_slug) }) : null;
+    const recs = wantRecs ? recommend({ trade, activities, recentSlugs: all.map((m) => m.talk_slug), seasonal: MONTHS[new Date().getUTCMonth()].slugs }) : null;
     const last = all[0];
-    const notice = u.searchParams.has('welcome') ? 'Account created. Save your login link below.' : u.searchParams.has('upgraded') ? 'Thanks! Your plan will update as soon as Stripe confirms payment.' : '';
+    const notice = u.searchParams.has('welcome') ? 'Account created. Save your login link below, then pick this week\'s talk and create your first meeting.' : u.searchParams.has('upgraded') ? 'Thanks! Your plan will update as soon as Stripe confirms payment.' : '';
     send(res, 200, V.dashboard({
       company, flags, notice,
       meetings: flags.limited ? all.slice(0, FREE_MEETING_LIMIT) : all,
@@ -225,6 +225,15 @@ export function createApp({ db = openDb(), env = process.env, fetchImpl = fetch 
     const signUrl = `${baseUrlOf(req)}/s/${m.sign_code}`;
     const qrSvg = await QRCode.toString(signUrl, { type: 'svg', margin: 1, errorCorrectionLevel: 'M' });
     send(res, 200, V.meetingPage({ meeting: m, talk: talkOf(m), signatures: db.signatures(m.id), signUrl, qrSvg, photos: db.photoCount(m.id), company }));
+  }));
+
+  on('POST', '/app/meetings/(\\d+)/edit', authed(async (req, res, [id], company) => {
+    const m = ownMeeting(company, id, req);
+    if (!m) return notFound(res);
+    const f = new URLSearchParams(await readBody(req, 5_000));
+    const date = /^\d{4}-\d{2}-\d{2}$/.test(f.get('date') || '') ? f.get('date') : m.meeting_date;
+    db.editMeeting(m.id, { date, site: clean(f.get('site'), 120), leader: clean(f.get('leader'), 80) });
+    redirect(res, `/app/meetings/${m.id}`);
   }));
 
   on('GET', '/app/meetings/(\\d+)/print', authed(async (req, res, [id], company) => {

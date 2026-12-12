@@ -329,3 +329,26 @@ test('a meeting keeps the talk as presented; duplicate sign-ins are ignored', as
   assert.equal((await again.json()).already, true);
   assert.equal(ctx.db.signatures(m.id).length, 1);
 });
+
+test('meeting details can be corrected; the record notes the edit; others cannot edit', async () => {
+  const cookie = await signup(ctx.base, 'Typo Co');
+  const other = await signup(ctx.base, 'Not Mine Co');
+  const { id } = await newMeeting(ctx.base, cookie);
+  const edit = (c, body) => req(ctx.base, `/app/meetings/${id}/edit`, { method: 'POST', cookie: c, ...form(body) });
+  assert.equal((await edit(other, { date: '2026-12-15', site: 'X', leader: 'Y' })).status, 404);
+  assert.equal((await edit(cookie, { date: 'garbage', site: '414 Oak St', leader: 'Luis R.' })).status, 303);
+  const m = ctx.db.meeting(Number(id));
+  assert.equal(m.site, '414 Oak St');
+  assert.equal(m.meeting_date, '2026-12-14'); // bad date keeps the old one
+  assert.ok(m.edited_at);
+  const record = await (await req(ctx.base, `/app/meetings/${id}/record`, { cookie })).text();
+  assert.match(record, /Date, site or leader edited/);
+});
+
+test('signup lands on recommendations', async () => {
+  const r = await req(ctx.base, '/start', { method: 'POST', ...form({ name: 'Funnel Co', trade: 'landscaping' }) });
+  assert.match(r.headers.get('location'), /go=1/);
+  const cookie = r.headers.get('set-cookie').split(';')[0];
+  const dash = await (await req(ctx.base, r.headers.get('location'), { cookie })).text();
+  assert.match(dash, /Recommended talks for this week/);
+});

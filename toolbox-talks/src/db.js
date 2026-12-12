@@ -49,6 +49,7 @@ export function openDb(file = process.env.DB_FILE || 'data/crewtalk.db') {
     db.exec('ALTER TABLE companies ADD COLUMN email_opt_out INTEGER NOT NULL DEFAULT 0');
   }
   if (!cols('meetings').includes('talk_snapshot')) db.exec('ALTER TABLE meetings ADD COLUMN talk_snapshot TEXT');
+  if (!cols('meetings').includes('edited_at')) db.exec('ALTER TABLE meetings ADD COLUMN edited_at TEXT');
   if (!cols('companies').includes('is_demo')) db.exec('ALTER TABLE companies ADD COLUMN is_demo INTEGER NOT NULL DEFAULT 0');
   for (const c of db.prepare('SELECT id FROM companies WHERE unsub_token IS NULL').all()) db.prepare('UPDATE companies SET unsub_token = ? WHERE id = ?').run(token(16), c.id);
 
@@ -106,6 +107,8 @@ export function openDb(file = process.env.DB_FILE || 'data/crewtalk.db') {
     foremen: (companyId) => q('SELECT * FROM foremen WHERE company_id = ? ORDER BY name').all(companyId),
     foremanByToken: (t) => (t ? q('SELECT * FROM foremen WHERE token = ?').get(t) || null : null),
     removeForeman: (companyId, id) => q('DELETE FROM foremen WHERE company_id = ? AND id = ?').run(companyId, id),
+    // Only date, site and leader can change after creation; the talk and signatures never do.
+    editMeeting: (id, { date, site, leader }) => q("UPDATE meetings SET meeting_date = ?, site = ?, leader = ?, edited_at = strftime('%Y-%m-%dT%H:%M:%SZ','now') WHERE id = ?").run(date, site || null, leader || null, id),
     hasSigned: (meetingId, name) => Boolean(q('SELECT 1 FROM signatures WHERE meeting_id = ? AND lower(trim(name)) = lower(trim(?))').get(meetingId, name)),
     addSignature: ({ meetingId, name, lang, signature }) =>
       q('INSERT INTO signatures (meeting_id, name, lang, signature) VALUES (?,?,?,?)').run(meetingId, name, lang, signature),

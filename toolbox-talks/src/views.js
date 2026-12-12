@@ -204,7 +204,7 @@ ${header}
 ${qrSvg ? `<div class="print-qr"><div class="qr">${qrSvg}</div><p><strong>Sign on your phone: scan this code.</strong><br>Firme en su celular: escanee este código.<br><span class="small">${esc(signUrl)}</span></p></div>` : ''}
 ${sigTable}
 <p class="small">By signing, I confirm I attended this safety talk and understood it. / Al firmar, confirmo que asistí a esta charla de seguridad y la entendí.</p>
-${meeting ? `<p class="small">Talk content version ${versionOf(talk)}${meeting.talk_snapshot ? ', saved with this meeting' : ''}. Meeting created ${esc(meeting.created_at)} UTC.</p>` : ''}
+${meeting ? `<p class="small">Talk content version ${versionOf(talk)}${meeting.talk_snapshot ? ', saved with this meeting' : ''}. Meeting created ${esc(meeting.created_at)} UTC.${meeting.edited_at ? ` Date, site or leader edited ${esc(meeting.edited_at)}.` : ''}</p>` : ''}
 ${photos.map((p, i) => `<h2 class="pb">Paper sign-in sheet ${i + 1} / Hoja de firmas en papel</h2><p class="small">Uploaded ${esc(p.created_at)} UTC</p><img class="paper" alt="Paper sign-in sheet ${i + 1}" src="${esc(p.data)}">`).join('')}
 </div>`;
   return layout({ title: `Print: ${talk.en.title}`, body, noindex: true, bodyClass: 'print' });
@@ -331,6 +331,13 @@ export function meetingPage({ meeting, talk, signatures, signUrl, qrSvg, photos 
 <form id="photo-form" data-action="/app/meetings/${meeting.id}/photos"><label class="btn ghost">Take or choose photo<input type="file" accept="image/*" capture="environment" id="photo" hidden></label></form>
 <p class="error" id="photo-err" hidden></p>
 </section>
+<details class="edit"><summary>Fix date, site or leader</summary>
+<form method="post" action="/app/meetings/${meeting.id}/edit" class="form">
+<label>Date <input type="date" name="date" value="${esc(meeting.meeting_date)}" required></label>
+<label>Job site <input name="site" maxlength="120" value="${esc(meeting.site)}"></label>
+<label>Led by <input name="leader" maxlength="80" value="${esc(meeting.leader)}"></label>
+<p class="small">The talk and signatures can't be changed. The record notes when details were edited.</p>
+<button class="btn" type="submit">Save</button></form></details>
 <details><summary>Preview the talk</summary>${talkArticle(talk, 'en', meeting.tailoring, { headingTag: 'h2' })}</details>`;
   return layout({ title: `Meeting — ${talk.en.title}`, body, noindex: true, scripts: ['/static/meeting.js'] });
 }

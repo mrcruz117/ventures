@@ -1,5 +1,18 @@
 # Log (newest first)
 
+## 2026-12-12 — Iteration 11: fix meeting details, smoother first run
+
+Shipped
+- Owner or the foreman who ran a meeting can correct its date, site or leader (bad dates are ignored). The talk and signatures can never change; the record states when details were edited (`meetings.edited_at`, migration included).
+- Signup now lands directly on "Recommended talks for this week" with a prompt to create the first meeting.
+- Recommender gives this month's picks a small boost, so with no work selected the first suggestion is seasonal (cold stress / ladders in December) instead of alphabetical. Matching the week's work still wins.
+- Tests: 76 passing; e2e green at both widths.
+
+Next
+- More talks: confined spaces (attics/crawlspaces), lead in renovation (EPA RRP + 1926.62), PPE overview, distracted work.
+- The product is feature-complete for a first launch; most remaining value is in NEEDS-YOU (safety + Spanish review, domain, Stripe, hosting). Keep iterations small: content accuracy, polish, and SEO pages.
+- Pre-launch checklist doc for MC: exact steps from `git clone` to live on Fly.io with Stripe in test mode.
+
 ## 2026-12-11 — Iteration 10: audit-proof records, faster weekly sign-in
 
 Shipped
