@@ -1,5 +1,22 @@
 # Log (newest first)
 
+## 2026-12-12 · Iteration 19: security/robustness review
+
+Reviewed src/app.js (auth scoping, input validation, file handling, static serving). Fixed:
+- **Malformed cookie → every API call 500.** Any other script on the domain setting a cookie with
+  bad percent-encoding would have broken the app for that visitor. Cookie parsing now tolerates it.
+- Malformed URL path returned 500; now 400.
+- Login timing: unknown emails now cost the same password-hash work, so response time doesn't
+  reveal which emails have accounts.
+- PDF parsing has a timeout (`EXTRACT_TIMEOUT_MS`, default 15 s) so a pathological upload can't
+  tie up a request indefinitely.
+Checked and fine: every vendor/cert/doc/project query is scoped by account; path traversal blocked
+(403/404); upload tokens never exposed outside authenticated responses; filenames sanitized before
+use in Content-Disposition; CSV export neutralises formula injection; owner-only routes enforced.
+Known, accepted: PDFs are served inline as application/pdf with nosniff (no sandbox CSP, which can
+break browser PDF viewers).
+Tests: 52 unit/API + e2e (desktop/390px); all passing.
+
 ## 2026-12-12 · Iteration 18: operator stats, property-manager page
 
 Shipped

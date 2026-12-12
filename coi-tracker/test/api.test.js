@@ -578,3 +578,20 @@ test('bulk actions and vendor merge', async () => {
     assert.equal((await call('GET', '/api/vendors')).json.vendors.length, 0);
   } finally { close(); }
 });
+
+test('robustness: malformed cookies and URLs do not break requests', async () => {
+  const { call, server, close } = await start();
+  const base = `http://127.0.0.1:${server.address().port}`;
+  try {
+    await call('POST', '/api/signup', { email: 'gc@example.com', password: 'longenough' });
+    const sid = (await call('GET', '/api/me')).status === 200;
+    assert.ok(sid);
+    // a third-party cookie with a bad percent-encoding must not cause a 500
+    const r = await fetch(base + '/api/config', { headers: { cookie: 'tracker=%E0%A4%A; other=1' } });
+    assert.equal(r.status, 200);
+    const me = await fetch(base + '/api/me', { headers: { cookie: 'tracker=%E0%A4%A' } });
+    assert.equal(me.status, 401);
+    assert.equal((await fetch(base + '/%E0%A4%A')).status, 400);
+    assert.equal((await fetch(base + '/..%2f..%2fpackage.json')).status, 403);
+  } finally { close(); }
+});

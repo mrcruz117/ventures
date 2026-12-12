@@ -104,3 +104,9 @@ test('nothing after Description of Operations is read as coverage', () => {
   assert.equal(f.gl_occ, undefined);
   assert.equal(f.gl_exp, undefined);
 });
+
+test('withTimeout rejects a hung parse and passes through a fast one', async () => {
+  const { withTimeout } = await import('../src/extract.js');
+  await assert.rejects(withTimeout(new Promise(() => {}), 20), /timeout/);
+  assert.equal(await withTimeout(Promise.resolve(7), 20), 7);
+});

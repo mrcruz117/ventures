@@ -175,10 +175,17 @@ export function fieldsFromItems(items) {
 const CORE = ['insured', 'gl_exp', 'gl_occ', 'gl_agg'];
 
 /** Extract fields from a PDF buffer. Returns { fields, method, found, missingCore, textChars }. */
+/** Reject if the promise doesn't settle in time (a pathological PDF must not tie up a request). */
+export function withTimeout(promise, ms) {
+  let timer;
+  const t = new Promise((_, rej) => { timer = setTimeout(() => rej(new Error('timeout')), ms); });
+  return Promise.race([promise, t]).finally(() => clearTimeout(timer));
+}
+export const EXTRACT_TIMEOUT_MS = Number(process.env.EXTRACT_TIMEOUT_MS || 15000);
 export async function extractPdf(buf) {
   let items, formFields;
   try {
-    ({ items, formFields } = await pdfItems(buf));
+    ({ items, formFields } = await withTimeout(pdfItems(buf), EXTRACT_TIMEOUT_MS));
   } catch (e) {
     return { fields: {}, method: 'none', found: 0, missingCore: CORE, textChars: 0, error: 'Could not read this PDF.' };
   }

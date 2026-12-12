@@ -18,6 +18,7 @@ class HttpError extends Error { constructor(status, msg) { super(msg); this.stat
 function hashPw(pw, salt = crypto.randomBytes(16).toString('hex')) {
   return salt + ':' + crypto.scryptSync(pw, salt, 32).toString('hex');
 }
+const DUMMY_HASH = hashPw('not-a-real-password');
 function checkPw(pw, stored) {
   const [salt, h] = stored.split(':');
   const a = Buffer.from(hashPw(pw, salt).split(':')[1], 'hex');
@@ -38,7 +39,8 @@ async function readJson(req) {
   try { return JSON.parse(b.toString('utf8')); } catch { throw new HttpError(400, 'Bad JSON'); }
 }
 function cookies(req) {
-  return Object.fromEntries((req.headers.cookie || '').split(';').map(c => c.trim().split('=')).filter(a => a[0]).map(([k, ...v]) => [k, decodeURIComponent(v.join('='))]));
+  const dec = s => { try { return decodeURIComponent(s); } catch { return s; } };
+  return Object.fromEntries((req.headers.cookie || '').split(';').map(c => c.trim().split('=')).filter(a => a[0]).map(([k, ...v]) => [k, dec(v.join('='))]));
 }
 const isPdf = buf => buf.length > 8 && buf.subarray(0, 1024).toString('latin1').includes('%PDF-');
 
@@ -188,6 +190,8 @@ export function createApp({ db, today = () => new Date().toISOString().slice(0, 
     const keys = ['login-ip:' + clientIp(req), 'login-email:' + e];
     if (tooMany(keys[0], 30, 15 * 60_000) || tooMany(keys[1], 10, 15 * 60_000)) throw new HttpError(429, 'Too many failed attempts. Wait 15 minutes and try again.');
     const u = q.userByEmail.get(e);
+    // Same work whether or not the email exists, so response time doesn't reveal accounts.
+    if (!u) checkPw(String(password || ''), DUMMY_HASH);
     if (!u || !checkPw(String(password || ''), u.pw_hash)) { keys.forEach(hitLimit); throw new HttpError(401, 'Wrong email or password.'); }
     startSession(res, u);
     return { ok: true };
@@ -669,7 +673,8 @@ export function createApp({ db, today = () => new Date().toISOString().slice(0, 
   });
 
   function serveStatic(req, res, pathname) {
-    let p = decodeURIComponent(pathname);
+    let p;
+    try { p = decodeURIComponent(pathname); } catch { res.writeHead(400); return res.end('Bad request'); }
     if (/^\/u\/[\w-]+$/.test(p)) p = '/upload.html';
     if (p.endsWith('/')) p += 'index.html';
     const file = path.resolve(WEB, '.' + p);
