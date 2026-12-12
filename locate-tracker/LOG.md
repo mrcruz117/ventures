@@ -1,5 +1,11 @@
 # Locate Tracker: log (newest first)
 
+## 2026-12-12: iteration 34, parser check against Gopher State's sample
+- Gopher State One Call's excavator copy shows "Legal Start Date and Time: 01/12/2023 9:30 AM"; test
+  added, parser already handled it. Texas811 and others publish no sample text that search can reach.
+- Parser tuning is now blocked on real ticket emails (LAUNCH.md asks MC to collect one).
+- Tests: 65 unit/server/page.
+
 ## 2026-12-12: iteration 33, paste parser vs a real published format
 Shipped:
 - MISS DIG 811 publishes a plain-text ticket sample ("TICKET NO= ...", "REQUEST DATE= 2026-03-09T15:20:59-04:00",

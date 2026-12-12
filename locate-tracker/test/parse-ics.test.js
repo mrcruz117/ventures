@@ -115,3 +115,9 @@ test('state from "City, ST zip" and center names; USA North is CA or NV', () => 
   assert.equal(parseTicket('Ticket Number: 123456\nAddress: 1 A St, Columbus, OH 43004').state, 'OH');
   assert.equal(parseTicket('Ticket: 123456\nState: constructor').state, undefined);
 });
+
+test('Gopher State style "Legal Start Date and Time" line', () => {
+  const p = parseTicket('Gopher State One Call\nTicket Number: 230101234\nLegal Start Date and Time: 01/12/2023 9:30 AM');
+  assert.equal(p.state, 'MN');
+  assert.equal(p.printedStart, '2023-01-12T09:30');
+});
