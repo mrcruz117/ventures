@@ -760,7 +760,7 @@ export const STATES = {
     name: 'Missouri',
     slug: 'missouri',
     center: 'Missouri One Call System',
-    centerUrl: 'https://epg.modot.org/index.php/Category:142_Missouri_One_Call_System',
+    centerUrl: 'https://www.mo1call.com/',
     tz: 'America/Chicago',
     holidays: CAUTIOUS_HOLIDAYS,
     wait: {
@@ -1041,7 +1041,7 @@ export const STATES = {
     name: 'Louisiana',
     slug: 'louisiana',
     center: 'Louisiana 811',
-    centerUrl: null,
+    centerUrl: 'https://www.laonecall.com/',
     tz: 'America/Chicago',
     holidays: CAUTIOUS_HOLIDAYS,
     wait: {
@@ -1080,7 +1080,7 @@ export const STATES = {
     name: 'Kentucky',
     slug: 'kentucky',
     center: 'Kentucky 811',
-    centerUrl: null,
+    centerUrl: 'https://kentucky811.org/',
     tz: 'America/New_York',
     holidays: CAUTIOUS_HOLIDAYS,
     wait: {
@@ -1190,6 +1190,70 @@ export const STATES = {
       sources: [{ title: 'OAR 952-001-0010 definitions (Cornell LII copy)', url: 'https://www.law.cornell.edu/regulations/oregon/Or-Admin-Code-SS-952-001-0010' }],
     },
     conflicts: ['Ticket life: 45 days (rule) vs 30 days (2025 rulemaking, adoption not confirmed). The calculator uses 30.'],
+  },
+  IA: {
+    code: 'IA',
+    name: 'Iowa',
+    slug: 'iowa',
+    center: 'Iowa One Call',
+    centerUrl: 'https://iowaonecall.com/',
+    tz: 'America/Chicago',
+    holidays: CAUTIOUS_HOLIDAYS,
+    wait: {
+      kind: 'businessHours', n: 48, status: 'excerpt',
+      text: 'Give notice at least 48 hours before excavation, excluding Saturdays, Sundays and legal holidays.',
+      sources: [
+        { title: 'Iowa Code § 480.4 (2025, legis.iowa.gov)', url: 'https://www.legis.iowa.gov/docs/code/2025/480.4.pdf' },
+        { title: 'Iowa One Call', url: 'https://iowaonecall.com/?p=25438' },
+      ],
+    },
+    maxAdvance: { status: 'unverified', text: 'Not yet verified.', sources: [] },
+    life: {
+      kind: 'calendarDays', n: 20, from: 'notified', status: 'conflict',
+      text: 'Iowa One Call\'s site says a ticket is valid for 20 calendar days from the call; its 2024 excavator manual and the Iowa Utilities Commission say 25 days. This tool uses 20 until the current statute is checked.',
+      sources: [
+        { title: 'Iowa One Call', url: 'https://iowaonecall.com/?p=25438' },
+        { title: 'Iowa One Call excavator manual (2024)', url: 'https://iowaonecall.com/wp-content/uploads/2024/08/iaoc-excavator-manual-2024.pdf' },
+        { title: 'Iowa Utilities Commission: One Call', url: 'https://iub.iowa.gov/customer-assistance/one-call' },
+      ],
+    },
+    renew: { kind: 'byExpiry', status: 'unverified', text: 'Renewal timing not yet verified.', sources: [] },
+    positiveResponse: { status: 'unverified', text: 'Not yet verified for Iowa.', sources: [] },
+    tolerance: {
+      status: 'excerpt',
+      text: '18 inches on either side of the markings. Hand dig or vacuum excavate inside it to expose the facility.',
+      sources: [{ title: 'Iowa One Call', url: 'https://iowaonecall.com/?p=25438' }],
+    },
+    conflicts: ['Ticket life: 20 calendar days (Iowa One Call site) vs 25 days (2024 manual, Iowa Utilities Commission). The calculator uses 20.'],
+  },
+
+  KS: {
+    code: 'KS',
+    name: 'Kansas',
+    slug: 'kansas',
+    center: 'Kansas 811',
+    centerUrl: null,
+    tz: 'America/Chicago',
+    holidays: CAUTIOUS_HOLIDAYS,
+    wait: {
+      kind: 'fullWorkingDays', n: 2, excludeNoticeDay: true, status: 'excerpt',
+      text: 'Give notice at least 2 full working days, and no more than 15 calendar days, before excavating (per a 2017 federal summary of K.S.A. 66-1804).',
+      sources: [{ title: 'PHMSA Kansas state law summary (2017)', url: 'https://primis.phmsa.dot.gov/comm/StateDamagePrevention/State%20DP%20Law%20Summary/Kansas%20State_DP_Law_Summary_%2020170807.pdf' }],
+    },
+    maxAdvance: {
+      kind: 'calendarDays', n: 15, status: 'excerpt',
+      text: 'No more than 15 calendar days before excavating.',
+      sources: [{ title: 'PHMSA Kansas state law summary (2017)', url: 'https://primis.phmsa.dot.gov/comm/StateDamagePrevention/State%20DP%20Law%20Summary/Kansas%20State_DP_Law_Summary_%2020170807.pdf' }],
+    },
+    life: {
+      kind: 'calendarDays', n: 15, from: 'notified', status: 'excerpt',
+      text: 'Ticket life of 15 days (K.S.A. 66-1804(c), per a 2017 federal summary).',
+      sources: [{ title: 'PHMSA Kansas state law summary (2017)', url: 'https://primis.phmsa.dot.gov/comm/StateDamagePrevention/State%20DP%20Law%20Summary/Kansas%20State_DP_Law_Summary_%2020170807.pdf' }],
+    },
+    renew: { kind: 'byExpiry', status: 'unverified', text: 'Renewal timing not yet verified.', sources: [] },
+    positiveResponse: { status: 'unverified', text: 'Not yet verified for Kansas.', sources: [] },
+    tolerance: { status: 'unverified', text: 'Not yet verified for Kansas.', sources: [] },
+    conflicts: [],
   },
 };
 

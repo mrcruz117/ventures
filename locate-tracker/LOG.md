@@ -1,5 +1,20 @@
 # Locate Tracker: log (newest first)
 
+## 2026-12-12: iteration 11, 30 states, center links
+Shipped:
+- Center web addresses confirmed from search sources: Louisiana laonecall.com (LA Secretary of
+  State page), Kentucky kentucky811.org (KYTC card), Missouri mo1call.com, New Jersey nj1-call.org,
+  Illinois illinois1call.com (one-call directories). Alabama and Kansas still have no link (unconfirmed).
+- Added Iowa (48 business hours; life 20 vs 25 days disputed, uses 20; 18-inch zone) and Kansas
+  (2 full working days to 15 calendar days; 15-day life; from a 2017 federal summary only).
+- Utah and Nevada searches returned nothing usable; not added yet.
+- Tests: 37 unit/server, 84 Playwright checks, all passing.
+
+Next:
+- Utah, Nevada (retry with other queries), AR, MS, CT, NM, NE, ID, MT, NH, ME, VT, RI, DE, WV,
+  SD, ND, WY, AK, HI.
+- Open rule items (renewal timing, positive response, tolerance zones, holidays).
+
 ## 2026-12-12: launch kit
 - Wrote LAUNCH.md for MC: who pays (fence, irrigation, pool, small plumbing/excavation crews with
   several open tickets), where to find the first ten without ads, three message drafts, a five-question

@@ -215,3 +215,10 @@ test('AL, LA, KY, OK, OR', () => {
   assert.equal(ymd(ok.lastValidDay), '2026-03-17'); // start Wed Mar 4 10:00 -> day 1
   assert.equal(ymd(d('OR', '2026-03-02T10:00').lastValidDay), '2026-03-31');
 });
+
+test('IA, KS', () => {
+  assert.equal(ymdhm(d('IA', '2026-03-06T15:00').start), '2026-03-10T15:00');
+  assert.equal(ymd(d('IA', '2026-03-02T10:00').lastValidDay), '2026-03-21');
+  assert.equal(ymd(d('KS', '2026-03-02T10:00').start), '2026-03-05');
+  assert.equal(ymd(d('KS', '2026-03-02T10:00').lastValidDay), '2026-03-16');
+});
