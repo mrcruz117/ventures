@@ -67,6 +67,15 @@ export function createApp({ dbPath = ':memory:', env = process.env, now = () => 
     res.setHeader('Set-Cookie', cookie('flash', '', 0));
     try { return JSON.parse(c); } catch { return null; }
   }
+  // Client IP for rate limits. With TRUST_PROXY=1 (only behind a proxy you control), use the last
+  // address the proxy appended to X-Forwarded-For; otherwise the socket address.
+  const clientIp = (req) => {
+    if (env.TRUST_PROXY === '1') {
+      const xff = String(req.headers['x-forwarded-for'] || '').split(',').map((x) => x.trim()).filter(Boolean);
+      if (xff.length) return xff[xff.length - 1];
+    }
+    return req.socket.remoteAddress || '';
+  };
   // Password guessing guard: 10 failed logins per IP per 15 minutes.
   const loginFails = new Map();
   const tooManyLogins = (ip, t) => { const m = loginFails.get(ip); return !!m && t - m.since < 900_000 && m.n >= 10; };
@@ -148,7 +157,7 @@ export function createApp({ dbPath = ':memory:', env = process.env, now = () => 
         if (path === '/signup' && f.agree !== '1') throw new Error('Please accept the terms to continue');
         if (path === '/signup') userId = db.createUser(f.email, f.password, f.name, f.tz, t).userId;
         else {
-          const ip = req.socket.remoteAddress || '';
+          const ip = clientIp(req);
           if (tooManyLogins(ip, t)) throw new Error('Too many attempts. Try again in 15 minutes.');
           const u = db.login(f.email, f.password);
           if (!u) { recordLoginFail(ip, t); throw new Error('Wrong email or password'); }
@@ -239,7 +248,7 @@ export function createApp({ dbPath = ':memory:', env = process.env, now = () => 
     // Kitchen (staff) area: /k/:token/...
     let km;
     if ((km = /^\/k\/([\w-]+)(\/.*)?$/.exec(path))) {
-      const ip = req.socket.remoteAddress || '';
+      const ip = clientIp(req);
       if (tooManyMisses(ip, t)) return send(res, 429, 'Too many attempts. Try again in a few minutes.', { 'Content-Type': 'text/plain' });
       let loc = db.locationByToken(km[1]);
       if (!loc) { recordMiss(ip, t); return notFound(res); }

@@ -411,3 +411,11 @@ test('hardening: bad Host header, CSV formulas, login attempts limited', async (
   assert.equal(r.status, 400);
   assert.match(r.text, /Too many attempts/);
 });
+
+test('TRUST_PROXY: rate limit keys on forwarded client IP', async () => {
+  const s = await start({ env: { TRUST_PROXY: '1' } });
+  const hit = (ip) => fetch(`${s.base}/k/NOPE0000`, { headers: { 'x-forwarded-for': `9.9.9.9, ${ip}` } }).then((r) => r.status);
+  for (let i = 0; i < 30; i++) await hit('1.1.1.1');
+  assert.equal(await hit('1.1.1.1'), 429);
+  assert.equal(await hit('2.2.2.2'), 404, 'other clients behind the same proxy are not blocked');
+});

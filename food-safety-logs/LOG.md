@@ -1,5 +1,12 @@
 # Build log (newest first)
 
+## 2026-12-12 · Iteration 14: TRUST_PROXY
+
+- `TRUST_PROXY=1` makes rate limits (kitchen codes, logins) use the client IP from `X-Forwarded-For`
+  (last hop), so one abusive client behind the host's proxy doesn't lock out everyone. Off by default.
+  README checklist updated. Tests: 46 + e2e.
+- Holding pattern continues until MC weighs in (LAUNCH.md, NEEDS-YOU #11).
+
 ## 2026-12-12 · Iteration 13: security pass
 
 Shipped
