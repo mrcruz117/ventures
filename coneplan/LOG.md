@@ -2,6 +2,13 @@
 
 Newest first. Each loop iteration: what shipped, what's next.
 
+## 2026-12-12 — iteration 30 (check only)
+- Searched Utah and Connecticut: neither confirmed from an official source (Utah: only third-party trackers
+  saying "state supplement"; Connecticut: no 11th-edition adoption notice found). Not added.
+- State searches are now mostly coming back unconfirmed; the remaining 27 need the official sites, which
+  this environment blocks. Next ticks: stop spending searches on states unless a new lead appears.
+- Siblings all green: COI 64, CrewTalk 83, TempLog 50, Locate 64. All four have a next run booked.
+
 ## 2026-12-12 — iteration 29
 Shipped
 - Print check now also covers Missouri, Massachusetts and Maryland (the longest state notes):
