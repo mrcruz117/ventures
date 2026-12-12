@@ -143,7 +143,7 @@ try {
     const p = await browser.newPage({ viewport: { width: 1300, height: 900 } });
     const over = [];
     for (const extra of ['', 'spanish=1&']) {
-      for (const st of ['WA', 'CA', 'AZ']) {
+      for (const st of ['WA', 'CA', 'AZ', 'MO', 'MA', 'MD']) {
         for (const [name, q] of Object.entries(LAYOUTS)) {
           await p.emulateMedia({ media: 'screen' });
           await p.goto('about:blank');

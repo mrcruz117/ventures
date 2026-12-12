@@ -2,6 +2,18 @@
 
 Newest first. Each loop iteration: what shipped, what's next.
 
+## 2026-12-12 — iteration 29
+Shipped
+- Print check now also covers Missouri, Massachusetts and Maryland (the longest state notes):
+  7 layouts x 6 states x plain/Spanish = 84 plans, all one page. e2e 7/7, npm test 26/26, go test ok.
+
+Not added (sources not good enough yet)
+- Kentucky: amendment to 603 KAR 5:050 adopting the newest MUTCD found only as proposed; no final effective date.
+- Louisiana: DOTD manuals page lists an "Authorization For 11th Edition MUTCD" letter, but its contents
+  (national vs. supplement) weren't readable; third-party tracker says state supplement.
+
+Siblings all green: COI 62, CrewTalk 83, TempLog 50, Locate 60. All four have a next run booked.
+
 ## 2026-12-12 — iteration 28
 Shipped
 - State picker: South Carolina (national 11th ed., SCDOT ED-19, effective Jan 1, 2026) and Missouri
