@@ -362,13 +362,13 @@ export function createApp({ db, today = () => new Date().toISOString().slice(0, 
     const existing = new Set(q.vendors.all(acct.id).map(v => v.name.toLowerCase()));
     const lim = limitsFor(acct).vendors;
     let count = q.vendorCount.get(acct.id).n, added = 0, skipped = 0, certs = 0, overLimit = 0;
-    const ins = db.prepare('INSERT INTO vendors (account_id, name, contact, email, trade, notes) VALUES (?, ?, ?, ?, ?, ?)');
+    const ins = db.prepare('INSERT INTO vendors (account_id, name, contact, email, trade, notes, lang) VALUES (?, ?, ?, ?, ?, ?, ?)');
     db.exec('BEGIN');
     try {
       for (const r of rows) {
         if (existing.has(r.name.toLowerCase())) { skipped++; continue; }
         if (lim != null && count >= lim) { overLimit++; continue; }
-        const id = Number(ins.run(acct.id, r.name.slice(0, 120), r.contact.slice(0, 120), r.email.slice(0, 200), r.trade.slice(0, 80), r.notes.slice(0, 2000)).lastInsertRowid);
+        const id = Number(ins.run(acct.id, r.name.slice(0, 120), r.contact.slice(0, 120), r.email.slice(0, 200), r.trade.slice(0, 80), r.notes.slice(0, 2000), r.lang).lastInsertRowid);
         existing.add(r.name.toLowerCase()); count++; added++;
         if (r.fields) { saveCert(acct, id, r.fields, 'import', null, null); certs++; }
       }
@@ -640,10 +640,10 @@ export function createApp({ db, today = () => new Date().toISOString().slice(0, 
   route('GET', '/api/export.csv', true, (req, res, acct) => {
     const cols = ['insured', 'gl_exp', 'gl_occ', 'gl_agg', 'gl_addl', 'gl_subr', 'auto_exp', 'auto_csl', 'umb_exp', 'umb_occ', 'wc_exp', 'wc_el'];
     const esc = v => { const s = v == null ? '' : String(v); return /[",\n]/.test(s) || /^[=+\-@]/.test(s) ? '"' + s.replace(/^([=+\-@])/, "'$1").replace(/"/g, '""') + '"' : s; };
-    const rows = [['Vendor', 'Contact', 'Email', 'Trade', 'Status', 'Next expiration', 'Issues', ...cols.map(c => FIELD_LABELS[c])]];
+    const rows = [['Vendor', 'Contact', 'Email', 'Trade', 'Language', 'Status', 'Next expiration', 'Issues', ...cols.map(c => FIELD_LABELS[c])]];
     for (const v of q.vendors.all(acct.id).map(v => vendorView(v, acct))) {
       const f = v.cert?.fields || {};
-      rows.push([v.name, v.contact, v.email, v.trade, STATUS_LABEL[v.status], fmtDate(v.nextExpiry), v.issues.filter(i => i.level !== 'note').map(i => i.msg).join(' | '), ...cols.map(c => f[c])]);
+      rows.push([v.name, v.contact, v.email, v.trade, v.lang === 'es' ? 'Spanish' : 'English', STATUS_LABEL[v.status], fmtDate(v.nextExpiry), v.issues.filter(i => i.level !== 'note').map(i => i.msg).join(' | '), ...cols.map(c => f[c])]);
     }
     res.writeHead(200, { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': 'attachment; filename="coi-status.csv"' });
     res.end(rows.map(r => r.map(esc).join(',')).join('\n') + '\n');

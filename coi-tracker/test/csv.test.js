@@ -16,3 +16,8 @@ test('vendorsFromCsv maps common header spellings and reports bad dates', () => 
   assert.ok(errors.some(e => /not a date/.test(e)));
   assert.ok(errors.some(e => /Row 4: no vendor name/.test(e)));
 });
+
+test('language column: Spanish/Español/es map to es, anything else to en', () => {
+  const { vendors } = vendorsFromCsv('Vendor,Language\nA,Spanish\nB,Español\nC,es\nD,English\nE,\n');
+  assert.deepEqual(vendors.map(v => v.lang), ['es', 'es', 'es', 'en', 'en']);
+});

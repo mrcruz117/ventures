@@ -210,6 +210,7 @@ test('CSV import: template, round trip from export, dedupe, free limit', async (
     await call('POST', '/api/signup', { email: 'b@example.com', password: 'longenough' });
     const r2 = (await call('POST', '/api/vendors/import', csv, { 'content-type': 'text/csv' })).json;
     assert.equal(r2.added, 2);
+    assert.match(csv, /,Language,/);
     const again = (await call('GET', '/api/vendors')).json.vendors.find(v => v.name === 'Example Electric LLC');
     assert.equal(again.cert.fields.gl_occ, 1000000);
     assert.equal(again.cert.fields.wc_exp, '2027-03-01');
@@ -625,5 +626,12 @@ test('vendor language: saved, used by upload page info and upload results', asyn
     assert.ok(es.issues.some(i => /se requiere/.test(i)));
     const en = await (await fetch(`${base}/api/upload/${tok}`, { method: 'POST', headers: { 'content-type': 'application/pdf' }, body: pdf('low-limits.pdf') })).json();
     assert.ok(en.issues.some(i => /you require/.test(i)));
+    // CSV round trip keeps the language
+    const csv = (await call('GET', '/api/export.csv')).json;
+    assert.match(csv, /Pintura Rápida,,,,Spanish,/);
+    await call('POST', '/api/logout');
+    await call('POST', '/api/signup', { email: 'other@example.com', password: 'longenough' });
+    await call('POST', '/api/vendors/import', csv, { 'content-type': 'text/csv' });
+    assert.equal((await call('GET', '/api/vendors')).json.vendors[0].lang, 'es');
   } finally { close(); }
 });

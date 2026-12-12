@@ -1,5 +1,14 @@
 # Log (newest first)
 
+## 2026-12-12 · Iteration 32: language in CSV, Spanish note on letter tool
+
+- No new input from MC.
+- CSV export has a Language column (English/Spanish); import reads "Language"/"Lang"/"Idioma"
+  (Spanish/Español/es → Spanish). Round trip tested across accounts.
+- Free letter generator: description and a short Spanish note say it can write the email in
+  Spanish (with insurance terms also in English for the agent).
+- Tests: 62 unit/API + e2e; all passing.
+
 ## 2026-12-12 · Iteration 31: Spanish for the vendor-facing side
 
 - No new input from MC.

@@ -28,6 +28,7 @@ const HEADER = {
   email: ['email', 'contactemail', 'emailaddress', 'email address'],
   trade: ['trade', 'type', 'scope'],
   notes: ['notes', 'note', 'comments'],
+  lang: ['language', 'lang', 'idioma'],
 };
 const FIELD_ALIASES = {
   gl_exp: ['glexpiration', 'glexp', 'generalliabilityexpiration', 'expiration', 'expirationdate', 'coiexpiration', 'policyexpiration', 'expires'],
@@ -64,8 +65,9 @@ export function vendorsFromCsv(text) {
   if (!Object.values(map.vendor).includes('name')) return { vendors: [], errors: ['Could not find a vendor name column. Name a column "Vendor".'] };
   const vendors = [], errors = [];
   rows.slice(1).forEach((r, idx) => {
-    const v = { name: '', contact: '', email: '', trade: '', notes: '' };
+    const v = { name: '', contact: '', email: '', trade: '', notes: '', lang: '' };
     for (const [i, k] of Object.entries(map.vendor)) v[k] = String(r[i] ?? '').trim();
+    v.lang = /^(es|spa|spanish|espa(n|ñ)ol)$/i.test(v.lang) ? 'es' : 'en';
     if (!v.name) { errors.push(`Row ${idx + 2}: no vendor name, skipped.`); return; }
     const f = {};
     for (const [i, k] of Object.entries(map.fields)) {
