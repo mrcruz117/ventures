@@ -1,5 +1,16 @@
 # Log (newest first)
 
+## 2026-12-12 — Iteration 13: draft terms and privacy
+
+Shipped
+- `/terms` and `/privacy` (text in `src/legal.js`), written as a starting point for a lawyer: talks supplement required training; signatures are attendance records, not contract e-signatures; employer owns and can export/delete records; Stripe handles cards; what goes to the optional email and AI providers (never worker names or signatures to AI); retention tied to record-keeping rules; demo accounts deleted after 24h. Both pages show a DRAFT banner and are noindex until `LEGAL_FINAL=1` is set after review. Linked from every page footer.
+- Crew sign-in page now says, in EN and ES, that the worker's name and signature are saved for that company's safety records, with a link to the privacy page.
+- Tests: 78 passing; e2e green.
+
+Next
+- More talks (confined spaces in attics/crawlspaces, lead in renovation, PPE overview, distracted work), each carefully cited.
+- Contact email placeholder in privacy page needs MC's support address (NEEDS-YOU).
+
 ## 2026-12-12 — Iteration 12: deploy checklist, account deletion, billing portal
 
 Shipped

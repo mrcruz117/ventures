@@ -376,3 +376,16 @@ test('account deletion removes everything; needs exact name; foremen cannot', as
   assert.equal((await req(ctx.base, '/app', { cookie })).status, 303);
   assert.equal((await req(ctx.base, `/s/${code}`)).status, 404);
 });
+
+test('terms and privacy are marked DRAFT and noindex; sign page has a privacy notice', async () => {
+  for (const p of ['/terms', '/privacy']) {
+    const html = await (await req(ctx.base, p)).text();
+    assert.match(html, /DRAFT for legal review/);
+    assert.match(html, /noindex/);
+  }
+  const cookie = await signup(ctx.base, 'Privacy Co');
+  const { code } = await newMeeting(ctx.base, cookie);
+  const sign = await (await req(ctx.base, `/s/${code}`)).text();
+  assert.match(sign, /saved for Privacy Co's safety records/);
+  assert.match(sign, /se guardan en los registros de seguridad de Privacy Co/);
+});

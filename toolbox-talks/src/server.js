@@ -92,6 +92,8 @@ export function createApp({ db = openDb(), env = process.env, fetchImpl = fetch 
   });
   on('GET', '/sitemap.xml', (req, res) => send(res, 200, V.sitemapXml(baseUrlOf(req)), 'application/xml'));
   on('GET', '/robots.txt', (req, res) => send(res, 200, `User-agent: *\nDisallow: /app\nDisallow: /s/\nDisallow: /a/\nDisallow: /f/\nDisallow: /u/\nDisallow: /demo\nSitemap: ${baseUrlOf(req)}/sitemap.xml\n`, 'text/plain'));
+  on('GET', '/terms', (req, res) => send(res, 200, V.legalPage(V.TERMS, { final: env.LEGAL_FINAL === '1' })));
+  on('GET', '/privacy', (req, res) => send(res, 200, V.legalPage(V.PRIVACY, { final: env.LEGAL_FINAL === '1' })));
   on('GET', '/healthz', (req, res) => send(res, 200, 'ok', 'text/plain'));
 
   // ---------- account ----------

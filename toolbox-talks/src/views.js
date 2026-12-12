@@ -1,6 +1,7 @@
 import { ACTIVITIES, TRADES, TALKS } from './talks.js';
 import { yearSchedule, weekStart } from './schedule.js';
 import { MONTHS } from './months.js';
+import { TERMS, PRIVACY } from './legal.js';
 import { createHash } from 'node:crypto';
 const versionOf = (talk) => createHash('sha256').update(JSON.stringify(talk)).digest('hex').slice(0, 10);
 
@@ -53,7 +54,7 @@ ${noindex ? '<meta name="robots" content="noindex">' : ''}
 <header class="top"><a class="brand" href="/">${BRAND}</a>
 <nav><a href="/talks">Talks</a><a href="/es/charlas">Español</a><a href="/app">My crew</a></nav></header>
 <main>${body}</main>
-<footer class="foot"><p>${BRAND} · Toolbox talks in English and Spanish, with a phone sign-in log. Talks cite OSHA sources; they are not legal advice.</p></footer>
+<footer class="foot"><p>${BRAND} · Toolbox talks in English and Spanish, with a phone sign-in log. Talks cite OSHA sources; they are not legal advice. <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a></p></footer>
 ${scripts.map((s) => `<script src="${s}" defer></script>`).join('')}
 </body>
 </html>`;
@@ -354,6 +355,7 @@ export function signPage({ meeting, talk, company, lang }) {
 <canvas id="pad" class="pad" width="600" height="200" aria-label="Signature pad"></canvas>
 <p><button type="button" class="btn ghost" id="clear"><span data-l="en">Clear</span><span data-l="es">Borrar</span></button></p>
 <p class="small"><span data-l="en">By signing, I confirm I attended this safety talk and understood it.</span><span data-l="es">Al firmar, confirmo que asistí a esta charla de seguridad y la entendí.</span></p>
+<p class="small"><span data-l="en">Your name and signature are saved for ${esc(company.name)}'s safety records. <a href="/privacy">Privacy</a></span><span data-l="es">Su nombre y firma se guardan en los registros de seguridad de ${esc(company.name)}. <a href="/privacy">Privacidad</a></span></p>
 <p class="error" id="err" hidden></p>
 <button class="btn" type="submit"><span data-l="en">Submit signature</span><span data-l="es">Enviar firma</span></button>
 </form>
@@ -494,3 +496,11 @@ ${flags.billing && company.plan !== 'pro' ? '<form method="post" action="/app/bi
 </form></section>`;
   return layout({ title: `Account — ${company.name}`, body, noindex: true });
 }
+
+export function legalPage(doc, { final = false } = {}) {
+  const body = `${final ? '' : '<p class="demo-banner">DRAFT for legal review. Not yet in effect.</p>'}
+<h1>${esc(doc.title)}</h1>
+${doc.sections.map(([h, p]) => `<h2>${esc(h)}</h2><p>${esc(p)}</p>`).join('')}`;
+  return layout({ title: `${doc.title} — ${BRAND}`, body, noindex: !final });
+}
+export { TERMS, PRIVACY };
