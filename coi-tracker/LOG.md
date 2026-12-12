@@ -1,5 +1,20 @@
 # Log (newest first)
 
+## 2026-12-12 · Iteration 31: Spanish for the vendor-facing side
+
+- No new input from MC.
+- Per-vendor language (English / Español) in the vendor form. Spanish vendors get Spanish request /
+  renewal / fix-it emails (issues and requirements translated; key insurance terms keep the English
+  name in parentheses because agents fill in English forms), including lease wording for tenants.
+  The letter dialog has a language switch.
+- Vendor upload page: English/Español switch, defaults to the vendor's language; upload results
+  ("what to ask your agent about") come back in the chosen language.
+- Free letter generator: language option.
+- Dashboard and owner-facing UI stay English. evaluate() takes a lang (default 'en'); English output
+  unchanged.
+- NEEDS-YOU #9: native-speaker review of the Spanish before using it with real subs.
+- Tests: 61 unit/API + e2e (desktop/390px incl. Spanish switch on the upload page); all passing.
+
 ## 2026-12-12 · Iteration 30: decision on in-app browser reading, landing copy
 
 - No new input from MC.

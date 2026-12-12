@@ -8,7 +8,7 @@ function gen() {
   r.require_addl = $('#r_require_addl').checked; r.require_subr = $('#r_require_subr').checked;
   const due = $('#due').value ? new Date($('#due').value + 'T12:00').toLocaleDateString('en-US') : '';
   const kind = $('#kind').value;
-  const d = draftEmail(kind, { vendorName: $('#vendor').value.trim(), contactName: $('#contact').value.trim(), company: $('#company').value.trim(), holderName: $('#company').value.trim() || '[Your company name and address]', project: $('#project').value.trim(), dueDate: due, sender: $('#sender').value.trim(), req: r, issues: kind === 'request' ? [] : $('#issues').value.split('\n').map(s => s.trim()).filter(Boolean) });
+  const d = draftEmail(kind, { lang: $('#lang').value, vendorName: $('#vendor').value.trim(), contactName: $('#contact').value.trim(), company: $('#company').value.trim(), holderName: $('#company').value.trim() || '[Your company name and address]', project: $('#project').value.trim(), dueDate: due, sender: $('#sender').value.trim(), req: r, issues: kind === 'request' ? [] : $('#issues').value.split('\n').map(s => s.trim()).filter(Boolean) });
   $('#subject').value = d.subject; $('#body').value = d.body; sync();
 }
 function sync() { $('#mailto').href = mailtoLink('', { subject: $('#subject').value, body: $('#body').value }); }

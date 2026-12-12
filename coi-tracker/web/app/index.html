@@ -113,6 +113,7 @@
           <div class="field"><label for="v_contact">Contact name</label><input id="v_contact"></div>
           <div class="field"><label for="v_email">Contact email</label><input id="v_email" type="email"></div>
           <div class="field"><label for="v_project">Requirements</label><select id="v_project"></select></div>
+          <div class="field"><label for="v_lang">Language for emails and upload page</label><select id="v_lang"><option value="en">English</option><option value="es">Español</option></select></div>
           </div>
         <div class="field"><label for="v_notes">Notes</label><textarea id="v_notes" style="min-height:60px"></textarea></div>
         <p class="error" id="vErr" role="alert"></p>
@@ -128,6 +129,7 @@
   <div class="dlg-body">
     <div class="field"><label for="l_kind">Type</label>
       <select id="l_kind"><option value="request">Request a certificate</option><option value="renewal">Renewal (expired / expiring)</option><option value="deficiency">Fix deficiencies</option></select></div>
+    <div class="field"><label for="l_lang">Language</label><select id="l_lang"><option value="en">English</option><option value="es">Español</option></select></div>
     <div class="field"><label for="l_subject">Subject</label><input id="l_subject"></div>
     <div class="field"><label for="l_body">Message</label><textarea id="l_body" style="min-height:280px"></textarea></div>
     <div class="cta-row"><a class="btn" id="l_mailto" href="#">Open in my email</a><button class="btn ghost" id="l_copy">Copy text</button></div>

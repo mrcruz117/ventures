@@ -108,6 +108,10 @@ for (const [label, viewport] of [['desktop', { width: 1280, height: 900 }], ['ph
   check(true, `${label}: vendor uploads an endorsement`);
   check(await vp.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), `${label}: no horizontal scroll on upload page`);
   if (shots) await vp.screenshot({ path: path.join(shots, `${label}-vendor-upload.png`), fullPage: true });
+  await vp.click('[data-lang="es"]');
+  check((await vp.textContent('h1')).includes('Suba su certificado de seguro') && (await vp.getAttribute('html', 'lang')) === 'es', `${label}: upload page switches to Spanish`);
+  check((await vp.textContent('#reqs')).includes('Responsabilidad civil general'), `${label}: Spanish requirement list`);
+  await vp.click('[data-lang="en"]');
   await vp.close();
   // owner's latest certificate is now the vendor upload; re-open the owner's expired one for the rest of the flow
   await page.click('#vendorDlg [data-close]');

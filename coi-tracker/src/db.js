@@ -67,6 +67,7 @@ export function openDb(file) {
   if (!cols.includes('project_id')) db.exec('ALTER TABLE vendors ADD COLUMN project_id INTEGER REFERENCES projects(id) ON DELETE SET NULL');
   const acols = db.prepare('PRAGMA table_info(accounts)').all().map(c => c.name);
   if (!acols.includes('retention_years')) db.exec('ALTER TABLE accounts ADD COLUMN retention_years INTEGER');
+  if (!cols.includes('lang')) db.exec("ALTER TABLE vendors ADD COLUMN lang TEXT NOT NULL DEFAULT 'en'");
   if (!cols.includes('is_sample')) db.exec('ALTER TABLE vendors ADD COLUMN is_sample INTEGER NOT NULL DEFAULT 0');
   if (!cols.includes('last_requested')) db.exec('ALTER TABLE vendors ADD COLUMN last_requested TEXT');
   // multi-user migration: every account gets an owner user; sessions point at users

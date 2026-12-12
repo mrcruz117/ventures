@@ -1,4 +1,4 @@
-import { STATUS_LABEL, FIELD_LABELS, fmtDate } from '/js/compliance.js';
+import { STATUS_LABEL, FIELD_LABELS, fmtDate, evaluate } from '/js/compliance.js';
 import { draftEmail, mailtoLink } from '/js/letters.js';
 import { findDuplicates } from '/js/dupes.js';
 
@@ -320,6 +320,7 @@ function newVendor() {
   $('#vdTitle').textContent = 'Add vendor';
   for (const k of ['name', 'trade', 'contact', 'email', 'notes']) $('#v_' + k).value = '';
   $('#v_project').value = projFilter;
+  $('#v_lang').value = 'en';
   $('#vErr').textContent = '';
   $('#vSave').textContent = 'Save and add certificate';
   $('#certSection').classList.add('hidden');
@@ -332,6 +333,7 @@ async function openVendor(id) {
   current = await api('/api/vendors/' + id);
   $('#vdTitle').textContent = current.name;
   for (const k of ['name', 'trade', 'contact', 'email', 'notes']) $('#v_' + k).value = current[k] || '';
+  $('#v_lang').value = current.lang || 'en';
   $('#v_project').value = current.project_id || '';
   $('#vErr').textContent = ''; $('#vSave').textContent = 'Save vendor';
   $('#certSection').classList.remove('hidden');
@@ -367,6 +369,7 @@ $('#vendorForm').onsubmit = async e => {
   e.preventDefault(); $('#vErr').textContent = '';
   const body = Object.fromEntries(['name', 'trade', 'contact', 'email', 'notes'].map(k => [k, $('#v_' + k).value]));
   body.project_id = $('#v_project').value || null;
+  body.lang = $('#v_lang').value;
   try {
     if (current) { await api('/api/vendors/' + current.id, { method: 'PUT', body }); await openVendor(current.id); }
     else { const v = await api('/api/vendors', { method: 'POST', body }); await openVendor(v.id); }
@@ -477,12 +480,19 @@ async function showLink() {
 const ldlg = $('#letterDlg');
 async function openLetter(kind) {
   if (!current.uploadUrl) await ensureLink().catch(() => {});
-  $('#l_kind').value = kind; fillLetter(); ldlg.showModal();
+  $('#l_kind').value = kind; $('#l_lang').value = current.lang || 'en'; fillLetter(); ldlg.showModal();
+}
+// Issues in the vendor's language for emails (the dashboard itself stays in English).
+function vendorIssues(v, lang) {
+  if (lang !== 'es') return v.issues.filter(i => i.level !== 'note').map(i => i.msg);
+  return evaluate(v.cert ? v.cert.fields : null, v.requirements || me.requirements, undefined, {}, 'es').issues.filter(i => i.level !== 'note').map(i => i.msg);
+}
+function emailOpts(v, kind, lang) {
+  return { lang, uploadUrl: v.uploadUrl, vendorName: v.name, contactName: v.contact, company: me.company, holderName: me.company, issues: kind === 'request' || v.status === 'missing' ? [] : vendorIssues(v, lang), req: v.requirements || me.requirements, context: /tenant/i.test(v.trade || '') ? 'lease' : undefined };
 }
 function fillLetter() {
   const v = current;
-  const issues = v.issues.filter(i => i.level !== 'note').map(i => i.msg);
-  const d = draftEmail($('#l_kind').value, { uploadUrl: v.uploadUrl, vendorName: v.name, contactName: v.contact, company: me.company, holderName: me.company, issues: $('#l_kind').value === 'request' ? [] : issues, req: v.requirements || me.requirements, context: /tenant/i.test(v.trade || '') ? 'lease' : undefined });
+  const d = draftEmail($('#l_kind').value, emailOpts(v, $('#l_kind').value, $('#l_lang').value));
   $('#l_subject').value = d.subject; $('#l_body').value = d.body; syncMailto();
 }
 function syncMailto() { $('#l_mailto').href = mailtoLink(current.email, { subject: $('#l_subject').value, body: $('#l_body').value }); }
@@ -490,7 +500,7 @@ async function markRequested(v) {
   try { const r = await api(`/api/vendors/${v.id}/requested`, { method: 'POST' }); v.last_requested = r.last_requested; } catch {}
 }
 $('#l_mailto').addEventListener('click', () => markRequested(current));
-$('#l_kind').onchange = fillLetter; $('#l_subject').oninput = syncMailto; $('#l_body').oninput = syncMailto;
+$('#l_kind').onchange = fillLetter; $('#l_lang').onchange = fillLetter; $('#l_subject').oninput = syncMailto; $('#l_body').oninput = syncMailto;
 $('#l_copy').onclick = async () => { markRequested(current); await navigator.clipboard.writeText(`Subject: ${$('#l_subject').value}\n\n${$('#l_body').value}`).catch(() => {}); $('#l_copy').textContent = 'Copied'; setTimeout(() => $('#l_copy').textContent = 'Copy text', 1500); };
 
 
@@ -498,7 +508,7 @@ $('#l_copy').onclick = async () => { markRequested(current); await navigator.cli
 const cdlg = $('#chaseDlg');
 let chase = [];
 const kindFor = v => v.status === 'missing' ? 'request' : (v.status === 'expired' || v.status === 'expiring') ? 'renewal' : 'deficiency';
-const draftFor = v => draftEmail(kindFor(v), { uploadUrl: v.uploadUrl, vendorName: v.name, contactName: v.contact, company: me.company, holderName: me.company, issues: v.status === 'missing' ? [] : v.issues.filter(i => i.level !== 'note').map(i => i.msg), req: v.requirements || me.requirements, context: /tenant/i.test(v.trade || '') ? 'lease' : undefined });
+const draftFor = v => draftEmail(kindFor(v), emailOpts(v, kindFor(v), v.lang || 'en'));
 $('#openChase').onclick = async () => {
   chase = (await api('/api/chase')).vendors;
   $('#chaseIntro').textContent = chase.length ? `${chase.length} vendor${chase.length === 1 ? ' needs' : 's need'} a certificate request. Each email lists what's wrong and includes their upload link.` : 'Nobody to chase right now. Every vendor shows a compliant certificate.';

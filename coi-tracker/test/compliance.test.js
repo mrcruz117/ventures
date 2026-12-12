@@ -88,3 +88,19 @@ test('tenant (lease) wording in drafted emails', () => {
   assert.match(draftEmail('deficiency', { context: 'lease' }).body, /requirements in your lease/);
   assert.match(draftEmail('request', {}).body, /Before work starts/);
 });
+
+test('Spanish: vendor-facing issues and email; English unchanged by default', () => {
+  const r = evaluate({ ...good, gl_occ: 500000, gl_addl: false, auto_exp: '2026-12-01' }, {}, T, {}, 'es');
+  assert.equal(r.status, 'expired');
+  const msgs = r.issues.map(i => i.msg).join(' | ');
+  assert.match(msgs, /Responsabilidad civil general, por ocurrencia: \$500,000; se requiere \$1,000,000/);
+  assert.match(msgs, /Responsabilidad civil de automóviles venció el 12\/01\/2026/);
+  assert.match(msgs, /asegurado adicional/);
+  assert.equal(evaluate(null, {}, T, {}, 'es').issues[0].msg, 'No tenemos un certificado de seguro registrado.');
+  const e = draftEmail('request', { lang: 'es', vendorName: 'Pintura Rápida', company: 'Rivera Builders', uploadUrl: 'https://x/u/t' });
+  assert.match(e.subject, /^Solicitud de certificado de seguro/);
+  assert.match(e.body, /Titular del certificado \(certificate holder\):\nRivera Builders/);
+  assert.match(e.body, /sin crear cuenta:\nhttps:\/\/x\/u\/t/);
+  assert.ok(requirementLines({}, 'es').some(l => /límite único combinado/.test(l)));
+  assert.match(evaluate({ ...good, gl_occ: 500000 }, {}, T).issues[0].msg, /you require/);
+});

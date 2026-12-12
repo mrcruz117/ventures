@@ -342,6 +342,7 @@ export function createApp({ db, today = () => new Date().toISOString().slice(0, 
     name: String(b.name || '').trim().slice(0, 120), contact: String(b.contact || '').trim().slice(0, 120),
     email: String(b.email || '').trim().slice(0, 200), trade: String(b.trade || '').trim().slice(0, 80), notes: String(b.notes || '').slice(0, 2000),
     project_id: b.project_id ? Number(b.project_id) : null,
+    lang: b.lang === 'es' ? 'es' : 'en',
   });
   const checkProject = (v, acct) => { if (v.project_id && !projectReqs.get(v.project_id, acct.id)) throw new HttpError(400, 'Unknown project.'); };
   route('POST', '/api/vendors', true, async (req, res, acct) => {
@@ -350,7 +351,7 @@ export function createApp({ db, today = () => new Date().toISOString().slice(0, 
     const lim = limitsFor(acct).vendors;
     if (lim != null && q.vendorCount.get(acct.id).n >= lim) throw new HttpError(402, `The free plan tracks up to ${lim} vendors. Upgrade to Pro for unlimited vendors.`);
     checkProject(v, acct);
-    const r = db.prepare('INSERT INTO vendors (account_id, name, contact, email, trade, notes, project_id) VALUES (?, ?, ?, ?, ?, ?, ?)').run(acct.id, v.name, v.contact, v.email, v.trade, v.notes, v.project_id);
+    const r = db.prepare('INSERT INTO vendors (account_id, name, contact, email, trade, notes, project_id, lang) VALUES (?, ?, ?, ?, ?, ?, ?, ?)').run(acct.id, v.name, v.contact, v.email, v.trade, v.notes, v.project_id, v.lang);
     logAct(acct, Number(r.lastInsertRowid), 'created');
     return vendorView(q.vendor.get(Number(r.lastInsertRowid), acct.id), acct);
   });
@@ -389,7 +390,7 @@ export function createApp({ db, today = () => new Date().toISOString().slice(0, 
     const v = vendorFields(await readJson(req));
     if (!v.name) throw new HttpError(400, 'Vendor name is required.');
     checkProject(v, acct);
-    db.prepare('UPDATE vendors SET name=?, contact=?, email=?, trade=?, notes=?, project_id=? WHERE id=?').run(v.name, v.contact, v.email, v.trade, v.notes, v.project_id, Number(p.id));
+    db.prepare('UPDATE vendors SET name=?, contact=?, email=?, trade=?, notes=?, project_id=?, lang=? WHERE id=?').run(v.name, v.contact, v.email, v.trade, v.notes, v.project_id, v.lang, Number(p.id));
     return vendorView(getVendor(p.id, acct), acct);
   });
   route('POST', '/api/vendors/bulk', true, async (req, res, acct) => {
@@ -601,7 +602,7 @@ export function createApp({ db, today = () => new Date().toISOString().slice(0, 
   };
   route('GET', '/api/upload/:token', false, (req, res, _a, p) => {
     const { v, acct } = byToken(p.token);
-    return { company: acct.company || 'The company that sent you this link', vendor: v.name, requirements: reqsForVendor(v, acct) };
+    return { company: acct.company || '', vendor: v.name, requirements: reqsForVendor(v, acct), lang: v.lang || 'en', lease: /tenant/i.test(v.trade || '') };
   });
   route('POST', '/api/upload/:token/docs', false, async (req, res, _a, p) => {
     const { v, acct } = byToken(p.token);
@@ -630,7 +631,8 @@ export function createApp({ db, today = () => new Date().toISOString().slice(0, 
     const name = String(req.headers['x-filename'] || 'certificate.pdf').replace(/[^\w.\- ]/g, '_').slice(0, 120);
     saveCert(acct, v.id, r.fields, r.method, name, buf, 'vendor');
     bump('vendor_link_upload');
-    const ev = evaluate(r.missingCore.length >= 3 ? null : r.fields, reqsForVendor(v, acct), today());
+    const lang = new URL(req.url, 'http://x').searchParams.get('lang') === 'es' ? 'es' : 'en';
+    const ev = evaluate(r.missingCore.length >= 3 ? null : r.fields, reqsForVendor(v, acct), today(), {}, lang);
     // Tell the uploader what we could see, without exposing anything else in the account.
     return { received: true, readable: r.missingCore.length < 3, status: r.missingCore.length >= 3 ? 'unreadable' : ev.status, issues: ev.issues.filter(i => i.level !== 'note').map(i => i.msg) };
   });

@@ -26,3 +26,8 @@ Things only MC can do. Ordered by unblock value.
 8. **Legal pages.** Drafts exist at /privacy and /terms (marked DRAFT, with placeholders for company
    name, contact, refunds, liability). Have someone qualified review and complete them before taking
    money (we store customers' vendors' insurance PDFs).
+9. **Spanish review.** Vendor emails, the vendor upload page and the letter generator have a Spanish
+   option (written by me, not a native speaker). Have a native Spanish speaker who knows
+   construction/insurance read `web/js/letters.js` (draftEmailEs), `web/js/compliance.js` (MSG.es,
+   LINE_LABELS.es) and `web/js/upload.js` (T.es) before relying on it with real subs.
+

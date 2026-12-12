@@ -608,3 +608,22 @@ test('pdf.js browser build is served from our origin, nothing else from node_mod
     assert.equal((await call('POST', '/api/ping/checker-local')).status, 200);
   } finally { close(); }
 });
+
+test('vendor language: saved, used by upload page info and upload results', async () => {
+  const { call, server, close } = await start();
+  const base = `http://127.0.0.1:${server.address().port}`;
+  try {
+    await call('POST', '/api/signup', { email: 'gc@example.com', password: 'longenough', company: 'Rivera Builders' });
+    const v = (await call('POST', '/api/vendors', { name: 'Pintura Rápida', lang: 'es' })).json;
+    assert.equal(v.lang, 'es');
+    assert.equal((await call('PUT', `/api/vendors/${v.id}`, { name: 'Pintura Rápida', lang: 'xx' })).json.lang, 'en', 'unknown language falls back to English');
+    await call('PUT', `/api/vendors/${v.id}`, { name: 'Pintura Rápida', lang: 'es' });
+    const { url } = (await call('POST', `/api/vendors/${v.id}/upload-link`, {})).json;
+    const tok = url.split('/u/')[1];
+    assert.equal((await (await fetch(`${base}/api/upload/${tok}`)).json()).lang, 'es');
+    const es = await (await fetch(`${base}/api/upload/${tok}?lang=es`, { method: 'POST', headers: { 'content-type': 'application/pdf' }, body: pdf('low-limits.pdf') })).json();
+    assert.ok(es.issues.some(i => /se requiere/.test(i)));
+    const en = await (await fetch(`${base}/api/upload/${tok}`, { method: 'POST', headers: { 'content-type': 'application/pdf' }, body: pdf('low-limits.pdf') })).json();
+    assert.ok(en.issues.some(i => /you require/.test(i)));
+  } finally { close(); }
+});

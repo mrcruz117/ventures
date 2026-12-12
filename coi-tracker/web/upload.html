@@ -10,29 +10,30 @@
 </head>
 <body>
 <main class="wrap narrow" style="padding-top:32px">
+  <p style="text-align:right;margin:0 0 8px" id="langSwitch" class="hidden"><button class="btn ghost small" type="button" data-lang="en" lang="en">English</button> <button class="btn ghost small" type="button" data-lang="es" lang="es">Español</button></p>
   <div class="card" id="box">
     <p class="muted" id="loading">Loading…</p>
     <div id="content" class="hidden">
-      <h1 style="font-size:1.6rem" id="title">Upload your certificate of insurance</h1>
+      <h1 style="font-size:1.6rem" data-t="title">Upload your certificate of insurance</h1>
       <p id="intro"></p>
-      <h2 style="font-size:1.1rem">What the certificate needs to show</h2>
+      <h2 style="font-size:1.1rem" data-t="needs">What the certificate needs to show</h2>
       <ul id="reqs"></ul>
       <label class="dropzone" id="drop">
         <input type="file" id="file" accept="application/pdf,.pdf" class="sr-only">
-        <strong>Choose the certificate PDF</strong><br><span class="muted">or drop it here. Insurance agents can use this link too.</span>
+        <strong data-t="choose">Choose the certificate PDF</strong><br><span class="muted" data-t="chooseHint">or drop it here. Insurance agents can use this link too.</span>
       </label>
       <p id="msg" role="status" aria-live="polite"></p>
-      <details id="endBox" style="margin-top:16px"><summary style="cursor:pointer;font-weight:600">Also have endorsements? Upload them here</summary>
-        <p class="hint">If your agent sent the additional insured or waiver of subrogation endorsement, upload it too. It saves a round of emails.</p>
-        <div class="field"><label for="docKind">Document type</label>
-          <select id="docKind"><option value="ai">Additional insured endorsement</option><option value="wos">Waiver of subrogation endorsement</option><option value="pnc">Primary &amp; non-contributory endorsement</option><option value="other">Other insurance document</option></select></div>
-        <label class="dropzone" id="drop2"><input type="file" id="docFile" accept="application/pdf,.pdf" class="sr-only"><strong>Choose the endorsement PDF</strong></label>
+      <details id="endBox" style="margin-top:16px"><summary style="cursor:pointer;font-weight:600" data-t="endTitle">Also have endorsements? Upload them here</summary>
+        <p class="hint" data-t="endHint">If your agent sent the additional insured or waiver of subrogation endorsement, upload it too. It saves a round of emails.</p>
+        <div class="field"><label for="docKind" data-t="docType">Document type</label>
+          <select id="docKind"><option value="ai" data-t="kAi">Additional insured endorsement</option><option value="wos" data-t="kWos">Waiver of subrogation endorsement</option><option value="pnc" data-t="kPnc">Primary &amp; non-contributory endorsement</option><option value="other" data-t="kOther">Other insurance document</option></select></div>
+        <label class="dropzone" id="drop2"><input type="file" id="docFile" accept="application/pdf,.pdf" class="sr-only"><strong data-t="chooseEnd">Choose the endorsement PDF</strong></label>
         <p id="docMsg" role="status" aria-live="polite"></p>
       </details>
     </div>
     <p class="error hidden" id="err"></p>
   </div>
-  <p class="hint" style="margin-top:16px">Uploads go only to the company that sent you this link. Powered by <a href="/">CertCheck</a>.</p>
+  <p class="hint" style="margin-top:16px"><span data-t="footer">Uploads go only to the company that sent you this link.</span> Powered by <a href="/">CertCheck</a>.</p>
 </main>
 <script type="module" src="/js/upload.js"></script>
 </body>

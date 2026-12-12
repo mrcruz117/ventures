@@ -87,56 +87,110 @@ export function requiredLines(req) {
  * status: 'missing' | 'expired' | 'noncompliant' | 'expiring' | 'ok'
  * level: 'expired' | 'deficient' | 'expiring' | 'note'
  */
-export function evaluate(fields, reqIn, todayIso, docs = {}) {
+// Vendor-facing messages in English and Spanish. The dashboard uses English; emails and the vendor
+// upload page use the vendor's language. Spanish pending native-speaker review (NEEDS-YOU).
+export const LINE_LABELS = {
+  es: {
+    gl: 'Responsabilidad civil general', auto: 'Responsabilidad civil de automóviles',
+    umb: 'Póliza paraguas / de exceso', wc: 'Compensación laboral / responsabilidad patronal',
+    gl_occ: 'por ocurrencia', gl_agg: 'agregado general', auto_csl: 'límite único combinado',
+    umb_occ: 'por ocurrencia', wc_el: 'responsabilidad patronal por accidente (E.L. each accident)',
+  },
+};
+const fmtDays = (n, lang) => lang === 'es' ? `${n} día${n === 1 ? '' : 's'}` : `${n} day${n === 1 ? '' : 's'}`;
+const MSG = {
+  en: {
+    none: () => 'No certificate on file.',
+    notShown: l => `${l} is not shown on the certificate.`,
+    noAmount: (l, n, need) => `${l} ${n}: no amount shown (need ${need}).`,
+    short: (l, n, have, need) => `${l} ${n} is ${have}; you require ${need}.`,
+    noExp: l => `${l}: no expiration date shown.`,
+    expired: (l, d) => `${l} expired ${d}.`,
+    expiring: (l, d, n) => `${l} expires ${d} (${fmtDays(n, 'en')}).`,
+    noAddl: () => 'Certificate does not show you as additional insured on general liability (ADDL INSD).',
+    addlOnFile: () => 'Additional insured endorsement on file. Read it to confirm it covers your work (including completed operations if your contract requires).',
+    addlNote: () => 'ADDL INSD is marked. The certificate itself does not grant coverage; ask for the additional insured endorsement.',
+    noSubr: () => 'Certificate does not show a waiver of subrogation on general liability (SUBR WVD).',
+    subrNote: () => 'SUBR WVD is marked. Ask for the waiver of subrogation endorsement.',
+    stale: d => `Certificate was issued ${d}, over a year ago. Policies have likely renewed since; ask for a current certificate.`,
+    future: (l, d) => `${l} policy doesn't start until ${d}. Make sure the current policy covers work before then.`,
+  },
+  es: {
+    none: () => 'No tenemos un certificado de seguro registrado.',
+    notShown: l => `${l} no aparece en el certificado.`,
+    noAmount: (l, n, need) => `${l}, ${n}: no aparece el monto (se requiere ${need}).`,
+    short: (l, n, have, need) => `${l}, ${n}: ${have}; se requiere ${need}.`,
+    noExp: l => `${l}: no aparece la fecha de vencimiento.`,
+    expired: (l, d) => `${l} venció el ${d}.`,
+    expiring: (l, d, n) => `${l} vence el ${d} (${fmtDays(n, 'es')}).`,
+    noAddl: () => 'El certificado no nos muestra como asegurado adicional en la responsabilidad civil general (ADDL INSD).',
+    addlOnFile: () => 'Tenemos el endoso de asegurado adicional.',
+    addlNote: () => 'ADDL INSD está marcado. Por favor envíe también el endoso de asegurado adicional.',
+    noSubr: () => 'El certificado no muestra una renuncia de subrogación en la responsabilidad civil general (SUBR WVD).',
+    subrNote: () => 'SUBR WVD está marcado. Por favor envíe también el endoso de renuncia de subrogación.',
+    stale: d => `El certificado se emitió el ${d}, hace más de un año. Por favor envíe un certificado actualizado.`,
+    future: (l, d) => `La póliza de ${l} empieza el ${d}. Necesitamos la póliza vigente hasta esa fecha.`,
+  },
+};
+
+/**
+ * Compare one certificate's fields with the account's requirements.
+ * Returns { status, issues: [{level, line, msg}], nextExpiry }.
+ * status: 'missing' | 'expired' | 'noncompliant' | 'expiring' | 'ok'
+ * level: 'expired' | 'deficient' | 'expiring' | 'note'
+ * lang: 'en' (default) or 'es' for vendor-facing text.
+ */
+export function evaluate(fields, reqIn, todayIso, docs = {}, lang = 'en') {
+  const M = MSG[lang] || MSG.en;
+  const L = LINE_LABELS[lang] || {};
   const req = { ...DEFAULT_REQUIREMENTS, ...(reqIn || {}) };
   const today = todayIso || new Date().toISOString().slice(0, 10);
-  if (!fields) return { status: 'missing', issues: [{ level: 'deficient', line: null, msg: 'No certificate on file.' }], nextExpiry: null };
+  if (!fields) return { status: 'missing', issues: [{ level: 'deficient', line: null, msg: M.none() }], nextExpiry: null };
   const issues = [];
   let nextExpiry = null;
   const warnDays = Number(req.expiring_days) || 0;
 
   for (const line of requiredLines(req)) {
+    const label = L[line.key] || line.label;
     const exp = parseDate(fields[line.key + '_exp']);
     const anyLimit = line.limits.some(([k]) => fields[k] != null && fields[k] !== '');
     if (!exp && !anyLimit) {
-      issues.push({ level: 'deficient', line: line.key, msg: `${line.label} is not shown on the certificate.` });
+      issues.push({ level: 'deficient', line: line.key, msg: M.notShown(label) });
       continue;
     }
     for (const [k, name] of line.limits) {
       const need = Number(req[k]) || 0;
       if (!need) continue;
       const have = parseMoney(fields[k]);
-      if (have == null) issues.push({ level: 'deficient', line: line.key, msg: `${line.label} ${name}: no amount shown (need ${money(need)}).` });
-      else if (have < need) issues.push({ level: 'deficient', line: line.key, msg: `${line.label} ${name} is ${money(have)}; you require ${money(need)}.` });
+      if (have == null) issues.push({ level: 'deficient', line: line.key, msg: M.noAmount(label, L[k] || name, money(need)) });
+      else if (have < need) issues.push({ level: 'deficient', line: line.key, msg: M.short(label, L[k] || name, money(have), money(need)) });
     }
     if (!exp) {
-      issues.push({ level: 'deficient', line: line.key, msg: `${line.label}: no expiration date shown.` });
+      issues.push({ level: 'deficient', line: line.key, msg: M.noExp(label) });
     } else {
       if (!nextExpiry || exp < nextExpiry) nextExpiry = exp;
       const left = daysBetween(today, exp);
-      if (left < 0) issues.push({ level: 'expired', line: line.key, msg: `${line.label} expired ${fmtDate(exp)}.` });
-      else if (left <= warnDays) issues.push({ level: 'expiring', line: line.key, msg: `${line.label} expires ${fmtDate(exp)} (${left} day${left === 1 ? '' : 's'}).` });
+      if (left < 0) issues.push({ level: 'expired', line: line.key, msg: M.expired(label, fmtDate(exp)) });
+      else if (left <= warnDays) issues.push({ level: 'expiring', line: line.key, msg: M.expiring(label, fmtDate(exp), left) });
     }
   }
 
   if (req.require_addl) {
-    if (fields.gl_addl !== true) issues.push({ level: 'deficient', line: 'gl', msg: 'Certificate does not show you as additional insured on general liability (ADDL INSD).' });
-    else if (docs.ai) issues.push({ level: 'note', line: 'gl', msg: 'Additional insured endorsement on file. Read it to confirm it covers your work (including completed operations if your contract requires).' });
-    else issues.push({ level: 'note', line: 'gl', msg: 'ADDL INSD is marked. The certificate itself does not grant coverage; ask for the additional insured endorsement.' });
+    if (fields.gl_addl !== true) issues.push({ level: 'deficient', line: 'gl', msg: M.noAddl() });
+    else if (docs.ai) issues.push({ level: 'note', line: 'gl', msg: M.addlOnFile() });
+    else issues.push({ level: 'note', line: 'gl', msg: M.addlNote() });
   }
   if (req.require_subr && fields.gl_subr !== true) {
-    issues.push({ level: 'deficient', line: 'gl', msg: 'Certificate does not show a waiver of subrogation on general liability (SUBR WVD).' });
+    issues.push({ level: 'deficient', line: 'gl', msg: M.noSubr() });
   } else if (req.require_subr && !docs.wos) {
-    issues.push({ level: 'note', line: 'gl', msg: 'SUBR WVD is marked. Ask for the waiver of subrogation endorsement.' });
+    issues.push({ level: 'note', line: 'gl', msg: M.subrNote() });
   }
 
   const issued = parseDate(fields.issued);
-  if (issued && daysBetween(issued, today) > 365) {
-    issues.push({ level: 'note', line: null, msg: `Certificate was issued ${fmtDate(issued)}, over a year ago. Policies have likely renewed since; ask for a current certificate.` });
-  }
+  if (issued && daysBetween(issued, today) > 365) issues.push({ level: 'note', line: null, msg: M.stale(fmtDate(issued)) });
   for (const line of requiredLines(req)) {
     const eff = parseDate(fields[line.key + '_eff']);
-    if (eff && eff > today) issues.push({ level: 'expiring', line: line.key, msg: `${line.label} policy doesn't start until ${fmtDate(eff)}. Make sure the current policy covers work before then.` });
+    if (eff && eff > today) issues.push({ level: 'expiring', line: line.key, msg: M.future(L[line.key] || line.label, fmtDate(eff)) });
   }
 
   const has = lvl => issues.some(i => i.level === lvl);
