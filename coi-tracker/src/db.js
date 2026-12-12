@@ -76,6 +76,8 @@ export function openDb(file) {
     db.exec('ALTER TABLE accounts ADD COLUMN inbound_token TEXT');
     db.exec('CREATE UNIQUE INDEX IF NOT EXISTS accounts_inbound ON accounts(inbound_token)');
   }
+  if (!acols.includes('digest_opt_out')) db.exec('ALTER TABLE accounts ADD COLUMN digest_opt_out INTEGER NOT NULL DEFAULT 0');
+  if (!acols.includes('last_digest')) db.exec('ALTER TABLE accounts ADD COLUMN last_digest TEXT');
   if (!acols.includes('retention_years')) db.exec('ALTER TABLE accounts ADD COLUMN retention_years INTEGER');
   if (!cols.includes('lang')) db.exec("ALTER TABLE vendors ADD COLUMN lang TEXT NOT NULL DEFAULT 'en'");
   if (!cols.includes('is_sample')) db.exec('ALTER TABLE vendors ADD COLUMN is_sample INTEGER NOT NULL DEFAULT 0');

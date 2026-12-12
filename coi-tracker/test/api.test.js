@@ -8,10 +8,11 @@ import { createApp } from '../src/app.js';
 import { verifyWebhook } from '../src/stripe.js';
 
 async function start(env = {}) {
-  for (const k of ['STRIPE_SECRET_KEY', 'STRIPE_PRICE_ID', 'STRIPE_WEBHOOK_SECRET', 'ANTHROPIC_API_KEY', 'AI_MODEL', 'INBOUND_DOMAIN', 'INBOUND_SECRET']) delete process.env[k];
+  for (const k of ['STRIPE_SECRET_KEY', 'STRIPE_PRICE_ID', 'STRIPE_WEBHOOK_SECRET', 'ANTHROPIC_API_KEY', 'AI_MODEL', 'INBOUND_DOMAIN', 'INBOUND_SECRET', 'POSTMARK_TOKEN', 'DIGEST_FROM']) delete process.env[k];
   Object.assign(process.env, env);
   const db = openDb(':memory:');
-  const server = http.createServer(createApp({ db, today: () => '2026-12-11' }));
+  const app = createApp({ db, today: () => '2026-12-11' });
+  const server = http.createServer(app);
   await new Promise(r => server.listen(0, r));
   const base = `http://127.0.0.1:${server.address().port}`;
   let cookie = '';
@@ -25,7 +26,7 @@ async function start(env = {}) {
     let json; try { json = JSON.parse(text); } catch { json = text; }
     return { status: res.status, json, headers: res.headers };
   };
-  return { server, db, call, close: () => server.close() };
+  return { server, db, app, call, close: () => server.close() };
 }
 const pdf = n => fs.readFileSync(new URL('./fixtures/' + n, import.meta.url));
 
@@ -745,4 +746,39 @@ test('email intake: off by default; matched sender attaches, unmatched goes to i
     assert.equal((await call('GET', '/api/inbox')).json.items.length, 0);
     assert.equal((await post({ to: 'certs+ffffffffffffffffff@in.example.com', attachments: [{ content: b64('good.pdf') }] })).json.stored, 0);
   } finally { close(); }
+});
+
+test('weekly digest: preview without a key, owner-only sending via Postmark when configured, opt-out', async () => {
+  const { call, app, db, close } = await start();
+  const realFetch = globalThis.fetch;
+  const sent = [];
+  try {
+    await call('POST', '/api/signup', { email: 'owner@example.com', password: 'longenough', company: 'Rivera Builders' });
+    const v = (await call('POST', '/api/vendors', { name: 'Old Co' })).json;
+    await call('POST', `/api/vendors/${v.id}/certs`, pdf('expired.pdf'), { 'content-type': 'application/pdf' });
+    await call('POST', '/api/vendors', { name: 'Nothing Yet' });
+    const p = (await call('GET', '/api/digest/preview')).json;
+    assert.equal(p.enabled, false);
+    assert.match(p.subject, /Rivera Builders: 2 insurance certificate items need attention/);
+    assert.match(p.text, /Expired \(1\):\n- Old Co: Expired/);
+    assert.match(p.text, /Missing or not meeting requirements \(1\):\n- Nothing Yet: No certificate/);
+    assert.equal(await app.runDigests(), 0, 'nothing sent without a key');
+
+    process.env.POSTMARK_TOKEN = 'test-token'; process.env.DIGEST_FROM = 'alerts@certcheck.example';
+    globalThis.fetch = async (url, init) => {
+      if (!String(url).startsWith('https://api.postmarkapp.com/')) return realFetch(url, init);
+      sent.push({ url: String(url), headers: init.headers, body: JSON.parse(init.body) });
+      return new Response(JSON.stringify({ ErrorCode: 0, Message: 'OK' }));
+    };
+    assert.equal(await app.runDigests(), 1);
+    assert.equal(sent[0].url, 'https://api.postmarkapp.com/email');
+    assert.equal(sent[0].headers['X-Postmark-Server-Token'], 'test-token');
+    assert.deepEqual([sent[0].body.From, sent[0].body.To], ['alerts@certcheck.example', 'owner@example.com']);
+    assert.match(sent[0].body.HtmlBody, /Old Co/);
+    assert.equal(await app.runDigests(), 0, 'at most once a week');
+    db.prepare("UPDATE accounts SET last_digest = '2026-12-01'").run();
+    await call('PUT', '/api/account/digest', { optOut: true });
+    assert.equal(await app.runDigests(), 0, 'opted out');
+    assert.equal(sent.length, 1);
+  } finally { globalThis.fetch = realFetch; delete process.env.POSTMARK_TOKEN; delete process.env.DIGEST_FROM; close(); }
 });

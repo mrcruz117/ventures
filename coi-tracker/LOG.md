@@ -1,5 +1,18 @@
 # Log (newest first)
 
+## 2026-12-12 · Iteration 37: weekly owner digest (off until configured)
+
+- No new input from MC.
+- Weekly summary email to the account owner only: expired, missing/short, expiring in 30 days,
+  new vendor/email uploads to review, emailed certificates waiting. At most once per 7 days, skipped
+  for demo accounts, accounts with no vendors, and owners who opt out (Account → Weekly summary).
+  Vendors are never emailed automatically.
+- Sending via Postmark's single-email API (endpoint, token header and From/To/Subject/HtmlBody
+  fields checked against Postmark's developer docs; only those fields used). Off unless
+  POSTMARK_TOKEN + DIGEST_FROM are set; never called in tests (mocked fetch).
+- Account shows a preview that works without a key. README, env example, NEEDS-YOU #7, privacy draft.
+- Tests: 67 unit/API + e2e (digest preview); all passing.
+
 ## 2026-12-12 · Iteration 36: forward-by-email intake (off until configured)
 
 - No new input from MC.

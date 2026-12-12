@@ -208,6 +208,9 @@ for (const [label, viewport] of [['desktop', { width: 1280, height: 900 }], ['ph
   await page.goto(base + '/app/');
   await page.waitForSelector('#account');
   await page.click('#account');
+  await page.waitForSelector('#digestRow:not(.hidden)');
+  await page.click('#digestPreview');
+  check((await page.textContent('#digestText')).includes('Weekly certificate summary'), `${label}: digest preview`);
   await page.fill('#pw_current', 'longenough'); await page.fill('#pw_next', 'evenlonger1');
   await page.click('#pwForm button');
   await page.waitForFunction(() => document.querySelector('#pwMsg').textContent.includes('Password changed'));

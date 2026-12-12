@@ -24,9 +24,9 @@ Things only MC can do. Ordered by unblock value.
    configured): pick an inbound-email service that can POST parsed messages with base64 attachments
    to a webhook, point an MX for a subdomain (e.g. in.<domain>) at it, and set `INBOUND_DOMAIN` +
    `INBOUND_SECRET`; the provider's payload may need a small field mapping (README has the shape).
-   For sending: To send expiration digests automatically we need a transactional
-   email service account (e.g. Postmark, Resend, SES) and a sending domain. Until then everything is
-   draft-and-copy from the user's own mailbox.
+   For sending: the weekly owner digest is built for Postmark (create a server, verify a sender
+   address/domain, then set `POSTMARK_TOKEN` and `DIGEST_FROM`). Vendor emails stay
+   draft-and-send-from-your-own-mailbox by design.
 8. **Legal pages.** Drafts exist at /privacy and /terms (marked DRAFT, with placeholders for company
    name, contact, refunds, liability). Have someone qualified review and complete them before taking
    money (we store customers' vendors' insurance PDFs).

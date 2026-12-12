@@ -4,6 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { extractPdf } from './extract.js';
 import { vendorsFromCsv } from './csv.js';
+import { digestEnabled, buildDigest, sendDigestEmail } from './digest.js';
 import { aiEnabled, aiExtract, merge, normalize } from './ai.js';
 import { stripeEnabled, checkoutSession, portalSession, verifyWebhook, cancelSubscriptions } from './stripe.js';
 import { evaluate, DEFAULT_REQUIREMENTS, FIELD_LABELS, STATUS_LABEL, fmtDate } from '../web/js/compliance.js';
@@ -76,6 +77,7 @@ export function createApp({ db, today = () => new Date().toISOString().slice(0, 
   cleanup();
   setInterval(() => {
     cleanup();
+    runDigests().catch(e => console.error('digests', e.message));
     const now = Date.now();
     for (const m of [limiter, rate]) for (const [k, v] of m) if (!v.some(t => now - t < 3600_000)) m.delete(k);
   }, 3600_000).unref();
@@ -394,6 +396,36 @@ export function createApp({ db, today = () => new Date().toISOString().slice(0, 
     return vendorView(getVendor(v.id, acct), acct);
   });
   route('DELETE', '/api/inbox/:id', true, (req, res, acct, p) => { db.prepare('DELETE FROM inbox WHERE id = ?').run(inboxItem(p.id, acct).id); return { ok: true }; });
+
+  // ---- weekly owner digest ----
+  function digestFor(acct) {
+    const vendors = q.vendors.all(acct.id).map(v => vendorView(v, acct));
+    const inboxCount = db.prepare('SELECT COUNT(*) n FROM inbox WHERE account_id = ?').get(acct.id).n;
+    return buildDigest({ company: acct.company, vendors, inboxCount, baseUrl, today: today() });
+  }
+  // Sends at most once every 7 days per account, only to the owner, only when sending is configured.
+  async function runDigests() {
+    if (!digestEnabled()) return 0;
+    const due = db.prepare(`SELECT a.*, u.email AS owner_email FROM accounts a JOIN users u ON u.account_id = a.id AND u.role = 'owner'
+      WHERE a.is_demo = 0 AND a.digest_opt_out = 0 AND (a.last_digest IS NULL OR a.last_digest <= date(?, '-7 days'))`).all(today());
+    let sent = 0;
+    for (const acct of due) {
+      if (!q.vendorCount.get(acct.id).n) continue;
+      try {
+        await sendDigestEmail(acct.owner_email, digestFor(acct));
+        db.prepare('UPDATE accounts SET last_digest = ? WHERE id = ?').run(today(), acct.id);
+        sent++;
+      } catch (e) { console.error('digest failed for account', acct.id, e.message); }
+    }
+    if (sent) bump('digest_sent');
+    return sent;
+  }
+  route('GET', '/api/digest/preview', 'owner', (req, res, acct) => ({ ...digestFor(acct), enabled: digestEnabled(), optOut: !!acct.digest_opt_out }));
+  route('PUT', '/api/account/digest', 'owner', async (req, res, acct) => {
+    const { optOut } = await readJson(req);
+    db.prepare('UPDATE accounts SET digest_opt_out = ? WHERE id = ?').run(optOut ? 1 : 0, acct.id);
+    return { optOut: !!optOut };
+  });
 
   route('GET', '/api/me', true, (req, res, acct) => ({
     email: acct.user_email, role: acct.user_role, company: acct.company, plan: acct.plan, limits: limitsFor(acct), requirements: reqsFor(acct), requirementsSet: !!acct.requirements, isDemo: !!acct.is_demo, inboundAddress: inboundAddress(acct),
@@ -806,7 +838,7 @@ export function createApp({ db, today = () => new Date().toISOString().slice(0, 
     fs.createReadStream(target).pipe(res);
   }
 
-  return async function handler(req, res) {
+  const handler = async function handler(req, res) {
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
     res.setHeader('X-Frame-Options', 'DENY');
@@ -840,4 +872,6 @@ export function createApp({ db, today = () => new Date().toISOString().slice(0, 
       res.end(JSON.stringify({ error: status === 500 ? 'Something went wrong.' : e.message }));
     }
   };
+  handler.runDigests = runDigests; // exposed for tests and ops scripts
+  return handler;
 }

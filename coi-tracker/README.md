@@ -23,6 +23,7 @@ Anthropic SDK which is only loaded when AI extraction is configured.
 |---|---|
 | `TRUST_PROXY` | Set to `1` behind a reverse proxy so rate limits use the client IP from `X-Forwarded-For` |
 | `INBOUND_DOMAIN`, `INBOUND_SECRET` | Turn on forward-by-email intake: each account gets `certs+<token>@INBOUND_DOMAIN`; your inbound-email provider POSTs JSON `{to, from, subject, attachments:[{filename, content(base64)}]}` to `/api/inbound` with header `X-Inbound-Secret`. |
+| `POSTMARK_TOKEN`, `DIGEST_FROM` | Turn on the weekly owner digest email (Postmark single-email API; `DIGEST_FROM` must be a sender address verified in Postmark). Owners can opt out under Account; vendors are never emailed automatically. |
 | `EXTRACT_TIMEOUT_MS` | Give up parsing a PDF after this long (default 15000) |
 | `PORT`, `DB_PATH`, `BASE_URL` | Server port, SQLite file, public URL (used for canonical links, Stripe redirects, Secure cookies when https) |
 | `STRIPE_SECRET_KEY`, `STRIPE_PRICE_ID`, `STRIPE_WEBHOOK_SECRET` | Turn on billing: free plan limited to 5 vendors and 1 user, Pro unlocks unlimited vendors, 3 users and AI. Without these the app runs fully unlocked ("free mode"). Webhook endpoint: `/api/stripe/webhook` (events: `checkout.session.completed`, `customer.subscription.updated`, `customer.subscription.deleted`). |

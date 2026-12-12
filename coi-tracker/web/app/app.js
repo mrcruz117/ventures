@@ -84,7 +84,7 @@ async function boot() {
   $('#topnav').innerHTML = nav.join('');
   $('#logout').onclick = async e => { e.preventDefault(); await api('/api/logout', { method: 'POST' }); location.href = '/'; };
   if ($('#upgrade')) $('#upgrade').onclick = upgrade;
-  $('#account').onclick = e => { e.preventDefault(); $('#acctEmail').textContent = `Signed in as ${me.email}${me.limits.billing ? ` · ${me.plan === 'pro' ? 'Pro' : 'Free'} plan` : ''}`; $('#pwMsg').textContent = ''; $('#delMsg').textContent = ''; $('#delDetails').classList.toggle('hidden', me.role === 'member'); $('#inviteForm').classList.toggle('hidden', me.role === 'member'); $('#invMsg').textContent = ''; $('#inboundRow').classList.toggle('hidden', !me.inboundAddress); $('#inboundAddr').value = me.inboundAddress || ''; loadTeam(); $('#retRow').classList.toggle('hidden', me.role === 'member'); $('#retention').value = me.retentionYears ?? ''; $('#retMsg').textContent = ''; $('#acctDlg').showModal(); };
+  $('#account').onclick = e => { e.preventDefault(); $('#acctEmail').textContent = `Signed in as ${me.email}${me.limits.billing ? ` · ${me.plan === 'pro' ? 'Pro' : 'Free'} plan` : ''}`; $('#pwMsg').textContent = ''; $('#delMsg').textContent = ''; $('#delDetails').classList.toggle('hidden', me.role === 'member'); $('#inviteForm').classList.toggle('hidden', me.role === 'member'); $('#invMsg').textContent = ''; loadDigest(); $('#inboundRow').classList.toggle('hidden', !me.inboundAddress); $('#inboundAddr').value = me.inboundAddress || ''; loadTeam(); $('#retRow').classList.toggle('hidden', me.role === 'member'); $('#retention').value = me.retentionYears ?? ''; $('#retMsg').textContent = ''; $('#acctDlg').showModal(); };
   if ($('#billing')) $('#billing').onclick = async e => { e.preventDefault(); location.href = (await api('/api/billing/portal', { method: 'POST' })).url; };
   $('#coName').textContent = me.company ? `${me.company}: vendors` : 'Vendors';
   await loadProjects();
@@ -269,6 +269,19 @@ $('#retention').onchange = async () => {
     $('#retMsg').textContent = r.years ? `Saved. ${r.removed} old PDF${r.removed === 1 ? '' : 's'} removed now; more are removed automatically as they age.` : 'Saved. Old PDFs are kept.';
   } catch (err) { $('#retMsg').textContent = err.message; }
 };
+
+// ---------- weekly digest ----------
+async function loadDigest() {
+  const owner = me.role !== 'member' && !me.isDemo;
+  $('#digestRow').classList.toggle('hidden', !owner);
+  $('#digestText').classList.add('hidden');
+  if (!owner) return;
+  const d = await api('/api/digest/preview');
+  $('#digestOn').checked = !d.optOut;
+  $('#digestNote').textContent = d.enabled ? `Sent to ${me.email} at most once a week. Only you get it; vendors are never emailed automatically.` : "Email sending isn't set up on this server yet, so nothing is sent. You can still preview it.";
+  $('#digestPreview').onclick = () => { $('#digestText').textContent = `Subject: ${d.subject}\n\n${d.text}`; $('#digestText').classList.toggle('hidden'); };
+}
+$('#digestOn').onchange = () => api('/api/account/digest', { method: 'PUT', body: { optOut: !$('#digestOn').checked } });
 
 // ---------- team ----------
 async function loadTeam() {
