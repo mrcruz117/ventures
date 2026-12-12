@@ -1,6 +1,6 @@
 # Needs you (CrewTalk / toolbox-talks)
 
-Ordered by unblock value. I can't do these from here.
+Ordered by unblock value. I can't do these from here. **Start with [LAUNCH.md](LAUNCH.md): ten conversations before any spending.**
 
 1. **Safety review of the 14 talks.** Ask anyone with a CHST/CSP or a construction safety manager (an insurer's loss-control rep is free) to skim `npm start` → /talks (26 talks now; the newest 12 are in `src/talks-more.js`). Monthly picks are in `src/months.js`. Correctness is the product.
 2. **Spanish review.** A native Spanish speaker who works construction should read 3–4 talks on a phone (`/es/charlas`). Wording like "mayordomo", "cimbra", "varilla" varies by region.

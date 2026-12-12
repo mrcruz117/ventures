@@ -1,5 +1,10 @@
 # Log (newest first)
 
+## 2026-12-12 — Launch kit
+
+Shipped
+- `LAUNCH.md` (requested by the orchestrating session): who pays and why $24, where to find the first ten without ads, four message drafts (owner email EN + ES, group answer, insurance agent), a five-question ten-minute interview using the `/demo`, and go / change / stop criteria. Unsourced claims marked (unverified). Nothing sent, no accounts created.
+
 ## 2026-12-12 — Iteration 11: fix meeting details, smoother first run
 
 Shipped
