@@ -1,5 +1,10 @@
 # Log (newest first)
 
+## 2026-12-12 — Iterations 18–19: upkeep
+
+- Pulled, ran tests (83 passing), e2e (green at both widths) and `npm audit` (0 vulnerabilities). No changes needed.
+- Cadence slowed from ~20 min to hourly: the product is ready for MC's conversations and reviews, and idle checks add nothing. Back to ~20 min as soon as there is feedback to act on (reviewer notes in REVIEW.md, interview results, or a request from MC).
+
 ## 2026-12-12 — Iteration 17: independent accuracy review, reviewer checklist
 
 Shipped
