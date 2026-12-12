@@ -8,7 +8,9 @@ Each venture has its own NEEDS-YOU.md with details. These unblock the most, acro
    (locate tracker). The 811 session asked to create a "ventures" environment for this; I stopped it
    so it would keep working. Allowing these hosts in Settings (or approving one environment) makes
    every product's rules verifiable.
-2. **Ten minutes with real users, once per venture you like.** A traffic control yard, a small GC or
+2. **Ten minutes with real users, once per venture you like.** Start with `coneplan/LAUNCH.md`:
+   who buys, where to find them, message drafts, a five-question script and what counts as a yes.
+   The other ventures are writing the same kit. A traffic control yard, a small GC or
    property manager, a crew foreman, an excavator, a restaurant owner: "would you use/pay for this?"
 3. **Pick a winner or two** after that, then: domain, Stripe account, hosting (each app has a
    Dockerfile; most also run as a static free version).
