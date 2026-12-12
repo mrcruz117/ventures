@@ -1,8 +1,9 @@
 # CertCheck (COI tracker)
 
 Certificate-of-insurance tracking for small general contractors, property managers and landlords.
-Upload a subcontractor's ACORD 25 PDF, check it against your requirements, see who is expired /
-expiring / short, and draft the renewal email. See [PLAN.md](PLAN.md) for the business plan,
+Upload a subcontractor's ACORD 25 PDF (or let them upload it through a link, or forward it by email),
+check it against your requirements, see who is expired / expiring / short, and draft the renewal
+email in English or Spanish. PLAN.md "Product" lists everything that's built. See [PLAN.md](PLAN.md) for the business plan,
 [LOG.md](LOG.md) for progress, [NEEDS-YOU.md](NEEDS-YOU.md) for owner actions,
 [LAUNCH.md](LAUNCH.md) for the outreach kit, [GO-LIVE.md](GO-LIVE.md) and [DEPLOY.md](DEPLOY.md) to go live.
 

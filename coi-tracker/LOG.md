@@ -1,5 +1,14 @@
 # Log (newest first)
 
+## 2026-12-12 · Iteration 41: housekeeping
+
+- No new input from MC.
+- Landing screenshots regenerated and checked (dashboard with select-all/search hint, chase list,
+  vendor upload page with the English/Español switch).
+- PLAN.md "Product" and roadmap rewritten for everything built since iteration 24; README summary.
+- Older "Next" lists below are historical; the current plan lives in PLAN.md "Roadmap" and
+  NEEDS-YOU.md. Open code items are few: everything material now waits on real users or MC's setup.
+
 ## 2026-12-12 · Iteration 40: pending-upload follow-ups
 
 - No new input from MC.

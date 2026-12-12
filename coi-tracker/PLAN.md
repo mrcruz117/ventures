@@ -41,7 +41,7 @@ exist. We cannot win on "there is no cheap tool". We can win on: no demo, no ven
 must sign up for, works on the PDFs already in your inbox, instant value before signup (free tools),
 flat price with no per-vendor math, and export anytime.
 
-## Product (built as of 2026-12-12)
+## Product (built as of 2026-12-12, late morning)
 
 Buyers: small GCs/remodelers (primary), property/HOA managers (/for/property-managers), small
 commercial landlords tracking tenants (/for/landlords). See LAUNCH.md for who pays and outreach.
@@ -49,17 +49,22 @@ commercial landlords tracking tenants (/for/landlords). See LAUNCH.md for who pa
 1. Requirements: company default plus per-project/per-property sets (GL occurrence/aggregate, auto,
    umbrella, WC E.L., additional insured, waiver of subrogation, warning window).
 2. Certificates: upload a PDF (text layer + fillable fields; optional AI pass behind a key), always
-   reviewed by a person; or type it in; or import vendors and dates from CSV. Old/future-dated
-   certificates are flagged. Endorsement PDFs (AI / WOS / P&NC) stored per vendor.
-3. Dashboard: status per vendor with reasons, attention chips, onboarding, duplicate suggestions,
-   bulk actions, merge, printable report, CSV export, sample data for a first look.
-4. Chasing: request / renewal / fix-it emails (mailto or copy; lease wording for tenants), chase
-   list with "copy all", requested dates, repeat-request nudges, and a no-login vendor upload link
-   that also takes endorsements. Nothing is sent from our servers.
-5. Accounts: owner + members via invite links (Pro: 3 users), owner transfer, activity log per
-   vendor, password change, account deletion (cancels Stripe first), PDF retention setting.
-6. Operations: Stripe Checkout/portal/webhook (off without keys), rate limits, CSP, /healthz,
-   online backup + restore drill, stats CLI, DEPLOY.md.
+   reviewed by a person; or type it in; import from CSV; forward by email (off until configured).
+   Uploads from outside (vendor link, email) stay pending until someone on the account reviews them.
+   Old/future-dated certificates flagged. Endorsement PDFs (AI / WOS / P&NC) stored per vendor.
+3. Dashboard: status with reasons, attention chips, onboarding, duplicate suggestions, bulk actions,
+   merge, printable report, CSV export, sample data, keyboard shortcuts.
+4. Chasing: request / renewal / fix-it emails in English or Spanish (mailto or copy; lease wording
+   for tenants), chase list with "copy all", requested dates, repeat-request nudges, pending-upload
+   awareness, and a no-login bilingual vendor upload page that also takes endorsements. Vendors are
+   never emailed by us.
+5. Accounts: owner + members via invite links (Pro: 3 users), owner transfer, activity log, password
+   change, account deletion (cancels Stripe first), PDF retention, weekly owner summary email (off
+   until configured), no-signup demo (throwaway, 24 h, capped).
+6. Free tools: COI checker (reads the PDF in the browser), letter generator (EN/ES), tracking
+   spreadsheet template, 8 sourced guides/landing pages.
+7. Operations: Stripe (off without keys), rate limits, CSP, accessibility and hostile-data browser
+   tests, /healthz, online backup + restore drill, stats CLI, DEPLOY.md, GO-LIVE.md.
 
 Stack: Node 22 (built-in `node:sqlite`, `http`), pdfjs-dist for parsing, no framework. One process,
 one SQLite file, runs on a $5 VPS or any container host.
@@ -106,11 +111,9 @@ insured, waiver of subrogation, primary & non-contributory, expiration tracking,
 Next, in order, and mostly gated on MC (NEEDS-YOU.md):
 1. Real ACORD 25 samples from first users → tune the parser (biggest product risk).
 2. Deploy + domain + Stripe → first paying users from LAUNCH.md outreach.
-3. Email provider → automatic expiration reminders to the account owner and optional vendor
-   reminders (today everything is draft-and-send-yourself).
-4. Inbound email (forward a COI to an address to attach it) once an email provider exists.
-5. Browser-side extraction in the free checker (no upload to our server) if privacy objections
-   come up in interviews.
+3. Email provider → switch on the built weekly owner summary and forward-by-email intake
+   (GO-LIVE.md §5). Automatic vendor reminders stay out unless users ask for them.
+4. Whatever the first ten users say (LAUNCH.md go / change / stop).
 
 ## Sources
 
