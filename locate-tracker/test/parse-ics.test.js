@@ -82,3 +82,8 @@ test('ics includes the start-by deadline for start-window states, until work sta
   const ics2 = buildIcs([{ ticket: started, status: ticketStatus(started, '2026-03-02T11:00') }], new Date('2026-03-02T00:00:00Z'));
   assert.doesNotMatch(ics2, /start digging by/);
 });
+
+test('paste keeps an expiration time when the ticket shows one', () => {
+  const p = parseTicket('Ticket Number: 2612345678\nExpiration Date: 03/16/2026 06:00 AM\nTexas811');
+  assert.equal(p.printedExpires, '2026-03-16T06:00');
+});

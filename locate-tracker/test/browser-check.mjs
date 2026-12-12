@@ -87,6 +87,7 @@ try {
     check(await page.inputValue('#state') === 'TX', `${vp.name}: paste picked Texas`);
     check(await page.inputValue('#tz') === 'America/Chicago', `${vp.name}: Texas shows a time-zone picker (Central default)`);
     await page.fill('#job', 'Garcia backyard fence');
+    check(await page.inputValue('#printedExpiresTime') === '', `${vp.name}: date-only expiry leaves the time empty`);
     await noHScroll('form');
     if (shots) await page.screenshot({ path: `${shots}/${vp.name}-form.png`, fullPage: true });
     await page.click('button[type=submit]');

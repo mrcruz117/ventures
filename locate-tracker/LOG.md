@@ -1,5 +1,16 @@
 # Locate Tracker: log (newest first)
 
+## 2026-12-12: iteration 31, expiry time in the form
+Shipped:
+- The form now has an optional time next to "Expiration on ticket"; a time pasted from the ticket
+  email is kept, so a ticket that expires at 06:00 stops being diggable at 06:00 (engine fix from
+  iteration 30 now reachable from the UI).
+- "Filled:" message after pasting uses plain words (call time, start date) instead of field names.
+- Tests: 60 unit/server/page, Playwright check passing (`npm run check`).
+
+Next:
+- Polish; rule research only where search still helps.
+
 ## 2026-12-12: iteration 30, independent review: 5 bugs fixed
 An independent reviewer (fresh agent, no access to my conclusions) tried concrete inputs against the
 engine and confirmed five bugs. All fixed, each with a regression test (test/review-regressions.test.js):

@@ -245,7 +245,7 @@ function renderForm(id, renewFromId) {
         <div><label for="address">Dig site address</label><input id="address" name="address" value="${esc(t.address)}"></div>
         <div><label for="notifiedAt">When you called / submitted</label><input type="datetime-local" id="notifiedAt" name="notifiedAt" value="${esc(t.notifiedAt)}" required></div>
         <div><label for="printedStart">Start date on ticket <small>(if shown)</small></label><input type="datetime-local" id="printedStart" name="printedStart" value="${esc(t.printedStart)}"></div>
-        <div><label for="printedExpires">Expiration on ticket <small>(if shown)</small></label><input type="date" id="printedExpires" name="printedExpires" value="${esc((t.printedExpires || '').slice(0, 10))}"></div>
+        <div><label for="printedExpires">Expiration on ticket <small>(if shown)</small></label><div class="row" style="flex-wrap:nowrap"><input type="date" id="printedExpires" name="printedExpires" value="${esc((t.printedExpires || '').slice(0, 10))}"><input type="time" id="printedExpiresTime" name="printedExpiresTime" aria-label="Expiration time on ticket (optional)" style="max-width:9.5em" value="${esc((t.printedExpires || '').slice(11, 16))}"></div><small class="note">Add the time only if the ticket shows one.</small></div>
       </div>
       <label style="display:flex;gap:8px;align-items:center;margin-top:12px;font-weight:600"><input type="checkbox" id="workStarted" name="workStarted" style="width:auto;min-height:0" ${t.workStarted ? 'checked' : ''}> Digging has started on this ticket</label>
       <div id="preview" class="warnbox" style="margin-top:12px" aria-live="polite"></div>
@@ -272,7 +272,9 @@ function renderForm(id, renewFromId) {
     address: form.address.value.trim(),
     notifiedAt: form.notifiedAt.value,
     printedStart: form.printedStart.value || undefined,
-    printedExpires: form.printedExpires.value || undefined,
+    printedExpires: form.printedExpires.value
+      ? (form.printedExpiresTime.value ? `${form.printedExpires.value}T${form.printedExpiresTime.value}` : form.printedExpires.value)
+      : undefined,
     notes: form.notes.value.trim(),
     workStarted: form.workStarted.checked,
     responses: [...form.querySelectorAll('.resp')].map((row) => ({ name: $('input', row).value.trim(), status: $('select', row).value })).filter((r) => r.name),
@@ -305,8 +307,13 @@ function renderForm(id, renewFromId) {
     const p = parseTicket($('#paste').value);
     const got = [];
     if (p.state) { form.state.value = p.state; got.push('state'); }
-    for (const k of ['ticketNumber', 'address', 'notifiedAt', 'printedStart']) if (p[k]) { form[k].value = p[k]; got.push(k); }
-    if (p.printedExpires) { form.printedExpires.value = p.printedExpires.slice(0, 10); got.push('expiration'); }
+    const NAMES = { ticketNumber: 'ticket number', address: 'address', notifiedAt: 'call time', printedStart: 'start date' };
+    for (const k of Object.keys(NAMES)) if (p[k]) { form[k].value = p[k]; got.push(NAMES[k]); }
+    if (p.printedExpires) {
+      form.printedExpires.value = p.printedExpires.slice(0, 10);
+      form.printedExpiresTime.value = p.printedExpires.slice(11, 16);
+      got.push('expiration');
+    }
     if (p.responses) { $('#resps').innerHTML = p.responses.map(respRow).join(''); got.push(`${p.responses.length} utilities`); }
     $('#fillmsg').textContent = got.length ? `Filled: ${got.join(', ')}. Check every field against your ticket.` : "Couldn't recognize this format. Please type the fields in.";
     preview();
