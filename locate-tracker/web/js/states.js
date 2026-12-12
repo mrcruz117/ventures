@@ -1039,7 +1039,14 @@ export const STATES = {
         { title: 'Miss Utility: Maryland', url: 'https://www.missutility.net/maryland/' },
       ],
     },
-    renew: { kind: 'byExpiry', status: 'unverified', text: 'Renewal timing not yet verified. Get a new ticket before the 12 business days run out if work continues.', sources: [] },
+    renew: {
+      kind: 'byExpiry', status: 'excerpt',
+      text: 'Get a new ticket before the 12 business days run out if work continues. Once a ticket expires it is locked: it can no longer be updated or used for a discrepancy report, and digging on it is a violation.',
+      sources: [
+        { title: 'Miss Utility: Maryland', url: 'https://www.missutility.net/maryland/' },
+        { title: 'Md. Code, Public Utilities § 12-125 (2026)', url: 'https://mgaleg.maryland.gov/2026RS/Statute_Web/gpu/12-125.pdf' },
+      ],
+    },
     positiveResponse: {
       status: 'excerpt',
       text: 'Within 2 business days after the ticket reaches them, or before the selected start date, each owner must mark its facilities or respond through the one-call system.',
@@ -1079,7 +1086,14 @@ export const STATES = {
       ],
     },
     renew: { kind: 'byExpiry', status: 'unverified', text: 'Renewal timing not yet verified. Get a new ticket before 15 working days run out if work continues.', sources: [] },
-    positiveResponse: { status: 'unverified', text: 'Not yet verified for South Carolina.', sources: [] },
+    positiveResponse: {
+      status: 'excerpt',
+      text: 'Before beginning work you must check Positive Response to verify that every facility operator has responded (in Exactix or on SC811\'s site).',
+      sources: [
+        { title: 'SC811: Positive response', url: 'https://stats.sc811.com/pr' },
+        { title: 'SC811 Excavator Web Tickets manual (2026)', url: 'https://sc811.com/wp-content/uploads/2026/07/Excavator-Web-Tickets-Manual_Update-5-2026-1.pdf' },
+      ],
+    },
     tolerance: {
       status: 'excerpt',
       text: 'For a facility of known diameter: half the diameter plus 24 inches on each side (2012 Act text; current figure not yet confirmed). Subaqueous: 15 feet either side.',
@@ -1230,8 +1244,23 @@ export const STATES = {
       text: 'A ticket expires 14 calendar days after the excavation start date (OKIE811 2025 and 2026 guides; some utilities say 14 business days, older material 10 business days). This tool counts the start date as day 1.',
       sources: [{ title: 'OKIE811 2026 Excavator Guide', url: 'https://okie811.org/wp-content/uploads/2026/07/2026-Excavator-Guide-Digital-.pdf' }],
     },
-    renew: { kind: 'byExpiry', status: 'unverified', text: 'Renewal timing not yet verified.', sources: [] },
-    positiveResponse: { status: 'unverified', text: 'Not yet verified for Oklahoma.', sources: [] },
+    renew: {
+      kind: 'byExpiry', status: 'excerpt',
+      text: 'No digging after day 14 unless the ticket has been updated. If the marks are still visible you can report that (response code 14, "Extend") instead of asking for a re-mark.',
+      sources: [
+        { title: 'OKIE811 2026 Excavator Guide', url: 'https://okie811.org/wp-content/uploads/2026/07/2026-Excavator-Guide-Digital-.pdf' },
+        { title: 'OKIE811 positive response codes (Nov 2024)', url: 'https://okie811.org/wp-content/uploads/2024/10/Positive-Response-Codes_with-Nov-1-2024-changes.pdf' },
+      ],
+      caveat: 'OKIE811 discussed extending ticket life from 14 to 30 days in May 2026; not adopted as far as found.',
+    },
+    positiveResponse: {
+      status: 'excerpt',
+      text: 'Positive response is mandatory in Oklahoma: begin excavating only after every company on the ticket has responded. Code 9 means no response came back during the ticket\'s life.',
+      sources: [
+        { title: 'OKIE811: Positive response', url: 'https://okie811.org/positive-response/' },
+        { title: 'OKIE811 positive response codes (Nov 2024)', url: 'https://okie811.org/wp-content/uploads/2024/10/Positive-Response-Codes_with-Nov-1-2024-changes.pdf' },
+      ],
+    },
     tolerance: {
       status: 'excerpt',
       text: '24 inches (63 O.S. § 142.6(B), per a 2017 federal summary). OKIE811 advises hand digging within 2 feet either side of the marks.',
@@ -1423,7 +1452,11 @@ export const STATES = {
       text: 'You may ask to extend the ticket by another 28 days, at most twice; after that a new notification is required.',
       sources: [{ title: 'NAC 455.165 (Justia copy)', url: 'https://regulations.justia.com/states/nevada/chapter-455/excavation-or-demolition-near-subsurface-installation/section-455-165' }],
     },
-    positiveResponse: { status: 'unverified', text: 'Not yet verified for Nevada.', sources: [] },
+    positiveResponse: {
+      status: 'excerpt',
+      text: 'Operators post Electronic Positive Response (EPR) codes to your ticket; the code list changed on January 1, 2026. "001 Clear - No Conflict" applies only when there are no facilities in the area. Check every code before digging.',
+      sources: [{ title: 'USA North 811: Nevada EPR code update (2026)', url: 'https://usanorth811.org/assets/PDF/NV-EPR-Codes_Update-Announcment.pdf' }],
+    },
     tolerance: { status: 'unverified', text: 'Not yet verified for Nevada.', sources: [] },
     conflicts: [],
   },

@@ -1,5 +1,20 @@
 # Locate Tracker: log (newest first)
 
+## 2026-12-12: iteration 20, MD SC OK NV
+Shipped:
+- MD renewal: expired tickets are locked (no updates or discrepancy reports); new ticket before 12
+  business days end.
+- SC positive response: must check it before beginning work.
+- OK: positive response mandatory (Code 9 = no response); no digging after day 14 without an update;
+  code 14 "Extend" if marks still visible. Caveat: May 2026 proposal to go to 30 days, not adopted.
+- NV positive response: EPR codes changed Jan 1, 2026; "001 Clear" only when no facilities.
+- Coverage now: positive response sourced in 27 of 51 states, renewal in 24 of 51.
+- Tests: 43 unit/server, 88 Playwright checks, all passing.
+
+Next:
+- Positive response / renewal for the rest (KY, OR, AL, LA, IA, CT, UT, KS, AR, NE, NM, WV ...).
+- Center URLs still unconfirmed: AR, NM, NE, WV, MT, SD, AK, HI.
+
 ## 2026-12-12: iteration 19, law-changes page, TX/GA sources, WI/MO positive response
 Shipped:
 - New SEO page /states/changes.html: "811 law changes, 2023–2026" (MN, OH HB 227, OR, WA, IL, MS,
