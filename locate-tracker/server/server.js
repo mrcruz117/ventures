@@ -3,7 +3,7 @@
 import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import { createHmac, timingSafeEqual } from 'node:crypto';
-import { extname, join, normalize, dirname } from 'node:path';
+import { extname, join, normalize, dirname, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const WEB = join(dirname(fileURLToPath(import.meta.url)), '..', 'web');
@@ -83,10 +83,11 @@ export function makeHandler(cfg = config(), fetchImpl = fetch) {
       if (url.pathname.startsWith('/api/')) return json(res, 404, { error: 'not found' });
 
       // Static files
-      let rel = decodeURIComponent(url.pathname);
+      let rel;
+      try { rel = decodeURIComponent(url.pathname); } catch { res.writeHead(400); return res.end(); }
       if (rel.endsWith('/')) rel += 'index.html';
       const p = normalize(join(WEB, rel));
-      if (!p.startsWith(WEB)) { res.writeHead(403); return res.end(); }
+      if (p !== WEB && !p.startsWith(WEB + sep)) { res.writeHead(403); return res.end(); }
       const st = await stat(p).catch(() => null);
       if (!st || !st.isFile()) { res.writeHead(404, { 'content-type': 'text/plain' }); return res.end('Not found'); }
       res.writeHead(200, { 'content-type': TYPES[extname(p)] || 'application/octet-stream', 'cache-control': extname(p) === '.html' ? 'no-cache' : 'public, max-age=300' });

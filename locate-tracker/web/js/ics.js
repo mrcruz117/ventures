@@ -2,7 +2,7 @@
 // Works with phone calendars (iPhone, Google, Outlook), so reminders need no server.
 import { addDays, ymd } from './dates.js';
 
-const esc = (s) => String(s || '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
+const esc = (s) => String(s || '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n|\r/g, '\\n');
 const dval = (dt) => ymd(dt).replace(/-/g, '');
 
 function fold(line) {

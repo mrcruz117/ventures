@@ -60,3 +60,9 @@ test('tokens reject tampering', () => {
   assert.equal(verifyToken(t.replace(/^./, 'x'), 'k'), null);
   assert.equal(verifyToken('junk', 'k'), null);
 });
+
+test('malformed paths get 400, not a 500 with a stack trace', async () => {
+  await withServer(config({}), fetch, async (base) => {
+    assert.equal((await fetch(`${base}/%E0`)).status, 400);
+  });
+});

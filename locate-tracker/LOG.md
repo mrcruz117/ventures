@@ -1,5 +1,22 @@
 # Locate Tracker: log (newest first)
 
+## 2026-12-12: iteration 32, security review of the app layer
+A fresh reviewer probed share links, backups, paste, photos, URL params and the server.
+- **Confirmed and fixed:** a malformed backup file (bad date, `responses: {}` or `[null]`) was saved
+  and then crashed the ticket list on every load, hiding the restore button; the only way out was
+  wiping all tickets. Now backup tickets go through the same whitelist as share links
+  (`sanitizeTicket` in share.js); bad ones are skipped and counted ("1 unreadable ticket skipped").
+  Backstop: one ticket whose status can't be computed shows "This ticket has a problem - edit or
+  delete it" instead of taking down the list. Reviewer's proof-of-concept now renders normally.
+- **Hardening from the same review:** malformed URL paths get 400 (was a 500 with a logged stack);
+  static path check requires the path separator; .ics text escapes lone CR.
+- **Checked OK by the reviewer:** every untrusted field reaching innerHTML is escaped; no javascript:
+  URLs; no prototype pollution; no traversal; no third-party leaks.
+- Tests: 62 unit/server/page, Playwright check passing (`npm run check`).
+
+Next:
+- Polish; rule research only where search still helps.
+
 ## 2026-12-12: iteration 31, expiry time in the form
 Shipped:
 - The form now has an optional time next to "Expiration on ticket"; a time pasted from the ticket

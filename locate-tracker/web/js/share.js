@@ -27,6 +27,13 @@ export function encodeTicket(t) {
 export function decodeTicket(s) {
   let o;
   try { o = JSON.parse(b64urlDecode(String(s || ''))); } catch { return null; }
+  if (o && Array.isArray(o.responses)) o.responses = o.responses.map((r) => (Array.isArray(r) ? { name: r[0], status: r[1] } : r));
+  return sanitizeTicket(o);
+}
+
+// Whitelist, type-check and cap every field of an untrusted ticket (share link or backup file).
+// Returns a clean ticket or null; anything that would later make the engine throw is rejected here.
+export function sanitizeTicket(o) {
   if (!o || typeof o !== 'object' || !Object.hasOwn(STATES, o.state)) return null;
   const str = (v, n) => (typeof v === 'string' ? v.slice(0, n) : undefined);
   const date = (v) => (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2})?$/.test(v) ? v : undefined);
@@ -42,8 +49,8 @@ export function decodeTicket(s) {
     workStarted: o.workStarted === true,
     tz: ZONES[o.state] && ZONES[o.state].some(([id]) => id === o.tz) ? o.tz : undefined,
     responses: Array.isArray(o.responses)
-      ? o.responses.slice(0, 40).filter((r) => Array.isArray(r) && typeof r[0] === 'string')
-        .map(([name, status]) => ({ name: name.slice(0, 80), status: STATUSES.has(status) ? status : 'pending' }))
+      ? o.responses.slice(0, 40).filter((r) => r && typeof r === 'object' && typeof r.name === 'string')
+        .map((r) => ({ name: r.name.slice(0, 80), status: STATUSES.has(r.status) ? r.status : 'pending' }))
       : [],
   };
   if (!t.notifiedAt) return null;

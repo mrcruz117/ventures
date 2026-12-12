@@ -35,8 +35,15 @@ const nowFor = (t) => testNow || nowIn(ticketZone(t));
 
 const URGENCY = { expired: 0, startwindow: 0, conflict: 1, renew: 2, pending: 3, check: 4, unknown: 5, waiting: 6, noexpiry: 7, clear: 8 };
 
+// One bad ticket must never take down the whole list: show it as needing attention instead.
+function safeStatus(t) {
+  try { return ticketStatus(t, nowFor(t)); } catch {
+    return { code: 'unknown', label: 'This ticket has a problem - edit or delete it', canDig: false, start: null, startSource: null,
+      lastValidDay: null, expirySource: null, renewBy: null, startBy: null, daysLeft: null, daysToDue: null, pending: 0, conflicts: 0, responses: 0 };
+  }
+}
 function withStatus(list) {
-  return list.map((t) => ({ t, s: ticketStatus(t, nowFor(t)) }));
+  return list.map((t) => ({ t, s: safeStatus(t) }));
 }
 const fmtD = (d) => (d ? fmtDate(d) : '—');
 const fmtDT = (d) => (d ? (d.getUTCHours() || d.getUTCMinutes() ? fmtDateTime(d) : fmtDate(d)) : '—');
@@ -162,7 +169,7 @@ async function restoreBackup(text) {
   const r = mergeBackup(load(), text);
   if (r.error) return r.error;
   save(r.list);
-  return `Restored. ${r.added} new ticket${r.added === 1 ? '' : 's'} added.`;
+  return `Restored. ${r.added} new ticket${r.added === 1 ? '' : 's'} added.${r.skipped ? ` ${r.skipped} unreadable ticket${r.skipped === 1 ? '' : 's'} skipped.` : ''}`;
 }
 
 function renderArchive() {

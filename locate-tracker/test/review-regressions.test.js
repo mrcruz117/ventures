@@ -58,3 +58,22 @@ test('tickets in split states keep their own time zone', async () => {
   const bad = decodeTicket(encodeTicket({ state: 'TN', tz: 'Mars/Base', notifiedAt: '2026-11-02T09:00', responses: [] }));
   assert.equal(bad.tz, undefined);
 });
+
+test('a malformed backup ticket is skipped, not saved (was: list crashed on every load)', () => {
+  for (const bad of [
+    { id: 'x', state: 'TX', notifiedAt: 'x' },
+    { id: 'y', state: 'TX', notifiedAt: '2026-03-02T10:00', responses: {} },
+    { id: 'z', state: 'TX', notifiedAt: '2026-03-02T10:00', responses: [null] },
+  ]) {
+    const r = mergeBackup([], JSON.stringify({ tickets: [bad] }));
+    for (const t of r.list) assert.doesNotThrow(() => ticketStatus(t, '2026-03-05T10:00'), JSON.stringify(bad));
+  }
+  const r = mergeBackup([], JSON.stringify({ tickets: [{ id: 'x', state: 'TX', notifiedAt: 'x' }] }));
+  assert.equal(r.added, 0);
+  assert.equal(r.skipped, 1);
+  const ok = mergeBackup([], JSON.stringify({ tickets: [{ id: 'k', state: 'TX', notifiedAt: '2026-03-02T10:00', archived: 'done', responses: [{ name: 'gas', status: 'clear' }], evil: '<x>' }] }));
+  assert.equal(ok.added, 1);
+  assert.equal(ok.list[0].archived, 'done');
+  assert.equal(ok.list[0].evil, undefined);
+  assert.deepEqual(ok.list[0].responses, [{ name: 'gas', status: 'clear' }]);
+});
