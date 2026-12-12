@@ -4,9 +4,21 @@ import { addDays, addMinutes, startOfDay, setTime, ymd, dow, parseWall, daysBetw
 import { holidaySet } from './holidays.js';
 import { STATES } from './states.js';
 
+// Holiday sets are the same for every ticket in a state and year, so build each one once.
+const HOLIDAY_CACHE = new Map();
+function cachedHolidays(state, y) {
+  const key = `${state.code}:${y}`;
+  let hol = HOLIDAY_CACHE.get(key);
+  if (!hol) {
+    hol = holidaySet(state.holidays, y - 1, y + 2);
+    HOLIDAY_CACHE.set(key, hol);
+  }
+  return hol;
+}
+
 export function makeCalendar(state, fromDate) {
   const y = fromDate.getUTCFullYear();
-  const hol = holidaySet(state.holidays, y - 1, y + 2);
+  const hol = state.code ? cachedHolidays(state, y) : holidaySet(state.holidays, y - 1, y + 2);
   return {
     isWorkingDay: (dt) => dow(dt) !== 0 && dow(dt) !== 6 && !hol.has(ymd(dt)),
     isHoliday: (dt) => hol.has(ymd(dt)),

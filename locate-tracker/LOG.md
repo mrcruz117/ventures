@@ -1,5 +1,11 @@
 # Locate Tracker: log (newest first)
 
+## 2026-12-12: iteration 35, speed with many tickets
+- Status for 1,000 tickets took 121 ms here (likely ~0.5-1 s on a phone, on every list render)
+  because holiday calendars were rebuilt several times per ticket. Cached per state and year:
+  21 ms. A perf test keeps 1,000 tickets under 300 ms.
+- Tests: 66 unit/server/page, Playwright check passing (`npm run check`).
+
 ## 2026-12-12: iteration 34, parser check against Gopher State's sample
 - Gopher State One Call's excavator copy shows "Legal Start Date and Time: 01/12/2023 9:30 AM"; test
   added, parser already handled it. Texas811 and others publish no sample text that search can reach.
