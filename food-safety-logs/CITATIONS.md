@@ -48,10 +48,13 @@ ATCP 55, Connecticut DPH's 2022 Food Code guide) and 40 CFR 180.940.
 | 2-102.11, 2-102.12, 2-103.11, 2-201.11 | Knowledge, CFPM, PIC duties, employee health (guides) | Confirmed (subjects) |
 | 3-201.11, 3-301.11, 3-302.11, 3-304.14, 3-603.11 | Approved source, hands, separation, wiping cloths, consumer advisory (guides) | Confirmed (subjects) |
 | 5-205.11, 6-301.11, 6-301.12 | Handwashing sink use, soap, hand drying (guides) | Confirmed (subjects) |
+| 6-301.14 | Handwashing signage at sinks used by food employees | Confirmed (WA WAC 246-215-06320 adoption) |
+| 5-202.12 | Handwashing sink tempered water via mixing valve | **Edition-dependent**: 100°F in older text (WA WAC 246-215-05210); newer editions reported at 85°F (secondary source). Guide states both and says to ask the local department. Not verified against FDA text. |
 | 8-201.13 | When a HACCP plan is required (guide) | Confirmed (subject) |
 | — | Freezer 0°F: USDA FSIS recommendation, not Food Code | Confirmed, labelled as USDA |
 
 ## Open items
+- §2-301.12 handwashing procedure timing ("20 seconds") could not be verified; not used anywhere.
 - Read the 2026 Food Code text and confirm section numbers and values; then switch `EDITION`.
 - §3-501.14 "missed stage 1 → reheat to 165°F and restart" is common guidance (FDA Annex / state fact
   sheets), not code text. Pages already say "common practice, ask your inspector".

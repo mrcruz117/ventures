@@ -341,6 +341,25 @@ export const GUIDES = {
       <h2>6. Can you produce the records quickly?</h2>
       <p>Logs that are legible, kept together, and cover the last few weeks make an inspection go faster. ${BRAND} prints any date range as a single report with every reading, who took it and the corrective action.</p>`,
   },
+  'handwashing-sink-requirements': {
+    title: 'Handwashing Sink Requirements for Restaurants and Food Trucks (FDA Food Code)',
+    h1: 'Handwashing sink requirements',
+    description: 'What the FDA Food Code requires at a handwashing sink: always accessible, used only for handwashing, soap, paper towels or an approved dryer, a handwashing sign, and warm water. Common inspection findings for food trucks and small kitchens.',
+    body: () => html`
+      <p>A blocked or unstocked hand sink is one of the most common things inspectors write up, and one of the easiest to fix. Under the ${EDITION}:</p>
+      <h2>Keep it usable</h2>
+      <ul><li><strong>Accessible at all times</strong> while employees are working: no bus tubs, boxes or prep items in or in front of it (§5-205.11(A)).</li>
+      <li><strong>Used only for handwashing.</strong> No dumping, no rinsing produce or utensils, no filling buckets (§5-205.11(B)).</li></ul>
+      <h2>Keep it stocked</h2>
+      <ul><li><strong>Soap</strong> (hand cleaner) at every handwashing sink (§6-301.11).</li>
+      <li><strong>A way to dry hands</strong>: disposable paper towels, a continuous towel system, or an approved hand dryer (§6-301.12).</li>
+      <li><strong>A sign</strong> reminding food employees to wash their hands, visible at each handwashing sink they use (§6-301.14).</li></ul>
+      <h2>Warm water</h2>
+      <p>Handwashing sinks need tempered water through a mixing valve or combination faucet (§5-202.12). The minimum temperature depends on which edition your jurisdiction adopted: older editions (still used in some states) say <strong>100°F (38°C)</strong>, and newer editions lowered it to <strong>85°F (29°C)</strong> to match plumbing codes. Ask your health department which applies to you.</p>
+      <h2>Food trucks</h2>
+      <p>On a truck, the hand sink is often the only sink within reach of the line, so it fills up with everything. Keep a separate bus tub for dirty utensils, check soap and towels at opening, and make sure the water heater is on before service. Local mobile-unit rules (water tank size, number of sinks) vary; check your permit requirements.</p>
+      <p>Add "Handwash sinks stocked (soap, towels)" to your daily checklist. It's on ${BRAND}'s default cleaning list.</p>`,
+  },
 };
 
 export function freeLogsIndex(base) {

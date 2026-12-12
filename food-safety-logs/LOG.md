@@ -1,5 +1,19 @@
 # Build log (newest first)
 
+## 2026-12-12 · Iteration 12: handwashing sink guide
+
+Shipped
+- New guide: handwashing sink requirements (accessible and handwashing-only §5-205.11, soap §6-301.11,
+  drying §6-301.12, sign §6-301.14, tempered water §5-202.12). 11 guides + 7 English + 3 Spanish logs.
+- Audit before publishing: water temperature differs by edition (100°F older text vs 85°F reported for
+  newer editions); the guide states both and says to ask the local department. The "20 seconds" scrub
+  figure (§2-301.12) couldn't be verified, so it's not used. Both recorded in CITATIONS.md.
+- Tests: 44 + e2e green.
+
+Next
+- Waiting on MC for the big unknowns (LAUNCH.md conversations, 2026 Food Code check). Until then:
+  small SEO additions with audited citations only, and fixes. Iterations will be smaller.
+
 ## 2026-12-12 · Launch kit
 
 - Wrote `LAUNCH.md` (asked for by the orchestrating session): who pays and why, where to find the first
