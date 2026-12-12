@@ -6,6 +6,7 @@ equipment list and a one-page printable plan out. See [PLAN.md](PLAN.md) for the
 ## Run
 
     npm test                          # engine tests (node, no deps)
+    npm run e2e                       # browser checks: phases, hostile links, phone width, one-page print (needs playwright + python3)
     (cd server && go test ./...)      # server tests, fake Stripe
     cd server && WEB_DIR=../web go run .   # http://localhost:8080, free mode
 

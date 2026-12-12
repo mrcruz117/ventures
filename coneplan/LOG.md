@@ -2,6 +2,15 @@
 
 Newest first. Each loop iteration: what shipped, what's next.
 
+## 2026-12-12 — iteration 24
+Shipped
+- `npm run e2e` (e2e/run.mjs): serves web/ on a random port and runs 6 browser checks with the
+  machine's Playwright: phases add/name/switch/reload/remove; one printed sheet per phase; invalid
+  phase locks the button; 7 hostile links inject nothing and throw nothing; phone width with the
+  Spanish summary; every layout × WA/CA/AZ prints on one page, plain and with Spanish (PDF page
+  objects counted, no pdfinfo needed). ~35 s. Kept out of `npm test` (node --test) on purpose.
+- Siblings all green: COI 55, CrewTalk 83, TempLog 50, Locate 48.
+
 ## 2026-12-12 — iteration 23
 Self-review of app.js
 - Hostile links: 11 crafted hashes (script/img/svg in title-block fields and phase names, garbage
