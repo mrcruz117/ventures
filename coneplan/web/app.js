@@ -1,7 +1,7 @@
 import { plan, SPEEDS, defaultSetting, SETTINGS } from './engine.js';
 import { manualFor, STATE_NAMES } from './states.js';
 import { crewSummaryEs } from './es.js';
-import { PHASE_FIELDS, MAX_PHASES, inputFrom, planKey, combinedKey, encodePhases, decodePhases } from './phases.js';
+import { PHASE_FIELDS, MAX_PHASES, phaseChanges, inputFrom, planKey, combinedKey, encodePhases, decodePhases } from './phases.js';
 
 export { planKey };
 
@@ -339,7 +339,7 @@ function esBlock(p) {
     <p class="small">Señales, en el orden en que las ven los conductores: ${es.signs.map(([c, w]) => `<b>${esc(c)}</b> ${esc(w)}`).join(' · ')}</p></section>`;
 }
 
-function sheetHTML(p, man, { idx, n, locked, current }) {
+function sheetHTML(p, man, { idx, n, locked, current, changes }) {
   const i = p.input;
   const notes = man ? [man.line, ...(man.extra ? [man.extra] : []), ...p.notes] : p.notes;
   const tb = [
@@ -354,6 +354,7 @@ function sheetHTML(p, man, { idx, n, locked, current }) {
       <p class="meta">${p.kind === 'sidewalk'
         ? `Pedestrian plan · ${esc(SETTINGS[i.setting])} · ${i.speed} mph next to the work · ${p.side} side`
         : `${esc(SETTINGS[i.setting])} · ${i.speed} mph posted · ${i.laneWidth} ft lanes`}${i.night ? ' · night work' : ''}</p>
+      ${changes ? `<p class="meta changes">${changes.length ? `Changes from phase ${idx}: ${esc(changes.join('; '))}.` : `Same setup as phase ${idx}.`}</p>` : ''}
     </div>
     ${current ? `<div class="actions no-print">
       <button type="button" class="print">${locked ? `Get the clean PDF · $${(priceCents / 100).toFixed(0)}` : 'Print / save PDF'}</button>
@@ -422,7 +423,7 @@ function render() {
   const raw = formRaw();
   phases[cur] = phaseOf(raw);
   const shared = {};
-  for (const [k, v] of Object.entries(raw)) shared[k] = v;
+  for (const [k, v] of Object.entries(raw)) if (!PHASE_FIELDS.includes(k)) shared[k] = v;
   const inputs = phases.map((ph) => inputFrom({ ...shared, ...ph }));
   const input = inputs[cur];
   syncVisibility(input);
@@ -445,7 +446,7 @@ function render() {
   const n = phases.length;
   const key = combinedKey(plans.map((x, k) => (x.errors ? inputs[k] : x.input)));
   const locked = !unlocked(key);
-  sheet.innerHTML = plans.map((x, k) => (x.errors ? '' : `<div class="phase-page${k === cur ? '' : ' print-only'}">${sheetHTML(x, man, { idx: k, n, locked, current: k === cur })}</div>`)).join('');
+  sheet.innerHTML = plans.map((x, k) => (x.errors ? '' : `<div class="phase-page${k === cur ? '' : ' print-only'}">${sheetHTML(x, man, { idx: k, n, locked, current: k === cur, changes: k > 0 ? phaseChanges(inputs[k - 1], inputs[k]) : null })}</div>`)).join('');
   const btn = sheet.querySelector('button.print');
   if (bad !== -1) {
     btn.disabled = true;

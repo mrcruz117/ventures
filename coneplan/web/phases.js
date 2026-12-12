@@ -57,7 +57,7 @@ export function decodePhases(s) {
   if (!s) return [];
   return s.split('|').slice(0, MAX_PHASES).map((part) => {
     const q = new URLSearchParams(part);
-    const p = {};
+    const p = { walkwayInRoad: false, minorStreet: false, pilotCar: false, night: false, label: '' };
     for (const f of PHASE_FIELDS) {
       if (!q.has(f)) continue;
       const v = q.get(f);
@@ -65,4 +65,27 @@ export function decodePhases(s) {
     }
     return p;
   });
+}
+
+const CLOSE_WORD = { lane: 'travel lane closed', shoulder: 'shoulder work', sidewalk: 'sidewalk closed' };
+const ROAD_WORD = { 'two-lane': 'two-lane road', multilane: 'multilane road' };
+const DETOUR_WORD = { 'other-side': 'pedestrians sent across the street', walkway: 'temporary walkway past the work' };
+
+export function phaseChanges(a, b) {
+  const out = [];
+  const diff = (f) => a[f] !== b[f];
+  if (diff('closure')) out.push(`${CLOSE_WORD[b.closure] || b.closure} instead of ${CLOSE_WORD[a.closure] || a.closure}`);
+  if (diff('road') && b.closure !== 'sidewalk') out.push(`${ROAD_WORD[b.road] || b.road} instead of ${ROAD_WORD[a.road] || a.road}`);
+  const sided = (x) => !(x.road === 'two-lane' && x.closure === 'lane');
+  if (diff('side') && sided(a) && sided(b)) out.push(`${b.side} side instead of ${a.side}`);
+  if (diff('speed')) out.push(`${b.speed} mph instead of ${a.speed} mph`);
+  if (diff('workLength')) out.push(`work area ${b.workLength} ft instead of ${a.workLength} ft`);
+  if (diff('laneWidth') && b.closure !== 'sidewalk') out.push(`${b.laneWidth} ft lanes instead of ${a.laneWidth} ft`);
+  if (diff('shoulderWidth') && b.closure === 'shoulder' && a.closure === 'shoulder') out.push(`${b.shoulderWidth} ft shoulder instead of ${a.shoulderWidth} ft`);
+  if (diff('encroach')) out.push(b.encroach ? `${b.encroach} ft into the lane` : 'no longer into the lane');
+  if (diff('detour') && b.closure === 'sidewalk' && a.closure === 'sidewalk') out.push(DETOUR_WORD[b.detour] || b.detour);
+  if (diff('pilotCar')) out.push(b.pilotCar ? 'pilot car added' : 'no pilot car');
+  if (diff('minorStreet')) out.push(b.minorStreet ? 'minor street layout' : 'standard lane closure layout');
+  if (diff('night')) out.push(b.night ? 'night work' : 'daytime work');
+  return out;
 }

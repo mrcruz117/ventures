@@ -2,6 +2,19 @@
 
 Newest first. Each loop iteration: what shipped, what's next.
 
+## 2026-12-12 — iteration 25
+Shipped
+- Phase sheets 2+ say what changed from the phase before ("Changes from phase 1: left side instead
+  of right; work area 300 ft instead of 100 ft; night work." or "Same setup as phase 1.").
+  phaseChanges() in phases.js + unit test; e2e asserts the line and that phase 1 has none.
+- Fixed a real bug found by the new e2e check: reopening a shared multi-phase link, a phase whose
+  "night work"/"pilot car" box was off (or had no name) inherited the value from the phase on
+  screen, because unchecked boxes aren't written to the link. Unset options now decode as off,
+  and phases share only state + title block. Unit test added.
+- New e2e check: worst-case phase sheet (long change line, WA notes, pilot car, night, Spanish)
+  prints one page per phase. e2e now 7/7; npm test 26/26.
+- Siblings all green: COI 55, CrewTalk 83, TempLog 50, Locate 49.
+
 ## 2026-12-12 — iteration 24
 Shipped
 - `npm run e2e` (e2e/run.mjs): serves web/ on a random port and runs 6 browser checks with the

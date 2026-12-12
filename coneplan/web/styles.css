@@ -172,3 +172,5 @@ button.print:disabled { opacity: .7; cursor: progress; }
 .es-rows li { flex-wrap: wrap; }
 .es-rows b { white-space: nowrap; margin-left: auto; }
 .es .small { overflow-wrap: anywhere; }
+.meta.changes { font-weight: 600; color: var(--accent-ink); }
+@media print { .meta.changes { color: #000; margin-top: 0; font-size: 9px; line-height: 1.2; } .phase-page:has(.changes) .titleblock { margin: 3px 0; } }

@@ -65,6 +65,8 @@ try {
     const eyebrows = await p.$$eval('.phase-page .eyebrow', (es) => es.map((e) => e.textContent));
     assert.equal(eyebrows.length, 2);
     assert.match(eyebrows[1], /^Phase 2 of 2: West half/);
+    assert.equal(await p.locator('.phase-page').nth(1).locator('.changes').textContent(), 'Changes from phase 1: left side instead of right.');
+    assert.equal(await p.locator('.phase-page').nth(0).locator('.changes').count(), 0);
     const q = await open(browser, new URL(p.url()).hash.slice(1));
     assert.equal(await q.locator('#phasetabs .tab').count(), 2);
     assert.match(await q.locator(`${VIS} .eyebrow`).textContent(), /^Phase 1 of 2/);
@@ -81,6 +83,15 @@ try {
     await p.emulateMedia({ media: 'print' });
     const shown = await p.$$eval('.phase-page', (es) => es.filter((e) => getComputedStyle(e).display !== 'none').length);
     assert.equal(shown, 2);
+    assert.equal(pdfPages(await p.pdf({ preferCSSPageSize: true, printBackground: true })), 2);
+    await p.close();
+  });
+
+  await check('worst-case phase sheets (long change line, longest notes, Spanish) still print one page each', async () => {
+    const ph = [LAYOUTS['TA-33'], `${LAYOUTS['TA-10 pilot car'].replace('workLength=900', 'workLength=1200')}&night=1&label=${encodeURIComponent('Night 2, east approach')}`];
+    const p = await open(browser, `spanish=1&${TITLE}&state=WA&${ph[1]}&ph=${encodeURIComponent(ph.join('|'))}&cur=1`);
+    assert.match(await p.locator(`${VIS} .changes`).textContent(), /^Changes from phase 1: .*pilot car added; night work\.$/);
+    await p.emulateMedia({ media: 'print' });
     assert.equal(pdfPages(await p.pdf({ preferCSSPageSize: true, printBackground: true })), 2);
     await p.close();
   });
