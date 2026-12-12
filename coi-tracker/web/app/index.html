@@ -38,7 +38,7 @@
         <button class="btn" id="addVendor">+ Add vendor</button>
         <button class="btn secondary" id="openChase">Chase list</button>
         <button class="btn ghost" id="openReqs">Requirements</button>
-        <button class="btn ghost" id="importCsv">Import CSV</button><input type="file" id="csvFile" accept=".csv,text/csv" class="sr-only" tabindex="-1">
+        <button class="btn ghost" id="importCsv">Import CSV</button><input type="file" id="csvFile" accept=".csv,text/csv" class="sr-only" tabindex="-1" aria-label="Choose a CSV file of vendors to import">
         <a class="btn ghost" href="/api/export.csv" id="exportCsv">Export CSV</a>
         <a class="btn ghost" href="/app/report.html" id="reportLink">Report</a>
       </div>
@@ -100,7 +100,7 @@
       <div class="cta-row" style="align-items:end">
         <div style="flex:1;min-width:200px"><label for="docKind">Document type</label>
           <select id="docKind"><option value="ai">Additional insured endorsement</option><option value="wos">Waiver of subrogation endorsement</option><option value="pnc">Primary &amp; non-contributory endorsement</option><option value="other">Other document</option></select></div>
-        <button class="btn ghost" id="docBtn" type="button">Attach PDF</button><input type="file" id="docFile" accept="application/pdf,.pdf" class="sr-only" tabindex="-1">
+        <button class="btn ghost" id="docBtn" type="button">Attach PDF</button><input type="file" id="docFile" accept="application/pdf,.pdf" class="sr-only" tabindex="-1" aria-label="Choose an endorsement or document PDF">
       </div>
       <p class="muted" id="docMsg" role="status"></p>
       <details id="activityBox"><summary style="cursor:pointer;font-weight:600">Activity</summary><ul id="activity" class="issues" style="padding-left:18px"></ul></details>

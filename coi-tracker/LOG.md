@@ -1,5 +1,17 @@
 # Log (newest first)
 
+## 2026-12-12 · Iteration 25: accessibility audit in e2e
+
+- No new input from MC.
+- Added an automated accessibility audit to the browser tests: every visible control (including
+  inside open dialogs) has an accessible name, buttons/links have text, images have alt, one h1,
+  page has lang. Runs on marketing pages, free tools, guides, landing pages, the app (dashboard,
+  vendor dialog with review form, chase list, requirements, account), the vendor upload page and
+  the report.
+- Found and fixed: the hidden file pickers behind "Import CSV" and "Attach PDF" had no accessible
+  name.
+- Tests: 55 unit/API + e2e (desktop/390px, hostile-data, a11y); all passing.
+
 ## 2026-12-12 · Iteration 24: plan and README refresh
 
 - No new input from MC.

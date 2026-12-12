@@ -285,6 +285,61 @@ for (const [label, viewport] of [['desktop', { width: 1280, height: 900 }], ['ph
   check(!!v2.id, 'xss: setup ok');
   await ctx.close();
 }
+// Accessibility audit: every visible control has an accessible name, images have alt, one h1.
+{
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const page = await ctx.newPage();
+  page.on('dialog', d => d.accept());
+  const audit = () => page.evaluate(() => {
+    const problems = [];
+    const visible = el => { const s = getComputedStyle(el); return s.display !== 'none' && s.visibility !== 'hidden' && el.getClientRects().length > 0 || el.classList.contains('sr-only'); };
+    const nameOf = el => {
+      if (el.getAttribute('aria-label')) return el.getAttribute('aria-label');
+      const lb = el.getAttribute('aria-labelledby'); if (lb) return lb.split(' ').map(id => document.getElementById(id)?.textContent || '').join(' ').trim();
+      if (el.id) { const l = document.querySelector(`label[for="${CSS.escape(el.id)}"]`); if (l) return l.textContent.trim(); }
+      const wrap = el.closest('label'); if (wrap) return wrap.textContent.trim();
+      return '';
+    };
+    for (const el of document.querySelectorAll('input:not([type=hidden]), select, textarea')) {
+      if (!visible(el) && !el.closest('dialog[open]')) continue;
+      if (el.closest('dialog') && !el.closest('dialog[open]')) continue;
+      if (!nameOf(el)) problems.push(`unlabeled ${el.tagName.toLowerCase()}#${el.id || '?'}`);
+    }
+    for (const el of document.querySelectorAll('button, a[href]')) {
+      if (!visible(el) || (el.closest('dialog') && !el.closest('dialog[open]'))) continue;
+      if (!(el.textContent.trim() || el.getAttribute('aria-label') || el.querySelector('img[alt]:not([alt=""])'))) problems.push(`nameless ${el.tagName.toLowerCase()} ${el.outerHTML.slice(0, 60)}`);
+    }
+    for (const img of document.querySelectorAll('img')) if (!img.hasAttribute('alt')) problems.push(`img without alt ${img.src}`);
+    const h1 = [...document.querySelectorAll('h1')].filter(visible).length;
+    if (h1 > 1) problems.push(`${h1} visible h1`);
+    if (!document.documentElement.lang) problems.push('no lang');
+    return problems;
+  });
+  for (const p of ['/', '/tools/coi-checker', '/tools/coi-request-letter', '/tools/coi-tracking-spreadsheet', '/guides/how-to-read-an-acord-25', '/for/property-managers', '/for/landlords', '/app/']) {
+    await page.goto(base + p);
+    const probs = await audit();
+    check(!probs.length, `a11y: ${p} ${probs.join('; ')}`);
+  }
+  await page.fill('#company', 'A11y Co'); await page.fill('#email', 'a11y@example.com'); await page.fill('#password', 'longenough');
+  await page.click('#authBtn'); await page.waitForSelector('#loadSample'); await page.click('#loadSample'); await page.waitForSelector('#vbody tr');
+  check(!(await audit()).length, `a11y: dashboard ${(await audit()).join('; ')}`);
+  await page.click('[data-open]'); await page.waitForSelector('#certSection:not(.hidden)'); await page.click('#editCert');
+  await page.click('#vDetails summary');
+  check(!(await audit()).length, `a11y: vendor dialog ${(await audit()).join('; ')}`);
+  await page.click('#vendorDlg [data-close]');
+  for (const [btn, dlg] of [['#openChase', '#chaseDlg'], ['#openReqs', '#reqDlg'], ['#account', '#acctDlg']]) {
+    await page.click(btn); await page.waitForSelector(dlg + '[open]');
+    const probs = await audit();
+    check(!probs.length, `a11y: ${dlg} ${probs.join('; ')}`);
+    await page.click(dlg + ' [data-close]');
+  }
+  const link = await page.evaluate(async () => (await (await fetch('/api/chase')).json()).vendors[0].uploadUrl);
+  await page.goto(base + new URL(link).pathname); await page.waitForSelector('#content:not(.hidden)');
+  check(!(await audit()).length, `a11y: vendor upload page ${(await audit()).join('; ')}`);
+  await page.goto(base + '/app/report.html'); await page.waitForSelector('#out table');
+  check(!(await audit()).length, `a11y: report ${(await audit()).join('; ')}`);
+  await ctx.close();
+}
 await browser.close();
 server.close();
 if (failures) { console.error(`${failures} check(s) failed`); process.exit(1); }
