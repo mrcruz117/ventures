@@ -1,5 +1,14 @@
 # Log (newest first)
 
+## 2026-12-12 · Iteration 44: walkthrough, desktop + vendor side
+
+- No new input from MC.
+- Walked the desktop owner flow with a Spanish vendor (draft email in Spanish), the vendor upload
+  page on a phone in Spanish (upload + "what to ask your agent" result), the free checker and the
+  letter generator in Spanish. Copy reads correctly. Fixed: the English/Español switch now shows
+  which language is active; "Powered by" is translated on the Spanish page.
+- Tests: 68 unit/API + e2e; all passing.
+
 ## 2026-12-12 · Iteration 43: new-user walkthrough on a phone
 
 - No new input from MC.
