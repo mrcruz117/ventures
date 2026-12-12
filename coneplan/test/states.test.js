@@ -13,9 +13,12 @@ test('own-manual states say so, supplements say so, the rest get a generic line'
   assert.equal(manualFor('GA').kind, 'national');
   assert.match(manualFor('AZ').extra, /Barricade Manual/);
   assert.match(manualFor('WA').extra, /sign spacing/);
-  const g = manualFor('FL');
+  assert.equal(manualFor('TN').kind, 'national');
+  assert.match(manualFor('FL').extra, /Index 102/);
+  assert.equal(manualFor('MA').kind, 'supplement');
+  const g = manualFor('NC');
   assert.equal(g.kind, 'unknown');
-  assert.match(g.line, /Florida/);
+  assert.match(g.line, /North Carolina/);
   assert.equal(manualFor('XX'), null);
   assert.equal(manualFor(''), null);
 });

@@ -36,6 +36,11 @@ const KNOWN = {
   PA: { kind: 'supplement', manual: 'national MUTCD 11th edition as adopted in 67 Pa. Code Chapter 212 (effective Jan 17, 2026)',
         extra: 'PennDOT Publication 213 (Temporary Traffic Control Guidelines) sets work zone layouts in Pennsylvania; Philadelphia points to it too.' },
   GA: { kind: 'national', manual: 'national MUTCD 11th edition' },
+  TN: { kind: 'national', manual: 'national MUTCD 11th edition',
+        extra: 'TDOT required its projects to follow the 11th edition from the May 8, 2026 letting; its signs follow the Tennessee Supplement to the Standard Highway Signs book.' },
+  FL: { kind: 'national', manual: 'national MUTCD 11th edition (adopted by Florida Rule 14-15.010)',
+        extra: 'On state (FDOT) right-of-way, work zones also follow FDOT\'s Standard Plans (Index 102 series); Jacksonville points to them for city streets too.' },
+  MA: { kind: 'supplement', manual: 'national MUTCD 11th edition with the Massachusetts Amendments (MassDOT Policy Directive P-26-003, March 2026)' },
   OR: { kind: 'supplement', manual: 'national MUTCD 11th edition with the Oregon Supplement' },
 };
 

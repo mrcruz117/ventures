@@ -2,6 +2,17 @@
 
 Newest first. Each loop iteration: what shipped, what's next.
 
+## 2026-12-12 — iteration 19
+Shipped
+- State picker: Tennessee (national 11th ed.; TDOT memos), Florida (national 11th ed. by Rule
+  14-15.010, plus FDOT Index 102 note) and Massachusetts (11th ed. + MA Amendments, P-26-003).
+  20 of 51 listed. Nashville, Boston and Jacksonville plan buttons now land on real state notes.
+- Siblings all green: COI 52, CrewTalk 83, TempLog 50, Locate 42.
+
+Next (product depth, now that cities are at 19)
+- Phases: several plan sheets in one PDF for work that moves.
+- Spanish crew summary on the printed plan (numbers + sign order; legends stay as printed).
+
 ## 2026-12-12 — iteration 18
 Shipped
 - Three more cities: Nashville (NDOT permit; TCP with the application for <7-day closures, 7+ days
