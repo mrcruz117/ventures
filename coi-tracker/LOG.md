@@ -1,5 +1,17 @@
 # Log (newest first)
 
+## 2026-12-12 · Iteration 42: Spanish guide for subcontractors
+
+- No new input from MC.
+- New page (lang="es"): /guias/certificado-de-seguro-para-subcontratistas — what a COI is, who
+  issues it, what the GC checks, what "asegurado adicional" means, and a message to send their
+  agent. Sources: The Hartford (es), King County Spanish insurance FAQ, a Falls Lake/JRVR Spanish
+  loss-control article. Dropped one claim (endorsements may cost/take longer) whose search snippet
+  came from a Portuguese form page rather than the cited source.
+- Linked from the vendor upload page when it's in Spanish; sitemap; partials support a per-page
+  `lang`. Added to NEEDS-YOU #9 for native-speaker review.
+- Tests: 68 unit/API + e2e (page loads, a11y, phone width, link visible in Spanish); all passing.
+
 ## 2026-12-12 · Iteration 41: housekeeping
 
 - No new input from MC.

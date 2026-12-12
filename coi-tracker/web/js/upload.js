@@ -44,6 +44,7 @@ function render() {
   document.title = t('title');
   document.querySelectorAll('[data-t]').forEach(el => { el.textContent = t(el.dataset.t); });
   document.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
+  $('#guideLink').classList.toggle('hidden', lang !== 'es');
   if (!info) return;
   $('#intro').innerHTML = (info.lease ? t('introLease') : t('intro'))(esc(company()), esc(info.vendor));
   $('#reqs').innerHTML = requirementLines(info.requirements, lang).map(l => `<li>${esc(l.replace(/^- /, ''))}</li>`).join('') + `<li>${esc(t('holder'))}: ${esc(company())}</li>`;

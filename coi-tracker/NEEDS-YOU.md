@@ -34,5 +34,6 @@ Things only MC can do. Ordered by unblock value.
 9. **Spanish review.** Vendor emails, the vendor upload page and the letter generator have a Spanish
    option (written by me, not a native speaker). Have a native Spanish speaker who knows
    construction/insurance read `web/js/letters.js` (draftEmailEs), `web/js/compliance.js` (MSG.es,
-   LINE_LABELS.es) and `web/js/upload.js` (T.es) before relying on it with real subs.
+   LINE_LABELS.es) and `web/js/upload.js` (T.es), plus the Spanish guide `web/_src/guias/certificado-de-seguro-para-subcontratistas.html`,
+   before relying on it with real subs.
 

@@ -32,7 +32,7 @@ for (const [label, viewport] of [['desktop', { width: 1280, height: 900 }], ['ph
   const noHScroll = async name => check(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), `${label}: no horizontal scroll on ${name}`);
   const shot = async name => { if (shots) await page.screenshot({ path: path.join(shots, `${label}-${name}.png`), fullPage: true }); };
 
-  for (const p of ['/', '/guides/how-to-read-an-acord-25', '/guides/certificate-holder-vs-additional-insured', '/tools/coi-tracking-spreadsheet', '/guides/waiver-of-subrogation', '/guides/coi-expiration-tracking', '/guides/primary-and-non-contributory', '/guides/acord-25-vs-27-vs-28', '/for/property-managers', '/for/landlords']) {
+  for (const p of ['/', '/guides/how-to-read-an-acord-25', '/guides/certificate-holder-vs-additional-insured', '/tools/coi-tracking-spreadsheet', '/guides/waiver-of-subrogation', '/guides/coi-expiration-tracking', '/guides/primary-and-non-contributory', '/guides/acord-25-vs-27-vs-28', '/guias/certificado-de-seguro-para-subcontratistas', '/for/property-managers', '/for/landlords']) {
     await page.goto(base + p); await noHScroll(p);
     if (p === '/') { await page.waitForLoadState('load'); check(await page.$$eval('img.shot', imgs => imgs.every(i => i.complete && i.naturalWidth > 0)), `${label}: landing screenshots load`); } await shot(p === '/' ? 'home' : 'guide');
   }
@@ -111,6 +111,7 @@ for (const [label, viewport] of [['desktop', { width: 1280, height: 900 }], ['ph
   await vp.click('[data-lang="es"]');
   check((await vp.textContent('h1')).includes('Suba su certificado de seguro') && (await vp.getAttribute('html', 'lang')) === 'es', `${label}: upload page switches to Spanish`);
   check((await vp.textContent('#reqs')).includes('Responsabilidad civil general'), `${label}: Spanish requirement list`);
+  check(await vp.isVisible('#guideLink'), `${label}: Spanish guide linked from upload page`);
   await vp.click('[data-lang="en"]');
   await vp.close();
   // owner's latest certificate is now the vendor upload; re-open the owner's expired one for the rest of the flow

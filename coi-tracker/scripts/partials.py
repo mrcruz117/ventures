@@ -3,7 +3,7 @@ Run: python3 scripts/partials.py   (outputs into web/)"""
 import os, re, glob
 ROOT = os.path.join(os.path.dirname(__file__), '..', 'web')
 HEAD = '''<!doctype html>
-<html lang="en">
+<html lang="{lang}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -33,7 +33,7 @@ for src in glob.glob(os.path.join(ROOT, '_src', '**', '*.html'), recursive=True)
     meta = dict(re.findall(r'<!--\s*(\w+):\s*(.*?)\s*-->', body.split('\n\n', 1)[0]))
     body = body.split('\n\n', 1)[1]
     path = '/' + rel.replace('index.html', '').replace('.html', '')
-    out = HEAD.format(title=meta['title'], desc=meta['desc'], path=path, extra=meta.get('extra', '').replace('\\n', '\n') + ('\n' if meta.get('extra') else '')) + body + FOOT
+    out = HEAD.format(lang=meta.get('lang', 'en'), title=meta['title'], desc=meta['desc'], path=path, extra=meta.get('extra', '').replace('\\n', '\n') + ('\n' if meta.get('extra') else '')) + body + FOOT
     dst = os.path.join(ROOT, rel)
     os.makedirs(os.path.dirname(dst), exist_ok=True)
     open(dst, 'w').write(out)
