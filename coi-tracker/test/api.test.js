@@ -635,3 +635,32 @@ test('vendor language: saved, used by upload page info and upload results', asyn
     assert.equal((await call('GET', '/api/vendors')).json.vendors[0].lang, 'es');
   } finally { close(); }
 });
+
+test('demo: no-signup account with samples, restricted, excluded from stats, expires', async () => {
+  const { call, db, close } = await start();
+  try {
+    const r = await call('POST', '/api/demo');
+    assert.equal(r.status, 200);
+    const me = (await call('GET', '/api/me')).json;
+    assert.equal(me.isDemo, true);
+    assert.equal(me.company, 'Demo Builders');
+    assert.equal((await call('GET', '/api/vendors')).json.vendors.length, 6);
+    // can use the product
+    assert.equal((await call('POST', '/api/vendors', { name: 'Demo Sub' })).status, 200);
+    // cannot create logins, pay or change credentials
+    assert.equal((await call('POST', '/api/team/invites', { email: 'x@example.com' })).status, 403);
+    assert.equal((await call('POST', '/api/billing/checkout')).status, 403);
+    assert.equal((await call('PUT', '/api/account/password', { current: 'x', next: 'yyyyyyyy' })).status, 403);
+    const { stats } = await import('../scripts/stats.mjs');
+    const s = stats(db);
+    assert.deepEqual([s.accounts, s.demoAccountsLive, s.vendors, s.last28Days.demo], [0, 1, 0, 1]);
+    // expires after 24h (cleanup runs on startup and periodically)
+    db.prepare("UPDATE accounts SET created = datetime('now', '-25 hours') WHERE is_demo = 1").run();
+    createApp({ db });
+    assert.equal(db.prepare('SELECT COUNT(*) n FROM accounts').get().n, 0);
+    assert.equal(db.prepare('SELECT COUNT(*) n FROM vendors').get().n, 0);
+    // rate limit
+    for (let i = 0; i < 9; i++) await call('POST', '/api/demo');
+    assert.equal((await call('POST', '/api/demo')).status, 429);
+  } finally { close(); }
+});

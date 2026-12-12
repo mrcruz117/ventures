@@ -1,5 +1,17 @@
 # Log (newest first)
 
+## 2026-12-12 · Iteration 33: no-signup demo
+
+- No new input from MC.
+- "Try the demo (no signup)" on the home, property-manager and landlord pages: creates a throwaway
+  account (no email, random unknown password) with the 6 sample vendors and signs the visitor in.
+  Banner explains it's a demo and offers "Create your free account" (signs out to the signup form;
+  nothing carries over). Demo accounts can use the product but not invite users, pay, or change
+  password/retention. Rate limited 10/hour/IP, deleted after 24 hours by the periodic cleanup,
+  excluded from `npm run stats` (shown separately as demoAccountsLive; `demo` counter tracks starts).
+- Draft privacy policy mentions demo deletion.
+- Tests: 63 unit/API + e2e (demo flow at 1280 and 390); all passing.
+
 ## 2026-12-12 · Iteration 32: language in CSV, Spanish note on letter tool
 
 - No new input from MC.

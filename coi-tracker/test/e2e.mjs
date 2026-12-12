@@ -244,6 +244,26 @@ for (const [label, viewport] of [['desktop', { width: 1280, height: 900 }], ['ph
   check(errors.length === 0, `${label}: no console errors ${errors.join(' | ')}`);
   await ctx.close();
 }
+// No-signup demo from the landing page
+for (const viewport of [{ width: 1280, height: 900 }, { width: 390, height: 844 }]) {
+  const ctx = await browser.newContext({ viewport });
+  const page = await ctx.newPage();
+  const errs = [];
+  page.on('pageerror', e => errs.push(e.message));
+  await page.goto(base + '/');
+  await page.click('a[href="/app/?demo=1"]');
+  await page.waitForSelector('#sampleBar .warn-box');
+  check((await page.textContent('#sampleBar')).includes('This is a demo'), `demo ${viewport.width}: banner shown`);
+  check((await page.$$('#vbody tr')).length === 6, `demo ${viewport.width}: sample vendors loaded`);
+  check(!(await page.$('#onboard .onboard')), `demo ${viewport.width}: no onboarding checklist`);
+  check(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), `demo ${viewport.width}: no horizontal scroll`);
+  await page.click('#demoSignup');
+  await page.waitForSelector('#auth:not(.hidden)');
+  check((await page.textContent('#authTitle')).includes('Create your free account'), `demo ${viewport.width}: CTA leads to signup`);
+  check(errs.length === 0, `demo ${viewport.width}: no page errors ${errs.join(' | ')}`);
+  await ctx.close();
+}
+
 // Hostile data: HTML in every user-, vendor- and PDF-derived field must render as text everywhere.
 {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });

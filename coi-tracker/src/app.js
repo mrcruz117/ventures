@@ -19,6 +19,8 @@ function hashPw(pw, salt = crypto.randomBytes(16).toString('hex')) {
   return salt + ':' + crypto.scryptSync(pw, salt, 32).toString('hex');
 }
 const EMAIL_RE = /^[^@\s<>"'(),;:\\]+@[^@\s<>"'(),;:\\]+\.[^@\s<>"'(),;:\\]+$/;
+// Demo accounts can explore everything except things that create real logins, cost money or change credentials.
+const DEMO_BLOCKED = /^(POST \/api\/team\/|POST \/api\/billing\/|PUT \/api\/account\/password|PUT \/api\/account\/retention)/;
 const DUMMY_HASH = hashPw('not-a-real-password');
 function checkPw(pw, stored) {
   const [salt, h] = stored.split(':');
@@ -66,7 +68,11 @@ export function createApp({ db, today = () => new Date().toISOString().slice(0, 
       WHERE a.retention_years IS NOT NULL AND (? IS NULL OR a.id = ?)
         AND c.uploaded < datetime('now', '-' || a.retention_years || ' years')
         AND c.id < (SELECT MAX(id) FROM certs c2 WHERE c2.vendor_id = c.vendor_id))`).run(accountId, accountId).changes;
-  const cleanup = () => { db.prepare(`DELETE FROM sessions WHERE created < datetime('now', '-${SESSION_DAYS} days')`).run(); applyRetention(); };
+  const cleanup = () => {
+    db.prepare(`DELETE FROM sessions WHERE created < datetime('now', '-${SESSION_DAYS} days')`).run();
+    db.prepare("DELETE FROM accounts WHERE is_demo = 1 AND created < datetime('now', '-1 day')").run();
+    applyRetention();
+  };
   cleanup();
   setInterval(() => {
     cleanup();
@@ -317,7 +323,7 @@ export function createApp({ db, today = () => new Date().toISOString().slice(0, 
     return { years: y, removed: y == null ? 0 : applyRetention(acct.id) };
   });
   route('GET', '/api/me', true, (req, res, acct) => ({
-    email: acct.user_email, role: acct.user_role, company: acct.company, plan: acct.plan, limits: limitsFor(acct), requirements: reqsFor(acct), requirementsSet: !!acct.requirements, retentionYears: acct.retention_years ?? null,
+    email: acct.user_email, role: acct.user_role, company: acct.company, plan: acct.plan, limits: limitsFor(acct), requirements: reqsFor(acct), requirementsSet: !!acct.requirements, isDemo: !!acct.is_demo, retentionYears: acct.retention_years ?? null,
     hasCustomer: !!acct.stripe_customer,
   }));
   route('PUT', '/api/me', 'owner', async (req, res, acct) => {
@@ -533,8 +539,8 @@ export function createApp({ db, today = () => new Date().toISOString().slice(0, 
 
   // ---- sample data so a new visitor sees a full dashboard ----
   function addDays(iso, n) { const d = new Date(iso + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
-  route('POST', '/api/sample', true, (req, res, acct) => {
-    bump('sample_loaded');
+  route('POST', '/api/sample', true, (req, res, acct) => { bump('sample_loaded'); return loadSample(acct); });
+  function loadSample(acct) {
     const t = today();
     const base = { gl_occ: 1000000, gl_agg: 2000000, gl_addl: true, gl_subr: true, auto_csl: 1000000, wc_el: 1000000 };
     const exp = n => ({ gl_exp: addDays(t, n), auto_exp: addDays(t, n), wc_exp: addDays(t, n), gl_eff: addDays(t, n - 365) });
@@ -553,6 +559,22 @@ export function createApp({ db, today = () => new Date().toISOString().slice(0, 
       if (fields) { const cid = saveCert(acct, id, { insured: name.replace('Sample: ', ''), ...fields }, 'sample', null, null); db.prepare('UPDATE certs SET reviewed = 1 WHERE id = ?').run(cid); }
     }
     return { added: rows.length };
+  }
+
+  // ---- no-signup demo: throwaway account with sample vendors, deleted after 24 hours ----
+  route('POST', '/api/demo', false, async (req, res) => {
+    const key = 'demo:' + clientIp(req);
+    if (tooMany(key, 10, 3600_000)) throw new HttpError(429, 'Too many demos from this address. Try again later, or create a free account.');
+    hitLimit(key);
+    const id = crypto.randomBytes(8).toString('hex');
+    const h = hashPw(crypto.randomBytes(24).toString('hex')); // nobody knows this password
+    const a = db.prepare("INSERT INTO accounts (email, pw_hash, company, is_demo) VALUES (?, ?, 'Demo Builders', 1)").run(`demo-${id}@demo.invalid`, h);
+    const accountId = Number(a.lastInsertRowid);
+    const u = db.prepare("INSERT INTO users (account_id, email, pw_hash, role) VALUES (?, ?, ?, 'owner')").run(accountId, `demo-${id}@demo.invalid`, h);
+    loadSample({ id: accountId, user_id: Number(u.lastInsertRowid) });
+    startSession(res, { id: Number(u.lastInsertRowid), account_id: accountId });
+    bump('demo');
+    return { ok: true };
   });
   route('DELETE', '/api/sample', true, (req, res, acct) => ({ removed: Number(db.prepare('DELETE FROM vendors WHERE account_id = ? AND is_sample = 1').run(acct.id).changes) }));
 
@@ -726,6 +748,7 @@ export function createApp({ db, today = () => new Date().toISOString().slice(0, 
           acct = sid ? q.session.get(sid) : null;
           if (!acct) throw new HttpError(401, 'Please log in.');
           if (r.auth === 'owner' && acct.user_role !== 'owner') throw new HttpError(403, 'Only the account owner can do that.');
+          if (acct.is_demo && DEMO_BLOCKED.test(`${req.method} ${url.pathname}`)) throw new HttpError(403, 'Not available in the demo. Create a free account to use this.');
         }
         const out = await r.fn(req, res, acct, m.groups || {});
         if (out !== undefined) { res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(out)); }

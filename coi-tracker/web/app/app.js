@@ -66,6 +66,14 @@ $('#authForm').onsubmit = async e => {
 // ---------- dashboard ----------
 async function boot() {
   if (inviteToken && !joinInfo && location.search.includes('invite=')) return showJoin();
+  if (new URLSearchParams(location.search).get('demo') === '1') {
+    history.replaceState(null, '', '/app/');
+    const signedIn = await fetch('/api/me').then(r => r.ok).catch(() => false);
+    if (!signedIn) {
+      try { await api('/api/demo', { method: 'POST' }); }
+      catch (err) { showAuth(); $('#authErr').textContent = err.message; return; }
+    }
+  }
   try { me = await api('/api/me'); } catch (e) { if (e.status === 401) return showAuth(); throw e; }
   $('#auth').classList.add('hidden'); $('#dash').classList.remove('hidden');
   const nav = [];
@@ -112,7 +120,10 @@ async function loadVendors() {
   renderOnboard();
   renderDupes();
   const samples = vendors.filter(v => v.is_sample).length;
-  $('#sampleBar').innerHTML = samples ? `<p class="warn-box">You're looking at ${samples} sample vendors (they don't count toward your plan). Try opening one, drafting a renewal email or the chase list. <button class="btn small ghost" id="clearSample">Remove sample data</button></p>` : '';
+  if (me.isDemo) {
+    $('#sampleBar').innerHTML = `<p class="warn-box"><strong>This is a demo.</strong> Click around: open a vendor, draft a renewal email, try the chase list or upload a certificate PDF. Demo data is deleted after 24 hours. <a class="btn small" href="#" id="demoSignup">Create your free account</a></p>`;
+    $('#demoSignup').onclick = async e => { e.preventDefault(); await api('/api/logout', { method: 'POST' }); location.href = '/app/'; };
+  } else $('#sampleBar').innerHTML = samples ? `<p class="warn-box">You're looking at ${samples} sample vendors (they don't count toward your plan). Try opening one, drafting a renewal email or the chase list. <button class="btn small ghost" id="clearSample">Remove sample data</button></p>` : '';
   if ($('#clearSample')) $('#clearSample').onclick = async () => { await api('/api/sample', { method: 'DELETE' }); await loadVendors(); };
   const lim = d.limits.vendors;
   $('#planInfo').dataset.plan = lim != null ? `Free plan: ${total} of ${lim} vendors` : '';
@@ -162,7 +173,7 @@ function renderOnboard() {
     [real.some(v => v.last_requested), 'Send your first request or renewal email', 'chase'],
   ];
   const done = steps.every(s => s[0]);
-  if (done || me.role === 'member' || store.get('onboardDismissed')) { $('#onboard').innerHTML = ''; return; }
+  if (done || me.role === 'member' || me.isDemo || store.get('onboardDismissed')) { $('#onboard').innerHTML = ''; return; }
   $('#onboard').innerHTML = `<div class="card onboard" style="margin-top:16px"><strong>Get set up</strong> <span class="muted">(${steps.filter(s => s[0]).length} of 3)</span>
     <ol>${steps.map(([ok, text, act]) => `<li class="${ok ? 'done' : ''}">${ok ? esc(text) : `<a href="#" data-step="${act}">${esc(text)}</a>`}</li>`).join('')}</ol>
     <p style="margin:8px 0 0"><a href="#" id="dismissOnboard" class="hint">Hide this</a></p></div>`;
