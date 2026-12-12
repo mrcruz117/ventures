@@ -22,6 +22,13 @@
         <strong>Choose the certificate PDF</strong><br><span class="muted">or drop it here. Insurance agents can use this link too.</span>
       </label>
       <p id="msg" role="status" aria-live="polite"></p>
+      <details id="endBox" style="margin-top:16px"><summary style="cursor:pointer;font-weight:600">Also have endorsements? Upload them here</summary>
+        <p class="hint">If your agent sent the additional insured or waiver of subrogation endorsement, upload it too. It saves a round of emails.</p>
+        <div class="field"><label for="docKind">Document type</label>
+          <select id="docKind"><option value="ai">Additional insured endorsement</option><option value="wos">Waiver of subrogation endorsement</option><option value="pnc">Primary &amp; non-contributory endorsement</option><option value="other">Other insurance document</option></select></div>
+        <label class="dropzone" id="drop2"><input type="file" id="docFile" accept="application/pdf,.pdf" class="sr-only"><strong>Choose the endorsement PDF</strong></label>
+        <p id="docMsg" role="status" aria-live="polite"></p>
+      </details>
     </div>
     <p class="error hidden" id="err"></p>
   </div>

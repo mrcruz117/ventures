@@ -31,3 +31,15 @@ drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add(
 drop.addEventListener('dragleave', () => drop.classList.remove('drag'));
 drop.addEventListener('drop', e => { e.preventDefault(); drop.classList.remove('drag'); if (e.dataTransfer.files[0]) upload(e.dataTransfer.files[0]); });
 $('#file').onchange = () => { if ($('#file').files[0]) upload($('#file').files[0]); };
+
+$('#docFile').onchange = async () => {
+  const f = $('#docFile').files[0]; $('#docFile').value = '';
+  if (!f) return;
+  $('#docMsg').textContent = 'Uploading…';
+  try {
+    const res = await fetch(`/api/upload/${encodeURIComponent(token)}/docs?kind=${$('#docKind').value}`, { method: 'POST', headers: { 'Content-Type': 'application/pdf', 'X-Filename': f.name }, body: f });
+    const d = await res.json();
+    if (!res.ok) throw new Error(d.error);
+    $('#docMsg').innerHTML = `<span class="pill s-ok">Received</span> ${esc(f.name)}. You can add another.`;
+  } catch (e) { $('#docMsg').textContent = e.message || 'Upload failed.'; }
+};

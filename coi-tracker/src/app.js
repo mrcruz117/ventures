@@ -499,7 +499,9 @@ export function createApp({ db, today = () => new Date().toISOString().slice(0, 
     const list = q.vendors.all(acct.id).map(v => {
       const view = vendorView(v, acct);
       if (view.status === 'ok') return null;
-      return { ...view, uploadUrl: `${baseUrl}/u/${ensureToken(v)}` };
+      const sinceCert = view.cert ? view.cert.uploaded : '0000';
+      const asks = db.prepare("SELECT COUNT(*) n, MIN(date(at)) first FROM activity WHERE vendor_id = ? AND kind = 'requested' AND at > ?").get(v.id, sinceCert);
+      return { ...view, uploadUrl: `${baseUrl}/u/${ensureToken(v)}`, asks: asks.n, firstAsk: asks.first, producer: view.cert?.fields?.producer || null };
     }).filter(Boolean).sort((a, b) => rank[a.status] - rank[b.status] || (a.nextExpiry || '9').localeCompare(b.nextExpiry || '9'));
     return { vendors: list };
   });
@@ -532,6 +534,21 @@ export function createApp({ db, today = () => new Date().toISOString().slice(0, 
   route('GET', '/api/upload/:token', false, (req, res, _a, p) => {
     const { v, acct } = byToken(p.token);
     return { company: acct.company || 'The company that sent you this link', vendor: v.name, requirements: reqsForVendor(v, acct) };
+  });
+  route('POST', '/api/upload/:token/docs', false, async (req, res, _a, p) => {
+    const { v, acct } = byToken(p.token);
+    const kind = new URL(req.url, 'http://x').searchParams.get('kind');
+    if (!DOC_KINDS[kind]) throw new HttpError(400, 'Unknown document type.');
+    const now = Date.now();
+    const hits = (uploadRate.get(v.id) || []).filter(t => now - t < 86400_000);
+    if (hits.length >= 10) throw new HttpError(429, 'Too many uploads today for this link. Try again tomorrow.');
+    hits.push(now); uploadRate.set(v.id, hits);
+    const buf = await readBody(req, MAX_PDF);
+    if (!isPdf(buf)) throw new HttpError(400, 'That file is not a PDF.');
+    const name = String(req.headers['x-filename'] || 'endorsement.pdf').replace(/[^\w.\- ]/g, '_').slice(0, 120);
+    db.prepare('INSERT INTO docs (vendor_id, account_id, kind, filename, pdf) VALUES (?, ?, ?, ?, ?)').run(v.id, acct.id, kind, name, buf);
+    logAct(acct, v.id, 'doc_added', `${DOC_KINDS[kind]} (uploaded by the vendor)`);
+    return { received: true };
   });
   route('POST', '/api/upload/:token', false, async (req, res, _a, p) => {
     const { v, acct } = byToken(p.token);

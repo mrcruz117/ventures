@@ -98,6 +98,10 @@ for (const [label, viewport] of [['desktop', { width: 1280, height: 900 }], ['ph
   await vp.setInputFiles('#file', fx('low-limits.pdf'));
   await vp.waitForSelector('#msg .pill');
   check((await vp.textContent('#msg')).includes('$500,000'), `${label}: vendor sees what to fix`);
+  await vp.click('#endBox summary');
+  await vp.setInputFiles('#docFile', fx('good.pdf'));
+  await vp.waitForSelector('#docMsg .pill');
+  check(true, `${label}: vendor uploads an endorsement`);
   check(await vp.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), `${label}: no horizontal scroll on upload page`);
   if (shots) await vp.screenshot({ path: path.join(shots, `${label}-vendor-upload.png`), fullPage: true });
   await vp.close();

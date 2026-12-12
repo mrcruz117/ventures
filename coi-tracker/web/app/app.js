@@ -436,6 +436,7 @@ $('#openChase').onclick = async () => {
       ${v.last_requested ? `<span class="hint"> · requested ${fmtDate(v.last_requested)}</span>` : ''}
       <div class="hint">${esc(v.email || 'No email on file')}</div>
       <ul class="issues">${probs.slice(0, 3).map(x => `<li class="${x.level}">${esc(x.msg)}</li>`).join('')}</ul>
+      ${v.asks >= 2 ? `<p class="warn-box" style="margin:8px 0 0">Asked ${v.asks} times since ${fmtDate(v.firstAsk)} with no new certificate. Try a phone call${v.producer ? `, or contact their agent directly (${esc(v.producer)})` : ', or ask for their insurance agent\'s contact'}.</p>` : ''}
       <div class="cta-row" style="margin:10px 0 0"><a class="btn small" data-mail="${i}" href="${esc(mailtoLink(v.email, d))}">Open email</a><button class="btn ghost small" data-copy="${i}">Copy</button></div>
     </div>`;
   }).join('');

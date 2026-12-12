@@ -1,5 +1,21 @@
 # Log (newest first)
 
+## 2026-12-12 · Iteration 13: vendor endorsement uploads, repeat-request nudges
+
+Shipped
+- Vendor upload page: "Also have endorsements?" section lets the sub or their agent upload
+  additional insured / waiver / primary & non-contributory PDFs on the same link (same 10/day
+  limit). Logged as "uploaded by the vendor"; the owner's AI/WOS notes update automatically.
+- Chase list: vendors asked on 2+ different days since their last certificate get a nudge to call,
+  or to contact their agent directly (producer name taken from the certificate).
+- Tests: 44 unit/API + e2e (desktop/390px) incl. vendor endorsement upload; all passing.
+
+Next
+- Regenerate landing screenshots (UI changed: activity, team) — `npm run screenshots`.
+- Data retention setting: auto-delete certificate PDFs older than N years (privacy + storage).
+- Small win for SEO: add FAQ structured data (JSON-LD) to guides — CSP allows it as a data block.
+- Real ACORD 25 samples (NEEDS-YOU #1); outreach plan in LAUNCH.md.
+
 ## 2026-12-12 · Iteration 12: activity log, owner transfer, expiration-tracking guide
 
 Shipped

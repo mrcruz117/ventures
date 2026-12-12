@@ -506,3 +506,26 @@ test('activity log and owner transfer', async () => {
     assert.equal(pmMe.role, 'owner');
   } finally { close(); }
 });
+
+test('vendor can upload endorsements via link; chase list nudges repeat requests', async () => {
+  const { call, db, server, close } = await start();
+  const base = `http://127.0.0.1:${server.address().port}`;
+  try {
+    await call('POST', '/api/signup', { email: 'gc@example.com', password: 'longenough' });
+    const v = (await call('POST', '/api/vendors', { name: 'Slow Sub' })).json;
+    await call('POST', `/api/vendors/${v.id}/certs`, pdf('expired.pdf'), { 'content-type': 'application/pdf' });
+    const { url } = (await call('POST', `/api/vendors/${v.id}/upload-link`, {})).json;
+    const t = url.split('/u/')[1];
+    assert.equal((await fetch(`${base}/api/upload/${t}/docs?kind=nope`, { method: 'POST', body: pdf('good.pdf') })).status, 400);
+    assert.equal((await fetch(`${base}/api/upload/${t}/docs?kind=ai`, { method: 'POST', headers: { 'x-filename': 'ai.pdf' }, body: pdf('good.pdf') })).status, 200);
+    const d = (await call('GET', `/api/vendors/${v.id}`)).json;
+    assert.deepEqual(d.docs.map(x => [x.kind, x.filename, x.by_email]), [['ai', 'ai.pdf', null]]);
+    assert.ok(d.activity.some(a => /uploaded by the vendor/.test(a.detail)));
+    // two requests on different days after the cert -> nudge data
+    const cert = db.prepare('SELECT uploaded FROM certs WHERE vendor_id = ?').get(v.id).uploaded;
+    db.prepare("INSERT INTO activity (account_id, vendor_id, kind, at) VALUES (1, ?, 'requested', datetime(?, '+1 day')), (1, ?, 'requested', datetime(?, '+8 days'))").run(v.id, cert, v.id, cert);
+    const c = (await call('GET', '/api/chase')).json.vendors[0];
+    assert.equal(c.asks, 2);
+    assert.equal(c.producer, 'Harbor Risk Partners');
+  } finally { close(); }
+});
