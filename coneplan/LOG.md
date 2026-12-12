@@ -2,6 +2,14 @@
 
 Newest first. Each loop iteration: what shipped, what's next.
 
+## 2026-12-12 — iteration 28
+Shipped
+- State picker: South Carolina (national 11th ed., SCDOT ED-19, effective Jan 1, 2026) and Missouri
+  (11th ed. as modified by MoDOT's Engineering Policy Guide; EPG controls on MoDOT right of way).
+  24 of 51 named; landing copy updated. VERIFY.md rows added.
+- npm test 26/26, e2e 7/7, go test ok.
+- Siblings all green: COI 59, CrewTalk 83, TempLog 50, Locate 53.
+
 ## 2026-12-12 — iteration 27
 Shipped
 - State picker: Maryland (own manual, MdMUTCD 2011; SHA reviewing it against the 11th edition,

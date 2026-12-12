@@ -44,6 +44,9 @@ const KNOWN = {
   MD: { kind: 'state', manual: 'Maryland MUTCD (MdMUTCD, 2011 edition)',
         extra: 'Maryland SHA is reviewing the 2011 MdMUTCD against the national 11th edition; check whether an updated MdMUTCD has been issued.' },
   NJ: { kind: 'national', manual: 'national MUTCD (adopted by reference in N.J.A.C. 16:27)' },
+  SC: { kind: 'national', manual: 'national MUTCD 11th edition (SCDOT Engineering Directive ED-19, effective January 1, 2026)' },
+  MO: { kind: 'supplement', manual: "national MUTCD 11th edition as modified by MoDOT's Engineering Policy Guide (EPG 616 covers work zones)",
+    extra: 'On MoDOT right of way the EPG is the controlling document, and MoDOT says the national manual cannot be used alone there.' },
   OR: { kind: 'supplement', manual: 'national MUTCD 11th edition with the Oregon Supplement' },
 };
 
