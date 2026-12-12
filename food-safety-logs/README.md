@@ -1,6 +1,6 @@
 # TempLog (food-safety-logs)
 
-Phone-first food-safety logs for small kitchens. See [PLAN.md](PLAN.md), [LOG.md](LOG.md), [NEEDS-YOU.md](NEEDS-YOU.md).
+**Start with [STATUS.md](STATUS.md).** Phone-first food-safety logs for small kitchens. See [PLAN.md](PLAN.md), [LOG.md](LOG.md), [NEEDS-YOU.md](NEEDS-YOU.md).
 
 ## Run
 

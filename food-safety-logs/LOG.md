@@ -1,5 +1,10 @@
 # Build log (newest first)
 
+## 2026-12-12 · Iteration 16: STATUS.md
+
+- One-page `STATUS.md` for MC: how to try it in 2 minutes, what exists, what's blocking, what I'm doing
+  meanwhile. Linked from README. No code changes.
+
 ## 2026-12-12 · Iteration 15: backups
 
 - `npm run backup` / `src/backup.js`: online SQLite backup via `node:sqlite` (safe while the server runs),
