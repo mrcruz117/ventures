@@ -105,6 +105,12 @@ try {
     await page.selectOption('#site-resps select[data-i="1"]', 'clear');
     await page.waitForFunction(() => document.querySelector('.site .big').textContent.includes('All clear'));
     check(true, `${vp.name}: all responses in -> All clear to dig`);
+    await page.click('#lang-btn');
+    await page.waitForFunction(() => document.querySelector('.site .big').textContent.includes('Todo listo'));
+    check((await page.textContent('.site .badge')).includes('SÍ') && (await page.textContent('.site')).includes('Excavar desde'), `${vp.name}: job-site view switches to Spanish`);
+    if (shots) await page.screenshot({ path: `${shots}/${vp.name}-site-es.png`, fullPage: true });
+    await page.click('#lang-btn');
+    await page.waitForFunction(() => document.querySelector('.site .big').textContent.includes('All clear'));
     await noHScroll('job-site view');
 
     // Share with crew: the link opens in a fresh browser (a crew member's phone).

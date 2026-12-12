@@ -5,6 +5,7 @@ import { parseTicket } from './parse.js';
 import { buildIcs } from './ics.js';
 import { encodeTicket, decodeTicket } from './share.js';
 import { mergeBackup } from './backup.js';
+import { getLang, setLang, translator, statusText, fmtDateEs, fmtDateTimeEs } from './i18n.js';
 import { addPhoto, listPhotos, deletePhoto, deletePhotosFor } from './photos.js';
 import { fmtDate, fmtDateTime, parseWall } from './dates.js';
 
@@ -336,7 +337,7 @@ function renderShared(data) {
 }
 
 async function shareTicket(t) {
-  const url = `${location.origin}/app.html#/shared/${encodeTicket(t)}`;
+  const url = `${location.origin}/app.html${getLang() === 'es' ? '?lang=es' : ''}#/shared/${encodeTicket(t)}`;
   const title = `811 ticket ${t.ticketNumber || ''} ${t.job || ''}`.trim();
   try {
     if (navigator.share) { await navigator.share({ title, url }); return 'Shared.'; }
@@ -350,47 +351,55 @@ function renderSiteView(t, shared) {
   const id = t.id;
   const s = ticketStatus(t, nowFor(t));
   const st = STATES[t.state];
+  const lang = getLang();
+  const x = translator(lang);
+  const fd = (d) => (d ? (lang === 'es' ? fmtDateEs(d) : fmtDate(d)) : '—');
+  const fdt = (d) => (d ? (d.getUTCHours() || d.getUTCMinutes() ? (lang === 'es' ? fmtDateTimeEs(d) : fmtDateTime(d)) : fd(d)) : '—');
+  const note = (src) => (src === 'estimate' ? `<span class="est">${x('estimate - check your ticket')}</span>` : src === 'ticket' ? `<span class="est">${x('from ticket')}</span>` : '');
+  const e = endDate(s);
+  const rule = (r) => `${lang === 'es' ? `<span class="note">${x('Rule text in English, from the source:')}</span> ` : ''}${ruleLine(r)}`;
   $('#view').innerHTML = `
     <div class="site">
-      ${shared ? `<div class="warnbox" style="margin-bottom:8px">Shared ticket, as of when the link was sent. Changes here are not saved. <button class="btn small" id="save-shared">Save to my tickets</button></div>` : '<a href="#/" class="note">← All tickets</a>'}
+      ${shared ? `<div class="warnbox" style="margin-bottom:8px">${x('Shared ticket, as of when the link was sent. Changes here are not saved.')} <button class="btn small" id="save-shared">${x('Save to my tickets')}</button></div>` : `<a href="#/" class="note">← ${x('All tickets')}</a>`}
+      <div class="row no-print" style="justify-content:flex-end"><button class="btn small" id="lang-btn" aria-label="Language">${lang === 'es' ? 'English' : 'Español'}</button></div>
       <div class="card">
-        <span class="badge s-${s.code}">${s.canDig ? 'OK' : 'STOP'}</span>
-        <div class="big">${esc(s.label)}</div>
+        <span class="badge s-${s.code}">${x(s.canDig ? 'OK' : 'STOP')}</span>
+        <div class="big">${esc(statusText(s, lang))}</div>
         <div class="tnum">#${esc(t.ticketNumber || '—')}</div>
         <div>${esc(t.job || '')}</div>
-        <div class="meta">${esc(t.address || '')}${t.address ? ` · <a href="https://maps.google.com/?q=${encodeURIComponent(t.address)}" target="_blank" rel="noopener">map</a>` : ''}</div>
+        <div class="meta">${esc(t.address || '')}${t.address ? ` · <a href="https://maps.google.com/?q=${encodeURIComponent(t.address)}" target="_blank" rel="noopener">${x('map')}</a>` : ''}</div>
         <div class="dates">
-          <div><b>Dig from</b>${fmtDT(s.start)} ${srcNote(s.startSource)}</div>
-          <div><b>Renew by</b>${fmtD(s.renewBy)}</div>
-          ${endCell(s)}
+          <div><b>${x('Dig from')}</b>${fdt(s.start)} ${note(s.startSource)}</div>
+          <div><b>${x('Renew by')}</b>${fd(s.renewBy)}</div>
+          <div><b>${x(e.label)}</b>${e.date ? fd(e.date) : x(e.text)} ${e.date ? note(e.source) : ''}</div>
         </div>
-        <div class="row"><a class="btn primary" href="tel:811">Call 811</a>${st.centerUrl ? `<a class="btn" href="${esc(st.centerUrl)}" target="_blank" rel="noopener">${esc(st.center.split(' (')[0])} site</a>` : ''}${shared ? '' : '<button class="btn" id="share-btn">Share with crew</button>'}</div>
-        ${shared ? '' : `<div class="row" style="margin-top:8px"><a class="btn small" href="#/renew/${encodeURIComponent(t.id)}">Renew (new ticket)</a><button class="btn small" id="done-btn">Job done</button><button class="btn small" id="print-btn">Print for the truck</button></div>`}
+        <div class="row"><a class="btn primary" href="tel:811">${x('Call 811')}</a>${st.centerUrl ? `<a class="btn" href="${esc(st.centerUrl)}" target="_blank" rel="noopener">${esc(st.center.split(' (')[0])} ${x('site')}</a>` : ''}${shared ? '' : `<button class="btn" id="share-btn">${x('Share with crew')}</button>`}</div>
+        ${shared ? '' : `<div class="row" style="margin-top:8px"><a class="btn small" href="#/renew/${encodeURIComponent(t.id)}">${x('Renew (new ticket)')}</a><button class="btn small" id="done-btn">${x('Job done')}</button><button class="btn small" id="print-btn">${x('Print for the truck')}</button></div>`}
         <p class="print-only note">Printed ${esc(fmtDT(parseWall(nowFor(t))))}. Status can change: check responses and dates again before digging.</p>
         <div id="share-msg" class="note" aria-live="polite"></div>
       </div>
       <div class="card">
-        <h2 style="margin-top:0">Utility responses</h2>
+        <h2 style="margin-top:0">${x('Utility responses')}</h2>
         <div id="site-resps">${(t.responses || []).length ? t.responses.map((r, i) => `
           <div class="resp"><span>${esc(r.name)}</span>
-            <span class="print-only"><b>${esc((RESP_OPTS.find(([v]) => v === r.status) || RESP_OPTS[0])[1])}</b> ☐</span>
-            <select class="no-print" data-i="${i}" aria-label="Response from ${esc(r.name)}">${RESP_OPTS.map(([v, l]) => `<option value="${v}" ${r.status === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div>`).join('')
-            : shared ? '<p class="note">No utilities listed.</p>' : '<p class="note">No utilities listed. <a href="#/edit/' + encodeURIComponent(t.id) + '">Add them</a> from your ticket.</p>'}</div>
+            <span class="print-only"><b>${esc(x((RESP_OPTS.find(([v]) => v === r.status) || RESP_OPTS[0])[1]))}</b> ☐</span>
+            <select class="no-print" data-i="${i}" aria-label="Response from ${esc(r.name)}">${RESP_OPTS.map(([v, l]) => `<option value="${v}" ${r.status === v ? 'selected' : ''}>${x(l)}</option>`).join('')}</select></div>`).join('')
+            : shared ? `<p class="note">${x('No utilities listed.')}</p>` : '<p class="note">No utilities listed. <a href="#/edit/' + encodeURIComponent(t.id) + '">Add them</a> from your ticket.</p>'}</div>
       </div>
       <div class="card">
-        <h2 style="margin-top:0">${esc(st.name)} reminders</h2>
-        <p><b>Tolerance zone:</b> ${ruleLine(st.tolerance)}</p>
-        <p><b>Positive response:</b> ${ruleLine(st.positiveResponse)}</p>
-        <p><b>Renewal:</b> ${ruleLine(st.renew)}</p>
-        <p class="note">Full rules and sources: <a href="/states/${st.slug}.html">${esc(st.name)} 811 rules</a>. Not legal advice. Your ticket and your one-call center are the authority.</p>
+        <h2 style="margin-top:0">${esc(st.name)}: ${x('reminders')}</h2>
+        <p><b>${x('Tolerance zone')}:</b> ${rule(st.tolerance)}</p>
+        <p><b>${x('Positive response')}:</b> ${rule(st.positiveResponse)}</p>
+        <p><b>${x('Renewal')}:</b> ${rule(st.renew)}</p>
+        <p class="note">${x('Full rules and sources')}: <a href="/states/${st.slug}.html">${esc(st.name)} 811</a>. ${x('Not legal advice. Your ticket and your one-call center are the authority.')}</p>
       </div>
       ${shared ? '' : `<div class="card photos-card">
-        <h2 style="margin-top:0">Photos of the marks</h2>
-        <p class="note" style="margin-top:0">Snap the paint and flags before you dig. Photos stay on this phone.</p>
-        <label class="btn small" style="margin:0">+ Add photo<input type="file" id="photo-in" accept="image/*" capture="environment" class="hidden"></label>
+        <h2 style="margin-top:0">${x('Photos of the marks')}</h2>
+        <p class="note" style="margin-top:0">${x('Snap the paint and flags before you dig. Photos stay on this phone.')}</p>
+        <label class="btn small" style="margin:0">${x('+ Add photo')}<input type="file" id="photo-in" accept="image/*" capture="environment" class="hidden"></label>
         <div id="photos" class="row" style="margin-top:10px"></div>
       </div>`}
-      ${t.notes ? `<div class="card"><b>Notes:</b> ${esc(t.notes)}</div>` : ''}
+      ${t.notes ? `<div class="card"><b>${x('Notes')}:</b> ${esc(t.notes)}</div>` : ''}
     </div>`;
   $('#site-resps').addEventListener('change', (e) => {
     const i = +e.target.dataset.i;
@@ -403,6 +412,16 @@ function renderSiteView(t, shared) {
   });
   if ($('#share-btn')) $('#share-btn').onclick = async () => { $('#share-msg').textContent = await shareTicket(t); };
   if ($('#print-btn')) $('#print-btn').onclick = () => window.print();
+  $('#lang-btn').onclick = () => {
+    const next = getLang() === 'es' ? 'en' : 'es';
+    setLang(next);
+    if (new URLSearchParams(location.search).has('lang')) {
+      const u = new URL(location.href);
+      u.searchParams.set('lang', next);
+      history.replaceState(null, '', u);
+    }
+    renderSiteView(t, shared);
+  };
   if ($('#done-btn')) $('#done-btn').onclick = () => {
     const list = load();
     list.find((x) => x.id === id).archived = 'done';
@@ -414,7 +433,7 @@ function renderSiteView(t, shared) {
       const box = $('#photos');
       if (!box) return;
       const photos = await listPhotos(id);
-      box.innerHTML = photos.length ? '' : '<span class="note">No photos yet.</span>';
+      box.innerHTML = photos.length ? '' : `<span class="note">${translator(getLang())('No photos yet.')}</span>`;
       for (const ph of photos) {
         const url = URL.createObjectURL(ph.blob);
         box.insertAdjacentHTML('beforeend', `<div class="photo"><a href="${url}" target="_blank" rel="noopener"><img src="${url}" alt="Marks photo ${esc(ph.takenAt.slice(0, 10))}"></a><button class="btn small danger" data-ph="${ph.id}" aria-label="Delete photo">✕</button></div>`);

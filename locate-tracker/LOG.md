@@ -1,5 +1,21 @@
 # Locate Tracker: log (newest first)
 
+## 2026-12-12: iteration 23, Spanish job-site view
+Shipped:
+- EN/ES toggle on the job-site view (status, dates, buttons, utility responses, photos, print sheet).
+  Choice is remembered; share links made in Spanish open in Spanish (?lang=es).
+- State rule texts stay in English, labeled "Texto de la regla en inglés, de la fuente:", because they
+  restate legal sources and an unverified translation would add risk.
+- Spanish copy is my own translation: MC should have a native speaker from the trade read it
+  (added to NEEDS-YOU).
+- Caught and fixed a template-quoting bug the browser check exposed; added a test that parses every
+  browser module so this can't ship again.
+- Tests: 48 unit/server/page, 90 Playwright checks, all passing.
+
+Next:
+- Spanish for the ticket list and add-ticket form.
+- Remaining rule gaps one state at a time.
+
 ## 2026-12-12: iteration 22, state-page FAQs + structured data
 Shipped:
 - Every state page now ends with "Common questions" (how long a ticket is good for, wait time, start

@@ -25,3 +25,5 @@ Things only MC can do. Ordered by unblock value. The step-by-step launch kit is 
 5. **Stripe**: create a $19/mo recurring Price, then set `STRIPE_SECRET_KEY`, `STRIPE_PRICE_CREW`,
    `TOKEN_SECRET` (any long random string) and `BASE_URL`.
 6. **Google Search Console** once live; submit `/sitemap.xml`.
+7. **Spanish check.** The job-site view has a Spanish mode (my translation). Ask a Spanish-speaking
+   foreman to read it once (`?lang=es` on any ticket) and fix any wording that sounds off.
