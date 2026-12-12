@@ -1,5 +1,16 @@
 # Locate Tracker: log (newest first)
 
+## 2026-12-12: iteration 24, Spanish ticket list
+Shipped:
+- Ticket list and "Today" card in Spanish (status badges, days left, dates, buttons) with the same
+  EN/ES toggle; the choice carries over to the job-site view.
+- Not translated yet: add/edit ticket form, backup card, free-plan note, archive (office-side screens).
+- Tests: 48 unit/server/page, 92 Playwright checks, all passing.
+
+Next:
+- Remaining rule gaps one state at a time (renewal 27 states, positive response 24 states unverified).
+- Spanish for the form if crews (not just offices) add tickets; ask in interviews.
+
 ## 2026-12-12: iteration 23, Spanish job-site view
 Shipped:
 - EN/ES toggle on the job-site view (status, dates, buttons, utility responses, photos, print sheet).

@@ -92,6 +92,12 @@ try {
     await page.waitForSelector('.ticket');
     check((await page.textContent('.ticket .badge')).includes('Waiting'), `${vp.name}: new ticket is in waiting period`);
     check((await page.textContent('.today')).includes('not yet'), `${vp.name}: today summary shows the blocked ticket`);
+    await page.click('#lang-btn');
+    await page.waitForFunction(() => document.querySelector('.today').textContent.includes('Hoy'));
+    check((await page.textContent('.ticket .badge')).includes('Periodo de espera'), `${vp.name}: ticket list switches to Spanish`);
+    if (shots) await page.screenshot({ path: `${shots}/${vp.name}-list-es.png`, fullPage: true });
+    await page.click('#lang-btn');
+    await page.waitForFunction(() => document.querySelector('.today').textContent.includes('Today'));
     check((await page.textContent('.ticket')).includes('from ticket'), `${vp.name}: printed dates used`);
     await noHScroll('list');
     if (shots) await page.screenshot({ path: `${shots}/${vp.name}-list.png`, fullPage: true });

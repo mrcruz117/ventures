@@ -71,16 +71,17 @@ export function todaySummary(items) {
   return out;
 }
 
-function todayCard(items) {
+function todayCard(items, lang = 'en') {
+  const x = translator(lang);
   const sum = todaySummary(items);
   const names = (list) => list.map((t) => esc(t.job || t.ticketNumber || 'ticket')).join(', ');
   const line = (n, label, cls, list) => (n ? `<div class="todayrow"><span class="badge ${cls}">${n}</span> ${label}${list ? `: <span class="meta">${names(list)}</span>` : ''}</div>` : '');
   return `<section class="card today" aria-label="Today">
-    <b>Today</b>
-    ${line(sum.canDig.length, 'OK to dig', 's-clear', sum.canDig)}
-    ${line(sum.blocked.length, 'not yet (waiting or responses pending)', 's-waiting', sum.blocked)}
-    ${line(sum.renewWeek.length, 'renew or start this week', 's-renew', sum.renewWeek)}
-    ${line(sum.expired.length, 'expired - do not dig', 's-expired', sum.expired)}
+    <b>${x('Today')}</b>
+    ${line(sum.canDig.length, x('OK to dig'), 's-clear', sum.canDig)}
+    ${line(sum.blocked.length, x('not yet (waiting or responses pending)'), 's-waiting', sum.blocked)}
+    ${line(sum.renewWeek.length, x('renew or start this week'), 's-renew', sum.renewWeek)}
+    ${line(sum.expired.length, x('expired - do not dig'), 's-expired', sum.expired)}
   </section>`;
 }
 
@@ -90,33 +91,40 @@ function renderList() {
   const items = withStatus(all.filter((t) => !t.archived)).sort((a, b) => URGENCY[a.s.code] - URGENCY[b.s.code]);
   const view = $('#view');
   const active = activeCount(all);
+  const lang = getLang();
+  const x = translator(lang);
+  const fd = (d) => (d ? (lang === 'es' ? fmtDateEs(d) : fmtDate(d)) : '—');
+  const fdt = (d) => (d ? (d.getUTCHours() || d.getUTCMinutes() ? (lang === 'es' ? fmtDateTimeEs(d) : fmtDateTime(d)) : fd(d)) : '—');
+  const note = (src) => (src === 'estimate' ? `<span class="est">${x('estimate - check your ticket')}</span>` : src === 'ticket' ? `<span class="est">${x('from ticket')}</span>` : '');
+  const left = (s) => (s.daysLeft == null ? '' : lang !== 'es' ? daysLeftText(s) : s.daysLeft < 0 ? 'vencido' : s.daysLeft === 0 ? 'hoy es el último día' : `${s.daysLeft} día${s.daysLeft === 1 ? '' : 's'}`);
   view.innerHTML = `
     <div class="row" style="justify-content:space-between">
-      <h1 style="margin:8px 0">Your tickets</h1>
+      <h1 style="margin:8px 0">${x('Your tickets')}</h1>
       <div class="row">
-        <a class="btn primary" href="#/new" id="add-btn">+ Add ticket</a>
-        ${items.length ? '<button class="btn" id="ics-btn" title="Add start, renew and expiry dates to your phone calendar">Calendar reminders</button>' : ''}
+        <a class="btn primary" href="#/new" id="add-btn">${x('+ Add ticket')}</a>
+        ${items.length ? `<button class="btn" id="ics-btn" title="Add start, renew and expiry dates to your phone calendar">${x('Calendar reminders')}</button>` : ''}
+        <button class="btn small" id="lang-btn">${lang === 'es' ? 'English' : 'Español'}</button>
       </div>
     </div>
-    ${items.length ? todayCard(items) : ''}
+    ${items.length ? todayCard(items, lang) : ''}
     ${!license() ? `<p class="note">Free plan: ${active}/${FREE_LIMIT} active tickets. <a href="/#pricing">Upgrade</a> for unlimited.</p>` : ''}
     ${items.length ? items.map(({ t, s }) => `
       <article class="card ticket" data-id="${esc(t.id)}">
         <div class="row" style="justify-content:space-between">
-          <span class="badge s-${s.code}">${esc(s.label)}</span>
-          <span class="meta">${esc(STATES[t.state].name)} · ${esc(daysLeftText(s))}</span>
+          <span class="badge s-${s.code}">${esc(statusText(s, lang))}</span>
+          <span class="meta">${esc(STATES[t.state].name)} · ${esc(left(s))}</span>
         </div>
         <h3>${esc(t.job || t.address || 'Untitled job')}</h3>
-        <div class="meta">Ticket ${esc(t.ticketNumber || '—')}${t.address && t.job ? ' · ' + esc(t.address) : ''}</div>
+        <div class="meta">${x('Ticket')} ${esc(t.ticketNumber || '—')}${t.address && t.job ? ' · ' + esc(t.address) : ''}</div>
         <div class="dates">
-          <div><b>Dig from</b>${fmtDT(s.start)} ${srcNote(s.startSource)}</div>
-          <div><b>Renew by</b>${fmtD(s.renewBy)}</div>
-          ${endCell(s)}
+          <div><b>${x('Dig from')}</b>${fdt(s.start)} ${note(s.startSource)}</div>
+          <div><b>${x('Renew by')}</b>${fd(s.renewBy)}</div>
+          ${(() => { const e = endDate(s); return `<div><b>${x(e.label)}</b>${e.date ? fd(e.date) : x(e.text)} ${e.date ? note(e.source) : ''}</div>`; })()}
         </div>
-        <div class="meta">${s.responses ? `${s.responses - s.pending - s.conflicts}/${s.responses} utilities responded` : 'No utilities listed yet'}</div>
+        <div class="meta">${s.responses ? `${s.responses - s.pending - s.conflicts}/${s.responses} ${x('utilities responded')}` : x('No utilities listed yet')}</div>
         <div class="row" style="margin-top:10px">
-          <a class="btn small primary" href="#/site/${encodeURIComponent(t.id)}">Job-site view</a>
-          <a class="btn small" href="#/edit/${encodeURIComponent(t.id)}">Edit</a>
+          <a class="btn small primary" href="#/site/${encodeURIComponent(t.id)}">${x('Job-site view')}</a>
+          <a class="btn small" href="#/edit/${encodeURIComponent(t.id)}">${x('Edit')}</a>
         </div>
       </article>`).join('') : `
       <div class="card empty">
@@ -133,6 +141,7 @@ function renderList() {
     <p class="note">Dates marked "estimate" come from our reading of the state's rules; the dates on your actual ticket always win.</p>`;
   const icsBtn = $('#ics-btn');
   if (icsBtn) icsBtn.onclick = () => downloadIcs(items);
+  $('#lang-btn').onclick = () => { setLang(getLang() === 'es' ? 'en' : 'es'); renderList(); };
   $('#backup-btn').onclick = () => {
     const blob = new Blob([JSON.stringify({ app: 'locate-tracker', version: 1, savedAt: new Date().toISOString(), tickets: load() }, null, 1)], { type: 'application/json' });
     const a = document.createElement('a');
