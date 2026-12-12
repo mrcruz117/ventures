@@ -1,5 +1,13 @@
 # Locate Tracker: log (newest first)
 
+## 2026-12-12: iteration 36, outdoor readability and labels
+- Contrast audit of every theme color pair. White on the orange primary buttons ("Call 811", "Add
+  ticket") was 3.7:1, under the 4.5:1 guideline; brand darkened #e2571e → #c2410c (5.2:1). "OK" green
+  on its badge 4.7 → 6.1:1 (#17663a). All other pairs already ≥5:1 (dark theme ≥6.7:1).
+- Browser check now asserts every input, select, button and image on the form and job-site view has
+  an accessible name (all did).
+- Tests: 66 unit/server/page, Playwright check passing (`npm run check`).
+
 ## 2026-12-12: iteration 35, speed with many tickets
 - Status for 1,000 tickets took 121 ms here (likely ~0.5-1 s on a phone, on every list render)
   because holiday calendars were rebuilt several times per ticket. Cached per state and year:

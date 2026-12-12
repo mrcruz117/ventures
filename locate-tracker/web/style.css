@@ -1,7 +1,7 @@
 :root {
   --bg: #f6f5f1; --card: #ffffff; --ink: #1c1d1f; --muted: #5d6066; --line: #dedbd2;
-  --brand: #e2571e; --brand-ink: #ffffff;
-  --ok: #1d7a3e; --ok-bg: #e3f4e8; --warn: #8a5a00; --warn-bg: #fff1cc;
+  --brand: #c2410c; --brand-ink: #ffffff;
+  --ok: #17663a; --ok-bg: #e3f4e8; --warn: #8a5a00; --warn-bg: #fff1cc;
   --bad: #b3261e; --bad-bg: #fde4e1; --info: #1f4e8c; --info-bg: #e3ecf8;
 }
 @media (prefers-color-scheme: dark) {

@@ -21,6 +21,17 @@ ATMOS  Atmos Energy
 ATT01  AT&T Texas
 `;
 
+// Every form control, button and image on the page has an accessible name.
+async function unlabeled(page) {
+  return page.evaluate(() => {
+    const out = [];
+    const name = (el) => (el.getAttribute('aria-label') || el.getAttribute('title') || (el.id && document.querySelector(`label[for="${el.id}"]`)?.textContent) || el.closest('label')?.textContent || el.textContent || '').trim();
+    for (const el of document.querySelectorAll('input:not([type=hidden]):not(.hidden), select, textarea, button')) if (!name(el)) out.push(el.outerHTML.slice(0, 80));
+    for (const img of document.querySelectorAll('img')) if (!img.getAttribute('alt')) out.push(img.outerHTML.slice(0, 80));
+    return out;
+  });
+}
+
 function check(cond, msg) { if (!cond) throw new Error(`FAIL: ${msg}`); console.log(`ok - ${msg}`); }
 
 const srv = createServer(makeHandler(config({})));
@@ -89,6 +100,7 @@ try {
     await page.fill('#job', 'Garcia backyard fence');
     check(await page.inputValue('#printedExpiresTime') === '', `${vp.name}: date-only expiry leaves the time empty`);
     await noHScroll('form');
+    check((await unlabeled(page)).length === 0, `${vp.name}: form controls all labeled ${await unlabeled(page)}`);
     if (shots) await page.screenshot({ path: `${shots}/${vp.name}-form.png`, fullPage: true });
     await page.click('button[type=submit]');
     await page.waitForSelector('.ticket');
@@ -120,6 +132,7 @@ try {
     await page.click('#lang-btn');
     await page.waitForFunction(() => document.querySelector('.site .big').textContent.includes('All clear'));
     await noHScroll('job-site view');
+    check((await unlabeled(page)).length === 0, `${vp.name}: job-site controls all labeled ${await unlabeled(page)}`);
 
     // Share with crew: the link opens in a fresh browser (a crew member's phone).
     await page.evaluate(() => { delete Navigator.prototype.share; });
