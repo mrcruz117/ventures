@@ -58,7 +58,9 @@ export function toLines(items, tol = 3) {
 }
 
 const SECTIONS = [
-  ['end', /DESCRIPTION OF OPERATIONS/],
+  // Only the box heading ends the coverage table, not the WC row's "describe under DESCRIPTION OF
+  // OPERATIONS below" note.
+  ['end', /^DESCRIPTION OF OPERATIONS/],
   ['gl', /GENERAL LIABILITY|COMMERCIAL GENERAL/],
   ['auto', /AUTOMOBILE LIABILITY|AUTO LIABILITY/],
   ['umb', /UMBRELLA|EXCESS LIAB/],

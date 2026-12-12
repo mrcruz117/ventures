@@ -137,3 +137,8 @@ test('variant: second GL row, empty umbrella, professional liability in OTHER: n
   assert.equal(f.wc_exp, undefined);
   assert.ok(!Object.keys(f).some(k => k.startsWith('other')));
 });
+
+test('variant: umbrella retention is not a limit; WC box wording does not end parsing', async () => {
+  const { fields: f } = await extractPdf(fx('variant-wc-retention.pdf'));
+  assert.deepEqual([f.umb_exp, f.umb_occ, f.wc_exp, f.wc_el, f.wc_subr, f.gl_occ, f.gl_subr], ['2027-06-01', 5e6, '2027-06-01', 1e6, true, 1e6, true]);
+});

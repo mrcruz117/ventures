@@ -114,7 +114,33 @@ def variant_other_rows(path):
     c.drawString(40, 360, 'CERTIFICATE HOLDER'); c.drawString(40, 350, 'Rivera Builders Inc')
     c.save()
 
+def variant_wc_retention(path):
+    """Umbrella row with DED / RETENTION amount on the line below, and the full WC box wording,
+    including 'If yes, describe under DESCRIPTION OF OPERATIONS below' with E.L. limits beside it."""
+    c = canvas.Canvas(path, pagesize=letter); c.setFont('Helvetica', 7)
+    c.drawString(40, 760, 'CERTIFICATE OF LIABILITY INSURANCE'); c.drawString(470, 770, 'DATE (MM/DD/YYYY)'); c.drawString(470, 760, '07/07/2026')
+    c.drawString(40, 670, 'INSURED'); c.drawString(40, 660, 'Ironside Steel LLC')
+    c.drawString(230, 586, 'ADDL'); c.drawString(258, 586, 'SUBR'); c.drawString(230, 576, 'INSD'); c.drawString(258, 576, 'WVD')
+    c.drawString(70, 556, 'COMMERCIAL GENERAL LIABILITY'); c.drawString(234, 556, 'Y'); c.drawString(262, 556, 'Y')
+    c.drawString(290, 556, 'GL-1'); c.drawString(360, 556, '06/01/2026'); c.drawString(415, 556, '06/01/2027')
+    c.drawString(475, 556, 'EACH OCCURRENCE'); c.drawString(545, 556, '$ 1,000,000'); c.drawString(475, 544, 'GENERAL AGGREGATE'); c.drawString(545, 544, '$ 2,000,000')
+    c.drawString(70, 500, 'X UMBRELLA LIAB   X OCCUR'); c.drawString(290, 500, 'UMB-1'); c.drawString(360, 500, '06/01/2026'); c.drawString(415, 500, '06/01/2027')
+    c.drawString(475, 500, 'EACH OCCURRENCE'); c.drawString(545, 500, '$ 5,000,000')
+    c.drawString(70, 488, 'EXCESS LIAB   CLAIMS-MADE'); c.drawString(475, 488, 'AGGREGATE'); c.drawString(545, 488, '$ 5,000,000')
+    c.drawString(70, 476, 'DED   X RETENTION $ 10,000')
+    c.drawString(70, 450, 'WORKERS COMPENSATION'); c.drawString(262, 450, 'Y'); c.drawString(290, 450, 'WC-1'); c.drawString(360, 450, '06/01/2026'); c.drawString(415, 450, '06/01/2027')
+    c.drawString(475, 450, 'X PER STATUTE   OTH-ER')
+    c.drawString(70, 440, "AND EMPLOYERS' LIABILITY   Y / N")
+    c.drawString(70, 430, 'ANY PROPRIETOR/PARTNER/EXECUTIVE OFFICER/MEMBER EXCLUDED?'); c.drawString(250, 430, 'N')
+    c.drawString(70, 420, '(Mandatory in NH)')
+    c.drawString(70, 410, 'If yes, describe under DESCRIPTION OF OPERATIONS below'); c.drawString(475, 410, 'E.L. EACH ACCIDENT'); c.drawString(545, 410, '$ 1,000,000')
+    c.drawString(475, 398, 'E.L. DISEASE - EA EMPLOYEE'); c.drawString(545, 398, '$ 1,000,000')
+    c.drawString(40, 370, 'DESCRIPTION OF OPERATIONS / LOCATIONS / VEHICLES')
+    c.drawString(40, 330, 'CERTIFICATE HOLDER'); c.drawString(40, 320, 'Rivera Builders Inc')
+    c.save()
+
 if __name__ == '__main__':
+    variant_wc_retention(os.path.join(OUT, 'variant-wc-retention.pdf'))
     variant_other_rows(os.path.join(OUT, 'variant-other-rows.pdf'))
     variant_dash_dates(os.path.join(OUT, 'variant-dash-dates.pdf'))
     variant_shuffled_remarks(os.path.join(OUT, 'variant-shuffled-remarks.pdf'))

@@ -1,5 +1,16 @@
 # Log (newest first)
 
+## 2026-12-12 · Iteration 27: WC box wording no longer cuts parsing short
+
+- No new input from MC.
+- New fixture with the full workers' comp box wording ("ANY PROPRIETOR/PARTNER/EXECUTIVE
+  OFFICER/MEMBER EXCLUDED?", "(Mandatory in NH)", "If yes, describe under DESCRIPTION OF
+  OPERATIONS below") and an umbrella DED/RETENTION line. Found a real bug: the WC note containing
+  "DESCRIPTION OF OPERATIONS" ended the coverage table early, so E.L. each accident (printed beside
+  it) was lost and the vendor would look non-compliant on WC. Fixed: only a line that *starts* with
+  the box heading ends the table. Retention amount confirmed not read as a limit.
+- Tests: 57 unit/API + e2e; all passing.
+
 ## 2026-12-12 · Iteration 26: "other coverage" rows no longer leak into tracked lines
 
 - No new input from MC.
