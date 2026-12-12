@@ -128,6 +128,21 @@ for (const [label, viewport] of [['desktop', { width: 1280, height: 900 }], ['ph
   check((await page.textContent('#banner')).includes('Added 2 vendors'), `${label}: CSV import adds vendors`);
   await page.waitForFunction(() => document.querySelectorAll('#vbody tr').length === 3);
   check(true, `${label}: imported vendors listed`);
+  // duplicate suggestion: add a near-duplicate of an imported vendor
+  await page.keyboard.press('n');
+  await page.waitForSelector('#vendorDlg[open]');
+  await page.fill('#v_name', 'Example Electric, L.L.C.');
+  await page.click('#vSave');
+  await page.waitForSelector('#certSection:not(.hidden)');
+  await page.click('#vendorDlg [data-close]');
+  await page.waitForSelector('#dupes [data-merge]');
+  check((await page.textContent('#dupes')).includes('Possible duplicate'), `${label}: duplicate suggested`);
+  await page.click('#dupes [data-merge]');
+  await page.waitForFunction(() => !document.querySelector('#dupes [data-merge]'));
+  check((await page.$$('#vbody tr')).length === 3, `${label}: duplicate merged`);
+  await page.keyboard.press('/');
+  check(await page.evaluate(() => document.activeElement.id === 'search'), `${label}: "/" focuses search`);
+  await page.locator('#search').blur();
   await page.check('#selAll');
   await page.waitForSelector('#bulkBar:not(.hidden)');
   check((await page.textContent('#bulkCount')).includes('3 selected'), `${label}: select all selects visible vendors`);

@@ -1,5 +1,22 @@
 # Log (newest first)
 
+## 2026-12-12 · Iteration 16: duplicate suggestions, keyboard shortcuts
+
+Shipped
+- Dashboard suggests likely duplicate vendors (same name after dropping punctuation and suffixes
+  like LLC / Inc / Co, or same contact email) with one-click "Merge into …" (keeps the one with a
+  certificate) or "Not a duplicate" (remembered in the browser). Sample vendors are ignored.
+- Shortcuts on the dashboard: "/" search, "n" new vendor, "c" chase list (ignored while typing or
+  with a dialog open).
+- Tests: 48 unit/API (new duplicate-matching tests) + e2e (desktop/390px) incl. suggest + merge.
+
+Next
+- The product covers the core job end to end. Until real users weigh in (LAUNCH.md), favour
+  reliability and distribution over new features:
+  - Backup/restore drill: script that restores a backup into a temp DB and runs smoke checks.
+  - Error logging to a file with rotation, plus a /healthz endpoint for uptime monitors.
+  - One more sourced SEO page only if a credible source supports it.
+
 ## 2026-12-12 · Iteration 15: bulk actions, vendor merge
 
 Shipped

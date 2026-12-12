@@ -1,5 +1,6 @@
 import { STATUS_LABEL, FIELD_LABELS, fmtDate } from '/js/compliance.js';
 import { draftEmail, mailtoLink } from '/js/letters.js';
+import { findDuplicates } from '/js/dupes.js';
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -109,6 +110,7 @@ async function loadVendors() {
   $('#openChase').textContent = todo ? `Chase list (${todo})` : 'Chase list';
   renderWeekly();
   renderOnboard();
+  renderDupes();
   const samples = vendors.filter(v => v.is_sample).length;
   $('#sampleBar').innerHTML = samples ? `<p class="warn-box">You're looking at ${samples} sample vendors (they don't count toward your plan). Try opening one, drafting a renewal email or the chase list. <button class="btn small ghost" id="clearSample">Remove sample data</button></p>` : '';
   if ($('#clearSample')) $('#clearSample').onclick = async () => { await api('/api/sample', { method: 'DELETE' }); await loadVendors(); };
@@ -170,6 +172,33 @@ function renderOnboard() {
   });
   $('#dismissOnboard').onclick = e => { e.preventDefault(); store.set('onboardDismissed', '1'); renderOnboard(); };
 }
+
+// ---------- duplicate suggestions ----------
+function renderDupes() {
+  const dismissed = new Set((store.get('dupesDismissed') || '').split(',').filter(Boolean));
+  const pairs = findDuplicates(vendors.filter(v => !v.is_sample)).filter(p => !dismissed.has(`${p.keep.id}-${p.drop.id}`)).slice(0, 3);
+  $('#dupes').innerHTML = pairs.map((p, i) => `<p class="notice" style="margin:8px 0">Possible duplicate (${p.reason}): <strong>${esc(p.drop.name)}</strong> and <strong>${esc(p.keep.name)}</strong>.
+    <button class="btn small ghost" data-merge="${i}">Merge into ${esc(p.keep.name)}</button> <button class="btn small ghost" data-notdup="${i}">Not a duplicate</button></p>`).join('');
+  $('#dupes').querySelectorAll('[data-merge]').forEach(b => b.onclick = async () => {
+    const p = pairs[b.dataset.merge];
+    if (!confirm(`Merge "${p.drop.name}" into "${p.keep.name}"? "${p.drop.name}" will be deleted.`)) return;
+    await api(`/api/vendors/${p.keep.id}/merge`, { method: 'POST', body: { from_id: p.drop.id } });
+    await loadVendors();
+  });
+  $('#dupes').querySelectorAll('[data-notdup]').forEach(b => b.onclick = () => {
+    const p = pairs[b.dataset.notdup];
+    dismissed.add(`${p.keep.id}-${p.drop.id}`); store.set('dupesDismissed', [...dismissed].join(',')); renderDupes();
+  });
+}
+
+// ---------- keyboard shortcuts: "/" search, "n" new vendor, "c" chase list ----------
+document.addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey || document.querySelector('dialog[open]') || $('#dash').classList.contains('hidden')) return;
+  if (/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName)) return;
+  if (e.key === '/') { e.preventDefault(); $('#search').focus(); }
+  else if (e.key === 'n') { e.preventDefault(); newVendor(); }
+  else if (e.key === 'c') { e.preventDefault(); $('#openChase').click(); }
+});
 
 // ---------- this week ----------
 function renderWeekly() {
