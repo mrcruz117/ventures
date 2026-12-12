@@ -1,5 +1,21 @@
 # Locate Tracker: log (newest first)
 
+## 2026-12-12: iteration 33, paste parser vs a real published format
+Shipped:
+- MISS DIG 811 publishes a plain-text ticket sample ("TICKET NO= ...", "REQUEST DATE= 2026-03-09T15:20:59-04:00",
+  "WORK TO BEGIN DATE= ..."). The parser now accepts "=" separators and "Request Date", and a test
+  models that layout (made-up values).
+- State detection: "City, ST 12345" in the address wins; then one-call center names for ~37 single-
+  state centers (was 5); "USA North" is CA unless the text says Nevada/NV (it serves both). Dig Safe
+  and Miss Utility serve several states, so they don't decide alone.
+- Fixed: "State: constructor" in pasted text resolved to a JS built-in (same inherited-key class as
+  iteration 30); now an own-property check.
+- Tests: 64 unit/server/page, Playwright check passing (`npm run check`).
+
+Next:
+- Real ticket emails from crews remain the best parser input (LAUNCH.md asks for one).
+- Polish; rule research only where search still helps.
+
 ## 2026-12-12: iteration 32, security review of the app layer
 A fresh reviewer probed share links, backups, paste, photos, URL params and the server.
 - **Confirmed and fixed:** a malformed backup file (bad date, `responses: {}` or `[null]`) was saved

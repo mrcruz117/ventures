@@ -87,3 +87,31 @@ test('paste keeps an expiration time when the ticket shows one', () => {
   const p = parseTicket('Ticket Number: 2612345678\nExpiration Date: 03/16/2026 06:00 AM\nTexas811');
   assert.equal(p.printedExpires, '2026-03-16T06:00');
 });
+
+// Field layout modeled on MISS DIG 811's published plain-text ticket sample ("NAME= value" lines,
+// ISO dates with offsets). Values here are made up.
+const SAMPLE_MISSDIG = `MISS DIG 811
+TICKET NO= 2026030900002-000
+TICKET REVISION NO= 001
+REQUEST DATE= 2026-03-09T15:20:59-04:00
+WORK TO BEGIN DATE= 2026-03-12T14:58:00-04:00
+ADDRESS= 412 Elm St
+CITY= Lansing`;
+
+test('parse MISS DIG style "NAME= value" tickets', () => {
+  const p = parseTicket(SAMPLE_MISSDIG);
+  assert.equal(p.state, 'MI');
+  assert.equal(p.ticketNumber, '2026030900002-000');
+  assert.equal(p.notifiedAt, '2026-03-09T15:20');
+  assert.equal(p.printedStart, '2026-03-12T14:58');
+  assert.equal(p.address, '412 Elm St, Lansing');
+});
+
+test('state from "City, ST zip" and center names; USA North is CA or NV', () => {
+  assert.equal(parseTicket('Ticket Number: 123456\nAddress: 9 Main St, Reno, NV 89501\nUSA North 811').state, 'NV');
+  assert.equal(parseTicket('Ticket Number: 123456\nUSA North 811\nNevada').state, 'NV');
+  assert.equal(parseTicket('Ticket Number: 123456\nUSA North 811').state, 'CA');
+  assert.equal(parseTicket('OHIO811 ticket 2612345678').state, 'OH');
+  assert.equal(parseTicket('Ticket Number: 123456\nAddress: 1 A St, Columbus, OH 43004').state, 'OH');
+  assert.equal(parseTicket('Ticket: 123456\nState: constructor').state, undefined);
+});
