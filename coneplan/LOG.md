@@ -2,6 +2,19 @@
 
 Newest first. Each loop iteration: what shipped, what's next.
 
+## 2026-12-12 — iteration 17
+Shipped
+- Three more cities: Fort Worth (TCP with every street use permit; sealed site-specific plan may be
+  required), Columbus (MOT plan to city standard drawings + Ohio MUTCD) and Charlotte (Right-of-Way
+  Use Permit; CDOT WATCH handbook). 16 total, each with its own page; plan buttons preselect TX/OH/NC.
+  Checked at 1300px and 390px.
+- Siblings all green: COI 49, CrewTalk 83, TempLog 49, Locate 41.
+
+Blocked
+- Washington's sign spacing values: the official hosts (app.leg.wa.gov, lawfilesext.leg.wa.gov,
+  wsdot.wa.gov) are blocked here, and search excerpts disagree (1,000 vs 1,500 ft for freeways
+  across versions). Not building it until the current table is read from the source.
+
 ## 2026-12-12 — iteration 16
 Shipped
 - State picker: Washington (WAC 468-95, with its own temporary sign spacing table flagged on the

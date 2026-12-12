@@ -8,7 +8,7 @@ const hub = readFileSync(new URL('traffic-control-plan-permit-requirements.html'
 
 test('every city on the hub has an up-to-date page of its own', () => {
   const cities = citySections(hub);
-  assert.equal(cities.length, 13);
+  assert.equal(cities.length, 16);
   for (const c of cities) {
     const onDisk = readFileSync(new URL(`traffic-control-plan-${c.id}.html`, web), 'utf8');
     assert.equal(onDisk, cityPage(hub, c), `${c.id} is stale: run npm run gen`);

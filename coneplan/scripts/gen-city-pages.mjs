@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 
 const web = fileURLToPath(new URL('../web/', import.meta.url));
 const HUB = 'traffic-control-plan-permit-requirements.html';
-const STATE = { 'los-angeles': 'CA', houston: 'TX', phoenix: 'AZ', chicago: 'IL', 'new-york-city': 'NY', 'san-diego': 'CA', austin: 'TX', dallas: 'TX', 'san-antonio': 'TX', seattle: 'WA', denver: 'CO', philadelphia: 'PA', 'san-jose': 'CA' };
+const STATE = { 'los-angeles': 'CA', houston: 'TX', phoenix: 'AZ', chicago: 'IL', 'new-york-city': 'NY', 'san-diego': 'CA', austin: 'TX', dallas: 'TX', 'san-antonio': 'TX', seattle: 'WA', denver: 'CO', philadelphia: 'PA', 'san-jose': 'CA', 'fort-worth': 'TX', columbus: 'OH', charlotte: 'NC' };
 
 export function citySections(hub) {
   const re = /<section class="city" id="([a-z-]+)">\s*<h2>([^<]+)<\/h2>([\s\S]*?)<\/section>/g;
@@ -47,7 +47,7 @@ ${header}
     ${c.body}
   </section>
     <a class="cta" href="${plan.replace(/&/g, '&amp;')}">Build a plan for ${c.name} →</a>
-    <p class="small">Last checked December 11, 2026, from the city's own published pages. ConePlan isn't affiliated with any city. Not legal or engineering advice. <a href="${HUB}">Other cities</a></p>
+    <p class="small">Last checked December 11–12, 2026, from the city's own published pages. ConePlan isn't affiliated with any city. Not legal or engineering advice. <a href="${HUB}">Other cities</a></p>
   </article>
 </main>
 ${footer}
