@@ -113,7 +113,7 @@ footer.site { max-width: 1240px; margin: 0 auto; padding: 0 16px 32px; color: va
   .layout { display: block; }
   .sheet { border: 0; padding: 0 2px; overflow: visible; }
   .diagram-wrap { overflow: visible; margin: 0; padding: 0; }
-  .diagram-wrap .diagram { min-width: 0; max-height: 2.55in; }
+  .diagram-wrap .diagram { min-width: 0; max-height: 2.05in; }
   .titleblock { margin: 6px 0; }
   .titleblock div { padding: 3px 8px; }
   .titleblock dd { min-height: 14px; }
@@ -122,13 +122,19 @@ footer.site { max-width: 1240px; margin: 0 auto; padding: 0 16px 32px; color: va
   .t th, .t td { padding: 2px 6px 2px 0; }
   .notes { gap: 2px; }
   .sheet-foot { margin-top: 6px; padding-top: 4px; font-size: 9px; }
-  .cols { grid-template-columns: 1.7fr 1fr 1fr; column-gap: 14px; align-items: start; }
+  .cols { grid-template-columns: 2.2fr 1fr; column-gap: 18px; align-items: start; }
+  .cols > section:last-child { grid-column: 1 / -1; }
+  .notes { display: block; column-count: 3; column-gap: 18px; }
+  .notes li { break-inside: avoid; margin-bottom: 1px; }
+  .cols .notes { font-size: 9px; line-height: 1.3; }
+  .sheet-foot { line-height: 1.3; }
+  .dist th, .dist td.num { white-space: nowrap; }
   .cols > section:first-child { grid-row: auto; }
   .t, .notes { font-size: 9.5px; }
   .sheet h2 { font-size: 18px; }
   .dist .how { display: table-cell; font-size: 9.5px; }
   .dist tr { display: table-row; }
-  .diagram { margin: 4px 0 8px; }
+  .diagram { margin: 2px 0 4px; }
 }
 .diagram .onroad { fill: #2a2a2a; }
 .actions { display: grid; gap: 6px; justify-items: end; }
@@ -137,3 +143,15 @@ button.link { background: none; border: 0; color: var(--accent-ink); font: 600 1
 button.print:disabled { opacity: .7; cursor: progress; }
 @media (max-width: 560px) { .actions { justify-items: start; } }
 @media print { .watermark { opacity: .12; } }
+.sheetcol { min-width: 0; display: grid; gap: 8px; }
+.phasetabs { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.phasetabs .small { margin: 0; }
+.phasetabs .tab { font: 600 13px var(--font); padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; }
+.phasetabs .tab.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+.phase-page { position: relative; }
+.print-only { display: none; }
+@media print {
+  .print-only { display: block; }
+  .phase-page + .phase-page { break-before: page; }
+  .sheetcol { display: block; }
+}

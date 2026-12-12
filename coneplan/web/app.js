@@ -1,5 +1,8 @@
 import { plan, SPEEDS, defaultSetting, SETTINGS } from './engine.js';
 import { manualFor, STATE_NAMES } from './states.js';
+import { PHASE_FIELDS, MAX_PHASES, inputFrom, planKey, combinedKey, encodePhases, decodePhases } from './phases.js';
+
+export { planKey };
 
 // Paid mode is switched on by the server (/api/config) once Stripe is set up. Until a plan is
 // bought, its sheet carries a watermark and the print button becomes a buy button.
@@ -9,6 +12,9 @@ let priceCents = 2900;
 const form = document.getElementById('form');
 const sheet = document.getElementById('sheet');
 const errorsEl = document.getElementById('errors');
+const tabsEl = document.getElementById('phasetabs');
+let phases = [];
+let cur = 0;
 const speedSel = form.elements.speed;
 
 for (const s of SPEEDS) speedSel.add(new Option(`${s} mph`, s));
@@ -16,15 +22,6 @@ for (const [code, name] of Object.entries(STATE_NAMES)) form.elements.state.add(
 speedSel.value = '35';
 
 const FIELDS = ['state', 'setting', 'speed', 'road', 'closure', 'detour', 'walkwayInRoad', 'minorStreet', 'pilotCar', 'encroach', 'side', 'laneWidth', 'shoulderWidth', 'workLength', 'night', 'company', 'location', 'dates', 'permit', 'phone'];
-
-export function planKey(i) {
-  const base = [i.speed, i.setting, i.road, i.closure, i.side, i.laneWidth, i.shoulderWidth, i.workLength, i.night ? 'n' : 'd'];
-  if (i.closure === 'sidewalk') base.push(i.detour, i.walkwayInRoad ? 'r' : 's');
-  if (i.closure === 'shoulder' && i.encroach) base.push(`e${i.encroach}`);
-  if (i.closure === 'lane' && i.minorStreet) base.push('m');
-  if (i.pilotCar) base.push('p');
-  return base.join('-');
-}
 
 function tokens() {
   try { return JSON.parse(localStorage.getItem('coneplan.tokens') || '{}'); } catch { return {}; }
@@ -45,6 +42,7 @@ function writeHash(input) {
     if (v === '' || v === false) continue;
     q.set(f, v === true ? '1' : v);
   }
+  if (phases.length > 1) { q.set('ph', encodePhases(phases)); q.set('cur', String(cur)); }
   history.replaceState(null, '', `${location.pathname}${location.search}#${q}`);
 }
 
@@ -57,14 +55,47 @@ function readHash() {
     else if (el.type === 'checkbox') el.checked = q.get(f) === '1';
     else el.value = q.get(f);
   }
+  const saved = decodePhases(q.get('ph'));
+  if (saved.length > 1) {
+    phases = saved;
+    cur = Math.min(Math.max(Number(q.get('cur')) || 0, 0), phases.length - 1);
+    loadPhase(phases[cur]);
+  } else {
+    phases = [phaseOf(formRaw())];
+    cur = 0;
+  }
 }
 
-async function buy(input) {
+function formRaw() {
+  const raw = {};
+  for (const f of FIELDS) {
+    const el = form.elements[f];
+    raw[f] = el.type === 'checkbox' ? el.checked : el.value;
+  }
+  return raw;
+}
+
+function phaseOf(raw) {
+  const p = {};
+  for (const f of PHASE_FIELDS) p[f] = raw[f];
+  return p;
+}
+
+function loadPhase(p) {
+  for (const f of PHASE_FIELDS) {
+    const el = form.elements[f];
+    if (el instanceof RadioNodeList) { if (p[f] !== undefined) for (const r of el) r.checked = r.value === p[f]; }
+    else if (el.type === 'checkbox') el.checked = Boolean(p[f]);
+    else if (p[f] !== undefined) el.value = p[f];
+  }
+}
+
+async function buy(key) {
   const btn = sheet.querySelector('button.print');
   btn.disabled = true;
   btn.textContent = 'Opening checkout…';
   try {
-    const r = await fetch('/api/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ planKey: planKey(input), hash: location.hash }) });
+    const r = await fetch('/api/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ planKey: key, hash: location.hash }) });
     const j = await r.json();
     if (!r.ok || !j.url) throw new Error(j.error || 'checkout failed');
     location.href = j.url;
@@ -78,29 +109,7 @@ const ft = (n) => `${Math.round(n).toLocaleString('en-US')} ft`;
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
 function readInput() {
-  const f = form.elements;
-  return {
-    state: f.state.value,
-    setting: f.setting.value,
-    speed: Number(f.speed.value),
-    road: f.road.value,
-    closure: f.closure.value,
-    detour: f.detour.value,
-    walkwayInRoad: f.walkwayInRoad.checked,
-    minorStreet: f.road.value === 'two-lane' && f.closure.value === 'lane' && f.minorStreet.checked,
-    pilotCar: f.road.value === 'two-lane' && f.closure.value === 'lane' && !f.minorStreet.checked && f.pilotCar.checked,
-    encroach: f.road.value === 'two-lane' && f.closure.value === 'shoulder' ? Number(f.encroach.value) || 0 : 0,
-    side: f.side.value,
-    laneWidth: Number(f.laneWidth.value),
-    shoulderWidth: Number(f.shoulderWidth.value),
-    workLength: Number(f.workLength.value),
-    night: f.night.checked,
-    company: f.company.value,
-    location: f.location.value,
-    dates: f.dates.value,
-    permit: f.permit.value,
-    phone: f.phone.value,
-  };
+  return inputFrom(formRaw());
 }
 
 function syncVisibility(input) {
@@ -322,39 +331,27 @@ function sidewalkDiagram(p) {
 
 // ---------- sheet ----------
 
-function render() {
-  const input = readInput();
-  syncVisibility(input);
-  const p = plan(input);
-  errorsEl.innerHTML = '';
-  if (p.errors) {
-    errorsEl.innerHTML = p.errors.map((e) => `<li>${esc(e)}</li>`).join('');
-    sheet.innerHTML = '<p class="empty">Fix the highlighted answers to see your plan.</p>';
-    return;
-  }
-  writeHash(input);
+function sheetHTML(p, man, { idx, n, locked, current }) {
   const i = p.input;
-  const man = manualFor(input.state);
   const notes = man ? [man.line, ...(man.extra ? [man.extra] : []), ...p.notes] : p.notes;
-  const locked = !unlocked(planKey(i));
   const tb = [
     ['Company', i.company], ['Location', i.location], ['Work dates', i.dates], ['Permit #', i.permit], ['Contact', i.phone],
   ];
-  sheet.innerHTML = `
+  return `
   ${locked ? '<div class="watermark" aria-hidden="true">PREVIEW</div>' : ''}
   <header class="sheet-head">
     <div>
-      <p class="eyebrow">Temporary traffic control plan · MUTCD ${p.ta}</p>
+      <p class="eyebrow">${n > 1 ? `Phase ${idx + 1} of ${n} · ` : ''}Temporary traffic control plan · MUTCD ${p.ta}</p>
       <h2>${esc(p.title)}</h2>
       <p class="meta">${p.kind === 'sidewalk'
         ? `Pedestrian plan · ${esc(SETTINGS[i.setting])} · ${i.speed} mph next to the work · ${p.side} side`
         : `${esc(SETTINGS[i.setting])} · ${i.speed} mph posted · ${i.laneWidth} ft lanes`}${i.night ? ' · night work' : ''}</p>
     </div>
-    <div class="actions no-print">
+    ${current ? `<div class="actions no-print">
       <button type="button" class="print">${locked ? `Get the clean PDF · $${(priceCents / 100).toFixed(0)}` : 'Print / save PDF'}</button>
       ${locked ? '<p class="small">One plan, no subscription. Preview free.</p>' : ''}
       <button type="button" class="link copy">Copy link to this plan</button>
-    </div>
+    </div>` : ''}
   </header>
 
   <dl class="titleblock">${tb.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v) || '<span class="blank"></span>'}</dd></div>`).join('')}</dl>
@@ -392,7 +389,49 @@ function render() {
   <footer class="sheet-foot">
     Based on MUTCD Part 6, typical application ${p.ta}${p.kind === 'sidewalk' ? ' (Figure 6P-28 in the 11th edition, 6H-28 in 2009) and the pedestrian provisions of Chapters 6D and 6K' : ''}, Chapters 6B and 6K of the 11th edition (2023, Rev. 1 2026), whose criteria match Tables 6C-1 to 6C-4 and Section 6F.63 of the 2009 edition. ${man && man.kind !== 'unknown' ? `In ${esc(man.name)}, check it against the ${esc(man.manual)}` : "Check your state's MUTCD edition or supplement"} and your permit agency's requirements; some require a certified technician's or engineer's signature. The user is responsible for site conditions, sight distance, driveways and intersections within the zone. Made with ConePlan.
   </footer>`;
-  sheet.querySelector('button.print').onclick = () => (locked ? buy(i) : window.print());
+}
+
+function renderTabs() {
+  if (!tabsEl) return;
+  const many = phases.length > 1;
+  tabsEl.innerHTML = `${many ? phases.map((_, k) => `<button type="button" class="tab${k === cur ? ' on' : ''}" data-k="${k}" aria-pressed="${k === cur}">Phase ${k + 1}</button>`).join('') : '<span class="small">Work moves along the road?</span>'}
+    ${phases.length < MAX_PHASES ? `<button type="button" class="link add">+ Add ${many ? 'a' : 'a second'} phase</button>` : ''}
+    ${many ? '<button type="button" class="link remove">Remove this phase</button>' : ''}`;
+  for (const b of tabsEl.querySelectorAll('button.tab')) b.onclick = () => { cur = Number(b.dataset.k); loadPhase(phases[cur]); render(); };
+  const add = tabsEl.querySelector('button.add');
+  if (add) add.onclick = () => { phases.push({ ...phases[cur] }); cur = phases.length - 1; render(); };
+  const rm = tabsEl.querySelector('button.remove');
+  if (rm) rm.onclick = () => { phases.splice(cur, 1); cur = Math.max(0, cur - 1); loadPhase(phases[cur]); render(); };
+}
+
+function render() {
+  const raw = formRaw();
+  phases[cur] = phaseOf(raw);
+  const shared = {};
+  for (const [k, v] of Object.entries(raw)) shared[k] = v;
+  const inputs = phases.map((ph) => inputFrom({ ...shared, ...ph }));
+  const input = inputs[cur];
+  syncVisibility(input);
+  renderTabs();
+  const plans = inputs.map((x) => plan(x));
+  errorsEl.innerHTML = '';
+  const p = plans[cur];
+  if (p.errors) {
+    errorsEl.innerHTML = p.errors.map((e) => `<li>${esc(e)}</li>`).join('');
+    sheet.innerHTML = '<p class="empty">Fix the highlighted answers to see your plan.</p>';
+    return;
+  }
+  const bad = plans.findIndex((x) => x.errors);
+  if (bad !== -1) {
+    errorsEl.innerHTML = plans[bad].errors.map((e) => `<li>Phase ${bad + 1}: ${esc(e)}</li>`).join('');
+  }
+  writeHash(input);
+  const man = manualFor(input.state);
+  const n = phases.length;
+  const key = combinedKey(plans.map((x, k) => (x.errors ? inputs[k] : x.input)));
+  const locked = !unlocked(key);
+  sheet.innerHTML = plans.map((x, k) => (x.errors ? '' : `<div class="phase-page${k === cur ? '' : ' print-only'}">${sheetHTML(x, man, { idx: k, n, locked, current: k === cur })}</div>`)).join('');
+  sheet.querySelector('button.print').onclick = () => (locked ? buy(key) : window.print());
   sheet.querySelector('button.copy').onclick = async (ev) => {
     try { await navigator.clipboard.writeText(location.href); ev.target.textContent = 'Link copied'; }
     catch { ev.target.textContent = 'Copy the address bar to share'; }

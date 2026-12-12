@@ -2,6 +2,25 @@
 
 Newest first. Each loop iteration: what shipped, what's next.
 
+## 2026-12-12 — iteration 20
+Shipped
+- Phases: "+ Add a second phase" under the form, for work that moves. Up to 4 phases, each with
+  its own layout answers; state and title block are shared. Tabs switch phases; the link carries
+  all of them. Print gives one landscape sheet per phase ("Phase 2 of 3"). One payment unlocks the
+  whole set (key = phase keys joined by "~", still within the server's 300-char rule and Stripe's
+  500-char metadata limit); adding a phase after paying locks it again. web/phases.js + 3 tests.
+- Fixed a real print bug: with a state picked, most layouts spilled onto a second page (the state
+  notes pushed the footer over). Print now puts Distances and Bring side by side and notes in a
+  three-column band; every layout × WA/CA/AZ (the longest notes) prints on one page (checked by PDF
+  page count). Single-plan print had been checked only without a state.
+- Paid end-to-end against the fake Stripe with 2 phases: watermark on both → checkout → both clean;
+  adding a third re-locks.
+- Siblings all green: COI 52, CrewTalk 83, TempLog 50, Locate 43.
+
+Next
+- Spanish crew summary on the printed plan (numbers + sign order).
+- Optional phase label ("east half", "night 2") on each sheet.
+
 ## 2026-12-12 — iteration 19
 Shipped
 - State picker: Tennessee (national 11th ed.; TDOT memos), Florida (national 11th ed. by Rule
