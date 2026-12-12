@@ -92,6 +92,16 @@ export function createApp({ db = openDb(), env = process.env, fetchImpl = fetch 
   });
   on('GET', '/sitemap.xml', (req, res) => send(res, 200, V.sitemapXml(baseUrlOf(req)), 'application/xml'));
   on('GET', '/robots.txt', (req, res) => send(res, 200, `User-agent: *\nDisallow: /app\nDisallow: /s/\nDisallow: /a/\nDisallow: /f/\nDisallow: /u/\nDisallow: /demo\nSitemap: ${baseUrlOf(req)}/sitemap.xml\n`, 'text/plain'));
+  // Stable short link for printed material: this month's talks, in the reader's language.
+  on('GET', '/go', (req, res) => {
+    const m = MONTHS[new Date().getUTCMonth()];
+    const es = /^es\b/i.test(req.headers['accept-language'] || '');
+    redirect(res, V.monthUrl(m, es ? 'es' : 'en'));
+  });
+  on('GET', '/flyer', async (req, res) => {
+    const shortUrl = `${baseUrlOf(req)}/go`;
+    send(res, 200, V.flyerPage({ shortUrl, qrSvg: await QRCode.toString(shortUrl, { type: 'svg', margin: 1, errorCorrectionLevel: 'M' }) }));
+  });
   on('GET', '/terms', (req, res) => send(res, 200, V.legalPage(V.TERMS, { final: env.LEGAL_FINAL === '1' })));
   on('GET', '/privacy', (req, res) => send(res, 200, V.legalPage(V.PRIVACY, { final: env.LEGAL_FINAL === '1' })));
   on('GET', '/healthz', (req, res) => send(res, 200, 'ok', 'text/plain'));

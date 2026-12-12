@@ -389,3 +389,13 @@ test('terms and privacy are marked DRAFT and noindex; sign page has a privacy no
   assert.match(sign, /saved for Privacy Co's safety records/);
   assert.match(sign, /se guardan en los registros de seguridad de Privacy Co/);
 });
+
+test('flyer has a QR to /go; /go sends to this month in the reader\'s language', async () => {
+  const html = await (await req(ctx.base, '/flyer')).text();
+  assert.match(html, /<svg/);
+  assert.match(html, /\/go</);
+  const en = await req(ctx.base, '/go');
+  assert.match(en.headers.get('location'), /^\/talks\/month\/[a-z]+$/);
+  const es = await req(ctx.base, '/go', { headers: { 'accept-language': 'es-MX' } });
+  assert.match(es.headers.get('location'), /^\/es\/charlas\/mes\/[a-z]+$/);
+});

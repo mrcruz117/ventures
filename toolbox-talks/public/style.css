@@ -84,3 +84,12 @@ p > .btn, .actions .btn { margin: 0 6px 8px 0; }
 .more-acts { margin-top:8px; } .more-acts summary { cursor:pointer; color:#0b5cad; padding:6px 0; }
 .demo-banner { background:var(--ink); color:#fff; padding:10px 12px; border-radius:8px; } .demo-banner a { color:#ffc078; font-weight:700; }
 .btn.danger { background:#c92a2a; }
+.flyer h1 { font-size:2rem; } .flyer h1 span { display:block; font-size:1.3rem; color:var(--muted); font-weight:600; }
+.flyer-grid { display:grid; gap:20px; } @media (min-width:720px) { .flyer-grid { grid-template-columns: 3fr 2fr; } }
+.flyer li { margin-bottom:.7em; } .flyer li span { color:var(--muted); }
+.big-line { font-size:1.2rem; font-weight:700; }
+.flyer-qr { text-align:center; border:3px solid var(--accent); border-radius:12px; padding:14px; }
+.flyer-qr .qr svg { width:220px; height:220px; }
+@media print { .flyer-grid { grid-template-columns: 3fr 2fr; } .flyer h1 { font-size:24pt; } .flyer { font-size:13pt; } }
+.flyer .topics { line-height:1.7; } .flyer .topics span { color:var(--muted); }
+@media print { .flyer { font-size:12.5pt; } .flyer-qr .qr svg { width:230px; height:230px; } .flyer .topics { line-height:1.45; } }

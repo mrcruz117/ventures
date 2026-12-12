@@ -38,7 +38,7 @@ place. They might still use the free talk pages.
   searches; you can filter by trade and city and get business names and public contact info.
   Small roofing and concrete licensees in your area are the list. (Searchable, but check each
   site's terms before pulling contacts in bulk.)
-- **Supply house counters.** Roofing supply, concrete/masonry supply and landscape supply yards
+- **Supply house counters** (print `/flyer`, or run `npm run flyer` for a PDF). Roofing supply, concrete/masonry supply and landscape supply yards
   are where owners and foremen stand at 6:30am. Ask the counter if you can leave a stack of
   printed talks (EN/ES) with a QR code. A free, useful printout is the pitch.
 - **Contractor Facebook groups, r/Construction, r/Roofing, r/Landscaping:** search "toolbox talk"

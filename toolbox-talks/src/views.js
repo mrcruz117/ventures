@@ -504,3 +504,26 @@ ${doc.sections.map(([h, p]) => `<h2>${esc(h)}</h2><p>${esc(p)}</p>`).join('')}`;
   return layout({ title: `${doc.title} — ${BRAND}`, body, noindex: !final });
 }
 export { TERMS, PRIVACY };
+
+// One-page counter flyer (letter size), EN + ES, QR to /go (this month's free talks).
+export function flyerPage({ qrSvg, shortUrl }) {
+  const body = `<div class="flyer">
+<p class="noprint"><button class="btn" onclick="window.print()">Print / Imprimir</button> <span class="small">Letter size, one page. Print a stack for the counter.</span></p>
+<h1>Free safety talks for your crew<br><span>Charlas de seguridad gratis para su equipo</span></h1>
+<div class="flyer-grid">
+<div>
+<p class="big-line">English + Español, side by side.</p>
+<ul>
+<li>A 10-minute talk for this week's work: roofs, ladders, trenches, heat, cold, concrete…<br><span>Una charla de 10 minutos para el trabajo de la semana.</span></li>
+<li>Every point cites the OSHA rule it comes from.<br><span>Cada punto cita la norma de OSHA.</span></li>
+<li>Print it, or have the crew sign in on their phones.<br><span>Imprímala, o que el equipo firme en el celular.</span></li>
+</ul>
+<p class="big-line">${TALKS.length} talks, including / ${TALKS.length} charlas, entre ellas:</p>
+<p class="topics">${['ladder-safety', 'fall-protection', 'trenching-and-excavation', 'heat-illness-prevention', 'cold-stress', 'silica-dust-cutting-concrete', 'electrical-safety-cords-and-gfci', 'struck-by-vehicles-and-equipment'].map((s) => { const x = TALKS.find((y) => y.slug === s); return `${esc(x.en.title)} / <span>${esc(x.es.title)}</span>`; }).join('<br>')}</p>
+</div>
+<div class="flyer-qr"><div class="qr">${qrSvg}</div><p><strong>Scan for this month's free talks</strong><br>Escanee para las charlas gratis del mes</p><p class="small">${esc(shortUrl)}</p></div>
+</div>
+<p class="small flyer-foot">${BRAND} · Talks supplement, not replace, required training. · Las charlas complementan, no reemplazan, la capacitación obligatoria.</p>
+</div>`;
+  return layout({ title: `${BRAND} flyer`, body, noindex: true, bodyClass: 'print' });
+}

@@ -7,7 +7,8 @@
     "start": "node --no-warnings src/server.js",
     "test": "node --no-warnings --test test/*.test.js",
     "e2e": "node --no-warnings e2e/browser.mjs",
-    "build:static": "node --no-warnings src/build.js"
+    "build:static": "node --no-warnings src/build.js",
+    "flyer": "node --no-warnings e2e/flyer-pdf.mjs"
   },
   "dependencies": {
     "qrcode": "1.5.4"

@@ -1,5 +1,17 @@
 # Log (newest first)
 
+## 2026-12-12 — Iteration 16: counter flyer
+
+Shipped
+- `/flyer`: one-page letter-size flyer, English + Spanish, for supply-house counters and job trailers (LAUNCH.md channel). Lists 8 core talks in both languages and a large QR code. Nothing on it goes stale: the QR points to `/go`, a stable short link that redirects to this month's free talks in the reader's language (Accept-Language).
+- `npm run flyer` renders it to `dist/flyer.pdf` (set `BASE_URL` to the real domain first so the QR is right). Checked it renders to exactly one page.
+- Tests: 82 passing; e2e green (flyer included in the phone/desktop no-scroll check).
+
+Next
+- Content and product are ahead of the business; the next real step is MC's ten conversations (LAUNCH.md). Keep iterations to verification and small polish:
+  - Re-read all 29 talks once, EN and ES, for consistency and any claim without a citation.
+  - Make sure every unverified item is collected in one place for the safety reviewer.
+
 ## 2026-12-12 — Iteration 15: confined spaces talk (29 talks)
 
 Shipped
