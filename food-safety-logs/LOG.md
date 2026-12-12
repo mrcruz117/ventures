@@ -1,5 +1,25 @@
 # Build log (newest first)
 
+## 2026-12-12 · Iteration 17: independent review of the pass/fail logic
+
+A fresh reviewer (no context from me) probed rules.js / server.js / form.js with real inputs. Fixed:
+- **Serious:** whitespace, hex (`0x20`) or exponent (`1e1`) temperatures were parsed by `Number()` as
+  numbers (whitespace → 0°F → a cooler "passed"; a cooling batch could be closed as done). New strict
+  `parseNum` everywhere (also accepts `38,5` from Spanish-locale phones). Browsers couldn't send these,
+  but a crafted request could.
+- **Serious (design change):** owner overrides could loosen limits (cooler 45°F, hot hold 130°F).
+  Now stricter-only: cold ≤41, hot ≥135, freezer warning ≤0. A stricter hot-holding limit also applies
+  to roasts. Dashboard, FAQ and PLAN copy updated.
+- Chlorine readings between table rows (49.5, 99.5 ppm) crashed; now use the lower row.
+- Room-temperature (one-stage) cooling refused for food starting above 90°F (hot food must use 2-stage).
+- Quat label range validated (50–1000 ppm, min < max); iodine and quat warn when water temp is missing
+  (like chlorine).
+- °C input is no longer rounded to 0.1°F before checking (5.02°C no longer rounds into a pass).
+- Cooling readings now range-checked (−60…500°F).
+Not changed (noted): a cooling temperature that rises again after passing 70°F isn't flagged; offline
+readings can be backdated up to 12 h by design (labelled "offline, synced" on the report).
+Tests: 49 + e2e green.
+
 ## 2026-12-12 · Iteration 16: STATUS.md
 
 - One-page `STATUS.md` for MC: how to try it in 2 minutes, what exists, what's blocking, what I'm doing

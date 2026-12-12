@@ -304,7 +304,7 @@ export function ownerDash({ loc, user, base, todayEntries, cooling, equipment, t
       <ul class="list">${tasks.map((t) => html`<li class="unit"><span>${t.name}</span><form method="post" action="/app/tasks/${t.id}/archive"><button class="linkish">Remove</button></form></li>`)}</ul>
       <form method="post" action="/app/tasks" class="row"><input name="name" placeholder="New task" required maxlength="100"><button class="btn">Add</button></form></section>
     <section class="card"><h2>Local limits</h2>
-      <p>Defaults follow the FDA Food Code 2022. Change these only if your health department uses a different limit (some allow 45°F for older coolers; some require hotter hot holding). Changed limits are labelled "Local limit set by owner" on every record.</p>
+      <p>Defaults follow the FDA Food Code 2022. You can make them stricter (for example a colder cooler target or hotter hot holding) but not looser than the Food Code. Changed limits are labelled "Local limit set by owner" on every record.</p>
       <form method="post" action="/app/limits" class="row">${Object.entries(OVERRIDE_BOUNDS).map(([key, b]) => html`<label>${b.label}<input type="number" name="${key}" min="${b.min}" max="${b.max}" step="1" value="${limits[key] ?? b.default}"></label>`)}<button class="btn">Save limits</button></form>
       ${Object.keys(limits).length ? html`<form method="post" action="/app/limits"><input type="hidden" name="reset" value="1"><button class="linkish">Reset to Food Code defaults</button></form>` : ''}</section>
     <section class="card"><h2>Settings</h2><form method="post" action="/app/settings" class="stack">
@@ -401,7 +401,7 @@ export function weekPage({ loc, days, equipment, entries, batches, prev, next })
 export const FAQ = [
   ['Do my cooks need an account or an app?', 'No. You get a private kitchen link (a short code like /k/QPUX-BJFV). Anyone with it can log from their own phone with their initials. Nothing to install; it can be added to the home screen.'],
   ['What happens if there is no signal in the walk-in?', 'The entry is saved on the phone and sent automatically when the signal comes back. The report shows it was entered offline and when it synced.'],
-  ['Where do the temperature limits come from?', 'From the FDA Food Code 2022, with the section number shown on every reading. If your health department uses different limits (for example 45°F for older coolers), you can change the cold holding, hot holding and freezer limits and they are labelled as local limits.'],
+  ['Where do the temperature limits come from?', 'From the FDA Food Code 2022, with the section number shown on every reading. If your health department or your own policy is stricter, you can tighten the cold holding, hot holding and freezer limits; they are labelled as local limits. Limits cannot be loosened below the Food Code.'],
   ['Will this pass my health inspection?', 'TempLog helps you keep complete, readable records with corrective actions, which is what inspectors ask to see. It is a record-keeping tool, not food-safety advice: your inspector and local code decide what is required.'],
   ['Do I need temperature sensors?', 'No. TempLog works with the probe thermometer you already have.'],
   ['What happens to my records if I cancel?', 'They stay readable and exportable (PDF and CSV). Only new logging stops.'],

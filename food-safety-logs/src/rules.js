@@ -13,13 +13,20 @@ export const LOCAL_NOTE = 'Check your local health department: your state or cou
 export const fToC = (f) => Math.round(((f - 32) * 5) / 9 * 10) / 10;
 export const fmtF = (f) => `${f}°F (${Math.round(fToC(f))}°C)`;
 // Display a stored °F value in the location's units ('F' or 'C').
-export const showT = (f, u = 'F') => (f == null || f === '' ? '' : u === 'C' ? `${fToC(Number(f))}°C` : `${Number(f)}°F`);
-// Convert a user-entered value in units u to °F (stored canonical). Blank stays blank.
+export const showT = (f, u = 'F') => (f == null || f === '' ? '' : u === 'C' ? `${fToC(Number(f))}°C` : `${Math.round(Number(f) * 10) / 10}°F`);
+// Strict number parsing for user input: plain decimals only ("38", "-5", "38.5", and "38,5" from phones
+// set to Spanish). Blank, whitespace, hex, exponents and anything else → NaN. Never Number('') = 0.
+export function parseNum(v) {
+  if (typeof v === 'number') return Number.isFinite(v) ? v : NaN;
+  const s = String(v ?? '').trim().replace(/^(-?\d+),(\d+)$/, '$1.$2');
+  return /^-?\d+(\.\d+)?$/.test(s) ? Number(s) : NaN;
+}
+// Convert a user-entered value in units u to °F (stored canonical). Not rounded, so a reading can't round
+// into a pass. Invalid or blank input returns NaN.
 export const toF = (v, u = 'F') => {
-  if (v === '' || v == null) return v;
-  const n = Number(v);
-  if (!Number.isFinite(n) || u !== 'C') return v;
-  return Math.round((n * 9 / 5 + 32) * 10) / 10;
+  const n = parseNum(v);
+  if (!Number.isFinite(n)) return NaN;
+  return u === 'C' ? (n * 9) / 5 + 32 : n;
 };
 
 // Cooking: minimum internal temperatures (3-401.11, 3-401.12, 3-401.13)
@@ -115,9 +122,10 @@ const local = (r, codeValue, why) => ({ ...r, cite: `Local limit set by owner ($
 
 // Owner-set local limits. Only these three can be changed, within sane bounds.
 export const OVERRIDE_BOUNDS = {
-  coldMax: { min: 32, max: 45, default: 41, label: 'Cold holding max °F', cite: '3-501.16(A)(2)' },
-  hotMin: { min: 130, max: 165, default: 135, label: 'Hot holding min °F', cite: '3-501.16(A)(1)' },
-  freezerMax: { min: -20, max: 32, default: 0, label: 'Freezer max °F (warning above)', cite: '3-501.11' },
+  // Only stricter than the Food Code: an owner can't loosen a limit in the app.
+  coldMax: { min: 32, max: 41, default: 41, label: 'Cold holding max °F', cite: '3-501.16(A)(2)' },
+  hotMin: { min: 135, max: 165, default: 135, label: 'Hot holding min °F', cite: '3-501.16(A)(1)' },
+  freezerMax: { min: -20, max: 0, default: 0, label: 'Freezer max °F (warning above)', cite: '3-501.11' },
 };
 export function cleanOverrides(raw = {}) {
   const out = {};
@@ -132,9 +140,9 @@ export function cleanOverrides(raw = {}) {
 }
 
 export function evaluate(type, input, limits = {}) {
-  const t = Number(input.temp);
+  const t = parseNum(input.temp);
   const needTemp = !['sanitizer', 'cleaning'].includes(type);
-  if (needTemp && (input.temp === '' || input.temp == null || !Number.isFinite(t))) {
+  if (needTemp && !Number.isFinite(t)) {
     throw new Error('Temperature is required');
   }
   if (needTemp && (t < -60 || t > 500)) throw new Error('Temperature looks wrong (°F)');
@@ -158,9 +166,10 @@ export function evaluate(type, input, limits = {}) {
         return limits.freezerMax != null ? local(r, 0, '0°F is a USDA recommendation') : r;
       }
     case 'hot_hold': {
+      // A stricter local hot-holding limit applies to roasts too.
       const base = input.roast ? HOT_HOLD_ROAST_MIN : HOT_HOLD_MIN;
-      const useLocal = limits.hotMin != null && !input.roast;
-      const min = useLocal ? limits.hotMin : base;
+      const useLocal = limits.hotMin != null;
+      const min = useLocal ? Math.max(limits.hotMin, base) : base;
       const r = t >= min
         ? res('ok', `≥ ${fmtF(min)}`, '3-501.16(A)(1)', 'Within hot holding limit')
         : res('fail', `≥ ${fmtF(min)}`, '3-501.16(A)(1)', `Below ${min}°F hot holding limit`);
@@ -194,14 +203,16 @@ export function evaluate(type, input, limits = {}) {
 }
 
 export function evaluateSanitizer({ chemical, ppm, waterTemp, labelMin, labelMax }) {
-  const p = ppm === '' || ppm == null ? NaN : Number(ppm);
+  const p = parseNum(ppm);
   if (!Number.isFinite(p) || p < 0) throw new Error('Concentration (ppm) is required');
-  const wt = waterTemp === '' || waterTemp == null ? null : Number(waterTemp);
+  const wtn = parseNum(waterTemp);
+  const wt = Number.isFinite(wtn) ? wtn : null;
   if (chemical === 'chlorine') {
     const limit = `${CHLORINE_TABLE[1].from}–${CHLORINE_MAX} ppm typical; min. water temp depends on ppm and pH`;
     if (p > CHLORINE_MAX) return res('fail', limit, '4-501.114(A), 7-204.11', `Above ${CHLORINE_MAX} ppm: too strong for food-contact surfaces`);
     if (p < 25) return res('fail', limit, '4-501.114(A)', 'Below 25 ppm: too weak');
-    const row = CHLORINE_TABLE.find((r) => p >= r.from && p <= r.to);
+    // Rows are 25–49, 50–99, 100+; values between rows (49.5) belong to the lower row.
+    const row = [...CHLORINE_TABLE].reverse().find((r) => p >= r.from);
     if (wt == null) return res('warn', limit, '4-501.114(A)', `Water temperature not recorded; at ${p} ppm it must be at least ${row.minTempPh8}°F (pH ≤ 8)`);
     // We don't ask for pH: assume pH <= 8 (the more permissive column) only if the stricter one fails, and say so.
     if (wt >= row.minTempPh10) return res('ok', limit, '4-501.114(A)', 'Concentration and water temperature OK');
@@ -211,18 +222,30 @@ export function evaluateSanitizer({ chemical, ppm, waterTemp, labelMin, labelMax
   if (chemical === 'iodine') {
     const limit = `${IODINE.min}–${IODINE.max} ppm, water ≥ ${IODINE.minTemp}°F`;
     if (p < IODINE.min || p > IODINE.max) return res('fail', limit, IODINE.cite, 'Outside 12.5–25 ppm');
-    if (wt != null && wt < IODINE.minTemp) return res('fail', limit, IODINE.cite, `Water below ${IODINE.minTemp}°F`);
+    if (wt == null) return res('warn', limit, IODINE.cite, `Water temperature not recorded; must be at least ${IODINE.minTemp}°F`);
+    if (wt < IODINE.minTemp) return res('fail', limit, IODINE.cite, `Water below ${IODINE.minTemp}°F`);
     return res('ok', limit, IODINE.cite, 'Within range');
   }
   if (chemical === 'quat') {
-    const lo = Number(labelMin) || 200;
-    const hi = Number(labelMax) || 400;
+    const lo = Number.isFinite(parseNum(labelMin)) ? parseNum(labelMin) : 200;
+    const hi = Number.isFinite(parseNum(labelMax)) ? parseNum(labelMax) : 400;
+    if (lo < 50 || hi > 1000 || lo >= hi) throw new Error('Check the label range (ppm min and max from the sanitizer label)');
     const limit = `${lo}–${hi} ppm per product label, water ≥ ${QUAT.minTemp}°F`;
     if (p < lo || p > hi) return res('fail', limit, QUAT.cite, 'Outside label range');
-    if (wt != null && wt < QUAT.minTemp) return res('fail', limit, QUAT.cite, `Water below ${QUAT.minTemp}°F`);
+    if (wt == null) return res('warn', limit, QUAT.cite, `Water temperature not recorded; must be at least ${QUAT.minTemp}°F`);
+    if (wt < QUAT.minTemp) return res('fail', limit, QUAT.cite, `Water below ${QUAT.minTemp}°F`);
     return res('ok', limit, QUAT.cite, 'Within label range');
   }
   throw new Error('Choose a sanitizer type');
+}
+
+// Room-temperature (one-stage, 4-hour) cooling is for food made from ingredients at ambient temperature
+// (§3-501.14(B)). Refuse it for food that starts hot, which must use the 2-stage rule.
+export const AMBIENT_START_MAX = 90;
+export function checkCoolingStart({ ambient, startTemp }) {
+  if (!Number.isFinite(startTemp) || startTemp < -60 || startTemp > 500) return 'Enter the starting temperature';
+  if (ambient && startTemp > AMBIENT_START_MAX) return `Room-temperature mode is only for food starting at or below ${AMBIENT_START_MAX}°F. Hot food uses 2-stage cooling.`;
+  return null;
 }
 
 // Cooling: given a start time (ms) and readings [{at, temp}], report stage deadlines and status.

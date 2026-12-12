@@ -59,9 +59,10 @@ test('chlorine sanitizer table (4-501.114(A))', () => {
 });
 
 test('quat and iodine', () => {
-  assert.equal(evaluateSanitizer({ chemical: 'quat', ppm: 200 }).status, 'ok');
-  assert.equal(evaluateSanitizer({ chemical: 'quat', ppm: 150 }).status, 'fail');
-  assert.equal(evaluateSanitizer({ chemical: 'quat', ppm: 150, labelMin: 150, labelMax: 400 }).status, 'ok');
+  assert.equal(evaluateSanitizer({ chemical: 'quat', ppm: 200, waterTemp: 80 }).status, 'ok');
+  assert.equal(evaluateSanitizer({ chemical: 'quat', ppm: 200 }).status, 'warn', 'no water temp');
+  assert.equal(evaluateSanitizer({ chemical: 'quat', ppm: 150, waterTemp: 80 }).status, 'fail');
+  assert.equal(evaluateSanitizer({ chemical: 'quat', ppm: 150, labelMin: 150, labelMax: 400, waterTemp: 80 }).status, 'ok');
   assert.equal(evaluateSanitizer({ chemical: 'quat', ppm: 200, waterTemp: 60 }).status, 'fail');
   assert.equal(evaluateSanitizer({ chemical: 'iodine', ppm: 12.5, waterTemp: 70 }).status, 'ok');
   assert.equal(evaluateSanitizer({ chemical: 'iodine', ppm: 30 }).status, 'fail');
@@ -122,15 +123,16 @@ test('receiving (3-202.11)', () => {
 
 test('local overrides change the limit and label the citation', async () => {
   const { cleanOverrides } = await import('../src/rules.js');
-  const lim = cleanOverrides({ coldMax: '45', hotMin: '140', freezerMax: '0' });
-  assert.deepEqual(lim, { coldMax: 45, hotMin: 140 });
-  const r = evaluate('cooler', { temp: 44 }, lim);
-  assert.equal(r.status, 'ok');
+  const lim = cleanOverrides({ coldMax: '38', hotMin: '140', freezerMax: '0' });
+  assert.deepEqual(lim, { coldMax: 38, hotMin: 140 });
+  const r = evaluate('cooler', { temp: 39 }, lim);
+  assert.equal(r.status, 'fail');
   assert.match(r.cite, /Local limit set by owner \(FDA Food Code 2022 §3-501\.16\(A\)\(2\): 41°F\)/);
   assert.equal(evaluate('hot_hold', { temp: 138 }, lim).status, 'fail');
-  assert.equal(evaluate('hot_hold', { temp: 131, roast: true }, lim).status, 'ok'); // roast rule unchanged
-  assert.equal(evaluate('cooler', { temp: 44 }).status, 'fail'); // default unchanged
-  assert.throws(() => cleanOverrides({ coldMax: 50 }), /between 32 and 45/);
+  assert.equal(evaluate('hot_hold', { temp: 132, roast: true }, lim).status, 'fail', 'stricter local limit applies to roasts');
+  assert.equal(evaluate('cooler', { temp: 39 }).status, 'ok'); // default unchanged
+  assert.throws(() => cleanOverrides({ coldMax: 45 }), /between 32 and 41/, 'cannot loosen');
+  assert.throws(() => cleanOverrides({ hotMin: 130 }), /between 135 and 165/, 'cannot loosen');
   assert.throws(() => cleanOverrides({ hotMin: 'x' }), /between/);
 });
 
@@ -148,4 +150,30 @@ test('next cooling check: hourly, but 15 min before the next deadline', async ()
   n = nextCoolingCheck(b3, 1.6 * H);
   assert.equal(n.stage, 2); assert.equal(n.due, 2.5 * H);
   assert.equal(nextCoolingCheck(b, 2 * H + 1), null, 'failed batch: no hint');
+});
+
+test('independent review fixes: strict parsing, chlorine gaps, °C rounding, ambient start', async () => {
+  const { parseNum, toF, checkCoolingStart } = await import('../src/rules.js');
+  for (const bad of ['  ', ' ', '0x20', '1e1', 'abc', '', null, undefined, '41°']) {
+    assert.throws(() => evaluate('cooler', { temp: bad }), /required/, JSON.stringify(bad));
+  }
+  assert.equal(parseNum('38,5'), 38.5, 'comma decimal from Spanish phones');
+  assert.equal(parseNum(' 40 '), 40);
+  assert.ok(Number.isNaN(toF(' ', 'C')), 'whitespace in °C is not 32°F');
+  // °C not rounded into a pass
+  assert.equal(evaluate('cooler', { temp: toF('5.02', 'C') }).status, 'fail');
+  assert.equal(evaluate('hot_hold', { temp: toF('57.2', 'C') }).status, 'fail');
+  // chlorine between rows doesn't crash and uses the lower row
+  assert.equal(evaluateSanitizer({ chemical: 'chlorine', ppm: 49.5, waterTemp: 110 }).status, 'fail');
+  assert.equal(evaluateSanitizer({ chemical: 'chlorine', ppm: 99.5, waterTemp: 100 }).status, 'ok');
+  // quat label range sanity
+  assert.throws(() => evaluateSanitizer({ chemical: 'quat', ppm: 5, labelMin: 1, labelMax: 10 }), /label range/);
+  assert.throws(() => evaluateSanitizer({ chemical: 'quat', ppm: 300, labelMin: 400, labelMax: 200 }), /label range/);
+  // iodine without water temp warns
+  assert.equal(evaluateSanitizer({ chemical: 'iodine', ppm: 20 }).status, 'warn');
+  // ambient mode only for food starting near room temperature
+  assert.match(checkCoolingStart({ ambient: true, startTemp: 180 }), /Room-temperature mode/);
+  assert.equal(checkCoolingStart({ ambient: true, startTemp: 75 }), null);
+  assert.equal(checkCoolingStart({ ambient: false, startTemp: 180 }), null);
+  assert.match(checkCoolingStart({ ambient: false, startTemp: NaN }), /starting temperature/);
 });

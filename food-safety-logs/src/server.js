@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, extname } from 'node:path';
 import { openDb, formatCode } from './db.js';
-import { evaluate, coolingStatus, cleanOverrides, toF, showT } from './rules.js';
+import { evaluate, coolingStatus, cleanOverrides, checkCoolingStart, toF, showT, parseNum } from './rules.js';
 import { billingConfig, canLog, createCheckout, createPortal, verifyWebhook, applyEvent } from './billing.js';
 import { localDate, startOfLocalDay, addDays } from './time.js';
 import * as V from './views.js';
@@ -313,7 +313,7 @@ export function createApp({ dbPath = ':memory:', env = process.env, now = () => 
             db.addEntry(loc.id, {
               type: entryType, equipment_id: eq?.id, item: type === 'equipment' ? null : String(f.item || '').trim().slice(0, 80) || null,
               category: f.category || null, temp: type === 'sanitizer' ? null : Number(f.temp),
-              data: type === 'sanitizer' ? { chemical: f.chemical, ppm: Number(f.ppm), waterTemp: f.waterTemp === '' ? null : Number(f.waterTemp) } : type === 'receive' ? { supplier: String(f.supplier || '').trim().slice(0, 60) || undefined, intact: f.intact === '1' } : (f.roast === '1' ? { roast: true } : null),
+              data: type === 'sanitizer' ? { chemical: f.chemical, ppm: parseNum(f.ppm), waterTemp: Number.isFinite(f.waterTemp) ? f.waterTemp : null } : type === 'receive' ? { supplier: String(f.supplier || '').trim().slice(0, 60) || undefined, intact: f.intact === '1' } : (f.roast === '1' ? { roast: true } : null),
               status: r.status, limit_text: r.limit, cite: r.cite, message: r.message, corrective_action: ca || null, note: note || null, initials,
               client_id: clientId, synced_at: syncedAt,
             }, createdAt);
@@ -357,8 +357,8 @@ export function createApp({ dbPath = ':memory:', env = process.env, now = () => 
       if (sub === '/cooling/new') {
         if (method === 'GET') return send(res, 200, V.coolingNew({ loc, k, values: defaults }));
         const f = formObj(await readBody(req));
-        const initials = cleanInitials(f.initials); const temp = Number(toF(f.temp, V.unitsOf(loc))); const item = String(f.item || '').trim().slice(0, 80);
-        const err = !item ? 'Enter the food item' : !initials ? 'Enter your initials' : (f.temp === '' || !Number.isFinite(temp) || temp < -60 || temp > 500) ? 'Enter the starting temperature' : null;
+        const initials = cleanInitials(f.initials); const temp = toF(f.temp, V.unitsOf(loc)); const item = String(f.item || '').trim().slice(0, 80);
+        const err = !item ? 'Enter the food item' : !initials ? 'Enter your initials' : checkCoolingStart({ ambient: f.ambient === '1', startTemp: temp });
         if (err) return send(res, 400, V.coolingNew({ loc, k, values: f, error: err }));
         const id = db.startCooling(loc.id, { item, ambient: f.ambient === '1', startTemp: temp, initials }, t);
         return redirect(res, `/k/${k}/cooling/${id}`, { 'Set-Cookie': remember(initials) });
@@ -380,8 +380,8 @@ export function createApp({ dbPath = ':memory:', env = process.env, now = () => 
           db.closeCooling(b.id, 'fail', ca, String(f.note || '').slice(0, 300), t);
           return redirect(res, `/k/${k}`, { 'Set-Cookie': flashCookie(`Cooling batch closed: ${b.item}`, 'fail') });
         }
-        const temp = Number(toF(f.temp, V.unitsOf(loc)));
-        if (!initials || f.temp === '' || !Number.isFinite(temp)) {
+        const temp = toF(f.temp, V.unitsOf(loc));
+        if (!initials || !Number.isFinite(temp) || temp < -60 || temp > 500) {
           return sync ? json(400, { error: 'Enter temperature and initials' }) : send(res, 400, V.coolingView({ loc, k, b, st: stOf(b), values: f, error: 'Enter temperature and initials', now: t }));
         }
         if (createdAt < b.started_at) return json(422, { error: 'Reading is earlier than the batch start' });

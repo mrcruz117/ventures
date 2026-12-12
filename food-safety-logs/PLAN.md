@@ -75,8 +75,8 @@ single small VM + SQLite + Stripe fees (~3%).
 
 - **Regulatory correctness.** Wrong limits are worse than no app. Mitigation: one rules
   file with citations, tests for each limit, explicit "check your local health department".
-  Local codes vary (e.g. some states still on older editions; some allow 45°F for older
-  units). Roadmap: per-location overrides.
+  Local codes vary (some states still on older editions). Owners can tighten limits per location
+  but not loosen them (decided after an independent review, 2026-12-12).
 - **Low willingness to pay.** Paper is free. The bet is that the cooling tracker and
   inspection report save real pain. Validate with free-log downloads → trial signups.
 - **Staff adoption.** Mitigated by no-login kitchen link and a 3-tap log flow.

@@ -172,19 +172,21 @@ test('short kitchen codes: case/hyphen insensitive; local limits; brute-force gu
   const { k } = await signup(s);
   assert.match(k, /^[A-Z2-9]{4}-[A-Z2-9]{4}$/);
   assert.equal((await s.req(`/k/${k.replace('-', '').toLowerCase()}`)).status, 200);
-  await s.req('/app/limits', { method: 'POST', form: { coldMax: '45', hotMin: '135', freezerMax: '0' } });
+  await s.req('/app/limits', { method: 'POST', form: { coldMax: '38', hotMin: '135', freezerMax: '0' } });
   let dash = await s.req('/app');
   assert.match(dash.text, /Reset to Food Code defaults/);
   assert.match(dash.text, /Not checked yet today: Walk-in cooler, Reach-in cooler, Freezer/);
   const unit = /<option value="(\d+)" data-kind="cooler"/.exec((await s.req(`/k/${k}/log/equipment`)).text)[1];
-  let r = await s.req(`/k/${k}/log/equipment`, { method: 'POST', form: { equipment_id: unit, temp: '44', initials: 'A' } });
-  assert.equal(r.status, 303, '44°F accepted under local 45°F limit');
+  let r = await s.req(`/k/${k}/log/equipment`, { method: 'POST', form: { equipment_id: unit, temp: '40', initials: 'A' } });
+  assert.equal(r.status, 422, '40°F fails a stricter local 38°F limit');
+  r = await s.req(`/k/${k}/log/equipment`, { method: 'POST', form: { equipment_id: unit, temp: '40', initials: 'A', corrective_action: 'Called for repair' } });
+  assert.equal(r.status, 303);
   const rep = await s.req('/app/report');
   assert.match(rep.text, /Local limit set by owner/);
-  r = await s.req('/app/limits', { method: 'POST', form: { coldMax: '60' } });
+  r = await s.req('/app/limits', { method: 'POST', form: { coldMax: '45' } });
   assert.equal(r.status, 303);
   dash = await s.req('/app');
-  assert.match(dash.text, /between 32 and 45/);
+  assert.match(dash.text, /between 32 and 41/, 'owners cannot loosen limits');
   for (let i = 0; i < 30; i++) await s.req(`/k/WRONG${i}`);
   assert.equal((await s.req('/k/WRONGXX')).status, 429);
 });
@@ -418,4 +420,21 @@ test('TRUST_PROXY: rate limit keys on forwarded client IP', async () => {
   for (let i = 0; i < 30; i++) await hit('1.1.1.1');
   assert.equal(await hit('1.1.1.1'), 429);
   assert.equal(await hit('2.2.2.2'), 404, 'other clients behind the same proxy are not blocked');
+});
+
+test('review fixes over HTTP: whitespace temps rejected, cooling reading range, ambient hot food refused', async () => {
+  const s = await start();
+  const { k } = await signup(s);
+  let r = await s.req(`/k/${k}/log/cold_hold`, { method: 'POST', form: { item: 'Salsa', temp: '   ', initials: 'A' } });
+  assert.equal(r.status, 400);
+  r = await s.req(`/k/${k}/cooling/new`, { method: 'POST', form: { item: 'Soup', temp: '180', ambient: '1', initials: 'A' } });
+  assert.equal(r.status, 400);
+  assert.match(r.text, /Room-temperature mode/);
+  r = await s.req(`/k/${k}/cooling/new`, { method: 'POST', form: { item: 'Soup', temp: '180', initials: 'A' } });
+  const path = r.location;
+  for (const temp of [' ', '-1000', '0x10']) {
+    r = await s.req(path, { method: 'POST', form: { temp, initials: 'A' } });
+    assert.equal(r.status, 400, temp);
+  }
+  assert.match((await s.req(path)).text, /COOLING/, 'batch still open');
 });
