@@ -82,5 +82,11 @@ export function openDb(file) {
   if (!ccols.includes('by_user')) db.exec('ALTER TABLE certs ADD COLUMN by_user INTEGER REFERENCES users(id) ON DELETE SET NULL');
   const dcols = db.prepare('PRAGMA table_info(docs)').all().map(c => c.name);
   if (!dcols.includes('by_user')) db.exec('ALTER TABLE docs ADD COLUMN by_user INTEGER REFERENCES users(id) ON DELETE SET NULL');
+  db.exec(`
+    CREATE INDEX IF NOT EXISTS vendors_account ON vendors(account_id);
+    CREATE INDEX IF NOT EXISTS docs_vendor ON docs(vendor_id);
+    CREATE INDEX IF NOT EXISTS users_account ON users(account_id);
+    CREATE INDEX IF NOT EXISTS sessions_user ON sessions(user_id);
+  `);
   return db;
 }

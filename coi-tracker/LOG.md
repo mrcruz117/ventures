@@ -1,5 +1,16 @@
 # Log (newest first)
 
+## 2026-12-12 · Iteration 35: scale check
+
+- No new input from MC.
+- Seeded 1,000 vendors / 3,000 certificates. Server: /api/vendors ~30-40 ms (~1 MB JSON),
+  /api/chase ~75 ms on first call (creates upload links) then faster, CSV export ~35 ms. Browser:
+  dashboard renders 1,000 rows in ~240 ms, search ~65 ms, chase list ~225 ms, select-all ~100 ms.
+  No fix needed; well beyond the target customer size (5–300 vendors).
+- Added indexes (vendors.account_id, docs.vendor_id, users.account_id, sessions.user_id) and a
+  regression test (each endpoint < 2 s at that size).
+- Tests: 65 unit/API + e2e; all passing.
+
 ## 2026-12-12 · Iteration 34: demo abuse limits, launch kit links
 
 - No new input from MC.

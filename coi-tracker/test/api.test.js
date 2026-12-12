@@ -685,3 +685,26 @@ test('demo limits: storage cap on uploads (owner and vendor link), vendor cap', 
     assert.match(over.json.error, /demo holds up to 30/);
   } finally { close(); }
 });
+
+test('scale: 1,000 vendors / 3,000 certificates stay fast', async () => {
+  const { call, db, close } = await start();
+  try {
+    await call('POST', '/api/signup', { email: 'big@example.com', password: 'longenough' });
+    const ins = db.prepare('INSERT INTO vendors (account_id, name, email) VALUES (1, ?, ?)');
+    const cert = db.prepare("INSERT INTO certs (vendor_id, account_id, fields, method, reviewed) VALUES (?, 1, ?, 'manual', 1)");
+    db.exec('BEGIN');
+    for (let i = 0; i < 1000; i++) {
+      const id = Number(ins.run('Vendor ' + i, `v${i}@example.org`).lastInsertRowid);
+      for (let j = 0; j < 3; j++) cert.run(id, JSON.stringify({ gl_exp: '2027-01-15', gl_occ: 1e6, gl_agg: 2e6, gl_addl: i % 2 === 0, auto_exp: '2027-05-01', auto_csl: 1e6, wc_exp: '2027-05-01', wc_el: 1e6 }));
+    }
+    db.exec('COMMIT');
+    for (const p of ['/api/vendors', '/api/chase', '/api/export.csv']) {
+      const t = performance.now();
+      const r = await call('GET', p);
+      const ms = performance.now() - t;
+      assert.equal(r.status, 200);
+      assert.ok(ms < 2000, `${p} took ${Math.round(ms)} ms`);
+    }
+    assert.equal((await call('GET', '/api/vendors')).json.vendors.length, 1000);
+  } finally { close(); }
+});
