@@ -46,6 +46,14 @@ export function buildIcs(items, now = new Date()) {
         alarmDaysBefore: [0],
       }, stamp));
     }
+    if (status.startBy && !ticket.workStarted) {
+      events.push(event({
+        uid: `startby-${ticket.id}@locate-tracker`, date: status.startBy,
+        summary: `811 start digging by: ${label}`,
+        description: `Last day to start digging on this ticket (estimate - check your ticket). If you can't start by then, notify 811 again.${where}`,
+        alarmDaysBefore: [2, 0],
+      }, stamp));
+    }
     if (status.renewBy) {
       events.push(event({
         uid: `renew-${ticket.id}@locate-tracker`, date: status.renewBy,

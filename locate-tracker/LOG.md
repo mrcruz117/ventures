@@ -1,5 +1,17 @@
 # Locate Tracker: log (newest first)
 
+## 2026-12-12: iteration 29, start-by deadlines in reminders
+Shipped:
+- Calendar export now includes a "start digging by" event (alarms 2 days before and on the day) for
+  states with a start window (OH, IL, NY, WI, NJ, MI, LA, MT, ME, RI, DE, AK, MO), until the ticket
+  is marked "digging has started". Before this, the most important date in those states had no reminder.
+- New `daysToDue` (days to start-by if not started, else to renew-by). The Today card's "renew or start
+  this week" now uses it, so start deadlines in states without a fixed expiry show up there too.
+- Tests: 53 unit/server/page, Playwright check passing (`npm run check`).
+
+Next:
+- Polish; rule research only where search still helps.
+
 ## 2026-12-12: iteration 28, ticket status sweep, second start-window bug
 Shipped:
 - Status sweep: 51 states × 40 random tickets (with/without printed start up to 11 days after the

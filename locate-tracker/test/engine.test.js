@@ -298,3 +298,11 @@ test('VA renew 3 working days before the 15th working day', () => {
   const r = d('VA', '2026-03-02T10:00'); // last day Mon Mar 23
   assert.equal(ymd(r.renewBy), '2026-03-18'); // Fri 20, Thu 19, Wed 18
 });
+
+test('daysToDue counts to the start-by date until work starts, then to renew-by', () => {
+  const oh = { state: 'OH', notifiedAt: '2026-03-02T10:00', responses: [{ name: 'g', status: 'clear' }] };
+  assert.equal(ticketStatus(oh, '2026-03-12T08:00').daysToDue, 5); // start by Tue Mar 17
+  assert.equal(ticketStatus({ ...oh, workStarted: true }, '2026-03-12T08:00').daysToDue, null); // no fixed expiry
+  const ca = { state: 'CA', notifiedAt: '2026-03-02T10:00', responses: [] };
+  assert.equal(ticketStatus(ca, '2026-03-20T08:00').daysToDue, 9); // renew by Sun Mar 29
+});

@@ -64,9 +64,7 @@ export function todaySummary(items) {
   for (const { t, s } of items) {
     if (s.code === 'expired' || s.code === 'startwindow') { out.expired.push(t); continue; }
     if (s.canDig) out.canDig.push(t); else out.blocked.push(t);
-    const due = s.renewBy || s.startBy;
-    if (due && s.daysLeft !== null && s.daysLeft <= 7) out.renewWeek.push(t);
-    else if (s.code === 'renew') out.renewWeek.push(t);
+    if ((s.daysToDue !== null && s.daysToDue <= 7) || s.code === 'renew') out.renewWeek.push(t);
   }
   return out;
 }

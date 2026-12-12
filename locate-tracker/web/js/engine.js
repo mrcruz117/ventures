@@ -172,9 +172,13 @@ export function ticketStatus(ticket, nowStr) {
     workStarted: Boolean(ticket.workStarted),
     noExpiryRule: !printedExp && est.state.life.kind === 'none',
     daysLeft: lastDay ? daysBetween(now, lastDay) : null,
+    // Days until the next thing the crew must do: start digging (if not started) or renew.
+    daysToDue: null,
     pending: pending.length, conflicts: conflicts.length, responses: responses.length,
   };
 
+  const due = (!ticket.workStarted && out.startBy) || renew;
+  if (due) out.daysToDue = daysBetween(now, due);
   if (lastDay && startOfDay(now) > lastDay) return { ...out, code: 'expired', label: 'Expired - do not dig', canDig: false };
   if (out.startBy && !ticket.workStarted && start && now >= start && startOfDay(now) > out.startBy) return { ...out, code: 'startwindow', label: 'Start window passed - notify 811 again', canDig: false };
   if (!start) return { ...out, code: 'unknown', label: 'Enter the start date from your ticket', canDig: false };

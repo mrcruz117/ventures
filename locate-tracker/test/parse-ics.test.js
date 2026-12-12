@@ -72,3 +72,13 @@ test('ics has events and alarms', () => {
   assert.match(ics, /SUMMARY:811 renew: 123 - Smith fence/);
   for (const line of ics.split('\r\n')) assert.ok(line.length <= 75, line);
 });
+
+test('ics includes the start-by deadline for start-window states, until work starts', () => {
+  const ticket = { id: 'oh1', ticketNumber: '9', state: 'OH', notifiedAt: '2026-03-02T10:00', responses: [] };
+  const ics = buildIcs([{ ticket, status: ticketStatus(ticket, '2026-03-02T11:00') }], new Date('2026-03-02T00:00:00Z'));
+  assert.match(ics, /SUMMARY:811 start digging by: 9/);
+  assert.match(ics, /DTSTART;VALUE=DATE:20260317/);
+  const started = { ...ticket, workStarted: true };
+  const ics2 = buildIcs([{ ticket: started, status: ticketStatus(started, '2026-03-02T11:00') }], new Date('2026-03-02T00:00:00Z'));
+  assert.doesNotMatch(ics2, /start digging by/);
+});
