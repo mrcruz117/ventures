@@ -32,7 +32,7 @@ for (const [label, viewport] of [['desktop', { width: 1280, height: 900 }], ['ph
   const noHScroll = async name => check(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), `${label}: no horizontal scroll on ${name}`);
   const shot = async name => { if (shots) await page.screenshot({ path: path.join(shots, `${label}-${name}.png`), fullPage: true }); };
 
-  for (const p of ['/', '/guides/how-to-read-an-acord-25', '/guides/certificate-holder-vs-additional-insured', '/tools/coi-tracking-spreadsheet', '/guides/waiver-of-subrogation']) {
+  for (const p of ['/', '/guides/how-to-read-an-acord-25', '/guides/certificate-holder-vs-additional-insured', '/tools/coi-tracking-spreadsheet', '/guides/waiver-of-subrogation', '/guides/coi-expiration-tracking']) {
     await page.goto(base + p); await noHScroll(p);
     if (p === '/') { await page.waitForLoadState('load'); check(await page.$$eval('img.shot', imgs => imgs.every(i => i.complete && i.naturalWidth > 0)), `${label}: landing screenshots load`); } await shot(p === '/' ? 'home' : 'guide');
   }
@@ -157,6 +157,8 @@ for (const [label, viewport] of [['desktop', { width: 1280, height: 900 }], ['ph
   await page.setInputFiles('#docFile', fx('good.pdf'));
   await page.waitForFunction(() => document.querySelector('#docs').textContent.includes('Additional insured endorsement'));
   check((await page.textContent('#vStatus')).includes('endorsement on file'), `${label}: endorsement attached and noted`);
+  await page.click('#activityBox summary');
+  check((await page.textContent('#activity')).includes('Document attached'), `${label}: activity log shows endorsement`);
   await noHScroll('vendor dialog'); await shot('vendor-project');
   await page.click('#vendorDlg [data-close]');
   await page.goto(base + '/app/report.html');

@@ -1,5 +1,24 @@
 # Log (newest first)
 
+## 2026-12-12 · Iteration 12: activity log, owner transfer, expiration-tracking guide
+
+Shipped
+- Per-vendor activity log (vendor dialog → Activity): added, certificate uploaded / entered /
+  imported, vendor upload, reviewed, requested, upload link created/replaced, endorsement
+  attached/removed, each with who did it. Repeat "requested" clicks the same day are collapsed.
+- Owner transfer: owner can make a teammate the owner (password confirm); they swap roles and the
+  account's login email follows the new owner.
+- New guide: "How to track certificate of insurance expiration dates" (what to record, a suggested
+  30/14/0-day renewal routine labelled as a suggestion, mid-job lapse steps deferring to the
+  contract and counsel). Sitemap + footer.
+- Tests: 43 unit/API + e2e (desktop/390px); all passing.
+
+Next
+- Show activity-based nudges: "requested 2× with no response" on the chase list.
+- Vendor self-service: let the vendor's upload page also accept endorsement PDFs (AI/WOS).
+- Import from an email forward? (needs inbound email provider; park in NEEDS-YOU).
+- Real ACORD 25 samples (NEEDS-YOU #1) still the top unknown; LAUNCH.md has the outreach plan.
+
 ## 2026-12-12 · Launch kit
 
 - LAUNCH.md for MC: who pays and why $29, where to find the first ten without ads (network,

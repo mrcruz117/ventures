@@ -106,9 +106,17 @@ export function createApp({ db, today = () => new Date().toISOString().slice(0, 
     return { ...v, cert: c ? { id: c.id, fields, method: c.method, filename: c.filename, reviewed: !!c.reviewed, uploaded: c.uploaded, source: c.source } : null, ...ev, upload_token: undefined, requirements: reqs, project: v.project_id ? projectReqs.get(v.project_id, acct.id)?.name || null : null, uploadUrl: v.upload_token ? `${baseUrl}/u/${v.upload_token}` : null };
   }
 
+  const lastAct = db.prepare('SELECT kind, user_id, date(at) AS d FROM activity WHERE vendor_id = ? ORDER BY id DESC LIMIT 1');
+  function logAct(acct, vendorId, kind, detail = '') {
+    const last = lastAct.get(vendorId);
+    const uid = acct.user_id || null;
+    if (last && last.kind === kind && last.user_id === uid && last.d === new Date().toISOString().slice(0, 10) && ['requested', 'link'].includes(kind)) return;
+    db.prepare('INSERT INTO activity (account_id, vendor_id, user_id, kind, detail) VALUES (?, ?, ?, ?, ?)').run(acct.id, vendorId, uid, kind, String(detail).slice(0, 300));
+  }
   function saveCert(acct, vendorId, fields, method, filename, pdf, source = 'owner') {
     const r = db.prepare('INSERT INTO certs (vendor_id, account_id, fields, method, filename, pdf, source, by_user) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
       .run(vendorId, acct.id, JSON.stringify(fields), method, filename || null, pdf || null, source, acct.user_id || null);
+    logAct(acct, vendorId, source === 'vendor' ? 'vendor_upload' : method === 'manual' ? 'cert_manual' : method === 'import' ? 'cert_import' : method === 'sample' ? 'cert_sample' : 'cert_upload', filename || '');
     return Number(r.lastInsertRowid);
   }
 
@@ -247,6 +255,20 @@ export function createApp({ db, today = () => new Date().toISOString().slice(0, 
     db.prepare('DELETE FROM users WHERE id = ?').run(u.id);
     return { ok: true };
   });
+  route('POST', '/api/team/transfer', 'owner', async (req, res, acct) => {
+    const { user_id, password } = await readJson(req);
+    if (!checkPw(String(password || ''), acct.user_pw_hash)) throw new HttpError(403, 'Password is wrong.');
+    const u = db.prepare("SELECT * FROM users WHERE id = ? AND account_id = ? AND role = 'member'").get(Number(user_id), acct.id);
+    if (!u) throw new HttpError(404, 'Teammate not found.');
+    db.exec('BEGIN');
+    try {
+      db.prepare("UPDATE users SET role = 'member' WHERE id = ?").run(acct.user_id);
+      db.prepare("UPDATE users SET role = 'owner' WHERE id = ?").run(u.id);
+      db.prepare('UPDATE accounts SET email = ?, pw_hash = ? WHERE id = ?').run(u.email, u.pw_hash, acct.id);
+      db.exec('COMMIT');
+    } catch (e) { db.exec('ROLLBACK'); throw e; }
+    return { ok: true, owner: u.email };
+  });
   const getInvite = token => {
     const i = /^[\w-]{20,64}$/.test(token) ? db.prepare(`SELECT i.*, a.company FROM invites i JOIN accounts a ON a.id = i.account_id WHERE i.token = ? AND i.created >= datetime('now', '-${INVITE_DAYS} days')`).get(token) : null;
     if (!i) throw new HttpError(404, 'This invite link is not valid or has expired. Ask for a new one.');
@@ -299,6 +321,7 @@ export function createApp({ db, today = () => new Date().toISOString().slice(0, 
     if (lim != null && q.vendorCount.get(acct.id).n >= lim) throw new HttpError(402, `The free plan tracks up to ${lim} vendors. Upgrade to Pro for unlimited vendors.`);
     checkProject(v, acct);
     const r = db.prepare('INSERT INTO vendors (account_id, name, contact, email, trade, notes, project_id) VALUES (?, ?, ?, ?, ?, ?, ?)').run(acct.id, v.name, v.contact, v.email, v.trade, v.notes, v.project_id);
+    logAct(acct, Number(r.lastInsertRowid), 'created');
     return vendorView(q.vendor.get(Number(r.lastInsertRowid), acct.id), acct);
   });
 
@@ -328,7 +351,8 @@ export function createApp({ db, today = () => new Date().toISOString().slice(0, 
     const v = getVendor(p.id, acct);
     const history = q.certs.all(v.id).map(c => ({ ...c, fields: JSON.parse(c.fields), has_pdf: !!c.has_pdf, reviewed: !!c.reviewed }));
     const docs = db.prepare('SELECT d.id, d.kind, d.filename, d.uploaded, u.email AS by_email FROM docs d LEFT JOIN users u ON u.id = d.by_user WHERE d.vendor_id = ? ORDER BY d.id DESC').all(v.id).map(d => ({ ...d, label: DOC_KINDS[d.kind] }));
-    return { ...vendorView(v, acct), history, docs };
+    const activity = db.prepare('SELECT a.kind, a.detail, a.at, u.email AS by_email FROM activity a LEFT JOIN users u ON u.id = a.user_id WHERE a.vendor_id = ? ORDER BY a.id DESC LIMIT 30').all(v.id);
+    return { ...vendorView(v, acct), history, docs, activity };
   });
   route('PUT', '/api/vendors/:id', true, async (req, res, acct, p) => {
     getVendor(p.id, acct);
@@ -365,6 +389,7 @@ export function createApp({ db, today = () => new Date().toISOString().slice(0, 
     if (!c) throw new HttpError(404, 'Certificate not found.');
     const { fields } = await readJson(req);
     db.prepare('UPDATE certs SET fields = ?, reviewed = 1 WHERE id = ?').run(JSON.stringify(normalize(fields)), c.id);
+    logAct(acct, c.vendor_id, 'reviewed', c.filename || '');
     return { ok: true, vendor: vendorView(getVendor(c.vendor_id, acct), acct) };
   });
   route('DELETE', '/api/certs/:id', true, (req, res, acct, p) => {
@@ -419,6 +444,7 @@ export function createApp({ db, today = () => new Date().toISOString().slice(0, 
     if (!isPdf(buf)) throw new HttpError(400, 'That file is not a PDF.');
     const name = String(req.headers['x-filename'] || 'endorsement.pdf').replace(/[^\w.\- ]/g, '_').slice(0, 120);
     const r = db.prepare('INSERT INTO docs (vendor_id, account_id, kind, filename, pdf, by_user) VALUES (?, ?, ?, ?, ?, ?)').run(v.id, acct.id, kind, name, buf, acct.user_id);
+    logAct(acct, v.id, 'doc_added', DOC_KINDS[kind]);
     return { id: Number(r.lastInsertRowid), vendor: vendorView(v, acct) };
   });
   route('GET', '/api/docs/:id/pdf', true, (req, res, acct, p) => {
@@ -429,8 +455,10 @@ export function createApp({ db, today = () => new Date().toISOString().slice(0, 
     return undefined;
   });
   route('DELETE', '/api/docs/:id', true, (req, res, acct, p) => {
-    const r = db.prepare('DELETE FROM docs WHERE id = ? AND account_id = ?').run(Number(p.id), acct.id);
-    if (!r.changes) throw new HttpError(404, 'Document not found.');
+    const d = db.prepare('SELECT vendor_id, kind FROM docs WHERE id = ? AND account_id = ?').get(Number(p.id), acct.id);
+    if (!d) throw new HttpError(404, 'Document not found.');
+    db.prepare('DELETE FROM docs WHERE id = ?').run(Number(p.id));
+    logAct(acct, d.vendor_id, 'doc_removed', DOC_KINDS[d.kind]);
     return { ok: true };
   });
 
@@ -479,6 +507,7 @@ export function createApp({ db, today = () => new Date().toISOString().slice(0, 
     getVendor(p.id, acct);
     const d = today();
     db.prepare('UPDATE vendors SET last_requested = ? WHERE id = ?').run(d, Number(p.id));
+    logAct(acct, Number(p.id), 'requested');
     return { last_requested: d };
   });
 
@@ -491,6 +520,7 @@ export function createApp({ db, today = () => new Date().toISOString().slice(0, 
     if (!token || regenerate) {
       token = crypto.randomBytes(18).toString('base64url');
       db.prepare('UPDATE vendors SET upload_token = ? WHERE id = ?').run(token, v.id);
+      logAct(acct, v.id, 'link', regenerate ? 'replaced; old link disabled' : 'created');
     }
     return { url: `${baseUrl}/u/${token}` };
   });

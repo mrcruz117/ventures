@@ -134,7 +134,7 @@ test('webhook signature rejects stale timestamps', () => {
 test('public pages, extract endpoint and static safety', async () => {
   const { call, close } = await start();
   try {
-    for (const p of ['/', '/tools/coi-checker', '/tools/coi-request-letter', '/tools/coi-tracking-spreadsheet', '/downloads/coi-tracking-template.csv', '/guides/how-to-read-an-acord-25', '/guides/certificate-holder-vs-additional-insured', '/guides/waiver-of-subrogation', '/privacy', '/terms', '/img/dashboard.jpg', '/app/', '/sitemap.xml', '/robots.txt']) {
+    for (const p of ['/', '/tools/coi-checker', '/tools/coi-request-letter', '/tools/coi-tracking-spreadsheet', '/downloads/coi-tracking-template.csv', '/guides/how-to-read-an-acord-25', '/guides/certificate-holder-vs-additional-insured', '/guides/waiver-of-subrogation', '/guides/coi-expiration-tracking', '/privacy', '/terms', '/img/dashboard.jpg', '/app/', '/sitemap.xml', '/robots.txt']) {
       assert.equal((await call('GET', p)).status, 200, p);
     }
     assert.equal((await call('GET', '/img/dashboard.jpg')).headers.get('content-type'), 'image/jpeg');
@@ -472,4 +472,37 @@ test('migration: legacy single-user accounts and sessions keep working', async (
     openDb(file); // idempotent
     assert.equal(db.prepare('SELECT COUNT(*) n FROM users').get().n, 1);
   } finally { server.close(); }
+});
+
+test('activity log and owner transfer', async () => {
+  const { call, server, close } = await start();
+  const base = `http://127.0.0.1:${server.address().port}`;
+  try {
+    await call('POST', '/api/signup', { email: 'owner@example.com', password: 'longenough', company: 'Rivera' });
+    const v = (await call('POST', '/api/vendors', { name: 'Logged Sub' })).json;
+    const up = (await call('POST', `/api/vendors/${v.id}/certs`, pdf('good.pdf'), { 'content-type': 'application/pdf', 'x-filename': 'a.pdf' })).json;
+    await call('PUT', `/api/certs/${up.certId}`, { fields: up.fields });
+    await call('POST', `/api/vendors/${v.id}/requested`); await call('POST', `/api/vendors/${v.id}/requested`);
+    const { url } = (await call('POST', `/api/vendors/${v.id}/upload-link`, {})).json;
+    await fetch(base + '/api/upload/' + url.split('/u/')[1], { method: 'POST', headers: { 'content-type': 'application/pdf' }, body: pdf('low-limits.pdf') });
+    const d = (await call('POST', `/api/vendors/${v.id}/docs?kind=ai`, pdf('good.pdf'), { 'content-type': 'application/pdf' })).json;
+    await call('DELETE', `/api/docs/${d.id}`);
+    const act = (await call('GET', `/api/vendors/${v.id}`)).json.activity;
+    assert.deepEqual(act.map(a => a.kind).reverse(), ['created', 'cert_upload', 'reviewed', 'requested', 'link', 'vendor_upload', 'doc_added', 'doc_removed']);
+    assert.equal(act.find(a => a.kind === 'vendor_upload').by_email, null);
+    assert.equal(act.find(a => a.kind === 'created').by_email, 'owner@example.com');
+
+    // owner transfer
+    const inv = (await call('POST', '/api/team/invites', { email: 'pm@example.com' })).json;
+    const acc = await fetch(`${base}/api/invites/${inv.url.split('invite=')[1]}/accept`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ password: 'pmpassword' }) });
+    const pmCookie = acc.headers.get('set-cookie').split(';')[0];
+    const team = (await call('GET', '/api/team')).json;
+    const pm = team.users.find(u => u.email === 'pm@example.com');
+    assert.equal((await call('POST', '/api/team/transfer', { user_id: pm.id, password: 'nope' })).status, 403);
+    assert.equal((await call('POST', '/api/team/transfer', { user_id: pm.id, password: 'longenough' })).json.owner, 'pm@example.com');
+    assert.equal((await call('GET', '/api/me')).json.role, 'member');
+    assert.equal((await call('PUT', '/api/requirements', {})).status, 403);
+    const pmMe = await (await fetch(base + '/api/me', { headers: { cookie: pmCookie } })).json();
+    assert.equal(pmMe.role, 'owner');
+  } finally { close(); }
 });

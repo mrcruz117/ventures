@@ -190,10 +190,16 @@ function renderWeekly() {
 async function loadTeam() {
   const t = await api('/api/team');
   const owner = me.role !== 'member';
-  $('#team').innerHTML = `<ul>${t.users.map(u => `<li>${esc(u.email)} <span class="muted">· ${u.role}</span>${owner && u.role !== 'owner' ? ` <button class="btn ghost small" type="button" data-rmuser="${u.id}">Remove</button>` : ''}</li>`).join('')}
+  $('#team').innerHTML = `<ul>${t.users.map(u => `<li>${esc(u.email)} <span class="muted">· ${u.role}</span>${owner && u.role !== 'owner' ? ` <button class="btn ghost small" type="button" data-owner="${u.id}" data-email="${esc(u.email)}">Make owner</button> <button class="btn ghost small" type="button" data-rmuser="${u.id}">Remove</button>` : ''}</li>`).join('')}
     ${t.invites.map(i => `<li>${esc(i.email)} <span class="muted">· invited, link not used yet</span> <button class="btn ghost small" type="button" data-copyinv="${esc(i.url)}">Copy link</button> <button class="btn ghost small" type="button" data-rminv="${esc(i.token)}">Cancel</button></li>`).join('')}</ul>
     ${t.limit != null ? `<p class="hint">${t.limit === 1 ? 'Teammates are included with Pro (up to 3 users).' : `Pro includes ${t.limit} users.`}</p>` : ''}`;
   $('#team').querySelectorAll('[data-rmuser]').forEach(b => b.onclick = async () => { if (confirm('Remove this teammate? They are signed out immediately.')) { await api('/api/team/users/' + b.dataset.rmuser, { method: 'DELETE' }); loadTeam(); } });
+  $('#team').querySelectorAll('[data-owner]').forEach(b => b.onclick = async () => {
+    const pw = prompt(`Make ${b.dataset.email} the owner? They get billing and settings, and you become a member. Enter your password to confirm.`);
+    if (!pw) return;
+    try { await api('/api/team/transfer', { method: 'POST', body: { user_id: Number(b.dataset.owner), password: pw } }); location.reload(); }
+    catch (err) { alert(err.message); }
+  });
   $('#team').querySelectorAll('[data-rminv]').forEach(b => b.onclick = async () => { await api('/api/team/invites/' + b.dataset.rminv, { method: 'DELETE' }); loadTeam(); });
   $('#team').querySelectorAll('[data-copyinv]').forEach(b => b.onclick = () => navigator.clipboard.writeText(b.dataset.copyinv).then(() => { b.textContent = 'Copied'; }).catch(() => prompt('Copy this link', b.dataset.copyinv)));
 }
@@ -284,6 +290,8 @@ function renderVendorStatus() {
   if ($('#editCert')) $('#editCert').onclick = () => showReview(v.cert.id, v.cert.fields, [], v.cert.method);
   $('#docs').innerHTML = v.docs?.length ? `<ul>${v.docs.map(d => `<li>${esc(d.label)}: <a href="/api/docs/${d.id}/pdf" target="_blank" rel="noopener">${esc(d.filename || 'PDF')}</a> <span class="muted">· ${esc(d.uploaded.slice(0, 10))}</span> <button class="btn ghost small" data-deldoc="${d.id}" type="button">Remove</button></li>`).join('')}</ul>` : '<p class="muted">None attached.</p>';
   $('#docs').querySelectorAll('[data-deldoc]').forEach(b => b.onclick = async () => { if (confirm('Remove this document?')) { await api('/api/docs/' + b.dataset.deldoc, { method: 'DELETE' }); await openVendor(current.id); } });
+  const ACT = { created: 'Vendor added', cert_upload: 'Certificate uploaded', cert_manual: 'Certificate details entered by hand', cert_import: 'Certificate details imported from CSV', cert_sample: 'Sample certificate added', vendor_upload: 'Vendor uploaded a certificate', reviewed: 'Certificate reviewed', requested: 'Certificate requested', link: 'Upload link', doc_added: 'Document attached', doc_removed: 'Document removed' };
+  $('#activity').innerHTML = (v.activity || []).map(a => `<li class="note">${esc(fmtDate(a.at.slice(0, 10)))} · ${esc(ACT[a.kind] || a.kind)}${a.detail ? `: ${esc(a.detail)}` : ''}${a.by_email ? ` <span class="hint">(${esc(a.by_email)})</span>` : ''}</li>`).join('') || '<li class="note">No activity yet.</li>';
   $('#history').innerHTML = v.history?.length ? `<h4>Certificates on file</h4><ul>${v.history.map(c => `<li>${esc(c.filename || 'Entered by hand')} <span class="muted">· uploaded ${esc(c.uploaded.slice(0, 10))}${c.source === 'vendor' ? ' by the vendor' : c.by_email ? ' by ' + esc(c.by_email) : ''}${c.reviewed ? '' : ' · not reviewed yet'}</span>${c.has_pdf ? ` · <a href="/api/certs/${c.id}/pdf" target="_blank" rel="noopener">View PDF</a>` : ''}</li>`).join('')}</ul>` : '';
 }
 
