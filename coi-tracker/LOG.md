@@ -1,5 +1,18 @@
 # Log (newest first)
 
+## 2026-12-12 · Iteration 28: full-form fixture
+
+- No new input from MC.
+- New synthetic fixture with every part of a liability certificate at once: disclaimer paragraphs,
+  producer contact/phone/e-mail block, insurer list with NAIC column, certificate/revision numbers,
+  GL with all sub-limits and aggregate-applies-per checkboxes, auto with all checkbox and
+  bodily-injury/property-damage lines, umbrella with retention, full WC wording, an OTHER row
+  (contractor's equipment), description, holder and cancellation boxes. All 20 fields read
+  exactly; locked in with an exact-match test. No new bug this time.
+- Parser fixtures now: 4 base + 8 variants. Without real samples, further synthetic variants have
+  diminishing returns; the next real gain needs MC's real PDFs (NEEDS-YOU #1).
+- Tests: 58 unit/API + e2e; all passing.
+
 ## 2026-12-12 · Iteration 27: WC box wording no longer cuts parsing short
 
 - No new input from MC.

@@ -142,3 +142,14 @@ test('variant: umbrella retention is not a limit; WC box wording does not end pa
   const { fields: f } = await extractPdf(fx('variant-wc-retention.pdf'));
   assert.deepEqual([f.umb_exp, f.umb_occ, f.wc_exp, f.wc_el, f.wc_subr, f.gl_occ, f.gl_subr], ['2027-06-01', 5e6, '2027-06-01', 1e6, true, 1e6, true]);
 });
+
+test('variant: full form with every section, disclaimers, contact block and NAIC column', async () => {
+  const r = await extractPdf(fx('variant-full-form.pdf'));
+  assert.deepEqual(r.fields, {
+    gl_eff: '2026-10-01', gl_exp: '2027-10-01', gl_addl: true, gl_subr: true, gl_occ: 1e6, gl_agg: 2e6,
+    auto_eff: '2026-10-01', auto_exp: '2027-10-01', auto_csl: 1e6,
+    umb_eff: '2026-10-01', umb_exp: '2027-10-01', umb_occ: 4e6,
+    wc_eff: '2026-10-01', wc_exp: '2027-10-01', wc_subr: true, wc_el: 1e6,
+    insured: 'Harbor Masonry & Stone, Inc.', producer: 'Summit Insurance Services', holder: 'Rivera Builders Inc', issued: '2026-12-01',
+  });
+});

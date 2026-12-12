@@ -139,7 +139,64 @@ def variant_wc_retention(path):
     c.drawString(40, 330, 'CERTIFICATE HOLDER'); c.drawString(40, 320, 'Rivera Builders Inc')
     c.save()
 
+def variant_full_form(path):
+    """Everything at once, laid out like a full liability certificate (our own drawing, not the
+    ACORD form): header disclaimers, producer contact block, NAIC column, every coverage row with
+    its checkbox and sub-limit lines, an OTHER row, holder and cancellation boxes."""
+    c = canvas.Canvas(path, pagesize=letter)
+    def t(x, y, s, size=6.5): c.setFont('Helvetica', size); c.drawString(x, y, s)
+    t(40, 770, 'CERTIFICATE OF LIABILITY INSURANCE', 11); t(480, 772, 'DATE (MM/DD/YYYY)'); t(480, 763, '12/01/2026')
+    t(40, 752, 'THIS CERTIFICATE IS ISSUED AS A MATTER OF INFORMATION ONLY AND CONFERS NO RIGHTS UPON THE CERTIFICATE HOLDER. THIS')
+    t(40, 744, 'CERTIFICATE DOES NOT AFFIRMATIVELY OR NEGATIVELY AMEND, EXTEND OR ALTER THE COVERAGE AFFORDED BY THE POLICIES BELOW.')
+    t(40, 736, 'IMPORTANT: If the certificate holder is an ADDITIONAL INSURED, the policy(ies) must have ADDITIONAL INSURED provisions or be endorsed.')
+    t(40, 726, 'PRODUCER'); t(320, 726, 'CONTACT NAME:'); t(380, 726, 'Dana Ortiz')
+    t(40, 717, 'Summit Insurance Services'); t(320, 717, 'PHONE (A/C, No, Ext): 555-010-2000'); t(470, 717, 'FAX (A/C, No): 555-010-2001')
+    t(40, 708, '400 Main St Suite 2'); t(320, 708, 'E-MAIL ADDRESS: certs@summit.example')
+    t(40, 699, 'Springfield, ST 00000'); t(320, 699, 'INSURER(S) AFFORDING COVERAGE'); t(540, 699, 'NAIC #')
+    t(320, 690, 'INSURER A : Example Mutual Insurance Co'); t(540, 690, '12345')
+    t(40, 681, 'INSURED'); t(320, 681, 'INSURER B : Sample Casualty Co'); t(540, 681, '67890')
+    t(40, 672, 'Harbor Masonry & Stone, Inc.'); t(320, 672, 'INSURER C :')
+    t(40, 663, '12 Quarry Rd'); t(320, 663, 'INSURER D :')
+    t(40, 645, 'COVERAGES'); t(200, 645, 'CERTIFICATE NUMBER: 2026-117'); t(420, 645, 'REVISION NUMBER: 1')
+    t(40, 636, 'THIS IS TO CERTIFY THAT THE POLICIES OF INSURANCE LISTED BELOW HAVE BEEN ISSUED TO THE INSURED NAMED ABOVE FOR THE POLICY PERIOD')
+    t(40, 628, 'INDICATED. LIMITS SHOWN MAY HAVE BEEN REDUCED BY PAID CLAIMS.')
+    t(230, 616, 'ADDL'); t(256, 616, 'SUBR'); t(360, 616, 'POLICY EFF'); t(412, 616, 'POLICY EXP')
+    t(40, 608, 'INSR LTR'); t(70, 608, 'TYPE OF INSURANCE'); t(230, 608, 'INSD'); t(256, 608, 'WVD'); t(290, 608, 'POLICY NUMBER'); t(360, 608, '(MM/DD/YYYY)'); t(412, 608, '(MM/DD/YYYY)'); t(475, 608, 'LIMITS')
+    y = 596
+    t(40, y, 'A'); t(70, y, 'X COMMERCIAL GENERAL LIABILITY'); t(234, y, 'Y'); t(260, y, 'Y'); t(290, y, 'CGL 0042871'); t(360, y, '10/01/2026'); t(412, y, '10/01/2027'); t(475, y, 'EACH OCCURRENCE'); t(548, y, '$ 1,000,000')
+    t(75, y-9, 'CLAIMS-MADE   X OCCUR'); t(475, y-9, 'DAMAGE TO RENTED PREMISES (Ea occurrence)'); t(548, y-9, '$ 300,000')
+    t(475, y-18, 'MED EXP (Any one person)'); t(548, y-18, '$ 10,000')
+    t(475, y-27, 'PERSONAL & ADV INJURY'); t(548, y-27, '$ 1,000,000')
+    t(70, y-36, "GEN'L AGGREGATE LIMIT APPLIES PER:"); t(475, y-36, 'GENERAL AGGREGATE'); t(548, y-36, '$ 2,000,000')
+    t(75, y-45, 'X POLICY   PRO-JECT   LOC'); t(475, y-45, 'PRODUCTS - COMP/OP AGG'); t(548, y-45, '$ 2,000,000')
+    t(75, y-54, 'OTHER:')
+    y = 532
+    t(40, y, 'B'); t(70, y, 'AUTOMOBILE LIABILITY'); t(234, y, 'Y'); t(290, y, 'BA 5512090'); t(360, y, '10/01/2026'); t(412, y, '10/01/2027'); t(475, y, 'COMBINED SINGLE LIMIT (Ea accident)'); t(548, y, '$ 1,000,000')
+    t(75, y-9, 'X ANY AUTO'); t(475, y-9, 'BODILY INJURY (Per person)'); t(548, y-9, '$')
+    t(75, y-18, 'OWNED AUTOS ONLY   SCHEDULED AUTOS'); t(475, y-18, 'BODILY INJURY (Per accident)'); t(548, y-18, '$')
+    t(75, y-27, 'HIRED AUTOS ONLY   NON-OWNED AUTOS ONLY'); t(475, y-27, 'PROPERTY DAMAGE (Per accident)'); t(548, y-27, '$')
+    y = 490
+    t(40, y, 'A'); t(70, y, 'X UMBRELLA LIAB   X OCCUR'); t(290, y, 'UMB 77120'); t(360, y, '10/01/2026'); t(412, y, '10/01/2027'); t(475, y, 'EACH OCCURRENCE'); t(548, y, '$ 4,000,000')
+    t(75, y-9, 'EXCESS LIAB   CLAIMS-MADE'); t(475, y-9, 'AGGREGATE'); t(548, y-9, '$ 4,000,000')
+    t(75, y-18, 'DED   X RETENTION $ 10,000'); t(548, y-18, '$')
+    y = 455
+    t(40, y, 'B'); t(70, y, 'WORKERS COMPENSATION'); t(260, y, 'Y'); t(290, y, 'WC 300921'); t(360, y, '10/01/2026'); t(412, y, '10/01/2027'); t(475, y, 'X PER STATUTE   OTH-ER')
+    t(70, y-9, "AND EMPLOYERS' LIABILITY   Y / N"); t(475, y-9, 'E.L. EACH ACCIDENT'); t(548, y-9, '$ 1,000,000')
+    t(70, y-18, 'ANY PROPRIETOR/PARTNER/EXECUTIVE'); t(200, y-18, 'N'); t(475, y-18, 'E.L. DISEASE - EA EMPLOYEE'); t(548, y-18, '$ 1,000,000')
+    t(70, y-27, 'OFFICER/MEMBER EXCLUDED? (Mandatory in NH)'); t(475, y-27, 'E.L. DISEASE - POLICY LIMIT'); t(548, y-27, '$ 1,000,000')
+    t(70, y-36, 'If yes, describe under DESCRIPTION OF OPERATIONS below')
+    y = 408
+    t(40, y, 'A'); t(70, y, 'Contractors Equipment'); t(290, y, 'IM 4410'); t(360, y, '01/01/2026'); t(412, y, '01/01/2027'); t(475, y, 'Leased/Rented Equip'); t(548, y, '$ 250,000')
+    t(40, 390, 'DESCRIPTION OF OPERATIONS / LOCATIONS / VEHICLES (ACORD 101, Additional Remarks Schedule, may be attached if more space is required)')
+    t(40, 381, 'Re: Oak St Medical Office. Certificate holder is additional insured on general liability and auto per written contract.')
+    t(40, 350, 'CERTIFICATE HOLDER'); t(320, 350, 'CANCELLATION')
+    t(40, 340, 'Rivera Builders Inc'); t(320, 340, 'SHOULD ANY OF THE ABOVE DESCRIBED POLICIES BE CANCELLED BEFORE THE EXPIRATION')
+    t(40, 331, '10 Main St'); t(320, 331, 'DATE THEREOF, NOTICE WILL BE DELIVERED IN ACCORDANCE WITH THE POLICY PROVISIONS.')
+    t(320, 315, 'AUTHORIZED REPRESENTATIVE')
+    c.save()
+
 if __name__ == '__main__':
+    variant_full_form(os.path.join(OUT, 'variant-full-form.pdf'))
     variant_wc_retention(os.path.join(OUT, 'variant-wc-retention.pdf'))
     variant_other_rows(os.path.join(OUT, 'variant-other-rows.pdf'))
     variant_dash_dates(os.path.join(OUT, 'variant-dash-dates.pdf'))
