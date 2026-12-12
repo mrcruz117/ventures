@@ -29,8 +29,9 @@ until both `STRIPE_SECRET_KEY` and `STRIPE_PRICE_ID` are set. Webhook endpoint: 
 1. Host the Docker image with a persistent volume at `/data` (SQLite lives at `/data/data.sqlite`).
    One small instance is enough; run a single instance (SQLite + in-process alert loop).
 2. Set `BASE_URL=https://<domain>` (turns on Secure cookies, correct links in emails and sitemap).
-3. Backups: stream the SQLite file to object storage (e.g. Litestream → S3/R2), or a nightly
-   `sqlite3 data.sqlite ".backup /backup/$(date +%F).sqlite"` copied off the box. Test a restore.
+3. Backups: `npm run backup` (or `node src/backup.js $DB_PATH /data/backups`) makes a consistent copy
+   while the server runs and keeps the newest 14. Run it nightly (cron) and copy the folder off the box,
+   or stream with Litestream → S3/R2. Restore = stop the app, replace `data.sqlite` with a backup, start.
 4. Stripe: `STRIPE_SECRET_KEY`, `STRIPE_PRICE_ID`, `STRIPE_WEBHOOK_SECRET`; webhook at `/stripe/webhook`.
 5. Email alerts: `POSTMARK_TOKEN`, `EMAIL_FROM` (verified sender domain).
 6. Health check: `GET /healthz` returns `ok`.

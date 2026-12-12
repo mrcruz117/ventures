@@ -1,5 +1,11 @@
 # Build log (newest first)
 
+## 2026-12-12 · Iteration 15: backups
+
+- `npm run backup` / `src/backup.js`: online SQLite backup via `node:sqlite` (safe while the server runs),
+  keeps the newest 14. Test makes 4 backups of a live DB, checks rotation and restores one (login + data).
+  README restore steps updated. Tests: 47 + e2e.
+
 ## 2026-12-12 · Iteration 14: TRUST_PROXY
 
 - `TRUST_PROXY=1` makes rate limits (kitchen codes, logins) use the client IP from `X-Forwarded-For`
