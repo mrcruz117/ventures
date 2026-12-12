@@ -1,5 +1,28 @@
 # Build log (newest first)
 
+## 2026-12-12 · Iteration 11: citation audit
+
+Shipped
+- **Audited every Food Code section the app and SEO pages cite** (33 sections) against official state
+  adoptions of the model text (fda.gov itself is blocked from this environment). Results in
+  `CITATIONS.md`. All temperatures and times were right; fixed four citation labels:
+  - "reheat within 2 hours" is §3-403.11**(D)**, not (A);
+  - ±2°F food thermometers is §4-203.11**(B)**; ±3°F air/water is §**4-203.12**;
+  - hot-water immersion 30 s is §4-703.11**(A)**;
+  - narrowed §3-501.19(D) wording (only raw eggs for highly susceptible populations); tightened
+    §3-501.17(B) and added the 145°F/3 min option and the §3-403.11(E) roast exception.
+- **New edition found: FDA published the 2026 Food Code on 2026-09-17.** FDA's summary lists no changes
+  to our limits, but I haven't read the 2026 text. Kept "2022" citations (verified) and added a visible
+  note about 2026 on guides and reference tables.
+- New test: any § cited in code must be listed in CITATIONS.md (so new pages can't skip the audit).
+- Tests: 44 unit/integration + e2e. All green.
+
+Next
+- Verify against the 2026 text when possible (NEEDS-YOU #11), then switch EDITION.
+- 2026 adds an alternative cooling method (§3-501.15) and a 75°F minimum for other sanitizers: add to
+  guides once verified.
+- Continue low-risk SEO: handwashing sink guide (cite only audited sections).
+
 ## 2026-12-11 · Iteration 10: report gaps, print check, Spanish printable logs
 
 Shipped

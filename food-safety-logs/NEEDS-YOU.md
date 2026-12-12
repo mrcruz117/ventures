@@ -32,3 +32,7 @@ Things only MC can do. Ordered by unblock value.
    `BASE_URL` on the host. Nothing sends until both are set. (Prefer Resend or SES? Say so; it's a small swap.)
 10. **Spanish check (10 min).** Ask a Spanish-speaking cook to tap through the kitchen pages in Español
     (toggle at top right) and flag anything that reads oddly. Kitchen Spanish varies by region.
+11. **2026 Food Code check.** FDA published a new edition in Sept 2026. I couldn't read it (fda.gov is
+    blocked here). Either allow `www.fda.gov` in this cloud environment's network settings so I can verify
+    it, or skim FDA's "Summary of Changes in the 2026 FDA Food Code" and tell me if any holding, cooking,
+    cooling, reheating or sanitizer numbers changed. Until then the app cites 2022 with a note.

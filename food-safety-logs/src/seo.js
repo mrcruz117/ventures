@@ -1,6 +1,6 @@
 // Free printable logs and reference guides: the SEO / lead-magnet surface.
 import { html, raw, page, BRAND } from './html.js';
-import { referenceRows, COOK_CATEGORIES, REHEAT_CATEGORIES, EDITION, LOCAL_NOTE, fmtF } from './rules.js';
+import { referenceRows, COOK_CATEGORIES, REHEAT_CATEGORIES, EDITION, EDITION_NOTE, LOCAL_NOTE, fmtF } from './rules.js';
 
 const cta = () => html`<aside class="cta no-print"><strong>Tired of clipboards?</strong> ${BRAND} does these logs on any phone, flags out-of-range temps, times your cooling and prints an inspection-ready report. <a class="btn" href="/signup">Try free for 30 days</a></aside>`;
 const printBtn = () => html`<p class="no-print"><button class="btn" onclick="window.print()">Print this log</button> <span class="muted">Prints on one page (letter, landscape works best).</span></p>`;
@@ -65,7 +65,7 @@ export const LOGS = {
     sheet: () => sheet({
       title: 'Hot holding log', header: ['Business', 'Date'],
       columns: ['Food item', 'Time', 'Temp °F', 'Time', 'Temp °F', 'Time', 'Temp °F', 'Time', 'Temp °F', 'Corrective action', 'Initials'],
-      limits: html`<ul><li>Hot hold at 135°F or above (§3-501.16(A)(1)); roasts cooked per §3-401.11(B) at 130°F</li><li>Reheating cooked-and-cooled food for hot holding: 165°F for 15 seconds within 2 hours (§3-403.11(A))</li></ul>`,
+      limits: html`<ul><li>Hot hold at 135°F or above (§3-501.16(A)(1)); roasts cooked per §3-401.11(B) or reheated per §3-403.11(E) at 130°F</li><li>Reheating cooked-and-cooled food for hot holding: 165°F for 15 seconds, reaching it within 2 hours (§3-403.11(A), (D))</li></ul>`,
     }),
   },
   'sanitizer-log': {
@@ -128,7 +128,7 @@ export const LOGS_ES = {
     sheet: () => sheetEs({
       title: 'Registro de temperatura de alimentos', header: ['Negocio', 'Semana del'],
       columns: ['Fecha', 'Hora', 'Alimento', 'Proceso (cocinar / recalentar / caliente / frío)', 'Temp °F', '¿OK?', 'Acción correctiva', 'Iniciales'],
-      limits: html`<ul><li>Aves, rellenos: 165°F (§3-401.11(A)(3)) · Carne molida: 155°F (§3-401.11(A)(2)) · Cortes enteros, cerdo, pescado: 145°F (§3-401.11(A)(1))</li><li>Recalentar comida cocinada y enfriada aquí: 165°F en menos de 2 horas (§3-403.11(A))</li><li>Mantener caliente: 135°F o más · Mantener frío: 41°F o menos (§3-501.16)</li></ul>`,
+      limits: html`<ul><li>Aves, rellenos: 165°F (§3-401.11(A)(3)) · Carne molida: 155°F (§3-401.11(A)(2)) · Cortes enteros, cerdo, pescado: 145°F (§3-401.11(A)(1))</li><li>Recalentar comida cocinada y enfriada aquí: 165°F en menos de 2 horas (§3-403.11(A), (D))</li><li>Mantener caliente: 135°F o más · Mantener frío: 41°F o menos (§3-501.16)</li></ul>`,
     }),
   },
   'registro-temperatura-refrigerador': {
@@ -202,7 +202,7 @@ export const GUIDES = {
       ${Object.values(COOK_CATEGORIES).map((c) => html`<tr><td>${c.label}</td><td>${fmtF(c.min)}${c.hold ? ', ' + c.hold : ''}</td><td>§${c.cite}</td></tr>`)}
       ${Object.values(REHEAT_CATEGORIES).map((c) => html`<tr><td>Reheat: ${c.label}</td><td>${fmtF(c.min)}${c.hold ? ', ' + c.hold : ''}</td><td>§${c.cite}</td></tr>`)}
       </tbody></table>
-      <p>Ground meat may also be cooked to 150°F for 1 minute or 158°F for less than 1 second (§3-401.11(A)(2) table). Whole roasts have their own time/temperature table (§3-401.11(B)). Consumers can order raw or undercooked animal food if you post a consumer advisory (§3-603.11).</p>
+      <p>Ground meat may also be cooked to 145°F for 3 minutes, 150°F for 1 minute or 158°F for less than 1 second (§3-401.11(A)(2) table). Whole roasts have their own time/temperature table (§3-401.11(B)). Consumers can order raw or undercooked animal food if you post a consumer advisory (§3-603.11).</p>
       <p>Measure in the thickest part with a calibrated probe thermometer, and log it.</p>`,
   },
   'sanitizer-concentration': {
@@ -221,7 +221,7 @@ export const GUIDES = {
       <h2>Iodine (§4-501.114(B))</h2>
       <p>12.5–25 ppm, water at least 68°F (20°C), pH 5.0 or less (or per label).</p>
       <h2>Hot-water sanitizing</h2>
-      <p>Manual: immerse at 171°F (77°C) or above for at least 30 seconds (§4-501.111, §4-703.11).</p>
+      <p>Manual: immerse at 171°F (77°C) or above for at least 30 seconds (§4-501.111, §4-703.11(A)).</p>
       <p>Test every new batch with the right test strips (§4-302.14) and write it down.</p>`,
   },
   'thermometer-calibration': {
@@ -229,7 +229,7 @@ export const GUIDES = {
     h1: 'How to calibrate a food thermometer',
     description: 'Step-by-step ice-point and boiling-point calibration for probe thermometers, and the FDA Food Code 2022 accuracy rules (±2°F for food thermometers).',
     body: () => html`
-      <p>Every reading in your logs is only as good as the thermometer. The ${EDITION} requires food thermometers scaled in Fahrenheit to be accurate to <strong>±2°F (±1°C)</strong> (§4-203.11(A)), and thermometers for air or water in equipment to <strong>±3°F (±1.5°C)</strong> (§4-203.11(B)). They must be calibrated per the manufacturer's instructions as often as needed to stay accurate (§4-502.11), and you need a thin probe for thin foods like burger patties (§4-302.12(B)).</p>
+      <p>Every reading in your logs is only as good as the thermometer. The ${EDITION} requires food thermometers scaled in Fahrenheit to be accurate to <strong>±2°F (±1°C)</strong> (§4-203.11(B)), and thermometers for air or water in equipment to <strong>±3°F (±1.5°C)</strong> (§4-203.12). They must be calibrated per the manufacturer's instructions as often as needed to stay accurate (§4-502.11), and you need a thin probe for thin foods like burger patties (§4-302.12(B)).</p>
       <h2>Ice-point method (most common)</h2>
       <ol><li>Fill a glass to the top with crushed ice, then add cold water. Stir and let it sit 3 minutes.</li>
       <li>Put the probe in the center of the glass, at least 2 inches deep, not touching the sides or bottom.</li>
@@ -255,7 +255,7 @@ export const GUIDES = {
       <ul><li>Food starts at 41°F or below and never goes above 70°F; you must monitor that.</li>
       <li>Mark it with the 6-hour discard time. Discard it at 6 hours or as soon as it goes over 70°F.</li></ul>
       <h2>Written procedures (§3-501.19(A))</h2>
-      <p>Write down which foods, how you mark the time, and what staff do at the deadline. Keep it on site and show it to the inspector on request. Not allowed for some foods in facilities serving highly susceptible populations (§3-501.19(D)).</p>`,
+      <p>Write down which foods, how you mark the time, and what staff do at the deadline. Keep it on site and show it to the inspector on request. Facilities serving highly susceptible populations (hospitals, nursing homes, child care) can't use time as the control for raw eggs (§3-501.19(D)).</p>`,
   },
   'food-truck-health-inspection-checklist': {
     title: 'Food Truck Health Inspection Checklist (with FDA Food Code References)',
@@ -272,7 +272,7 @@ export const GUIDES = {
       <h2>Temperatures</h2>
       <ul><li>Cold food at 41°F or below; hot food at 135°F or above (§3-501.16).</li>
       <li>Cooking temperatures reached and checked (§3-401.11); cooling done in 2 stages (§3-501.14).</li>
-      <li>Probe thermometer on board (thin probe for thin foods) and accurate (§4-302.12, §4-203.11).</li>
+      <li>Probe thermometer on board (thin probe for thin foods) and accurate (§4-302.12, §4-203.11, §4-502.11).</li>
       <li>Logs showing checks and corrective actions.</li></ul>
       <h2>Cleaning and sanitizing</h2>
       <ul><li>Sanitizer at the right strength with test strips on hand (§4-501.114, §4-302.14).</li>
@@ -295,7 +295,7 @@ export const GUIDES = {
       <h2>The rule</h2>
       <ul><li>Hold at <strong>41°F (5°C) or below</strong> for no more than <strong>7 days</strong>.</li>
       <li>The day you prepare it counts as <strong>day 1</strong>. Made Monday → use or discard by end of Sunday.</li>
-      <li>Commercially packaged ready-to-eat TCS food: once opened, mark it for 7 days, or the manufacturer's use-by date if that's sooner (§3-501.17(B)).</li>
+      <li>Commercially packaged ready-to-eat TCS food: once opened, mark it for 7 days (the day you open it is day 1), or the manufacturer's use-by date if that's sooner and was set for food safety (§3-501.17(B)).</li>
       <li>Mixing ingredients? The mix takes the date of the <strong>earliest</strong>-prepared ingredient (§3-501.17(C)).</li>
       <li>Food past its date, or with no date when it needs one, must be discarded (§3-501.18).</li></ul>
       <h2>Making it easy</h2>
@@ -310,7 +310,7 @@ export const GUIDES = {
     body: () => html`
       <p>The holding limits don't stop when food leaves the kitchen. Under the ${EDITION}, TCS food must stay at <strong>135°F (57°C) or above</strong> or <strong>41°F (5°C) or below</strong> (§3-501.16), unless you're using time as a public health control under written procedures (§3-501.19).</p>
       <h2>Before you leave</h2>
-      <ul><li>Cook or reheat to the required temperature (165°F for food that was cooked and cooled, §3-403.11) and log it.</li>
+      <ul><li>Cook or reheat to the required temperature (165°F for food that was cooked and cooled, reached within 2 hours, §3-403.11(A), (D)) and log it.</li>
       <li>Preheat insulated carriers with hot water; pre-chill coolers. Pack full; air gaps lose heat.</li>
       <li>Record the departure temperature of each item.</li></ul>
       <h2>On arrival and during service</h2>
@@ -371,7 +371,7 @@ export function guidesIndex(base) {
 export function refTable() {
   return html`<table class="ref"><thead><tr><th>What</th><th>Limit</th><th>Food Code 2022</th></tr></thead><tbody>
     ${referenceRows().map(([a, b, c]) => html`<tr><td>${a}</td><td>${b}</td><td>§${c}</td></tr>`)}</tbody></table>
-    <p class="source">${LOCAL_NOTE}</p>`;
+    <p class="source">${EDITION_NOTE} ${LOCAL_NOTE}</p>`;
 }
 
 export function logPage(slug, base) {
@@ -392,7 +392,7 @@ export function guidePage(slug, base) {
   if (!g) return null;
   return page({
     title: `${g.title} | ${BRAND}`, description: g.description, canonical: `${base}/guides/${slug}`,
-    body: String(html`<article class="guide"><h1>${g.h1}</h1>${g.body()}<p class="source">Source: ${EDITION}. ${LOCAL_NOTE}</p></article>${cta()}
+    body: String(html`<article class="guide"><h1>${g.h1}</h1>${g.body()}<p class="source">Source: ${EDITION}. ${EDITION_NOTE} ${LOCAL_NOTE}</p></article>${cta()}
       <h2>Related</h2><ul>${Object.entries(GUIDES).filter(([s]) => s !== slug).map(([s, x]) => html`<li><a href="/guides/${s}">${x.h1}</a></li>`)}${Object.entries(LOGS).slice(0, 3).map(([s, x]) => html`<li><a href="/logs/${s}">Free printable: ${x.h1}</a></li>`)}</ul>`),
   });
 }

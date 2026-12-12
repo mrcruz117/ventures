@@ -4,6 +4,10 @@
 // to users with "check your local health department".
 
 export const EDITION = 'FDA Food Code 2022';
+// FDA published a 2026 edition on 2026-09-17. Our values were verified against state adoptions of the
+// 2022 text; FDA's summary of 2026 changes lists no changes to these limits, but we have not yet read the
+// 2026 text itself (see CITATIONS.md). Keep citing 2022 until that check is done.
+export const EDITION_NOTE = 'FDA published a 2026 edition of the Food Code in September 2026. Its summary of changes does not change the temperature limits shown here; many states still enforce the 2017 or 2022 edition.';
 export const LOCAL_NOTE = 'Check your local health department: your state or county may use a different edition or stricter limits.';
 
 export const fToC = (f) => Math.round(((f - 32) * 5) / 9 * 10) / 10;
@@ -51,7 +55,7 @@ export const REHEAT_CATEGORIES = {
   leftovers: {
     label: 'Food cooked and cooled on site, reheated for hot holding',
     min: 165, hold: '15 seconds, within 2 hours',
-    cite: '3-403.11(A)',
+    cite: '3-403.11(A), (D)',
   },
   commercial: {
     label: 'Commercially processed ready-to-eat food from a sealed package',
