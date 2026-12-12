@@ -136,6 +136,19 @@ export function computeDeadlines(stateCode, notifiedAtStr) {
   return { state, notifiedAt, start, lastValidDay: last, renewBy: renew, startBy: startBy(state, notifiedAt) };
 }
 
+// Start-by date for a ticket. Windows counted from the legal start follow a printed start date if
+// the ticket has one; and a start-by date is never earlier than the start itself.
+function windowEnd(est, printedStart) {
+  const st = est.state;
+  if (!est.startBy) return null;
+  let end = est.startBy;
+  if (printedStart && st.startWindow && st.startWindow.from === 'legalStart') {
+    end = startBy({ ...st, wait: { ...st.wait, status: 'unverified' } }, printedStart);
+  }
+  const startDay = startOfDay(printedStart || est.start || est.notifiedAt);
+  return end < startDay ? startDay : end;
+}
+
 // Ticket status for the tracker. Dates printed on the ticket override computed estimates.
 // ticket: { state, notifiedAt, printedStart?, printedExpires?, responses: [{name, status}] }
 // response status: 'pending' | 'clear' | 'marked' | 'conflict'
@@ -155,7 +168,7 @@ export function ticketStatus(ticket, nowStr) {
     start, startSource: printedStart ? 'ticket' : start ? 'estimate' : null,
     lastValidDay: lastDay, expirySource: printedExp ? 'ticket' : lastDay ? 'estimate' : null,
     renewBy: renew,
-    startBy: est.startBy,
+    startBy: windowEnd(est, printedStart),
     workStarted: Boolean(ticket.workStarted),
     noExpiryRule: !printedExp && est.state.life.kind === 'none',
     daysLeft: lastDay ? daysBetween(now, lastDay) : null,
@@ -163,7 +176,7 @@ export function ticketStatus(ticket, nowStr) {
   };
 
   if (lastDay && startOfDay(now) > lastDay) return { ...out, code: 'expired', label: 'Expired - do not dig', canDig: false };
-  if (out.startBy && !ticket.workStarted && startOfDay(now) > out.startBy) return { ...out, code: 'startwindow', label: 'Start window passed - notify 811 again', canDig: false };
+  if (out.startBy && !ticket.workStarted && start && now >= start && startOfDay(now) > out.startBy) return { ...out, code: 'startwindow', label: 'Start window passed - notify 811 again', canDig: false };
   if (!start) return { ...out, code: 'unknown', label: 'Enter the start date from your ticket', canDig: false };
   if (now < start) return { ...out, code: 'waiting', label: 'Waiting period - do not dig yet', canDig: false };
   if (conflicts.length) return { ...out, code: 'conflict', label: 'Problem with a response - call the operator', canDig: false };

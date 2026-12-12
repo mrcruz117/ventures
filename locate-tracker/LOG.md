@@ -1,5 +1,23 @@
 # Locate Tracker: log (newest first)
 
+## 2026-12-12: iteration 28, ticket status sweep, second start-window bug
+Shipped:
+- Status sweep: 51 states × 40 random tickets (with/without printed start up to 11 days after the
+  estimate, printed expiry, a pending response) × every day for 45 days. Checks the app never says
+  "dig" before the start, after expiry or with responses open, and never says "start window passed"
+  during the waiting period.
+- Bug it found: a ticket whose printed start date is later than our estimate (excavator chose a later
+  start) could show "Start window passed" while still in the waiting period, because the start-by date
+  came from our estimate and that check ran before the waiting check. Now start-by follows the printed
+  start for windows counted from the start, is never before the start, and the window check only
+  applies once the start has passed.
+- First version of the sweep missed it (weak test RNG with correlated low bits); switched to
+  mulberry32 and confirmed the sweep fails on the old engine and passes on the new.
+- Tests: 51 unit/server/page, Playwright check passing (`npm run check`).
+
+Next:
+- Polish; rule research only where search still helps.
+
 ## 2026-12-12: iteration 27, invariant sweep caught a real bug
 Shipped:
 - New sweep test: every state × every day of 2026-2027 × 3 times of day (~111k cases) checks that
