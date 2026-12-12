@@ -1,5 +1,19 @@
 # Locate Tracker: log (newest first)
 
+## 2026-12-12: iteration 27, invariant sweep caught a real bug
+Shipped:
+- New sweep test: every state × every day of 2026-2027 × 3 times of day (~111k cases) checks that
+  start > notice, last day ≥ start, renew-by ≤ last day and ≥ notice, start-by ≥ notice and ≥ legal start.
+- Bug it found: in WI and LA, near holidays the "start digging by" date fell before the legal start
+  date, because I counted those start windows from the call date as a "cautious" shortcut. Their rules
+  (and MI's and MT's) count from the scheduled start / mark-by / marking date. Start windows can now be
+  counted from the legal start (`startWindow.from: 'legalStart'`); WI, LA, MI, MT use it.
+- Tests: 50 unit/server/page incl. the sweep, Playwright check passing (`npm run check`).
+
+Next:
+- Same kind of sweep for printed-date overrides and ticketStatus transitions.
+- Polish; rule research only where search still helps.
+
 ## 2026-12-12: iteration 26, docs and hosting prep
 Shipped:
 - README rewritten to match the product as it is now; PLAN.md gets a "where it stands" section.

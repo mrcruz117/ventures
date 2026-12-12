@@ -530,8 +530,8 @@ export const STATES = {
       sources: [{ title: 'MISS DIG Act, 2013 PA 174 (legislature.mi.gov)', url: 'https://www.legislature.mi.gov/documents/mcl/archive/2026/September/mcl-Act-174-of-2013.pdf' }],
     },
     startWindow: {
-      kind: 'calendarDays', n: 14, status: 'excerpt',
-      text: 'Excavation must begin within 14 calendar days of the dig start date on the ticket, or you need a new ticket. (This tool counts from your call date, which is never later.)',
+      kind: 'calendarDays', n: 14, from: 'legalStart', status: 'excerpt',
+      text: 'Excavation must begin within 14 calendar days of the dig start date on the ticket, or you need a new ticket. (This tool counts from the earliest legal start, which is never later than the date on the ticket.)',
       sources: [{ title: 'MISS DIG 811: Homeowners introduction', url: 'https://www.missdig811.org/homeowners/introduction.html' }],
     },
     life: {
@@ -955,8 +955,8 @@ export const STATES = {
     },
     maxAdvance: { status: 'unverified', text: 'Not yet verified.', sources: [] },
     startWindow: {
-      kind: 'calendarDays', n: 10, status: 'excerpt',
-      text: 'If work does not start within 10 calendar days of the scheduled start date, give a new 3-day notice. This tool counts from your call date, which is earlier.',
+      kind: 'calendarDays', n: 10, from: 'legalStart', status: 'excerpt',
+      text: 'If work does not start within 10 calendar days of the scheduled start date, give a new 3-day notice. This tool counts from the earliest legal start, with that day as day 1.',
       sources: [
         { title: 'Diggers Hotline field manual (2021)', url: 'https://www.diggershotline.com/assets/uploads/2023/08/FIELD-MANUAL%20-%20SEPT%202021.pdf' },
         { title: 'PHMSA Wisconsin state law summary (2017)', url: 'https://primis.phmsa.dot.gov/comm/StateDamagePrevention/State%20DP%20Law%20Summary/Wisconsin%20State_DP_Law_Summary_%2020170807.pdf' },
@@ -1174,8 +1174,8 @@ export const STATES = {
       sources: [{ title: 'La. R.S. 40:1749.13 (legis.la.gov)', url: 'https://legis.la.gov/legis/Law.aspx?d=97829' }],
     },
     startWindow: {
-      kind: 'calendarDays', n: 5, status: 'excerpt',
-      text: 'Since August 1, 2023, work must start no more than 120 hours after the mark-by time. This tool counts 5 calendar days from your call, which is never later.',
+      kind: 'calendarDays', n: 5, from: 'legalStart', status: 'excerpt',
+      text: 'Since August 1, 2023, work must start no more than 120 hours after the mark-by time. This tool counts 5 calendar days from the earliest legal start (that day as day 1), which is never later.',
       sources: [{ title: 'Louisiana HB 292 (2023) digest (legis.la.gov)', url: 'https://www.legis.la.gov/legis/ViewDocument.aspx?d=1336815' }],
     },
     life: {
@@ -1787,8 +1787,8 @@ export const STATES = {
     },
     maxAdvance: { status: 'unverified', text: 'Not yet verified.', sources: [] },
     startWindow: {
-      kind: 'calendarDays', n: 30, status: 'excerpt',
-      text: 'If excavation has not happened within 30 days of the marking being completed, ask for a new locate before digging. This tool counts from your call, which is earlier.',
+      kind: 'calendarDays', n: 30, from: 'legalStart', status: 'excerpt',
+      text: 'If excavation has not happened within 30 days of the marking being completed, ask for a new locate before digging. This tool counts from the earliest legal start (marking is due by then).',
       sources: [{ title: 'MCA § 69-4-503 (2023, archive.legmt.gov)', url: 'https://archive.legmt.gov/bills/mca/title_0690/chapter_0040/part_0050/section_0030/0690-0040-0050-0030.html' }],
     },
     life: {

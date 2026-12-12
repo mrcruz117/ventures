@@ -194,7 +194,7 @@ test('MN, WI, MA, MD, SC', () => {
   assert.equal(ymd(mn.lastValidDay), '2026-03-18'); // 14 days from Thu Mar 5, day 1
   assert.equal(ymd(mn.renewBy), '2026-03-16');
   const wi = d('WI', '2026-03-02T10:00');
-  assert.equal(ymd(wi.startBy), '2026-03-11');
+  assert.equal(ymd(wi.startBy), '2026-03-15'); // from legal start Fri Mar 6
   assert.equal(wi.lastValidDay, null);
   assert.equal(ymdhm(d('MA', '2026-03-06T09:00').start), '2026-03-11T09:00'); // Fri 9am + 72 business hours
   const md = d('MD', '2026-03-02T10:00'); // start Fri Mar 6; +12 weekdays
@@ -210,7 +210,7 @@ test('AL, LA, KY, OK, OR', () => {
   assert.equal(ymd(al.lastValidDay), '2026-04-01');
   const la = d('LA', '2026-03-02T10:00');
   assert.equal(ymdhm(la.start), '2026-03-04T10:00');
-  assert.equal(ymd(la.startBy), '2026-03-06');
+  assert.equal(ymd(la.startBy), '2026-03-08'); // from legal start Wed Mar 4
   assert.equal(ymd(d('KY', '2026-03-02T10:00').lastValidDay), '2026-03-22');
   const ok = d('OK', '2026-03-02T10:00');
   assert.equal(ymd(ok.lastValidDay), '2026-03-17'); // start Wed Mar 4 10:00 -> day 1
@@ -252,7 +252,7 @@ test('NM, NE, ID, WV, NH', () => {
 
 test('MT, ME, VT, RI, DE', () => {
   const mt = d('MT', '2026-03-02T10:00');
-  assert.equal(ymd(mt.startBy), '2026-03-31');
+  assert.equal(ymd(mt.startBy), '2026-04-03'); // from legal start Thu Mar 5
   assert.equal(mt.lastValidDay, null);
   const me = d('ME', '2026-03-02T10:00');
   assert.equal(ymd(me.startBy), '2026-03-31');

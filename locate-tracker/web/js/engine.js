@@ -90,9 +90,13 @@ export function lastValidDay(state, notifiedAt) {
 export function startBy(state, notifiedAt) {
   const w = state.startWindow;
   if (!w || w.status === 'unverified') return null;
-  if (w.kind === 'calendarDays') return addDays(startOfDay(notifiedAt), w.n - 1);
+  // from 'legalStart': the rule counts from the scheduled start / mark-by time, which is never
+  // earlier than the legal start. Counting from the call instead could put the deadline before
+  // digging is even allowed in holiday weeks.
+  const base = w.from === 'legalStart' ? (legalStart(state, notifiedAt) || notifiedAt) : notifiedAt;
+  if (w.kind === 'calendarDays') return addDays(startOfDay(base), w.n - 1);
   if (w.kind === 'workingDays') {
-    let d = startOfDay(notifiedAt);
+    let d = startOfDay(base);
     let counted = 0;
     while (counted < w.n) {
       d = addDays(d, 1);
