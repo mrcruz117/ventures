@@ -1,5 +1,19 @@
 # Locate Tracker: log (newest first)
 
+## 2026-12-12: iteration 22, state-page FAQs + structured data
+Shipped:
+- Every state page now ends with "Common questions" (how long a ticket is good for, wait time, start
+  window, renewal, positive response, tolerance zone), built only from sourced rules; unverified ones
+  say "use the date on your ticket"; disputed ones say sources disagree.
+- Matching schema.org FAQPage JSON-LD in each state page's head, for search results.
+- New test checks every generated state page has valid FAQ JSON-LD.
+- Tests: 44 unit/server/page, 88 Playwright checks, all passing.
+
+Next:
+- Product polish: per-state "share this page" / print-friendly rule card for the truck;
+  Spanish-language versions of the job-site view (many crews are Spanish-speaking).
+- Remaining rule gaps one state at a time.
+
 ## 2026-12-12: iteration 21, center links
 Shipped:
 - Center links for AK (811ak.com), AR (arkonecall.com), MT (montana811.org), NE (nebraska811.com),

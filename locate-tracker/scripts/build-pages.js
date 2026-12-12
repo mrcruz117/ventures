@@ -21,7 +21,7 @@ const STATUS_LABEL = {
   unverified: 'Not verified yet',
 };
 
-function page({ title, description, path, body, scripts = '' }) {
+function page({ title, description, path, body, scripts = '', head = '' }) {
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -32,6 +32,7 @@ function page({ title, description, path, body, scripts = '' }) {
 <link rel="canonical" href="${BASE}${path}">
 <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/style.css">
+${head}
 </head>
 <body>
 <header class="top"><a class="logo" href="/">Locate<span>Tracker</span></a><nav><a href="/states/">State rules</a><a class="hide-sm" href="/#pricing">Pricing</a><a class="btn small primary" href="/app.html#/">Open tracker</a></nav></header>
@@ -63,6 +64,26 @@ function example(st) {
   const fdt = (x) => (x.getUTCHours() || x.getUTCMinutes() ? fmtDateTime(x) : fmtDate(x));
   return `<p>Example: you submit a ticket on <b>${fmtDateTime(d)}</b>.
     ${r.start ? `The earliest you could dig is <b>${fdt(r.start)}</b>` : 'The waiting period is not verified yet'}${r.lastValidDay ? `, and the ticket's last valid day is <b>${fmtDate(r.lastValidDay)}</b>` : r.startBy ? `, and you must start digging by <b>${fmtDate(r.startBy)}</b> or notify again` : st.life.kind === 'none' ? `; the ticket has no fixed expiry, but re-notify if the marks are lost` : `; use the expiration printed on your ticket`}${r.renewBy && r.lastValidDay && +r.renewBy !== +r.lastValidDay ? `. Renew by <b>${fmtDate(r.renewBy)}</b>` : ''}.</p>`;
+}
+
+// FAQ built only from rules that have a source; unverified ones say so plainly.
+export function stateFaq(st) {
+  const qa = [];
+  const ok = (r) => r && r.status !== 'unverified';
+  const note = (r) => (r.status === 'conflict' ? ' Sources disagree on this; check your ticket.' : '');
+  qa.push({
+    q: `How long is an 811 ticket good for in ${st.name}?`,
+    a: ok(st.life) ? `${st.life.text}${note(st.life)}` : `We have not verified ${st.name}'s ticket life yet. Use the expiration printed on your ticket.`,
+  });
+  qa.push({
+    q: `How long do I have to wait after calling 811 in ${st.name}?`,
+    a: ok(st.wait) ? `${st.wait.text}${note(st.wait)}` : 'Not verified yet.',
+  });
+  if (st.startWindow) qa.push({ q: `How soon do I have to start digging after calling 811 in ${st.name}?`, a: st.startWindow.text });
+  if (ok(st.renew)) qa.push({ q: `How do I renew an 811 ticket in ${st.name}?`, a: st.renew.text });
+  if (ok(st.positiveResponse)) qa.push({ q: `How do I know every utility has responded in ${st.name}?`, a: st.positiveResponse.text });
+  if (ok(st.tolerance)) qa.push({ q: `What is the tolerance zone in ${st.name}?`, a: `${st.tolerance.text}${note(st.tolerance)}` });
+  return qa;
 }
 
 function statePage(st) {
@@ -107,7 +128,11 @@ ${ruleRow('Tolerance zone', st.tolerance)}
   <p>Paste your ticket email, see when you can dig, which utilities still haven't responded, and get calendar reminders before it expires. Free for up to 3 active tickets.</p>
   <a class="btn primary" href="/app.html#/new">Track a ${esc(st.name)} ticket</a>
 </div>`;
-  return page({ title, description, path: `/states/${st.slug}.html`, body, scripts: '<script type="module" src="/js/calc.js"></script>' });
+  const faq = stateFaq(st);
+  const faqHtml = `<h2>Common questions</h2>${faq.map((x) => `<details class="card"><summary><b>${esc(x.q)}</b></summary><p>${esc(x.a)}</p></details>`).join('')}`;
+  const ld = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((x) => ({ '@type': 'Question', name: x.q, acceptedAnswer: { '@type': 'Answer', text: x.a } })) };
+  const head = `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>`;
+  return page({ title, description, path: `/states/${st.slug}.html`, body: body + faqHtml, head, scripts: '<script type="module" src="/js/calc.js"></script>' });
 }
 
 function statesIndex() {

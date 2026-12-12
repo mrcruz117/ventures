@@ -98,3 +98,5 @@ table.rules.cmp th { width: auto; }
   .tag { border: 1px solid #999; }
   a { color: #000; text-decoration: none; }
 }
+details.card summary { cursor: pointer; }
+details.card p { margin-bottom: 0; }
