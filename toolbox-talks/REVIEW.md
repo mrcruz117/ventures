@@ -13,6 +13,9 @@ Regenerate with `node --no-warnings src/review-sheet.js` after content changes.
 - [ ] Hand tools: OSHA 3080 (Hand and Power Tools) PDF link.
 - [ ] Overhead power lines: the 10 ft minimum is stated for lines up to 50 kV per 1926.1408 (cranes); the talk applies it as a general rule for ladders and tools. Is that wording acceptable?
 - [ ] Heat: the 20%-per-day acclimatization schedule is OSHA/NIOSH guidance, not a federal rule (talk says "a common schedule"). State heat rules (CA, WA, OR) are mentioned without detail.
+- [ ] Fire prevention: 1926.152(a)(1) paragraph numbering for "only approved containers" (may have shifted in the 2018 Standards Improvement revision).
+- [ ] Confined spaces: OSHA guidance that an attic with a full-size doorway or stair-type pull-down stairs is usually not a confined space (general position confirmed; the pull-down detail is not).
+- [ ] Struck-by: the "secured seat" rule is cited as 1926.601(b) because sources disagree on the sub-paragraph ((b)(6) vs (b)(8)).
 - [ ] Spanish: regional terms (mayordomo, cimbra, varilla, troca) and overall reading level for crews.
 
 ## 1. Ladder Safety
@@ -21,7 +24,7 @@ Regenerate with `node --no-warnings src/review-sheet.js` after content changes.
 
 - [ ] Inspect the ladder before use. Broken rungs, bent rails or missing feet: tag it "Do Not Use" and remove it from service (29 CFR 1926.1053(b)(15)-(16)).
 - [ ] Set an extension ladder at a 4-to-1 angle: one foot out at the base for every four feet of height to the top support (1926.1053(b)(5)(i)).
-- [ ] When climbing to a roof or landing, the rails must extend at least 3 feet above the landing, or the ladder must be secured with a grab rail (1926.1053(b)(1)).
+- [ ] When climbing to a roof or landing, the rails must extend at least 3 feet above the landing. If that is not possible, secure the top to a rigid support and provide a grab rail (1926.1053(b)(1)).
 - [ ] Face the ladder and keep at least one hand on it while going up or down. Do not carry anything that could make you lose balance (1926.1053(b)(21)-(22)).
 - [ ] Never stand on the top step or top cap of a stepladder (1926.1053(b)(13)). Use ladders only for what they were designed for: no leaning a closed stepladder against a wall (1926.1053(b)(4)).
 - [ ] Near exposed energized electrical equipment, use only ladders with nonconductive side rails (fiberglass) (1926.1053(b)(12)).
@@ -43,7 +46,7 @@ Reviewer notes:
 - [ ] Holes (including skylights) 6 feet or more above a lower level need covers, guardrails or fall arrest (1926.501(b)(4)).
 - [ ] Hole covers must hold at least twice the weight of workers, equipment and materials on them, be secured so they cannot move, and be marked "HOLE" or "COVER" (1926.502(i)).
 - [ ] Guardrail top rails must be 42 inches (plus or minus 3 inches) above the walking surface and withstand 200 pounds of force (1926.502(b)(1), (b)(3)).
-- [ ] With a personal fall arrest system, rig it so you cannot free fall more than 6 feet or hit the lower level. Anchors must hold 5,000 pounds per worker or be designed by a qualified person (1926.502(d)(15)-(16)).
+- [ ] With a personal fall arrest system, rig it so you cannot free fall more than 6 feet or hit the lower level. Anchors must hold 5,000 pounds per worker, or be part of a complete system with a safety factor of at least two, designed, installed and used under the supervision of a qualified person (1926.502(d)(15)-(16)).
 - [ ] Inspect harness, lanyard and connectors before each use. Remove any gear that has arrested a fall or shows damage (1926.502(d)(19)-(21)).
 - [ ] Everyone exposed to fall hazards must be trained by a competent person to recognize them and use the systems in use (1926.503).
 
@@ -100,7 +103,7 @@ Reviewer notes:
 
 *Zanjas y excavaciones* · trades: excavation, landscaping, concrete, general, electrical · [EN page](/talks/trenching-and-excavation) · [ES page](/es/charlas/zanjas-y-excavaciones)
 
-- [ ] Trenches 5 feet deep or more need a protective system (sloping, shoring or a trench box) unless the excavation is entirely in stable rock. Trenches 20 feet or deeper need a system designed by a registered professional engineer (29 CFR 1926.652(a)(1), (b), (c)).
+- [ ] Trenches 5 feet deep or more need a protective system (sloping, shoring or a trench box) unless the excavation is entirely in stable rock. Shallower trenches also need protection if a competent person sees any sign of a possible cave-in. Trenches 20 feet or deeper need a system designed by a registered professional engineer (29 CFR 1926.652(a)(1), (b), (c)).
 - [ ] Before digging, find underground utilities: call 811 and wait for the marks (1926.651(b)(1)).
 - [ ] Trenches 4 feet or deeper need a ladder, stairway or ramp within 25 feet of lateral travel for every worker (1926.651(c)(2)).
 - [ ] Keep spoil piles and equipment at least 2 feet back from the edge (1926.651(j)(2)).
@@ -145,7 +148,7 @@ Reviewer notes:
 - [ ] Assume every overhead line is energized until the utility confirms it is de-energized and grounded.
 - [ ] Keep equipment and anything you are holding at least 10 feet from lines up to 50 kV, and farther for higher voltages (29 CFR 1926.1408 for cranes and derricks; OSHA uses 10 feet as the general minimum).
 - [ ] Look up before you raise a ladder, mast, boom or dump bed. Carry ladders horizontally near lines.
-- [ ] Use a dedicated spotter when equipment works near lines (one of the required precautions in 1926.1408(b)(4)).
+- [ ] Use a dedicated spotter when equipment works near lines; a spotter is one of the options OSHA allows for cranes under 1926.1408(b)(4).
 - [ ] Use nonconductive (fiberglass) ladders when work could bring you near energized parts (1926.1053(b)(12)).
 - [ ] If a vehicle contacts a line, stay inside unless there is fire. If you must get out, jump clear with feet together and shuffle away; never touch the vehicle and the ground at the same time.
 
@@ -225,7 +228,7 @@ Reviewer notes:
 - [ ] Never walk behind a backing vehicle or inside the swing radius of an excavator or crane.
 - [ ] Make eye contact with the operator before you walk near a machine. If you can't see the operator's face, they can't see you.
 - [ ] Wear high-visibility vests or clothing when you are exposed to traffic or equipment.
-- [ ] Do not ride on equipment unless there is a seat for you (1926.601, 1926.602 safe operating practices).
+- [ ] Do not ride on equipment or in a vehicle unless there is a secured seat for you (1926.601(b)).
 - [ ] Never work under a suspended load (1926.1425).
 
 Sources:
@@ -302,7 +305,7 @@ Reviewer notes:
 - [ ] Keep a change of dry clothes on site. Wet clothing loses most of its insulation.
 - [ ] Cover your head, hands and feet. Use insulated, waterproof boots and gloves, and keep spares dry.
 - [ ] Take breaks in a warm, dry place, and drink warm, sweet drinks. Avoid alcohol.
-- [ ] Hypothermia signs: shivering, then confusion, slurred speech, clumsiness, drowsiness. Get the person to a warm place, remove wet clothes, warm the center of the body first, and call 911 if symptoms are serious.
+- [ ] Hypothermia signs: shivering, then confusion, slurred speech, clumsiness, drowsiness. Get the person to a warm place, remove wet clothes, warm the center of the body first. If shivering has stopped or the person is confused or drowsy, call 911 right away.
 - [ ] Frostbite signs: numbness, and skin that turns white or grayish-yellow and feels hard or waxy. Do not rub the area. Get medical help.
 - [ ] Clear snow and ice from walkways, ladders, scaffolds and roofs before work, and use salt or sand.
 
@@ -377,7 +380,7 @@ Reviewer notes:
 - [ ] Only authorized, trained people may operate an aerial lift (29 CFR 1926.453(b)(2)(ii)).
 - [ ] Test the lift controls each day before use (1926.453(b)(2)(i)).
 - [ ] In a boom lift, stand firmly on the floor of the basket. Do not sit or climb on the edge, or use planks or ladders in the basket for more height (1926.453(b)(2)(iv)).
-- [ ] In a boom lift, wear a harness with the lanyard attached to the boom or basket anchor, not to a nearby pole or structure (1926.453(b)(2)(v)).
+- [ ] In a boom lift, wear a harness with the lanyard attached to the boom or basket anchor, not to a nearby pole or structure (1926.453(b)(2)(iii), (v)).
 - [ ] Never exceed the rated load. Set brakes and place outriggers on pads or a solid surface (1926.453(b)(2)(vi)-(vii)).
 - [ ] Scissor lifts are treated as mobile scaffolds: keep the guardrails closed and in place, and stay off soft ground, holes and slopes.
 - [ ] Keep at least 10 feet from overhead power lines, and watch for overhead beams and ceilings that can crush you against the controls.
@@ -493,7 +496,7 @@ Reviewer notes:
 - [ ] Where there is a break in elevation of 19 inches or more and no ramp, runway or hoist, provide a stairway or ladder (29 CFR 1926.1051(a)).
 - [ ] Stairways with four or more risers, or rising more than 30 inches, need at least one handrail and a stair rail along each unprotected side (1926.1052(c)(1)).
 - [ ] Do not walk on pan stairs before the pans are filled, unless they are temporarily filled with wood or other solid material up to the top of each pan (1926.1052(b)).
-- [ ] Eliminate slippery conditions such as ice, mud, water or debris before using a stairway (1926.1052(a)).
+- [ ] Eliminate slippery conditions such as ice, mud, water or debris before using a stairway (1926.1052(a)(7)).
 - [ ] Keep stairs and landings clear of tools, cords and materials. Never store anything on the steps.
 - [ ] Make sure the stairway is lit well enough to see each step, and keep one hand on the rail.
 
@@ -575,7 +578,7 @@ Reviewer notes:
 - [ ] OSHA says an attic with a full-size doorway or stair-type pull-down stairs usually is not a confined space. A crawlspace reached through a small hatch may be one.
 - [ ] Residential spaces are rarely permit-required, but they can be, for example with extreme attic heat or exposed live wiring. Fumes from spray foam, adhesives or solvents, and engine exhaust from tools near an opening, can also build up.
 - [ ] Never run gas-powered generators, saws or pumps inside or near the opening of an enclosed space: carbon monoxide has no smell.
-- [ ] A permit space needs a written permit, air testing, an attendant who stays outside, and a rescue plan before anyone enters (1926.1204, 1926.1209, 1926.1211).
+- [ ] A permit space needs a written permit, air testing, an attendant who stays outside, and a rescue plan before anyone enters (1926.1204-1926.1206, 1926.1209, 1926.1211).
 - [ ] If someone collapses inside, do not go in after them unless you are trained and equipped for rescue. Call 911 and the rescue team.
 
 Sources:

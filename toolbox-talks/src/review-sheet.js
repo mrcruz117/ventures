@@ -13,6 +13,9 @@ export const OPEN_QUESTIONS = [
   'Hand tools: OSHA 3080 (Hand and Power Tools) PDF link.',
   'Overhead power lines: the 10 ft minimum is stated for lines up to 50 kV per 1926.1408 (cranes); the talk applies it as a general rule for ladders and tools. Is that wording acceptable?',
   'Heat: the 20%-per-day acclimatization schedule is OSHA/NIOSH guidance, not a federal rule (talk says "a common schedule"). State heat rules (CA, WA, OR) are mentioned without detail.',
+  'Fire prevention: 1926.152(a)(1) paragraph numbering for "only approved containers" (may have shifted in the 2018 Standards Improvement revision).',
+  'Confined spaces: OSHA guidance that an attic with a full-size doorway or stair-type pull-down stairs is usually not a confined space (general position confirmed; the pull-down detail is not).',
+  'Struck-by: the "secured seat" rule is cited as 1926.601(b) because sources disagree on the sub-paragraph ((b)(6) vs (b)(8)).',
   'Spanish: regional terms (mayordomo, cimbra, varilla, troca) and overall reading level for crews.',
 ];
 

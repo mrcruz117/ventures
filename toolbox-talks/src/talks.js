@@ -47,7 +47,7 @@ export const TALKS = [
       points: [
         'Inspect the ladder before use. Broken rungs, bent rails or missing feet: tag it "Do Not Use" and remove it from service (29 CFR 1926.1053(b)(15)-(16)).',
         'Set an extension ladder at a 4-to-1 angle: one foot out at the base for every four feet of height to the top support (1926.1053(b)(5)(i)).',
-        'When climbing to a roof or landing, the rails must extend at least 3 feet above the landing, or the ladder must be secured with a grab rail (1926.1053(b)(1)).',
+        'When climbing to a roof or landing, the rails must extend at least 3 feet above the landing. If that is not possible, secure the top to a rigid support and provide a grab rail (1926.1053(b)(1)).',
         'Face the ladder and keep at least one hand on it while going up or down. Do not carry anything that could make you lose balance (1926.1053(b)(21)-(22)).',
         'Never stand on the top step or top cap of a stepladder (1926.1053(b)(13)). Use ladders only for what they were designed for: no leaning a closed stepladder against a wall (1926.1053(b)(4)).',
         'Near exposed energized electrical equipment, use only ladders with nonconductive side rails (fiberglass) (1926.1053(b)(12)).',
@@ -66,7 +66,7 @@ export const TALKS = [
       points: [
         'Inspeccione la escalera antes de usarla. Si tiene peldaños rotos, rieles doblados o le faltan las patas: márquela "No usar" y sáquela de servicio (29 CFR 1926.1053(b)(15)-(16)).',
         'Coloque la escalera de extensión en ángulo 4 a 1: un pie de separación en la base por cada cuatro pies de altura hasta el punto de apoyo (1926.1053(b)(5)(i)).',
-        'Al subir a un techo o descanso, los rieles deben sobresalir al menos 3 pies por encima del descanso, o la escalera debe estar asegurada con un pasamanos (1926.1053(b)(1)).',
+        'Al subir a un techo o descanso, los rieles deben sobresalir al menos 3 pies por encima del descanso. Si no se puede, asegure la parte de arriba a un soporte rígido y ponga un pasamanos para agarrarse (1926.1053(b)(1)).',
         'Suba y baje mirando hacia la escalera y con al menos una mano agarrada. No cargue nada que le pueda hacer perder el equilibrio (1926.1053(b)(21)-(22)).',
         'Nunca se pare en el último escalón ni en la tapa superior de una escalera de tijera (1926.1053(b)(13)). Use las escaleras solo para lo que fueron diseñadas: no recargue una escalera de tijera cerrada contra la pared (1926.1053(b)(4)).',
         'Cerca de equipo eléctrico energizado y expuesto, use solo escaleras con rieles no conductores (fibra de vidrio) (1926.1053(b)(12)).',
@@ -98,7 +98,7 @@ export const TALKS = [
         'Holes (including skylights) 6 feet or more above a lower level need covers, guardrails or fall arrest (1926.501(b)(4)).',
         'Hole covers must hold at least twice the weight of workers, equipment and materials on them, be secured so they cannot move, and be marked "HOLE" or "COVER" (1926.502(i)).',
         'Guardrail top rails must be 42 inches (plus or minus 3 inches) above the walking surface and withstand 200 pounds of force (1926.502(b)(1), (b)(3)).',
-        'With a personal fall arrest system, rig it so you cannot free fall more than 6 feet or hit the lower level. Anchors must hold 5,000 pounds per worker or be designed by a qualified person (1926.502(d)(15)-(16)).',
+        'With a personal fall arrest system, rig it so you cannot free fall more than 6 feet or hit the lower level. Anchors must hold 5,000 pounds per worker, or be part of a complete system with a safety factor of at least two, designed, installed and used under the supervision of a qualified person (1926.502(d)(15)-(16)).',
         'Inspect harness, lanyard and connectors before each use. Remove any gear that has arrested a fall or shows damage (1926.502(d)(19)-(21)).',
         'Everyone exposed to fall hazards must be trained by a competent person to recognize them and use the systems in use (1926.503).',
       ],
@@ -117,8 +117,8 @@ export const TALKS = [
         'Los huecos (incluyendo tragaluces) a 6 pies o más sobre un nivel inferior necesitan tapas, barandales o sistema de detención de caídas (1926.501(b)(4)).',
         'Las tapas de huecos deben aguantar al menos el doble del peso de los trabajadores, equipo y materiales encima, estar aseguradas para que no se muevan y estar marcadas "HOLE" o "COVER" (1926.502(i)).',
         'El riel superior del barandal debe estar a 42 pulgadas (más o menos 3 pulgadas) sobre la superficie y aguantar 200 libras de fuerza (1926.502(b)(1), (b)(3)).',
-        'Con un sistema personal de detención de caídas, instálelo para que no pueda caer libremente más de 6 pies ni golpear el nivel inferior. Los anclajes deben aguantar 5,000 libras por trabajador o ser diseñados por una persona calificada (1926.502(d)(15)-(16)).',
-        'Inspeccione el arnés, la línea de vida y los conectores antes de cada uso. Saque de servicio todo equipo que haya detenido una caída o que esté dañado (1926.502(d)(19)-(21)).',
+        'Con un sistema personal de detención de caídas, instálelo para que no pueda caer libremente más de 6 pies ni golpear el nivel inferior. Los anclajes deben aguantar 5,000 libras por trabajador, o ser parte de un sistema completo con un factor de seguridad de al menos dos, diseñado, instalado y usado bajo la supervisión de una persona calificada (1926.502(d)(15)-(16)).',
+        'Inspeccione el arnés, la eslinga (cabo de amarre) y los conectores antes de cada uso. Saque de servicio todo equipo que haya detenido una caída o que esté dañado (1926.502(d)(19)-(21)).',
         'Todos los expuestos a peligros de caída deben recibir capacitación de una persona competente para reconocerlos y usar los sistemas de protección (1926.503).',
       ],
       questions: [
@@ -238,10 +238,10 @@ export const TALKS = [
     activities: ['trenching'],
     en: {
       title: 'Trenching and Excavation',
-      summary: 'One cubic yard of soil can weigh as much as a car. Never enter an unprotected trench 5 feet or deeper.',
+      summary: 'One cubic yard of soil can weigh as much as a car. Never enter an unprotected trench 5 feet or deeper, and protect shallower ones too if there is any sign of a cave-in.',
       why: 'Trench collapses kill workers every year, and they happen without warning. Protective systems and daily inspections prevent them.',
       points: [
-        'Trenches 5 feet deep or more need a protective system (sloping, shoring or a trench box) unless the excavation is entirely in stable rock. Trenches 20 feet or deeper need a system designed by a registered professional engineer (29 CFR 1926.652(a)(1), (b), (c)).',
+        'Trenches 5 feet deep or more need a protective system (sloping, shoring or a trench box) unless the excavation is entirely in stable rock. Shallower trenches also need protection if a competent person sees any sign of a possible cave-in. Trenches 20 feet or deeper need a system designed by a registered professional engineer (29 CFR 1926.652(a)(1), (b), (c)).',
         'Before digging, find underground utilities: call 811 and wait for the marks (1926.651(b)(1)).',
         'Trenches 4 feet or deeper need a ladder, stairway or ramp within 25 feet of lateral travel for every worker (1926.651(c)(2)).',
         'Keep spoil piles and equipment at least 2 feet back from the edge (1926.651(j)(2)).',
@@ -257,10 +257,10 @@ export const TALKS = [
     },
     es: {
       title: 'Zanjas y excavaciones',
-      summary: 'Una yarda cúbica de tierra puede pesar tanto como un carro. Nunca entre a una zanja sin protección de 5 pies o más de profundidad.',
+      summary: 'Una yarda cúbica de tierra puede pesar tanto como un carro. Nunca entre a una zanja sin protección de 5 pies o más de profundidad, y proteja también las menos profundas si hay cualquier señal de derrumbe.',
       why: 'Los derrumbes de zanjas matan trabajadores cada año y ocurren sin aviso. Los sistemas de protección y las inspecciones diarias los evitan.',
       points: [
-        'Las zanjas de 5 pies o más de profundidad necesitan un sistema de protección (taludes, apuntalamiento o caja de zanja), a menos que la excavación sea completamente en roca estable. Las de 20 pies o más necesitan un sistema diseñado por un ingeniero profesional registrado (29 CFR 1926.652(a)(1), (b), (c)).',
+        'Las zanjas de 5 pies o más de profundidad necesitan un sistema de protección (taludes, apuntalamiento o caja de zanja), a menos que la excavación sea completamente en roca estable. Las zanjas menos profundas también necesitan protección si una persona competente ve cualquier señal de un posible derrumbe. Las de 20 pies o más necesitan un sistema diseñado por un ingeniero profesional registrado (29 CFR 1926.652(a)(1), (b), (c)).',
         'Antes de excavar, ubique los servicios subterráneos: llame al 811 y espere las marcas (1926.651(b)(1)).',
         'Las zanjas de 4 pies o más necesitan una escalera, escalinata o rampa a no más de 25 pies de recorrido lateral de cada trabajador (1926.651(c)(2)).',
         'Mantenga la tierra excavada y el equipo al menos a 2 pies del borde (1926.651(j)(2)).',
@@ -344,7 +344,7 @@ export const TALKS = [
         'Assume every overhead line is energized until the utility confirms it is de-energized and grounded.',
         'Keep equipment and anything you are holding at least 10 feet from lines up to 50 kV, and farther for higher voltages (29 CFR 1926.1408 for cranes and derricks; OSHA uses 10 feet as the general minimum).',
         'Look up before you raise a ladder, mast, boom or dump bed. Carry ladders horizontally near lines.',
-        'Use a dedicated spotter when equipment works near lines (one of the required precautions in 1926.1408(b)(4)).',
+        'Use a dedicated spotter when equipment works near lines; a spotter is one of the options OSHA allows for cranes under 1926.1408(b)(4).',
         'Use nonconductive (fiberglass) ladders when work could bring you near energized parts (1926.1053(b)(12)).',
         'If a vehicle contacts a line, stay inside unless there is fire. If you must get out, jump clear with feet together and shuffle away; never touch the vehicle and the ground at the same time.',
       ],
@@ -362,7 +362,7 @@ export const TALKS = [
         'Suponga que todas las líneas aéreas tienen corriente hasta que la compañía eléctrica confirme que están desenergizadas y aterrizadas.',
         'Mantenga el equipo y todo lo que tenga en las manos al menos a 10 pies de líneas de hasta 50 kV, y más lejos para voltajes mayores (29 CFR 1926.1408 para grúas; OSHA usa 10 pies como mínimo general).',
         'Mire hacia arriba antes de levantar una escalera, mástil, pluma o caja de volteo. Cargue las escaleras en forma horizontal cerca de las líneas.',
-        'Use un observador dedicado cuando el equipo trabaje cerca de las líneas (una de las precauciones requeridas en 1926.1408(b)(4)).',
+        'Use un observador dedicado cuando el equipo trabaje cerca de las líneas; el observador es una de las opciones que OSHA permite para grúas según 1926.1408(b)(4).',
         'Use escaleras no conductoras (fibra de vidrio) cuando el trabajo lo pueda acercar a partes energizadas (1926.1053(b)(12)).',
         'Si un vehículo toca una línea, quédese adentro a menos que haya fuego. Si tiene que salir, salte lejos con los pies juntos y aléjese arrastrando los pies; nunca toque el vehículo y el suelo al mismo tiempo.',
       ],
@@ -417,7 +417,7 @@ export const TALKS = [
       ],
       questions: [
         '¿Dónde están el agua y la sombra hoy en esta obra?',
-        '¿Quién es nuevo en el equipo o acaba de regresar de vacaciones?',
+        '¿Quién es nuevo en el equipo o acaba de regresar después de un tiempo fuera?',
         '¿Qué dirección le damos al 911 para esta obra?',
       ],
     },
@@ -537,7 +537,7 @@ export const TALKS = [
         'Never walk behind a backing vehicle or inside the swing radius of an excavator or crane.',
         'Make eye contact with the operator before you walk near a machine. If you can\'t see the operator\'s face, they can\'t see you.',
         'Wear high-visibility vests or clothing when you are exposed to traffic or equipment.',
-        'Do not ride on equipment unless there is a seat for you (1926.601, 1926.602 safe operating practices).',
+        'Do not ride on equipment or in a vehicle unless there is a secured seat for you (1926.601(b)).',
         'Never work under a suspended load (1926.1425).',
       ],
       questions: [
@@ -556,7 +556,7 @@ export const TALKS = [
         'Nunca camine detrás de un vehículo en reversa ni dentro del radio de giro de una excavadora o grúa.',
         'Haga contacto visual con el operador antes de acercarse a una máquina. Si usted no ve la cara del operador, él no lo ve a usted.',
         'Use chalecos o ropa de alta visibilidad cuando esté expuesto al tráfico o a maquinaria.',
-        'No se suba a la maquinaria a menos que haya un asiento para usted (1926.601, 1926.602 prácticas seguras de operación).',
+        'No se suba a la maquinaria ni a un vehículo a menos que haya un asiento asegurado para usted (1926.601(b)).',
         'Nunca trabaje debajo de una carga suspendida (1926.1425).',
       ],
       questions: [

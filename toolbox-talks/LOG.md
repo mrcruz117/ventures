@@ -1,5 +1,24 @@
 # Log (newest first)
 
+## 2026-12-12 — Iteration 17: independent accuracy review, reviewer checklist
+
+Shipped
+- `REVIEW.md`: generated checklist for the human safety reviewer (every point with its citation as a tick box, sources, notes space) with 11 open questions at the top. `src/review-sheet.js` regenerates it; a test fails if it is stale.
+- An independent review agent read all 29 talks (EN + ES). It found the library largely accurate and flagged fixes, all applied in both languages:
+  - Trenching: trenches under 5 ft also need protection if a competent person sees signs of a possible cave-in (1926.652(a)(1)(ii)); the old wording implied they never do. Summary updated too.
+  - Ladders: when the 3 ft extension isn't possible, secure the top to a rigid support and provide a grab rail (1926.1053(b)(1)); the old wording was incomplete.
+  - Power lines: a dedicated spotter is one of the options under 1926.1408(b)(4) for cranes, not "required".
+  - Aerial lifts: "not to a nearby pole or structure" cited to 1926.453(b)(2)(iii).
+  - Fall protection: alternative anchors need a complete system with a safety factor of two under a qualified person's supervision (1926.502(d)(15)).
+  - Cold stress: call 911 right away if shivering stops or the person is confused or drowsy.
+  - Stairways cite 1926.1052(a)(7); confined-space permits cite 1926.1204–1206; struck-by seat rule cites 1926.601(b).
+  - Spanish: "lanyard" now "eslinga (cabo de amarre)" (was "línea de vida", which is a lifeline); "sosténgalos" (hold) for earplugs; "trabajo en caliente" for hot work; "después de un tiempo fuera" instead of "de vacaciones"; clearer pull-down stair wording.
+- Tests: 83 passing; e2e green.
+
+Next
+- Nothing urgent in the code. Wait for MC's conversations (LAUNCH.md) and the safety/Spanish reviews (REVIEW.md); apply their feedback when it comes.
+- Low-effort upkeep each iteration: pull, run tests + e2e, check nothing regressed.
+
 ## 2026-12-12 — Iteration 16: counter flyer
 
 Shipped
