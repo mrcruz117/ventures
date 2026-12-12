@@ -1,5 +1,20 @@
 # Locate Tracker: log (newest first)
 
+## 2026-12-12: iteration 21, center links
+Shipped:
+- Center links for AK (811ak.com), AR (arkonecall.com), MT (montana811.org), NE (nebraska811.com),
+  NM (nm811.org), SD (sdonecall.com), HI (digsafelyhawaii.com), taken from search results citing
+  Kansas 811's directory of other state one-call centers. Marked in code as such.
+- Still no confirmed link: AL (alabama811.com seen only as a guess), WV (wv811.com vs Miss Utility
+  of WV; sources conflict).
+- Positive-response search for KY/LA/IA/KS returned nothing state-specific.
+- Tests: 43 unit/server, 88 Playwright checks, all passing.
+
+Next:
+- Rule research is close to what search excerpts can give. Highest value now is MC's part:
+  official-text verification (NEEDS-YOU #1) and real-crew conversations (LAUNCH.md).
+- Meanwhile: positive response / renewal for remaining states one at a time; product polish.
+
 ## 2026-12-12: iteration 20, MD SC OK NV
 Shipped:
 - MD renewal: expired tickets are locked (no updates or discrepancy reports); new ticket before 12

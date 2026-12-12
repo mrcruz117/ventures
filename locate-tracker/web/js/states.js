@@ -1466,7 +1466,7 @@ export const STATES = {
     name: 'Arkansas',
     slug: 'arkansas',
     center: 'Arkansas 811',
-    centerUrl: null,
+    centerUrl: 'https://www.arkonecall.com/', // per Kansas 811's directory of state one-call centers
     tz: 'America/Chicago',
     holidays: CAUTIOUS_HOLIDAYS,
     wait: {
@@ -1576,7 +1576,7 @@ export const STATES = {
     name: 'New Mexico',
     slug: 'new-mexico',
     center: 'New Mexico 811',
-    centerUrl: null,
+    centerUrl: 'https://www.nm811.org/', // per Kansas 811's directory of state one-call centers
     tz: 'America/Denver',
     holidays: CAUTIOUS_HOLIDAYS,
     wait: {
@@ -1611,7 +1611,7 @@ export const STATES = {
     name: 'Nebraska',
     slug: 'nebraska',
     center: 'Nebraska 811',
-    centerUrl: null,
+    centerUrl: 'https://nebraska811.com/', // per Kansas 811's directory of state one-call centers
     tz: 'America/Chicago',
     holidays: CAUTIOUS_HOLIDAYS,
     wait: {
@@ -1763,7 +1763,7 @@ export const STATES = {
     name: 'Montana',
     slug: 'montana',
     center: 'Montana 811',
-    centerUrl: null,
+    centerUrl: 'https://www.montana811.org/', // per Kansas 811's directory of state one-call centers
     tz: 'America/Denver',
     holidays: CAUTIOUS_HOLIDAYS,
     wait: {
@@ -1961,7 +1961,7 @@ export const STATES = {
     name: 'South Dakota',
     slug: 'south-dakota',
     center: 'South Dakota 811',
-    centerUrl: null,
+    centerUrl: 'https://www.sdonecall.com/', // per Kansas 811's directory of state one-call centers
     tz: 'America/Chicago',
     holidays: CAUTIOUS_HOLIDAYS,
     wait: {
@@ -2061,7 +2061,7 @@ export const STATES = {
     name: 'Alaska',
     slug: 'alaska',
     center: 'Alaska Digline (811)',
-    centerUrl: null,
+    centerUrl: 'https://811ak.com/', // per Kansas 811's directory of state one-call centers
     tz: 'America/Anchorage',
     holidays: CAUTIOUS_HOLIDAYS,
     wait: {
@@ -2094,7 +2094,7 @@ export const STATES = {
     name: 'Hawaii',
     slug: 'hawaii',
     center: 'Hawaii One Call Center',
-    centerUrl: null,
+    centerUrl: 'https://www.digsafelyhawaii.com/', // per Kansas 811's directory of state one-call centers
     tz: 'Pacific/Honolulu',
     holidays: CAUTIOUS_HOLIDAYS,
     wait: {
