@@ -14,3 +14,5 @@ its own cloud session/branch; the strongest gets doubled down on once real users
 
 Each venture keeps PLAN.md, LOG.md (what shipped, what's next) and NEEDS-YOU.md (money, accounts,
 talking to people: the owner's part).
+
+To choose between them, read `COMPARE.md`; to start selling one, its `LAUNCH.md`.

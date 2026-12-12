@@ -1,5 +1,8 @@
 # Needs you (all ventures)
 
+**Start here:** `COMPARE.md` puts the five side by side with a recommendation. Each venture's
+`LAUNCH.md` has message drafts and an interview script.
+
 Each venture has its own NEEDS-YOU.md with details. These unblock the most, across all five.
 
 1. **Allow official sources in the cloud environment.** Every venture is fact-checking laws and
