@@ -49,7 +49,8 @@ header/footer). The built files in `web/` are committed.
 - `src/app.js`: HTTP routes (accounts/users/invites, vendors, certificates, documents, projects,
   chase list, upload links, Stripe), rate limits, static serving with CSP
 - `src/db.js`: SQLite schema + additive migrations (run at startup)
-- `src/extract.js`: PDF text layer + form fields -> positioned lines -> certificate fields
+- `web/js/fields.js`: PDF text layer + form fields -> positioned lines -> certificate fields (shared
+  by server and browser); `src/extract.js` (server) and `web/js/pdf-browser.js` (free checker) open PDFs
 - `src/ai.js`: optional AI extraction (structured output), normalization and merge
 - `src/csv.js`: CSV parsing and vendor import mapping
 - `src/stripe.js`: Checkout, billing portal, webhook signature, cancel on delete

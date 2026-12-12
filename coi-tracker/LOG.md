@@ -1,5 +1,19 @@
 # Log (newest first)
 
+## 2026-12-12 · Iteration 29: free checker reads PDFs in the browser
+
+- No new input from MC.
+- Free COI checker now reads the PDF locally with pdf.js; the file is not uploaded. Falls back to
+  the server reader (read in memory, not stored) if the browser can't. e2e asserts no request to
+  /api/extract on the happy path.
+- Extraction logic moved to web/js/fields.js and shared by server (src/extract.js) and browser
+  (web/js/pdf-browser.js), so both read certificates identically.
+- pdf.js browser build + worker served from our origin at /vendor/pdfjs/ (allowlist of two files),
+  so CSP stays script-src 'self'.
+- Checker copy and draft privacy policy updated; local reads counted as an aggregate
+  `checker_local` metric (no data sent).
+- Tests: 59 unit/API + e2e; all passing.
+
 ## 2026-12-12 · Iteration 28: full-form fixture
 
 - No new input from MC.

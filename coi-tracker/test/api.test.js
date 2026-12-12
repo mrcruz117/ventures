@@ -595,3 +595,16 @@ test('robustness: malformed cookies and URLs do not break requests', async () =>
     assert.equal((await fetch(base + '/..%2f..%2fpackage.json')).status, 403);
   } finally { close(); }
 });
+
+test('pdf.js browser build is served from our origin, nothing else from node_modules', async () => {
+  const { call, close } = await start();
+  try {
+    const r = await call('GET', '/vendor/pdfjs/pdf.min.mjs');
+    assert.equal(r.status, 200);
+    assert.match(r.headers.get('content-type'), /javascript/);
+    assert.equal((await call('GET', '/vendor/pdfjs/pdf.worker.min.mjs')).status, 200);
+    assert.equal((await call('GET', '/vendor/pdfjs/../package.json')).status, 404);
+    assert.equal((await call('GET', '/vendor/pdfjs/pdf.mjs.map')).status, 404);
+    assert.equal((await call('POST', '/api/ping/checker-local')).status, 200);
+  } finally { close(); }
+});

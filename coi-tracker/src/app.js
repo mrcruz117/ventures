@@ -166,6 +166,7 @@ export function createApp({ db, today = () => new Date().toISOString().slice(0, 
     if (!ok) throw new HttpError(503, 'database unavailable');
     return { ok: true };
   });
+  route('POST', '/api/ping/checker-local', false, () => { bump('checker_local'); return { ok: true }; });
   route('GET', '/api/config', false, () => ({ billing: stripeEnabled(), ai: aiEnabled(), freeVendors: FREE_VENDORS }));
 
   route('POST', '/api/signup', false, async (req, res) => {
@@ -673,7 +674,16 @@ export function createApp({ db, today = () => new Date().toISOString().slice(0, 
     return { received: true };
   });
 
+  // pdf.js browser build for in-browser PDF reading (free checker), served from our own origin.
+  const PDFJS_DIR = path.resolve(WEB, '..', 'node_modules', 'pdfjs-dist', 'build');
+  const PDFJS_FILES = new Set(['pdf.min.mjs', 'pdf.worker.min.mjs']);
+  function servePdfjs(res, name) {
+    if (!PDFJS_FILES.has(name) || !fs.existsSync(path.join(PDFJS_DIR, name))) { res.writeHead(404); return res.end(); }
+    res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'public, max-age=86400' });
+    fs.createReadStream(path.join(PDFJS_DIR, name)).pipe(res);
+  }
   function serveStatic(req, res, pathname) {
+    if (pathname.startsWith('/vendor/pdfjs/')) return servePdfjs(res, pathname.slice('/vendor/pdfjs/'.length));
     let p;
     try { p = decodeURIComponent(pathname); } catch { res.writeHead(400); return res.end('Bad request'); }
     if (/^\/u\/[\w-]+$/.test(p)) p = '/upload.html';

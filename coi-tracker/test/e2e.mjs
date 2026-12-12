@@ -37,13 +37,17 @@ for (const [label, viewport] of [['desktop', { width: 1280, height: 900 }], ['ph
     if (p === '/') { await page.waitForLoadState('load'); check(await page.$$eval('img.shot', imgs => imgs.every(i => i.complete && i.naturalWidth > 0)), `${label}: landing screenshots load`); } await shot(p === '/' ? 'home' : 'guide');
   }
 
-  // Free checker: upload a short-limits certificate
+  // Free checker: upload a short-limits certificate (read in the browser; no request to /api/extract)
+  let serverExtract = 0;
+  page.on('request', r => { if (r.url().endsWith('/api/extract')) serverExtract++; });
   await page.goto(base + '/tools/coi-checker');
   await page.setInputFiles('#file', fx('low-limits.pdf'));
   await page.waitForSelector('#out .pill');
   check((await page.textContent('#out .pill')).includes('Non-compliant'), `${label}: checker flags low limits`);
+  check((await page.textContent('#upMsg')).includes('in your browser'), `${label}: checker read the PDF locally`);
   check((await page.textContent('#out')).includes('$500,000; you require $1,000,000'), `${label}: checker explains shortfall`);
   check(await page.isVisible('#letter'), `${label}: checker drafts email`);
+  check(serverExtract === 0, `${label}: checker did not upload the PDF`);
   await noHScroll('checker'); await shot('checker');
 
   // Letter generator

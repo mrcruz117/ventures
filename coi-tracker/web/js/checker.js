@@ -40,18 +40,32 @@ function run() {
 document.querySelectorAll('input').forEach(el => el.addEventListener('input', run));
 document.querySelectorAll('input[type=checkbox]').forEach(el => el.addEventListener('change', run));
 
+async function readLocally(file) {
+  try {
+    const { extractInBrowser } = await import('./pdf-browser.js');
+    const d = await extractInBrowser(file);
+    if (d.error) return null;
+    fetch('/api/ping/checker-local', { method: 'POST' }).catch(() => {});
+    return d;
+  } catch (e) { console.warn('Local PDF reading failed, using the server instead:', e?.message || e); return null; }
+}
 async function upload(file) {
   $('#upMsg').textContent = 'Reading certificate…';
   try {
-    const res = await fetch('/api/extract', { method: 'POST', headers: { 'Content-Type': 'application/pdf' }, body: file });
-    const d = await res.json();
-    if (!res.ok) throw new Error(d.error || 'Could not read that file.');
+    let d = await readLocally(file);
+    let where = 'in your browser; the file was not uploaded';
+    if (!d) {
+      const res = await fetch('/api/extract', { method: 'POST', headers: { 'Content-Type': 'application/pdf' }, body: file });
+      d = await res.json();
+      if (!res.ok) throw new Error(d.error || 'Could not read that file.');
+      where = 'on our server; the file was not stored';
+    }
     for (const [k, t] of FIELDS) {
       const el = $('#c_' + k);
       if (t === 'bool') el.checked = d.fields[k] === true; else el.value = d.fields[k] ?? '';
     }
     const n = Object.values(d.fields).filter(v => v !== false).length;
-    $('#upMsg').textContent = n > 1 ? `Read ${n} fields from ${file.name}. Check them against the PDF and correct anything wrong.` : 'No readable text in this PDF (it may be a scanned image). Type the key fields in by hand.';
+    $('#upMsg').textContent = n > 1 ? `Read ${n} fields from ${file.name} (${where}). Check them against the PDF and correct anything wrong.` : 'No readable text in this PDF (it may be a scanned image). Type the key fields in by hand.';
     run();
   } catch (e) { $('#upMsg').textContent = e.message; }
 }
