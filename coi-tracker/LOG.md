@@ -1,5 +1,17 @@
 # Log (newest first)
 
+## 2026-12-12 · Iteration 23: commercial landlords segment
+
+- No new input from MC.
+- Researched tenant COI tracking: real and documented (Yardi, StrataFolio guides; BiggerPockets
+  thread "how do you track tenant insurance policies"; Seyfarth on lease certificates).
+- /for/landlords page with sources (certificate holder ≠ additional insured, tenants not
+  responding to renewal requests, check entity name and lease requirements).
+- Product: records whose type is "Tenant" get lease wording in request / renewal / fix-it emails
+  ("Your lease requires a current certificate…"). Trade field relabelled "Trade or type".
+- LAUNCH.md: landlords added as segment 4 (willingness to pay marked unverified).
+- Fixed a phone overflow on the new page caught by e2e. Tests: 55 unit/API + e2e; all passing.
+
 ## 2026-12-12 · Iteration 22: ACORD 25/27/28 guide, short-form limits
 
 - No new input from MC.

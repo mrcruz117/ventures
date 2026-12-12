@@ -134,7 +134,7 @@ test('webhook signature rejects stale timestamps', () => {
 test('public pages, extract endpoint and static safety', async () => {
   const { call, close } = await start();
   try {
-    for (const p of ['/', '/tools/coi-checker', '/tools/coi-request-letter', '/tools/coi-tracking-spreadsheet', '/downloads/coi-tracking-template.csv', '/guides/how-to-read-an-acord-25', '/guides/certificate-holder-vs-additional-insured', '/guides/waiver-of-subrogation', '/guides/coi-expiration-tracking', '/guides/primary-and-non-contributory', '/guides/acord-25-vs-27-vs-28', '/for/property-managers', '/privacy', '/terms', '/img/dashboard.jpg', '/app/', '/sitemap.xml', '/robots.txt']) {
+    for (const p of ['/', '/tools/coi-checker', '/tools/coi-request-letter', '/tools/coi-tracking-spreadsheet', '/downloads/coi-tracking-template.csv', '/guides/how-to-read-an-acord-25', '/guides/certificate-holder-vs-additional-insured', '/guides/waiver-of-subrogation', '/guides/coi-expiration-tracking', '/guides/primary-and-non-contributory', '/guides/acord-25-vs-27-vs-28', '/for/property-managers', '/for/landlords', '/privacy', '/terms', '/img/dashboard.jpg', '/app/', '/sitemap.xml', '/robots.txt']) {
       assert.equal((await call('GET', p)).status, 200, p);
     }
     assert.equal((await call('GET', '/img/dashboard.jpg')).headers.get('content-type'), 'image/jpeg');

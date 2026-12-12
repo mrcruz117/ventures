@@ -22,18 +22,21 @@ export function draftEmail(kind, o) {
   const holder = o.holderName || company;
   const hi = `Hi ${o.contactName || o.vendorName || 'there'},`;
   const proj = o.project ? ` for ${o.project}` : '';
+  const lease = o.context === 'lease';
   const due = o.dueDate ? ` by ${o.dueDate}` : ' before your next scheduled work';
   const reqs = requirementLines(o.req);
   let subject, intro;
   if (kind === 'renewal') {
     subject = `Updated certificate of insurance needed${o.vendorName ? ' - ' + o.vendorName : ''}`;
-    intro = `Our records show the certificate of insurance we have on file for ${o.vendorName || 'you'} has expired or is about to expire. Please ask your insurance agent to send us an updated certificate${due}.`;
+    intro = `Our records show the certificate of insurance we have on file for ${o.vendorName || 'you'} has expired or is about to expire.${lease ? ' Your lease requires a current certificate on file.' : ''} Please ask your insurance agent to send us an updated certificate${due}.`;
   } else if (kind === 'deficiency') {
     subject = `Certificate of insurance needs changes${o.vendorName ? ' - ' + o.vendorName : ''}`;
-    intro = `Thanks for sending your certificate of insurance. It doesn't yet meet the requirements${proj}. Please ask your insurance agent to send a revised certificate${due}.`;
+    intro = `Thanks for sending your certificate of insurance. It doesn't yet meet the requirements${lease ? ' in your lease' : proj}. Please ask your insurance agent to send a revised certificate${due}.`;
   } else {
     subject = `Certificate of insurance request${o.vendorName ? ' - ' + o.vendorName : ''}`;
-    intro = `Before work starts${proj}, we need a current certificate of insurance on file. Please ask your insurance agent to send one${due}.`;
+    intro = lease
+      ? `Your lease requires a current certificate of insurance on file with us. Please ask your insurance agent to send one${due}.`
+      : `Before work starts${proj}, we need a current certificate of insurance on file. Please ask your insurance agent to send one${due}.`;
   }
   const lines = [hi, '', intro, ''];
   if (o.issues && o.issues.length) {

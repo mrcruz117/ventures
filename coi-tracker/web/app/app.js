@@ -482,7 +482,7 @@ async function openLetter(kind) {
 function fillLetter() {
   const v = current;
   const issues = v.issues.filter(i => i.level !== 'note').map(i => i.msg);
-  const d = draftEmail($('#l_kind').value, { uploadUrl: v.uploadUrl, vendorName: v.name, contactName: v.contact, company: me.company, holderName: me.company, issues: $('#l_kind').value === 'request' ? [] : issues, req: v.requirements || me.requirements });
+  const d = draftEmail($('#l_kind').value, { uploadUrl: v.uploadUrl, vendorName: v.name, contactName: v.contact, company: me.company, holderName: me.company, issues: $('#l_kind').value === 'request' ? [] : issues, req: v.requirements || me.requirements, context: /tenant/i.test(v.trade || '') ? 'lease' : undefined });
   $('#l_subject').value = d.subject; $('#l_body').value = d.body; syncMailto();
 }
 function syncMailto() { $('#l_mailto').href = mailtoLink(current.email, { subject: $('#l_subject').value, body: $('#l_body').value }); }
@@ -498,7 +498,7 @@ $('#l_copy').onclick = async () => { markRequested(current); await navigator.cli
 const cdlg = $('#chaseDlg');
 let chase = [];
 const kindFor = v => v.status === 'missing' ? 'request' : (v.status === 'expired' || v.status === 'expiring') ? 'renewal' : 'deficiency';
-const draftFor = v => draftEmail(kindFor(v), { uploadUrl: v.uploadUrl, vendorName: v.name, contactName: v.contact, company: me.company, holderName: me.company, issues: v.status === 'missing' ? [] : v.issues.filter(i => i.level !== 'note').map(i => i.msg), req: v.requirements || me.requirements });
+const draftFor = v => draftEmail(kindFor(v), { uploadUrl: v.uploadUrl, vendorName: v.name, contactName: v.contact, company: me.company, holderName: me.company, issues: v.status === 'missing' ? [] : v.issues.filter(i => i.level !== 'note').map(i => i.msg), req: v.requirements || me.requirements, context: /tenant/i.test(v.trade || '') ? 'lease' : undefined });
 $('#openChase').onclick = async () => {
   chase = (await api('/api/chase')).vendors;
   $('#chaseIntro').textContent = chase.length ? `${chase.length} vendor${chase.length === 1 ? ' needs' : 's need'} a certificate request. Each email lists what's wrong and includes their upload link.` : 'Nobody to chase right now. Every vendor shows a compliant certificate.';

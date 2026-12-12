@@ -25,6 +25,11 @@ no one whose job that is:
 3. **Facilities managers at small organizations** (churches, schools, nonprofits) hiring
    contractors occasionally. Lower priority: fewer vendors, less pain.
 
+4. **Small commercial landlords** tracking tenants' certificates against lease requirements.
+   It's a documented chore (property software vendors write about it, and landlords ask how to do
+   it in forums) **(unverified: whether small landlords would pay $29/month for it; ask)**.
+   Page: /for/landlords.
+
 Not the target: large GCs and portfolios with hundreds of vendors and a risk manager. They buy
 myCOI, TrustLayer, Jones or Billy after a demo (see PLAN.md for what's public about their pricing).
 

@@ -80,3 +80,11 @@ test('old certificate gets a note; future effective date flags expiring', () => 
   assert.equal(f.status, 'expiring');
   assert.ok(f.issues.some(i => /doesn't start until 01\/15\/2027/.test(i.msg)));
 });
+
+test('tenant (lease) wording in drafted emails', () => {
+  const r = draftEmail('request', { vendorName: 'Corner Cafe', context: 'lease' });
+  assert.match(r.body, /Your lease requires a current certificate/);
+  assert.doesNotMatch(r.body, /Before work starts/);
+  assert.match(draftEmail('deficiency', { context: 'lease' }).body, /requirements in your lease/);
+  assert.match(draftEmail('request', {}).body, /Before work starts/);
+});
