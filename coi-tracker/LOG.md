@@ -1,5 +1,22 @@
 # Log (newest first)
 
+## 2026-12-12 · Iteration 15: bulk actions, vendor merge
+
+Shipped
+- Dashboard selection: a checkbox per vendor plus "Select all" (works on phones too). Bulk bar:
+  assign to a project (or back to company default), copy request emails for the selected
+  vendors that need one (marks them requested), delete, clear.
+- Merge duplicates: in a vendor's dialog, pick the duplicate; its certificates, documents and
+  activity move over, missing contact/email/trade/project are filled, notes combined, duplicate
+  deleted, "Merged duplicate" logged. Useful after CSV imports.
+- Tests: 46 unit/API + e2e (desktop/390px) incl. select-all and bulk copy; all passing.
+
+Next
+- Suggest likely duplicates automatically (same normalized name / email) with a one-click merge.
+- Keyboard shortcuts on the dashboard ("/" search, "n" new vendor) — small polish.
+- Real ACORD 25 samples (NEEDS-YOU #1); outreach plan in LAUNCH.md. Product is feature-complete
+  enough for first users; the bottleneck is MC's outreach, not code.
+
 ## 2026-12-12 · Iteration 14: data retention, structured data, fresh screenshots
 
 Shipped
@@ -14,7 +31,6 @@ Shipped
 - Tests: 45 unit/API + e2e (desktop/390px); all passing.
 
 Next
-- Mention retention in the draft privacy policy.
 - Bulk actions on the dashboard (select vendors → assign project / copy requests / delete).
 - Vendor merge (duplicate vendor names from imports).
 - Real ACORD 25 samples (NEEDS-YOU #1); outreach plan in LAUNCH.md.

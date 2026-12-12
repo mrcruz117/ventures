@@ -128,6 +128,13 @@ for (const [label, viewport] of [['desktop', { width: 1280, height: 900 }], ['ph
   check((await page.textContent('#banner')).includes('Added 2 vendors'), `${label}: CSV import adds vendors`);
   await page.waitForFunction(() => document.querySelectorAll('#vbody tr').length === 3);
   check(true, `${label}: imported vendors listed`);
+  await page.check('#selAll');
+  await page.waitForSelector('#bulkBar:not(.hidden)');
+  check((await page.textContent('#bulkCount')).includes('3 selected'), `${label}: select all selects visible vendors`);
+  await page.click('#bulkCopy');
+  await page.waitForFunction(() => /Copied \d email/.test(document.querySelector('#bulkMsg')?.textContent || '') || document.querySelectorAll('#vbody tr').length);
+  await page.click('#bulkClear');
+  check(await page.isHidden('#bulkBar'), `${label}: bulk bar clears`);
   await noHScroll('dashboard'); await shot('dashboard');
   await page.click('#openChase');
   await page.waitForSelector('#chaseDlg[open]');

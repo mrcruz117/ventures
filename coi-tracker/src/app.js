@@ -377,6 +377,43 @@ export function createApp({ db, today = () => new Date().toISOString().slice(0, 
     db.prepare('UPDATE vendors SET name=?, contact=?, email=?, trade=?, notes=?, project_id=? WHERE id=?').run(v.name, v.contact, v.email, v.trade, v.notes, v.project_id, Number(p.id));
     return vendorView(getVendor(p.id, acct), acct);
   });
+  route('POST', '/api/vendors/bulk', true, async (req, res, acct) => {
+    const { ids, action, project_id } = await readJson(req);
+    const list = (Array.isArray(ids) ? ids : []).slice(0, 1000).map(Number).filter(Number.isInteger);
+    const mine = list.filter(id => q.vendor.get(id, acct.id));
+    if (!mine.length) throw new HttpError(400, 'No vendors selected.');
+    db.exec('BEGIN');
+    try {
+      if (action === 'delete') for (const id of mine) db.prepare('DELETE FROM vendors WHERE id = ?').run(id);
+      else if (action === 'project') {
+        const pid = project_id ? Number(project_id) : null;
+        if (pid && !projectReqs.get(pid, acct.id)) throw new HttpError(400, 'Unknown project.');
+        for (const id of mine) db.prepare('UPDATE vendors SET project_id = ? WHERE id = ?').run(pid, id);
+      } else throw new HttpError(400, 'Unknown action.');
+      db.exec('COMMIT');
+    } catch (e) { db.exec('ROLLBACK'); throw e; }
+    return { changed: mine.length };
+  });
+  route('POST', '/api/vendors/:id/merge', true, async (req, res, acct, p) => {
+    const into = getVendor(p.id, acct);
+    const { from_id } = await readJson(req);
+    const from = getVendor(from_id, acct);
+    if (from.id === into.id) throw new HttpError(400, 'Pick a different vendor to merge.');
+    db.exec('BEGIN');
+    try {
+      for (const t of ['certs', 'docs', 'activity']) db.prepare(`UPDATE ${t} SET vendor_id = ? WHERE vendor_id = ?`).run(into.id, from.id);
+      const fill = {};
+      for (const k of ['contact', 'email', 'trade']) if (!into[k] && from[k]) fill[k] = from[k];
+      const notes = [into.notes, from.notes].filter(Boolean).join('\n');
+      db.prepare('UPDATE vendors SET contact = ?, email = ?, trade = ?, notes = ?, project_id = COALESCE(project_id, ?), last_requested = MAX(COALESCE(last_requested, \'\'), COALESCE(?, \'\')) WHERE id = ?')
+        .run(fill.contact ?? into.contact, fill.email ?? into.email, fill.trade ?? into.trade, notes.slice(0, 2000), from.project_id, from.last_requested, into.id);
+      db.prepare("UPDATE vendors SET last_requested = NULL WHERE id = ? AND last_requested = ''").run(into.id);
+      db.prepare('DELETE FROM vendors WHERE id = ?').run(from.id);
+      logAct(acct, into.id, 'merged', from.name);
+      db.exec('COMMIT');
+    } catch (e) { db.exec('ROLLBACK'); throw e; }
+    return vendorView(getVendor(into.id, acct), acct);
+  });
   route('DELETE', '/api/vendors/:id', true, (req, res, acct, p) => {
     getVendor(p.id, acct);
     db.prepare('DELETE FROM vendors WHERE id = ?').run(Number(p.id));

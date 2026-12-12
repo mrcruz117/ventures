@@ -47,15 +47,24 @@
     <div id="sampleBar"></div>
     <div id="weekly"></div>
     <div class="stats" id="stats"></div>
-    <div class="toolbar"><div style="display:flex;gap:8px;flex-wrap:wrap;flex:1"><input id="search" type="search" placeholder="Search vendors" aria-label="Search vendors" style="max-width:320px"><select id="projFilter" aria-label="Filter by project" style="max-width:240px" class="hidden"></select></div><span class="muted" id="planInfo"></span></div>
+    <div class="toolbar"><div style="display:flex;gap:8px;flex-wrap:wrap;flex:1"><input id="search" type="search" placeholder="Search vendors" aria-label="Search vendors" style="max-width:320px"><select id="projFilter" aria-label="Filter by project" style="max-width:240px" class="hidden"></select><label class="check" style="margin:0;font-weight:500"><input type="checkbox" id="selAll">Select all</label></div><span class="muted" id="planInfo"></span></div>
     <div id="empty" class="card hidden" style="text-align:center">
       <h2 style="margin-top:0">Add your first vendor</h2>
       <p class="muted">Add a subcontractor or vendor, upload the certificate of insurance PDF they sent you, and we'll check it against your requirements.</p>
       <div class="cta-row" style="justify-content:center"><button class="btn" id="addVendor2">+ Add vendor</button><button class="btn secondary" id="loadSample">Explore with sample vendors</button></div>
       <p class="hint">Already tracking subs in a spreadsheet? Use <strong>Import CSV</strong> above (<a href="/tools/coi-tracking-spreadsheet">template and column names</a>).</p>
     </div>
+    <div id="bulkBar" class="notice hidden" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
+      <strong id="bulkCount"></strong>
+      <select id="bulkProject" aria-label="Assign selected vendors to a project" style="max-width:220px"></select>
+      <button class="btn small ghost" id="bulkAssign">Assign</button>
+      <button class="btn small ghost" id="bulkCopy">Copy request emails</button>
+      <button class="btn small danger" id="bulkDelete">Delete</button>
+      <button class="btn small ghost" id="bulkClear">Clear</button>
+      <span id="bulkMsg" class="hint" role="status"></span>
+    </div>
     <table class="list" id="vtable">
-      <thead><tr><th>Vendor</th><th>Status</th><th>Next expiration</th><th>What's wrong</th><th></th></tr></thead>
+      <thead><tr><th style="width:32px"><span class="sr-only">Select</span></th><th>Vendor</th><th>Status</th><th>Next expiration</th><th>What's wrong</th><th></th></tr></thead>
       <tbody id="vbody"></tbody>
     </table>
   </section>
@@ -83,6 +92,10 @@
       <h4>Endorsements and other documents</h4>
       <p class="hint">Attach the additional insured or waiver of subrogation endorsement when your contract requires it. The certificate alone doesn't grant coverage.</p>
       <div id="docs"></div>
+      <details id="mergeBox" style="margin:8px 0"><summary style="cursor:pointer;font-weight:600">Merge a duplicate into this vendor</summary>
+        <p class="hint">Moves the other vendor's certificates, documents and activity here, fills in missing contact details, then deletes the duplicate.</p>
+        <div class="cta-row" style="align-items:end;margin:0"><div style="flex:1;min-width:200px"><label for="mergeFrom">Duplicate vendor</label><select id="mergeFrom"></select></div><button class="btn ghost small" id="mergeBtn" type="button">Merge</button></div>
+      </details>
       <div class="cta-row" style="align-items:end">
         <div style="flex:1;min-width:200px"><label for="docKind">Document type</label>
           <select id="docKind"><option value="ai">Additional insured endorsement</option><option value="wos">Waiver of subrogation endorsement</option><option value="pnc">Primary &amp; non-contributory endorsement</option><option value="other">Other document</option></select></div>

@@ -17,6 +17,7 @@ async function api(path, opts = {}) {
 }
 
 let idFilter = null;
+const selected = new Set();
 let me = null, vendors = [], projects = [], filter = 'all', projFilter = '', current = null, currentCertId = null;
 
 // ---------- auth ----------
@@ -132,13 +133,18 @@ function render() {
   $('#vbody').innerHTML = list.map(v => {
     const probs = v.issues.filter(i => i.level !== 'note');
     return `<tr>
+      <td><input type="checkbox" data-sel="${v.id}" ${selected.has(v.id) ? 'checked' : ''} aria-label="Select ${esc(v.name)}"></td>
       <td><strong>${esc(v.name)}</strong>${v.trade || v.project ? `<br><span class="muted">${esc([v.trade, v.project].filter(Boolean).join(' · '))}</span>` : ''}</td>
       <td data-label="Status"><span class="pill s-${v.status}">${STATUS_LABEL[v.status]}</span>${v.cert && !v.cert.reviewed ? `<br><span class="pill s-expiring" style="margin-top:4px">${v.cert.source === 'vendor' ? 'New upload: review' : 'Needs review'}</span>` : ''}</td>
       <td data-label="Next expiration">${fmtDate(v.nextExpiry)}${v.last_requested ? `<br><span class="hint">Requested ${fmtDate(v.last_requested)}</span>` : ''}</td>
       <td>${probs.length ? `<ul class="issues">${probs.slice(0, 3).map(i => `<li class="${i.level}">${esc(i.msg)}</li>`).join('')}${probs.length > 3 ? `<li class="note">+${probs.length - 3} more</li>` : ''}</ul>` : '<span class="muted">No problems found</span>'}</td>
       <td><button class="btn small secondary" data-open="${v.id}">Open</button></td></tr>`;
-  }).join('') || '<tr><td colspan="5" class="muted">No vendors match.</td></tr>';
+  }).join('') || '<tr><td colspan="6" class="muted">No vendors match.</td></tr>';
   $('#vbody').querySelectorAll('[data-open]').forEach(b => b.onclick = () => openVendor(Number(b.dataset.open)));
+  $('#vbody').querySelectorAll('[data-sel]').forEach(c => c.onchange = () => { c.checked ? selected.add(Number(c.dataset.sel)) : selected.delete(Number(c.dataset.sel)); renderBulk(); });
+  $('#selAll').checked = list.length > 0 && list.every(v => selected.has(v.id));
+  $('#selAll').onchange = () => { for (const v of list) $('#selAll').checked ? selected.add(v.id) : selected.delete(v.id); render(); };
+  renderBulk();
 }
 $('#search').oninput = render;
 
@@ -239,6 +245,27 @@ $('#delForm').onsubmit = async e => {
   catch (err) { $('#delMsg').textContent = err.message; }
 };
 
+// ---------- bulk actions ----------
+function renderBulk() {
+  for (const id of [...selected]) if (!vendors.some(v => v.id === id)) selected.delete(id);
+  $('#bulkBar').classList.toggle('hidden', !selected.size);
+  $('#bulkCount').textContent = `${selected.size} selected`;
+  $('#bulkProject').innerHTML = `<option value="">Company default requirements</option>${projects.map(p => `<option value="${p.id}">Project: ${esc(p.name)}</option>`).join('')}`;
+}
+const bulk = async (action, extra = {}) => { const r = await api('/api/vendors/bulk', { method: 'POST', body: { ids: [...selected], action, ...extra } }); return r.changed; };
+$('#bulkAssign').onclick = async () => { const n = await bulk('project', { project_id: $('#bulkProject').value || null }); $('#bulkMsg').textContent = `Updated ${n}.`; await loadVendors(); };
+$('#bulkDelete').onclick = async () => { if (!confirm(`Delete ${selected.size} vendor(s) and their certificates?`)) return; await bulk('delete'); selected.clear(); await loadVendors(); };
+$('#bulkClear').onclick = () => { selected.clear(); render(); };
+$('#bulkCopy').onclick = async () => {
+  const chaseList = (await api('/api/chase')).vendors.filter(v => selected.has(v.id));
+  if (!chaseList.length) { $('#bulkMsg').textContent = 'None of the selected vendors need a request.'; return; }
+  const text = chaseList.map(v => { const d = draftFor(v); return `To: ${v.email || '(no email on file)'}\nSubject: ${d.subject}\n\n${d.body}`; }).join('\n\n----------------------------------------\n\n');
+  await navigator.clipboard.writeText(text).catch(() => {});
+  for (const v of chaseList) await api(`/api/vendors/${v.id}/requested`, { method: 'POST' }).catch(() => {});
+  $('#bulkMsg').textContent = `Copied ${chaseList.length} email${chaseList.length === 1 ? '' : 's'}${chaseList.length < selected.size ? ' (the rest are compliant)' : ''}.`;
+  await loadVendors();
+};
+
 // ---------- CSV import ----------
 $('#importCsv').onclick = () => $('#csvFile').click();
 $('#csvFile').onchange = async () => {
@@ -299,8 +326,10 @@ function renderVendorStatus() {
   if (v.cert && !v.cert.reviewed) $('#vStatus').insertAdjacentHTML('beforeend', `<p class="warn-box">${v.cert.source === 'vendor' ? 'The vendor uploaded this certificate.' : 'This certificate hasn\'t been reviewed.'} Check the details against the PDF and save.</p>`);
   if ($('#editCert')) $('#editCert').onclick = () => showReview(v.cert.id, v.cert.fields, [], v.cert.method);
   $('#docs').innerHTML = v.docs?.length ? `<ul>${v.docs.map(d => `<li>${esc(d.label)}: <a href="/api/docs/${d.id}/pdf" target="_blank" rel="noopener">${esc(d.filename || 'PDF')}</a> <span class="muted">· ${esc(d.uploaded.slice(0, 10))}</span> <button class="btn ghost small" data-deldoc="${d.id}" type="button">Remove</button></li>`).join('')}</ul>` : '<p class="muted">None attached.</p>';
+  $('#mergeFrom').innerHTML = vendors.filter(o => o.id !== v.id).map(o => `<option value="${o.id}">${esc(o.name)}</option>`).join('');
+  $('#mergeBox').classList.toggle('hidden', vendors.length < 2);
   $('#docs').querySelectorAll('[data-deldoc]').forEach(b => b.onclick = async () => { if (confirm('Remove this document?')) { await api('/api/docs/' + b.dataset.deldoc, { method: 'DELETE' }); await openVendor(current.id); } });
-  const ACT = { created: 'Vendor added', cert_upload: 'Certificate uploaded', cert_manual: 'Certificate details entered by hand', cert_import: 'Certificate details imported from CSV', cert_sample: 'Sample certificate added', vendor_upload: 'Vendor uploaded a certificate', reviewed: 'Certificate reviewed', requested: 'Certificate requested', link: 'Upload link', doc_added: 'Document attached', doc_removed: 'Document removed' };
+  const ACT = { created: 'Vendor added', cert_upload: 'Certificate uploaded', cert_manual: 'Certificate details entered by hand', cert_import: 'Certificate details imported from CSV', cert_sample: 'Sample certificate added', vendor_upload: 'Vendor uploaded a certificate', reviewed: 'Certificate reviewed', requested: 'Certificate requested', link: 'Upload link', doc_added: 'Document attached', doc_removed: 'Document removed', merged: 'Merged duplicate' };
   $('#activity').innerHTML = (v.activity || []).map(a => `<li class="note">${esc(fmtDate(a.at.slice(0, 10)))} · ${esc(ACT[a.kind] || a.kind)}${a.detail ? `: ${esc(a.detail)}` : ''}${a.by_email ? ` <span class="hint">(${esc(a.by_email)})</span>` : ''}</li>`).join('') || '<li class="note">No activity yet.</li>';
   $('#history').innerHTML = v.history?.length ? `<h4>Certificates on file</h4><ul>${v.history.map(c => `<li>${esc(c.filename || 'Entered by hand')} <span class="muted">· uploaded ${esc(c.uploaded.slice(0, 10))}${c.source === 'vendor' ? ' by the vendor' : c.by_email ? ' by ' + esc(c.by_email) : ''}${c.reviewed ? '' : ' · not reviewed yet'}</span>${c.has_pdf ? ` · <a href="/api/certs/${c.id}/pdf" target="_blank" rel="noopener">View PDF</a>` : ''}</li>`).join('')}</ul>` : '';
 }
@@ -382,6 +411,13 @@ $('#reviewForm').onsubmit = async e => {
   await openVendor(current.id);
 };
 $('#manualLink').onclick = e => { e.preventDefault(); showReview(null, { insured: current.name }, []); currentCertId = null; };
+
+$('#mergeBtn').onclick = async () => {
+  const from = vendors.find(o => String(o.id) === $('#mergeFrom').value);
+  if (!from || !confirm(`Merge "${from.name}" into "${current.name}"? "${from.name}" will be deleted.`)) return;
+  await api(`/api/vendors/${current.id}/merge`, { method: 'POST', body: { from_id: from.id } });
+  await loadVendors(); await openVendor(current.id);
+};
 
 // ---------- endorsement documents ----------
 $('#docBtn').onclick = () => $('#docFile').click();

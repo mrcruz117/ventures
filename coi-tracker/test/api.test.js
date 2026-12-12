@@ -549,3 +549,32 @@ test('retention: superseded PDFs older than the setting are dropped, current kep
     assert.deepEqual((await call('PUT', '/api/account/retention', { years: null })).json, { years: null, removed: 0 });
   } finally { close(); }
 });
+
+test('bulk actions and vendor merge', async () => {
+  const { call, close } = await start();
+  try {
+    await call('POST', '/api/signup', { email: 'gc@example.com', password: 'longenough' });
+    const a = (await call('POST', '/api/vendors', { name: 'Acme Electric' })).json;
+    const b = (await call('POST', '/api/vendors', { name: 'ACME Electric LLC', email: 'acme@example.com', trade: 'Electrical' })).json;
+    const c = (await call('POST', '/api/vendors', { name: 'Other' })).json;
+    await call('POST', `/api/vendors/${b.id}/certs`, pdf('good.pdf'), { 'content-type': 'application/pdf' });
+    const proj = (await call('POST', '/api/projects', { name: 'Tower', requirements: { umb_occ: 10000000 } })).json;
+    assert.equal((await call('POST', '/api/vendors/bulk', { ids: [a.id, c.id, 99999], action: 'project', project_id: proj.id })).json.changed, 2);
+    assert.equal((await call('GET', `/api/vendors/${c.id}`)).json.project, 'Tower');
+    assert.equal((await call('POST', '/api/vendors/bulk', { ids: [a.id], action: 'nuke' })).status, 400);
+    // merge b into a: certificate, contact and trade move over
+    const m = (await call('POST', `/api/vendors/${a.id}/merge`, { from_id: b.id })).json;
+    assert.equal(m.email, 'acme@example.com');
+    assert.equal(m.trade, 'Electrical');
+    assert.equal(m.cert.fields.insured, 'Bright Line Electric LLC');
+    assert.equal(m.project, 'Tower');
+    assert.equal((await call('GET', `/api/vendors/${b.id}`)).status, 404);
+    const act = (await call('GET', `/api/vendors/${a.id}`)).json.activity;
+    assert.ok(act.some(x => x.kind === 'merged' && x.detail === 'ACME Electric LLC'));
+    assert.ok(act.some(x => x.kind === 'cert_upload'), 'history moved');
+    assert.equal((await call('POST', `/api/vendors/${a.id}/merge`, { from_id: a.id })).status, 400);
+    // bulk delete
+    assert.equal((await call('POST', '/api/vendors/bulk', { ids: [a.id, c.id], action: 'delete' })).json.changed, 2);
+    assert.equal((await call('GET', '/api/vendors')).json.vendors.length, 0);
+  } finally { close(); }
+});
