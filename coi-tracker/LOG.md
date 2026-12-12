@@ -1,5 +1,14 @@
 # Log (newest first)
 
+## 2026-12-12 · Iteration 24: plan and README refresh
+
+- No new input from MC.
+- PLAN.md: "Product" rewritten as what's actually built (3 buyer segments, requirements/projects,
+  extraction + review, chasing, teams, ops); pricing reflects users; roadmap now lists what's
+  gated on MC (real samples → parser, deploy + Stripe, email provider → automatic reminders,
+  inbound email, browser-side checker).
+- README: segments, links to LAUNCH/DEPLOY, new env var, accurate file layout.
+
 ## 2026-12-12 · Iteration 23: commercial landlords segment
 
 - No new input from MC.

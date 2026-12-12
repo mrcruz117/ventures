@@ -1,9 +1,10 @@
 # CertCheck (COI tracker)
 
-Certificate-of-insurance tracking for small general contractors and property managers.
+Certificate-of-insurance tracking for small general contractors, property managers and landlords.
 Upload a subcontractor's ACORD 25 PDF, check it against your requirements, see who is expired /
 expiring / short, and draft the renewal email. See [PLAN.md](PLAN.md) for the business plan,
-[LOG.md](LOG.md) for progress, [NEEDS-YOU.md](NEEDS-YOU.md) for owner actions.
+[LOG.md](LOG.md) for progress, [NEEDS-YOU.md](NEEDS-YOU.md) for owner actions,
+[LAUNCH.md](LAUNCH.md) for the outreach kit, [DEPLOY.md](DEPLOY.md) to go live.
 
 ## Run
 
@@ -21,8 +22,9 @@ Anthropic SDK which is only loaded when AI extraction is configured.
 | Variable | Effect |
 |---|---|
 | `TRUST_PROXY` | Set to `1` behind a reverse proxy so rate limits use the client IP from `X-Forwarded-For` |
+| `EXTRACT_TIMEOUT_MS` | Give up parsing a PDF after this long (default 15000) |
 | `PORT`, `DB_PATH`, `BASE_URL` | Server port, SQLite file, public URL (used for canonical links, Stripe redirects, Secure cookies when https) |
-| `STRIPE_SECRET_KEY`, `STRIPE_PRICE_ID`, `STRIPE_WEBHOOK_SECRET` | Turn on billing: free plan limited to 5 vendors, Pro unlocks unlimited + AI. Without these the app runs fully unlocked ("free mode"). Webhook endpoint: `/api/stripe/webhook` (events: `checkout.session.completed`, `customer.subscription.updated`, `customer.subscription.deleted`). |
+| `STRIPE_SECRET_KEY`, `STRIPE_PRICE_ID`, `STRIPE_WEBHOOK_SECRET` | Turn on billing: free plan limited to 5 vendors and 1 user, Pro unlocks unlimited vendors, 3 users and AI. Without these the app runs fully unlocked ("free mode"). Webhook endpoint: `/api/stripe/webhook` (events: `checkout.session.completed`, `customer.subscription.updated`, `customer.subscription.deleted`). |
 | `ANTHROPIC_API_KEY`, `AI_MODEL` | Turn on AI-assisted extraction when parsing misses core fields. Both required; set `AI_MODEL` to a current Claude model id from Anthropic's docs. Failures fall back silently to parsed fields + manual review. |
 
 ## Test
@@ -44,8 +46,17 @@ header/footer). The built files in `web/` are committed.
 
 ## Layout
 
+- `src/app.js`: HTTP routes (accounts/users/invites, vendors, certificates, documents, projects,
+  chase list, upload links, Stripe), rate limits, static serving with CSP
+- `src/db.js`: SQLite schema + additive migrations (run at startup)
 - `src/extract.js`: PDF text layer + form fields -> positioned lines -> certificate fields
 - `src/ai.js`: optional AI extraction (structured output), normalization and merge
+- `src/csv.js`: CSV parsing and vendor import mapping
+- `src/stripe.js`: Checkout, billing portal, webhook signature, cancel on delete
 - `web/js/compliance.js`: requirement checks, shared by server, app and the free checker
 - `web/js/letters.js`: request / renewal / deficiency email drafts
-- `src/app.js`: HTTP routes, accounts, vendors, certificates, Stripe
+- `web/js/dupes.js`: duplicate-vendor matching
+- `web/app/`: the signed-in app; `web/upload.html`: vendor upload page; `web/_src/`: marketing
+  pages and guides (built with `python3 scripts/partials.py`)
+- `scripts/`: fixtures, screenshots, backup/restore drill, stats
+- `docs/multi-user.md`: design notes for teams

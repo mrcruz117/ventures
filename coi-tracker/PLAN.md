@@ -41,31 +41,38 @@ exist. We cannot win on "there is no cheap tool". We can win on: no demo, no ven
 must sign up for, works on the PDFs already in your inbox, instant value before signup (free tools),
 flat price with no per-vendor math, and export anytime.
 
-## Product (MVP)
+## Product (built as of 2026-12-12)
 
-1. Set requirements once: GL each-occurrence and aggregate, auto CSL, umbrella, WC employer's
-   liability each accident, whether additional insured / waiver of subrogation are required, and the
-   "expiring soon" window.
-2. Add a vendor, upload their COI PDF. Fields are extracted from fillable-form fields when present,
-   else from the PDF text; with an AI key configured, an AI pass fills in what parsing missed.
-   The user always reviews and can correct before saving.
-3. Dashboard: every vendor with status (compliant / expiring / expired / non-compliant / missing)
-   and the specific reasons.
-4. One click drafts a renewal / deficiency email listing exactly what is wrong, opened in the
-   user's own mail client (mailto) or copied. We never send mail on the user's behalf in v1.
-5. CSV export.
+Buyers: small GCs/remodelers (primary), property/HOA managers (/for/property-managers), small
+commercial landlords tracking tenants (/for/landlords). See LAUNCH.md for who pays and outreach.
+
+1. Requirements: company default plus per-project/per-property sets (GL occurrence/aggregate, auto,
+   umbrella, WC E.L., additional insured, waiver of subrogation, warning window).
+2. Certificates: upload a PDF (text layer + fillable fields; optional AI pass behind a key), always
+   reviewed by a person; or type it in; or import vendors and dates from CSV. Old/future-dated
+   certificates are flagged. Endorsement PDFs (AI / WOS / P&NC) stored per vendor.
+3. Dashboard: status per vendor with reasons, attention chips, onboarding, duplicate suggestions,
+   bulk actions, merge, printable report, CSV export, sample data for a first look.
+4. Chasing: request / renewal / fix-it emails (mailto or copy; lease wording for tenants), chase
+   list with "copy all", requested dates, repeat-request nudges, and a no-login vendor upload link
+   that also takes endorsements. Nothing is sent from our servers.
+5. Accounts: owner + members via invite links (Pro: 3 users), owner transfer, activity log per
+   vendor, password change, account deletion (cancels Stripe first), PDF retention setting.
+6. Operations: Stripe Checkout/portal/webhook (off without keys), rate limits, CSP, /healthz,
+   online backup + restore drill, stats CLI, DEPLOY.md.
 
 Stack: Node 22 (built-in `node:sqlite`, `http`), pdfjs-dist for parsing, no framework. One process,
 one SQLite file, runs on a $5 VPS or any container host.
 
 ## Pricing
 
-- **Free**: up to 5 vendors, all features except AI extraction.
-- **Pro $29/mo**: unlimited vendors, AI extraction, CSV export.
+- **Free**: up to 5 vendors/tenants, 1 user, all features except AI extraction and teammates.
+- **Pro $29/mo**: unlimited vendors, up to 3 users, AI-assisted reading.
 
 Flat and cheap on purpose: the buyer is an owner/office manager paying by card without a procurement
 process. Stripe Checkout is coded; with no Stripe keys the app runs in free mode with no limits
-(self-host / demo).
+(self-host / demo). Open questions for interviews: yearly price, per-project pricing, whether
+agents would pay for a white-label version (LAUNCH.md "Change").
 
 ## Distribution (no sales calls)
 
@@ -92,11 +99,18 @@ process. Stripe Checkout is coded; with no Stripe keys the app runs in free mode
 
 ## Roadmap
 
-1. (now) MVP: requirements, upload+extract, dashboard, email drafts, Stripe gating, 3 SEO pages.
-2. Vendor upload link: a no-login link a sub can use to upload their renewed COI.
-3. Reminder digests (email to the account owner) N days before expiry. Needs an email provider.
-4. Per-project requirements (different limits per job), endorsement document attachments.
-5. Browser-side extraction in the free COI checker (upload a PDF, no signup).
+Built: everything in "Product" above, plus free tools (COI checker, request letter generator,
+tracking spreadsheet template) and sourced guides (reading an ACORD 25, holder vs additional
+insured, waiver of subrogation, primary & non-contributory, expiration tracking, ACORD 25/27/28).
+
+Next, in order, and mostly gated on MC (NEEDS-YOU.md):
+1. Real ACORD 25 samples from first users → tune the parser (biggest product risk).
+2. Deploy + domain + Stripe → first paying users from LAUNCH.md outreach.
+3. Email provider → automatic expiration reminders to the account owner and optional vendor
+   reminders (today everything is draft-and-send-yourself).
+4. Inbound email (forward a COI to an address to attach it) once an email provider exists.
+5. Browser-side extraction in the free checker (no upload to our server) if privacy objections
+   come up in interviews.
 
 ## Sources
 
