@@ -291,7 +291,7 @@ ${meetings.length ? `<table class="list"><thead><tr><th>Date</th><th>Talk</th><t
 ${meetings.map((m) => `<tr><td>${esc(m.meeting_date)}</td><td><a href="/app/meetings/${m.id}">${esc(TALKS.find((x) => x.slug === m.talk_slug)?.en.title || m.talk_slug)}</a></td><td>${esc(m.site)}</td>${owner ? `<td>${m.foreman_id ? esc(m.foreman_name || '(removed)') : 'Owner'}</td>` : ''}<td>${m.signed}</td></tr>`).join('')}
 </tbody></table>` : '<p>No meetings yet. Pick this week\'s work above to start one.</p>'}
 ${visibleNote}
-<p class="small">${owner ? 'Weekly reminder: <a href="/app/email-preview">preview the Monday email</a>.' : ''}</p>
+<p class="small">${owner ? 'Weekly reminder: <a href="/app/email-preview">preview the Monday email</a> · <a href="/app/account">Account, billing and data</a>' : ''}</p>
 <p>${owner && flags.csv ? '<a class="btn ghost" href="/app/export.csv">Export all records (CSV)</a>' : ''}</p>
 </section>
 ${owner ? `<section class="card" id="crews">
@@ -472,4 +472,25 @@ export function guidePage(lang, { baseUrl }) {
 <p class="disclaimer">${t(lang, 'disclaimer')}</p>`;
   return layout({ title: g.title, desc: g.desc, lang, body, canonical: baseUrl + guideUrl(lang),
     alternates: [{ lang: 'en', href: baseUrl + guideUrl('en') }, { lang: 'es', href: baseUrl + guideUrl('es') }] });
+}
+
+export function accountPage({ company, flags, error = '' }) {
+  const body = `<p class="crumbs"><a href="/app">← Back</a></p>
+<h1>Account</h1>
+${error ? `<p class="error">${esc(error)}</p>` : ''}
+<section class="card"><h2>Plan</h2>
+<p>${!flags.billing ? 'Billing is not configured on this server; every feature is unlocked.' : company.plan === 'pro' ? 'Crew plan ($24/mo).' : 'Free plan.'}</p>
+${flags.billing && company.plan === 'pro' && company.stripe_customer ? '<form method="post" action="/app/billing/portal"><button class="btn ghost" type="submit">Manage billing (card, invoices, cancel)</button></form>' : ''}
+${flags.billing && company.plan !== 'pro' ? '<form method="post" action="/app/billing/checkout"><button class="btn" type="submit">Upgrade to Crew — $24/mo</button></form>' : ''}
+</section>
+<section class="card"><h2>Your data</h2>
+<p>${flags.csv ? '<a class="btn ghost" href="/app/export.csv">Download all records (CSV)</a>' : 'CSV export is part of the Crew plan. Printed records are available from each meeting.'}</p>
+</section>
+<section class="card"><h2>Delete account</h2>
+<p>Permanently deletes your company, all meetings, signatures, paper sheet photos and foreman links. This cannot be undone. Download your records first.</p>
+<form method="post" action="/app/account/delete" class="form">
+<label>Type <strong>${esc(company.name)}</strong> to confirm <input name="confirm" required maxlength="100" autocomplete="off"></label>
+<button class="btn danger" type="submit">Delete everything</button>
+</form></section>`;
+  return layout({ title: `Account — ${company.name}`, body, noindex: true });
 }

@@ -25,6 +25,18 @@ export async function createCheckout(company, baseUrl, { env = process.env, fetc
   return data.url;
 }
 
+// Stripe-hosted billing portal, where a paying customer updates their card or cancels.
+export async function createPortal(company, baseUrl, { env = process.env, fetchImpl = fetch } = {}) {
+  const res = await fetchImpl('https://api.stripe.com/v1/billing_portal/sessions', {
+    method: 'POST',
+    headers: { authorization: `Bearer ${env.STRIPE_SECRET_KEY}`, 'content-type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({ customer: company.stripe_customer, return_url: `${baseUrl}/app` }),
+  });
+  const data = await res.json();
+  if (!res.ok || !data.url) throw new Error(data?.error?.message || 'Stripe portal failed');
+  return data.url;
+}
+
 // Verify a Stripe-Signature header (t=...,v1=...) against the raw body.
 export function verifyWebhook(raw, header, secret, { toleranceSec = 300, now = Date.now() } = {}) {
   if (!header || !secret) return false;

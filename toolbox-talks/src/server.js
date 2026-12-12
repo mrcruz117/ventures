@@ -7,7 +7,7 @@ import { openDb } from './db.js';
 import { TALKS, ACTIVITIES, TRADES, getTalk } from './talks.js';
 import { recommend } from './select.js';
 import { tailor, aiEnabled } from './ai.js';
-import { billingEnabled, createCheckout, verifyWebhook, planChange } from './stripe.js';
+import { billingEnabled, createCheckout, createPortal, verifyWebhook, planChange } from './stripe.js';
 import * as V from './views.js';
 import { MONTHS } from './months.js';
 import { coverage } from './coverage.js';
@@ -278,6 +278,22 @@ export function createApp({ db = openDb(), env = process.env, fetchImpl = fetch 
     const q = (v) => `"${String(v ?? '').replace(/"/g, '""').replace(/^([=+\-@\t\r])/, "'$1")}"`;
     const rows = db.exportRows(company.id).map((r) => [r.meeting_date, r.site, r.leader, getTalk(r.talk_slug)?.en.title || r.talk_slug, r.name, r.lang, r.signed_at].map(q).join(','));
     send(res, 200, ['date,site,leader,talk,attendee,language,signed_at_utc', ...rows].join('\r\n') + '\r\n', 'text/csv; charset=utf-8', { 'content-disposition': 'attachment; filename="toolbox-talk-records.csv"' });
+  }));
+
+  on('POST', '/app/billing/portal', ownerOnly(async (req, res, _p, company) => {
+    if (!billingEnabled(env) || !company.stripe_customer) return redirect(res, '/app');
+    try { redirect(res, await createPortal(company, baseUrlOf(req), { env, fetchImpl })); }
+    catch { send(res, 502, V.simplePage('Billing unavailable', 'We could not reach the billing page. Try again in a minute.')); }
+  }));
+
+  on('GET', '/app/account', ownerOnly((req, res, _p, company) => send(res, 200, V.accountPage({ company, flags: flagsFor(company) }))));
+  on('POST', '/app/account/delete', ownerOnly(async (req, res, _p, company) => {
+    const f = new URLSearchParams(await readBody(req, 5_000));
+    const flags = flagsFor(company);
+    if (flags.billing && company.plan === 'pro') return send(res, 409, V.accountPage({ company, flags, error: 'Cancel your Crew subscription in Manage billing first, then delete.' }));
+    if (clean(f.get('confirm'), 100).toLowerCase() !== company.name.trim().toLowerCase()) return send(res, 400, V.accountPage({ company, flags, error: 'Type the company name exactly to confirm.' }));
+    db.deleteCompany(company.id);
+    send(res, 200, V.simplePage('Account deleted', 'Your company, meetings, signatures, photos and foreman links have been permanently deleted.'), 'text/html; charset=utf-8', { 'set-cookie': 'ct_admin=; Path=/; Max-Age=0' });
   }));
 
   on('POST', '/app/billing/checkout', ownerOnly(async (req, res, _p, company) => {

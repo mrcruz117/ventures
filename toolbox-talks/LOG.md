@@ -1,5 +1,16 @@
 # Log (newest first)
 
+## 2026-12-12 — Iteration 12: deploy checklist, account deletion, billing portal
+
+Shipped
+- `DEPLOY.md`: fresh clone → local run → Fly.io (volume, secrets, single machine, cert) → Stripe test mode (product, keys, webhook events, customer portal, test card walk-through) → live mode → reminders → Search Console. Plus `fly.toml` (volume at /data, /healthz check). Not run against Fly from here (no Docker/flyctl in this container) — marked as such.
+- Account page (`/app/account`, owner only): plan, Stripe billing portal for paying customers (card, invoices, cancel), CSV download, and permanent account deletion (type the company name; deletes meetings, signatures, photos, foreman links in one transaction). Paying customers must cancel first. Demo purge now reuses the same delete.
+- Tests: 77 passing; e2e green.
+
+Next
+- Draft terms of use and privacy pages (clearly marked DRAFT for lawyer review): talks supplement training; signatures are attendance records; data retention; deletion.
+- More talks (confined spaces in attics/crawlspaces, lead in renovation, PPE overview, distracted work), each carefully cited.
+
 ## 2026-12-12 — Launch kit
 
 Shipped

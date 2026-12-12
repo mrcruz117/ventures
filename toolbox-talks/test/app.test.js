@@ -164,6 +164,10 @@ test('with billing on: free plan limits history and CSV; webhook upgrades', asyn
     assert.equal((await req(s.base, '/stripe/webhook', { method: 'POST', body, headers: { 'stripe-signature': sig } })).status, 200);
     assert.equal((await req(s.base, '/app/export.csv', { cookie })).status, 200);
     assert.equal((await req(s.base, `/app/meetings/${ids[0]}/record`, { cookie })).status, 200);
+    // Paying customers must cancel before deleting; the portal goes to Stripe.
+    assert.equal((await req(s.base, '/app/account/delete', { method: 'POST', cookie, ...form({ confirm: 'Paying Co' }) })).status, 409);
+    const portal = await req(s.base, '/app/billing/portal', { method: 'POST', cookie });
+    assert.equal(portal.headers.get('location'), 'https://checkout.stripe.com/c/x');
   } finally { s.server.close(); }
 });
 
@@ -351,4 +355,24 @@ test('signup lands on recommendations', async () => {
   const cookie = r.headers.get('set-cookie').split(';')[0];
   const dash = await (await req(ctx.base, r.headers.get('location'), { cookie })).text();
   assert.match(dash, /Recommended talks for this week/);
+});
+
+test('account deletion removes everything; needs exact name; foremen cannot', async () => {
+  const cookie = await signup(ctx.base, 'Gone Co');
+  await req(ctx.base, '/app/foremen', { method: 'POST', cookie, ...form({ name: 'Ana' }) });
+  const { id, code } = await newMeeting(ctx.base, cookie);
+  await req(ctx.base, `/s/${code}`, { method: 'POST', body: JSON.stringify({ name: 'Pat', lang: 'en', signature: PNG }), headers: { 'content-type': 'application/json' } });
+  const dash = await (await req(ctx.base, '/app', { cookie })).text();
+  const flink = dash.match(/\/f\/[A-Za-z0-9_-]+/)[0];
+  const fcookie = (await req(ctx.base, flink)).headers.getSetCookie().find((c) => c.startsWith('ct_foreman=')).split(';')[0];
+  assert.equal((await req(ctx.base, '/app/account', { cookie: fcookie })).status, 403);
+  assert.equal((await req(ctx.base, '/app/account/delete', { method: 'POST', cookie: fcookie, ...form({ confirm: 'Gone Co' }) })).status, 403);
+  assert.equal((await req(ctx.base, '/app/account/delete', { method: 'POST', cookie, ...form({ confirm: 'Wrong' }) })).status, 400);
+  const r = await req(ctx.base, '/app/account/delete', { method: 'POST', cookie, ...form({ confirm: ' gone co ' }) });
+  assert.equal(r.status, 200);
+  assert.ok(r.headers.get('set-cookie').startsWith('ct_admin=;'));
+  assert.equal(ctx.db.meeting(Number(id)), null);
+  assert.equal(ctx.db.raw.prepare("SELECT COUNT(*) n FROM signatures s LEFT JOIN meetings m ON m.id = s.meeting_id WHERE m.id IS NULL").get().n, 0);
+  assert.equal((await req(ctx.base, '/app', { cookie })).status, 303);
+  assert.equal((await req(ctx.base, `/s/${code}`)).status, 404);
 });

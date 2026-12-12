@@ -66,14 +66,20 @@ export function openDb(file = process.env.DB_FILE || 'data/crewtalk.db') {
     // Delete demo companies older than `hours`, with everything that hangs off them.
     purgeDemos(hours = 24) {
       const ids = q(`SELECT id FROM companies WHERE is_demo = 1 AND created_at < datetime('now', ?)`).all(`-${hours} hours`).map((r) => r.id);
-      for (const id of ids) {
+      for (const id of ids) this.deleteCompany(id);
+      return ids.length;
+    },
+    // Permanently delete a company and everything that hangs off it.
+    deleteCompany(id) {
+      db.exec('BEGIN');
+      try {
         const mids = q('SELECT id FROM meetings WHERE company_id = ?').all(id).map((r) => r.id);
         for (const m of mids) { q('DELETE FROM signatures WHERE meeting_id = ?').run(m); q('DELETE FROM photos WHERE meeting_id = ?').run(m); }
         q('DELETE FROM meetings WHERE company_id = ?').run(id);
         q('DELETE FROM foremen WHERE company_id = ?').run(id);
         q('DELETE FROM companies WHERE id = ?').run(id);
-      }
-      return ids.length;
+        db.exec('COMMIT');
+      } catch (e) { db.exec('ROLLBACK'); throw e; }
     },
     unsubscribe: (t) => (t ? q('UPDATE companies SET email_opt_out = 1 WHERE unsub_token = ?').run(t).changes : 0),
     companyByToken: (t) => (t ? q('SELECT * FROM companies WHERE admin_token = ?').get(t) || null : null),

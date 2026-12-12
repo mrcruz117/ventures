@@ -83,3 +83,4 @@ label.btn input[type=file] { display:none; }
 p > .btn, .actions .btn { margin: 0 6px 8px 0; }
 .more-acts { margin-top:8px; } .more-acts summary { cursor:pointer; color:#0b5cad; padding:6px 0; }
 .demo-banner { background:var(--ink); color:#fff; padding:10px 12px; border-radius:8px; } .demo-banner a { color:#ffc078; font-weight:700; }
+.btn.danger { background:#c92a2a; }
