@@ -31,6 +31,10 @@ const KNOWN = {
   IL: { kind: 'supplement', manual: 'national MUTCD 11th edition with the Illinois Supplement' },
   AZ: { kind: 'supplement', manual: 'national MUTCD 11th edition with the Arizona Supplement',
         extra: 'Phoenix and nearby cities also require the City of Phoenix Traffic Barricade Manual for work in their streets.' },
+  WA: { kind: 'supplement', manual: 'national MUTCD 11th edition with Washington\'s modifications in WAC 468-95',
+        extra: 'Washington has its own temporary sign spacing table (WAC 468-95-300) and other Part 6 changes (WAC 468-95-300 to -310): check this plan\'s sign distances against it.' },
+  PA: { kind: 'supplement', manual: 'national MUTCD 11th edition as adopted in 67 Pa. Code Chapter 212 (effective Jan 17, 2026)',
+        extra: 'PennDOT Publication 213 (Temporary Traffic Control Guidelines) sets work zone layouts in Pennsylvania; Philadelphia points to it too.' },
   GA: { kind: 'national', manual: 'national MUTCD 11th edition' },
   OR: { kind: 'supplement', manual: 'national MUTCD 11th edition with the Oregon Supplement' },
 };
