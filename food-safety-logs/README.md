@@ -36,3 +36,5 @@ until both `STRIPE_SECRET_KEY` and `STRIPE_PRICE_ID` are set. Webhook endpoint: 
 6. Health check: `GET /healthz` returns `ok`.
 7. Submit `/sitemap.xml` to Google Search Console and Bing Webmaster Tools.
 8. Get `/terms` and `/privacy` reviewed before taking payments.
+9. Behind a reverse proxy, rate limits key on the client IP: make the server read it from the proxy's
+   forwarded header (currently uses the socket address).

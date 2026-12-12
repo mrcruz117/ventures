@@ -386,3 +386,28 @@ test('Spanish printable logs: lang, hreflang, sitemap, index', async () => {
   assert.match((await s.req('/sitemap.xml')).text, /registro-temperatura-alimentos/);
   assert.match((await s.req('/free-logs')).text, /En español/);
 });
+
+test('hardening: bad Host header, CSV formulas, login attempts limited', async () => {
+  const s = await start();
+  const { k } = await signup(s);
+  // Host header with markup is not reflected
+  const http = await import('node:http');
+  const body = await new Promise((resolve) => {
+    const r = http.request({ host: '127.0.0.1', port: s.app.server.address().port, path: '/logs/registro-enfriamiento', headers: { host: 'x"><script>alert(1)</script>' } }, (res) => { let d = ''; res.on('data', (c) => { d += c; }); res.on('end', () => resolve(d)); });
+    r.end();
+  });
+  assert.doesNotMatch(body, /<script>alert/);
+  // CSV formula neutralised, negative temps untouched
+  await s.req(`/k/${k}/log/cold_hold`, { method: 'POST', form: { item: '=HYPERLINK("http://x")', temp: '38', initials: 'A' } });
+  const fz = /<option value="(\d+)" data-kind="freezer"/.exec((await s.req(`/k/${k}/log/equipment`)).text)[1];
+  await s.req(`/k/${k}/log/equipment`, { method: 'POST', form: { equipment_id: fz, temp: '-5', initials: 'A' } });
+  const csv = (await s.req('/app/report.csv')).text;
+  assert.match(csv, /"'=HYPERLINK\(""http:\/\/x""\)"/);
+  assert.match(csv, /,-5°F,/);
+  // login limit
+  await s.req('/logout', { method: 'POST', form: {} });
+  for (let i = 0; i < 10; i++) await s.req('/login', { method: 'POST', form: { email: 'rosa@example.com', password: 'wrong-pass' } });
+  const r = await s.req('/login', { method: 'POST', form: { email: 'rosa@example.com', password: 'secret123' } });
+  assert.equal(r.status, 400);
+  assert.match(r.text, /Too many attempts/);
+});

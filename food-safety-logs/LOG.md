@@ -1,5 +1,20 @@
 # Build log (newest first)
 
+## 2026-12-12 · Iteration 13: security pass
+
+Shipped
+- Reviewed every unescaped HTML sink (server `raw()`, client `innerHTML`): all escape user text.
+- Fixed: without `BASE_URL`, the Host header was used unvalidated in canonical/hreflang/sitemap links.
+  Now only a plain host[:port] is accepted, else `localhost`. (Set `BASE_URL` in production anyway.)
+- Fixed: CSV formula injection. Cells starting with `=`, `+`, `@` or `-` (not a number) get a leading `'`,
+  so a food name like `=HYPERLINK(...)` can't run in Excel. Negative temperatures are untouched.
+- Added: 10 failed logins per IP per 15 minutes, then "too many attempts". Note: behind a reverse proxy
+  every client shares the proxy IP; when deploying, read the client IP from the proxy header.
+- Tests: 45 + e2e green.
+
+Next
+- Same holding pattern until MC weighs in (LAUNCH.md, NEEDS-YOU #11).
+
 ## 2026-12-12 · Iteration 12: handwashing sink guide
 
 Shipped

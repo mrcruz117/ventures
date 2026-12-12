@@ -49,7 +49,8 @@ export function createApp({ dbPath = ':memory:', env = process.env, now = () => 
   const db = openDb(dbPath);
   const billing = billingConfig(env);
   const email = emailConfig(env);
-  const baseUrlFor = (req) => env.BASE_URL || `http://${req.headers.host}`;
+  // Without BASE_URL, fall back to the Host header, but only if it looks like a host (it ends up in links).
+  const baseUrlFor = (req) => env.BASE_URL || `http://${/^[a-z0-9.-]+(:\d{1,5})?$/i.test(req.headers.host || '') ? req.headers.host : 'localhost'}`;
   const secure = String(env.BASE_URL || '').startsWith('https');
 
   function send(res, status, body, headers = {}) {
@@ -66,6 +67,14 @@ export function createApp({ dbPath = ':memory:', env = process.env, now = () => 
     res.setHeader('Set-Cookie', cookie('flash', '', 0));
     try { return JSON.parse(c); } catch { return null; }
   }
+  // Password guessing guard: 10 failed logins per IP per 15 minutes.
+  const loginFails = new Map();
+  const tooManyLogins = (ip, t) => { const m = loginFails.get(ip); return !!m && t - m.since < 900_000 && m.n >= 10; };
+  const recordLoginFail = (ip, t) => {
+    const m = loginFails.get(ip);
+    if (!m || t - m.since >= 900_000) loginFails.set(ip, { since: t, n: 1 }); else m.n++;
+    if (loginFails.size > 10_000) loginFails.clear();
+  };
   // Brute-force guard for kitchen codes: 30 unknown-code hits per IP per 10 minutes.
   const misses = new Map();
   const tooManyMisses = (ip, t) => { const m = misses.get(ip); return !!m && t - m.since < 600_000 && m.n >= 30; };
@@ -138,7 +147,13 @@ export function createApp({ dbPath = ':memory:', env = process.env, now = () => 
         let userId;
         if (path === '/signup' && f.agree !== '1') throw new Error('Please accept the terms to continue');
         if (path === '/signup') userId = db.createUser(f.email, f.password, f.name, f.tz, t).userId;
-        else { const u = db.login(f.email, f.password); if (!u) throw new Error('Wrong email or password'); userId = u.id; }
+        else {
+          const ip = req.socket.remoteAddress || '';
+          if (tooManyLogins(ip, t)) throw new Error('Too many attempts. Try again in 15 minutes.');
+          const u = db.login(f.email, f.password);
+          if (!u) { recordLoginFail(ip, t); throw new Error('Wrong email or password'); }
+          userId = u.id;
+        }
         return redirect(res, '/app', { 'Set-Cookie': cookie('sid', db.createSession(userId, t), 90 * 86400) });
       } catch (e) {
         return send(res, 400, V.authPage(path.slice(1), { error: e.message, values: { email: f.email, name: f.name } }));
@@ -395,7 +410,8 @@ export function createApp({ dbPath = ':memory:', env = process.env, now = () => 
   return { server, db, alertTick };
 }
 
-function csvCell(v) { const s = String(v ?? ''); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; }
+// Neutralise spreadsheet formulas (=, +, @, or - not followed by a digit) so a food name can't run in Excel.
+function csvCell(v) { let s = String(v ?? ''); if (/^[=+@\t\r]|^-(?!\d)/.test(s)) s = `'${s}`; return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; }
 export function toCsv(entries, batches, loc) {
   const iso = (ms) => new Date(ms).toISOString();
   const rows = [['timestamp_utc', 'log', 'what', 'reading', 'status', 'limit', 'source', 'corrective_action', 'note', 'initials']];
