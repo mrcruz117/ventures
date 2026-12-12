@@ -277,7 +277,11 @@ export function coolingStatus({ startedAt, startTemp, ambient = false, readings 
   } else {
     message = `Must reach ${COOLING.stage2Max}°F by final deadline`;
   }
-  return { status, stage1Deadline, finalDeadline, cite, message, startTemp };
+  // Flag (don't fail) a temperature that climbs back above 70°F after reaching it: usually a probe in the
+  // wrong spot or a lid put back on. The code doesn't address it directly; staff should re-check.
+  const rose = !ambient && !!s1 && sorted.some((r) => r.at > s1.at && r.temp > COOLING.stage1Max);
+  if (rose) message += `. Warning: temperature went back above ${COOLING.stage1Max}°F after reaching it; re-check the probe placement`;
+  return { status, stage1Deadline, finalDeadline, cite, message, startTemp, rose };
 }
 
 // When should the next cooling reading be taken? Hourly, and no later than 15 min before the

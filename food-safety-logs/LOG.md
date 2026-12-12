@@ -1,5 +1,11 @@
 # Build log (newest first)
 
+## 2026-12-12 · Iteration 18: cooling rebound warning
+
+- A cooling batch whose temperature climbs back above 70°F after reaching it now shows a warning to
+  re-check probe placement (status unchanged; the Food Code doesn't address it directly). From the
+  independent review's minor list. Tests: 50 + e2e.
+
 ## 2026-12-12 · Iteration 17: independent review of the pass/fail logic
 
 A fresh reviewer (no context from me) probed rules.js / server.js / form.js with real inputs. Fixed:

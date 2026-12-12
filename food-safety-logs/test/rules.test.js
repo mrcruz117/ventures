@@ -177,3 +177,13 @@ test('independent review fixes: strict parsing, chlorine gaps, °C rounding, amb
   assert.equal(checkCoolingStart({ ambient: false, startTemp: 180 }), null);
   assert.match(checkCoolingStart({ ambient: false, startTemp: NaN }), /starting temperature/);
 });
+
+test('cooling: temperature rising again after 70°F is flagged, not hidden', () => {
+  const H = 3600_000;
+  const b = { startedAt: 0, readings: [{ at: 0, temp: 140 }, { at: H, temp: 68 }, { at: 2.5 * H, temp: 75 }] };
+  const st = coolingStatus(b, 3 * H);
+  assert.equal(st.status, 'in_progress');
+  assert.equal(st.rose, true);
+  assert.match(st.message, /went back above 70°F/);
+  assert.equal(coolingStatus({ startedAt: 0, readings: [{ at: 0, temp: 140 }, { at: H, temp: 68 }] }, 2 * H).rose, false);
+});
