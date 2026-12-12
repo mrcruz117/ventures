@@ -100,9 +100,9 @@ export const STATES = {
       ],
     },
     renew: {
-      kind: 'unverified', status: 'unverified',
-      text: 'The exact renewal timing has not been verified yet. Get a new ticket before the 30 days run out if work continues.',
-      sources: [],
+      kind: 'byExpiry', status: 'excerpt',
+      text: 'No set renewal lead time was found. Excavators commonly renew when a job outlasts the 30-day ticket; Sunshine 811 asks excavators not to renew more than needed (e.g. because the first ticket was called in too early). Renew before day 30 if work continues.',
+      sources: [{ title: 'Sunshine 811: A message to our members', url: 'https://sunshine811.com/news-blog/a-message-to-our-members' }],
     },
     positiveResponse: {
       status: 'excerpt',
@@ -381,7 +381,14 @@ export const STATES = {
       text: 'No scheduled renewal. Re-notify if marks are destroyed or compromised, then wait 3 more working days.',
       sources: [{ title: 'PA Dept. of Labor & Industry FAQ', url: 'https://www.dli.pa.gov/Individuals/Labor-Management-Relations/llc/Pages/Underground-Utility-Line-Protection-FAQs.aspx' }],
     },
-    positiveResponse: { status: 'unverified', text: 'Not yet verified for Pennsylvania.', sources: [] },
+    positiveResponse: {
+      status: 'excerpt',
+      text: 'Facility owners answer through PA One Call\'s KARL system with one of 7 response codes; PA One Call faxes or phones you the tally. You can check a ticket\'s responses any time by calling KARL at 1-800-222-6470. A "999" (no response) is a violation by the owner, not a clear.',
+      sources: [
+        { title: 'PA Dept. of Labor & Industry FAQ', url: 'https://www.dli.pa.gov/Individuals/Labor-Management-Relations/llc/Pages/Underground-Utility-Line-Protection-FAQs.aspx' },
+        { title: 'PA PUC: PA One Call safety update (2025)', url: 'https://www.puc.pa.gov/media/3607/3_kigerpaonecall_pucsafety_update_9-2025.pdf' },
+      ],
+    },
     tolerance: {
       status: 'excerpt',
       text: '18 inches (per a 2017 federal summary of Act 287).',
@@ -467,11 +474,18 @@ export const STATES = {
       ],
     },
     life: {
-      kind: 'unverified', status: 'unverified',
-      text: 'How long a request stays valid once work has started is not verified yet. Use the dates on your ticket.',
-      sources: [],
+      kind: 'none', status: 'excerpt',
+      text: 'Once work has started, preserve and maintain the marks (16 NYCRR 753-3.5); there is no fixed expiry date in the sources found. If the start is postponed so that more than 10 working days pass after the lines were marked, submit a new request.',
+      sources: [
+        { title: '811 NYC & Long Island: postponed or expired tickets', url: 'https://newyork-811.com/?p=16917' },
+        { title: 'PHMSA New York state law summary (2017)', url: 'https://primis.phmsa.dot.gov/comm/StateDamagePrevention/State%20DP%20Law%20Summary/New%20York%20State_DP_Law_Summary_%2020170807.pdf' },
+      ],
     },
-    renew: { kind: 'unverified', status: 'unverified', text: 'Not yet verified.', sources: [] },
+    renew: {
+      kind: 'none', status: 'excerpt',
+      text: 'Notify the one-call center again if the excavation is postponed more than 10 working days (Part 753-3.1(d)(2)) or if marks are lost.',
+      sources: [{ title: '811 NYC & Long Island: postponed or expired tickets', url: 'https://newyork-811.com/?p=16917' }],
+    },
     positiveResponse: {
       status: 'excerpt',
       text: 'Utilities post a status to your ticket. If you get no email or fax response, check the ticket\'s status (811 NYC & Long Island: Ticket Check, 877-811-7701, or managetickets.com) before starting.',
@@ -516,7 +530,14 @@ export const STATES = {
       text: 'A ticket is valid for 21 days from the start date on the ticket (180 days if the notice says the work will take longer than 21 days). This tool counts from your call date, which is on or before the start date, so its date can only be early.',
       sources: [{ title: 'MISS DIG Act, 2013 PA 174 (legislature.mi.gov)', url: 'https://www.legislature.mi.gov/documents/mcl/archive/2026/September/mcl-Act-174-of-2013.pdf' }],
     },
-    renew: { kind: 'byExpiry', status: 'unverified', text: 'Renewal timing not yet verified. Get a new ticket before the 21 days run out if work continues.', sources: [] },
+    renew: {
+      kind: 'byExpiry', status: 'excerpt',
+      text: 'No extension: if work will continue past 21 days, submit a new ticket before it expires. Work on an expired ticket is treated as if no ticket had been placed. Larger jobs should use a Project 180-Day ticket.',
+      sources: [
+        { title: 'MISS DIG 811: FAQ', url: 'https://www.missdig811.org/get-started/i-want-to-dig/faq.html' },
+        { title: 'MISS DIG 811: Ticket types (2024)', url: 'https://missdig811.org/cm/dpl/downloads/content/1091/Ticket_Types_7-24-2024.pdf' },
+      ],
+    },
     positiveResponse: {
       status: 'excerpt',
       text: 'Use the positive response system to see whether every facility owner on the ticket has responded. For any "Has Not Responded" or "Not Complete", ask MISS DIG for help before digging near those lines.',
@@ -553,7 +574,15 @@ export const STATES = {
       sources: [{ title: 'Va. Code § 56-265.17 (law.lis.virginia.gov)', url: 'https://law.lis.virginia.gov/vacode/title56/chapter10.3/section56-265.17/' }],
     },
     renew: { kind: 'byExpiry', status: 'unverified', text: 'Renewal timing not yet verified. Get a new ticket before the 15 working days run out if work continues.', sources: [] },
-    positiveResponse: { status: 'unverified', text: 'Not yet verified for Virginia.', sources: [] },
+    positiveResponse: {
+      status: 'excerpt',
+      text: 'No excavation may begin before you review and heed the positive response marking status of the area (Va. Code § 56-265.24(A)). Check at VA811.com, by calling 811, or the SCC positive response line 1-800-552-3120. If you find unmarked lines the system doesn\'t show, don\'t start: call 811 and request a Three Hour Notice.',
+      sources: [
+        { title: 'Va. Code § 56-265.24 (law.lis.virginia.gov)', url: 'https://law.lis.virginia.gov/vacode/title56/section56-265.24/' },
+        { title: 'Virginia SCC: Positive Response System', url: 'https://scc.virginia.gov/pages/Positive-Response-System' },
+        { title: '20VAC5-309-180 (law.lis.virginia.gov)', url: 'https://law.lis.virginia.gov/admincode/title20/agency5/chapter309/section180/' },
+      ],
+    },
     tolerance: {
       status: 'excerpt',
       text: '2 feet (24 inches) on either side of the marked location of the line.',
@@ -589,7 +618,14 @@ export const STATES = {
       sources: [{ title: 'RCW 19.122.030 (app.leg.wa.gov)', url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=19.122.030' }],
     },
     renew: { kind: 'byExpiry', status: 'unverified', text: 'Renewal timing not yet verified. Request a new locate before the 45 days run out if work continues.', sources: [] },
-    positiveResponse: { status: 'unverified', text: 'Not yet verified for Washington.', sources: [] },
+    positiveResponse: {
+      status: 'excerpt',
+      text: 'Since January 1, 2026, you may not start excavating until you have received a positive response from every operator with facilities in the notice area. Before notifying, mark the dig boundary with white lining (or white pin flags) and give the work-to-begin date in the notice.',
+      sources: [
+        { title: 'RCW 19.122.030 (lawfilesext.leg.wa.gov)', url: 'https://lawfilesext.leg.wa.gov/Law/RCW/RCW%20%2019%20%20TITLE/RCW%20%2019%20.122%20%20CHAPTER/RCW%20%2019%20.122%20.030.htm' },
+        { title: 'WA UTC: Changes to dig law take effect July 27 (2025)', url: 'https://www.utc.wa.gov/news/2025/changes-washington-dig-law-take-effect-july-27' },
+      ],
+    },
     tolerance: { status: 'unverified', text: 'Not yet verified for Washington.', sources: [] },
     conflicts: [],
   },
@@ -661,7 +697,11 @@ export const STATES = {
       ],
     },
     renew: { kind: 'byExpiry', status: 'unverified', text: 'Renewal timing not yet verified. Give a new notice before the 45 business days run out if work continues.', sources: [] },
-    positiveResponse: { status: 'unverified', text: 'Not yet verified for New Jersey.', sources: [] },
+    positiveResponse: {
+      status: 'excerpt',
+      text: 'Operators must give an electronic positive response to the One-Call system within 3 business days of the notice (N.J.A.C. 14:2-4.2, amended 2022). Check the responses on your ticket before digging.',
+      sources: [{ title: 'N.J.A.C. 14:2-4.2 (Cornell LII copy)', url: 'https://www.law.cornell.edu/regulations/new-jersey/N-J-A-C-14-2-4-2' }],
+    },
     tolerance: {
       status: 'excerpt',
       text: '24 inches (per a 2017 federal summary citing N.J.S. 48:2-80 and 48:2-82).',

@@ -1,5 +1,25 @@
 # Locate Tracker: log (newest first)
 
+## 2026-12-12: iteration 16, renewal + positive response for the biggest states
+Shipped:
+- The 10 biggest states now all have renewal guidance and a positive-response rule with sources:
+  - FL renewal: no statutory lead time found; Sunshine 811 notes renewals are common and asks
+    excavators not to over-renew. Renew before day 30.
+  - NY: once started, maintain marks (753-3.5), no fixed expiry found; new request if the start is
+    postponed more than 10 working days after marking.
+  - PA positive response: KARL system, 7 response codes, check any time at 1-800-222-6470; "999"
+    means no response (owner violation), not clear.
+  - MI renewal: no extension; new ticket before day 21 (or a Project 180-Day ticket).
+- Also: VA (must "review and heed" positive response before digging, § 56-265.24(A); SCC line),
+  WA (since Jan 1, 2026 no digging until every operator gives positive response; white-lining
+  required), NJ (operators respond electronically within 3 business days).
+- Tests: 41 unit/server, 84 Playwright checks, all passing.
+
+Next:
+- Renewal + positive response for the next tier: AZ, CO, TN, IN, MO, MN, WI, MD, SC, AL.
+- Confirm missing center URLs (AL KS AR NM NE WV MT SD AK HI).
+- Resolve disputes with newer sources (MS 2025 effective date, OR 2025 rule, AL 2022 code).
+
 ## 2026-12-12: iteration 15, all 50 states + DC
 Shipped:
 - Added South Dakota, North Dakota, Wyoming, Alaska, Hawaii, District of Columbia. Coverage is now

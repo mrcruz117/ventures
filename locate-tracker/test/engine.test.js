@@ -147,13 +147,14 @@ test('IL: start within 14 days AND 28-day life', () => {
   assert.equal(ticketStatus(t, '2026-03-30T08:00').code, 'expired');
 });
 
-test('NY: start within 10 working days, life unverified -> asks for ticket expiry', () => {
+test('NY: start within 10 working days, then no fixed expiry while marks are maintained', () => {
   const r = d('NY', '2026-03-02T10:00');
   assert.equal(ymd(r.start), '2026-03-05');
   assert.equal(ymd(r.startBy), '2026-03-16');
   assert.equal(r.lastValidDay, null);
   const t = { state: 'NY', notifiedAt: '2026-03-02T10:00', workStarted: true, responses: [{ name: 'Con Ed', status: 'clear' }] };
-  assert.equal(ticketStatus(t, '2026-03-20T08:00').code, 'noexpiry');
+  assert.equal(ticketStatus(t, '2026-03-20T08:00').code, 'clear');
+  assert.equal(ticketStatus({ state: 'CT', notifiedAt: '2026-03-02T10:00', responses: [{ name: 'x', status: 'clear' }] }, '2026-03-20T08:00').code, 'noexpiry');
 });
 
 test('MI: 72 business hours, 21-day life; VA 15 working days; WA 45 days', () => {
