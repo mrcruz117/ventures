@@ -32,3 +32,11 @@ test('one phase keeps the old unlock key; many phases fit the server key rules',
   assert.ok(k.length <= 300, `key length ${k.length}`);
   assert.match(k, /^[a-z0-9._~-]+$/);
 });
+
+test('a phase name travels with the link but does not change the unlock key', () => {
+  const a = inputFrom({ ...base, label: 'East half' });
+  const b = inputFrom({ ...base, label: 'West half' });
+  assert.equal(planKey(a), planKey(b));
+  assert.equal(decodePhases(encodePhases([{ ...base, label: 'East half & ramp' }, base]))[0].label, 'East half & ramp');
+  assert.equal(inputFrom({ ...base, label: 'x'.repeat(80) }).label.length, 40);
+});

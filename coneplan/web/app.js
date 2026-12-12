@@ -21,7 +21,7 @@ for (const s of SPEEDS) speedSel.add(new Option(`${s} mph`, s));
 for (const [code, name] of Object.entries(STATE_NAMES)) form.elements.state.add(new Option(name, code));
 speedSel.value = '35';
 
-const FIELDS = ['state', 'setting', 'speed', 'road', 'closure', 'detour', 'walkwayInRoad', 'minorStreet', 'pilotCar', 'encroach', 'side', 'laneWidth', 'shoulderWidth', 'workLength', 'night', 'company', 'location', 'dates', 'permit', 'phone'];
+const FIELDS = ['state', 'setting', 'speed', 'road', 'closure', 'detour', 'walkwayInRoad', 'minorStreet', 'pilotCar', 'encroach', 'side', 'laneWidth', 'shoulderWidth', 'workLength', 'night', 'label', 'company', 'location', 'dates', 'permit', 'phone'];
 
 function tokens() {
   try { return JSON.parse(localStorage.getItem('coneplan.tokens') || '{}'); } catch { return {}; }
@@ -341,7 +341,7 @@ function sheetHTML(p, man, { idx, n, locked, current }) {
   ${locked ? '<div class="watermark" aria-hidden="true">PREVIEW</div>' : ''}
   <header class="sheet-head">
     <div>
-      <p class="eyebrow">${n > 1 ? `Phase ${idx + 1} of ${n} · ` : ''}Temporary traffic control plan · MUTCD ${p.ta}</p>
+      <p class="eyebrow">${n > 1 ? `Phase ${idx + 1} of ${n}${i.label ? `: ${esc(i.label)}` : ''} · ` : ''}Temporary traffic control plan · MUTCD ${p.ta}</p>
       <h2>${esc(p.title)}</h2>
       <p class="meta">${p.kind === 'sidewalk'
         ? `Pedestrian plan · ${esc(SETTINGS[i.setting])} · ${i.speed} mph next to the work · ${p.side} side`
@@ -394,12 +394,12 @@ function sheetHTML(p, man, { idx, n, locked, current }) {
 function renderTabs() {
   if (!tabsEl) return;
   const many = phases.length > 1;
-  tabsEl.innerHTML = `${many ? phases.map((_, k) => `<button type="button" class="tab${k === cur ? ' on' : ''}" data-k="${k}" aria-pressed="${k === cur}">Phase ${k + 1}</button>`).join('') : '<span class="small">Work moves along the road?</span>'}
+  tabsEl.innerHTML = `${many ? phases.map((_, k) => `<button type="button" class="tab${k === cur ? ' on' : ''}" data-k="${k}" aria-pressed="${k === cur}">Phase ${k + 1}${phases[k].label ? ` · ${esc(phases[k].label)}` : ''}</button>`).join('') : '<span class="small">Work moves along the road?</span>'}
     ${phases.length < MAX_PHASES ? `<button type="button" class="link add">+ Add ${many ? 'a' : 'a second'} phase</button>` : ''}
     ${many ? '<button type="button" class="link remove">Remove this phase</button>' : ''}`;
   for (const b of tabsEl.querySelectorAll('button.tab')) b.onclick = () => { cur = Number(b.dataset.k); loadPhase(phases[cur]); render(); };
   const add = tabsEl.querySelector('button.add');
-  if (add) add.onclick = () => { phases.push({ ...phases[cur] }); cur = phases.length - 1; render(); };
+  if (add) add.onclick = () => { phases.push({ ...phases[cur], label: '' }); cur = phases.length - 1; form.elements.label.value = ''; render(); form.elements.label.focus(); };
   const rm = tabsEl.querySelector('button.remove');
   if (rm) rm.onclick = () => { phases.splice(cur, 1); cur = Math.max(0, cur - 1); loadPhase(phases[cur]); render(); };
 }
@@ -412,6 +412,7 @@ function render() {
   const inputs = phases.map((ph) => inputFrom({ ...shared, ...ph }));
   const input = inputs[cur];
   syncVisibility(input);
+  for (const el of form.querySelectorAll('[data-for="phases"]')) el.hidden = phases.length < 2;
   renderTabs();
   const plans = inputs.map((x) => plan(x));
   errorsEl.innerHTML = '';

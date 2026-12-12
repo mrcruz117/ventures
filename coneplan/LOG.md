@@ -2,6 +2,18 @@
 
 Newest first. Each loop iteration: what shipped, what's next.
 
+## 2026-12-12 — iteration 21
+Shipped
+- Phase names: with 2+ phases, an optional "Name of this phase" field (40 chars, e.g. "East half",
+  "Night 2") shows on the tab and the printed sheet ("Phase 1 of 2: East half"). Carried in the
+  link, not in the unlock key, so renaming after paying keeps the plan unlocked. New phases start
+  unnamed with the cursor in the name field. Escaped everywhere (checked with "<b>" in a name).
+- Print still one page per layout × WA/CA/AZ.
+- Siblings all green: COI 53, CrewTalk 83, TempLog 50, Locate 43.
+
+Next
+- Spanish crew summary on the printed plan (numbers + sign order).
+
 ## 2026-12-12 — iteration 20
 Shipped
 - Phases: "+ Add a second phase" under the form, for work that moves. Up to 4 phases, each with

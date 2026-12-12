@@ -1,4 +1,4 @@
-export const PHASE_FIELDS = ['setting', 'speed', 'road', 'closure', 'detour', 'walkwayInRoad', 'minorStreet', 'pilotCar', 'encroach', 'side', 'laneWidth', 'shoulderWidth', 'workLength', 'night'];
+export const PHASE_FIELDS = ['setting', 'speed', 'road', 'closure', 'detour', 'walkwayInRoad', 'minorStreet', 'pilotCar', 'encroach', 'side', 'laneWidth', 'shoulderWidth', 'workLength', 'night', 'label'];
 export const SHARED_FIELDS = ['state', 'company', 'location', 'dates', 'permit', 'phone'];
 export const MAX_PHASES = 4;
 
@@ -20,6 +20,7 @@ export function inputFrom(raw) {
     shoulderWidth: Number(raw.shoulderWidth),
     workLength: Number(raw.workLength),
     night: Boolean(raw.night),
+    label: String(raw.label || '').slice(0, 40),
     company: raw.company || '',
     location: raw.location || '',
     dates: raw.dates || '',
