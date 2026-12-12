@@ -3,7 +3,9 @@
 import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { parseDate, parseMoney } from '../web/js/compliance.js';
 
-const DATE_RE = /\b(\d{1,2})\/(\d{1,2})\/(\d{2,4})\b/g;
+// MM/DD/YYYY or MM-DD-YYYY with one separator, not glued to other characters (so policy numbers
+// like CGL-03-11-22 are not read as dates).
+const DATE_RE = /(?<![\w\/-])(\d{1,2})([\/-])(\d{1,2})\2(\d{2,4})(?![\w\/-])/g;
 const MONEY_RE = /\$?\s*(\d{1,3}(?:,\d{3})+|\d{4,})(?!\/)/g;
 
 /** Read positioned text items (text layer + filled form fields) from page 1 (and 2 if present). */

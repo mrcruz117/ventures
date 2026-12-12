@@ -75,7 +75,25 @@ def variant_shuffled_remarks(path):
     c.drawString(40, 708, 'Contract dated 03/03/2024; retention $ 25,000; GENERAL AGGREGATE $ 100,000 (prior term)')
     c.save()
 
+def variant_dash_dates(path):
+    """Dates written with dashes and a policy number that looks like a date (CGL-03-11-22)."""
+    c = canvas.Canvas(path, pagesize=letter); c.setFont('Helvetica', 7)
+    c.drawString(40, 760, 'CERTIFICATE OF LIABILITY INSURANCE'); c.drawString(470, 770, 'DATE (MM/DD/YYYY)'); c.drawString(470, 760, '11-02-2026')
+    c.drawString(40, 720, 'PRODUCER'); c.drawString(40, 710, 'Main Street Insurance')
+    c.drawString(40, 670, 'INSURED'); c.drawString(40, 660, 'Northgate Framing LLC')
+    c.drawString(230, 586, 'ADDL'); c.drawString(258, 586, 'SUBR'); c.drawString(230, 576, 'INSD'); c.drawString(258, 576, 'WVD')
+    c.drawString(70, 556, 'COMMERCIAL GENERAL LIABILITY'); c.drawString(234, 556, 'Y')
+    c.drawString(285, 556, 'CGL-03-11-22'); c.drawString(360, 556, '05-01-2026'); c.drawString(415, 556, '05-01-2027')
+    c.drawString(475, 556, 'EACH OCCURRENCE'); c.drawString(545, 556, '$ 1,000,000')
+    c.drawString(475, 544, 'GENERAL AGGREGATE'); c.drawString(545, 544, '$ 2,000,000')
+    c.drawString(70, 500, 'AUTOMOBILE LIABILITY'); c.drawString(285, 500, 'BA-12-01-19'); c.drawString(360, 500, '05-01-2026'); c.drawString(415, 500, '05-01-2027')
+    c.drawString(475, 500, 'COMBINED SINGLE LIMIT'); c.drawString(545, 500, '$ 1,000,000')
+    c.drawString(40, 440, 'DESCRIPTION OF OPERATIONS / LOCATIONS / VEHICLES')
+    c.drawString(40, 380, 'CERTIFICATE HOLDER'); c.drawString(40, 370, 'Rivera Builders Inc')
+    c.save()
+
 if __name__ == '__main__':
+    variant_dash_dates(os.path.join(OUT, 'variant-dash-dates.pdf'))
     variant_shuffled_remarks(os.path.join(OUT, 'variant-shuffled-remarks.pdf'))
     variant_stacked(os.path.join(OUT, 'variant-stacked.pdf'))
     variant_two_page(os.path.join(OUT, 'variant-two-page.pdf'))

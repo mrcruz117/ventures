@@ -1,5 +1,15 @@
 # Log (newest first)
 
+## 2026-12-12 · Iteration 21: P&NC guide, dash-date parsing
+
+- No new input from MC yet (no real samples, NEEDS-YOU unchanged).
+- New sourced guide: "Primary and non-contributory, explained" (what P&NC does, endorsement vs
+  certificate, umbrella/excess pitfall, checklist; sources: Insureon glossary, ABA Brief, Insurance
+  Journal, Sierra Madre and Sonoma County guidance, Barnes & Thornburg). Footer + sitemap.
+- Parser: accepts MM-DD-YYYY dates; date matches must stand alone, so policy numbers like
+  CGL-03-11-22 or BA-12-01-19 are no longer at risk of being read as policy dates. New fixture.
+- Tests: 53 unit/API + e2e (desktop/390px + hostile-data); all passing.
+
 ## 2026-12-12 · Iteration 20: browser XSS review
 
 - Scanned every HTML template interpolation in the app, report, checker, upload and letter pages:

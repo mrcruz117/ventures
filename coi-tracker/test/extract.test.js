@@ -110,3 +110,9 @@ test('withTimeout rejects a hung parse and passes through a fast one', async () 
   await assert.rejects(withTimeout(new Promise(() => {}), 20), /timeout/);
   assert.equal(await withTimeout(Promise.resolve(7), 20), 7);
 });
+
+test('variant: dash-separated dates; date-like policy numbers are ignored', async () => {
+  const { fields: f } = await extractPdf(fx('variant-dash-dates.pdf'));
+  assert.deepEqual([f.issued, f.gl_eff, f.gl_exp, f.gl_occ, f.gl_agg, f.auto_eff, f.auto_exp, f.auto_csl, f.insured],
+    ['2026-11-02', '2026-05-01', '2027-05-01', 1e6, 2e6, '2026-05-01', '2027-05-01', 1e6, 'Northgate Framing LLC']);
+});
