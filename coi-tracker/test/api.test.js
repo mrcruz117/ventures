@@ -791,3 +791,20 @@ test('weekly digest: preview without a key, owner-only sending via Postmark when
     assert.equal(sent.length, 1);
   } finally { globalThis.fetch = realFetch; delete process.env.POSTMARK_TOKEN; delete process.env.DIGEST_FROM; close(); }
 });
+
+test('retention never strips the current trusted certificate or a pending upload', async () => {
+  const { call, db, server, close } = await start();
+  const base = `http://127.0.0.1:${server.address().port}`;
+  try {
+    await call('POST', '/api/signup', { email: 'gc@example.com', password: 'longenough' });
+    const v = (await call('POST', '/api/vendors', { name: 'Keep Me' })).json;
+    await call('POST', `/api/vendors/${v.id}/certs`, pdf('expired.pdf'), { 'content-type': 'application/pdf' }); // old, superseded
+    await call('POST', `/api/vendors/${v.id}/certs`, pdf('good.pdf'), { 'content-type': 'application/pdf' });    // current trusted
+    const { url } = (await call('POST', `/api/vendors/${v.id}/upload-link`, {})).json;
+    await fetch(`${base}/api/upload/${url.split('/u/')[1]}`, { method: 'POST', headers: { 'content-type': 'application/pdf' }, body: pdf('low-limits.pdf') }); // pending
+    db.prepare("UPDATE certs SET uploaded = datetime('now', '-6 years')").run();
+    assert.equal((await call('PUT', '/api/account/retention', { years: 1 })).json.removed, 1);
+    const h = (await call('GET', `/api/vendors/${v.id}`)).json.history;
+    assert.deepEqual(h.map(c => [c.source, c.has_pdf]), [['vendor', true], ['owner', true], ['owner', false]]);
+  } finally { close(); }
+});

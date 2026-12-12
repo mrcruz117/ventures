@@ -1,5 +1,15 @@
 # Log (newest first)
 
+## 2026-12-12 · Iteration 40: pending-upload follow-ups
+
+- No new input from MC.
+- Retention never removes the PDF of a vendor's current trusted certificate or of an upload still
+  waiting for review (tested with an old superseded, a current and a pending certificate).
+- Chase list: vendors who already sent a new certificate show "waiting for your review" with a
+  "Review it" button instead of email buttons; they're left out of "Copy all" and bulk copy.
+- Vendor upload page: "…has your certificate and will review it" (EN/ES).
+- Tests: 68 unit/API + e2e; all passing.
+
 ## 2026-12-12 · Iteration 39: review of iterations 31–38; outside uploads now need review
 
 - No new input from MC.

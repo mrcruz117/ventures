@@ -271,6 +271,9 @@ for (const [label, viewport] of [['desktop', { width: 1280, height: 900 }], ['ph
   await page.click('#inboxDlg [data-close]');
   await page.waitForFunction(() => document.querySelector('#vbody').textContent.includes('New upload: review'));
   check(true, 'email intake: assigned certificate shows on the vendor');
+  await page.click('#openChase'); await page.waitForSelector('#chaseDlg[open]');
+  check((await page.textContent('#chaseList')).includes('waiting for your review') && !(await page.$('#chaseList [data-mail]')), 'email intake: chase list shows pending upload instead of an email');
+  await page.click('#chaseDlg [data-close]');
   await page.click('[data-open]'); await page.waitForSelector('#reviewPending');
   check((await page.textContent('#vStatus')).includes('No certificate'), 'email intake: pending upload does not count yet');
   await page.click('#reviewPending'); await page.click('#reviewSave');

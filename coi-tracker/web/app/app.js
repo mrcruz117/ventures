@@ -338,7 +338,7 @@ $('#bulkAssign').onclick = async () => { const n = await bulk('project', { proje
 $('#bulkDelete').onclick = async () => { if (!confirm(`Delete ${selected.size} vendor(s) and their certificates?`)) return; await bulk('delete'); selected.clear(); await loadVendors(); };
 $('#bulkClear').onclick = () => { selected.clear(); render(); };
 $('#bulkCopy').onclick = async () => {
-  const chaseList = (await api('/api/chase')).vendors.filter(v => selected.has(v.id));
+  const chaseList = (await api('/api/chase')).vendors.filter(v => selected.has(v.id) && !v.pending);
   if (!chaseList.length) { $('#bulkMsg').textContent = 'None of the selected vendors need a request.'; return; }
   const text = chaseList.map(v => { const d = draftFor(v); return `To: ${v.email || '(no email on file)'}\nSubject: ${d.subject}\n\n${d.body}`; }).join('\n\n----------------------------------------\n\n');
   await navigator.clipboard.writeText(text).catch(() => {});
@@ -577,10 +577,11 @@ $('#openChase').onclick = async () => {
       ${v.last_requested ? `<span class="hint"> · requested ${fmtDate(v.last_requested)}</span>` : ''}
       <div class="hint">${esc(v.email || 'No email on file')}</div>
       <ul class="issues">${probs.slice(0, 3).map(x => `<li class="${x.level}">${esc(x.msg)}</li>`).join('')}</ul>
-      ${v.asks >= 2 ? `<p class="warn-box" style="margin:8px 0 0">Asked ${v.asks} times since ${fmtDate(v.firstAsk)} with no new certificate. Try a phone call${v.producer ? `, or contact their agent directly (${esc(v.producer)})` : ', or ask for their insurance agent\'s contact'}.</p>` : ''}
-      <div class="cta-row" style="margin:10px 0 0"><a class="btn small" data-mail="${i}" href="${esc(mailtoLink(v.email, d))}">Open email</a><button class="btn ghost small" data-copy="${i}">Copy</button></div>
+      ${v.pending ? `<p class="notice" style="margin:8px 0 0">They sent a new certificate on ${fmtDate(v.pending.uploaded.slice(0, 10))}; it's waiting for your review. <button class="btn small" type="button" data-reviewv="${v.id}">Review it</button></p>` : v.asks >= 2 ? `<p class="warn-box" style="margin:8px 0 0">Asked ${v.asks} times since ${fmtDate(v.firstAsk)} with no new certificate. Try a phone call${v.producer ? `, or contact their agent directly (${esc(v.producer)})` : ', or ask for their insurance agent\'s contact'}.</p>` : ''}
+      ${v.pending ? '' : `<div class="cta-row" style="margin:10px 0 0"><a class="btn small" data-mail="${i}" href="${esc(mailtoLink(v.email, d))}">Open email</a><button class="btn ghost small" data-copy="${i}">Copy</button></div>`}
     </div>`;
   }).join('');
+  $('#chaseList').querySelectorAll('[data-reviewv]').forEach(b => b.onclick = async () => { cdlg.close(); await openVendor(Number(b.dataset.reviewv)); $('#reviewPending')?.click(); });
   $('#chaseList').querySelectorAll('[data-mail]').forEach(a => a.addEventListener('click', () => markChased(chase[a.dataset.mail], a)));
   $('#chaseList').querySelectorAll('[data-copy]').forEach(b => b.onclick = async () => {
     const v = chase[b.dataset.copy], d = draftFor(v);
@@ -595,10 +596,11 @@ async function markChased(v, el) {
   if (!/requested/.test(el.closest('.card').textContent)) hint.insertAdjacentHTML('beforebegin', `<span class="hint"> · requested ${fmtDate(v.last_requested)}</span>`);
 }
 $('#chaseCopyAll').onclick = async () => {
-  const text = chase.map(v => { const d = draftFor(v); return `To: ${v.email || '(no email on file)'}\nSubject: ${d.subject}\n\n${d.body}`; }).join('\n\n----------------------------------------\n\n');
+  const toSend = chase.filter(v => !v.pending);
+  const text = toSend.map(v => { const d = draftFor(v); return `To: ${v.email || '(no email on file)'}\nSubject: ${d.subject}\n\n${d.body}`; }).join('\n\n----------------------------------------\n\n');
   await navigator.clipboard.writeText(text).catch(() => {});
-  for (const v of chase) await markRequested(v);
-  $('#chaseCopyAll').textContent = `Copied ${chase.length} emails`;
+  for (const v of toSend) await markRequested(v);
+  $('#chaseCopyAll').textContent = `Copied ${toSend.length} email${toSend.length === 1 ? '' : 's'}`;
   setTimeout(() => $('#chaseCopyAll').textContent = 'Copy all emails', 2000);
 };
 cdlg.addEventListener('close', () => loadVendors());

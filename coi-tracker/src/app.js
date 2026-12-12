@@ -68,7 +68,9 @@ export function createApp({ db, today = () => new Date().toISOString().slice(0, 
       SELECT c.id FROM certs c JOIN accounts a ON a.id = c.account_id
       WHERE a.retention_years IS NOT NULL AND (? IS NULL OR a.id = ?)
         AND c.uploaded < datetime('now', '-' || a.retention_years || ' years')
-        AND c.id < (SELECT MAX(id) FROM certs c2 WHERE c2.vendor_id = c.vendor_id))`).run(accountId, accountId).changes;
+        -- never the vendor's current trusted certificate, and never an upload still waiting for review
+        AND c.id < (SELECT MAX(id) FROM certs c2 WHERE c2.vendor_id = c.vendor_id AND (c2.reviewed = 1 OR c2.source NOT IN ('vendor', 'email')))
+        AND NOT (c.reviewed = 0 AND c.source IN ('vendor', 'email')))`).run(accountId, accountId).changes;
   const cleanup = () => {
     db.prepare(`DELETE FROM sessions WHERE created < datetime('now', '-${SESSION_DAYS} days')`).run();
     db.prepare("DELETE FROM accounts WHERE is_demo = 1 AND created < datetime('now', '-1 day')").run();
