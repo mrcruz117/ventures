@@ -15,7 +15,7 @@ export function buildDigest({ company, vendors, inboxCount = 0, baseUrl, today }
     ['Expired', real.filter(v => v.status === 'expired')],
     ['Missing or not meeting requirements', real.filter(v => v.status === 'noncompliant' || v.status === 'missing')],
     ['Expiring in the next 30 days', real.filter(v => v.status === 'expiring' || (v.status === 'ok' && v.nextExpiry && v.nextExpiry <= in30))],
-    ['New uploads to review', real.filter(v => v.cert && !v.cert.reviewed && (v.cert.source === 'vendor' || v.cert.source === 'email'))],
+    ['New uploads to review', real.filter(v => v.pending)],
   ];
   const total = groups.reduce((n, [, l]) => n + l.length, 0) + inboxCount;
   const who = company || 'Your company';

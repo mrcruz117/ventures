@@ -91,7 +91,10 @@ export function createApp({ db, today = () => new Date().toISOString().slice(0, 
       WHERE s.token = ? AND s.created >= datetime('now', '-60 days')`),
     vendors: db.prepare('SELECT * FROM vendors WHERE account_id = ? ORDER BY name COLLATE NOCASE'),
     vendor: db.prepare('SELECT * FROM vendors WHERE id = ? AND account_id = ?'),
-    latestCert: db.prepare('SELECT id, vendor_id, fields, method, filename, reviewed, uploaded, source FROM certs WHERE vendor_id = ? ORDER BY id DESC LIMIT 1'),
+    // Certificates from outside (vendor upload link, email) only count once someone on the account reviews them;
+    // until then they're "pending" and the previous trusted certificate keeps deciding the status.
+    latestCert: db.prepare("SELECT id, vendor_id, fields, method, filename, reviewed, uploaded, source FROM certs WHERE vendor_id = ? AND (reviewed = 1 OR source NOT IN ('vendor', 'email')) ORDER BY id DESC LIMIT 1"),
+    pendingCert: db.prepare("SELECT id, fields, method, filename, uploaded, source FROM certs WHERE vendor_id = ? AND reviewed = 0 AND source IN ('vendor', 'email') AND id > ? ORDER BY id DESC LIMIT 1"),
     certs: db.prepare('SELECT c.id, c.vendor_id, c.fields, c.method, c.filename, c.reviewed, c.uploaded, c.source, c.pdf IS NOT NULL AS has_pdf, u.email AS by_email FROM certs c LEFT JOIN users u ON u.id = c.by_user WHERE c.vendor_id = ? ORDER BY c.id DESC'),
     cert: db.prepare('SELECT * FROM certs WHERE id = ? AND account_id = ?'),
     vendorCount: db.prepare('SELECT COUNT(*) AS n FROM vendors WHERE account_id = ? AND is_sample = 0'),
@@ -128,10 +131,12 @@ export function createApp({ db, today = () => new Date().toISOString().slice(0, 
   function vendorView(v, acct) {
     const c = q.latestCert.get(v.id);
     const fields = c ? JSON.parse(c.fields) : null;
+    const pc = q.pendingCert.get(v.id, c ? c.id : 0);
+    const pending = pc ? { id: pc.id, fields: JSON.parse(pc.fields), method: pc.method, filename: pc.filename, uploaded: pc.uploaded, source: pc.source } : null;
     const kinds = new Set(docKinds.all(v.id).map(r => r.kind));
     const reqs = reqsForVendor(v, acct);
     const ev = evaluate(fields, reqs, today(), { ai: kinds.has('ai'), wos: kinds.has('wos') });
-    return { ...v, cert: c ? { id: c.id, fields, method: c.method, filename: c.filename, reviewed: !!c.reviewed, uploaded: c.uploaded, source: c.source } : null, ...ev, upload_token: undefined, requirements: reqs, project: v.project_id ? projectReqs.get(v.project_id, acct.id)?.name || null : null, uploadUrl: v.upload_token ? `${baseUrl}/u/${v.upload_token}` : null };
+    return { ...v, cert: c ? { id: c.id, fields, method: c.method, filename: c.filename, reviewed: !!c.reviewed, uploaded: c.uploaded, source: c.source } : null, pending, ...ev, upload_token: undefined, requirements: reqs, project: v.project_id ? projectReqs.get(v.project_id, acct.id)?.name || null : null, uploadUrl: v.upload_token ? `${baseUrl}/u/${v.upload_token}` : null };
   }
 
   // Aggregate daily counters only (no per-visitor data): how the free tools and signups are doing.

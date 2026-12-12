@@ -1,5 +1,20 @@
 # Log (newest first)
 
+## 2026-12-12 · Iteration 39: review of iterations 31–38; outside uploads now need review
+
+- No new input from MC.
+- **Fixed a real trust problem:** certificates arriving through a vendor upload link or by email
+  immediately became the vendor's current certificate and set its status. Email "From" addresses can
+  be spoofed and anyone with an upload link can upload, so a wrong or fake certificate could make a
+  vendor look compliant. Now outside uploads are *pending*: the last trusted certificate keeps
+  deciding the status until someone on the account reviews the new one ("Review new upload" /
+  "Discard" in the vendor dialog; "New upload: review" on the dashboard; digest and chips use it).
+- Checked and fine: ownership transfer → digest goes to the new owner; inbox rows cascade with the
+  account; inbound JSON capped at 40 MB, 10 attachments, 8 MB each, secret-protected; demo accounts
+  get no forwarding address and can't invite/pay/change credentials; Spanish only on vendor-facing
+  text, dashboard logic still English.
+- Tests: 67 unit/API (updated for pending semantics) + e2e (pending → review → counts); all passing.
+
 ## 2026-12-12 · Iteration 38: GO-LIVE checklist, landing catch-up
 
 - No new input from MC.

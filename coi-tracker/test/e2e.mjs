@@ -271,6 +271,12 @@ for (const [label, viewport] of [['desktop', { width: 1280, height: 900 }], ['ph
   await page.click('#inboxDlg [data-close]');
   await page.waitForFunction(() => document.querySelector('#vbody').textContent.includes('New upload: review'));
   check(true, 'email intake: assigned certificate shows on the vendor');
+  await page.click('[data-open]'); await page.waitForSelector('#reviewPending');
+  check((await page.textContent('#vStatus')).includes('No certificate'), 'email intake: pending upload does not count yet');
+  await page.click('#reviewPending'); await page.click('#reviewSave');
+  await page.waitForFunction(() => !document.querySelector('#reviewPending') && document.querySelector('#vStatus').textContent.includes('Non-compliant'));
+  check(true, 'email intake: reviewed upload now counts');
+  await page.click('#vendorDlg [data-close]');
   await ctx.close();
   delete process.env.INBOUND_DOMAIN; delete process.env.INBOUND_SECRET;
 }

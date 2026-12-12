@@ -180,7 +180,13 @@ test('vendor upload link: no-login upload, isolation, regenerate', async () => {
     const d2 = (await call('GET', `/api/vendors/${v.id}`)).json;
     assert.equal(d2.history.length, 2);
     assert.equal(d2.history[0].source, 'vendor');
-    assert.equal(d2.cert.reviewed, false);
+    assert.equal(d2.cert, null, 'vendor uploads do not count until reviewed');
+    assert.equal(d2.status, 'missing');
+    assert.equal(d2.pending.source, 'vendor');
+    // owner reviews the pending upload -> it now counts
+    const rev = (await call('PUT', `/api/certs/${d2.pending.id}`, { fields: d2.pending.fields })).json.vendor;
+    assert.equal(rev.status, 'noncompliant');
+    assert.equal(rev.pending, null);
     const fresh = (await call('POST', `/api/vendors/${v.id}/upload-link`, { regenerate: true })).json.url;
     assert.notEqual(fresh, url);
     assert.equal((await call('GET', '/api/upload/' + token)).status, 404, 'old link dead');
@@ -730,8 +736,10 @@ test('email intake: off by default; matched sender attaches, unmatched goes to i
     const r1 = (await post({ to: `CertCheck <${address}>`, from: 'Sam <sam@brightline.example>', subject: 'COI', attachments: [{ filename: 'coi.pdf', content: b64('good.pdf') }, { filename: 'notes.txt', content: Buffer.from('hi').toString('base64') }] })).json;
     assert.deepEqual([r1.matched, r1.unmatched], [1, 0]);
     const d = (await call('GET', `/api/vendors/${v.id}`)).json;
-    assert.equal(d.status, 'ok');
+    assert.equal(d.status, 'missing', 'emailed certificates wait for review (sender addresses can be spoofed)');
+    assert.equal(d.pending.source, 'email');
     assert.equal(d.history[0].source, 'email');
+    assert.equal((await call('PUT', `/api/certs/${d.pending.id}`, { fields: d.pending.fields })).json.vendor.status, 'ok');
     assert.ok(d.activity.some(a => a.kind === 'email_upload'));
     const r2 = (await post({ to: [address], from: 'agent@insure.example', subject: 'Certificate for Quick Paint', attachments: [{ filename: 'qp.pdf', base64: b64('low-limits.pdf') }] })).json;
     assert.deepEqual([r2.matched, r2.unmatched], [0, 1]);
@@ -741,7 +749,8 @@ test('email intake: off by default; matched sender attaches, unmatched goes to i
     assert.equal((await call('GET', `/api/inbox/${inbox[0].id}/pdf`)).headers.get('content-type'), 'application/pdf');
     const qp = (await call('POST', '/api/vendors', { name: 'Quick Paint' })).json;
     const assigned = (await call('POST', `/api/inbox/${inbox[0].id}/assign`, { vendor_id: qp.id, remember_email: true })).json;
-    assert.equal(assigned.status, 'noncompliant');
+    assert.equal(assigned.status, 'missing');
+    assert.equal(assigned.pending.fields.gl_occ, 500000);
     assert.equal(assigned.email, 'agent@insure.example');
     assert.equal((await call('GET', '/api/inbox')).json.items.length, 0);
     assert.equal((await post({ to: 'certs+ffffffffffffffffff@in.example.com', attachments: [{ content: b64('good.pdf') }] })).json.stored, 0);

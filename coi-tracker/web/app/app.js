@@ -148,7 +148,7 @@ function render() {
     return `<tr>
       <td><input type="checkbox" data-sel="${v.id}" ${selected.has(v.id) ? 'checked' : ''} aria-label="Select ${esc(v.name)}"></td>
       <td><strong>${esc(v.name)}</strong>${v.trade || v.project ? `<br><span class="muted">${esc([v.trade, v.project].filter(Boolean).join(' · '))}</span>` : ''}</td>
-      <td data-label="Status"><span class="pill s-${v.status}">${STATUS_LABEL[v.status]}</span>${v.cert && !v.cert.reviewed ? `<br><span class="pill s-expiring" style="margin-top:4px">${v.cert.source === 'vendor' || v.cert.source === 'email' ? 'New upload: review' : 'Needs review'}</span>` : ''}</td>
+      <td data-label="Status"><span class="pill s-${v.status}">${STATUS_LABEL[v.status]}</span>${v.pending ? '<br><span class="pill s-expiring" style="margin-top:4px">New upload: review</span>' : v.cert && !v.cert.reviewed ? '<br><span class="pill s-expiring" style="margin-top:4px">Needs review</span>' : ''}</td>
       <td data-label="Next expiration">${fmtDate(v.nextExpiry)}${v.last_requested ? `<br><span class="hint">Requested ${fmtDate(v.last_requested)}</span>` : ''}</td>
       <td>${probs.length ? `<ul class="issues">${probs.slice(0, 3).map(i => `<li class="${i.level}">${esc(i.msg)}</li>`).join('')}${probs.length > 3 ? `<li class="note">+${probs.length - 3} more</li>` : ''}</ul>` : '<span class="muted">No problems found</span>'}</td>
       <td><button class="btn small secondary" data-open="${v.id}">Open</button></td></tr>`;
@@ -242,7 +242,7 @@ function renderWeekly() {
   const today = new Date().toISOString().slice(0, 10);
   const daysAgo = iso => iso ? Math.round((Date.parse(today) - Date.parse(iso.slice(0, 10))) / 86400000) : Infinity;
   const items = [];
-  const uploads = vendors.filter(v => v.cert && v.cert.source === 'vendor' && !v.cert.reviewed);
+  const uploads = vendors.filter(v => v.pending);
   if (uploads.length) items.push([uploads, `${uploads.length} new vendor upload${uploads.length === 1 ? '' : 's'} to review`]);
   const newlyExpired = vendors.filter(v => v.status === 'expired' && v.nextExpiry && daysAgo(v.nextExpiry) <= 7);
   if (newlyExpired.length) items.push([newlyExpired, `${newlyExpired.length} expired in the last 7 days`]);
@@ -406,7 +406,11 @@ function renderVendorStatus() {
     + `<button class="btn ghost" id="linkBtn">Vendor upload link</button>`;
   $('#linkBtn').onclick = showLink;
   $('#draftBtn').onclick = () => openLetter(kind || 'request');
-  if (v.cert && !v.cert.reviewed) $('#vStatus').insertAdjacentHTML('beforeend', `<p class="warn-box">${v.cert.source === 'vendor' ? 'The vendor uploaded this certificate.' : 'This certificate hasn\'t been reviewed.'} Check the details against the PDF and save.</p>`);
+  if (v.pending) {
+    $('#vStatus').insertAdjacentHTML('beforeend', `<p class="warn-box">A new certificate arrived ${v.pending.source === 'email' ? 'by email' : 'through the vendor upload link'} on ${esc(fmtDate(v.pending.uploaded.slice(0, 10)))}. It doesn't count until you check it against the PDF and save. <button class="btn small" type="button" id="reviewPending">Review new upload</button> <button class="btn small ghost" type="button" id="discardPending">Discard</button></p>`);
+    $('#reviewPending').onclick = () => showReview(v.pending.id, v.pending.fields, [], v.pending.method);
+    $('#discardPending').onclick = async () => { if (confirm('Discard this upload?')) { await api('/api/certs/' + v.pending.id, { method: 'DELETE' }); await openVendor(v.id); } };
+  } else if (v.cert && !v.cert.reviewed) $('#vStatus').insertAdjacentHTML('beforeend', `<p class="warn-box">This certificate hasn't been reviewed. Check the details against the PDF and save.</p>`);
   if ($('#editCert')) $('#editCert').onclick = () => showReview(v.cert.id, v.cert.fields, [], v.cert.method);
   $('#docs').innerHTML = v.docs?.length ? `<ul>${v.docs.map(d => `<li>${esc(d.label)}: <a href="/api/docs/${d.id}/pdf" target="_blank" rel="noopener">${esc(d.filename || 'PDF')}</a> <span class="muted">· ${esc(d.uploaded.slice(0, 10))}</span> <button class="btn ghost small" data-deldoc="${d.id}" type="button">Remove</button></li>`).join('')}</ul>` : '<p class="muted">None attached.</p>';
   $('#mergeFrom').innerHTML = vendors.filter(o => o.id !== v.id).map(o => `<option value="${o.id}">${esc(o.name)}</option>`).join('');
