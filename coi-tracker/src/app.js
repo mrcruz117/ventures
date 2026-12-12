@@ -95,7 +95,16 @@ export function createApp({ db, today = () => new Date().toISOString().slice(0, 
     vendorCount: db.prepare('SELECT COUNT(*) AS n FROM vendors WHERE account_id = ? AND is_sample = 0'),
   };
 
+  // Demo accounts are throwaway; keep them small so they can't be used to park files.
+  const DEMO_MAX_BYTES = 20 * 1024 * 1024, DEMO_MAX_VENDORS = 30;
+  function demoStorageGuard(acct, incoming) {
+    if (!acct?.is_demo) return;
+    const used = db.prepare('SELECT COALESCE(SUM(LENGTH(pdf)), 0) n FROM certs WHERE account_id = ?').get(acct.id).n
+      + db.prepare('SELECT COALESCE(SUM(LENGTH(pdf)), 0) n FROM docs WHERE account_id = ?').get(acct.id).n;
+    if (used + incoming > DEMO_MAX_BYTES) throw new HttpError(413, 'The demo has a 20 MB storage limit. Create a free account to keep going.');
+  }
   const limitsFor = acct => {
+    if (acct.is_demo) return { vendors: DEMO_MAX_VENDORS, ai: false, billing: false };
     if (!stripeEnabled()) return { vendors: null, ai: aiEnabled(), billing: false };
     const pro = acct.plan === 'pro';
     return { vendors: pro ? null : FREE_VENDORS, ai: pro && aiEnabled(), billing: true };
@@ -355,7 +364,7 @@ export function createApp({ db, today = () => new Date().toISOString().slice(0, 
     const v = vendorFields(await readJson(req));
     if (!v.name) throw new HttpError(400, 'Vendor name is required.');
     const lim = limitsFor(acct).vendors;
-    if (lim != null && q.vendorCount.get(acct.id).n >= lim) throw new HttpError(402, `The free plan tracks up to ${lim} vendors. Upgrade to Pro for unlimited vendors.`);
+    if (lim != null && q.vendorCount.get(acct.id).n >= lim) throw new HttpError(402, acct.is_demo ? `The demo holds up to ${lim} vendors. Create a free account to keep going.` : `The free plan tracks up to ${lim} vendors. Upgrade to Pro for unlimited vendors.`);
     checkProject(v, acct);
     const r = db.prepare('INSERT INTO vendors (account_id, name, contact, email, trade, notes, project_id, lang) VALUES (?, ?, ?, ?, ?, ?, ?, ?)').run(acct.id, v.name, v.contact, v.email, v.trade, v.notes, v.project_id, v.lang);
     logAct(acct, Number(r.lastInsertRowid), 'created');
@@ -445,6 +454,7 @@ export function createApp({ db, today = () => new Date().toISOString().slice(0, 
   route('POST', '/api/vendors/:id/certs', true, async (req, res, acct, p) => {
     const v = getVendor(p.id, acct);
     const buf = await readBody(req, MAX_PDF);
+    demoStorageGuard(acct, buf.length);
     if (!isPdf(buf)) throw new HttpError(400, 'That file is not a PDF.');
     const r = await extractWithAi(buf, limitsFor(acct).ai);
     const name = String(req.headers['x-filename'] || 'certificate.pdf').replace(/[^\w.\- ]/g, '_').slice(0, 120);
@@ -515,6 +525,7 @@ export function createApp({ db, today = () => new Date().toISOString().slice(0, 
     const kind = new URL(req.url, 'http://x').searchParams.get('kind');
     if (!DOC_KINDS[kind]) throw new HttpError(400, 'Unknown document type.');
     const buf = await readBody(req, MAX_PDF);
+    demoStorageGuard(acct, buf.length);
     if (!isPdf(buf)) throw new HttpError(400, 'That file is not a PDF.');
     const name = String(req.headers['x-filename'] || 'endorsement.pdf').replace(/[^\w.\- ]/g, '_').slice(0, 120);
     const r = db.prepare('INSERT INTO docs (vendor_id, account_id, kind, filename, pdf, by_user) VALUES (?, ?, ?, ?, ?, ?)').run(v.id, acct.id, kind, name, buf, acct.user_id);
@@ -635,6 +646,7 @@ export function createApp({ db, today = () => new Date().toISOString().slice(0, 
     if (hits.length >= 10) throw new HttpError(429, 'Too many uploads today for this link. Try again tomorrow.');
     hits.push(now); uploadRate.set(v.id, hits);
     const buf = await readBody(req, MAX_PDF);
+    demoStorageGuard(acct, buf.length);
     if (!isPdf(buf)) throw new HttpError(400, 'That file is not a PDF.');
     const name = String(req.headers['x-filename'] || 'endorsement.pdf').replace(/[^\w.\- ]/g, '_').slice(0, 120);
     db.prepare('INSERT INTO docs (vendor_id, account_id, kind, filename, pdf) VALUES (?, ?, ?, ?, ?)').run(v.id, acct.id, kind, name, buf);
@@ -648,6 +660,7 @@ export function createApp({ db, today = () => new Date().toISOString().slice(0, 
     if (hits.length >= 10) throw new HttpError(429, 'Too many uploads today for this link. Try again tomorrow.');
     hits.push(now); uploadRate.set(v.id, hits);
     const buf = await readBody(req, MAX_PDF);
+    demoStorageGuard(acct, buf.length);
     if (!isPdf(buf)) throw new HttpError(400, 'That file is not a PDF. Please upload the certificate as a PDF.');
     const r = await extractWithAi(buf, limitsFor(acct).ai);
     const name = String(req.headers['x-filename'] || 'certificate.pdf').replace(/[^\w.\- ]/g, '_').slice(0, 120);

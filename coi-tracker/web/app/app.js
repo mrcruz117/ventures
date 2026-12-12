@@ -126,7 +126,7 @@ async function loadVendors() {
   } else $('#sampleBar').innerHTML = samples ? `<p class="warn-box">You're looking at ${samples} sample vendors (they don't count toward your plan). Try opening one, drafting a renewal email or the chase list. <button class="btn small ghost" id="clearSample">Remove sample data</button></p>` : '';
   if ($('#clearSample')) $('#clearSample').onclick = async () => { await api('/api/sample', { method: 'DELETE' }); await loadVendors(); };
   const lim = d.limits.vendors;
-  $('#planInfo').dataset.plan = lim != null ? `Free plan: ${total} of ${lim} vendors` : '';
+  $('#planInfo').dataset.plan = lim != null ? `${me.isDemo ? 'Demo' : 'Free plan'}: ${total - vendors.filter(v => v.is_sample).length} of ${lim} vendors` : '';
   render();
 }
 

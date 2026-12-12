@@ -1,5 +1,16 @@
 # Log (newest first)
 
+## 2026-12-12 · Iteration 34: demo abuse limits, launch kit links
+
+- No new input from MC.
+- Demo review: demo PDFs are only viewable by that demo session (not public hosting), but storage
+  was unbounded. Added caps for demo accounts: 20 MB of stored PDFs (owner uploads, vendor-link
+  uploads and endorsements) and 30 vendors; clear messages pointing to a free account.
+- LAUNCH.md: outreach drafts now include the no-signup demo link and say the free checker reads
+  PDFs in the browser.
+- Screenshots unchanged (app UI unchanged apart from the demo banner, which isn't in them).
+- Tests: 64 unit/API + e2e; all passing.
+
 ## 2026-12-12 · Iteration 33: no-signup demo
 
 - No new input from MC.

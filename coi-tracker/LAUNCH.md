@@ -8,6 +8,9 @@ nobody has been contacted. Anything marked **(unverified)** is my assumption, no
 - Run it: `cd coi-tracker && npm install && npm start`, then open http://localhost:8080.
 - "Explore with sample vendors" on a new account fills the dashboard in one click (6 vendors in
   every state). Good for a screen share.
+- Once hosted, send people `https://<domain>/app/?demo=1`: a no-signup demo with the sample
+  vendors (throwaway, deleted after 24 hours). The free checker at `/tools/coi-checker` reads a
+  PDF in their browser without uploading it, which makes "try it on one of yours" low-risk.
 - Until it's hosted, links in the messages below won't work for other people. Either deploy first
   (`DEPLOY.md`, about an hour on a $5 VPS) or send the screenshots in `web/img/`.
 
@@ -61,8 +64,9 @@ free tier up to 50 vendors, so expect "why not TrustLayer free?" and listen to t
 > Hi [name], quick one. How do you keep track of your subs' certificates of insurance right now?
 > I built a small tool for it: you upload the COI PDF, it reads the dates and limits, flags who's
 > expired or short against your requirements, and drafts the "please send a new certificate" email
-> with a link the sub can upload to. Could I get 10 minutes of your honest opinion? Not selling
-> anything yet; I want to know if it would actually save you time. — [your name]
+> with a link the sub can upload to. You can click around a demo first, no signup: [demo link].
+> Could I get 10 minutes of your honest opinion? Not selling anything yet; I want to know if it
+> would actually save you time. — [your name]
 
 **2. To an independent insurance agent**
 > Hi [name], I'm building a simple tool for small contractors to track their subs' certificates of
@@ -77,7 +81,7 @@ free tier up to 50 vendors, so expect "why not TrustLayer free?" and listen to t
 > INSD / SUBR WVD are marked if your contract requires them. Ask for the endorsements too: the
 > certificate itself says it confers no rights on the holder. I wrote up a checklist with sources
 > here: [link to /guides/how-to-read-an-acord-25], and there's a free checker you can drop a PDF
-> into: [link to /tools/coi-checker].
+> into; it reads the file in your browser, nothing is uploaded: [link to /tools/coi-checker].
 
 ## The ten-minute conversation
 

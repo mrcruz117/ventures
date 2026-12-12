@@ -664,3 +664,24 @@ test('demo: no-signup account with samples, restricted, excluded from stats, exp
     assert.equal((await call('POST', '/api/demo')).status, 429);
   } finally { close(); }
 });
+
+test('demo limits: storage cap on uploads (owner and vendor link), vendor cap', async () => {
+  const { call, server, db, close } = await start();
+  const base = `http://127.0.0.1:${server.address().port}`;
+  try {
+    await call('POST', '/api/demo');
+    const v = (await call('POST', '/api/vendors', { name: 'Big Files' })).json;
+    // pretend 19.99 MB already stored
+    db.prepare("UPDATE certs SET pdf = zeroblob(20 * 1024 * 1024 - 1000) WHERE id = (SELECT MIN(id) FROM certs)").run();
+    const up = await call('POST', `/api/vendors/${v.id}/certs`, pdf('good.pdf'), { 'content-type': 'application/pdf' });
+    assert.equal(up.status, 413);
+    const { url } = (await call('POST', `/api/vendors/${v.id}/upload-link`, {})).json;
+    const pub = await fetch(`${base}/api/upload/${url.split('/u/')[1]}`, { method: 'POST', headers: { 'content-type': 'application/pdf' }, body: pdf('good.pdf') });
+    assert.equal(pub.status, 413);
+    db.prepare('UPDATE certs SET pdf = NULL').run();
+    for (let i = 1; i < 30; i++) await call('POST', '/api/vendors', { name: 'V' + i });
+    const over = await call('POST', '/api/vendors', { name: 'One too many' });
+    assert.equal(over.status, 402);
+    assert.match(over.json.error, /demo holds up to 30/);
+  } finally { close(); }
+});
