@@ -18,6 +18,7 @@ class HttpError extends Error { constructor(status, msg) { super(msg); this.stat
 function hashPw(pw, salt = crypto.randomBytes(16).toString('hex')) {
   return salt + ':' + crypto.scryptSync(pw, salt, 32).toString('hex');
 }
+const EMAIL_RE = /^[^@\s<>"'(),;:\\]+@[^@\s<>"'(),;:\\]+\.[^@\s<>"'(),;:\\]+$/;
 const DUMMY_HASH = hashPw('not-a-real-password');
 function checkPw(pw, stored) {
   const [salt, h] = stored.split(':');
@@ -172,7 +173,7 @@ export function createApp({ db, today = () => new Date().toISOString().slice(0, 
     if (tooMany(ipKey, 10, 3600_000)) throw new HttpError(429, 'Too many sign-ups from this address. Try again later.');
     const { email, password, company } = await readJson(req);
     const e = String(email || '').trim().toLowerCase();
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) throw new HttpError(400, 'Enter a valid email.');
+    if (!EMAIL_RE.test(e)) throw new HttpError(400, 'Enter a valid email.');
     if (String(password || '').length < 8) throw new HttpError(400, 'Password must be at least 8 characters.');
     if (q.accountByEmail.get(e) || q.userByEmail.get(e)) throw new HttpError(409, 'An account with that email already exists. Log in instead.');
     hitLimit(ipKey);
@@ -254,7 +255,7 @@ export function createApp({ db, today = () => new Date().toISOString().slice(0, 
   }));
   route('POST', '/api/team/invites', 'owner', async (req, res, acct) => {
     const e = String((await readJson(req)).email || '').trim().toLowerCase();
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) throw new HttpError(400, 'Enter a valid email.');
+    if (!EMAIL_RE.test(e)) throw new HttpError(400, 'Enter a valid email.');
     if (q.userByEmail.get(e) || q.accountByEmail.get(e)) throw new HttpError(409, 'That email already has a CertCheck login.');
     const lim = userLimit(acct);
     const existing = db.prepare(`SELECT COUNT(*) n FROM invites WHERE account_id = ? AND email = ? AND created >= datetime('now', '-${INVITE_DAYS} days')`).get(acct.id, e).n;

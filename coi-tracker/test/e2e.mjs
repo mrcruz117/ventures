@@ -236,6 +236,55 @@ for (const [label, viewport] of [['desktop', { width: 1280, height: 900 }], ['ph
   check(errors.length === 0, `${label}: no console errors ${errors.join(' | ')}`);
   await ctx.close();
 }
+// Hostile data: HTML in every user-, vendor- and PDF-derived field must render as text everywhere.
+{
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  page.on('dialog', d => d.accept());
+  const evil = n => `<img id="pwn${n}" src=x onerror="window.pwned=1">`;
+  await page.goto(base + '/app/');
+  await page.fill('#company', evil(1)); await page.fill('#email', 'xss@example.com'); await page.fill('#password', 'longenough');
+  await page.click('#authBtn');
+  await page.waitForSelector('#dash:not(.hidden)');
+  const post = (path, body) => page.evaluate(async ([p, b]) => (await fetch(p, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b) })).json(), [path, body]);
+  const proj = await post('/api/projects', { name: evil(2) });
+  const v = await post('/api/vendors', { name: evil(3), trade: evil(4), contact: evil(5), email: 'x@example.org', notes: evil(6), project_id: proj.id });
+  await post(`/api/vendors/${v.id}/certs/manual`, { fields: { insured: evil(7), producer: evil(8), holder: evil(9), gl_exp: '2026-01-01', gl_occ: 1000 } });
+  await post(`/api/vendors/${v.id}/requested`, {});
+  await post(`/api/vendors/${v.id}/requested`, {});
+  const v2 = await post('/api/vendors', { name: evil(3) + ' LLC', email: 'x@example.org' });
+  const bad = await post('/api/team/invites', { email: '"><img/id=pwn10/src=x>@example.org' });
+  check(/valid email/.test(bad.error || ''), 'xss: email with HTML characters rejected');
+  const inv = await post('/api/team/invites', { email: 'office@example.org' });
+  const pwned = () => page.evaluate(() => !!document.querySelector('[id^="pwn"]') || !!window.pwned);
+  await page.reload(); await page.waitForSelector('#vbody tr');
+  check(!(await pwned()), 'xss: dashboard (vendors, project filter, duplicates, chips)');
+  await page.click(`[data-open="${v.id}"]`); await page.waitForSelector('#certSection:not(.hidden)');
+  await page.click('#activityBox summary');
+  check(!(await pwned()), 'xss: vendor dialog (status, history, activity, merge list)');
+  await page.click('#editCert'); check(!(await pwned()), 'xss: review form');
+  await page.click('#draftBtn'); await page.waitForSelector('#letterDlg[open]');
+  check(!(await pwned()), 'xss: letter dialog');
+  await page.click('#letterDlg [data-close]'); await page.click('#vendorDlg [data-close]');
+  await page.click('#openChase'); await page.waitForSelector('#chaseDlg[open]');
+  check(!(await pwned()), 'xss: chase list (incl. producer nudge)');
+  await page.click('#chaseDlg [data-close]');
+  await page.click('#account'); await page.waitForFunction(() => document.querySelector('#team li'));
+  check(!(await pwned()), 'xss: account / team list');
+  await page.click('#acctDlg [data-close]');
+  await page.click('#openReqs'); check(!(await pwned()), 'xss: requirements scopes');
+  await page.goto(base + '/app/report.html'); await page.waitForSelector('#out table');
+  check(!(await pwned()), 'xss: printable report');
+  const link = await page.evaluate(async id => (await (await fetch(`/api/vendors/${id}/upload-link`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' })).json()).url, v.id);
+  await page.goto(base + new URL(link).pathname); await page.waitForSelector('#content:not(.hidden)');
+  check(!(await pwned()), 'xss: vendor upload page');
+  if (inv.url) { await page.goto(base + new URL(inv.url).pathname + new URL(inv.url).search); await page.waitForTimeout(300); check(!(await pwned()), 'xss: invite join page'); }
+  check(errors.length === 0, `xss: no page errors ${errors.join(' | ')}`);
+  check(!!v2.id, 'xss: setup ok');
+  await ctx.close();
+}
 await browser.close();
 server.close();
 if (failures) { console.error(`${failures} check(s) failed`); process.exit(1); }

@@ -1,5 +1,24 @@
 # Log (newest first)
 
+## 2026-12-12 · Iteration 20: browser XSS review
+
+- Scanned every HTML template interpolation in the app, report, checker, upload and letter pages:
+  all user-, vendor- and PDF-derived text goes through `esc()`; the remaining interpolations are
+  numbers, ids, fixed labels, or set via textContent/confirm. No bug found.
+- Locked it in: an e2e "hostile data" run puts HTML payloads in company, project, vendor name /
+  trade / contact / notes, certificate insured / producer / holder fields, and checks the
+  dashboard, duplicate chips, vendor dialog, activity, review form, letter, chase list (incl.
+  producer nudge), team list, requirements, report, vendor upload page and invite page. Verified
+  the test fails if a single `esc()` is removed (mutation check). CSP (script-src 'self') remains
+  a second layer.
+- Tightened email validation on signup and invites (rejects < > " ' ( ) , ; : \ characters).
+- Tests: 52 unit/API + e2e (desktop/390px + hostile-data pass); all passing.
+
+Next
+- Code work has hit diminishing returns without real users. Proposal: slow the loop to hourly
+  and spend iterations on (a) one sourced SEO page per iteration where a real search gap exists,
+  (b) parser variants, (c) responding to anything MC adds in NEEDS-YOU / real samples.
+
 ## 2026-12-12 · Iteration 19: security/robustness review
 
 Reviewed src/app.js (auth scoping, input validation, file handling, static serving). Fixed:
