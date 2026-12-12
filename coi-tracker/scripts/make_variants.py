@@ -92,7 +92,30 @@ def variant_dash_dates(path):
     c.drawString(40, 380, 'CERTIFICATE HOLDER'); c.drawString(40, 370, 'Rivera Builders Inc')
     c.save()
 
+def variant_other_rows(path):
+    """Two GL rows (insurers A and B), an empty umbrella row, no workers' comp, and a
+    professional liability row in the OTHER slot with its own dates and limits."""
+    c = canvas.Canvas(path, pagesize=letter); c.setFont('Helvetica', 7)
+    c.drawString(40, 760, 'CERTIFICATE OF LIABILITY INSURANCE'); c.drawString(470, 770, 'DATE (MM/DD/YYYY)'); c.drawString(470, 760, '10/10/2026')
+    c.drawString(40, 670, 'INSURED'); c.drawString(40, 660, 'Keystone Engineering PLLC')
+    c.drawString(230, 586, 'ADDL'); c.drawString(258, 586, 'SUBR'); c.drawString(230, 576, 'INSD'); c.drawString(258, 576, 'WVD')
+    c.drawString(40, 556, 'A'); c.drawString(70, 556, 'COMMERCIAL GENERAL LIABILITY'); c.drawString(234, 556, 'Y')
+    c.drawString(290, 556, 'GL-A1'); c.drawString(360, 556, '09/01/2026'); c.drawString(415, 556, '09/01/2027')
+    c.drawString(475, 556, 'EACH OCCURRENCE'); c.drawString(545, 556, '$ 1,000,000')
+    c.drawString(70, 544, "GEN'L AGGREGATE LIMIT APPLIES PER: POLICY PROJECT LOC OTHER:")
+    c.drawString(475, 544, 'GENERAL AGGREGATE'); c.drawString(545, 544, '$ 2,000,000')
+    c.drawString(40, 526, 'B'); c.drawString(70, 526, 'COMMERCIAL GENERAL LIABILITY (project)')
+    c.drawString(290, 526, 'GL-B7'); c.drawString(360, 526, '01/01/2026'); c.drawString(415, 526, '01/01/2027')
+    c.drawString(475, 526, 'EACH OCCURRENCE'); c.drawString(545, 526, '$ 500,000')
+    c.drawString(70, 480, 'UMBRELLA LIAB   OCCUR'); c.drawString(475, 480, 'EACH OCCURRENCE'); c.drawString(475, 468, 'AGGREGATE')
+    c.drawString(40, 440, 'C'); c.drawString(70, 440, 'PROFESSIONAL LIABILITY'); c.drawString(290, 440, 'PL-5'); c.drawString(360, 440, '03/15/2026'); c.drawString(415, 440, '03/15/2027')
+    c.drawString(475, 440, 'EACH CLAIM'); c.drawString(545, 440, '$ 2,000,000'); c.drawString(475, 428, 'AGGREGATE'); c.drawString(545, 428, '$ 2,000,000')
+    c.drawString(40, 400, 'DESCRIPTION OF OPERATIONS / LOCATIONS / VEHICLES')
+    c.drawString(40, 360, 'CERTIFICATE HOLDER'); c.drawString(40, 350, 'Rivera Builders Inc')
+    c.save()
+
 if __name__ == '__main__':
+    variant_other_rows(os.path.join(OUT, 'variant-other-rows.pdf'))
     variant_dash_dates(os.path.join(OUT, 'variant-dash-dates.pdf'))
     variant_shuffled_remarks(os.path.join(OUT, 'variant-shuffled-remarks.pdf'))
     variant_stacked(os.path.join(OUT, 'variant-stacked.pdf'))

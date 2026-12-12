@@ -128,3 +128,12 @@ test('limits written as $1,000,000.00, $1M, $1.5 MIL, $500K', () => {
   const f = fieldsFromItems(items);
   assert.deepEqual([f.gl_occ, f.gl_agg, f.auto_csl, f.wc_el, f.umb_occ], [1e6, 2e6, 1.5e6, 5e5, undefined]);
 });
+
+test('variant: second GL row, empty umbrella, professional liability in OTHER: nothing mixed', async () => {
+  const { fields: f } = await extractPdf(fx('variant-other-rows.pdf'));
+  assert.deepEqual([f.gl_eff, f.gl_exp, f.gl_occ, f.gl_agg, f.gl_addl], ['2026-09-01', '2027-09-01', 1e6, 2e6, true]);
+  assert.equal(f.umb_exp, undefined, 'professional liability dates must not land in the umbrella row');
+  assert.equal(f.umb_occ, undefined);
+  assert.equal(f.wc_exp, undefined);
+  assert.ok(!Object.keys(f).some(k => k.startsWith('other')));
+});

@@ -63,6 +63,10 @@ const SECTIONS = [
   ['auto', /AUTOMOBILE LIABILITY|AUTO LIABILITY/],
   ['umb', /UMBRELLA|EXCESS LIAB/],
   ['wc', /WORKERS.? ?COMP/],
+  // Coverage rows we don't track (the ACORD 25 "OTHER" slot and similar). They must close the
+  // previous section so their dates and limits can't land in it. Matched at the start of the row
+  // (after an optional insurer letter) so "OTHER:" checkboxes inside the GL row don't trigger it.
+  ['other', /^(?:[A-Z]\s+)?(?:X\s+)?(PROFESSIONAL|POLLUTION|INLAND MARINE|CONTRACTOR'?S? EQUIP|ERRORS (?:AND|&) OMISSIONS|E ?& ?O\b|CYBER|BUILDER'?S'? RISK|PROPERTY|CRIME|LIQUOR|EMPLOYMENT PRACTICES|DIRECTORS)/],
 ];
 const LIMITS = {
   gl: [['gl_occ', /EACH OCCURRENCE/], ['gl_agg', /GENERAL AGGREGATE|GEN'?L AGGREGATE(?! LIMIT)/]],
@@ -131,7 +135,7 @@ export function fieldsFromItems(items) {
   for (const line of lines) {
     const T = line.text.toUpperCase();
     if (section !== 'end') for (const [name, re] of SECTIONS) if (re.test(T)) { section = name; pending = null; break; }
-    if (!section || section === 'end') continue;
+    if (!section || section === 'end' || section === 'other') continue;
 
     if (!f[section + '_exp']) {
       const ds = datesIn(line.text);

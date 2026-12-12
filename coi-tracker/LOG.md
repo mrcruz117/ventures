@@ -1,5 +1,17 @@
 # Log (newest first)
 
+## 2026-12-12 · Iteration 26: "other coverage" rows no longer leak into tracked lines
+
+- No new input from MC.
+- New fixture: two GL rows (insurer A and B), an empty umbrella row, no WC, and a professional
+  liability row in the OTHER slot. Found a real bug: the professional liability row's dates were
+  assigned to the empty umbrella row (would show a phantom umbrella expiration). Fixed by
+  recognising untracked coverage rows (professional, pollution, inland marine, contractor's
+  equipment, E&O, cyber, builder's risk, property, crime, liquor, EPL, D&O) as their own section,
+  anchored at the start of the row so the "OTHER:" checkbox inside the GL row doesn't trigger it.
+  First GL row wins; the second doesn't mix in.
+- Tests: 56 unit/API + e2e; all passing.
+
 ## 2026-12-12 · Iteration 25: accessibility audit in e2e
 
 - No new input from MC.
