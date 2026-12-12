@@ -1,5 +1,21 @@
 # Locate Tracker: log (newest first)
 
+## 2026-12-12: iteration 17, three disputes resolved
+Shipped:
+- Alabama ticket life: 20 working days from the proposed start (Ala. Code 37-15-4(d), in effect since
+  Jan 1, 2020; the 2017 summary's 10 days predates it). No longer disputed.
+- Mississippi ticket life: 20 calendar days (MS811's GeoCall system states it; 2025 HB 1191).
+  No longer disputed.
+- Oregon ticket life: 30 days (OUNC says the OAR 952-001-0010(23) amendment took effect in 2026).
+  No longer disputed.
+- Kansas center link: kansas811.com (KCC news release, Apr 2026).
+- Tests: 41 unit/server, 84 Playwright checks, all passing.
+
+Next:
+- Renewal + positive response for AZ, CO, TN, IN, MO, MN, WI, MD, SC.
+- Remaining disputes: TX, GA, OH (law change, not a dispute), CO, MO, MA, KY, IA, UT, NM, DE, SD, DC.
+- Center URLs still unconfirmed: AR, NM, NE, WV, MT, SD, AK, HI.
+
 ## 2026-12-12: iteration 16, renewal + positive response for the biggest states
 Shipped:
 - The 10 biggest states now all have renewal guidance and a positive-response rule with sources:

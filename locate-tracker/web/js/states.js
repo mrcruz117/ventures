@@ -1059,11 +1059,11 @@ export const STATES = {
       sources: [{ title: 'Ala. Code § 37-15-4 (2022, Justia copy)', url: 'https://law.justia.com/codes/alabama/2022/title-37/chapter-15/section-37-15-4/' }],
     },
     life: {
-      kind: 'workingDays', n: 10, from: 'legalStart', countBaseDay: true, status: 'conflict',
-      text: 'The 2022 code text says a notice is valid for 20 working days from the proposed starting date (30 for demolition). A 2017 federal summary says 10 working days, and some directories say 14 calendar days. Until the current official text is checked, this tool uses the shortest: 10 working days from the start.',
+      kind: 'workingDays', n: 20, from: 'legalStart', countBaseDay: true, status: 'excerpt',
+      text: 'A notice is valid for 20 working days from the proposed starting date (30 working days for demolition), since January 1, 2020. Older summaries (2017) said 10. This tool counts the start day as day 1.',
       sources: [
-        { title: 'Ala. Code § 37-15-4 (2022, Justia copy)', url: 'https://law.justia.com/codes/alabama/2022/title-37/chapter-15/section-37-15-4/' },
-        { title: 'PHMSA Alabama state law summary (2017)', url: 'https://primis.phmsa.dot.gov/comm/StateDamagePrevention/State%20DP%20Law%20Summary/Alabama%20State_DP_Law_Summary_%2020170807.pdf' },
+        { title: 'Ala. Code § 37-15-4(d) (2020, Justia copy)', url: 'https://law.justia.com/codes/alabama/2020/title-37/chapter-15/section-37-15-4/' },
+        { title: 'University of Alabama: locate procedures (notes the 2020 change)', url: 'https://constructionpublicinfo.ua.edu/wp-content/uploads/Front-End-Docs/Category-2-Contract-Requirements/Underground-Utilities-Locate-and-Pre-Excavation-Procedures.pdf' },
       ],
     },
     renew: { kind: 'byExpiry', status: 'unverified', text: 'Renewal timing not yet verified.', sources: [] },
@@ -1073,7 +1073,7 @@ export const STATES = {
       text: '18 inches (per a 2017 federal summary citing Ala. Code § 37-15-2(1)).',
       sources: [{ title: 'PHMSA Alabama state law summary (2017)', url: 'https://primis.phmsa.dot.gov/comm/StateDamagePrevention/State%20DP%20Law%20Summary/Alabama%20State_DP_Law_Summary_%2020170807.pdf' }],
     },
-    conflicts: ['Ticket life: 20 working days (2022 code text) vs 10 working days (2017 federal summary) vs 14 calendar days (directories). The calculator uses 10 working days until the official text is checked.'],
+    conflicts: [],
   },
 
   LA: {
@@ -1215,10 +1215,10 @@ export const STATES = {
       sources: [{ title: 'OAR 952-001-0050 (Justia copy)', url: 'https://regulations.justia.com/states/oregon/chapter-952/division-1/section-952-001-0050' }],
     },
     life: {
-      kind: 'calendarDays', n: 30, from: 'notified', status: 'conflict',
-      text: 'Ticket life was 45 calendar days after notice. A rulemaking approved by the OUNC board on 1/16/2025 appears to change it to 30 days. This tool uses 30 until the adopted text is confirmed.',
+      kind: 'calendarDays', n: 30, from: 'notified', status: 'excerpt',
+      text: 'Ticket life is 30 calendar days after notice. The OUNC cut it from 45 days by amending OAR 952-001-0010(23); OUNC says the change took effect in 2026 and the deadline is printed on dig tickets.',
       sources: [
-        { title: 'OAR 952-001-0010 definitions (Cornell LII copy)', url: 'https://www.law.cornell.edu/regulations/oregon/Or-Admin-Code-SS-952-001-0010' },
+        { title: 'Dig Safely Oregon: rulemaking', url: 'https://digsafelyoregon.com/rulemaking/' },
         { title: 'Dig Safely Oregon: rulemaking packet (Oct 2024)', url: 'https://digsafelyoregon.com/wp-content/uploads/2025/02/Rulemaking-10.17.2024_NEW.pdf' },
       ],
     },
@@ -1229,7 +1229,7 @@ export const STATES = {
       text: '24 inches surrounding the outside dimensions of all sides of the facility.',
       sources: [{ title: 'OAR 952-001-0010 definitions (Cornell LII copy)', url: 'https://www.law.cornell.edu/regulations/oregon/Or-Admin-Code-SS-952-001-0010' }],
     },
-    conflicts: ['Ticket life: 45 days (rule) vs 30 days (2025 rulemaking, adoption not confirmed). The calculator uses 30.'],
+    conflicts: [],
   },
   IA: {
     code: 'IA',
@@ -1272,13 +1272,16 @@ export const STATES = {
     name: 'Kansas',
     slug: 'kansas',
     center: 'Kansas 811',
-    centerUrl: null,
+    centerUrl: 'https://www.kansas811.com/',
     tz: 'America/Chicago',
     holidays: CAUTIOUS_HOLIDAYS,
     wait: {
       kind: 'fullWorkingDays', n: 2, excludeNoticeDay: true, status: 'excerpt',
       text: 'Give notice at least 2 full working days, and no more than 15 calendar days, before excavating (per a 2017 federal summary of K.S.A. 66-1804).',
-      sources: [{ title: 'PHMSA Kansas state law summary (2017)', url: 'https://primis.phmsa.dot.gov/comm/StateDamagePrevention/State%20DP%20Law%20Summary/Kansas%20State_DP_Law_Summary_%2020170807.pdf' }],
+      sources: [
+        { title: 'PHMSA Kansas state law summary (2017)', url: 'https://primis.phmsa.dot.gov/comm/StateDamagePrevention/State%20DP%20Law%20Summary/Kansas%20State_DP_Law_Summary_%2020170807.pdf' },
+        { title: 'Kansas Corporation Commission news release (Apr 2026)', url: 'https://www.kcc.ks.gov/news-4-1-26' },
+      ],
     },
     maxAdvance: {
       kind: 'calendarDays', n: 15, status: 'excerpt',
@@ -1436,11 +1439,11 @@ export const STATES = {
       sources: [{ title: 'Miss. Code § 77-13-5 (2019, Justia copy)', url: 'https://law.justia.com/codes/mississippi/2019/title-77/chapter-13/section-77-13-5/' }],
     },
     life: {
-      kind: 'calendarDays', n: 14, from: 'notified', status: 'conflict',
-      text: 'Ticket life was 14 calendar days. Mississippi 811\'s summary of the 2025 amendments says it is being extended to 20 calendar days; the effective date is not confirmed, so this tool uses 14.',
+      kind: 'calendarDays', n: 20, from: 'notified', status: 'excerpt',
+      text: 'Locate requests are valid for 20 calendar days (extended from 14 by the 2025 amendments, HB 1191).',
       sources: [
+        { title: 'Mississippi 811 GeoCall: ticket validity', url: 'https://geocall.ms811.org/media-custom/client/Welcome.html' },
         { title: 'Mississippi 811: 2025 excavation law amendments summary', url: 'https://ms811.org/wp-content/uploads/2025/04/2025-Excavation-Law-Amendments-Summary.pdf' },
-        { title: 'Miss. Code § 77-13-5 (2019, Justia copy)', url: 'https://law.justia.com/codes/mississippi/2019/title-77/chapter-13/section-77-13-5/' },
       ],
     },
     renew: {
@@ -1454,7 +1457,7 @@ export const STATES = {
       text: '18 inches, plus half the diameter of the facility if the diameter is shown at the marks, measured from the outside edge of the marks.',
       sources: [{ title: 'Mississippi 811: 2025 excavation law amendments summary', url: 'https://ms811.org/wp-content/uploads/2025/04/2025-Excavation-Law-Amendments-Summary.pdf' }],
     },
-    conflicts: ['Ticket life: 14 calendar days (older law) vs 20 calendar days (2025 amendments, effective date unconfirmed). The calculator uses 14.'],
+    conflicts: [],
   },
 
   CT: {
