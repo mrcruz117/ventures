@@ -1,5 +1,18 @@
 # Log (newest first)
 
+## 2026-12-12 · Iteration 36: forward-by-email intake (off until configured)
+
+- No new input from MC.
+- With `INBOUND_DOMAIN` + `INBOUND_SECRET` set, each account gets a private forwarding address
+  (certs+<token>@domain, shown in Account; none for demo accounts). An inbound-email provider posts
+  parsed messages to `/api/inbound` (secret header, provider-agnostic JSON). PDF attachments from a
+  sender matching a vendor's email are attached to that vendor (source "email", logged, flagged
+  "New upload: review"); others land in an inbox ("N emailed certificates to assign" chip) where
+  you assign or discard them, optionally saving the sender as the vendor's email.
+- Off by default (endpoint 404s). README, env example, NEEDS-YOU #7 (provider setup), privacy draft
+  updated. No accounts created.
+- Tests: 66 unit/API + e2e (intake → inbox → assign); all passing.
+
 ## 2026-12-12 · Iteration 35: scale check
 
 - No new input from MC.

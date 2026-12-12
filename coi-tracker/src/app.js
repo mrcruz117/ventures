@@ -144,7 +144,7 @@ export function createApp({ db, today = () => new Date().toISOString().slice(0, 
   function saveCert(acct, vendorId, fields, method, filename, pdf, source = 'owner') {
     const r = db.prepare('INSERT INTO certs (vendor_id, account_id, fields, method, filename, pdf, source, by_user) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
       .run(vendorId, acct.id, JSON.stringify(fields), method, filename || null, pdf || null, source, acct.user_id || null);
-    logAct(acct, vendorId, source === 'vendor' ? 'vendor_upload' : method === 'manual' ? 'cert_manual' : method === 'import' ? 'cert_import' : method === 'sample' ? 'cert_sample' : 'cert_upload', filename || '');
+    logAct(acct, vendorId, source === 'vendor' ? 'vendor_upload' : source === 'email' ? 'email_upload' : method === 'manual' ? 'cert_manual' : method === 'import' ? 'cert_import' : method === 'sample' ? 'cert_sample' : 'cert_upload', filename || '');
     return Number(r.lastInsertRowid);
   }
 
@@ -331,8 +331,73 @@ export function createApp({ db, today = () => new Date().toISOString().slice(0, 
     db.prepare('UPDATE accounts SET retention_years = ? WHERE id = ?').run(y, acct.id);
     return { years: y, removed: y == null ? 0 : applyRetention(acct.id) };
   });
+  // ---- forward-by-email intake (off unless INBOUND_DOMAIN and INBOUND_SECRET are set) ----
+  const inboundEnabled = () => Boolean(process.env.INBOUND_DOMAIN && process.env.INBOUND_SECRET);
+  const inboundAddress = acct => {
+    if (!inboundEnabled() || acct.is_demo) return null;
+    let token = acct.inbound_token;
+    if (!token) {
+      token = crypto.randomBytes(9).toString('hex');
+      db.prepare('UPDATE accounts SET inbound_token = ? WHERE id = ?').run(token, acct.id);
+    }
+    return `certs+${token}@${process.env.INBOUND_DOMAIN}`;
+  };
+  const addr = s => { const m = String(s || '').match(/<([^>]+)>/); return (m ? m[1] : String(s || '')).trim().toLowerCase(); };
+  // Provider-agnostic JSON: { to, from, subject, attachments: [{ filename, contentType, content|base64 }] }.
+  // Most inbound-email services can post this shape directly or through a small mapping.
+  route('POST', '/api/inbound', false, async (req) => {
+    if (!inboundEnabled()) throw new HttpError(404, 'Not found');
+    const given = String(req.headers['x-inbound-secret'] || new URL(req.url, 'http://x').searchParams.get('secret') || '');
+    const want = process.env.INBOUND_SECRET;
+    if (given.length !== want.length || !crypto.timingSafeEqual(Buffer.from(given), Buffer.from(want))) throw new HttpError(401, 'Bad secret');
+    const raw = await readBody(req, 40 * 1024 * 1024);
+    let msg; try { msg = JSON.parse(raw.toString('utf8')); } catch { throw new HttpError(400, 'Bad JSON'); }
+    const tos = [].concat(msg.to || [], msg.cc || []).join(' ');
+    const token = (tos.match(/certs\+([a-f0-9]{8,40})@/i) || [])[1];
+    const acct = token ? db.prepare('SELECT * FROM accounts WHERE inbound_token = ? AND is_demo = 0').get(token.toLowerCase()) : null;
+    if (!acct) return { stored: 0, reason: 'no matching account' };
+    const from = addr(msg.from);
+    const vendor = from ? db.prepare('SELECT * FROM vendors WHERE account_id = ? AND lower(email) = ? ORDER BY id LIMIT 1').get(acct.id, from) : null;
+    let matched = 0, unmatched = 0;
+    for (const a of (Array.isArray(msg.attachments) ? msg.attachments : []).slice(0, 10)) {
+      const buf = Buffer.from(String(a.content || a.base64 || ''), 'base64');
+      if (!isPdf(buf) || buf.length > MAX_PDF) continue;
+      const name = String(a.filename || 'certificate.pdf').replace(/[^\w.\- ]/g, '_').slice(0, 120);
+      const r = await extractWithAi(buf, limitsFor(acct).ai);
+      if (vendor) { saveCert(acct, vendor.id, r.fields, r.method, name, buf, 'email'); matched++; }
+      else {
+        db.prepare('INSERT INTO inbox (account_id, from_addr, subject, filename, pdf, fields, method) VALUES (?, ?, ?, ?, ?, ?, ?)')
+          .run(acct.id, from.slice(0, 200), String(msg.subject || '').slice(0, 300), name, buf, JSON.stringify(r.fields), r.method);
+        unmatched++;
+      }
+    }
+    if (matched + unmatched) bump('email_intake');
+    return { stored: matched + unmatched, matched, unmatched };
+  });
+  route('GET', '/api/inbox', true, (req, res, acct) => ({
+    items: db.prepare('SELECT id, from_addr, subject, filename, fields, received FROM inbox WHERE account_id = ? ORDER BY id DESC').all(acct.id).map(i => ({ ...i, fields: JSON.parse(i.fields) })),
+  }));
+  const inboxItem = (id, acct) => { const i = db.prepare('SELECT * FROM inbox WHERE id = ? AND account_id = ?').get(Number(id), acct.id); if (!i) throw new HttpError(404, 'Not found.'); return i; };
+  route('GET', '/api/inbox/:id/pdf', true, (req, res, acct, p) => {
+    const i = inboxItem(p.id, acct);
+    res.writeHead(200, { 'Content-Type': 'application/pdf', 'Content-Disposition': `inline; filename="${i.filename || 'certificate.pdf'}"` });
+    res.end(Buffer.from(i.pdf));
+    return undefined;
+  });
+  route('POST', '/api/inbox/:id/assign', true, async (req, res, acct, p) => {
+    const i = inboxItem(p.id, acct);
+    const { vendor_id, remember_email } = await readJson(req);
+    const v = getVendor(vendor_id, acct);
+    saveCert(acct, v.id, JSON.parse(i.fields), i.method, i.filename, Buffer.from(i.pdf), 'email');
+    if (remember_email && i.from_addr && !v.email) db.prepare('UPDATE vendors SET email = ? WHERE id = ?').run(i.from_addr, v.id);
+    db.prepare('DELETE FROM inbox WHERE id = ?').run(i.id);
+    return vendorView(getVendor(v.id, acct), acct);
+  });
+  route('DELETE', '/api/inbox/:id', true, (req, res, acct, p) => { db.prepare('DELETE FROM inbox WHERE id = ?').run(inboxItem(p.id, acct).id); return { ok: true }; });
+
   route('GET', '/api/me', true, (req, res, acct) => ({
-    email: acct.user_email, role: acct.user_role, company: acct.company, plan: acct.plan, limits: limitsFor(acct), requirements: reqsFor(acct), requirementsSet: !!acct.requirements, isDemo: !!acct.is_demo, retentionYears: acct.retention_years ?? null,
+    email: acct.user_email, role: acct.user_role, company: acct.company, plan: acct.plan, limits: limitsFor(acct), requirements: reqsFor(acct), requirementsSet: !!acct.requirements, isDemo: !!acct.is_demo, inboundAddress: inboundAddress(acct),
+    inboxCount: db.prepare('SELECT COUNT(*) n FROM inbox WHERE account_id = ?').get(acct.id).n, retentionYears: acct.retention_years ?? null,
     hasCustomer: !!acct.stripe_customer,
   }));
   route('PUT', '/api/me', 'owner', async (req, res, acct) => {

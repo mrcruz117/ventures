@@ -54,6 +54,11 @@ export function openDb(file) {
     CREATE TABLE IF NOT EXISTS metrics (
       day TEXT NOT NULL, key TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (day, key)
     );
+    CREATE TABLE IF NOT EXISTS inbox (
+      id INTEGER PRIMARY KEY, account_id INTEGER NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+      from_addr TEXT NOT NULL DEFAULT '', subject TEXT NOT NULL DEFAULT '', filename TEXT,
+      pdf BLOB NOT NULL, fields TEXT NOT NULL, method TEXT NOT NULL, received TEXT NOT NULL DEFAULT (datetime('now'))
+    );
     CREATE TABLE IF NOT EXISTS projects (
       id INTEGER PRIMARY KEY, account_id INTEGER NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
       name TEXT NOT NULL, requirements TEXT NOT NULL, created TEXT NOT NULL DEFAULT (datetime('now'))
@@ -67,6 +72,10 @@ export function openDb(file) {
   if (!cols.includes('project_id')) db.exec('ALTER TABLE vendors ADD COLUMN project_id INTEGER REFERENCES projects(id) ON DELETE SET NULL');
   const acols = db.prepare('PRAGMA table_info(accounts)').all().map(c => c.name);
   if (!acols.includes('is_demo')) db.exec('ALTER TABLE accounts ADD COLUMN is_demo INTEGER NOT NULL DEFAULT 0');
+  if (!acols.includes('inbound_token')) {
+    db.exec('ALTER TABLE accounts ADD COLUMN inbound_token TEXT');
+    db.exec('CREATE UNIQUE INDEX IF NOT EXISTS accounts_inbound ON accounts(inbound_token)');
+  }
   if (!acols.includes('retention_years')) db.exec('ALTER TABLE accounts ADD COLUMN retention_years INTEGER');
   if (!cols.includes('lang')) db.exec("ALTER TABLE vendors ADD COLUMN lang TEXT NOT NULL DEFAULT 'en'");
   if (!cols.includes('is_sample')) db.exec('ALTER TABLE vendors ADD COLUMN is_sample INTEGER NOT NULL DEFAULT 0');

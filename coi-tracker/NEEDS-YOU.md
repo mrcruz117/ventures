@@ -20,7 +20,11 @@ Things only MC can do. Ordered by unblock value.
    parsing misses core fields.
 6. **Search Console + directory listings** once live: Google Search Console, then free listings on
    Capterra / GetApp / G2 / AlternativeTo (buyers compare COI tools there).
-7. **Email provider (later).** To send expiration digests automatically we need a transactional
+7. **Email provider (later).** Also unlocks forward-by-email intake (already built, off until
+   configured): pick an inbound-email service that can POST parsed messages with base64 attachments
+   to a webhook, point an MX for a subdomain (e.g. in.<domain>) at it, and set `INBOUND_DOMAIN` +
+   `INBOUND_SECRET`; the provider's payload may need a small field mapping (README has the shape).
+   For sending: To send expiration digests automatically we need a transactional
    email service account (e.g. Postmark, Resend, SES) and a sending domain. Until then everything is
    draft-and-copy from the user's own mailbox.
 8. **Legal pages.** Drafts exist at /privacy and /terms (marked DRAFT, with placeholders for company

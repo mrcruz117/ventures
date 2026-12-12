@@ -8,7 +8,7 @@ import { createApp } from '../src/app.js';
 import { verifyWebhook } from '../src/stripe.js';
 
 async function start(env = {}) {
-  for (const k of ['STRIPE_SECRET_KEY', 'STRIPE_PRICE_ID', 'STRIPE_WEBHOOK_SECRET', 'ANTHROPIC_API_KEY', 'AI_MODEL']) delete process.env[k];
+  for (const k of ['STRIPE_SECRET_KEY', 'STRIPE_PRICE_ID', 'STRIPE_WEBHOOK_SECRET', 'ANTHROPIC_API_KEY', 'AI_MODEL', 'INBOUND_DOMAIN', 'INBOUND_SECRET']) delete process.env[k];
   Object.assign(process.env, env);
   const db = openDb(':memory:');
   const server = http.createServer(createApp({ db, today: () => '2026-12-11' }));
@@ -706,5 +706,43 @@ test('scale: 1,000 vendors / 3,000 certificates stay fast', async () => {
       assert.ok(ms < 2000, `${p} took ${Math.round(ms)} ms`);
     }
     assert.equal((await call('GET', '/api/vendors')).json.vendors.length, 1000);
+  } finally { close(); }
+});
+
+test('email intake: off by default; matched sender attaches, unmatched goes to inbox', async () => {
+  const off = await start();
+  try {
+    await off.call('POST', '/api/signup', { email: 'a@example.com', password: 'longenough' });
+    assert.equal((await off.call('GET', '/api/me')).json.inboundAddress, null);
+    assert.equal((await off.call('POST', '/api/inbound', '{}', { 'content-type': 'application/json' })).status, 404);
+  } finally { off.close(); }
+
+  const { call, close } = await start({ INBOUND_DOMAIN: 'in.example.com', INBOUND_SECRET: 's3cret-value' });
+  try {
+    await call('POST', '/api/signup', { email: 'gc@example.com', password: 'longenough' });
+    const address = (await call('GET', '/api/me')).json.inboundAddress;
+    assert.match(address, /^certs\+[a-f0-9]{18}@in\.example\.com$/);
+    const v = (await call('POST', '/api/vendors', { name: 'Bright Line', email: 'Sam@BrightLine.example' })).json;
+    const b64 = n => pdf(n).toString('base64');
+    const post = (body, secret = 's3cret-value') => call('POST', '/api/inbound', JSON.stringify(body), { 'content-type': 'application/json', 'x-inbound-secret': secret });
+    assert.equal((await post({ to: address }, 'wrong')).status, 401);
+    const r1 = (await post({ to: `CertCheck <${address}>`, from: 'Sam <sam@brightline.example>', subject: 'COI', attachments: [{ filename: 'coi.pdf', content: b64('good.pdf') }, { filename: 'notes.txt', content: Buffer.from('hi').toString('base64') }] })).json;
+    assert.deepEqual([r1.matched, r1.unmatched], [1, 0]);
+    const d = (await call('GET', `/api/vendors/${v.id}`)).json;
+    assert.equal(d.status, 'ok');
+    assert.equal(d.history[0].source, 'email');
+    assert.ok(d.activity.some(a => a.kind === 'email_upload'));
+    const r2 = (await post({ to: [address], from: 'agent@insure.example', subject: 'Certificate for Quick Paint', attachments: [{ filename: 'qp.pdf', base64: b64('low-limits.pdf') }] })).json;
+    assert.deepEqual([r2.matched, r2.unmatched], [0, 1]);
+    assert.equal((await call('GET', '/api/me')).json.inboxCount, 1);
+    const inbox = (await call('GET', '/api/inbox')).json.items;
+    assert.equal(inbox[0].fields.insured, 'Quick Paint Co');
+    assert.equal((await call('GET', `/api/inbox/${inbox[0].id}/pdf`)).headers.get('content-type'), 'application/pdf');
+    const qp = (await call('POST', '/api/vendors', { name: 'Quick Paint' })).json;
+    const assigned = (await call('POST', `/api/inbox/${inbox[0].id}/assign`, { vendor_id: qp.id, remember_email: true })).json;
+    assert.equal(assigned.status, 'noncompliant');
+    assert.equal(assigned.email, 'agent@insure.example');
+    assert.equal((await call('GET', '/api/inbox')).json.items.length, 0);
+    assert.equal((await post({ to: 'certs+ffffffffffffffffff@in.example.com', attachments: [{ content: b64('good.pdf') }] })).json.stored, 0);
   } finally { close(); }
 });

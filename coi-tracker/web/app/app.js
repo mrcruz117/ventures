@@ -84,7 +84,7 @@ async function boot() {
   $('#topnav').innerHTML = nav.join('');
   $('#logout').onclick = async e => { e.preventDefault(); await api('/api/logout', { method: 'POST' }); location.href = '/'; };
   if ($('#upgrade')) $('#upgrade').onclick = upgrade;
-  $('#account').onclick = e => { e.preventDefault(); $('#acctEmail').textContent = `Signed in as ${me.email}${me.limits.billing ? ` · ${me.plan === 'pro' ? 'Pro' : 'Free'} plan` : ''}`; $('#pwMsg').textContent = ''; $('#delMsg').textContent = ''; $('#delDetails').classList.toggle('hidden', me.role === 'member'); $('#inviteForm').classList.toggle('hidden', me.role === 'member'); $('#invMsg').textContent = ''; loadTeam(); $('#retRow').classList.toggle('hidden', me.role === 'member'); $('#retention').value = me.retentionYears ?? ''; $('#retMsg').textContent = ''; $('#acctDlg').showModal(); };
+  $('#account').onclick = e => { e.preventDefault(); $('#acctEmail').textContent = `Signed in as ${me.email}${me.limits.billing ? ` · ${me.plan === 'pro' ? 'Pro' : 'Free'} plan` : ''}`; $('#pwMsg').textContent = ''; $('#delMsg').textContent = ''; $('#delDetails').classList.toggle('hidden', me.role === 'member'); $('#inviteForm').classList.toggle('hidden', me.role === 'member'); $('#invMsg').textContent = ''; $('#inboundRow').classList.toggle('hidden', !me.inboundAddress); $('#inboundAddr').value = me.inboundAddress || ''; loadTeam(); $('#retRow').classList.toggle('hidden', me.role === 'member'); $('#retention').value = me.retentionYears ?? ''; $('#retMsg').textContent = ''; $('#acctDlg').showModal(); };
   if ($('#billing')) $('#billing').onclick = async e => { e.preventDefault(); location.href = (await api('/api/billing/portal', { method: 'POST' })).url; };
   $('#coName').textContent = me.company ? `${me.company}: vendors` : 'Vendors';
   await loadProjects();
@@ -148,7 +148,7 @@ function render() {
     return `<tr>
       <td><input type="checkbox" data-sel="${v.id}" ${selected.has(v.id) ? 'checked' : ''} aria-label="Select ${esc(v.name)}"></td>
       <td><strong>${esc(v.name)}</strong>${v.trade || v.project ? `<br><span class="muted">${esc([v.trade, v.project].filter(Boolean).join(' · '))}</span>` : ''}</td>
-      <td data-label="Status"><span class="pill s-${v.status}">${STATUS_LABEL[v.status]}</span>${v.cert && !v.cert.reviewed ? `<br><span class="pill s-expiring" style="margin-top:4px">${v.cert.source === 'vendor' ? 'New upload: review' : 'Needs review'}</span>` : ''}</td>
+      <td data-label="Status"><span class="pill s-${v.status}">${STATUS_LABEL[v.status]}</span>${v.cert && !v.cert.reviewed ? `<br><span class="pill s-expiring" style="margin-top:4px">${v.cert.source === 'vendor' || v.cert.source === 'email' ? 'New upload: review' : 'Needs review'}</span>` : ''}</td>
       <td data-label="Next expiration">${fmtDate(v.nextExpiry)}${v.last_requested ? `<br><span class="hint">Requested ${fmtDate(v.last_requested)}</span>` : ''}</td>
       <td>${probs.length ? `<ul class="issues">${probs.slice(0, 3).map(i => `<li class="${i.level}">${esc(i.msg)}</li>`).join('')}${probs.length > 3 ? `<li class="note">+${probs.length - 3} more</li>` : ''}</ul>` : '<span class="muted">No problems found</span>'}</td>
       <td><button class="btn small secondary" data-open="${v.id}">Open</button></td></tr>`;
@@ -211,6 +211,32 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'c') { e.preventDefault(); $('#openChase').click(); }
 });
 
+// ---------- emailed certificates inbox ----------
+async function openInbox() {
+  const { items } = await api('/api/inbox');
+  const opts = vendors.filter(v => !v.is_sample).map(v => `<option value="${v.id}">${esc(v.name)}</option>`).join('');
+  $('#inboxList').innerHTML = items.length ? items.map(i => `<div class="card" style="margin-bottom:12px;padding:14px">
+      <strong>${esc(i.fields.insured || i.filename || 'Certificate')}</strong>
+      <div class="hint">From ${esc(i.from_addr || 'unknown sender')} · ${esc(i.subject || '')} · ${esc(i.received.slice(0, 10))} · <a href="/api/inbox/${i.id}/pdf" target="_blank" rel="noopener">View PDF</a></div>
+      <div class="cta-row" style="align-items:end;margin:10px 0 0">
+        <div style="flex:1;min-width:200px"><label for="ib_${i.id}">Attach to vendor</label><select id="ib_${i.id}">${opts}</select></div>
+        <button class="btn small" data-assign="${i.id}">Assign</button><button class="btn small ghost" data-discard="${i.id}">Discard</button>
+      </div>
+      <label class="check" style="margin-top:6px"><input type="checkbox" id="ibr_${i.id}" checked>Use this sender's email for the vendor if it has none</label>
+    </div>`).join('') : '<p class="muted">Nothing waiting.</p>';
+  $('#inboxList').querySelectorAll('[data-assign]').forEach(b => b.onclick = async () => {
+    const id = b.dataset.assign;
+    await api(`/api/inbox/${id}/assign`, { method: 'POST', body: { vendor_id: Number($('#ib_' + id).value), remember_email: $('#ibr_' + id).checked } });
+    me.inboxCount = Math.max(0, me.inboxCount - 1); openInbox(); loadVendors();
+  });
+  $('#inboxList').querySelectorAll('[data-discard]').forEach(b => b.onclick = async () => {
+    if (!confirm('Discard this emailed certificate?')) return;
+    await api('/api/inbox/' + b.dataset.discard, { method: 'DELETE' });
+    me.inboxCount = Math.max(0, me.inboxCount - 1); openInbox(); loadVendors();
+  });
+  if (!$('#inboxDlg').open) $('#inboxDlg').showModal();
+}
+
 // ---------- this week ----------
 function renderWeekly() {
   const today = new Date().toISOString().slice(0, 10);
@@ -222,10 +248,12 @@ function renderWeekly() {
   if (newlyExpired.length) items.push([newlyExpired, `${newlyExpired.length} expired in the last 7 days`]);
   const waiting = vendors.filter(v => v.status !== 'ok' && v.last_requested && daysAgo(v.last_requested) >= 7);
   if (waiting.length) items.push([waiting, `${waiting.length} requested over a week ago, still waiting`]);
+  if (me.inboxCount) items.unshift([null, `${me.inboxCount} emailed certificate${me.inboxCount === 1 ? '' : 's'} to assign`]);
   const soon = vendors.filter(v => v.status === 'expiring');
   if (soon.length) items.push([soon, `${soon.length} expiring soon`]);
   $('#weekly').innerHTML = items.length ? `<div class="weekly" role="list" aria-label="Needs attention">${items.map(([list, text], i) => `<button role="listitem" data-week="${i}">${esc(text)}</button>`).join('')}</div>` : '';
   $('#weekly').querySelectorAll('[data-week]').forEach(b => b.onclick = () => {
+    if (!items[b.dataset.week][0]) return openInbox();
     const names = items[b.dataset.week][0];
     if (names.length === 1) openVendor(names[0].id);
     else { idFilter = { ids: new Set(names.map(v => v.id)), label: b.textContent }; render(); }
@@ -371,9 +399,9 @@ function renderVendorStatus() {
   $('#mergeFrom').innerHTML = vendors.filter(o => o.id !== v.id).map(o => `<option value="${o.id}">${esc(o.name)}</option>`).join('');
   $('#mergeBox').classList.toggle('hidden', vendors.length < 2);
   $('#docs').querySelectorAll('[data-deldoc]').forEach(b => b.onclick = async () => { if (confirm('Remove this document?')) { await api('/api/docs/' + b.dataset.deldoc, { method: 'DELETE' }); await openVendor(current.id); } });
-  const ACT = { created: 'Vendor added', cert_upload: 'Certificate uploaded', cert_manual: 'Certificate details entered by hand', cert_import: 'Certificate details imported from CSV', cert_sample: 'Sample certificate added', vendor_upload: 'Vendor uploaded a certificate', reviewed: 'Certificate reviewed', requested: 'Certificate requested', link: 'Upload link', doc_added: 'Document attached', doc_removed: 'Document removed', merged: 'Merged duplicate' };
+  const ACT = { created: 'Vendor added', cert_upload: 'Certificate uploaded', cert_manual: 'Certificate details entered by hand', cert_import: 'Certificate details imported from CSV', cert_sample: 'Sample certificate added', vendor_upload: 'Vendor uploaded a certificate', reviewed: 'Certificate reviewed', requested: 'Certificate requested', link: 'Upload link', doc_added: 'Document attached', doc_removed: 'Document removed', email_upload: 'Certificate received by email', merged: 'Merged duplicate' };
   $('#activity').innerHTML = (v.activity || []).map(a => `<li class="note">${esc(fmtDate(a.at.slice(0, 10)))} · ${esc(ACT[a.kind] || a.kind)}${a.detail ? `: ${esc(a.detail)}` : ''}${a.by_email ? ` <span class="hint">(${esc(a.by_email)})</span>` : ''}</li>`).join('') || '<li class="note">No activity yet.</li>';
-  $('#history').innerHTML = v.history?.length ? `<h4>Certificates on file</h4><ul>${v.history.map(c => `<li>${esc(c.filename || 'Entered by hand')} <span class="muted">· uploaded ${esc(c.uploaded.slice(0, 10))}${c.source === 'vendor' ? ' by the vendor' : c.by_email ? ' by ' + esc(c.by_email) : ''}${c.reviewed ? '' : ' · not reviewed yet'}</span>${c.has_pdf ? ` · <a href="/api/certs/${c.id}/pdf" target="_blank" rel="noopener">View PDF</a>` : ''}</li>`).join('')}</ul>` : '';
+  $('#history').innerHTML = v.history?.length ? `<h4>Certificates on file</h4><ul>${v.history.map(c => `<li>${esc(c.filename || 'Entered by hand')} <span class="muted">· uploaded ${esc(c.uploaded.slice(0, 10))}${c.source === 'vendor' ? ' by the vendor' : c.source === 'email' ? ' by email' : c.by_email ? ' by ' + esc(c.by_email) : ''}${c.reviewed ? '' : ' · not reviewed yet'}</span>${c.has_pdf ? ` · <a href="/api/certs/${c.id}/pdf" target="_blank" rel="noopener">View PDF</a>` : ''}</li>`).join('')}</ul>` : '';
 }
 
 $('#vendorForm').onsubmit = async e => {

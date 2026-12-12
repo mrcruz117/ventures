@@ -146,6 +146,11 @@
   </div>
 </dialog>
 
+<dialog id="inboxDlg" aria-label="Emailed certificates">
+  <div class="dlg-head"><h3>Emailed certificates to assign</h3><button class="btn ghost small" data-close>Close</button></div>
+  <div class="dlg-body"><div id="inboxList"></div></div>
+</dialog>
+
 <dialog id="acctDlg" aria-labelledby="acctTitle">
   <div class="dlg-head"><h3 id="acctTitle">Account</h3><button class="btn ghost small" data-close>Close</button></div>
   <div class="dlg-body">
@@ -159,6 +164,9 @@
       <p id="pwMsg" role="status"></p>
       <button class="btn">Change password</button>
     </form>
+    <div id="inboundRow" class="hidden"><h4>Forward certificates by email</h4>
+      <p class="hint">Forward any email with a certificate PDF attached to this address (or ask agents to copy it). If the sender's email matches a vendor, it's attached to that vendor; otherwise it waits in your inbox to assign.</p>
+      <input id="inboundAddr" readonly aria-label="Your forwarding address"></div>
     <h4>Team</h4>
     <div id="team"></div>
     <form id="inviteForm" class="hidden" style="margin-top:8px">

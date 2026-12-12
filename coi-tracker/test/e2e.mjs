@@ -244,6 +244,34 @@ for (const [label, viewport] of [['desktop', { width: 1280, height: 900 }], ['ph
   check(errors.length === 0, `${label}: no console errors ${errors.join(' | ')}`);
   await ctx.close();
 }
+// Forward-by-email intake (enabled just for this block)
+{
+  process.env.INBOUND_DOMAIN = 'in.example.com'; process.env.INBOUND_SECRET = 'e2e-secret';
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const page = await ctx.newPage();
+  page.on('dialog', d => d.accept());
+  await page.goto(base + '/app/');
+  await page.fill('#company', 'Mail Co'); await page.fill('#email', 'mail@example.com'); await page.fill('#password', 'longenough');
+  await page.click('#authBtn'); await page.waitForSelector('#dash:not(.hidden)');
+  await page.evaluate(() => fetch('/api/vendors', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name: 'Quick Paint' }) }));
+  await page.click('#account'); await page.waitForSelector('#inboundRow:not(.hidden)');
+  const address = await page.inputValue('#inboundAddr');
+  check(/^certs\+[a-f0-9]+@in\.example\.com$/.test(address), 'email intake: address shown in Account');
+  await page.click('#acctDlg [data-close]');
+  const res = await fetch(base + '/api/inbound', { method: 'POST', headers: { 'content-type': 'application/json', 'x-inbound-secret': 'e2e-secret' }, body: JSON.stringify({ to: address, from: 'agent@insure.example', subject: 'COI', attachments: [{ filename: 'qp.pdf', content: fs.readFileSync(fx('low-limits.pdf')).toString('base64') }] }) });
+  check((await res.json()).unmatched === 1, 'email intake: unmatched sender goes to inbox');
+  await page.reload(); await page.waitForSelector('#weekly button');
+  check((await page.textContent('#weekly')).includes('1 emailed certificate to assign'), 'email intake: dashboard chip');
+  await page.click('#weekly button'); await page.waitForSelector('#inboxDlg[open] [data-assign]');
+  await page.click('#inboxDlg [data-assign]');
+  await page.waitForFunction(() => document.querySelector('#inboxList').textContent.includes('Nothing waiting'));
+  await page.click('#inboxDlg [data-close]');
+  await page.waitForFunction(() => document.querySelector('#vbody').textContent.includes('New upload: review'));
+  check(true, 'email intake: assigned certificate shows on the vendor');
+  await ctx.close();
+  delete process.env.INBOUND_DOMAIN; delete process.env.INBOUND_SECRET;
+}
+
 // No-signup demo from the landing page
 for (const viewport of [{ width: 1280, height: 900 }, { width: 390, height: 844 }]) {
   const ctx = await browser.newContext({ viewport });
