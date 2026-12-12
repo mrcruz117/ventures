@@ -400,18 +400,23 @@ function sheetHTML(p, man, { idx, n, locked, current }) {
   </footer>`;
 }
 
+let tabsHTML = '';
 function renderTabs() {
   if (!tabsEl) return;
   const many = phases.length > 1;
-  tabsEl.innerHTML = `${many ? phases.map((_, k) => `<button type="button" class="tab${k === cur ? ' on' : ''}" data-k="${k}" aria-pressed="${k === cur}">Phase ${k + 1}${phases[k].label ? ` · ${esc(phases[k].label)}` : ''}</button>`).join('') : '<span class="small">Work moves along the road?</span>'}
+  const html = `${many ? phases.map((ph, k) => `<button type="button" class="tab${k === cur ? ' on' : ''}" data-k="${k}" aria-pressed="${k === cur}">Phase ${k + 1}${ph.label ? ` · ${esc(ph.label)}` : ''}</button>`).join('') : '<span class="small">Work moves along the road?</span>'}
     ${phases.length < MAX_PHASES ? `<button type="button" class="link add">+ Add ${many ? 'a' : 'a second'} phase</button>` : ''}
     ${many ? '<button type="button" class="link remove">Remove this phase</button>' : ''}`;
-  for (const b of tabsEl.querySelectorAll('button.tab')) b.onclick = () => { cur = Number(b.dataset.k); loadPhase(phases[cur]); render(); };
-  const add = tabsEl.querySelector('button.add');
-  if (add) add.onclick = () => { phases.push({ ...phases[cur], label: '' }); cur = phases.length - 1; form.elements.label.value = ''; render(); form.elements.label.focus(); };
-  const rm = tabsEl.querySelector('button.remove');
-  if (rm) rm.onclick = () => { phases.splice(cur, 1); cur = Math.max(0, cur - 1); loadPhase(phases[cur]); render(); };
+  if (html !== tabsHTML) { tabsEl.innerHTML = html; tabsHTML = html; }
 }
+
+if (tabsEl) tabsEl.addEventListener('click', (ev) => {
+  const b = ev.target.closest('button');
+  if (!b) return;
+  if (b.classList.contains('tab')) { cur = Number(b.dataset.k); loadPhase(phases[cur]); render(); }
+  else if (b.classList.contains('add')) { phases.push({ ...phases[cur], label: '' }); cur = phases.length - 1; form.elements.label.value = ''; render(); form.elements.label.focus(); }
+  else if (b.classList.contains('remove')) { phases.splice(cur, 1); cur = Math.max(0, cur - 1); loadPhase(phases[cur]); render(); }
+});
 
 function render() {
   const raw = formRaw();
@@ -441,7 +446,13 @@ function render() {
   const key = combinedKey(plans.map((x, k) => (x.errors ? inputs[k] : x.input)));
   const locked = !unlocked(key);
   sheet.innerHTML = plans.map((x, k) => (x.errors ? '' : `<div class="phase-page${k === cur ? '' : ' print-only'}">${sheetHTML(x, man, { idx: k, n, locked, current: k === cur })}</div>`)).join('');
-  sheet.querySelector('button.print').onclick = () => (locked ? buy(key) : window.print());
+  const btn = sheet.querySelector('button.print');
+  if (bad !== -1) {
+    btn.disabled = true;
+    btn.textContent = `Fix phase ${bad + 1} first`;
+  } else {
+    btn.onclick = () => (locked ? buy(key) : window.print());
+  }
   sheet.querySelector('button.copy').onclick = async (ev) => {
     try { await navigator.clipboard.writeText(location.href); ev.target.textContent = 'Link copied'; }
     catch { ev.target.textContent = 'Copy the address bar to share'; }

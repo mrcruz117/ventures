@@ -2,6 +2,23 @@
 
 Newest first. Each loop iteration: what shipped, what's next.
 
+## 2026-12-12 — iteration 23
+Self-review of app.js
+- Hostile links: 11 crafted hashes (script/img/svg in title-block fields and phase names, garbage
+  phase lists, 12 phases, cur out of range, __proto__ values, huge/negative numbers). No injected
+  elements, no script errors; bad values fall back to validation messages; phases capped at 4.
+- Fixed: typing in a field and then clicking a phase tab lost the click (the blur's change event
+  rebuilt the tab buttons between mousedown and mouseup). Tabs now re-render only when their markup
+  changes, with one delegated click handler.
+- Fixed: with an invalid phase other than the one on screen, the buy/print button still worked and
+  that sheet was silently missing from the PDF. The button now reads "Fix phase N first" and is
+  disabled until every phase is valid.
+- Re-ran phases, labels, print page counts (plain + Spanish): all pass.
+- Siblings all green: COI 55, CrewTalk 83, TempLog 50, Locate 48.
+
+Next
+- Put the browser checks (scratchpad fuzz/phases/print-count scripts) into the repo as `npm run e2e`.
+
 ## 2026-12-12 — iteration 22
 Shipped
 - Spanish crew summary (beta): "Add a Spanish summary for the crew" checkbox prints "Resumen para
