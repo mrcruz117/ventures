@@ -1255,6 +1255,196 @@ export const STATES = {
     tolerance: { status: 'unverified', text: 'Not yet verified for Kansas.', sources: [] },
     conflicts: [],
   },
+  UT: {
+    code: 'UT',
+    name: 'Utah',
+    slug: 'utah',
+    center: 'Blue Stakes of Utah 811',
+    centerUrl: 'https://www.bluestakes.org/',
+    tz: 'America/Denver',
+    holidays: CAUTIOUS_HOLIDAYS,
+    wait: {
+      kind: 'fullWorkingDays', n: 3, excludeNoticeDay: true, status: 'conflict',
+      text: 'Blue Stakes says to notify at least 3 business days, and no more than 14 calendar days, before excavating. A 2017 federal summary says 2 working days. This tool uses 3.',
+      sources: [
+        { title: 'Blue Stakes of Utah 811', url: 'https://www.bluestakes.org/' },
+        { title: 'Blue Stakes: Excavator', url: 'https://www.bluestakes.org/excavator' },
+        { title: 'PHMSA Utah state law summary (2017)', url: 'https://primis.phmsa.dot.gov/comm/StateDamagePrevention/State%20DP%20Law%20Summary/Utah%20State_DP_Law_Summary_%2020170807.pdf' },
+      ],
+    },
+    maxAdvance: {
+      kind: 'calendarDays', n: 14, status: 'excerpt',
+      text: 'No more than 14 calendar days before work starts.',
+      sources: [{ title: 'Blue Stakes: Excavator', url: 'https://www.bluestakes.org/excavator' }],
+    },
+    life: {
+      kind: 'calendarDays', n: 14, from: 'legalStart', status: 'excerpt',
+      text: 'A ticket is good for 14 days (Utah Code § 54-8a-4), running from when it becomes legal to dig. This tool counts the legal start date as day 1.',
+      sources: [
+        { title: 'Blue Stakes: Utah state law', url: 'https://www.bluestakes.org/?p=68875' },
+        { title: 'PHMSA Utah state law summary (2017)', url: 'https://primis.phmsa.dot.gov/comm/StateDamagePrevention/State%20DP%20Law%20Summary/Utah%20State_DP_Law_Summary_%2020170807.pdf' },
+      ],
+    },
+    renew: {
+      kind: 'businessDaysBefore', n: 3, status: 'excerpt',
+      text: 'To keep digging past the "Good Thru" date, update the request at least 3 business days, but no sooner than 7 calendar days, before it expires.',
+      sources: [{ title: 'Blue Stakes: Excavator', url: 'https://www.bluestakes.org/excavator' }],
+    },
+    positiveResponse: {
+      status: 'excerpt',
+      text: 'Blue Stakes runs an electronic positive response system; check it before digging.',
+      sources: [{ title: 'Blue Stakes: Electronic positive response', url: 'https://www.bluestakes.org/excavator' }],
+    },
+    tolerance: { status: 'unverified', text: 'Not yet verified for Utah.', sources: [] },
+    conflicts: ['Notice period: 3 business days (Blue Stakes) vs 2 working days (2017 federal summary). The calculator uses 3.'],
+  },
+
+  NV: {
+    code: 'NV',
+    name: 'Nevada',
+    slug: 'nevada',
+    center: 'USA North 811',
+    centerUrl: 'https://usanorth811.org/',
+    tz: 'America/Los_Angeles',
+    holidays: CAUTIOUS_HOLIDAYS,
+    wait: {
+      kind: 'fullWorkingDays', n: 2, excludeNoticeDay: true, status: 'excerpt',
+      text: 'Notify at least 2 working days (not counting the day of notification), and no more than 28 calendar days, before excavation.',
+      sources: [
+        { title: 'NRS 455.110 (2025, Justia copy)', url: 'https://law.justia.com/codes/nevada/chapter-455/statute-455-110/' },
+        { title: 'USA North 811: Nevada handbook (2025)', url: 'https://usanorth811.org/assets/PDF/Nevada-2025-Handbook.pdf' },
+      ],
+    },
+    maxAdvance: {
+      kind: 'calendarDays', n: 28, status: 'excerpt',
+      text: 'No more than 28 calendar days before excavation.',
+      sources: [{ title: 'NRS 455.110 (2025, Justia copy)', url: 'https://law.justia.com/codes/nevada/chapter-455/statute-455-110/' }],
+    },
+    life: {
+      kind: 'calendarDays', n: 28, from: 'notified', status: 'excerpt',
+      text: 'A notification is valid for 28 calendar days from when it was submitted (NAC 455.165).',
+      sources: [{ title: 'NAC 455.165 (Justia copy)', url: 'https://regulations.justia.com/states/nevada/chapter-455/excavation-or-demolition-near-subsurface-installation/section-455-165' }],
+    },
+    renew: {
+      kind: 'byExpiry', status: 'excerpt',
+      text: 'You may ask to extend the ticket by another 28 days, at most twice; after that a new notification is required.',
+      sources: [{ title: 'NAC 455.165 (Justia copy)', url: 'https://regulations.justia.com/states/nevada/chapter-455/excavation-or-demolition-near-subsurface-installation/section-455-165' }],
+    },
+    positiveResponse: { status: 'unverified', text: 'Not yet verified for Nevada.', sources: [] },
+    tolerance: { status: 'unverified', text: 'Not yet verified for Nevada.', sources: [] },
+    conflicts: [],
+  },
+
+  AR: {
+    code: 'AR',
+    name: 'Arkansas',
+    slug: 'arkansas',
+    center: 'Arkansas 811',
+    centerUrl: null,
+    tz: 'America/Chicago',
+    holidays: CAUTIOUS_HOLIDAYS,
+    wait: {
+      kind: 'fullWorkingDays', n: 2, excludeNoticeDay: true, status: 'excerpt',
+      text: 'Give notice at least 2, and no more than 10, full working days before excavating. Operators mark within 2 working days after the One Call Center notifies them.',
+      sources: [
+        { title: 'Ark. Code § 14-271-110 (FindLaw copy)', url: 'https://codes.findlaw.com/ar/title-14-local-government/ar-code-sect-14-271-110/' },
+        { title: 'Common Ground Alliance: Arkansas', url: 'https://commongroundalliance.com/State/Arkansas' },
+      ],
+    },
+    maxAdvance: {
+      kind: 'workingDays', n: 10, status: 'excerpt',
+      text: 'No more than 10 full working days before excavating.',
+      sources: [{ title: 'Ark. Code § 14-271-110 (FindLaw copy)', url: 'https://codes.findlaw.com/ar/title-14-local-government/ar-code-sect-14-271-110/' }],
+    },
+    life: {
+      kind: 'workingDays', n: 20, from: 'notified', status: 'excerpt',
+      text: 'The notice is effective for 20 working days from the date it was given.',
+      sources: [
+        { title: 'Ark. Code § 14-271-112 (FindLaw copy)', url: 'https://codes.findlaw.com/ar/title-14-local-government/ar-code-sect-14-271-112/' },
+        { title: 'Common Ground Alliance: Arkansas', url: 'https://commongroundalliance.com/State/Arkansas' },
+      ],
+    },
+    renew: { kind: 'byExpiry', status: 'unverified', text: 'Renewal timing not yet verified.', sources: [] },
+    positiveResponse: { status: 'unverified', text: 'Not yet verified for Arkansas.', sources: [] },
+    tolerance: {
+      status: 'excerpt',
+      text: '18 inches.',
+      sources: [
+        { title: 'PHMSA Arkansas state law summary (2017)', url: 'https://primis.phmsa.dot.gov/comm/StateDamagePrevention/State%20DP%20Law%20Summary/Arkansas%20State_DP_Law_Summary_%2020170807.pdf' },
+        { title: 'Common Ground Alliance: Arkansas', url: 'https://commongroundalliance.com/State/Arkansas' },
+      ],
+    },
+    conflicts: [],
+  },
+
+  MS: {
+    code: 'MS',
+    name: 'Mississippi',
+    slug: 'mississippi',
+    center: 'Mississippi 811',
+    centerUrl: 'https://www.ms811.org/',
+    tz: 'America/Chicago',
+    holidays: CAUTIOUS_HOLIDAYS,
+    wait: {
+      kind: 'fullWorkingDays', n: 2, excludeNoticeDay: true, status: 'excerpt',
+      text: 'Give notice at least 2, and no more than 10, working days (weekends and legal holidays excluded) before excavating.',
+      sources: [{ title: 'Miss. Code § 77-13-5 (2019, Justia copy)', url: 'https://law.justia.com/codes/mississippi/2019/title-77/chapter-13/section-77-13-5/' }],
+    },
+    maxAdvance: {
+      kind: 'workingDays', n: 10, status: 'excerpt',
+      text: 'No more than 10 working days before excavating.',
+      sources: [{ title: 'Miss. Code § 77-13-5 (2019, Justia copy)', url: 'https://law.justia.com/codes/mississippi/2019/title-77/chapter-13/section-77-13-5/' }],
+    },
+    life: {
+      kind: 'calendarDays', n: 14, from: 'notified', status: 'conflict',
+      text: 'Ticket life was 14 calendar days. Mississippi 811\'s summary of the 2025 amendments says it is being extended to 20 calendar days; the effective date is not confirmed, so this tool uses 14.',
+      sources: [
+        { title: 'Mississippi 811: 2025 excavation law amendments summary', url: 'https://ms811.org/wp-content/uploads/2025/04/2025-Excavation-Law-Amendments-Summary.pdf' },
+        { title: 'Miss. Code § 77-13-5 (2019, Justia copy)', url: 'https://law.justia.com/codes/mississippi/2019/title-77/chapter-13/section-77-13-5/' },
+      ],
+    },
+    renew: {
+      kind: 'businessDaysBefore', n: 3, status: 'excerpt',
+      text: 'Renew at least 2 and no more than 3 working days before expiration (2025 material says 3 to 4). This tool reminds you 3 working days before.',
+      sources: [{ title: 'Mississippi 811: 2025 excavation law amendments summary', url: 'https://ms811.org/wp-content/uploads/2025/04/2025-Excavation-Law-Amendments-Summary.pdf' }],
+    },
+    positiveResponse: { status: 'unverified', text: 'Not yet verified for Mississippi.', sources: [] },
+    tolerance: {
+      status: 'excerpt',
+      text: '18 inches, plus half the diameter of the facility if the diameter is shown at the marks, measured from the outside edge of the marks.',
+      sources: [{ title: 'Mississippi 811: 2025 excavation law amendments summary', url: 'https://ms811.org/wp-content/uploads/2025/04/2025-Excavation-Law-Amendments-Summary.pdf' }],
+    },
+    conflicts: ['Ticket life: 14 calendar days (older law) vs 20 calendar days (2025 amendments, effective date unconfirmed). The calculator uses 14.'],
+  },
+
+  CT: {
+    code: 'CT',
+    name: 'Connecticut',
+    slug: 'connecticut',
+    center: 'Call Before You Dig (CBYD)',
+    centerUrl: 'https://portal.ct.gov/pura/gas-pipeline-safety/call-before-you-dig/cbyd-current-provisions',
+    tz: 'America/New_York',
+    holidays: CAUTIOUS_HOLIDAYS,
+    wait: {
+      kind: 'fullWorkingDays', n: 2, excludeNoticeDay: true, status: 'excerpt',
+      text: 'Call at least two full days, excluding Saturdays, Sundays and holidays, and no more than 30 days before excavating (RCSA § 16-345-4(a)(1)).',
+      sources: [{ title: 'CT PURA: Call Before You Dig current provisions', url: 'https://portal.ct.gov/pura/gas-pipeline-safety/call-before-you-dig/cbyd-current-provisions' }],
+    },
+    maxAdvance: {
+      kind: 'calendarDays', n: 30, status: 'excerpt',
+      text: 'No more than 30 days before excavating.',
+      sources: [{ title: 'CT PURA: Call Before You Dig current provisions', url: 'https://portal.ct.gov/pura/gas-pipeline-safety/call-before-you-dig/cbyd-current-provisions' }],
+    },
+    life: { kind: 'unverified', status: 'unverified', text: 'How long a mark-out stays valid is not verified yet. Use the dates on your ticket.', sources: [] },
+    renew: { kind: 'unverified', status: 'unverified', text: 'Not yet verified.', sources: [] },
+    positiveResponse: { status: 'unverified', text: 'Not yet verified for Connecticut.', sources: [] },
+    tolerance: {
+      status: 'excerpt',
+      text: '18 inches (per a 2017 federal summary citing Conn. Gen. Stat. § 16-345(8)). White-lining is required.',
+      sources: [{ title: 'PHMSA Connecticut state law summary (2017)', url: 'https://primis.phmsa.dot.gov/comm/StateDamagePrevention/State%20DP%20Law%20Summary/Connecticut%20State_DP_Law_Summary_%2020170807.pdf' }],
+    },
+    conflicts: [],
+  },
 };
 
 export const CHECKED_DATE = CHECKED;

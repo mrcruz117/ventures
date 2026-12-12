@@ -222,3 +222,16 @@ test('IA, KS', () => {
   assert.equal(ymd(d('KS', '2026-03-02T10:00').start), '2026-03-05');
   assert.equal(ymd(d('KS', '2026-03-02T10:00').lastValidDay), '2026-03-16');
 });
+
+test('UT, NV, AR, MS, CT', () => {
+  const ut = d('UT', '2026-03-02T10:00'); // start Fri Mar 6, 14 days with day 1
+  assert.equal(ymd(ut.start), '2026-03-06');
+  assert.equal(ymd(ut.lastValidDay), '2026-03-19');
+  assert.equal(ymd(ut.renewBy), '2026-03-16');
+  assert.equal(ymd(d('NV', '2026-03-02T10:00').lastValidDay), '2026-03-29');
+  assert.equal(ymd(d('AR', '2026-03-02T10:00').lastValidDay), '2026-03-30'); // 20 weekdays after Mar 2
+  const ms = d('MS', '2026-03-02T10:00');
+  assert.equal(ymd(ms.lastValidDay), '2026-03-15');
+  assert.equal(ymd(ms.renewBy), '2026-03-11');
+  assert.equal(d('CT', '2026-03-02T10:00').lastValidDay, null);
+});

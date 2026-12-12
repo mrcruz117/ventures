@@ -1,5 +1,24 @@
 # Locate Tracker: log (newest first)
 
+## 2026-12-12: iteration 12, 35 states
+Shipped:
+- Added Utah, Nevada, Arkansas, Mississippi, Connecticut (35 states), all "search excerpt, pending
+  official text".
+  - UT: 3 business days (Blue Stakes) vs 2 (2017 summary), uses 3; ticket good 14 days from the
+    legal dig date; update 3 business days (not sooner than 7 days) before "Good Thru".
+  - NV: 2 working days to 28 calendar days; valid 28 days (NAC 455.165), up to two 28-day extensions.
+  - AR: 2-10 full working days; effective 20 working days from notice; 18-inch zone.
+  - MS: 2-10 working days; life 14 → 20 days per 2025 amendments (effective date unconfirmed; uses 14);
+    renew 2-3 working days before expiry.
+  - CT: two full days (excl. weekends/holidays) to 30 days; mark-out validity unverified (asks for
+    the ticket's date); 18-inch zone; white-lining required.
+- Tests: 38 unit/server, 84 Playwright checks, all passing.
+
+Next:
+- Remaining states: NM, NE, ID, MT, NH, ME, VT, RI, DE, WV, SD, ND, WY, AK, HI (+ DC).
+- Open rule items (renewal timing, positive response, tolerance zones, holidays).
+- Center URLs still unconfirmed: AL, KS, AR.
+
 ## 2026-12-12: iteration 11, 30 states, center links
 Shipped:
 - Center web addresses confirmed from search sources: Louisiana laonecall.com (LA Secretary of
