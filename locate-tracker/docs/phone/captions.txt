@@ -1,0 +1,3 @@
+Ticket list: the Today box shows what the crew can dig, what's waiting, what needs renewing and what has expired.
+Job-site view: one big OK or STOP for the crew, with the ticket number, dates, utility responses and a Call 811 button.
+Landing page: what Locate Tracker does, for small fence, irrigation, pool and plumbing crews.
