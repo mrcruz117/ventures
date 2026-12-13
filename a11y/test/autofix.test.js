@@ -46,7 +46,7 @@ test('auto-fix keeps every page loading and links working', () => {
 });
 
 test('auto-fix leaves what it cannot fix safely for the agent', () => {
-  assert.ok(result.left.some((f) => f.rule === 'button-name'));
+  assert.ok(result.left.some((f) => f.c === '1.4.10'));
   assert.ok(readdirSync(fixed).includes('style.css'));
 });
 
@@ -58,4 +58,15 @@ test('auto-fix makes the popup a real dialog that takes focus', () => {
   assert.match(html, /<script src="tabstop-dialogs.js"><\/script>\n<\/body>/);
   assert.ok(readdirSync(fixed).includes('tabstop-dialogs.js'));
   assert.match(readFileSync(join(fixed, 'style.css'), 'utf8'), /\.tabstop-field\{border-color:#[0-9a-f]{6}!important\}/);
+});
+
+test('auto-fix names icon-only buttons it recognises', () => {
+  const html = readFileSync(join(fixed, 'index.html'), 'utf8');
+  assert.match(html, /<button class="icon" aria-label="Help"><svg[^>]*aria-hidden="true"/);
+  assert.match(html, /<button class="icon" aria-label="Notifications">/);
+});
+
+test('auto-fix connects a stray label to its field', () => {
+  const html = readFileSync(join(fixed, 'settings.html'), 'utf8');
+  assert.match(html, /<label style="font-weight:600" for="f-business-name">Business name<\/label><input value="Jordan Design Co\."[^>]*id="f-business-name"/);
 });

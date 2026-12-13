@@ -58,4 +58,4 @@ nudged to the nearest passing contrast. `--agent` (with ANTHROPIC_API_KEY) hands
 (icon-button names, dialog focus, reflow, field borders) to a coding agent that edits the
 source and re-audits until it is clean. It can only touch files inside the copy.
 
-On the Ledgerly demo the fix pass alone takes 12 failing criteria to 3 with a 119-line patch.
+On the Ledgerly demo the fix pass alone takes 12 failing criteria to 3 with a 136-line patch. Icon-only buttons are named when the icon is recognised: by its class (`lucide-x`, `fa-trash`), a `data-icon`-style attribute, a sprite id, a `<title>`, or its drawing matched against Lucide, Feather and Heroicons (shapes in `src/icon-shapes.json`, built by `scripts/build-icon-shapes.mjs` from those ISC/MIT packages). Each such name is marked for a person to confirm.

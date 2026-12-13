@@ -3,6 +3,7 @@ import { selectAll, selectOne } from 'css-select';
 import { readFileSync, writeFileSync, readdirSync, statSync, mkdirSync, cpSync, existsSync } from 'node:fs';
 import { join, relative, extname, dirname, posix } from 'node:path';
 import { contrastColors, shift } from './fixes.js';
+import { iconLabel } from './icons.js';
 
 const FOCUS_CSS = `
 /* tabstop: visible keyboard focus (WCAG 2.4.7) */
@@ -220,6 +221,26 @@ export function autofix(audit, srcDir, outDir) {
       if (sheet && !css.has(`${sheet}|label`)) { css.add(`${sheet}|label`); cssEdits.push({ file: sheet, add: '\n/* tabstop: visible field labels (WCAG 3.3.2) */\n.tabstop-label{display:block;font-size:.875em;font-weight:600;margin:0 0 4px}\n' }); }
       did(f, `Added a visible label "${ph}" to a field that only had placeholder text`, file);
       continue;
+    }
+    if ((f.rule === 'button-name' || f.rule === 'link-name') && el && !textOf(el)) {
+      const hit = iconLabel(el);
+      if (hit) {
+        d.setAttr(el, 'aria-label', hit.label);
+        for (const svg of selectAll('svg', el)) if (!attr(svg, 'aria-hidden')) d.setAttr(svg, 'aria-hidden', 'true');
+        did(f, `Named an icon-only ${el.name === 'a' ? 'link' : 'button'} "${hit.label}" (from ${hit.how}); a person should confirm the name matches what it does`, file);
+        continue;
+      }
+    }
+    if ((f.rule === 'label' || f.rule === 'select-name') && el && ['input', 'select', 'textarea'].includes(el.name)) {
+      const sibs = (el.parent?.children || []).filter((c) => c.type === 'tag');
+      const prev = sibs[sibs.indexOf(el) - 1];
+      if (prev && prev.name === 'label' && !attr(prev, 'for') && !selectOne('input,select,textarea', prev) && textOf(prev)) {
+        const id = attr(el, 'id') || `f-${slug(textOf(prev))}`;
+        if (!attr(el, 'id')) d.setAttr(el, 'id', id);
+        d.setAttr(prev, 'for', id);
+        did(f, `Connected the label "${textOf(prev).slice(0, 30)}" to its field (for="${id}")`, file);
+        continue;
+      }
     }
     if (f.rule === 'dialog-role' && el) {
       d.setAttr(el, 'role', 'dialog');
