@@ -57,13 +57,53 @@ export function verdict(findings, id) {
   return { status: 'Not evaluated', fails, passes, reviews };
 }
 
-export async function audit(startUrl, { maxPages = 8, outDir = 'report', shots = true, viewport = { width: 1280, height: 900 }, log = () => {} } = {}) {
+export async function login(context, { url, user, pass }, log = () => {}) {
+  const page = await context.newPage();
+  try {
+    await page.goto(url, { waitUntil: 'load', timeout: 30000 });
+    const pw = page.locator('input[type=password]:visible').first();
+    await pw.waitFor({ timeout: 10000 });
+    let userField;
+    for (const sel of ['input[autocomplete=username]', 'input[type=email]', 'input[name*=email i]', 'input[name*=user i]', 'input[name*=login i]', 'input[type=text]']) {
+      const l = page.locator(`${sel}:visible`).first();
+      if (await l.count()) { userField = l; break; }
+    }
+    if (!userField) throw new Error('no username or email field next to the password field');
+    await userField.fill(user);
+    await pw.fill(pass);
+    const before = page.url();
+    const submit = page.locator('form:has(input[type=password]) [type=submit]:visible, form:has(input[type=password]) button:not([type=button]):visible').first();
+    if (await submit.count()) await submit.click(); else await pw.press('Enter');
+    await Promise.race([page.waitForURL((u) => u.href !== before, { timeout: 15000 }), page.locator('input[type=password]:visible').first().waitFor({ state: 'detached', timeout: 15000 })]).catch(() => {});
+    await page.waitForLoadState('networkidle', { timeout: 10000 }).catch(() => {});
+    const stillLogin = await page.locator('input[type=password]:visible').count();
+    if (stillLogin) throw new Error('still on a page with a password field after submitting');
+    log(`Logged in as ${user}`);
+  } finally {
+    await page.close();
+  }
+}
+
+export async function audit(startUrl, { maxPages = 8, outDir = 'report', shots = true, viewport = { width: 1280, height: 900 }, log = () => {}, auth, storageState } = {}) {
   mkdirSync(outDir, { recursive: true });
   for (const n of readdirSync(outDir)) if (/^shot-\d+-.*\.png$/.test(n)) rmSync(`${outDir}/${n}`);
   const { chromium } = require('playwright');
   const browser = await chromium.launch();
-  const context = await browser.newContext({ viewport, reducedMotion: 'no-preference' });
+  const context = await browser.newContext({ viewport, reducedMotion: 'no-preference', bypassCSP: true, acceptDownloads: false, ...(storageState ? { storageState } : {}) });
   await context.addInitScript({ content: HELPERS });
+  if (auth) {
+    try {
+      await login(context, auth, log);
+      const check = await context.newPage();
+      await check.goto(startUrl, { waitUntil: 'load', timeout: 30000 });
+      const bounced = new URL(check.url()).pathname === new URL(auth.url).pathname || await check.locator('input[type=password]:visible').count();
+      await check.close();
+      if (bounced) throw new Error(`login did not stick: ${startUrl} still shows a password field or sends you back to the login page`);
+    } catch (e) {
+      await browser.close();
+      throw new Error(`Could not log in: ${e.message}`);
+    }
+  }
   const origin = new URL(startUrl).origin;
   const queue = [startUrl.split('#')[0]];
   const visited = new Set();
@@ -101,7 +141,7 @@ export async function audit(startUrl, { maxPages = 8, outDir = 'report', shots =
         pages.push({ url, title: facts.title, facts, findings, ms: Date.now() - started });
         for (const l of facts.links) {
           const u = new URL(l.href);
-          if (u.origin === origin && !visited.has(u.href) && !queue.includes(u.href) && !/\.(pdf|zip|png|jpe?g|gif|webp|svg|xml|txt|json|js|mjs|css|webmanifest|ico|woff2?)$/i.test(u.pathname) && !/logout|signout|delete/i.test(u.href)) queue.push(u.href);
+          if (u.origin === origin && !visited.has(u.href) && !queue.includes(u.href) && !/\.(pdf|zip|png|jpe?g|gif|webp|svg|xml|txt|json|js|mjs|css|webmanifest|ico|woff2?)$/i.test(u.pathname) && !/logout|log-out|signout|sign-out|delete|remove|unsubscribe|export|download|\/api\//i.test(u.href)) queue.push(u.href);
         }
       } catch (e) {
         log(`  could not load ${url}: ${e.message.split('\n')[0]}`);

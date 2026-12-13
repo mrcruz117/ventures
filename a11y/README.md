@@ -8,6 +8,11 @@ node bin.mjs https://staging.example.com --pages 10 --name "Example App" --out r
 open report/index.html
 ```
 
+Logged-in apps: `--login https://app.example.com/login --user qa@example.com --pass ...`
+(or AUDIT_USER / AUDIT_PASS env vars), or `--storage state.json` from Playwright. Use a test
+account: the agent never clicks buttons or submits forms other than the login, but it does
+press single letter keys to test shortcuts.
+
 `npm test` serves fixture sites with planted bugs and checks each one is caught,
 and that the fixed site has no failures.
 

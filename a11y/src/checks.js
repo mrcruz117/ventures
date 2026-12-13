@@ -49,6 +49,37 @@ export async function axeCheck(page) {
   return out;
 }
 
+async function clickHandlers(page, selectors) {
+  if (!selectors.length) return [];
+  let cdp;
+  try { cdp = await page.context().newCDPSession(page); } catch { return selectors.map(() => 'own'); }
+  const CLICK = new Set(['click', 'mousedown', 'mouseup', 'pointerdown', 'pointerup', 'touchstart', 'touchend']);
+  const out = [];
+  try {
+    for (const sel of selectors) {
+      const { result } = await cdp.send('Runtime.evaluate', { expression: `document.querySelector(${JSON.stringify(sel)})`, objectGroup: 'ch' });
+      if (!result.objectId) { out.push('none'); continue; }
+      let kind = 'none';
+      let obj = result.objectId;
+      for (let depth = 0; depth < 4 && obj; depth++) {
+        const { listeners } = await cdp.send('DOMDebugger.getEventListeners', { objectId: obj });
+        if (listeners.some((l) => CLICK.has(l.type))) { kind = depth === 0 ? 'own' : 'delegated'; break; }
+        const { result: parent } = await cdp.send('Runtime.callFunctionOn', { objectId: obj, functionDeclaration: 'function(){const p=this.parentElement;return p&&p!==document.body&&p!==document.documentElement?p:null}', objectGroup: 'ch' });
+        obj = parent.objectId;
+      }
+      if (kind === 'none') {
+        const { result: attr } = await cdp.send('Runtime.callFunctionOn', { objectId: result.objectId, functionDeclaration: 'function(){return this.hasAttribute("onclick")||!!this.closest("[onclick]")}', returnByValue: true });
+        if (attr.value) kind = 'own';
+      }
+      out.push(kind);
+    }
+  } finally {
+    await cdp.send('Runtime.releaseObjectGroup', { objectGroup: 'ch' }).catch(() => {});
+    await cdp.detach().catch(() => {});
+  }
+  return out;
+}
+
 export async function keyboardCheck(page, ctx) {
   const out = [];
   const startUrl = page.url();
@@ -125,9 +156,12 @@ export async function keyboardCheck(page, ctx) {
   if (seen.length > 2 && !jumps) out.push(f('2.4.3', 'pass', 'Focus order follows the visual layout top to bottom.'));
 
   const pointer = await page.evaluate(() => window.__a11y.pointerOnly());
-  const unreachable = pointer.filter((p) => !keys.has(p.selector));
-  for (const p of unreachable.slice(0, 6)) out.push(f('2.1.1', 'fail', `Clickable ${p.tag}${p.role ? ` (role ${p.role})` : ''}${p.name ? ` "${p.name}"` : ''} can't be reached with the keyboard.`, { where: p.selector, shot: await shot(page, ctx, p.rect, 'kbd') }));
-  if (seen.length && !unreachable.length) out.push(f('2.1.1', 'pass', 'Every clickable element found is reachable by keyboard.'));
+  const candidates = pointer.filter((p) => !keys.has(p.selector));
+  const handlers = await clickHandlers(page, candidates.map((p) => p.selector));
+  const unreachable = candidates.filter((p, i) => handlers[i] !== 'none');
+  for (const [i, p] of unreachable.entries()) if (handlers[candidates.indexOf(p)] === 'delegated' && i < 6) out.push(f('2.1.1', 'review', `${p.tag}${p.name ? ` "${p.name}"` : ''} looks clickable and isn't keyboard-reachable, but its click handler is on a parent. Confirm whether it does anything.`, { where: p.selector }));
+  for (const p of unreachable.filter((p) => handlers[candidates.indexOf(p)] === 'own').slice(0, 6)) out.push(f('2.1.1', 'fail', `Clickable ${p.tag}${p.role ? ` (role ${p.role})` : ''}${p.name ? ` "${p.name}"` : ''} can't be reached with the keyboard.`, { where: p.selector, shot: await shot(page, ctx, p.rect, 'kbd') }));
+  if (seen.length && !unreachable.some((p) => handlers[candidates.indexOf(p)] === 'own')) out.push(f('2.1.1', 'pass', 'Every clickable element found is reachable by keyboard.'));
 
   const first = seen.slice(0, 3);
   const skip = await page.evaluate((sels) => {
@@ -257,7 +291,8 @@ export async function pageFacts(page) {
       const personal = ['email', 'tel'].includes(i.type) || /^(your )?(full )?name$/.test(nm) || ['name', 'fullname', 'full_name'].includes((i.name || '').toLowerCase()) ||
         (/e-?mail|phone|mobile|first.?name|last.?name|given.?name|family.?name|full.?name|your name|street|postcode|zip|postal|\bcity\b|company|organi[sz]ation/.test(label) && !/\b(ip|web|url|site|server|project|phase|job|search)\b/.test(label)) ||
         (/\baddress\b/.test(label) && !/\b(ip|web|url|site|server|mac)\b|e-?mail/.test(label));
-      return personal && !i.getAttribute('autocomplete');
+      const other = /\b(contact|vendor|supplier|subcontractor|teammate|invite|recipient|customer|client|friend|their|employee|tenant|guest|patient|student|member|forward|inbound|sender of)\b/.test(nm) && !/\b(your|my)\b/.test(nm);
+      return personal && !other && !i.readOnly && !i.disabled && !i.getAttribute('autocomplete');
     }).map((i) => ({ selector: a.cssPath(i), name: a.name(i) }));
     const pw = [...document.querySelectorAll('input[type=password]')].map((i) => ({ selector: a.cssPath(i), blocksPaste: i.getAttribute('onpaste')?.includes('false') || false, autocompleteOff: i.getAttribute('autocomplete') === 'off' }));
     const captcha = !!document.querySelector('iframe[src*="recaptcha"],iframe[src*="hcaptcha"],.g-recaptcha,.h-captcha,[class*=captcha]');
