@@ -27,7 +27,7 @@ window.__a11y = (() => {
     const al = el.getAttribute && el.getAttribute('aria-label');
     if (al) return text(al);
     if (el.tagName === 'IMG') return text(el.getAttribute('alt'));
-    if (el.labels && el.labels.length) return text([...el.labels].map((l) => l.textContent).join(' '));
+    if (el.labels && el.labels.length) return text([...el.labels].map((l) => { const c = l.cloneNode(true); c.querySelectorAll('select,option,textarea,input').forEach((x) => x.remove()); return c.textContent; }).join(' '));
     if (el.tagName === 'INPUT' && ['submit', 'button', 'reset'].includes(el.type)) return text(el.value);
     const t = text(el.innerText || el.textContent);
     if (t) return t;

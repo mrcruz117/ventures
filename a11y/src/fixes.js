@@ -102,3 +102,50 @@ export function contrastFix(detail = '') {
   if (newBg) opts.push(`background ${bg} → ${newBg} (${ratio(fg, newBg).toFixed(2)}:1)`);
   return `Currently ${have}:1, needs ${need}:1. Nearest passing colours: ${opts.join(', or ')}.`;
 }
+
+export const CHECK_TITLE = {
+  '1.3.5': 'Personal-information fields don’t declare their purpose, so browsers and assistive tech can’t fill them in.',
+  '1.4.10': 'At 320px wide (400% zoom) content runs off screen and forces sideways scrolling.',
+  '1.4.11': 'Form field boundaries are too faint to see (below 3:1 against the page).',
+  '1.4.12': 'Text gets cut off when users increase letter, word or line spacing.',
+  '1.4.13': 'Content that appears on hover can’t be dismissed or hovered.',
+  '2.1.1': 'Clickable elements can’t be reached with the keyboard.',
+  '2.4.7': 'Keyboard focus is invisible on some elements.',
+  '2.4.11': 'Focused elements are hidden behind other content.',
+  '2.5.3': 'Controls announce a different name from the text they show.',
+  '3.2.3': 'Navigation links change order between pages.',
+};
+
+export const RULE_TITLE = {
+  'image-alt': 'Images have no text alternative, so screen readers announce nothing useful.',
+  'color-contrast': 'Text is too faint against its background.',
+  'link-name': 'Links have no name, so screen readers can’t say where they go.',
+  'button-name': 'Buttons have no name, so screen readers can’t say what they do.',
+  label: 'Form fields have no label.',
+  'select-name': 'Dropdowns have no label.',
+  'html-has-lang': 'The page doesn’t declare its language, so screen readers may mispronounce everything.',
+  'html-lang-valid': 'The page declares an invalid language code.',
+  'document-title': 'Pages have no title.',
+  'target-size': 'Tap targets are smaller than 24×24 pixels and crowded together.',
+  'scrollable-region-focusable': 'A scrolling area can’t be scrolled with the keyboard.',
+  'aria-hidden-focus': 'Hidden content can still receive keyboard focus.',
+  'nested-interactive': 'Controls are nested inside other controls.',
+  'meta-viewport': 'Pinch-zoom is disabled.',
+  'frame-title': 'Embedded frames have no title.',
+  'link-in-text-block': 'Links inside text are distinguished by colour alone.',
+  'list': 'Lists are built incorrectly.',
+  'listitem': 'List items sit outside a list.',
+  'aria-required-attr': 'ARIA widgets are missing required attributes.',
+  'aria-valid-attr-value': 'ARIA attributes have invalid values.',
+  'aria-allowed-attr': 'Elements use ARIA attributes their role doesn’t allow.',
+  'duplicate-id-aria': 'IDs used by labels or ARIA are duplicated.',
+  'autocomplete-valid': 'Fields use invalid autocomplete values.',
+  'bypass': 'There’s no way to skip repeated navigation.',
+  'video-caption': 'Videos have no captions.',
+  'input-button-name': 'Input buttons have no name.',
+  'aria-command-name': 'ARIA buttons, links or menu items have no name.',
+  'aria-input-field-name': 'ARIA input fields have no name.',
+  'aria-toggle-field-name': 'ARIA toggles have no name.',
+  'svg-img-alt': 'SVG images have no text alternative.',
+  'role-img-alt': 'Images built with role="img" have no text alternative.',
+};

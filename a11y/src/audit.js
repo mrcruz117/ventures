@@ -3,6 +3,7 @@ import { mkdirSync } from 'node:fs';
 import { CRITERIA } from './wcag.js';
 import { HELPERS } from './inpage.js';
 import { axeCheck, keyboardCheck, bypassCheck, reflowCheck, textSpacingCheck, orientationCheck, pageFacts, factFindings, siteFindings, shortcutCheck } from './checks.js';
+import { nonTextContrastCheck, labelInNameCheck, gestureCheck, hoverCheck, flashFinding } from './more.js';
 
 const require = createRequire(import.meta.url);
 
@@ -29,9 +30,16 @@ export const METHOD = {
   '3.2.3': 'Compared navigation link order across crawled pages',
   '3.2.4': 'Compared names of links to the same destination across pages',
   '4.1.2': 'axe-core name, role and value rules on all controls',
+  '1.4.11': 'Measured the contrast of every form field’s border or fill against the page',
+  '1.4.13': 'Hovered menus, tooltips and described controls, then pressed Escape and moved onto the revealed content',
+  '2.3.1': 'Looked for video, animation, canvas and animated images that could flash',
+  '2.5.1': 'Read the event listeners on every element looking for touch-gesture handlers',
+  '2.5.2': 'Read the event listeners on every element looking for press-to-activate handlers',
+  '2.5.3': 'Compared each control’s visible text with its accessible name',
+  '2.5.7': 'Read the event listeners on every element looking for drag handlers',
 };
 
-const STRONG = new Set(['1.3.4', '1.4.10', '1.4.12', '2.1.2', '2.4.2', '2.4.7', '2.4.11', '3.1.1', '3.2.1', '2.5.8', '1.4.4', '2.1.4']);
+const STRONG = new Set(['1.3.4', '1.4.10', '1.4.12', '2.1.2', '2.4.2', '2.4.7', '2.4.11', '3.1.1', '3.2.1', '2.5.8', '1.4.4', '2.1.4', '2.5.3', '2.5.7', '2.5.1', '2.3.1']);
 
 export function verdict(findings, id) {
   const mine = findings.filter((x) => x.c === id);
@@ -82,8 +90,12 @@ export async function audit(startUrl, { maxPages = 8, outDir = 'report', shots =
         await run('spacing', () => textSpacingCheck(page));
         await run('orientation', () => orientationCheck(page));
         await run('shortcuts', () => shortcutCheck(page));
+        await run('non-text contrast', () => nonTextContrastCheck(page));
+        await run('label in name', () => labelInNameCheck(page));
+        await run('gestures', () => gestureCheck(page));
+        await run('hover', () => hoverCheck(page));
         const facts = await pageFacts(page);
-        findings.push(...factFindings(facts));
+        findings.push(...factFindings(facts), ...flashFinding(facts));
         for (const x of findings) x.url = url;
         pages.push({ url, title: facts.title, facts, findings, ms: Date.now() - started });
         for (const l of facts.links) {

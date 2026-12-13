@@ -7,6 +7,7 @@
  button,a{outline:none}
  .clip{height:20px;overflow:hidden;width:200px}
  .low{color:#bbb;background:#fff}
+ .tip{display:none} .tipwrap:hover + .tip{display:inline}
  .fake{cursor:pointer;background:#06c;color:#fff;padding:8px;display:inline-block}
 </style></head>
 <body>
@@ -21,8 +22,13 @@
 <label>Email <input type="text" name="email"></label>
 <div id="trap"><button id="t1">Trap A</button><button id="t2">Trap B</button></div>
 <a href="page2.html">More</a>
+<button aria-label="Close dialog">Cancel</button>
+<input type="text" aria-label="Search" style="border:1px solid #eee;background:#fff">
+<span class="tipwrap" aria-describedby="tip1" tabindex="0">Fees</span><span id="tip1" class="tip" role="tooltip">Charged monthly</span>
+<div id="slider" style="width:100px;height:20px;background:#ccc">drag me</div>
 </div>
 <script>
  document.getElementById('t2').addEventListener('keydown', e => { if (e.key === 'Tab' && !e.shiftKey) { e.preventDefault(); document.getElementById('t1').focus(); } });
+  const sl = document.getElementById('slider'); sl.addEventListener('mousedown', () => {}); sl.addEventListener('mousemove', () => {});
 </script>
 </body></html>

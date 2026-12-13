@@ -1,4 +1,4 @@
-import { fixFor } from './fixes.js';
+import { fixFor, CHECK_TITLE, RULE_TITLE } from './fixes.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const path = (u) => { try { const x = new URL(u); return x.pathname + x.search || '/'; } catch { return u; } };
@@ -29,7 +29,7 @@ function groupIssues(criteria) {
   const groups = new Map();
   for (const c of criteria) {
     for (const f of c.fails) {
-      const key = `${c.id}|${f.rule || f.what.replace(/".*?"/g, '').replace(/ on [a-z0-9]+\b/g, '').replace(/\(role .*?\)/g, '').replace(/\d+/g, '#')}`;
+      const key = `${c.id}|${f.rule || 'check'}`;
       if (!groups.has(key)) groups.set(key, { c, items: [], rule: f.rule, what: f.what, impact: f.impact });
       groups.get(key).items.push(f);
     }
@@ -42,8 +42,9 @@ function issueCard(g, i) {
   const pages = [...new Set(g.items.map((f) => path(f.url)))];
   const shots = g.items.filter((f) => f.shot).slice(0, 3);
   const wheres = [...new Set(g.items.map((f) => f.where).filter(Boolean))].slice(0, 12);
+  const notes = g.items.length > 1 && !g.rule ? [...new Set(g.items.map((f) => f.what))].slice(0, 12) : [];
   const fix = [...new Set(g.items.map(fixFor).filter(Boolean))].slice(0, 4).join(' ');
-  const title = g.items.length > 1 && !g.rule ? g.items[0].what.replace(/ (on|Clickable) [a-z0-9]+\b.*$/, '').replace(/\.?$/, '.') : g.what;
+  const title = g.rule ? (RULE_TITLE[g.rule] || g.what) : g.items.length > 1 ? (CHECK_TITLE[g.c.id] || g.items[0].what) : g.items[0].what;
   return `<article class="issue" id="issue-${i + 1}">
   <div class="issue-head">
     <span class="num">${i + 1}</span>
@@ -53,7 +54,7 @@ function issueCard(g, i) {
     </div>
   </div>
   ${fix ? `<p class="fix"><b>Fix</b> ${esc(fix)}</p>` : ''}
-  ${wheres.length ? `<details><summary>Where</summary><ul class="where">${wheres.map((w) => `<li><code>${esc(w)}</code></li>`).join('')}</ul><p class="pages">${pages.map(esc).join(' · ')}</p></details>` : `<p class="pages">${pages.map(esc).join(' · ')}</p>`}
+  ${notes.length ? `<details><summary>Each instance</summary><ul class="where">${notes.map((w) => `<li>${esc(w)}</li>`).join('')}</ul><p class="pages">${pages.map(esc).join(' · ')}</p></details>` : wheres.length ? `<details><summary>Where</summary><ul class="where">${wheres.map((w) => `<li><code>${esc(w)}</code></li>`).join('')}</ul><p class="pages">${pages.map(esc).join(' · ')}</p></details>` : `<p class="pages">${pages.map(esc).join(' · ')}</p>`}
   ${shots.length ? `<div class="shots">${shots.map((s) => `<figure><img src="${esc(s.shot)}" alt="Screenshot: ${esc(s.what)}" loading="lazy"><figcaption>${esc(s.what)}</figcaption></figure>`).join('')}</div>` : ''}
 </article>`;
 }

@@ -6,6 +6,9 @@
  a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #0050b3;outline-offset:2px}
  main{max-width:40rem;padding:1rem}
  button{min-height:44px;min-width:44px}
+ input{border:1px solid #767676}
+ .tw{position:relative}.tip{display:none;position:absolute;left:0;top:100%;background:#222;color:#fff;padding:4px 8px;white-space:nowrap}
+ .tw:hover .tip,.tw:focus-within .tip{display:block}.tw.closed .tip{display:none}
 </style></head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -17,6 +20,12 @@
 <button type="button">Export</button>
 <label for="em">Email</label> <input id="em" type="email" name="email" autocomplete="email">
 <label for="when">Meeting time</label> <input id="when" type="datetime-local">
+<p><button type="button" aria-label="Cancel order">Cancel</button>
+<span class="tw"><button type="button" aria-describedby="tip1">Fees</button><span id="tip1" role="tooltip" class="tip">Charged monthly</span></span></p>
 <p><a href="page2.html">See reports</a></p>
 </main>
+<script>
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') document.querySelectorAll('.tw').forEach((t) => t.classList.add('closed')); });
+document.querySelectorAll('.tw').forEach((t) => t.addEventListener('mouseleave', () => t.classList.remove('closed')));
+</script>
 </body></html>

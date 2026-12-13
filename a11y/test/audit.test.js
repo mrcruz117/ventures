@@ -43,6 +43,9 @@ const planted = {
   '2.4.7': 'outline:none on links and buttons',
   '3.1.1': 'html element has no lang',
   '3.2.3': 'navigation links in a different order on page 2',
+  '1.4.11': 'search box with a #eee border on white',
+  '1.4.13': 'tooltip that Escape cannot close',
+  '2.5.3': 'button showing "Cancel" named "Close dialog"',
 };
 
 for (const [id, bug] of Object.entries(planted)) {
@@ -62,4 +65,13 @@ test('the fixed page fails nothing at all', () => {
 
 test('every failure names where it is', () => {
   for (const f of bad.findings.filter((x) => x.outcome === 'fail')) assert.ok(f.where || f.detail || f.c === '3.1.1' || f.c === '3.2.3' || f.c === '2.4.1', JSON.stringify(f));
+});
+
+test('flags a mouse-drag widget for review and passes the page without one', () => {
+  assert.equal(status(bad, '2.5.7'), 'Needs review');
+  assert.ok(['Supports', 'Likely supports'].includes(status(good, '2.5.7')), status(good, '2.5.7'));
+});
+
+test('a tooltip that closes on Escape passes', () => {
+  assert.ok(good.findings.some((x) => x.c === '1.4.13' && x.outcome === 'pass'));
 });

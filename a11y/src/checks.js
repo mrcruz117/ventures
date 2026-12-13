@@ -24,6 +24,7 @@ export async function axeCheck(page) {
   await page.addScriptTag({ content: AXE });
   const res = await page.evaluate(async () => window.axe.run(document, {
     runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] },
+    rules: { 'label-content-name-mismatch': { enabled: false } },
     resultTypes: ['violations', 'passes', 'incomplete'],
   }));
   const out = [];
@@ -239,6 +240,8 @@ export async function pageFacts(page) {
     const links = [...document.querySelectorAll('a[href]')].map((l) => ({ name: a.name(l), href: new URL(l.getAttribute('href'), location.href).href.split('#')[0] }));
     const media = [...document.querySelectorAll('video,audio,iframe[src*="youtube"],iframe[src*="vimeo"]')].map((m) => ({ tag: m.tagName.toLowerCase(), captions: !!m.querySelector?.('track[kind=captions],track[kind=subtitles]'), autoplay: m.autoplay }));
     const anim = [...document.getAnimations?.() || []].filter((x) => x.effect?.getComputedTiming?.().iterations === Infinity).length;
+    const canvas = [...document.querySelectorAll('canvas')].filter((c) => a.visible(c)).length;
+    const gif = [...document.images].filter((i) => /\.gif(\?|$)/i.test(i.currentSrc || i.src) && i.naturalWidth > 40).length;
     const forms = [...document.forms].length + document.querySelectorAll('input:not([type=hidden]),select,textarea').length;
     const purposeMissing = [...document.querySelectorAll('input:not([type=hidden]):not([type=submit]):not([type=button]):not([type=checkbox]):not([type=radio]):not([type=search])')].filter((i) => {
       const nm = a.name(i).toLowerCase().replace(/[*:]/g, '').trim();
@@ -251,7 +254,7 @@ export async function pageFacts(page) {
     const pw = [...document.querySelectorAll('input[type=password]')].map((i) => ({ selector: a.cssPath(i), blocksPaste: i.getAttribute('onpaste')?.includes('false') || false, autocompleteOff: i.getAttribute('autocomplete') === 'off' }));
     const captcha = !!document.querySelector('iframe[src*="recaptcha"],iframe[src*="hcaptcha"],.g-recaptcha,.h-captcha,[class*=captcha]');
     const h1 = document.querySelectorAll('h1').length;
-    return { title: document.title, lang: document.documentElement.lang, navLinks, links, media, anim, forms, purposeMissing, pw, captcha, h1 };
+    return { title: document.title, lang: document.documentElement.lang, navLinks, links, media, anim, canvas, gif, forms, purposeMissing, pw, captcha, h1 };
   });
 }
 
