@@ -109,12 +109,13 @@ export async function keyboardCheck(page, ctx) {
       const i = a.info(el);
       if (!i) return null;
       if (i.selector === prev) return i;
-      const focused = a.styleSnap(el);
+      const chain = [el, el.parentElement, el.parentElement?.parentElement].filter((x) => x && x !== document.body);
+      const focused = chain.map((x) => a.styleSnap(x));
       const obscured = a.obscured(el);
       el.blur();
-      const blurred = a.styleSnap(el);
+      const blurred = chain.map((x) => a.styleSnap(x));
       el.focus({ preventScroll: true });
-      return { ...i, indicator: a.hasIndicator(focused, blurred), obscured };
+      return { ...i, indicator: a.hasIndicator(focused[0], blurred[0]) || focused.slice(1).some((fs, k) => JSON.stringify(fs) !== JSON.stringify(blurred[k + 1])), obscured };
     }, seen.length ? seen[seen.length - 1].selector : null);
     if (!step) { if (seen.length) break; else continue; }
     if (keys.has(step.selector) && seen.length && step.selector === seen[0].selector) break;
@@ -258,6 +259,8 @@ export async function textSpacingCheck(page) {
     for (const el of document.querySelectorAll('body *')) {
       const s = getComputedStyle(el);
       if (!window.__a11y.visible(el) || !el.innerText || el.children.length > 3) continue;
+      const rr = el.getBoundingClientRect();
+      if (rr.width <= 2 || rr.height <= 2 || /rect\(0(px)?,? 0(px)?/.test(getComputedStyle(el).clip) || getComputedStyle(el).clipPath.startsWith('inset(50%')) continue;
       const hidesX = ['hidden', 'clip'].includes(s.overflowX), hidesY = ['hidden', 'clip'].includes(s.overflowY);
       if ((hidesY && el.scrollHeight > el.clientHeight + 2) || (hidesX && el.scrollWidth > el.clientWidth + 2 && s.textOverflow !== 'ellipsis' && s.whiteSpace !== 'nowrap')) {
         out.push({ selector: window.__a11y.cssPath(el), text: window.__a11y.text(el.innerText).slice(0, 50) });
@@ -373,8 +376,8 @@ export function siteFindings(pages) {
 }
 
 export async function shortcutCheck(page) {
-  const before = await page.evaluate(() => ({ html: document.body.innerHTML.length, url: location.href, focus: document.activeElement?.tagName }));
   await page.evaluate(() => document.activeElement?.blur());
+  const before = await page.evaluate(() => ({ html: document.body.innerHTML.length, url: location.href, focus: document.activeElement?.tagName }));
   for (const k of ['j', 's', '/', '?', 'k']) await page.keyboard.press(k);
   await page.waitForTimeout(150);
   const after = await page.evaluate(() => ({ html: document.body.innerHTML.length, url: location.href, focus: document.activeElement?.tagName }));

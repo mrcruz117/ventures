@@ -22,7 +22,16 @@ export async function nonTextContrastCheck(page) {
         .filter((x) => x.w >= 1 && x.st !== 'none' && x.st !== 'hidden' && x.c && x.c.a > 0.5);
       const best = sides.reduce((m, x) => Math.max(m, ratio(x.c, fill && fill.a > 0.5 ? fill : outside), ratio(x.c, outside)), 0);
       const bottomOnly = sides.length === 1 && sides[0] && cs.borderBottomWidth !== '0px';
-      if (!fillOk && best < 3) bad.push({ ...a.info(el), ratio: best ? best.toFixed(2) : 'no border', border: sides[0] ? hex(sides[0].c) : 'none', bg: hex(outside), bottomOnly });
+      let wrapped = false;
+      if (!fillOk && best < 3) {
+        for (let e = el.parentElement, d = 0; e && d < 3 && !wrapped; e = e.parentElement, d++) {
+          const ps = getComputedStyle(e);
+          const pc = parse(ps.borderTopColor);
+          const around = e.parentElement ? bgOf(e.parentElement) : { r: 255, g: 255, b: 255, a: 1 };
+          if (parseFloat(ps.borderTopWidth) >= 1 && ps.borderTopStyle !== 'none' && pc && around && ratio(pc, around) >= 3 && e.querySelectorAll('input,select,textarea').length <= 2) wrapped = true;
+        }
+      }
+      if (!fillOk && best < 3 && !wrapped) bad.push({ ...a.info(el), ratio: best ? best.toFixed(2) : 'no border', border: sides[0] ? hex(sides[0].c) : 'none', bg: hex(outside), bottomOnly });
       if (bad.length >= 8) break;
     }
     return { checked, bad };

@@ -1,7 +1,13 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Acme Dashboard</title>
 <style>
+ html{scroll-behavior:smooth}
  body{font-family:sans-serif;margin:0;color:#222}
+ .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+ .pill{display:flex;border:1.5px solid #222;border-radius:999px;padding:4px;max-width:320px}
+ .pill input{border:0;flex:1;outline:none}
+ .pill:focus-within{box-shadow:0 0 0 3px #0050b3}
+ .tall{height:1200px}
  .skip{position:absolute;left:-999px}.skip:focus{left:8px;top:8px;background:#fff;padding:4px}
  a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #0050b3;outline-offset:2px}
  main{max-width:40rem;padding:1rem}
@@ -26,6 +32,9 @@
 <div id="panel" hidden><label for="st">Status</label> <select id="st"><option>All</option></select></div>
 <p><button type="button" id="invite" aria-haspopup="dialog">Invite</button></p>
 <dialog id="m1" aria-labelledby="m1h"><h2 id="m1h">Invite a teammate</h2><label for="te">Their email</label> <input id="te" type="email"> <button type="button" id="m1close">Close</button></dialog>
+<form class="pill" role="search" onsubmit="return false"><label class="sr" for="q">Search</label><input id="q" type="search"><button>Go</button></form>
+<table><thead><tr><th><span class="sr">Row actions</span></th><th>Name</th></tr></thead><tbody><tr><td><button type="button">Edit</button></td><td>Acme</td></tr></tbody></table>
+<div class="tall"></div>
 <p><a href="page2.html">See reports</a></p>
 </main>
 <script>

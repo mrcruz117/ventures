@@ -100,6 +100,7 @@ export async function audit(startUrl, { maxPages = 8, outDir = 'report', shots =
   const browser = await chromium.launch();
   const context = await browser.newContext({ viewport, reducedMotion: 'no-preference', bypassCSP: true, acceptDownloads: false, ...(storageState ? { storageState } : {}) });
   await context.addInitScript({ content: HELPERS });
+  await context.addInitScript({ content: "document.addEventListener('DOMContentLoaded',()=>{const s=document.createElement('style');s.textContent='html,body,*{scroll-behavior:auto!important}';document.head.appendChild(s)})" });
   if (auth) {
     try {
       await login(context, auth, log);

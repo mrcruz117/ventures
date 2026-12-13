@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tabstop: WCAG audits and VPATs, tested by an agent</title>
+<meta name="description" content="An agent that tests your product the way keyboard and screen-reader users use it, then drafts the VPAT your customers' procurement team asks for. Days, not weeks. $1,500, not $8,000.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#121418;--ink2:#454b57;--ink3:#5b6170;--paper:#f6f4ee;--card:#fff;--line:#e2dfd6;--accent:#2b3fd1;--accent-ink:#fff;--bad:#b42318;--ok:#1d7a46;--hl:#fff3c4}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.6 Inter,ui-sans-serif,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--accent)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:4px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.skip{position:absolute;left:-9999px;top:8px;background:var(--ink);color:#fff;padding:8px 12px;border-radius:6px;z-index:10}
+.skip:focus{left:8px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+header.nav{display:flex;align-items:center;justify-content:space-between;padding:20px 0}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:19px;letter-spacing:-.01em;color:var(--ink);text-decoration:none}
+.brand svg{flex:none}
+nav ul{display:flex;gap:28px;list-style:none;margin:0;padding:0;align-items:center}
+nav a{color:var(--ink2);text-decoration:none;font-size:15px;font-weight:500}
+nav a:hover{color:var(--ink)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:999px;font:600 16px/1 Inter,sans-serif;text-decoration:none;border:0;cursor:pointer}
+.btn.primary{background:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{background:#2133b3}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.btn.small{min-height:40px;padding:0 16px;font-size:15px}
+.hero{padding:56px 0 40px;display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center}
+.kicker{font-size:13px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ink3);margin:0 0 18px}
+h1{font-family:"Instrument Serif",Georgia,serif;font-weight:400;font-size:clamp(44px,6.2vw,76px);line-height:1;letter-spacing:-.015em;margin:0 0 22px}
+h1 em{font-style:italic;color:var(--accent)}
+.lead{font-size:20px;line-height:1.5;color:var(--ink2);margin:0 0 30px;max-width:34em}
+form.scan{display:flex;gap:8px;background:var(--card);border:1.5px solid var(--ink);border-radius:999px;padding:6px;max-width:520px}
+form.scan label{position:absolute;left:-9999px}
+form.scan input{flex:1;min-width:0;border:0;background:transparent;font:inherit;padding:0 14px;color:var(--ink)}
+form.scan input:focus-visible{outline:none}
+form.scan:focus-within{box-shadow:0 0 0 3px var(--paper),0 0 0 6px var(--accent)}
+.under{font-size:14px;color:var(--ink3);margin:12px 0 0 18px}
+.under a{color:var(--ink2)}
+#scan-msg{font-size:15px;color:var(--ok);margin:12px 0 0 18px;min-height:1.5em}
+.stack{position:relative}
+.stack img{display:block;width:100%;height:auto;border-radius:12px;box-shadow:0 1px 0 var(--line),0 24px 60px -24px rgba(18,20,24,.35);background:#fff}
+.stack .b{position:relative;margin:-18% 0 0 14%;width:86%}
+.deadline{background:var(--ink);color:#fff;border-radius:18px;padding:34px 40px;display:grid;grid-template-columns:auto 1fr;gap:40px;align-items:center;margin:40px 0 0}
+.deadline .days{font-family:"Instrument Serif",Georgia,serif;font-size:clamp(64px,9vw,110px);line-height:.9;letter-spacing:-.02em}
+.deadline .days small{display:block;font-family:Inter,sans-serif;font-size:14px;letter-spacing:.1em;text-transform:uppercase;color:#c3c8d3;margin-top:10px}
+.deadline p{margin:0;font-size:19px;line-height:1.5;color:#d9dce3}
+.deadline b{color:#fff}
+.deadline a{color:#b9c2ff}
+section{padding:96px 0 0}
+h2{font-family:"Instrument Serif",Georgia,serif;font-weight:400;font-size:clamp(36px,4.6vw,54px);line-height:1.05;letter-spacing:-.01em;margin:0 0 18px;max-width:18em}
+.sub{font-size:19px;color:var(--ink2);max-width:40em;margin:0 0 44px}
+.cols{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.col{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px 22px}
+.col .n{font-family:"Instrument Serif",Georgia,serif;font-size:40px;line-height:1;color:var(--accent)}
+.col h3{font-size:18px;margin:14px 0 8px;letter-spacing:-.005em}
+.col p{margin:0;font-size:15.5px;color:var(--ink2)}
+.proof{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+figure{margin:0}
+figure img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line);background:#fff}
+figcaption{font-size:14.5px;color:var(--ink3);margin-top:10px}
+.checks{columns:2;column-gap:40px;padding:0;margin:0;list-style:none}
+.checks li{break-inside:avoid;padding:10px 0 10px 30px;border-bottom:1px solid var(--line);position:relative;font-size:16px}
+.checks li::before{content:"";position:absolute;left:2px;top:17px;width:14px;height:8px;border-left:2.5px solid var(--ok);border-bottom:2.5px solid var(--ok);transform:rotate(-45deg)}
+.checks b{font-weight:600}
+table.cmp{width:100%;border-collapse:separate;border-spacing:0;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;font-size:16px}
+.cmp th,.cmp td{padding:16px 18px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+.cmp thead th{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);font-weight:600;background:#faf9f5}
+.cmp tbody th{font-weight:500;color:var(--ink2);width:28%}
+.cmp td.us{background:#f3f5ff;font-weight:600}
+.cmp thead th.us{background:var(--accent);color:#fff}
+.cmp tr:last-child>*{border-bottom:0}
+.no{color:var(--ink3);font-weight:400}
+.prices{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.price{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:28px 26px;display:flex;flex-direction:column}
+.price.main{border:2px solid var(--ink)}
+.price h3{font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);margin:0 0 14px}
+.price .amt{font-family:"Instrument Serif",Georgia,serif;font-size:58px;line-height:1;letter-spacing:-.02em}
+.price .amt small{font-family:Inter,sans-serif;font-size:16px;color:var(--ink3);letter-spacing:0}
+.price p{color:var(--ink2);font-size:15.5px;margin:14px 0 18px}
+.price ul{margin:0 0 24px;padding-left:20px;font-size:15.5px;color:var(--ink2);flex:1}
+.price li{margin-bottom:6px}
+.faq{max-width:780px}
+.faq details{border-bottom:1px solid var(--line);padding:4px 0}
+.faq summary{cursor:pointer;font-size:19px;font-weight:600;padding:18px 36px 18px 0;list-style:none;position:relative}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";position:absolute;right:4px;top:12px;font-size:28px;font-weight:300;color:var(--ink3)}
+.faq details[open] summary::after{content:"–"}
+.faq details p{margin:0 0 20px;color:var(--ink2);max-width:42em}
+.cta{margin:96px 0 0;padding:64px 40px;background:var(--card);border:1px solid var(--line);border-radius:22px;text-align:center}
+.cta h2{margin:0 auto 14px}
+.cta .sub{margin:0 auto 30px}
+footer{padding:56px 0 64px;color:var(--ink3);font-size:14px;display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
+@media (max-width:900px){
+  .hero{grid-template-columns:1fr;gap:36px;padding-top:24px}
+  .cols{grid-template-columns:1fr 1fr}
+  .proof{grid-template-columns:1fr}
+  .prices{grid-template-columns:1fr}
+  .deadline{grid-template-columns:1fr;gap:16px;padding:28px}
+  nav ul li:not(:last-child){display:none}
+}
+@media (max-width:560px){
+  body{font-size:16px}
+  .wrap{padding:0 16px}
+  .cols{grid-template-columns:1fr}
+  .checks{columns:1}
+  form.scan{flex-direction:column;border-radius:18px}
+  form.scan input{min-height:48px}
+  .cmp thead{display:none}
+  .cmp,.cmp tbody,.cmp tr,.cmp th,.cmp td{display:block;width:auto!important}
+  .cmp tr{border-bottom:1px solid var(--line);padding:12px 0}
+  .cmp tbody th{border:0;padding:4px 16px;font-weight:700;color:var(--ink)}
+  .cmp td{border:0;padding:4px 16px}
+  .cmp td::before{content:attr(data-l) ": ";color:var(--ink3);font-weight:500}
+  .cta{padding:44px 20px}
+  section{padding-top:72px}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="wrap">
+<header class="nav">
+  <a class="brand" href="#top" aria-label="Tabstop home">
+    <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect x="1" y="1" width="26" height="26" rx="7" fill="#121418"/><path d="M8 9h12M8 14h7M8 19h12" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><path d="M18 12l3 2-3 2" stroke="#8f9bff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    Tabstop
+  </a>
+  <nav aria-label="Main"><ul>
+    <li><a href="#how">How it works</a></li>
+    <li><a href="sample/index.html">Sample report</a></li>
+    <li><a href="#pricing">Pricing</a></li>
+    <li><a class="btn primary small" href="#scan">Free scan</a></li>
+  </ul></nav>
+</header>
+</div>
+
+<main id="main" tabindex="-1">
+<div class="wrap">
+  <div class="hero" id="top">
+    <div>
+      <p class="kicker">WCAG 2.2 AA · VPAT® 2.5 · Section 508 · EN 301 549</p>
+      <h1>The accessibility audit your buyers ask for. <em>Tested by an agent</em>, not guessed by a scanner.</h1>
+      <p class="lead">Tabstop operates your product the way keyboard, screen-reader and low-vision users do, then writes the conformance report procurement wants, with every failure shown, located and fixed for you. In an afternoon, for a fraction of a consultant’s fee.</p>
+      <form class="scan" id="scan" action="#scan" novalidate>
+        <label for="url">Your product’s URL</label>
+        <input id="url" name="url" type="url" inputmode="url" autocomplete="url" placeholder="https://app.yourproduct.com" required>
+        <button class="btn primary" type="submit">Scan free</button>
+      </form>
+      <p id="scan-msg" role="status" aria-live="polite"></p>
+      <p class="under">Free: your five most serious problems, with screenshots. <a href="sample/index.html">See a full sample report →</a></p>
+    </div>
+    <div class="stack" aria-hidden="true">
+      <img src="img/summary.jpg" alt="" width="940" height="92">
+      <img class="b" src="img/issue-buttons.jpg" alt="" width="705" height="278">
+    </div>
+  </div>
+
+  <div class="deadline" role="note" aria-labelledby="dl-h">
+    <div class="days"><span id="days">–</span><small>days left</small></div>
+    <p id="dl-h"><b>April 26, 2027:</b> under the DOJ’s ADA Title II rule, every state and local government serving 50,000+ people must meet WCAG 2.1 AA, <b>including the software they buy</b>. Smaller entities follow in 2028. Expect every county, school district and state university you sell to to ask for your VPAT.</p>
+  </div>
+
+  <section id="how" aria-labelledby="how-h">
+    <h2 id="how-h">Scanners read your code. Tabstop uses your product.</h2>
+    <p class="sub">Rule engines like axe find roughly a third of WCAG problems. The rest only show up when someone actually operates the page. Until now that meant a consultant, a spreadsheet and six weeks.</p>
+    <div class="cols">
+      <div class="col"><div class="n">1</div><h3>Drives it by keyboard</h3><p>Tabs through every page. Catches focus traps, invisible focus, focus hidden under sticky headers, and controls only a mouse can reach.</p></div>
+      <div class="col"><div class="n">2</div><h3>Opens every dialog</h3><p>Opens menus, disclosures and modals with Enter. Checks focus moves in, stays in, and comes back on Escape, and that screen readers hear the state.</p></div>
+      <div class="col"><div class="n">3</div><h3>Re-renders it</h3><p>At 320px wide, at 200% text, with WCAG text spacing, in both orientations. Names the exact element that breaks.</p></div>
+      <div class="col"><div class="n">4</div><h3>Writes the ACR</h3><p>A VPAT 2.5 conformance table, a prioritised fix list with screenshots, and a short list of what a person still has to confirm.</p></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="proof-h">
+    <h2 id="proof-h">Evidence your engineers can act on in minutes.</h2>
+    <p class="sub">Every failure is boxed on a screenshot, tied to its selector, and comes with the fix. For contrast failures it gives the nearest colour that passes.</p>
+    <div class="proof">
+      <figure><img src="img/issue-kbd.jpg" alt="A report card titled 'Clickable elements can’t be reached with the keyboard', with screenshots of an avatar menu and sidebar links boxed in red, and the fix: use a real button or link." width="705" height="292" loading="lazy"><figcaption>Sidebar links built from divs: invisible to keyboard users, found by trying to reach them.</figcaption></figure>
+      <figure><img src="img/acr.jpg" alt="The conformance table: each WCAG criterion with a level such as Does Not Support or Supports, and remarks explaining what was found and how it was tested." width="1410" height="1125" loading="lazy"><figcaption>The conformance table, laid out like the WCAG section of a VPAT 2.5, with the test method on every row.</figcaption></figure>
+    </div>
+  </section>
+
+  <section aria-labelledby="tests-h">
+    <h2 id="tests-h">26 of the 55 criteria are tested by operating or measuring the page.</h2>
+    <p class="sub">The rest are either covered by rule checks, marked not applicable with a reason, or put on a short list for a person to confirm. We never claim “Supports” without evidence.</p>
+    <ul class="checks">
+      <li><b>Keyboard</b>: every control reachable, no traps, no single-key shortcuts that fire by accident</li>
+      <li><b>Focus</b>: always visible, never hidden behind sticky headers, in a sensible order</li>
+      <li><b>Dialogs and menus</b>: focus in, focus kept, focus returned, state announced</li>
+      <li><b>Skip links</b>: activated to prove they move focus</li>
+      <li><b>Reflow</b>: no sideways scrolling at 320px</li>
+      <li><b>Resize and spacing</b>: no clipped text at 200% or with WCAG spacing</li>
+      <li><b>Hover content</b>: dismissible with Escape and hoverable</li>
+      <li><b>Contrast</b>: text, field borders, with the nearest passing colour</li>
+      <li><b>Names</b>: visible label inside the accessible name, for voice users</li>
+      <li><b>Gestures</b>: drag and swipe handlers found by reading event listeners</li>
+      <li><b>Forms</b>: real labels, not placeholders; autocomplete on personal fields</li>
+      <li><b>Status messages</b>: toasts announced to screen readers</li>
+      <li><b>Consistency</b>: same navigation, same names, on every page</li>
+      <li><b>Logged-in apps</b>: signs in with a test account and audits behind the login</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="cmp-h">
+    <h2 id="cmp-h">What you get, against the alternatives.</h2>
+    <table class="cmp">
+      <thead><tr><th scope="col"><span class="sr">Option</span></th><th scope="col">Free scanner</th><th scope="col" class="us">Tabstop</th><th scope="col">Consultant</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Price</th><td data-l="Free scanner">$0–$300/mo</td><td class="us" data-l="Tabstop">$1,500 per audit</td><td data-l="Consultant">$5,000–$25,000</td></tr>
+        <tr><th scope="row">Turnaround</th><td data-l="Free scanner">Minutes</td><td class="us" data-l="Tabstop">Same day</td><td data-l="Consultant">2–6 weeks</td></tr>
+        <tr><th scope="row">Keyboard and dialog testing</th><td data-l="Free scanner"><span class="no">No</span></td><td class="us" data-l="Tabstop">Yes, on every page</td><td data-l="Consultant">Yes, on sampled pages</td></tr>
+        <tr><th scope="row">Screenshots and fixes</th><td data-l="Free scanner"><span class="no">Rule names</span></td><td class="us" data-l="Tabstop">Every failure</td><td data-l="Consultant">Usually</td></tr>
+        <tr><th scope="row">VPAT / ACR</th><td data-l="Free scanner"><span class="no">No</span></td><td class="us" data-l="Tabstop">Draft included, signed option</td><td data-l="Consultant">Yes</td></tr>
+        <tr><th scope="row">Re-test every release</th><td data-l="Free scanner">Yes, rules only</td><td class="us" data-l="Tabstop">Yes, fails CI on new problems</td><td data-l="Consultant"><span class="no">Another invoice</span></td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="pricing" aria-labelledby="price-h">
+    <h2 id="price-h">Simple pricing.</h2>
+    <p class="sub">No overlays, no widgets on your site, no per-seat fees.</p>
+    <div class="prices">
+      <div class="price main"><h3>Audit + ACR</h3><div class="amt">$1,500</div><p>One full audit of up to 25 pages or screens, logged-in areas included.</p><ul><li>Prioritised fix list with screenshots</li><li>VPAT 2.5 WCAG conformance table</li><li>One free re-test after you fix</li></ul><a class="btn primary" href="#scan">Start with a free scan</a></div>
+      <div class="price"><h3>Continuous</h3><div class="amt">$299<small>/month</small></div><p>Every release re-tested; the ACR stays current for renewals and RFPs.</p><ul><li>Unlimited re-tests</li><li>“What changed” on every report</li><li>CI check that blocks new failures</li></ul><a class="btn ghost" href="#scan">Talk to us</a></div>
+      <div class="price"><h3>Signed report</h3><div class="amt">+$900</div><p>A certified accessibility professional reviews the open items and signs the ACR.</p><ul><li>IAAP-certified reviewer</li><li>Screen-reader spot checks</li><li>Signed PDF for procurement</li></ul><a class="btn ghost" href="#scan">Add to an audit</a></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="faq-h">
+    <h2 id="faq-h">Questions.</h2>
+    <div class="faq">
+      <details><summary>Is the report a legal VPAT?</summary><p>A VPAT is a statement you, the vendor, make about your product. Tabstop gives you the evidence and a complete draft in the official VPAT 2.5 layout. Every row says how it was tested, and anything that needs human judgement is marked. Add the signed review if your buyer wants a third party’s name on it.</p></details>
+      <details><summary>Will it click things in my app?</summary><p>It presses Tab, Enter and Escape on menus and dialogs, and single letter keys to test shortcuts. It never submits forms, and skips anything labelled delete, remove, pay, send, publish or log out. Use a test account on staging all the same.</p></details>
+      <details><summary>Can it test pages behind a login?</summary><p>Yes. Give it a test account and the login URL, or a saved browser session. It checks the login worked before it starts.</p></details>
+      <details><summary>Does this replace a human auditor?</summary><p>For most of WCAG, yes: it does the same operations a manual tester does, on every page rather than a sample. About a dozen criteria still need judgement (is this alt text accurate, is this heading descriptive). We draft those with AI and mark them for confirmation, or our certified partner confirms them.</p></details>
+      <details><summary>Isn’t this just an overlay?</summary><p>No. Overlays inject a widget and claim to fix your site at runtime; the disability community and regulators have rejected them. Tabstop changes nothing on your site. It tells your engineers exactly what to fix in the code.</p></details>
+    </div>
+  </section>
+
+  <div class="cta">
+    <h2>See your five biggest problems in ten minutes.</h2>
+    <p class="sub">Free. No account. We’ll send the report to your inbox.</p>
+    <a class="btn primary" href="#scan">Scan my product</a>
+  </div>
+</div>
+</main>
+<div class="wrap">
+<footer>
+  <span>© 2026 Tabstop</span>
+  <span>“VPAT” is a registered service mark of the Information Technology Industry Council (ITI).</span>
+</footer>
+</div>
+<script>
+(function () {
+  var d = Math.ceil((new Date('2027-04-26T00:00:00') - new Date()) / 864e5);
+  document.getElementById('days').textContent = d > 0 ? d : 0;
+  var f = document.getElementById('scan'), u = document.getElementById('url'), m = document.getElementById('scan-msg');
+  f.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (!u.value || !/^https?:\/\/\S+\.\S+/.test(u.value)) { m.style.color = '#b42318'; m.textContent = 'Enter the full address, starting with https://'; u.setAttribute('aria-invalid', 'true'); u.focus(); return; }
+    u.removeAttribute('aria-invalid'); m.style.color = ''; m.textContent = 'Thanks. Free scans open soon; this is a preview of the site.';
+  });
+})();
+</script>
+</body>
+</html>
