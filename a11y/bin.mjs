@@ -29,7 +29,7 @@ const diff = baseline && existsSync(baseline) ? compare(JSON.parse(readFileSync(
 writeFileSync(join(out, 'audit.json'), JSON.stringify(res, null, 2));
 writeFileSync(join(out, 'index.html'), renderReport(res, { product, diff }));
 const n = (s) => res.criteria.filter((c) => c.status === s).length;
-console.log(`${n('Does Not Support') + n('Partially Supports')} failing · ${n('Supports') + n('Likely supports')} passing · ${n('Needs review') + n('Not evaluated')} to confirm · ${n('Not Applicable')} n/a`);
+console.log(`${n('Does Not Support') + n('Partially Supports')} failing · ${n('Supports')} supported · ${n('Needs review') + n('Not evaluated') + n('No failures found')} to confirm · ${n('Not Applicable')} n/a`);
 console.log(`Report: ${join(out, 'index.html')}`);
 if (diff) {
   console.log(`Since ${diff.since.slice(0, 10)}: ${diff.added.length} new failure${diff.added.length === 1 ? '' : 's'}, ${diff.fixed.length} fixed.`);

@@ -4,6 +4,7 @@ import { CRITERIA } from './wcag.js';
 import { HELPERS } from './inpage.js';
 import { axeCheck, keyboardCheck, bypassCheck, reflowCheck, textSpacingCheck, orientationCheck, pageFacts, factFindings, siteFindings, shortcutCheck } from './checks.js';
 import { widgetCheck } from './widgets.js';
+import { motionCheck } from './motion.js';
 import { nonTextContrastCheck, labelInNameCheck, gestureCheck, hoverCheck, flashFinding } from './more.js';
 
 const require = createRequire(import.meta.url);
@@ -35,28 +36,33 @@ export const METHOD = {
   '4.1.2': 'axe-core name, role and value rules on all controls, plus opening each menu, disclosure and dialog by keyboard to check its state and role are announced',
   '1.4.11': 'Measured the contrast of every form field’s border or fill against the page',
   '1.4.13': 'Hovered menus, tooltips and described controls, then pressed Escape and moved onto the revealed content',
-  '2.3.1': 'Looked for video, animation, canvas and animated images that could flash',
+  '2.3.1': 'Took rapid screenshots for over a second and measured luminance flashes per screen area against the general flash threshold',
+  '2.2.2': 'Watched the page for several seconds for content that moves or updates on its own',
   '2.5.1': 'Read the event listeners on every element looking for touch-gesture handlers',
   '2.5.2': 'Read the event listeners on every element looking for press-to-activate handlers',
   '2.5.3': 'Compared each control’s visible text with its accessible name',
   '2.5.7': 'Read the event listeners on every element looking for drag handlers',
 };
 
-const STRONG = new Set(['1.3.4', '1.4.10', '1.4.12', '2.1.2', '2.4.2', '2.4.7', '2.4.11', '3.1.1', '3.2.1', '2.5.8', '1.4.4', '2.1.4', '2.5.3', '2.5.7', '2.5.1', '2.3.1']);
+const STRONG = new Set(['1.3.4', '1.4.4', '1.4.10', '1.4.12', '2.1.2', '2.4.7', '2.4.11', '2.5.3', '2.5.8', '3.1.1', '3.2.1']);
+const PAGE_LEVEL = new Set(['1.3.4', '1.4.4', '1.4.10', '2.1.2', '2.4.1', '2.4.2', '3.1.1']);
 
-export function verdict(findings, id) {
+export function verdict(findings, id, pageUrls = []) {
   const mine = findings.filter((x) => x.c === id);
   const fails = mine.filter((x) => x.outcome === 'fail');
   const passes = mine.filter((x) => x.outcome === 'pass');
   const reviews = mine.filter((x) => x.outcome === 'review');
+  const nas = mine.filter((x) => x.outcome === 'na');
   if (fails.length) {
     const failPages = new Set(fails.map((x) => x.url));
-    const passPages = new Set(passes.map((x) => x.url).filter((u) => !failPages.has(u)));
-    return { status: passPages.size || passes.length > fails.length ? 'Partially Supports' : 'Does Not Support', fails, passes, reviews };
+    const everywhere = pageUrls.length > 0 && pageUrls.every((u) => failPages.has(u));
+    return { status: PAGE_LEVEL.has(id) && everywhere ? 'Does Not Support' : 'Partially Supports', fails, passes, reviews };
   }
   if (reviews.length) return { status: 'Needs review', fails, passes, reviews };
-  if (passes.length) return { status: STRONG.has(id) ? 'Supports' : 'Likely supports', fails, passes, reviews };
-  if (mine.length && mine.every((x) => x.outcome === 'na')) return { status: 'Not Applicable', fails, passes, reviews };
+  const naPages = new Set(nas.map((x) => x.url));
+  const allNa = nas.length && !passes.length && (pageUrls.length ? pageUrls.every((u) => naPages.has(u)) : true);
+  if (allNa) return { status: 'Not Applicable', fails, passes, reviews };
+  if (passes.length) return { status: STRONG.has(id) ? 'Supports' : 'No failures found', fails, passes, reviews };
   return { status: 'Not evaluated', fails, passes, reviews };
 }
 
@@ -101,7 +107,8 @@ export async function audit(startUrl, { maxPages = 8, outDir = 'report', shots =
   const context = await browser.newContext({ viewport, reducedMotion: 'no-preference', bypassCSP: true, acceptDownloads: false, ...(storageState ? { storageState } : {}) });
   await context.addInitScript({ content: HELPERS });
   await context.addInitScript({ content: "document.addEventListener('DOMContentLoaded',()=>{const s=document.createElement('style');s.textContent='html,body,*{scroll-behavior:auto!important}';document.head.appendChild(s)})" });
-  if (auth) {
+  let loggedIn = !auth;
+  const doLogin = async () => {
     try {
       await login(context, auth, log);
       const check = await context.newPage();
@@ -114,14 +121,16 @@ export async function audit(startUrl, { maxPages = 8, outDir = 'report', shots =
       await browser.close();
       throw new Error(`Could not log in: ${e.message}`);
     }
-  }
+    loggedIn = true;
+  };
   const origin = new URL(startUrl).origin;
-  const queue = [startUrl.split('#')[0]];
+  const queue = auth ? [auth.url, startUrl.split('#')[0]] : [startUrl.split('#')[0]];
   const visited = new Set();
   const pages = [];
   const ctx = { outDir, shots, shotCount: 0, maxShots: 60 };
   try {
     while (queue.length && pages.length < maxPages) {
+      if (!loggedIn && visited.has(auth.url)) await doLogin();
       const url = queue.shift();
       if (visited.has(url)) continue;
       visited.add(url);
@@ -136,6 +145,7 @@ export async function audit(startUrl, { maxPages = 8, outDir = 'report', shots =
         ctx.page = {};
         const findings = [];
         const run = async (name, fn) => { try { findings.push(...await fn()); } catch (e) { log(`  ${name} failed: ${e.message.split('\n')[0]}`); } };
+        await run('motion', () => motionCheck(page));
         await run('axe', () => axeCheck(page, ctx));
         await run('keyboard', () => keyboardCheck(page, ctx));
         await run('bypass', () => bypassCheck(page, ctx));
@@ -173,7 +183,7 @@ export async function audit(startUrl, { maxPages = 8, outDir = 'report', shots =
   const criteria = CRITERIA.map((c) => {
     const judgedHere = judge && all.some((x) => x.c === c.id && x.judged);
     const method = [METHOD[c.id], judgedHere ? judgedMethod : ''].filter(Boolean).join('; ');
-    return { ...c, method, ...verdict(all, c.id) };
+    return { ...c, method, na: all.find((x) => x.c === c.id && x.outcome === 'na')?.what, ...verdict(all, c.id, pages.map((p) => p.url)) };
   });
   return { startUrl, testedAt: new Date().toISOString(), pages: pages.map(({ url, title, ms }) => ({ url, title, ms })), criteria, findings: all };
 }

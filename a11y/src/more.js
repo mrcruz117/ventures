@@ -1,3 +1,4 @@
+import { listenerMap, has, KEY, PRESS, MOVE, CLICK } from './listeners.js';
 const f = (c, outcome, what, extra = {}) => ({ c, outcome, what, ...extra });
 
 export async function nonTextContrastCheck(page) {
@@ -63,32 +64,27 @@ export async function labelInNameCheck(page) {
 }
 
 export async function gestureCheck(page) {
-  let cdp;
-  try { cdp = await page.context().newCDPSession(page); } catch { return []; }
-  const { result } = await cdp.send('Runtime.evaluate', { expression: '[...document.querySelectorAll("body *")].slice(0, 3000)', objectGroup: 'g' });
-  const { result: props } = await cdp.send('Runtime.getProperties', { objectId: result.objectId, ownProperties: true });
-  const drag = [];
-  const gesture = [];
-  const draggableAttr = await page.evaluate(() => [...document.querySelectorAll('[draggable=true]')].filter((e) => window.__a11y.visible(e)).slice(0, 5).map((e) => window.__a11y.info(e)));
-  for (const p of props) {
-    if (!p.value?.objectId || !/^\d+$/.test(p.name)) continue;
-    const { listeners } = await cdp.send('DOMDebugger.getEventListeners', { objectId: p.value.objectId });
-    const types = new Set(listeners.map((l) => l.type));
-    if (types.has('dragstart') || ((types.has('mousedown') || types.has('pointerdown')) && (types.has('mousemove') || types.has('pointermove')))) drag.push(p.value.objectId);
-    if (types.has('touchstart') && types.has('touchmove')) gesture.push(p.value.objectId);
-    if (drag.length + gesture.length > 10) break;
-  }
-  const describe = async (id) => (await cdp.send('Runtime.callFunctionOn', { objectId: id, functionDeclaration: 'function(){return window.__a11y.info(this)}', returnByValue: true })).result.value;
-  const dragEls = [...draggableAttr, ...(await Promise.all(drag.slice(0, 5).map(describe)))].filter((x) => x && x.visible);
-  const gestEls = (await Promise.all(gesture.slice(0, 5).map(describe))).filter((x) => x && x.visible);
-  await cdp.send('Runtime.releaseObjectGroup', { objectGroup: 'g' }).catch(() => {});
-  await cdp.detach().catch(() => {});
+  const { global, elements } = await listenerMap(page);
+  const own = elements.filter((e) => !e.root && e.visible);
+  const label = (e) => `${e.tag}${e.name ? ` "${e.name.slice(0, 40)}"` : ''}`;
   const out = [];
-  if (dragEls.length) for (const d of dragEls.slice(0, 3)) out.push(f('2.5.7', 'review', `${d.tag}${d.name ? ` "${d.name}"` : ''} responds to dragging. Confirm the same action works with single clicks or taps (for example arrow buttons or a menu).`, { where: d.selector }));
-  else out.push(f('2.5.7', 'pass', 'No drag-only interactions found: no draggable elements or drag handlers on page elements.'));
-  if (gestEls.length) for (const d of gestEls.slice(0, 3)) out.push(f('2.5.1', 'review', `${d.tag}${d.name ? ` "${d.name}"` : ''} handles touch movement. Confirm swipes or multi-finger gestures have a single-tap alternative.`, { where: d.selector }));
-  else out.push(f('2.5.1', 'pass', 'No touch-gesture handlers found on page elements.'));
-  out.push(f('2.5.2', dragEls.length || gestEls.length ? 'review' : 'pass', dragEls.length || gestEls.length ? 'Pointer handlers present; confirm actions fire on release, not on press, or can be aborted.' : 'Controls use standard click activation, which fires on release and can be cancelled by moving away.'));
+  const drag = own.filter((e) => e.types.includes('dragstart') || (has(e.types, PRESS) && (has(e.types, MOVE) || !has(e.types, CLICK)) && !e.native));
+  const gesture = own.filter((e) => e.types.includes('touchmove') || (e.types.includes('touchstart') && e.types.includes('touchend') && !has(e.types, ['click'])));
+  if (drag.length) for (const d of drag.slice(0, 3)) out.push(f('2.5.7', 'review', `${label(d)} reacts to pressing and moving the pointer, which usually means dragging. Confirm the same result can be reached with single clicks or taps.`, { where: d.selector }));
+  else out.push(f('2.5.7', 'pass', 'No element has its own press-and-move handlers, so no drag-only interaction was found.'));
+  if (gesture.length) for (const d of gesture.slice(0, 3)) out.push(f('2.5.1', 'review', `${label(d)} handles touch movement. Confirm swipes or multi-finger gestures have a single-tap alternative.`, { where: d.selector }));
+  else out.push(f('2.5.1', 'pass', 'No element has its own touch-movement handlers.'));
+  const pressOnly = own.filter((e) => has(e.types, PRESS) && !has(e.types, CLICK));
+  out.push(pressOnly.length ? f('2.5.2', 'review', `${pressOnly.length} element(s) react on press rather than release, for example ${label(pressOnly[0])}. Confirm the action can be aborted by moving away before releasing.`, { where: pressOnly[0].selector }) : f('2.5.2', 'pass', 'Controls act on click, which fires on release and can be cancelled by moving away.'));
+
+  const globalKeys = has(global, KEY);
+  if (globalKeys) out.push(f('2.1.4', 'review', 'The page listens for key presses on the whole document. Pressing j, s, /, ? and k did nothing obvious, but confirm there are no single-character shortcuts, or that they can be turned off or remapped.'));
+
+  for (const e of own.filter((x) => x.tabIndex >= 0 && !x.native && has(x.types, ['click']) && !has(x.types, KEY)).slice(0, 6)) {
+    const near = elements.some((o) => o !== e && !o.root && has(o.types, KEY) && e.selector.startsWith(o.selector));
+    if (globalKeys || near) out.push(f('2.1.1', 'review', `${label(e)} can be focused and clicked; a key handler exists elsewhere on the page. Confirm Enter or Space activates it.`, { where: e.selector }));
+    else out.push(f('2.1.1', 'fail', `${label(e)} can be reached with Tab but not activated: it handles clicks but no key presses, so Enter and Space do nothing.`, { where: e.selector }));
+  }
   return out;
 }
 
@@ -136,7 +132,4 @@ export async function hoverCheck(page) {
   return out;
 }
 
-export function flashFinding(facts) {
-  if (!facts.media.length && !facts.anim && !facts.canvas && !facts.gif) return [f('2.3.1', 'pass', 'No video, animation, canvas or animated images, so nothing can flash.')];
-  return [f('2.3.1', 'review', 'The page has video, animation or animated images; confirm nothing flashes more than three times a second.')];
-}
+export function flashFinding() { return []; }

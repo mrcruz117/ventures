@@ -1,6 +1,7 @@
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { criterionFromAxeTag } from './wcag.js';
+import { PNG } from 'pngjs';
 
 const require = createRequire(import.meta.url);
 const AXE = readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
@@ -87,10 +88,51 @@ async function clickHandlers(page, selectors) {
   return out;
 }
 
+const PIXEL_PROBES = 60;
+const STILL = '*,*::before,*::after{transition:none!important;animation:none!important;caret-color:transparent!important}';
+
+function changedPixels(a, b) {
+  const x = PNG.sync.read(a), y = PNG.sync.read(b);
+  if (x.width !== y.width || x.height !== y.height) return Infinity;
+  let n = 0;
+  for (let i = 0; i < x.data.length; i += 4) {
+    if (Math.abs(x.data[i] - y.data[i]) + Math.abs(x.data[i + 1] - y.data[i + 1]) + Math.abs(x.data[i + 2] - y.data[i + 2]) > 60) n++;
+  }
+  return n;
+}
+
+async function pixelProbe(page, selector) {
+  const clip = await page.evaluate(() => {
+    const el = document.activeElement;
+    if (!el || el === document.body) return null;
+    let r = el.getBoundingClientRect();
+    if (r.width <= 2 || r.height <= 2) {
+      const host = el.closest('label') || (el.id && document.querySelector(`label[for="${CSS.escape(el.id)}"]`)) || el.parentElement;
+      if (host) r = host.getBoundingClientRect();
+    }
+    if (r.bottom < 0 || r.top > innerHeight || r.right < 0 || r.left > innerWidth) return null;
+    const pad = 10;
+    const x = Math.max(0, r.left - pad), y = Math.max(0, r.top - pad);
+    const w = Math.min(innerWidth, r.right + pad) - x, h = Math.min(innerHeight, r.bottom + pad, y + 400) - y;
+    return w >= 4 && h >= 4 ? { x, y, width: w, height: h } : null;
+  }).catch(() => null);
+  if (!clip) return null;
+  try {
+    const on = await page.screenshot({ clip, animations: 'disabled', caret: 'hide' });
+    const el = await page.evaluateHandle(() => { const e = document.activeElement; e.blur(); return e; });
+    const off = await page.screenshot({ clip, animations: 'disabled', caret: 'hide' });
+    await el.evaluate((e) => e.focus({ preventScroll: true }));
+    await el.dispose();
+    const now = await page.evaluate(() => window.__a11y.info(document.activeElement)?.selector);
+    if (now !== selector) return null;
+    return changedPixels(on, off);
+  } catch { return null; }
+}
+
 export async function keyboardCheck(page, ctx) {
   const out = [];
   const startUrl = page.url();
-  await page.evaluate(() => { document.activeElement?.blur(); window.scrollTo(0, 0); });
+  await page.evaluate((css) => { document.activeElement?.blur(); window.scrollTo(0, 0); const st = document.createElement('style'); st.id = '__a11y_still'; st.textContent = css; document.head.appendChild(st); }, STILL);
   const total = await page.evaluate(() => window.__a11y.focusables());
   const seen = [];
   const keys = new Set();
@@ -98,8 +140,9 @@ export async function keyboardCheck(page, ctx) {
   const popups = [];
   const onPopup = (p) => popups.push(p);
   page.context().on('page', onPopup);
-  const limit = Math.min(300, total * 2 + 15);
+  const limit = Math.min(300, total * 2 + 40);
   let same = 0;
+  const revisits = [];
   for (let i = 0; i < limit; i++) {
     await page.keyboard.press('Tab');
     if (page.url() !== startUrl) { navigated = true; break; }
@@ -121,17 +164,25 @@ export async function keyboardCheck(page, ctx) {
     if (keys.has(step.selector) && seen.length && step.selector === seen[0].selector) break;
     if (seen.length && seen[seen.length - 1].selector === step.selector) { if (++same > 10) break; continue; }
     same = 0;
-    seen.push(step);
-    keys.add(step.selector);
-    if (seen.length >= 12) {
-      const last = seen.slice(-12).map((s) => s.selector);
-      if (new Set(last).size <= 3 && keys.size < total) {
-        out.push(f('2.1.2', 'fail', `Keyboard focus gets stuck cycling between ${[...new Set(last.slice(-6))].join(' and ')} and can't reach the rest of the page.`, { where: last[last.length - 1], detail: `Reached ${keys.size} of ${total} focusable elements before looping.` }));
+    if (keys.has(step.selector)) {
+      revisits.push(step.selector);
+      if (revisits.length >= 24 && keys.size < total) {
+        const loop = [...new Set(revisits.slice(-12))];
+        out.push(f('2.1.2', 'fail', `Keyboard focus gets stuck cycling through ${loop.length} element${loop.length > 1 ? 's' : ''} and can't reach the rest of the page.`, { where: loop[0], detail: `Loop: ${loop.slice(0, 6).join(', ')}. Reached ${keys.size} of ${total} focusable elements.` }));
         break;
       }
+      continue;
     }
+    revisits.length = 0;
+    if (seen.length < PIXEL_PROBES) {
+      const px = await pixelProbe(page, step.selector);
+      if (px !== null) { step.pixelChanged = px; step.indicator = px >= 12; }
+    }
+    seen.push(step);
+    keys.add(step.selector);
   }
   page.context().off('page', onPopup);
+  await page.evaluate(() => document.getElementById('__a11y_still')?.remove()).catch(() => {});
   if (navigated) out.push(f('3.2.1', 'fail', 'Moving keyboard focus alone navigated to another page.', { where: seen[seen.length - 1]?.selector, detail: `Went to ${page.url()}` }));
   else if (popups.length) out.push(f('3.2.1', 'fail', 'Moving keyboard focus alone opened a new window.', { where: seen[seen.length - 1]?.selector }));
   else if (seen.length) out.push(f('3.2.1', 'pass', `Tabbing through ${seen.length} elements caused no unexpected navigation.`));
@@ -139,7 +190,7 @@ export async function keyboardCheck(page, ctx) {
   if (navigated) await page.goto(startUrl, { waitUntil: 'load' });
   if (!out.some((x) => x.c === '2.1.2') && seen.length) out.push(f('2.1.2', 'pass', `Focus moved through all ${seen.length} keyboard stops without getting trapped.`));
 
-  const noIndicator = seen.filter((s) => s.visible && !s.indicator);
+  const noIndicator = seen.filter((s) => (s.visible || s.pixelChanged === 0) && !s.indicator && !(s.pixelChanged >= 12));
   for (const [i, s] of noIndicator.slice(0, 30).entries()) {
     if (i < 4) await page.focus(s.selector).catch(() => {});
     out.push(f('2.4.7', 'fail', `No visible focus indicator on ${s.tag}${s.name ? ` "${s.name}"` : ''}.`, { where: s.selector, shot: i < 4 ? await shot(page, ctx, s.rect, 'focus', `focus|${s.selector}`) : undefined }));
@@ -150,7 +201,7 @@ export async function keyboardCheck(page, ctx) {
   for (const s of hidden.slice(0, 5)) out.push(f('2.4.11', 'fail', `When focused, ${s.tag}${s.name ? ` "${s.name}"` : ''} is completely hidden behind other content (e.g. a sticky header).`, { where: s.selector }));
   if (seen.length && !hidden.length) out.push(f('2.4.11', 'pass', 'No focused element was fully covered by other content.'));
 
-  const invisible = seen.filter((s) => !s.visible);
+  const invisible = seen.filter((s) => !s.visible && !(s.pixelChanged >= 12));
   for (const s of invisible.slice(0, 5)) out.push(f('2.4.7', 'review', `Keyboard focus lands on an invisible element (${s.tag}${s.name ? ` "${s.name}"` : ''}).`, { where: s.selector }));
 
   let jumps = 0;
@@ -190,7 +241,10 @@ export async function keyboardCheck(page, ctx) {
 
 export async function bypassCheck(page, ctx) {
   const skip = ctx.page.skip;
-  const landmarks = await page.evaluate(() => !!document.querySelector('main,[role=main]'));
+  const { landmarks, headings } = await page.evaluate(() => ({
+    landmarks: !!document.querySelector('main,[role=main]'),
+    headings: [...document.querySelectorAll('h1,h2,h3,h4,h5,h6,[role=heading]')].filter((h) => window.__a11y.visible(h)).length,
+  }));
   if (skip) {
     await page.focus(skip.selector);
     await page.keyboard.press('Enter');
@@ -206,7 +260,8 @@ export async function bypassCheck(page, ctx) {
     return [after ? f('2.4.1', 'pass', 'A working "skip to content" link is the first thing keyboard users reach.') : f('2.4.1', 'fail', 'The skip link is there but doesn’t move keyboard focus past the navigation.', { where: skip.selector })];
   }
   if ((ctx.page.tabStops || 0) <= 6) return [f('2.4.1', 'pass', 'Few keyboard stops before the content; no repeated block to skip.')];
-  return [landmarks ? f('2.4.1', 'review', 'No skip link; a main landmark exists, which helps screen reader users but not sighted keyboard users.') : f('2.4.1', 'fail', 'No skip link and no main landmark: keyboard users must tab through everything on every page.')];
+  if (landmarks || headings >= 1) return [f('2.4.1', 'pass', `No skip link, but the page has ${[landmarks && 'a main landmark', headings >= 1 && `${headings} heading${headings > 1 ? 's' : ''}`].filter(Boolean).join(' and ')} that assistive technology can jump between (techniques ARIA11 and H69). A skip link would still help sighted keyboard users.`)];
+  return [f('2.4.1', 'fail', 'No skip link, no main landmark and almost no headings: keyboard and screen reader users must move through everything on every page.')];
 }
 
 async function overflowAt(page, width, height) {
@@ -214,8 +269,10 @@ async function overflowAt(page, width, height) {
   await page.waitForTimeout(150);
   return page.evaluate((w) => {
     const sw = document.documentElement.scrollWidth;
-    if (sw <= w + 1) return { overflow: false };
-    const exempt = (el) => el.closest('table,pre,code,svg,canvas,video,iframe,[role=application],[style*="overflow"]') || ['auto', 'scroll'].includes(getComputedStyle(el.parentElement || el).overflowX);
+    const clips = [document.documentElement, document.body].some((e) => ['hidden', 'clip'].includes(getComputedStyle(e).overflowX));
+    if (sw <= w + 1 && !clips) return { overflow: false };
+    const scroller = (el) => { for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) if (['auto', 'scroll'].includes(getComputedStyle(p).overflowX)) return true; return false; };
+    const exempt = (el) => el.closest('table,pre,code,svg,canvas,video,iframe,[role=application],[role=grid],[role=toolbar]') || scroller(el);
     const offenders = [];
     for (const el of document.querySelectorAll('body *')) {
       const r = el.getBoundingClientRect();
@@ -225,7 +282,8 @@ async function overflowAt(page, width, height) {
       }
       if (offenders.length >= 6) break;
     }
-    return { overflow: true, scrollWidth: sw, offenders };
+    if (sw <= w + 1 && !offenders.length) return { overflow: false };
+    return { overflow: true, clipped: sw <= w + 1, scrollWidth: sw, offenders };
   }, width);
 }
 
@@ -234,7 +292,7 @@ export async function reflowCheck(page, ctx) {
   const out = [];
   const r = await overflowAt(page, 320, 256);
   if (r.overflow && r.offenders.length) {
-    for (const o of r.offenders.slice(0, 5)) out.push(f('1.4.10', 'fail', `At 320px wide (400% zoom) this content runs ${o.right - 320}px off screen, forcing sideways scrolling.`, { where: o.selector, detail: o.text }));
+    for (const o of r.offenders.slice(0, 5)) out.push(f('1.4.10', 'fail', r.clipped ? `At 320px wide (400% zoom) this content runs ${o.right - 320}px past the edge of the screen and is cut off, because the page hides horizontal overflow.` : `At 320px wide (400% zoom) this content runs ${o.right - 320}px off screen, forcing sideways scrolling.`, { where: o.selector, detail: o.text }));
   } else if (r.overflow) out.push(f('1.4.10', 'review', `Page is ${r.scrollWidth}px wide at 320px, but the overflow comes from content that may be exempt (tables, code, media).`));
   else out.push(f('1.4.10', 'pass', 'At 320px wide (400% zoom) everything reflows into one column with no sideways scrolling.'));
   if (ctx.shots && r.overflow && r.offenders.length) {
@@ -276,10 +334,31 @@ export async function textSpacingCheck(page) {
 
 export async function orientationCheck(page) {
   const vp = page.viewportSize();
-  const measure = async (w, h) => { await page.setViewportSize({ width: w, height: h }); await page.waitForTimeout(100); return page.evaluate(() => (document.body.innerText || '').length); };
-  const portrait = await measure(390, 844);
-  const landscape = await measure(844, 390);
+  const measure = async (w, h) => {
+    await page.setViewportSize({ width: w, height: h });
+    await page.waitForTimeout(150);
+    return page.evaluate(() => {
+      const els = [document.documentElement, document.body, ...document.body.children, ...document.querySelectorAll('main,[role=main],#root,#app,#__next')];
+      const turned = els.find((e) => {
+        const t = getComputedStyle(e).transform;
+        if (!t || t === 'none') return false;
+        const m = t.match(/matrix\(([^)]+)\)/);
+        if (!m) return false;
+        const [a, b] = m[1].split(',').map(Number);
+        const deg = Math.abs(Math.atan2(b, a) * 180 / Math.PI);
+        return deg > 45 && deg < 135;
+      });
+      const text = document.body.innerText || '';
+      return { len: text.length, turned: turned ? window.__a11y.cssPath(turned) : null, nag: /(rotate|turn) your (device|phone|screen)|landscape (mode|orientation) (only|required)|portrait (mode|orientation) (only|required)/i.test(text) };
+    });
+  };
+  const p = await measure(390, 844);
+  const l = await measure(844, 390);
   await page.setViewportSize(vp);
+  const portrait = p.len, landscape = l.len;
+  const turned = p.turned && !l.turned ? ['portrait', p.turned] : l.turned && !p.turned ? ['landscape', l.turned] : null;
+  if (turned) return [f('1.3.4', 'fail', `In ${turned[0]} orientation the page is rotated 90° with CSS, forcing users to turn their device.`, { where: turned[1] })];
+  if (p.nag !== l.nag) return [f('1.3.4', 'fail', `In ${p.nag ? 'portrait' : 'landscape'} orientation the page asks users to rotate their device.`)];
   const lo = Math.min(portrait, landscape), hi = Math.max(portrait, landscape);
   if (hi > 200 && lo < hi * 0.3) return [f('1.3.4', 'fail', `The page shows much less content in ${portrait < landscape ? 'portrait' : 'landscape'} orientation, which suggests it is locked to one orientation.`)];
   return [f('1.3.4', 'pass', 'Content is available in both portrait and landscape.')];
@@ -299,10 +378,10 @@ export async function pageFacts(page) {
       const near = i.parentElement && [...i.parentElement.children].some((c) => c !== i && c.tagName === 'LABEL' && a.visible(c));
       return !lab && !near;
     }).slice(0, 10).map((i) => ({ selector: a.cssPath(i), placeholder: i.placeholder.slice(0, 50), aria: !!i.getAttribute('aria-label') }));
-    const toasts = [...document.querySelectorAll('[class*=toast i],[id*=toast i],[class*=snackbar i],[id*=snackbar i],[class*=notification i]:not(button):not(a),[class*=flash-message i]')]
+    const toasts = [...document.querySelectorAll('[class*=toast i],[id*=toast i],[class*=snackbar i],[id*=snackbar i],[class*=flash-message i],[class~=notification i],[class~=notifications i]')].filter((e) => !e.querySelector('h1,h2,h3,h4,form,input,select'))
       .filter((e) => !e.closest('[aria-live],[role=status],[role=alert],[role=log],output') && !e.querySelector('[aria-live],[role=status],[role=alert]') && !e.closest('[class*=toast i] [class*=toast i]'))
       .slice(0, 5).map((e) => ({ selector: a.cssPath(e), text: a.text(e.textContent).slice(0, 50) }));
-    const media = [...document.querySelectorAll('video,audio,iframe[src*="youtube"],iframe[src*="vimeo"]')].map((m) => ({ tag: m.tagName.toLowerCase(), captions: !!m.querySelector?.('track[kind=captions],track[kind=subtitles]'), autoplay: m.autoplay }));
+    const media = [...document.querySelectorAll('video,audio,iframe[src*="youtube"],iframe[src*="youtu.be"],iframe[src*="vimeo"],iframe[src*="wistia"],iframe[src*="loom.com"],iframe[src*="vidyard"],iframe[src*="brightcove"],iframe[src*="jwplayer"],[class*=wistia_embed]')].map((m) => ({ tag: m.tagName.toLowerCase(), embed: m.tagName === 'IFRAME' || m.tagName === 'DIV', host: (m.src || '').split('/')[2] || '', captions: !!m.querySelector?.('track[kind=captions],track[kind=subtitles]'), autoplay: m.autoplay || /autoplay=1/.test(m.src || '') }));
     const anim = [...document.getAnimations?.() || []].filter((x) => x.effect?.getComputedTiming?.().iterations === Infinity).length;
     const canvas = [...document.querySelectorAll('canvas')].filter((c) => a.visible(c)).length;
     const gif = [...document.images].filter((i) => /\.gif(\?|$)/i.test(i.currentSrc || i.src) && i.naturalWidth > 40).length;
@@ -327,16 +406,23 @@ export function factFindings(facts) {
   const out = [];
   for (const p of facts.placeholderOnly || []) out.push(f('3.3.2', 'fail', `The field showing "${p.placeholder}" has no visible label, only placeholder text that disappears as soon as you type.`, { where: p.selector }));
   for (const t of facts.toasts || []) out.push(f('4.1.3', 'fail', `The notification${t.text ? ` "${t.text}"` : ''} isn’t in a live region, so screen readers won’t announce it when it appears.`, { where: t.selector }));
-  if (!facts.media.length) for (const c of ['1.2.1', '1.2.2', '1.2.3', '1.2.4', '1.2.5']) out.push(f(c, 'na', 'No audio or video on this page.'));
+  if (!facts.media.length) for (const c of ['1.2.1', '1.2.2', '1.2.3', '1.2.4', '1.2.5']) out.push(f(c, 'na', 'No audio or video on any page tested.'));
   else for (const m of facts.media) {
-    out.push(f('1.2.2', m.captions ? 'review' : 'fail', m.captions ? `A ${m.tag} has a captions track; check the captions are accurate.` : `A ${m.tag} has no captions track.`));
-    out.push(f('1.2.5', 'review', `A ${m.tag} is present; check whether it needs audio description.`));
-    if (m.autoplay) out.push(f('1.4.2', 'review', `A ${m.tag} plays automatically; check it can be paused or muted and stops within 3 seconds.`));
+    if (m.embed) out.push(f('1.2.2', 'review', `An embedded video player${m.host ? ` (${m.host})` : ''} is present. Captions live in the player, not the page; check they are available and accurate.`));
+    else out.push(f('1.2.2', m.captions ? 'review' : 'fail', m.captions ? `A ${m.tag} element has a captions track; check the captions are accurate.` : `A ${m.tag} element has no captions or subtitles track.`));
+    out.push(f('1.2.5', 'review', `${m.embed ? 'An embedded video' : `A ${m.tag} element`} is present; check whether it needs audio description.`));
+    if (m.autoplay) out.push(f('1.4.2', 'review', `${m.embed ? 'An embedded video' : `A ${m.tag} element`} plays automatically; check it can be paused or muted and stops within 3 seconds.`));
   }
-  if (!facts.media.some((m) => m.autoplay)) out.push(f('1.4.2', 'na', 'Nothing plays sound automatically.'));
+  if (!facts.media.some((m) => m.autoplay)) out.push(f('1.4.2', 'na', 'Nothing plays sound automatically on any page tested.'));
   if (facts.anim) out.push(f('2.2.2', 'review', `${facts.anim} animation(s) loop forever; check users can pause them if they last more than 5 seconds.`));
-  else out.push(f('2.2.2', 'pass', 'No endlessly looping animations or auto-playing media.'));
-  if (!facts.forms) for (const c of ['3.3.1', '3.3.3', '3.3.4', '3.3.7', '1.3.5', '3.2.2']) out.push(f(c, 'na', 'No form fields on this page.'));
+  if (!facts.forms) for (const c of ['3.3.1', '3.3.3', '3.3.4', '3.3.7', '1.3.5', '3.2.2']) out.push(f(c, 'na', 'No form fields on any page tested.'));
+  else {
+    out.push(f('3.3.1', 'review', 'Forms are present. The agent never submits forms, so error messages weren’t triggered; check errors are described in text.'));
+    out.push(f('3.3.3', 'review', 'Forms are present; check that error messages suggest how to fix the input.'));
+    out.push(f('3.3.4', 'review', 'Forms are present; if any submit legal, financial or data-changing actions, check they can be reviewed, confirmed or reversed.'));
+    out.push(f('3.3.7', 'review', 'Forms are present; check multi-step processes don’t ask for the same information twice.'));
+    out.push(f('3.2.2', 'review', 'Forms are present; check that changing a field’s value doesn’t submit or navigate without warning.'));
+  }
   for (const p of facts.purposeMissing.slice(0, 5)) out.push(f('1.3.5', 'fail', `The "${p.name || 'personal info'}" field doesn’t say what it collects (no autocomplete attribute), so browsers and assistive tech can’t fill it in.`, { where: p.selector }));
   if (facts.forms && !facts.purposeMissing.length) out.push(f('1.3.5', 'pass', 'Personal-information fields declare their purpose with autocomplete.'));
   for (const p of facts.pw) {
@@ -344,7 +430,7 @@ export function factFindings(facts) {
     else out.push(f('3.3.8', 'pass', 'The password field allows pasting and password managers.'));
   }
   if (facts.captcha) out.push(f('3.3.8', 'review', 'A CAPTCHA is used at sign-in; check there is an accessible alternative.'));
-  if (!facts.pw.length && !facts.captcha) out.push(f('3.3.8', 'na', 'No sign-in on this page.'));
+  if (!facts.pw.length && !facts.captcha) out.push(f('3.3.8', 'na', 'No sign-in on any page tested.'));
   if (!facts.h1) out.push(f('2.4.6', 'review', 'The page has no main (h1) heading.'));
   return out;
 }

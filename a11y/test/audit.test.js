@@ -69,7 +69,7 @@ test('every failure names where it is', () => {
 
 test('flags a mouse-drag widget for review and passes the page without one', () => {
   assert.equal(status(bad, '2.5.7'), 'Needs review');
-  assert.ok(['Supports', 'Likely supports'].includes(status(good, '2.5.7')), status(good, '2.5.7'));
+  assert.ok(['Supports', 'No failures found'].includes(status(good, '2.5.7')), status(good, '2.5.7'));
 });
 
 test('a tooltip that closes on Escape passes', () => {

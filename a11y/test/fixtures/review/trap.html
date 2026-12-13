@@ -1,0 +1,6 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>T</title></head><body><main><h1>Page</h1>
+<a href="index.html">Home</a>
+<div id="w"><button>A</button><button>B</button><button>C</button><button>D</button><button>E</button></div>
+<a href="index.html">After the widget</a><button>Unreachable 1</button><button>Unreachable 2</button>
+<script>const b=[...document.querySelectorAll('#w button')];b.forEach((x,i)=>x.addEventListener('keydown',e=>{if(e.key==='Tab'){e.preventDefault();b[(i+(e.shiftKey?4:1))%5].focus();}}));</script>
+</main></body></html>

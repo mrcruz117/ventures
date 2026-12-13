@@ -38,8 +38,10 @@ after(() => server.close());
 test('logs in, audits pages behind the login despite a strict CSP, and never follows logout or export', async () => {
   const out = mkdtempSync(join(tmpdir(), 'a11y-login-'));
   const r = await audit(`${base}/app`, { auth: { url: `${base}/login`, user: 'qa@example.com', pass: 'pw-123456' }, outDir: out, shots: false, maxPages: 5 });
-  assert.deepEqual(r.pages.map((p) => new URL(p.url).pathname).sort(), ['/app', '/app/settings']);
-  assert.equal(r.criteria.find((c) => c.id === '1.1.1').status, 'Does Not Support', 'axe ran under CSP and found the missing alt');
+  assert.deepEqual(r.pages.map((p) => new URL(p.url).pathname).sort(), ['/app', '/app/settings', '/login']);
+  assert.notEqual(r.criteria.find((c) => c.id === '3.3.8').status, 'Not Applicable', 'the login page was audited');
+  assert.match(r.criteria.find((c) => c.id === '1.1.1').status, /Support/, 'axe ran under CSP and found the missing alt');
+  assert.notEqual(r.criteria.find((c) => c.id === '1.1.1').status, 'Supports');
 });
 
 test('a wrong password stops the audit with a clear error', async () => {

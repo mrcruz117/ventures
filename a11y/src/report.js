@@ -3,18 +3,18 @@ import { fixFor, CHECK_TITLE, RULE_TITLE } from './fixes.js';
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const path = (u) => { try { const x = new URL(u); return x.pathname + x.search || '/'; } catch { return u; } };
 
-const ORDER = ['Does Not Support', 'Partially Supports', 'Needs review', 'Not evaluated', 'Likely supports', 'Supports', 'Not Applicable'];
+const ORDER = ['Does Not Support', 'Partially Supports', 'Needs review', 'Not evaluated', 'No failures found', 'Supports', 'Not Applicable'];
 const TONE = {
   'Does Not Support': 'bad', 'Partially Supports': 'warn', 'Needs review': 'ask', 'Not evaluated': 'ask',
-  'Likely supports': 'ok', Supports: 'ok', 'Not Applicable': 'na',
+  'No failures found': 'ask', Supports: 'ok', 'Not Applicable': 'na',
 };
 const ACR = {
   'Does Not Support': 'Does Not Support', 'Partially Supports': 'Partially Supports', Supports: 'Supports',
-  'Likely supports': 'Supports', 'Not Applicable': 'Not Applicable', 'Needs review': 'To confirm', 'Not evaluated': 'To confirm',
+  'No failures found': 'To confirm', 'Not Applicable': 'Not Applicable', 'Needs review': 'To confirm', 'Not evaluated': 'To confirm',
 };
 
 function remarks(c) {
-  if (c.status === 'Not Applicable') return esc(c.reviews[0]?.what || c.na || 'The site has no content this criterion applies to.');
+  if (c.status === 'Not Applicable') return esc(c.na || 'The site has no content this criterion applies to.');
   if (c.fails.length) {
     const ai = c.fails.every((f) => f.judged) ? ' <span class="ai">AI-judged, confirm</span>' : '';
     const pages = [...new Set(c.fails.map((f) => path(f.url)))];
@@ -22,7 +22,9 @@ function remarks(c) {
     return `${esc(kinds.join(' '))} Found on ${pages.length === 1 ? esc(pages[0]) : `${pages.length} pages`}.${ai}`;
   }
   if (c.reviews.length) return esc(c.reviews[0].what);
-  if (c.passes.length) return esc(c.passes.find((p) => !p.rule)?.what || c.passes[0].what);
+  const own = c.passes.find((p) => !p.rule);
+  if (c.status === 'Supports') return esc(own?.what || 'No failures found.');
+  if (c.passes.length) return `No failures found${own ? `: ${esc(own.what.replace(/\.$/, ''))}` : ''}. Automated checks can’t prove this criterion is met; a person should confirm.`;
   return 'Needs a person: this criterion depends on meaning or intent that can’t be judged automatically yet.';
 }
 
@@ -66,8 +68,8 @@ export function renderReport(res, { product, diff } = {}) {
   const date = new Date(res.testedAt).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
   const count = (s) => res.criteria.filter((c) => c.status === s).length;
   const failing = count('Does Not Support') + count('Partially Supports');
-  const passing = count('Supports') + count('Likely supports');
-  const confirm = count('Needs review') + count('Not evaluated');
+  const passing = count('Supports');
+  const confirm = count('Needs review') + count('Not evaluated') + count('No failures found');
   const na = count('Not Applicable');
   const issues = groupIssues(res.criteria);
   const total = res.criteria.length;
@@ -79,7 +81,7 @@ export function renderReport(res, { product, diff } = {}) {
   <td><span class="pill ${TONE[c.status]}">${ACR[c.status]}</span></td>
   <td>${remarks(c)}<div class="how">${esc(c.method || '')}</div></td>
 </tr>`).join('\n');
-  const toConfirm = res.criteria.filter((c) => ['Needs review', 'Not evaluated'].includes(c.status));
+  const toConfirm = res.criteria.filter((c) => ['Needs review', 'Not evaluated', 'No failures found'].includes(c.status));
 
   return `<!doctype html>
 <html lang="en">
@@ -88,7 +90,7 @@ export function renderReport(res, { product, diff } = {}) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Accessibility report: ${esc(name)}</title>
 <style>
-:root{--ink:#16181d;--ink2:#4a505c;--ink3:#6b7280;--line:#e3e1dc;--bg:#fbfaf7;--card:#fff;--bad:#b42318;--bad-bg:#fdecea;--warn:#a15c00;--warn-bg:#fff4e0;--ok:#1d7a46;--ok-bg:#e6f4ec;--ask:#3d4ab8;--ask-bg:#ebedfb;--na:#8a8f98;--na-bg:#f0f0ee;--accent:#1f3a8a}
+:root{--ink:#16181d;--ink2:#4a505c;--ink3:#5b6170;--line:#e3e1dc;--bg:#fbfaf7;--card:#fff;--bad:#b42318;--bad-bg:#fdecea;--warn:#a15c00;--warn-bg:#fff4e0;--ok:#1d7a46;--ok-bg:#e6f4ec;--ask:#3d4ab8;--ask-bg:#ebedfb;--na:#8a8f98;--na-bg:#f0f0ee;--accent:#1f3a8a}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 ui-sans-serif,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}

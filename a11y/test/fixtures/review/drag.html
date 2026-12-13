@@ -1,0 +1,4 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>T</title></head><body><main><h1>Page</h1>
+<ul id="s"><li class="h" style="padding:10px;border:1px solid #333">Row 1 (drag to reorder)</li><li class="h" style="padding:10px;border:1px solid #333">Row 2</li></ul>
+<script>document.querySelectorAll('.h').forEach(h=>h.addEventListener('pointerdown',e=>{const mv=ev=>{h.style.transform='translateY('+(ev.clientY-e.clientY)+'px)'};document.addEventListener('pointermove',mv);document.addEventListener('pointerup',()=>document.removeEventListener('pointermove',mv),{once:true});}));</script>
+</main></body></html>
