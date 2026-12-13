@@ -44,7 +44,7 @@ export async function axeCheck(page, ctx = {}) {
     for (const c of map(v)) {
       for (const [i, n] of v.nodes.slice(0, 5).entries()) {
         let pic;
-        if (i < 2 && n.target.length === 1 && ctx.shots) {
+        if (i < 2 && n.target.length === 1 && ctx.shots && !/^(html|body|head|meta|title)\b/i.test(n.target[0])) {
           const rect = await page.evaluate((sel) => { const e = document.querySelector(sel); if (!e || !window.__a11y.visible(e)) return null; e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return { x: r.x + scrollX, y: r.y + scrollY, w: r.width, h: r.height }; }, n.target[0]).catch(() => null);
           if (rect) pic = await shot(page, ctx, rect, v.id, `${v.id}|${n.target[0]}`);
         }

@@ -1,6 +1,6 @@
 {
   "startUrl": "https://ledgerly.example/",
-  "testedAt": "2026-12-13T05:48:51.220Z",
+  "testedAt": "2026-12-13T05:57:28.098Z",
   "tools": {
     "chromium": "157.0.8103.78",
     "axe": "4.14.1",
@@ -13,27 +13,27 @@
     {
       "url": "https://ledgerly.example/",
       "title": "Ledgerly",
-      "ms": 9516
+      "ms": 9500
     },
     {
       "url": "https://ledgerly.example/settings.html",
       "title": "Ledgerly",
-      "ms": 8388
+      "ms": 8414
     },
     {
       "url": "https://ledgerly.example/index.html",
       "title": "Ledgerly",
-      "ms": 8929
+      "ms": 8944
     },
     {
       "url": "https://ledgerly.example/invoices.html",
       "title": "Ledgerly",
-      "ms": 8896
+      "ms": 8969
     },
     {
       "url": "https://ledgerly.example/customers.html",
       "title": "Ledgerly",
-      "ms": 8011
+      "ms": 7985
     }
   ],
   "criteria": [
@@ -792,7 +792,7 @@
           "what": "At 320px wide (400% zoom) this content runs 33px off screen, forcing sideways scrolling.",
           "where": "#acct",
           "detail": "JD",
-          "shot": "shot-16-reflow.png",
+          "shot": "shot-15-reflow.png",
           "url": "https://ledgerly.example/"
         },
         {
@@ -833,7 +833,7 @@
           "what": "At 320px wide (400% zoom) this content runs 33px off screen, forcing sideways scrolling.",
           "where": "#acct",
           "detail": "JD",
-          "shot": "shot-20-reflow.png",
+          "shot": "shot-19-reflow.png",
           "url": "https://ledgerly.example/settings.html"
         },
         {
@@ -866,7 +866,7 @@
           "what": "At 320px wide (400% zoom) this content runs 33px off screen, forcing sideways scrolling.",
           "where": "#acct",
           "detail": "JD",
-          "shot": "shot-21-reflow.png",
+          "shot": "shot-20-reflow.png",
           "url": "https://ledgerly.example/index.html"
         },
         {
@@ -907,7 +907,7 @@
           "what": "At 320px wide (400% zoom) this content runs 33px off screen, forcing sideways scrolling.",
           "where": "#acct",
           "detail": "JD",
-          "shot": "shot-22-reflow.png",
+          "shot": "shot-21-reflow.png",
           "url": "https://ledgerly.example/invoices.html"
         },
         {
@@ -948,7 +948,7 @@
           "what": "At 320px wide (400% zoom) this content runs 33px off screen, forcing sideways scrolling.",
           "where": "#acct",
           "detail": "JD",
-          "shot": "shot-25-reflow.png",
+          "shot": "shot-24-reflow.png",
           "url": "https://ledgerly.example/customers.html"
         },
         {
@@ -1141,7 +1141,7 @@
           "outcome": "fail",
           "what": "Clickable div \"JD\" can't be reached with the keyboard.",
           "where": "#acct",
-          "shot": "shot-10-kbd.png",
+          "shot": "shot-9-kbd.png",
           "url": "https://ledgerly.example/"
         },
         {
@@ -1149,7 +1149,7 @@
           "outcome": "fail",
           "what": "Clickable div \"Dashboard\" can't be reached with the keyboard.",
           "where": "body > div:nth-of-type(2) > div > div:nth-of-type(2)",
-          "shot": "shot-11-kbd.png",
+          "shot": "shot-10-kbd.png",
           "url": "https://ledgerly.example/"
         },
         {
@@ -1157,7 +1157,7 @@
           "outcome": "fail",
           "what": "Clickable div \"Invoices\" can't be reached with the keyboard.",
           "where": "body > div:nth-of-type(2) > div > div:nth-of-type(3)",
-          "shot": "shot-12-kbd.png",
+          "shot": "shot-11-kbd.png",
           "url": "https://ledgerly.example/"
         },
         {
@@ -1165,7 +1165,7 @@
           "outcome": "fail",
           "what": "Clickable div \"Customers\" can't be reached with the keyboard.",
           "where": "body > div:nth-of-type(2) > div > div:nth-of-type(4)",
-          "shot": "shot-13-kbd.png",
+          "shot": "shot-12-kbd.png",
           "url": "https://ledgerly.example/"
         },
         {
@@ -1173,7 +1173,7 @@
           "outcome": "fail",
           "what": "Clickable div \"Settings\" can't be reached with the keyboard.",
           "where": "body > div:nth-of-type(2) > div > div:nth-of-type(5)",
-          "shot": "shot-14-kbd.png",
+          "shot": "shot-13-kbd.png",
           "url": "https://ledgerly.example/"
         },
         {
@@ -1181,7 +1181,7 @@
           "outcome": "fail",
           "what": "Clickable div \"Aging\" can't be reached with the keyboard.",
           "where": "body > div:nth-of-type(2) > div > div:nth-of-type(7)",
-          "shot": "shot-15-kbd.png",
+          "shot": "shot-14-kbd.png",
           "url": "https://ledgerly.example/"
         },
         {
@@ -1816,7 +1816,7 @@
           "outcome": "fail",
           "what": "No visible focus indicator on input \"Search invoices, customers…\".",
           "where": "body > div:nth-of-type(1) > div:nth-of-type(2) > input",
-          "shot": "shot-6-focus.png",
+          "shot": "shot-5-focus.png",
           "url": "https://ledgerly.example/"
         },
         {
@@ -1824,7 +1824,7 @@
           "outcome": "fail",
           "what": "No visible focus indicator on button.",
           "where": "body > div:nth-of-type(1) > button:nth-of-type(1)",
-          "shot": "shot-7-focus.png",
+          "shot": "shot-6-focus.png",
           "url": "https://ledgerly.example/"
         },
         {
@@ -1832,7 +1832,7 @@
           "outcome": "fail",
           "what": "No visible focus indicator on button.",
           "where": "body > div:nth-of-type(1) > button:nth-of-type(2)",
-          "shot": "shot-8-focus.png",
+          "shot": "shot-7-focus.png",
           "url": "https://ledgerly.example/"
         },
         {
@@ -1840,7 +1840,7 @@
           "outcome": "fail",
           "what": "No visible focus indicator on button \"+ New invoice\".",
           "where": "#open-new",
-          "shot": "shot-9-focus.png",
+          "shot": "shot-8-focus.png",
           "url": "https://ledgerly.example/"
         },
         {
@@ -1876,7 +1876,7 @@
           "outcome": "fail",
           "what": "No visible focus indicator on input \"Your email\".",
           "where": "div:nth-of-type(2) > main > div:nth-of-type(2) > div:nth-of-type(2) > input",
-          "shot": "shot-19-focus.png",
+          "shot": "shot-18-focus.png",
           "url": "https://ledgerly.example/settings.html"
         },
         {
@@ -2277,7 +2277,6 @@
           "detail": "The <html> element does not have a lang attribute",
           "impact": "serious",
           "count": 1,
-          "shot": "shot-5-html-has-lang.png",
           "url": "https://ledgerly.example/"
         },
         {
@@ -2796,7 +2795,7 @@
           "detail": "Element does not have an implicit (wrapped) <label>   Element does not have an explicit <label>   aria-label attribute does not exist or is empty   aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty   Element has no title attribute   Element has no placeholder attribute   Element's default semantics were not overridden with role=\"none\" or role=\"presentation\"",
           "impact": "critical",
           "count": 1,
-          "shot": "shot-17-label.png",
+          "shot": "shot-16-label.png",
           "url": "https://ledgerly.example/settings.html"
         },
         {
@@ -2808,7 +2807,7 @@
           "detail": "Element does not have an implicit (wrapped) <label>   Element does not have an explicit <label>   aria-label attribute does not exist or is empty   aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty   Element has no title attribute   Element's default semantics were not overridden with role=\"none\" or role=\"presentation\"",
           "impact": "critical",
           "count": 1,
-          "shot": "shot-18-select-name.png",
+          "shot": "shot-17-select-name.png",
           "url": "https://ledgerly.example/settings.html"
         },
         {
@@ -2880,7 +2879,7 @@
           "detail": "Element does not have inner text that is visible to screen readers   aria-label attribute does not exist or is empty   aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty   Element has no title attribute   Element does not have an implicit (wrapped) <label>   Element does not have an explicit <label>   Element's default semantics were not overridden with role=\"none\" or role=\"presentation\"",
           "impact": "critical",
           "count": 2,
-          "shot": "shot-23-button-name.png",
+          "shot": "shot-22-button-name.png",
           "url": "https://ledgerly.example/customers.html"
         },
         {
@@ -2892,7 +2891,7 @@
           "detail": "Element does not have inner text that is visible to screen readers   aria-label attribute does not exist or is empty   aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty   Element has no title attribute   Element does not have an implicit (wrapped) <label>   Element does not have an explicit <label>   Element's default semantics were not overridden with role=\"none\" or role=\"presentation\"",
           "impact": "critical",
           "count": 2,
-          "shot": "shot-24-button-name.png",
+          "shot": "shot-23-button-name.png",
           "url": "https://ledgerly.example/customers.html"
         }
       ],
@@ -3226,7 +3225,6 @@
       "detail": "The <html> element does not have a lang attribute",
       "impact": "serious",
       "count": 1,
-      "shot": "shot-5-html-has-lang.png",
       "url": "https://ledgerly.example/"
     },
     {
@@ -3377,7 +3375,7 @@
       "outcome": "fail",
       "what": "No visible focus indicator on input \"Search invoices, customers…\".",
       "where": "body > div:nth-of-type(1) > div:nth-of-type(2) > input",
-      "shot": "shot-6-focus.png",
+      "shot": "shot-5-focus.png",
       "url": "https://ledgerly.example/"
     },
     {
@@ -3385,7 +3383,7 @@
       "outcome": "fail",
       "what": "No visible focus indicator on button.",
       "where": "body > div:nth-of-type(1) > button:nth-of-type(1)",
-      "shot": "shot-7-focus.png",
+      "shot": "shot-6-focus.png",
       "url": "https://ledgerly.example/"
     },
     {
@@ -3393,7 +3391,7 @@
       "outcome": "fail",
       "what": "No visible focus indicator on button.",
       "where": "body > div:nth-of-type(1) > button:nth-of-type(2)",
-      "shot": "shot-8-focus.png",
+      "shot": "shot-7-focus.png",
       "url": "https://ledgerly.example/"
     },
     {
@@ -3401,7 +3399,7 @@
       "outcome": "fail",
       "what": "No visible focus indicator on button \"+ New invoice\".",
       "where": "#open-new",
-      "shot": "shot-9-focus.png",
+      "shot": "shot-8-focus.png",
       "url": "https://ledgerly.example/"
     },
     {
@@ -3428,7 +3426,7 @@
       "outcome": "fail",
       "what": "Clickable div \"JD\" can't be reached with the keyboard.",
       "where": "#acct",
-      "shot": "shot-10-kbd.png",
+      "shot": "shot-9-kbd.png",
       "url": "https://ledgerly.example/"
     },
     {
@@ -3436,7 +3434,7 @@
       "outcome": "fail",
       "what": "Clickable div \"Dashboard\" can't be reached with the keyboard.",
       "where": "body > div:nth-of-type(2) > div > div:nth-of-type(2)",
-      "shot": "shot-11-kbd.png",
+      "shot": "shot-10-kbd.png",
       "url": "https://ledgerly.example/"
     },
     {
@@ -3444,7 +3442,7 @@
       "outcome": "fail",
       "what": "Clickable div \"Invoices\" can't be reached with the keyboard.",
       "where": "body > div:nth-of-type(2) > div > div:nth-of-type(3)",
-      "shot": "shot-12-kbd.png",
+      "shot": "shot-11-kbd.png",
       "url": "https://ledgerly.example/"
     },
     {
@@ -3452,7 +3450,7 @@
       "outcome": "fail",
       "what": "Clickable div \"Customers\" can't be reached with the keyboard.",
       "where": "body > div:nth-of-type(2) > div > div:nth-of-type(4)",
-      "shot": "shot-13-kbd.png",
+      "shot": "shot-12-kbd.png",
       "url": "https://ledgerly.example/"
     },
     {
@@ -3460,7 +3458,7 @@
       "outcome": "fail",
       "what": "Clickable div \"Settings\" can't be reached with the keyboard.",
       "where": "body > div:nth-of-type(2) > div > div:nth-of-type(5)",
-      "shot": "shot-14-kbd.png",
+      "shot": "shot-13-kbd.png",
       "url": "https://ledgerly.example/"
     },
     {
@@ -3468,7 +3466,7 @@
       "outcome": "fail",
       "what": "Clickable div \"Aging\" can't be reached with the keyboard.",
       "where": "body > div:nth-of-type(2) > div > div:nth-of-type(7)",
-      "shot": "shot-15-kbd.png",
+      "shot": "shot-14-kbd.png",
       "url": "https://ledgerly.example/"
     },
     {
@@ -3483,7 +3481,7 @@
       "what": "At 320px wide (400% zoom) this content runs 33px off screen, forcing sideways scrolling.",
       "where": "#acct",
       "detail": "JD",
-      "shot": "shot-16-reflow.png",
+      "shot": "shot-15-reflow.png",
       "url": "https://ledgerly.example/"
     },
     {
@@ -3794,7 +3792,7 @@
       "detail": "Element does not have an implicit (wrapped) <label>   Element does not have an explicit <label>   aria-label attribute does not exist or is empty   aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty   Element has no title attribute   Element has no placeholder attribute   Element's default semantics were not overridden with role=\"none\" or role=\"presentation\"",
       "impact": "critical",
       "count": 1,
-      "shot": "shot-17-label.png",
+      "shot": "shot-16-label.png",
       "url": "https://ledgerly.example/settings.html"
     },
     {
@@ -3817,7 +3815,7 @@
       "detail": "Element does not have an implicit (wrapped) <label>   Element does not have an explicit <label>   aria-label attribute does not exist or is empty   aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty   Element has no title attribute   Element's default semantics were not overridden with role=\"none\" or role=\"presentation\"",
       "impact": "critical",
       "count": 1,
-      "shot": "shot-18-select-name.png",
+      "shot": "shot-17-select-name.png",
       "url": "https://ledgerly.example/settings.html"
     },
     {
@@ -3938,7 +3936,7 @@
       "outcome": "fail",
       "what": "No visible focus indicator on input \"Your email\".",
       "where": "div:nth-of-type(2) > main > div:nth-of-type(2) > div:nth-of-type(2) > input",
-      "shot": "shot-19-focus.png",
+      "shot": "shot-18-focus.png",
       "url": "https://ledgerly.example/settings.html"
     },
     {
@@ -4028,7 +4026,7 @@
       "what": "At 320px wide (400% zoom) this content runs 33px off screen, forcing sideways scrolling.",
       "where": "#acct",
       "detail": "JD",
-      "shot": "shot-20-reflow.png",
+      "shot": "shot-19-reflow.png",
       "url": "https://ledgerly.example/settings.html"
     },
     {
@@ -4602,7 +4600,7 @@
       "what": "At 320px wide (400% zoom) this content runs 33px off screen, forcing sideways scrolling.",
       "where": "#acct",
       "detail": "JD",
-      "shot": "shot-21-reflow.png",
+      "shot": "shot-20-reflow.png",
       "url": "https://ledgerly.example/index.html"
     },
     {
@@ -5159,7 +5157,7 @@
       "what": "At 320px wide (400% zoom) this content runs 33px off screen, forcing sideways scrolling.",
       "where": "#acct",
       "detail": "JD",
-      "shot": "shot-22-reflow.png",
+      "shot": "shot-21-reflow.png",
       "url": "https://ledgerly.example/invoices.html"
     },
     {
@@ -5392,7 +5390,7 @@
       "detail": "Element does not have inner text that is visible to screen readers   aria-label attribute does not exist or is empty   aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty   Element has no title attribute   Element does not have an implicit (wrapped) <label>   Element does not have an explicit <label>   Element's default semantics were not overridden with role=\"none\" or role=\"presentation\"",
       "impact": "critical",
       "count": 2,
-      "shot": "shot-23-button-name.png",
+      "shot": "shot-22-button-name.png",
       "url": "https://ledgerly.example/customers.html"
     },
     {
@@ -5404,7 +5402,7 @@
       "detail": "Element does not have inner text that is visible to screen readers   aria-label attribute does not exist or is empty   aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty   Element has no title attribute   Element does not have an implicit (wrapped) <label>   Element does not have an explicit <label>   Element's default semantics were not overridden with role=\"none\" or role=\"presentation\"",
       "impact": "critical",
       "count": 2,
-      "shot": "shot-24-button-name.png",
+      "shot": "shot-23-button-name.png",
       "url": "https://ledgerly.example/customers.html"
     },
     {
@@ -5663,7 +5661,7 @@
       "what": "At 320px wide (400% zoom) this content runs 33px off screen, forcing sideways scrolling.",
       "where": "#acct",
       "detail": "JD",
-      "shot": "shot-25-reflow.png",
+      "shot": "shot-24-reflow.png",
       "url": "https://ledgerly.example/customers.html"
     },
     {
