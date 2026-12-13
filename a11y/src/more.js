@@ -117,9 +117,19 @@ export async function hoverCheck(page) {
     if (!dismissed) {
       await el.hover({ timeout: 1000 }).catch(() => {});
       await page.waitForTimeout(150);
-      const c = await page.evaluate(() => { const r = window.__shown[0].getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + Math.min(r.height / 2, 10) }; });
-      await page.mouse.move(c.x, c.y, { steps: 4 });
-      await page.waitForTimeout(200);
+      const c = await page.evaluate((s) => {
+        const t = document.querySelector(s).getBoundingClientRect();
+        const area = (e) => { const r = e.getBoundingClientRect(); return r.width * r.height; };
+        const panel = [...window.__shown].filter((e) => window.__a11y.visible(e)).sort((a, b) => area(b) - area(a))[0] || window.__shown[0];
+        const r = panel.getBoundingClientRect();
+        const tx = t.x + t.width / 2, ty = t.y + t.height / 2;
+        const x = Math.min(Math.max(tx, r.left + 4), r.right - 4);
+        const y = r.top >= t.bottom - 2 ? r.top + Math.min(12, r.height / 2) : r.bottom <= t.top + 2 ? r.bottom - Math.min(12, r.height / 2) : Math.min(Math.max(ty, r.top + 4), r.bottom - 4);
+        return { tx, ty, x, y };
+      }, sel);
+      await page.mouse.move(c.tx, c.ty);
+      await page.mouse.move(c.x, c.y, { steps: 8 });
+      await page.waitForTimeout(400);
     }
     const hoverable = await page.evaluate(() => window.__shown.some((e) => window.__a11y.visible(e)));
     const triggerName = await page.evaluate((s) => window.__a11y.name(document.querySelector(s)), sel);
