@@ -59,7 +59,7 @@ function issueCard(g, i) {
   </div>
   ${fix ? `<p class="fix"><b>Fix</b> ${esc(fix)}</p>` : ''}
   ${notes.length ? `<details><summary>Each instance</summary><ul class="where">${notes.map((w) => `<li>${esc(w)}</li>`).join('')}</ul><p class="pages">${pages.map(esc).join(' · ')}</p></details>` : wheres.length ? `<details><summary>Where</summary><ul class="where">${wheres.map((w) => `<li><code>${esc(w)}</code></li>`).join('')}</ul><p class="pages">${pages.map(esc).join(' · ')}</p></details>` : `<p class="pages">${pages.map(esc).join(' · ')}</p>`}
-  ${shots.length ? `<div class="shots">${shots.map((s) => `<figure><img src="${esc(s.shot)}" alt="Screenshot: ${esc(s.what)}" loading="lazy"><figcaption>${esc(s.what)}</figcaption></figure>`).join('')}</div>` : ''}
+  ${shots.length ? `<div class="shots">${shots.map((s) => `<figure><img src="${esc(s.shot)}" alt="Screenshot: ${esc(s.rule ? title : s.what)}${s.where ? ` (${esc(s.where)})` : ''}" loading="lazy">${s.rule ? '' : `<figcaption>${esc(s.what)}</figcaption>`}</figure>`).join('')}</div>` : ''}
 </article>`;
 }
 

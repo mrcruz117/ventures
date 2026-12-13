@@ -1,6 +1,6 @@
 {
   "startUrl": "https://ledgerly.example/",
-  "testedAt": "2026-12-13T05:47:10.775Z",
+  "testedAt": "2026-12-13T05:48:51.220Z",
   "tools": {
     "chromium": "157.0.8103.78",
     "axe": "4.14.1",
@@ -13,27 +13,27 @@
     {
       "url": "https://ledgerly.example/",
       "title": "Ledgerly",
-      "ms": 9550
+      "ms": 9516
     },
     {
       "url": "https://ledgerly.example/settings.html",
       "title": "Ledgerly",
-      "ms": 8358
+      "ms": 8388
     },
     {
       "url": "https://ledgerly.example/index.html",
       "title": "Ledgerly",
-      "ms": 9121
+      "ms": 8929
     },
     {
       "url": "https://ledgerly.example/invoices.html",
       "title": "Ledgerly",
-      "ms": 8971
+      "ms": 8896
     },
     {
       "url": "https://ledgerly.example/customers.html",
       "title": "Ledgerly",
-      "ms": 8178
+      "ms": 8011
     }
   ],
   "criteria": [
