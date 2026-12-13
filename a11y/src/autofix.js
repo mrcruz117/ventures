@@ -4,6 +4,7 @@ import { readFileSync, writeFileSync, readdirSync, statSync, mkdirSync, cpSync, 
 import { join, relative, extname, dirname, posix } from 'node:path';
 import { contrastColors, shift, ratio } from './fixes.js';
 import { iconLabel } from './icons.js';
+import { reflowCss } from './reflowfix.js';
 
 const FOCUS_CSS = `
 /* tabstop: visible keyboard focus (WCAG 2.4.7) */
@@ -268,6 +269,17 @@ export function autofix(audit, srcDir, outDir, opts = {}) {
       const sheet = d && stylesheet(d);
       if (sheet) {
         if (!css.has(`${sheet}|underline`)) { css.add(`${sheet}|underline`); cssEdits.push({ file: sheet, add: '\n/* tabstop: links inside text are underlined, not just coloured (WCAG 1.4.1) */\np a:not([class]),li > p a:not([class]),td a:not([class]){text-decoration:underline}\n' }); did(f, 'Underlined links that sit inside sentences so they don’t rely on colour alone', sheet); }
+        continue;
+      }
+    }
+    if ((f.c === '1.4.10' || f.c === '1.4.4') && !f.rule && opts.reflow) {
+      const sheet = d && stylesheet(d);
+      if (sheet && opts.reflow.length) {
+        if (!css.has(`${sheet}|reflow`)) {
+          css.add(`${sheet}|reflow`);
+          cssEdits.push({ file: sheet, add: reflowCss(opts.reflow) });
+          did(f, `Made ${opts.reflow.length} layout container${opts.reflow.length > 1 ? 's' : ''} reflow on narrow screens (${[...new Set(opts.reflow.flatMap((r) => r.why))].join(', ')})`, sheet);
+        }
         continue;
       }
     }

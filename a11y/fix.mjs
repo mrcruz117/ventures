@@ -6,6 +6,7 @@ import { join, extname, resolve } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { audit } from './src/audit.js';
 import { autofix } from './src/autofix.js';
+import { reflowFixes } from './src/reflowfix.js';
 import { renderReport } from './src/report.js';
 
 const args = process.argv.slice(2);
@@ -45,6 +46,7 @@ const code = join(out, 'site');
 const applied = [];
 let last = before, left = [];
 const touched = new Set();
+let reflowed = false;
 const score = (a) => [failing(a).length, a.findings.filter((f) => f.outcome === 'fail').length];
 const worse = (a, b) => { const [x, y] = [score(a), score(b)]; return x[0] > y[0] || (x[0] === y[0] && x[1] > y[1]); };
 const reaudit = async () => { const s = await serve(code); try { mkdirSync(join(out, 'after'), { recursive: true }); return await audit(s.url, { maxPages: pages, outDir: join(out, 'after'), log: quiet }); } finally { s.close(); } };
@@ -52,7 +54,14 @@ for (let r = 1; r <= rounds; r++) {
   const snap = `${code}.prev`;
   if (r > 1) { rmSync(snap, { recursive: true, force: true }); cpSync(code, snap, { recursive: true }); }
   const prevLeft = left;
-  const res = autofix(last, r === 1 ? src : code, code, { touched });
+  let reflow = null;
+  const narrow = [...new Set(last.findings.filter((f) => f.outcome === 'fail' && (f.c === '1.4.10' || f.c === '1.4.4')).map((f) => f.url))];
+  if (narrow.length && !reflowed) {
+    const s = await serve(r === 1 ? src : code);
+    try { reflow = await reflowFixes(narrow.map((u) => new URL(new URL(u).pathname, s.url).href)); } finally { s.close(); }
+    reflowed = true;
+  }
+  const res = autofix(last, r === 1 ? src : code, code, { touched, reflow });
   left = res.left;
   console.log(`Round ${r}: ${res.applied.length} fixes`);
   if (!res.applied.length) break;
