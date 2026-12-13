@@ -32,7 +32,7 @@ before(async () => {
 
 test('auto-fix removes the mechanical failures', () => {
   const now = failing(afterRes);
-  for (const id of ['3.1.1', '2.4.7', '2.1.1', '3.3.2', '1.3.5', '4.1.3']) assert.ok(!now.includes(id), `${id} still failing`);
+  for (const id of ['3.1.1', '2.4.7', '2.1.1', '3.3.2', '1.3.5', '4.1.3', '2.4.3', '1.4.11']) assert.ok(!now.includes(id), `${id} still failing`);
   assert.ok(now.length < failing(beforeRes).length - 4, `${failing(beforeRes)} -> ${now}`);
 });
 
@@ -47,6 +47,15 @@ test('auto-fix keeps every page loading and links working', () => {
 
 test('auto-fix leaves what it cannot fix safely for the agent', () => {
   assert.ok(result.left.some((f) => f.rule === 'button-name'));
-  assert.ok(result.left.some((f) => f.c === '2.4.3'));
   assert.ok(readdirSync(fixed).includes('style.css'));
+});
+
+test('auto-fix makes the popup a real dialog that takes focus', () => {
+  const html = readFileSync(join(fixed, 'index.html'), 'utf8');
+  assert.match(html, /id="new-invoice"[^>]*role="dialog"/);
+  assert.match(html, /aria-labelledby="new-invoice-title"/);
+  assert.match(html, /<h3 id="new-invoice-title">New invoice<\/h3>/);
+  assert.match(html, /<script src="tabstop-dialogs.js"><\/script>\n<\/body>/);
+  assert.ok(readdirSync(fixed).includes('tabstop-dialogs.js'));
+  assert.match(readFileSync(join(fixed, 'style.css'), 'utf8'), /\.tabstop-field\{border-color:#[0-9a-f]{6}!important\}/);
 });

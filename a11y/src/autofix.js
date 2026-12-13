@@ -2,7 +2,7 @@ import { parseDocument } from 'htmlparser2';
 import { selectAll, selectOne } from 'css-select';
 import { readFileSync, writeFileSync, readdirSync, statSync, mkdirSync, cpSync, existsSync } from 'node:fs';
 import { join, relative, extname, dirname, posix } from 'node:path';
-import { contrastColors } from './fixes.js';
+import { contrastColors, shift } from './fixes.js';
 
 const FOCUS_CSS = `
 /* tabstop: visible keyboard focus (WCAG 2.4.7) */
@@ -11,6 +11,41 @@ const FOCUS_CSS = `
 const RESET_CSS = `
 /* tabstop: neutral styles for elements converted to real links and buttons (WCAG 2.1.1) */
 @layer tabstop-reset{button.tabstop-btn{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;text-align:inherit;cursor:pointer;width:auto}a.tabstop-link{display:block;color:inherit;text-decoration:none}}
+`;
+const DIALOG_JS = `/* tabstop: keyboard focus for dialogs (WCAG 2.4.3) */
+(() => {
+  const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]):not([type=hidden]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
+  const shown = (el) => !!(el.offsetWidth || el.offsetHeight || el.getClientRects().length) && getComputedStyle(el).visibility !== 'hidden';
+  const items = (d) => [...d.querySelectorAll(FOCUSABLE)].filter(shown);
+  const state = new Map();
+  const sync = () => {
+    for (const d of document.querySelectorAll('[data-tabstop-dialog]')) {
+      const open = shown(d);
+      if (open && !state.get(d)) {
+        state.set(d, document.activeElement);
+        const first = items(d)[0] || d.querySelector('h1,h2,h3,h4,[role=heading]') || d;
+        if (!first.matches(FOCUSABLE)) first.setAttribute('tabindex', '-1');
+        first.focus();
+      } else if (!open && state.get(d)) {
+        const back = state.get(d);
+        state.set(d, null);
+        const a = document.activeElement;
+        if (back && back.isConnected && (!a || a === document.body || d.contains(a))) back.focus();
+      }
+    }
+  };
+  new MutationObserver(() => requestAnimationFrame(sync)).observe(document.documentElement, { attributes: true, subtree: true, childList: true, attributeFilter: ['class', 'style', 'hidden', 'open'] });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Tab') return;
+    const d = [...document.querySelectorAll('[data-tabstop-dialog]')].find((x) => state.get(x));
+    if (!d) return;
+    const list = items(d);
+    if (!list.length) { e.preventDefault(); return; }
+    const i = list.indexOf(document.activeElement);
+    if (e.shiftKey && i <= 0) { e.preventDefault(); list[list.length - 1].focus(); }
+    else if (!e.shiftKey && (i === -1 || i === list.length - 1)) { e.preventDefault(); list[0].focus(); }
+  });
+})();
 `;
 const AUTOCOMPLETE = [
   [/e-?mail/i, 'email'], [/phone|mobile|tel\b/i, 'tel'], [/zip|postal|post ?code/i, 'postal-code'], [/first name|given name/i, 'given-name'],
@@ -185,6 +220,40 @@ export function autofix(audit, srcDir, outDir) {
       if (sheet && !css.has(`${sheet}|label`)) { css.add(`${sheet}|label`); cssEdits.push({ file: sheet, add: '\n/* tabstop: visible field labels (WCAG 3.3.2) */\n.tabstop-label{display:block;font-size:.875em;font-weight:600;margin:0 0 4px}\n' }); }
       did(f, `Added a visible label "${ph}" to a field that only had placeholder text`, file);
       continue;
+    }
+    if (f.rule === 'dialog-role' && el) {
+      d.setAttr(el, 'role', 'dialog');
+      d.setAttr(el, 'aria-modal', 'true');
+      const h = !attr(el, 'aria-label') && !attr(el, 'aria-labelledby') && selectOne('h1,h2,h3,h4,h5,h6', el);
+      if (h) { const hid = attr(h, 'id') || `${attr(el, 'id') || 'dialog'}-title`; if (!attr(h, 'id')) d.setAttr(h, 'id', hid); d.setAttr(el, 'aria-labelledby', hid); }
+      did(f, `Marked "${h ? textOf(h) : attr(el, 'id') || 'the popup'}" as a dialog (role="dialog", aria-modal="true"${h ? ', named by its heading' : ''})`, file);
+      continue;
+    }
+    if (f.rule === 'dialog-focus-in' && el) {
+      d.setAttr(el, 'data-tabstop-dialog', '');
+      const body = d.one('body');
+      const script = join(outDir, 'tabstop-dialogs.js');
+      if (body && !css.has(`${file}|dialogjs`)) {
+        css.add(`${file}|dialogjs`);
+        if (!existsSync(script)) writeFileSync(script, DIALOG_JS);
+        const rel = relative(dirname(file), script).split('\\').join('/');
+        const close = d.src.slice(body.endIndex - 6, body.endIndex + 1).toLowerCase() === '</body>' ? body.endIndex - 6 : body.endIndex + 1;
+        d.edits.push({ at: close, del: 0, ins: `<script src="${rel}"></script>\n` });
+      }
+      did(f, 'Dialogs now move keyboard focus inside when they open, keep Tab inside, and return focus when they close', file);
+      continue;
+    }
+    if (f.c === '1.4.11' && el) {
+      const m = (f.what || '').match(/border (#[0-9a-f]{3,6}) on (#[0-9a-f]{3,6})/i);
+      const to = m && shift(m[1], m[2], 3.05);
+      const sheet = stylesheet(d);
+      if (to && sheet) {
+        d.setAttr(el, 'class', `${attr(el, 'class') ? attr(el, 'class') + ' ' : ''}tabstop-field`);
+        if (!css.has(`${sheet}|field`)) { css.add(`${sheet}|field`); cssEdits.push({ file: sheet, add: `\n/* tabstop: visible form field boundaries (WCAG 1.4.11) */\n.tabstop-field{border-color:${to}!important}\n` }); }
+        did(f, `Darkened a field border ${m[1]} → ${to} so its boundary meets 3:1`, file);
+        continue;
+      }
+      left.push(f); continue;
     }
     if (f.rule === 'color-contrast') {
       const c = contrastColors(f.detail);

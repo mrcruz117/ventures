@@ -58,4 +58,4 @@ nudged to the nearest passing contrast. `--agent` (with ANTHROPIC_API_KEY) hands
 (icon-button names, dialog focus, reflow, field borders) to a coding agent that edits the
 source and re-audits until it is clean. It can only touch files inside the copy.
 
-On the Ledgerly demo the fix pass alone takes 12 failing criteria to 5 with a 78-line patch.
+On the Ledgerly demo the fix pass alone takes 12 failing criteria to 3 with a 119-line patch.

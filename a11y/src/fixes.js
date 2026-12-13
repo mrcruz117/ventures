@@ -92,7 +92,7 @@ const toHex = (rgb) => '#' + rgb.map((v) => Math.round(Math.max(0, Math.min(255,
 const lum = (rgb) => { const [r, g, b] = rgb.map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
 export const ratio = (a, b) => { const [x, y] = [lum(hex(a)), lum(hex(b))].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
 
-function shift(color, other, need) {
+export function shift(color, other, need) {
   const base = hex(color);
   const darker = lum(hex(color)) <= lum(hex(other));
   for (let t = 0; t <= 1.0001; t += 0.01) {
