@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Studio</title>
-<meta name="claude:search" content="A clickable phone app mock for Studio, which turns a conversation with a business owner into a working custom system. Four tabs: a live interview that captures rules as tiles, a visual blueprint with editable numbers, the business's own app with role switching, and change requests with preview, apply and rollback on a transit-line version history.">
+<meta name="claude:search" content="A clickable phone mock of Studio, an AI-powered software contractor that interviews a local business, builds its custom system with agents and maintains it. Four tabs: a live interview that captures rules as tiles, a visual blueprint with editable numbers, the business's own app with role switching, and change requests with preview, apply and rollback on a transit-line version history.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap">
 <style>
@@ -193,6 +193,21 @@ svg{display:block}
 .send svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
 .dots{display:inline-flex;gap:5px;padding:14px 4px 4px}.dots i{width:8px;height:8px;border-radius:50%;background:var(--mut);animation:blink 1s infinite}.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
 
+.building{position:absolute;inset:0;background:var(--night);color:#fff;z-index:18;display:none;align-items:center;padding:0 28px}
+.building.on{display:flex}.building>div{width:100%}
+.building .bk{color:#8d97a5;font-weight:700;font-size:14px;margin:0}
+.building h2{font-size:32px;margin:4px 0 18px;font-weight:800}
+.building ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.building li{display:flex;align-items:center;gap:12px;font-size:17px;font-weight:700;animation:up .3s ease}
+.building li i{width:22px;height:22px;border-radius:50%;background:var(--green);flex:none;display:grid;place-items:center;font-style:normal;font-size:13px}
+.building li span{margin-left:auto;color:#8d97a5;font-size:14px}
+.bbar{height:8px;border-radius:4px;background:#1b2129;margin-top:22px;overflow:hidden}.bbar i{display:block;height:100%;width:0;background:var(--green);transition:width .4s}
+.pipe{display:grid;gap:8px;margin:12px 0 4px}
+.pipe div{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:700;color:var(--mut)}
+.pipe div i{width:20px;height:20px;border-radius:50%;border:3px solid var(--line);flex:none}
+.pipe div.ok{color:var(--ink)}.pipe div.ok i{background:var(--green);border-color:var(--green)}
+.pipe div span{margin-left:auto;font-size:12px;color:var(--mut)}
+.team{font-size:12px;font-weight:800;color:var(--mut);margin-top:10px}
 .sheet{position:absolute;inset:0;background:rgba(0,0,0,.5);display:none;align-items:flex-end;z-index:20}
 .sheet.on{display:flex}
 .sheet>div{background:var(--bg);color:var(--ink);width:100%;border-radius:26px 26px 0 0;padding:10px 20px calc(22px + env(safe-area-inset-bottom));animation:slide .3s ease}
@@ -215,19 +230,19 @@ svg{display:block}
 <div class="dev" id="dev">
 
   <section class="scr" id="s-talk">
-    <div class="bar"><span class="rec"><i></i><span id="clock">00:00</span></span><span class="sp"></span><span style="font-weight:700;font-size:14px;color:#8d97a5">Harborline PT</span><button class="info" data-plan aria-label="Plan">i</button></div>
+    <div class="bar"><span class="rec"><i></i><span id="clock">00:00</span></span><span class="sp"></span><span style="font-weight:700;font-size:14px;color:#8d97a5">Intake call · Harborline PT</span><button class="info" data-plan aria-label="Plan">i</button></div>
     <div class="orbw" id="orbw"><div class="orb"></div></div>
     <div class="cap" id="cap"></div>
     <div class="grab">
       <h3><span>Captured</span><span id="ncap"></span></h3>
       <div class="tiles" id="tiles"></div>
-      <button class="go" id="build" style="--c:var(--red)" hidden>Build my system</button>
+      <button class="go" id="build" style="--c:var(--red)" hidden>Write the build plan</button>
       <p class="hint" id="hint">Tap to skip ahead</p>
     </div>
   </section>
 
   <section class="scr" id="s-plan">
-    <div class="bar"><h1>Blueprint</h1><span class="sp"></span><button class="info" data-plan aria-label="Plan">i</button></div>
+    <div class="bar"><h1>Build plan</h1><span class="sp"></span><button class="info" data-plan aria-label="Plan">i</button></div>
     <div class="pad" style="padding-top:0">
       <div class="chips"><span><b>9</b> records</span><span><b>31</b> rules</span><span><b>5</b> roles</span><span><b>4</b> letters</span></div>
       <div class="h2">Patient journey</div>
@@ -237,14 +252,14 @@ svg{display:block}
       <div class="h2">Who sees what</div>
       <div class="roles" id="roles"></div>
       <div class="perm" id="perm"></div>
-      <button class="go" style="--c:var(--blue)" data-tab="app">Go live</button>
+      <button class="go" style="--c:var(--blue)" id="approve">Dana approves · build it</button>
     </div>
   </section>
 
   <section class="scr" id="s-app"></section>
 
   <section class="scr" id="s-chg">
-    <div class="bar"><h1>Changes</h1><span class="sp"></span><button class="info" data-plan aria-label="Plan">i</button></div>
+    <div class="bar"><h1>Requests</h1><span class="sp"></span><button class="info" data-plan aria-label="Plan">i</button></div>
     <div class="pad" style="padding-top:4px;padding-bottom:48px" id="chgbody"></div>
   </section>
   <div id="chg-wrap">
@@ -252,15 +267,16 @@ svg{display:block}
     <form class="composer" id="composer"><input id="ask" value="Hard-stop Atlas past 8 visits in 30 days" placeholder="Ask for a change…" aria-label="Ask for a change"><button class="send" aria-label="Send"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form>
   </div>
 
+  <div class="building" id="building"><div><p class="bk">Studio team · agents building</p><h2>Harborline OS</h2><ul id="blist"></ul><div class="bbar"><i id="bfill"></i></div></div></div>
   <nav class="tb" id="tb"></nav>
 
   <div class="sheet" id="sheet"><div>
     <div class="grip"></div>
-    <h2>Your own software. Live today. Changed on request.</h2>
+    <h2>An AI-powered software contractor.</h2>
     <div class="pl">
-      <div style="--c:var(--red)"><i></i><div><b>Owner-run businesses</b><span>Clinics, distributors, law firms</span></div></div>
-      <div style="--c:var(--blue)"><i></i><div><b>$2k / month</b><span>Changes included · price to test</span></div></div>
-      <div style="--c:var(--amber)"><i></i><div><b>AI writes it, engine proves it</b><span>Every change tested before it's live</span></div></div>
+      <div style="--c:var(--red)"><i></i><div><b>Local businesses, Miami first</b><span>Clinics, distributors, law firms</span></div></div>
+      <div style="--c:var(--blue)"><i></i><div><b>Setup + monthly retainer</b><span>Upkeep and changes included · price to test</span></div></div>
+      <div style="--c:var(--amber)"><i></i><div><b>We talk, agents build</b><span>Every change tested before it ships</span></div></div>
     </div>
     <div class="wk" id="wk"></div>
     <button class="close" id="closeSheet">Back to the app</button>
@@ -287,7 +303,7 @@ const IC = {
   chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
 };
 const svg = (k) => `<svg viewBox="0 0 24 24">${IC[k]}</svg>`;
-const TABS = [['talk', 'Talk', 'var(--red)'], ['plan', 'Blueprint', 'var(--blue)'], ['app', 'App', 'var(--amber)'], ['chg', 'Changes', 'var(--green)']];
+const TABS = [['talk', 'Intake', 'var(--red)'], ['plan', 'Plan', 'var(--blue)'], ['app', 'Their app', 'var(--amber)'], ['chg', 'Requests', 'var(--green)']];
 let tab = 'talk';
 
 /* TALK */
@@ -350,7 +366,14 @@ function drawPlan() {
   const p = ROLES[roleSel][3];
   $('#perm').innerHTML = PERMS.map(([ic, l], i) => `<div class="${p[i] === 0 ? 'off' : p[i] === 2 ? 'half' : ''}">${svg(p[i] === 0 ? 'lock' : ic)}${p[i] === 2 ? 'Own' : p[i] === 3 ? 'Read' : l}</div>`).join('');
 }
+const BUILD = [['Data model', '9 records'], ['Workflows', '4'], ['Rules', '31'], ['Roles + access', '5'], ['Letters', '4'], ['Spreadsheets imported', '213 rows'], ['Tests', '147 pass']];
+function runBuild() {
+  const el = $('#building'); el.classList.add('on'); $('#blist').innerHTML = ''; $('#bfill').style.width = '0';
+  BUILD.forEach(([a, b], i) => setTimeout(() => { $('#blist').insertAdjacentHTML('beforeend', `<li><i>✓</i>${a}<span>${b}</span></li>`); $('#bfill').style.width = ((i + 1) / BUILD.length * 100) + '%'; }, 350 + i * 380));
+  setTimeout(() => { el.classList.remove('on'); go('app'); toast('Live · built from the plan'); }, 350 + BUILD.length * 380 + 700);
+}
 $('#s-plan').addEventListener('click', (e) => {
+  if (e.target.id === 'approve') { runBuild(); return; }
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.n) { const n = NUMS[b.dataset.n]; n.v = Math.max(1, n.v + (+b.dataset.d) * (n.step || 1)); drawPlan(); }
   if (b.dataset.r) { roleSel = +b.dataset.r; drawPlan(); }
@@ -448,14 +471,15 @@ const VERS = [
   { v: 'v4', t: 'Referral log imported', w: 'Rosa · Dec 9' },
   { v: 'v1', t: 'Live from the interview', w: 'Studio · Dec 8' },
 ];
-let cr = 'idle', live = 'v13', fresh = false, asked = '';
+let cr = 'idle', live = 'v13', fresh = false, asked = '', pstep = 0;
+const PIPE = [['Received', 'just now'], ['Spec updated', '1 rule'], ['Built', 'agent'], ['Tested', '32/32'], ['Reviewed', 'Studio']];
 function drawChg() {
   let pv = '';
-  if (cr === 'think') pv = `<div class="pv"><div class="q">${esc(asked)}</div><div class="dots"><i></i><i></i><i></i></div></div>`;
+  if (cr === 'think') pv = `<div class="pv"><div class="q">${esc(asked)}</div><div class="pipe">${PIPE.map((x, i) => `<div class="${i < pstep ? 'ok' : ''}"><i></i>${x[0]}<span>${i < pstep ? x[1] : ''}</span></div>`).join('')}</div><div class="team">Studio team · agents working</div></div>`;
   if (cr === 'preview') pv = `<div class="pv"><div class="q">${esc(asked)}</div>
     <div class="ba"><div><small>Now</small><b>Warn</b></div><span class="arrow">→</span><div class="af"><small>After</small><b>Block</b></div></div>
     <div class="imp"><div class="a"><b>4</b><span>visits hit</span></div><div class="g"><b>32/32</b><span>tests pass</span></div><div class="g"><b>1 tap</b><span>to undo</span></div></div>
-    <div class="two"><button class="btn" id="discard">Discard</button><button class="btn c" id="apply">Apply</button></div></div>`;
+    <div class="two"><button class="btn" id="discard">Not now</button><button class="btn c" id="apply">Approve · go live</button></div><div class="team">Built and tested by Studio · ready for Rosa</div></div>`;
   $('#chgbody').innerHTML = pv + `<div class="h2" style="margin-top:${pv ? 18 : 4}px">History</div><div class="vline">${VERS.map((x, i) => `<div class="vr ${x.v === live ? 'live' : ''} ${x.rb ? 'rb' : ''} ${fresh && i === 0 ? 'new' : ''}"><i></i><div><b>${esc(x.t)}</b><small>${x.v} · ${x.w}</small></div>${x.v === live ? '<span class="lv">LIVE</span>' : ''}${x.v === live && i < VERS.length - 1 ? '' : ''}</div>`).join('')}</div>
     ${live !== 'v1' && !VERS.find((x) => x.v === live).rb ? '<button class="go" style="--c:var(--ink);color:var(--bg);margin-top:12px" data-rb>Undo ' + live + '</button>' : ''}`;
   fresh = false;
@@ -463,7 +487,7 @@ function drawChg() {
 const SUG = ['No-show fee → $60', 'Text reminder 24h before', 'Pelvic intake form'];
 $('#sug').innerHTML = SUG.map((s) => `<button>${s}</button>`).join('');
 $('#sug').onclick = (e) => { if (e.target.tagName === 'BUTTON') $('#ask').value = e.target.textContent; };
-$('#composer').onsubmit = (e) => { e.preventDefault(); asked = $('#ask').value.trim(); if (!asked) return; $('#ask').value = ''; cr = 'think'; drawChg(); setTimeout(() => { cr = 'preview'; drawChg(); }, 1100); };
+$('#composer').onsubmit = (e) => { e.preventDefault(); asked = $('#ask').value.trim(); if (!asked) return; $('#ask').value = ''; cr = 'think'; pstep = 0; drawChg(); const iv = setInterval(() => { pstep++; drawChg(); if (pstep >= PIPE.length) { clearInterval(iv); setTimeout(() => { cr = 'preview'; drawChg(); }, 500); } }, 450); };
 $('#chgbody').addEventListener('click', (e) => {
   if (e.target.id === 'apply') { VERS.unshift({ v: 'v' + (+VERS[0].v.slice(1) + 1), t: asked.length > 34 ? asked.slice(0, 33) + '…' : asked, w: 'Rosa · now' }); live = VERS[0].v; cr = 'idle'; fresh = true; drawChg(); toast(`${live} is live`); }
   if (e.target.id === 'discard') { cr = 'idle'; drawChg(); }
@@ -472,7 +496,7 @@ $('#chgbody').addEventListener('click', (e) => {
 
 /* shell */
 $('#tb').innerHTML = TABS.map(([id, l, c]) => `<button data-tab="${id}" style="--c:${c}">${svg(id)}${l}</button>`).join('');
-$('#wk').innerHTML = ['Data', 'Engine', 'UI', 'Changes', '3 live', 'Demo', 'Polish'].map((d, i) => `<div class="${i === 0 ? 'd' : ''}">D${i + 1}<br>${d}</div>`).join('');
+$('#wk').innerHTML = ['Intake', 'Engine', 'UI', 'Changes', '3 live', 'Demo', 'Polish'].map((d, i) => `<div class="${i === 0 ? 'd' : ''}">D${i + 1}<br>${d}</div>`).join('');
 const H2T = { talk: 'talk', blueprint: 'plan', app: 'app', changes: 'chg' };
 const T2H = { talk: 'talk', plan: 'blueprint', app: 'app', chg: 'changes' };
 function go(t) {
