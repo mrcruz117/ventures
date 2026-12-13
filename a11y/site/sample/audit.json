@@ -1,6 +1,6 @@
 {
   "startUrl": "https://ledgerly.example/",
-  "testedAt": "2026-12-13T05:20:42.537Z",
+  "testedAt": "2026-12-13T05:26:07.125Z",
   "tools": {
     "chromium": "157.0.8103.78",
     "axe": "4.14.1",
@@ -12,27 +12,27 @@
     {
       "url": "https://ledgerly.example/",
       "title": "Ledgerly",
-      "ms": 9508
+      "ms": 9491
     },
     {
       "url": "https://ledgerly.example/settings.html",
       "title": "Ledgerly",
-      "ms": 8380
+      "ms": 8387
     },
     {
       "url": "https://ledgerly.example/index.html",
       "title": "Ledgerly",
-      "ms": 8940
+      "ms": 8917
     },
     {
       "url": "https://ledgerly.example/invoices.html",
       "title": "Ledgerly",
-      "ms": 8906
+      "ms": 8890
     },
     {
       "url": "https://ledgerly.example/customers.html",
       "title": "Ledgerly",
-      "ms": 8012
+      "ms": 7993
     }
   ],
   "criteria": [
@@ -1621,7 +1621,7 @@
       "name": "Page Titled",
       "level": "A",
       "method": "axe-core document-title rule",
-      "status": "No failures found",
+      "status": "Needs review",
       "fails": [],
       "passes": [
         {
@@ -1665,7 +1665,15 @@
           "url": "https://ledgerly.example/customers.html"
         }
       ],
-      "reviews": []
+      "reviews": [
+        {
+          "c": "2.4.2",
+          "outcome": "review",
+          "what": "5 different pages share the title \"Ledgerly\". Each page’s title should say what that page is.",
+          "url": "https://ledgerly.example/",
+          "detail": "https://ledgerly.example/ · https://ledgerly.example/settings.html · https://ledgerly.example/index.html · https://ledgerly.example/invoices.html · https://ledgerly.example/customers.html"
+        }
+      ]
     },
     {
       "id": "2.4.3",
@@ -5825,6 +5833,13 @@
       "outcome": "na",
       "what": "No sign-in on any page tested.",
       "url": "https://ledgerly.example/customers.html"
+    },
+    {
+      "c": "2.4.2",
+      "outcome": "review",
+      "what": "5 different pages share the title \"Ledgerly\". Each page’s title should say what that page is.",
+      "url": "https://ledgerly.example/",
+      "detail": "https://ledgerly.example/ · https://ledgerly.example/settings.html · https://ledgerly.example/index.html · https://ledgerly.example/invoices.html · https://ledgerly.example/customers.html"
     },
     {
       "c": "2.4.5",

@@ -39,7 +39,9 @@ export async function nonTextContrastCheck(page) {
   });
   if (!res.checked) return [];
   if (!res.bad.length) return [f('1.4.11', 'pass', `All ${res.checked} form fields have a boundary with at least 3:1 contrast against the page.`)];
-  return res.bad.map((b) => f('1.4.11', 'fail', `The ${b.name ? `"${b.name}" ` : ''}${b.tag} field’s boundary is hard to see (${b.ratio === 'no border' ? 'no border or fill' : `border ${b.border} on ${b.bg} is ${b.ratio}:1`}; needs 3:1).`, { where: b.selector }));
+  return res.bad.map((b) => b.ratio === 'no border'
+    ? f('1.4.11', 'review', `The ${b.name ? `"${b.name}" ` : ''}${b.tag} field has no visible border or fill. That can be acceptable if its label and layout make it obvious where to type; confirm users can find it.`, { where: b.selector })
+    : f('1.4.11', 'fail', `The ${b.name ? `"${b.name}" ` : ''}${b.tag} field’s boundary is hard to see (border ${b.border} on ${b.bg} is ${b.ratio}:1; needs 3:1).`, { where: b.selector }));
 }
 
 export async function labelInNameCheck(page) {

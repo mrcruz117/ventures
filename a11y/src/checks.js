@@ -455,6 +455,11 @@ export function siteFindings(pages) {
     if (!inconsistent.length) out.push(f('3.2.4', 'pass', 'Links to the same destination are named consistently across pages.'));
   }
   if (pages.length >= 2) {
+    const byTitle = new Map();
+    for (const p of pages) { const t = (p.title || '').trim().toLowerCase(); if (!t) continue; if (!byTitle.has(t)) byTitle.set(t, []); byTitle.get(t).push(p); }
+    const dupes = [...byTitle.values()].filter((g) => g.length > 1);
+    for (const g of dupes.slice(0, 3)) out.push(f('2.4.2', 'review', `${g.length} different pages share the title "${g[0].title.trim()}". Each page’s title should say what that page is.`, { url: g[0].url, detail: g.map((p) => p.url).join(' · ') }));
+    if (!dupes.length && byTitle.size >= 2) out.push(f('2.4.2', 'pass', `All ${pages.length} pages have different titles.`));
     const withNav = pages.filter((p) => p.facts.navLinks.length >= 3).length;
     out.push(withNav >= pages.length / 2 ? f('2.4.5', 'review', 'Site navigation is present on most pages; confirm there is a second way to find pages (search, sitemap or links).') : f('2.4.5', 'review', 'Confirm there is more than one way to find each page (navigation, search or sitemap).'));
   }
@@ -467,7 +472,7 @@ export async function shortcutCheck(page) {
   for (const k of ['j', 's', '/', '?', 'k']) await page.keyboard.press(k);
   await page.waitForTimeout(150);
   const after = await page.evaluate(() => ({ html: document.body.innerHTML.length, url: location.href, focus: document.activeElement?.tagName }));
-  if (after.url !== before.url) { await page.goBack().catch(() => {}); return [f('2.1.4', 'fail', 'Pressing a single letter key (no modifier) navigated away. Speech-input users trigger these by accident.')]; }
+  if (after.url !== before.url) { await page.goBack().catch(() => {}); return [f('2.1.4', 'review', 'Pressing a single letter key (no modifier) navigated to another page. Unless this shortcut can be turned off or remapped, it fails: speech-input users trigger these by accident.', { detail: `Went to ${after.url}` })]; }
   if (Math.abs(after.html - before.html) > 50 || after.focus !== before.focus) return [f('2.1.4', 'review', 'Pressing single letter keys changed the page; check any single-key shortcuts can be turned off or remapped.')];
   return [f('2.1.4', 'pass', 'Single letter keys do nothing on their own.')];
 }

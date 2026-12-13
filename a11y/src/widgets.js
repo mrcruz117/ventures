@@ -46,7 +46,7 @@ export async function widgetCheck(page) {
         shownCount: shown.length,
         shownText: shown.map((s) => a.text(s.innerText)).join(' ').slice(0, 60),
         expandedAfter: trig?.getAttribute('aria-expanded'),
-        dialog: dialog ? { selector: a.cssPath(dialog), name: a.name(dialog), role: dialog.getAttribute('role') || dialog.tagName.toLowerCase(), modal: dialog.getAttribute('aria-modal') === 'true' || dialog.matches('dialog:modal'), focusInside: dialog.contains(document.activeElement) } : null,
+        dialog: dialog ? { selector: a.cssPath(dialog), name: a.name(dialog), role: dialog.getAttribute('role') || dialog.tagName.toLowerCase(), modal: dialog.getAttribute('aria-modal') === 'true' || dialog.matches('dialog:modal') || (() => { for (let e = dialog; e && e !== document.body; e = e.parentElement) { const st = getComputedStyle(e), rr = e.getBoundingClientRect(); if (st.position === 'fixed' && (rr.width >= innerWidth * 0.9 && rr.height >= innerHeight * 0.9 || (e === dialog && rr.width > innerWidth * 0.3 && !e.matches('[role=dialog]:not([aria-modal=true]),dialog:not(:modal)')))) return true; } return [...document.querySelectorAll('body *')].some((e) => e !== dialog && !e.contains(dialog) && getComputedStyle(e).position === 'fixed' && a.visible(e) && e.getBoundingClientRect().width >= innerWidth * 0.9 && e.getBoundingClientRect().height >= innerHeight * 0.9 && /backdrop|overlay|scrim|mask/i.test(e.className + ' ' + e.id)); })(), focusInside: dialog.contains(document.activeElement) } : null,
       };
     }, t.selector);
     if (!r.shownCount) {
@@ -65,7 +65,7 @@ export async function widgetCheck(page) {
       else out.push(f('2.4.3', 'pass', `Opening the ${label} dialog moves focus into it.`));
       if (!d.name) out.push(f('4.1.2', 'fail', `The ${label} dialog has no accessible name; give it aria-labelledby pointing at its heading.`, { where: d.selector, rule: 'dialog-name' }));
       if (!['dialog', 'alertdialog'].includes(d.role)) out.push(f('4.1.2', 'fail', `The ${label} popup looks and behaves like a dialog but has no dialog role, so screen readers don't announce it.`, { where: d.selector, rule: 'dialog-role' }));
-      if (d.focusInside || d.modal) {
+      if (d.modal && d.focusInside) {
         let escaped = false;
         for (let i = 0; i < 25; i++) {
           await page.keyboard.press('Tab');

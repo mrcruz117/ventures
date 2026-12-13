@@ -1,0 +1,10 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Non-modal</title><style>#help{border:1px solid #333;padding:8px;margin-top:8px;max-width:300px}</style></head><body><main><h1>Help panel</h1>
+<button id="t" aria-haspopup="dialog" aria-expanded="false" aria-controls="help">Open help</button>
+<div id="help" role="dialog" aria-labelledby="hh" hidden><h2 id="hh">Help</h2><p>Tips go here.</p><button id="c">Close</button></div>
+<p><a href="index.html">Back</a></p>
+</main><script>
+const t=document.getElementById('t'),h=document.getElementById('help');
+t.onclick=()=>{h.hidden=false;t.setAttribute('aria-expanded','true');document.getElementById('c').focus();};
+document.getElementById('c').onclick=()=>{h.hidden=true;t.setAttribute('aria-expanded','false');t.focus();};
+document.addEventListener('keydown',(e)=>{if(e.key==='Escape'&&!h.hidden){h.hidden=true;t.setAttribute('aria-expanded','false');t.focus();}});
+</script></body></html>

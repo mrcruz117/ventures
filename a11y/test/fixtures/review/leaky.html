@@ -1,0 +1,10 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Leaky modal</title><style>.ov{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center}.ov[hidden]{display:none}.box{background:#fff;padding:16px;width:320px}</style></head><body><main><h1>Leaky modal</h1>
+<button id="t" aria-haspopup="dialog">Share draft</button><a href="index.html">Back</a>
+<div class="ov" id="ov" hidden><div class="box" role="dialog" aria-modal="true" aria-labelledby="h"><h2 id="h">Share this draft</h2><button id="ok">Copy link</button> <button id="no">Cancel</button></div></div>
+</main><script>
+const ov=document.getElementById('ov');
+document.getElementById('t').onclick=()=>{ov.hidden=false;document.getElementById('ok').focus();};
+const close=()=>{ov.hidden=true;document.getElementById('t').focus();};
+document.getElementById('no').onclick=close;
+document.addEventListener('keydown',(e)=>{if(e.key==='Escape'&&!ov.hidden)close();});
+</script></body></html>

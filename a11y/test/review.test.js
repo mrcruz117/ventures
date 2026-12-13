@@ -11,7 +11,7 @@ import { audit } from '../src/audit.js';
 const root = join(dirname(fileURLToPath(import.meta.url)), 'fixtures', 'review');
 let server, base;
 const results = {};
-const PAGES = ['trap', 'flash', 'shortcut', 'drag', 'reactroot', 'clip', 'customcheck', 'headings', 'media', 'form', 'divbtn', 'orient', 'carousel'];
+const PAGES = ['trap', 'flash', 'shortcut', 'drag', 'reactroot', 'clip', 'customcheck', 'headings', 'media', 'form', 'divbtn', 'orient', 'carousel', 'nonmodal', 'leaky'];
 
 before(async () => {
   server = createServer(async (req, res) => {
@@ -51,3 +51,10 @@ test('a focusable div with only a click handler fails 2.1.1', () => failing('div
 test('a page rotated to landscape in portrait fails 1.3.4', () => failing('orient', '1.3.4'));
 test('an auto-advancing text carousel needs review for 2.2.2', () => notSupports('carousel', '2.2.2'));
 test('2.4.2 is never "Supports" from a title merely existing', () => assert.notEqual(st('headings', '2.4.2'), 'Supports'));
+test('tabbing out of a non-modal dialog is not a 2.4.3 failure', () => {
+  const fails = results.nonmodal.findings.filter((f) => f.rule === 'dialog-focus-escape');
+  assert.equal(fails.length, 0, JSON.stringify(fails));
+});
+test('tabbing out of an open modal dialog fails 2.4.3', () => {
+  assert.ok(results.leaky.findings.some((f) => f.rule === 'dialog-focus-escape'), JSON.stringify(results.leaky.findings.filter((f) => f.c === '2.4.3')));
+});
