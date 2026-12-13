@@ -119,3 +119,4 @@ figcaption { color: var(--muted); font-size: .9rem; margin-top: 8px; }
   .stat span { font-size: .75rem; line-height: 1.2; display: block; }
 }
 [data-lang][aria-pressed="true"] { border-color: var(--brand); color: var(--brand); font-weight: 700; }
+main.wrap.narrow { padding-top: 24px; }

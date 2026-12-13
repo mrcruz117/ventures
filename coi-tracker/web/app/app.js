@@ -123,7 +123,7 @@ async function loadVendors() {
   if (me.isDemo) {
     $('#sampleBar').innerHTML = `<p class="warn-box"><strong>This is a demo.</strong> Click around: open a vendor, draft a renewal email, try the chase list or upload a certificate PDF. Demo data is deleted after 24 hours. <a class="btn small" href="#" id="demoSignup">Create your free account</a></p>`;
     $('#demoSignup').onclick = async e => { e.preventDefault(); await api('/api/logout', { method: 'POST' }); location.href = '/app/'; };
-  } else $('#sampleBar').innerHTML = samples ? `<p class="warn-box">You're looking at ${samples} sample vendors (they don't count toward your plan). Try opening one, drafting a renewal email or the chase list. <button class="btn small ghost" id="clearSample">Remove sample data</button></p>` : '';
+  } else $('#sampleBar').innerHTML = samples ? `<p class="warn-box">You're looking at ${samples} sample vendors (they don't count toward your plan). Try opening one, drafting a renewal email or the chase list. ${me.role === 'member' ? '' : '<button class="btn small ghost" id="clearSample">Remove sample data</button>'}</p>` : '';
   if ($('#clearSample')) $('#clearSample').onclick = async () => { await api('/api/sample', { method: 'DELETE' }); await loadVendors(); };
   const lim = d.limits.vendors;
   $('#planInfo').dataset.plan = lim != null ? `${me.isDemo ? 'Demo' : 'Free plan'}: ${total - vendors.filter(v => v.is_sample).length} of ${lim} vendors` : '';
