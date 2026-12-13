@@ -1,0 +1,235 @@
+import { parseDocument } from 'htmlparser2';
+import { selectAll, selectOne } from 'css-select';
+import { readFileSync, writeFileSync, readdirSync, statSync, mkdirSync, cpSync, existsSync } from 'node:fs';
+import { join, relative, extname, dirname, posix } from 'node:path';
+import { contrastColors } from './fixes.js';
+
+const FOCUS_CSS = `
+/* tabstop: visible keyboard focus (WCAG 2.4.7) */
+:focus-visible{outline:2px solid #1d4ed8!important;outline-offset:2px!important;box-shadow:0 0 0 4px #fff!important}
+`;
+const RESET_CSS = `
+/* tabstop: neutral styles for elements converted to real links and buttons (WCAG 2.1.1) */
+@layer tabstop-reset{button.tabstop-btn{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;text-align:inherit;cursor:pointer;width:auto}a.tabstop-link{display:block;color:inherit;text-decoration:none}}
+`;
+const AUTOCOMPLETE = [
+  [/e-?mail/i, 'email'], [/phone|mobile|tel\b/i, 'tel'], [/zip|postal|post ?code/i, 'postal-code'], [/first name|given name/i, 'given-name'],
+  [/last name|surname|family name/i, 'family-name'], [/\bcity\b/i, 'address-level2'], [/\bstate\b|province|region/i, 'address-level1'],
+  [/address|street/i, 'street-address'], [/country/i, 'country-name'], [/organi[sz]ation|company/i, 'organization'], [/full name|your name|^name$/i, 'name'],
+];
+
+function htmlFiles(dir) {
+  const out = [];
+  for (const n of readdirSync(dir)) {
+    const p = join(dir, n);
+    if (statSync(p).isDirectory()) { if (!/^(node_modules|\.git)$/.test(n)) out.push(...htmlFiles(p)); } else if (/\.html?$/i.test(n)) out.push(p);
+  }
+  return out;
+}
+
+function fileFor(root, url) {
+  let p;
+  try { p = decodeURIComponent(new URL(url).pathname); } catch { return null; }
+  if (p.endsWith('/')) p += 'index.html';
+  const f = join(root, p);
+  if (existsSync(f) && statSync(f).isFile()) return f;
+  if (existsSync(f + '.html')) return f + '.html';
+  return null;
+}
+
+function startTagEnd(src, start) {
+  let q = null;
+  for (let i = start; i < src.length; i++) {
+    const c = src[i];
+    if (q) { if (c === q) q = null; } else if (c === '"' || c === "'") q = c; else if (c === '>') return i;
+  }
+  return -1;
+}
+
+class Doc {
+  constructor(file) {
+    this.file = file;
+    this.src = readFileSync(file, 'utf8');
+    this.dom = parseDocument(this.src, { withStartIndices: true, withEndIndices: true });
+    this.edits = [];
+  }
+  find(sel) { try { return selectAll(sel, this.dom); } catch { return []; } }
+  one(sel) { try { return selectOne(sel, this.dom); } catch { return null; } }
+  tag(el) { const end = startTagEnd(this.src, el.startIndex); return { start: el.startIndex, end, text: this.src.slice(el.startIndex, end + 1) }; }
+  setAttr(el, name, value) {
+    const t = this.tag(el);
+    const esc = String(value).replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+    const re = new RegExp(`(\\s${name}\\s*=\\s*)("[^"]*"|'[^']*'|[^\\s>]+)`, 'i');
+    if (re.test(t.text)) {
+      const m = t.text.match(re);
+      const at = t.start + m.index + m[1].length;
+      this.edits.push({ at, del: m[2].length, ins: `"${esc}"` });
+    } else {
+      const close = t.text.endsWith('/>') ? t.end - 1 : t.end;
+      this.edits.push({ at: close, del: 0, ins: ` ${name}="${esc}"` });
+    }
+  }
+  rename(el, to, extraAttrs = '') {
+    const from = el.name;
+    this.edits.push({ at: el.startIndex + 1, del: from.length, ins: to + extraAttrs });
+    const closeLen = from.length + 3;
+    const endTag = this.src.slice(el.endIndex - closeLen + 1, el.endIndex + 1);
+    if (endTag.toLowerCase() === `</${from}>`) this.edits.push({ at: el.endIndex - closeLen + 1, del: closeLen, ins: `</${to}>` });
+  }
+  insertBefore(el, text) { this.edits.push({ at: el.startIndex, del: 0, ins: text }); }
+  save() {
+    if (!this.edits.length) return false;
+    const seen = new Set();
+    const edits = this.edits.filter((e) => { const k = `${e.at}|${e.del}|${e.ins}`; if (seen.has(k)) return false; seen.add(k); return true; }).sort((a, b) => b.at - a.at || b.del - a.del);
+    let s = this.src;
+    for (const e of edits) s = s.slice(0, e.at) + e.ins + s.slice(e.at + e.del);
+    writeFileSync(this.file, s);
+    return true;
+  }
+}
+
+const attr = (el, n) => el.attribs?.[n];
+const textOf = (el) => (el.children || []).map((c) => (c.type === 'text' ? c.data : textOf(c))).join('').replace(/\s+/g, ' ').trim();
+const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 30) || 'field';
+
+export function autofix(audit, srcDir, outDir) {
+  mkdirSync(outDir, { recursive: true });
+  if (srcDir !== outDir) cpSync(srcDir, outDir, { recursive: true });
+  const docs = new Map();
+  const doc = (f) => { if (!docs.has(f)) docs.set(f, new Doc(f)); return docs.get(f); };
+  const applied = [];
+  const left = [];
+  const css = new Set();
+  const cssEdits = [];
+  const did = (f, what, file, n = 1) => applied.push({ c: f.c, rule: f.rule, what, file: relative(outDir, file), count: n });
+  const fails = audit.findings.filter((f) => f.outcome === 'fail');
+  const files = htmlFiles(outDir);
+  const handled = new Set();
+
+  const stylesheet = (d) => {
+    const link = d.find('link[rel~=stylesheet][href]').find((l) => !/^(https?:)?\/\//.test(attr(l, 'href')));
+    if (!link) return null;
+    const p = join(dirname(d.file), attr(link, 'href').split(/[?#]/)[0]);
+    return existsSync(p) ? p : null;
+  };
+
+  for (const f of fails) {
+    const file = fileFor(outDir, f.url);
+    const key = `${f.c}|${f.rule || ''}|${f.where || ''}|${file}`;
+    if (handled.has(key)) continue;
+    handled.add(key);
+    const d = file && doc(file);
+    const el = d && f.where ? d.one(f.where) : null;
+
+    if (f.rule === 'html-has-lang' || f.rule === 'html-lang-valid') {
+      if (handled.has('lang')) continue; handled.add('lang');
+      for (const fl of files) { const x = doc(fl); const h = x.one('html'); if (h && !attr(h, 'lang')) { x.setAttr(h, 'lang', 'en'); did(f, 'Declared the page language (lang="en")', fl); } }
+      continue;
+    }
+    if (f.rule === 'meta-viewport' || f.rule === 'meta-viewport-large') {
+      if (handled.has('viewport')) continue; handled.add('viewport');
+      for (const fl of files) {
+        const x = doc(fl); const m = x.one('meta[name=viewport]');
+        const c = m && attr(m, 'content');
+        if (c && /maximum-scale|user-scalable\s*=\s*(no|0)/i.test(c)) { x.setAttr(m, 'content', c.split(',').map((p) => p.trim()).filter((p) => !/^(maximum-scale|user-scalable)/i.test(p)).join(', ')); did(f, 'Allowed pinch-zoom (removed maximum-scale and user-scalable=no)', fl); }
+      }
+      continue;
+    }
+    if (f.c === '2.4.7' && !f.rule) {
+      const sheet = d && stylesheet(d);
+      if (sheet && !css.has(`${sheet}|focus`)) { css.add(`${sheet}|focus`); cssEdits.push({ file: sheet, add: FOCUS_CSS }); did(f, 'Added a visible :focus-visible outline for every focusable element', sheet); }
+      else if (!sheet) left.push(f);
+      continue;
+    }
+    if (f.c === '2.1.1' && !f.rule && el && el.name !== 'a' && el.name !== 'button') {
+      const href = attr(el, 'data-href') || attr(el, 'data-url') || attr(el, 'routerlink');
+      const sheet = stylesheet(d);
+      if (sheet && !css.has(`${sheet}|reset`)) { css.add(`${sheet}|reset`); cssEdits.push({ file: sheet, add: RESET_CSS, prepend: true }); }
+      const cls = attr(el, 'class');
+      if (href) {
+        d.rename(el, 'a', ` href="${href}"`);
+        d.setAttr(el, 'class', `${cls ? cls + ' ' : ''}tabstop-link`);
+        did(f, `Turned the clickable <${el.name}> "${textOf(el).slice(0, 30)}" into a real link`, file);
+      } else {
+        d.rename(el, 'button', ' type="button"');
+        d.setAttr(el, 'class', `${cls ? cls + ' ' : ''}tabstop-btn`);
+        did(f, `Turned the clickable <${el.name}> "${textOf(el).slice(0, 30)}" into a real button`, file);
+      }
+      continue;
+    }
+    if (f.c === '4.1.3' && !f.rule && el) {
+      d.setAttr(el, 'role', 'status');
+      did(f, `Made "${textOf(el).slice(0, 30)}" a live region (role="status") so screen readers announce it`, file);
+      continue;
+    }
+    if ((f.c === '3.3.2' || f.c === '1.3.5') && !f.rule && el && el.name === 'input') {
+      const ph = attr(el, 'placeholder') || '';
+      if (f.c === '1.3.5') {
+        const hit = AUTOCOMPLETE.find(([re]) => re.test(`${ph} ${attr(el, 'name') || ''} ${attr(el, 'id') || ''} ${attr(el, 'type') || ''}`));
+        if (hit && !attr(el, 'autocomplete')) { d.setAttr(el, 'autocomplete', hit[1]); did(f, `Added autocomplete="${hit[1]}" to "${ph || attr(el, 'name')}"`, file); continue; }
+        left.push(f); continue;
+      }
+      const search = attr(el, 'type') === 'search' || /search|find/i.test(`${ph} ${attr(el, 'name') || ''}`);
+      if (search) {
+        if (!attr(el, 'aria-label')) d.setAttr(el, 'aria-label', ph.replace(/[….]+$/, ''));
+        if (attr(el, 'type') !== 'search') d.setAttr(el, 'type', 'search');
+        did(f, `Named the search field "${ph}" (aria-label, type="search"); a person should confirm the search icon makes its purpose clear`, file);
+        continue;
+      }
+      const id = attr(el, 'id') || `f-${slug(ph)}`;
+      if (!attr(el, 'id')) d.setAttr(el, 'id', id);
+      const model = d.find('label').find((l) => !(attr(l, 'class') || '').includes('tabstop-label') && textOf(l));
+      const look = model ? ['class', 'style'].filter((k) => attr(model, k)).map((k) => ` ${k}="${attr(model, k).replace(/"/g, '&quot;')}"`).join('') : '';
+      d.insertBefore(el, `<label for="${id}"${look || ' class="tabstop-label"'}>${ph.replace(/[<&]/g, '')}</label>`);
+      const sheet = stylesheet(d);
+      if (sheet && !css.has(`${sheet}|label`)) { css.add(`${sheet}|label`); cssEdits.push({ file: sheet, add: '\n/* tabstop: visible field labels (WCAG 3.3.2) */\n.tabstop-label{display:block;font-size:.875em;font-weight:600;margin:0 0 4px}\n' }); }
+      did(f, `Added a visible label "${ph}" to a field that only had placeholder text`, file);
+      continue;
+    }
+    if (f.rule === 'color-contrast') {
+      const c = contrastColors(f.detail);
+      const sheet = d && stylesheet(d);
+      if (c && sheet) { cssEdits.push({ file: sheet, contrast: c, f }); continue; }
+      left.push(f); continue;
+    }
+    left.push(f);
+  }
+
+  const cssFiles = new Map();
+  const recolored = new Set();
+  const load = (f) => { if (!cssFiles.has(f)) cssFiles.set(f, readFileSync(f, 'utf8')); return cssFiles.get(f); };
+  const colorRe = (hex) => new RegExp(`${hex}(?![0-9a-f])`, 'gi');
+  const recolor = (from, to, f, label) => {
+    if (recolored.has(from.toLowerCase())) return true;
+    if (/^#(fff|ffffff|000|000000)$/i.test(from)) return false;
+    const targets = [...new Set([...cssEdits.filter((e) => e.file).map((e) => e.file), ...files])];
+    let n = 0;
+    for (const t of targets) {
+      const body = load(t);
+      const re = t.endsWith('.css') ? colorRe(from) : new RegExp(`(style="[^"]*)${from}(?![0-9a-f])`, 'gi');
+      const hits = (body.match(re) || []).length;
+      if (!hits) continue;
+      n += hits;
+      cssFiles.set(t, t.endsWith('.css') ? body.replace(re, to) : body.replace(re, `$1${to}`));
+    }
+    if (!n) return false;
+    recolored.add(from.toLowerCase());
+    did(f, `${label} ${from} → ${to} so text meets the contrast minimum (${n} place${n > 1 ? 's' : ''})`, targets[0]);
+    return true;
+  };
+  for (const d of docs.values()) d.save();
+  docs.clear();
+  for (const e of cssEdits) {
+    if (e.add) { const s = load(e.file); cssFiles.set(e.file, e.prepend ? e.add.trimStart() + s : s + e.add); }
+  }
+  for (const e of cssEdits.filter((x) => x.contrast)) {
+    const c = e.contrast;
+    const ok = (c.newFg && recolor(c.fg, c.newFg, e.f, 'Changed text colour')) || (c.newBg && recolor(c.bg, c.newBg, e.f, 'Changed background colour'));
+    if (!ok) left.push(e.f);
+  }
+  for (const [f, s] of cssFiles) writeFileSync(f, s);
+  for (const d of docs.values()) d.save();
+  const merged = [];
+  for (const a of applied) { const m = merged.find((x) => x.what === a.what && x.file === a.file); if (m) m.count += a.count; else merged.push({ ...a }); }
+  return { applied: merged, left };
+}

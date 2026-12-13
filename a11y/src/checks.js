@@ -42,7 +42,7 @@ export async function axeCheck(page, ctx = {}) {
   const map = (rule) => [...new Set(rule.tags.map(criterionFromAxeTag).filter(Boolean))];
   for (const v of res.violations) {
     for (const c of map(v)) {
-      for (const [i, n] of v.nodes.slice(0, 5).entries()) {
+      for (const [i, n] of v.nodes.slice(0, 25).entries()) {
         let pic;
         if (i < 2 && n.target.length === 1 && ctx.shots && !/^(html|body|head|meta|title)\b/i.test(n.target[0])) {
           const rect = await page.evaluate((sel) => { const e = document.querySelector(sel); if (!e || !window.__a11y.visible(e)) return null; e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return { x: r.x + scrollX, y: r.y + scrollY, w: r.width, h: r.height }; }, n.target[0]).catch(() => null);
@@ -219,7 +219,7 @@ export async function keyboardCheck(page, ctx) {
   const handlers = await clickHandlers(page, candidates.map((p) => p.selector));
   const unreachable = candidates.filter((p, i) => handlers[i] !== 'none');
   for (const [i, p] of unreachable.entries()) if (handlers[candidates.indexOf(p)] === 'delegated' && i < 6) out.push(f('2.1.1', 'review', `${p.tag}${p.name ? ` "${p.name}"` : ''} looks clickable and isn't keyboard-reachable, but its click handler is on a parent. Confirm whether it does anything.`, { where: p.selector }));
-  for (const p of unreachable.filter((p) => handlers[candidates.indexOf(p)] === 'own').slice(0, 6)) out.push(f('2.1.1', 'fail', `Clickable ${p.tag}${p.role ? ` (role ${p.role})` : ''}${p.name ? ` "${p.name}"` : ''} can't be reached with the keyboard.`, { where: p.selector, shot: await shot(page, ctx, p.rect, 'kbd', `kbd|${p.selector}`) }));
+  for (const p of unreachable.filter((p) => handlers[candidates.indexOf(p)] === 'own').slice(0, 30)) out.push(f('2.1.1', 'fail', `Clickable ${p.tag}${p.role ? ` (role ${p.role})` : ''}${p.name ? ` "${p.name}"` : ''} can't be reached with the keyboard.`, { where: p.selector, shot: await shot(page, ctx, p.rect, 'kbd', `kbd|${p.selector}`) }));
   if (seen.length && !unreachable.some((p) => handlers[candidates.indexOf(p)] === 'own')) out.push(f('2.1.1', 'pass', 'Every clickable element found is reachable by keyboard.'));
 
   const first = seen.slice(0, 3);

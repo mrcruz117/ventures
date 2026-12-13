@@ -102,6 +102,14 @@ function shift(color, other, need) {
   return null;
 }
 
+export function contrastColors(detail = '') {
+  const m = (detail || '').match(/contrast of ([\d.]+) \(foreground color: (#[0-9a-f]{3,6}), background color: (#[0-9a-f]{3,6}).*?Expected contrast ratio of ([\d.]+):1/i);
+  if (!m) return null;
+  const [, have, fg, bg, need] = m;
+  const n = Number(need) + 0.05;
+  return { have: Number(have), need: Number(need), fg, bg, newFg: shift(fg, bg, n), newBg: shift(bg, fg, n) };
+}
+
 export function contrastFix(detail = '') {
   const m = detail.match(/contrast of ([\d.]+) \(foreground color: (#[0-9a-f]{3,6}), background color: (#[0-9a-f]{3,6}).*?Expected contrast ratio of ([\d.]+):1/i);
   if (!m) return '';
