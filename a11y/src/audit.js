@@ -3,6 +3,7 @@ import { mkdirSync, readdirSync, rmSync } from 'node:fs';
 import { CRITERIA } from './wcag.js';
 import { HELPERS } from './inpage.js';
 import { axeCheck, keyboardCheck, bypassCheck, reflowCheck, textSpacingCheck, orientationCheck, pageFacts, factFindings, siteFindings, shortcutCheck } from './checks.js';
+import { widgetCheck } from './widgets.js';
 import { nonTextContrastCheck, labelInNameCheck, gestureCheck, hoverCheck, flashFinding } from './more.js';
 
 const require = createRequire(import.meta.url);
@@ -21,7 +22,7 @@ export const METHOD = {
   '2.1.4': 'Pressed single letter keys with no modifier and watched for actions',
   '2.4.1': 'Looked for a skip link and activated it to confirm it moves focus',
   '2.4.2': 'axe-core document-title rule',
-  '2.4.3': 'Compared the keyboard focus order with the visual layout',
+  '2.4.3': 'Compared the keyboard focus order with the visual layout, and opened each dialog by keyboard to check focus moves in, stays in, and returns on close',
   '2.4.7': 'Compared every keyboard stop’s focused and unfocused styles',
   '2.4.11': 'Checked whether each focused element is fully covered by other content',
   '2.5.8': 'axe-core target-size rule',
@@ -29,7 +30,7 @@ export const METHOD = {
   '3.2.1': 'Watched for navigation or new windows while moving focus',
   '3.2.3': 'Compared navigation link order across crawled pages',
   '3.2.4': 'Compared names of links to the same destination across pages',
-  '4.1.2': 'axe-core name, role and value rules on all controls',
+  '4.1.2': 'axe-core name, role and value rules on all controls, plus opening each menu, disclosure and dialog by keyboard to check its state and role are announced',
   '1.4.11': 'Measured the contrast of every form field’s border or fill against the page',
   '1.4.13': 'Hovered menus, tooltips and described controls, then pressed Escape and moved onto the revealed content',
   '2.3.1': 'Looked for video, animation, canvas and animated images that could flash',
@@ -57,6 +58,12 @@ export function verdict(findings, id) {
   return { status: 'Not evaluated', fails, passes, reviews };
 }
 
+const loginFormVisible = (page) => page.evaluate(() => [...document.querySelectorAll('input[type=password]')].some((pw) => {
+  if (!window.__a11y.visible(pw) || pw.autocomplete === 'new-password') return false;
+  const box = pw.form || pw.parentElement?.parentElement?.parentElement;
+  return !!box && [...box.querySelectorAll('input[type=email],input[type=text],input[autocomplete=username],input:not([type])')].some((u) => window.__a11y.visible(u));
+}));
+
 export async function login(context, { url, user, pass }, log = () => {}) {
   const page = await context.newPage();
   try {
@@ -76,8 +83,8 @@ export async function login(context, { url, user, pass }, log = () => {}) {
     if (await submit.count()) await submit.click(); else await pw.press('Enter');
     await Promise.race([page.waitForURL((u) => u.href !== before, { timeout: 15000 }), page.locator('input[type=password]:visible').first().waitFor({ state: 'detached', timeout: 15000 })]).catch(() => {});
     await page.waitForLoadState('networkidle', { timeout: 10000 }).catch(() => {});
-    const stillLogin = await page.locator('input[type=password]:visible').count();
-    if (stillLogin) throw new Error('still on a page with a password field after submitting');
+    const stillLogin = await loginFormVisible(page);
+    if (stillLogin) throw new Error('still on a login form after submitting');
     log(`Logged in as ${user}`);
   } finally {
     await page.close();
@@ -96,9 +103,10 @@ export async function audit(startUrl, { maxPages = 8, outDir = 'report', shots =
       await login(context, auth, log);
       const check = await context.newPage();
       await check.goto(startUrl, { waitUntil: 'load', timeout: 30000 });
-      const bounced = new URL(check.url()).pathname === new URL(auth.url).pathname || await check.locator('input[type=password]:visible').count();
+      await check.waitForLoadState('networkidle', { timeout: 8000 }).catch(() => {});
+      const bounced = await loginFormVisible(check);
       await check.close();
-      if (bounced) throw new Error(`login did not stick: ${startUrl} still shows a password field or sends you back to the login page`);
+      if (bounced) throw new Error(`login did not stick: ${startUrl} still shows a login form`);
     } catch (e) {
       await browser.close();
       throw new Error(`Could not log in: ${e.message}`);
@@ -119,6 +127,7 @@ export async function audit(startUrl, { maxPages = 8, outDir = 'report', shots =
       try {
         const resp = await page.goto(url, { waitUntil: 'load', timeout: 30000 });
         if (!resp || !resp.ok() || !(resp.headers()['content-type'] || '').includes('html')) { log(`  skipped ${url}: ${resp ? `HTTP ${resp.status()} ${resp.headers()['content-type'] || ''}` : 'no response'}`); await page.close(); continue; }
+        await page.waitForLoadState('networkidle', { timeout: 8000 }).catch(() => {});
         await page.waitForTimeout(300);
         log(`Testing ${url}`);
         ctx.page = {};
@@ -135,6 +144,7 @@ export async function audit(startUrl, { maxPages = 8, outDir = 'report', shots =
         await run('label in name', () => labelInNameCheck(page));
         await run('gestures', () => gestureCheck(page));
         await run('hover', () => hoverCheck(page));
+        await run('widgets', () => widgetCheck(page));
         const facts = await pageFacts(page);
         findings.push(...factFindings(facts), ...flashFinding(facts));
         for (const x of findings) x.url = url;

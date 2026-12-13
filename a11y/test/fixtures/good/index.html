@@ -22,10 +22,16 @@
 <label for="when">Meeting time</label> <input id="when" type="datetime-local">
 <p><button type="button" aria-label="Cancel order">Cancel</button>
 <span class="tw"><button type="button" aria-describedby="tip1">Fees</button><span id="tip1" role="tooltip" class="tip">Charged monthly</span></span></p>
+<p><button type="button" id="filters" aria-expanded="false" aria-controls="panel">Filters</button></p>
+<div id="panel" hidden><label for="st">Status</label> <select id="st"><option>All</option></select></div>
+<p><button type="button" id="invite" aria-haspopup="dialog">Invite</button></p>
+<dialog id="m1" aria-labelledby="m1h"><h2 id="m1h">Invite a teammate</h2><label for="te">Their email</label> <input id="te" type="email"> <button type="button" id="m1close">Close</button></dialog>
 <p><a href="page2.html">See reports</a></p>
 </main>
 <script>
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') document.querySelectorAll('.tw').forEach((t) => t.classList.add('closed')); });
+const fb = document.getElementById('filters'); fb.onclick = () => { const p = document.getElementById('panel'); p.hidden = !p.hidden; fb.setAttribute('aria-expanded', String(!p.hidden)); };
+const dlg = document.getElementById('m1'); document.getElementById('invite').onclick = () => dlg.showModal(); document.getElementById('m1close').onclick = () => dlg.close();
 document.querySelectorAll('.tw').forEach((t) => t.addEventListener('mouseleave', () => t.classList.remove('closed')));
 </script>
 </body></html>

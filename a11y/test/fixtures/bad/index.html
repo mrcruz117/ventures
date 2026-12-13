@@ -7,6 +7,7 @@
  button,a{outline:none}
  .clip{height:20px;overflow:hidden;width:200px}
  .low{color:#bbb;background:#fff}
+ .modal{position:fixed;inset:20% 25%;background:#fff;border:1px solid #999;padding:20px}
  .tip{display:none} .tipwrap:hover + .tip{display:inline}
  .fake{cursor:pointer;background:#06c;color:#fff;padding:8px;display:inline-block}
 </style></head>
@@ -25,10 +26,17 @@
 <button aria-label="Close dialog">Cancel</button>
 <input type="text" aria-label="Search" style="border:1px solid #eee;background:#fff">
 <span class="tipwrap" aria-describedby="tip1" tabindex="0">Fees</span><span id="tip1" class="tip" role="tooltip">Charged monthly</span>
+<button id="filters" data-toggle="panel">Filters</button><div id="panel" hidden><label>Status <select><option>All</option></select></label></div>
+<button id="invite" data-modal="m1">Invite</button>
+<div id="m1" class="modal" hidden><h2>Invite a teammate</h2><label>Their email <input type="email"></label><button id="m1close">Close</button></div>
 <div id="slider" style="width:100px;height:20px;background:#ccc">drag me</div>
 </div>
 <script>
  document.getElementById('t2').addEventListener('keydown', e => { if (e.key === 'Tab' && !e.shiftKey) { e.preventDefault(); document.getElementById('t1').focus(); } });
   const sl = document.getElementById('slider'); sl.addEventListener('mousedown', () => {}); sl.addEventListener('mousemove', () => {});
+  document.getElementById('filters').onclick = () => { const p = document.getElementById('panel'); p.hidden = !p.hidden; };
+  document.getElementById('invite').onclick = () => { document.getElementById('m1').hidden = false; };
+  document.getElementById('m1close').onclick = () => { document.getElementById('m1').hidden = true; document.body.focus(); };
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { document.getElementById('m1').hidden = true; document.activeElement.blur(); } });
 </script>
 </body></html>

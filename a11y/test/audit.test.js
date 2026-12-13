@@ -75,3 +75,13 @@ test('flags a mouse-drag widget for review and passes the page without one', () 
 test('a tooltip that closes on Escape passes', () => {
   assert.ok(good.findings.some((x) => x.c === '1.4.13' && x.outcome === 'pass'));
 });
+
+const said = (r, c, re) => r.findings.some((x) => x.c === c && x.outcome === 'fail' && re.test(x.what));
+test('operates widgets: catches a disclosure with no aria-expanded', () => assert.ok(said(bad, '4.1.2', /Filters.*aria-expanded/)));
+test('operates widgets: catches a dialog that leaves focus behind', () => assert.ok(said(bad, '2.4.3', /Invite.*leaves keyboard focus behind/)));
+test('operates widgets: catches a dialog with no role', () => assert.ok(said(bad, '4.1.2', /Invite.*no dialog role/)));
+test('operates widgets: catches focus dropped on close', () => assert.ok(said(bad, '2.4.3', /Closing the "Invite".*drops focus/)));
+test('a native modal dialog and a proper disclosure pass', () => {
+  assert.ok(good.findings.some((x) => x.c === '2.4.3' && x.outcome === 'pass' && /returns focus/.test(x.what)));
+  assert.ok(good.findings.some((x) => x.c === '4.1.2' && x.outcome === 'pass' && /Filters/.test(x.what)));
+});

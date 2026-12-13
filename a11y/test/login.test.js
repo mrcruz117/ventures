@@ -44,5 +44,5 @@ test('logs in, audits pages behind the login despite a strict CSP, and never fol
 
 test('a wrong password stops the audit with a clear error', async () => {
   const out = mkdtempSync(join(tmpdir(), 'a11y-login-'));
-  await assert.rejects(audit(`${base}/app`, { auth: { url: `${base}/login`, user: 'qa@example.com', pass: 'nope' }, outDir: out, shots: false }), /password field/);
+  await assert.rejects(audit(`${base}/app`, { auth: { url: `${base}/login`, user: 'qa@example.com', pass: 'nope' }, outDir: out, shots: false }), /login form/);
 });
