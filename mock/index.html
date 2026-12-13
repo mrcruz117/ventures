@@ -2,445 +2,450 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Studio plan and mock</title>
-<meta name="claude:search" content="A one-screen product plan and a clickable phone mock for Studio, a service that turns a conversation with a business owner into a working custom system the same day. Tap through the interview, the readable spec, the live system and a change request with preview and rollback. Styled like a transit map with a coloured line linking each stage.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Studio</title>
+<meta name="claude:search" content="A clickable phone app mock for Studio, which turns a conversation with a business owner into a working custom system. Four tabs: a live interview that captures rules as tiles, a visual blueprint with editable numbers, the business's own app with role switching, and change requests with preview, apply and rollback on a transit-line version history.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#0e1116,#f2f4f7);--mut:light-dark(#5b6470,#9aa4b2);--line:light-dark(#e6e8ec,#262c35);--card:light-dark(#f5f6f8,#161b22);--red:#e6261f;--blue:#0a5cff;--amber:#ffb400;--green:#00a05a;--phone:light-dark(#fff,#0b0e12)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#0e1116,#f2f4f7);--mut:light-dark(#6b7480,#8d97a5);--line:light-dark(#eceef1,#232931);--card:light-dark(#f4f5f7,#171c23);--red:#e6261f;--blue:#0a5cff;--amber:#ffb400;--green:#00a05a;--night:#0e1116}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
-button{font:inherit;color:inherit;cursor:pointer}
-button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
-h1,h2,h3{font-weight:800;line-height:1.05;margin:0}
-header{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
-.logo{font-weight:800;font-size:20px;display:flex;align-items:center;gap:8px}
-.logo i{width:22px;height:22px;border-radius:50%;border:5px solid var(--ink);display:inline-block}
-.tabs{margin-left:auto;display:flex;gap:4px;background:var(--card);border-radius:999px;padding:4px}
-.tabs a{padding:8px 16px;border-radius:999px;text-decoration:none;color:var(--ink);font-weight:600;font-size:15px;min-height:40px;display:flex;align-items:center}
-.tabs a.on{background:var(--ink);color:var(--bg)}
-main{max-width:1240px;margin:0 auto;padding:0 16px 48px}
-.view{display:none}.view.on{display:block}
-
-/* plan */
-.hero{padding:28px 0 8px}
-.hero h1{font-size:clamp(32px,6vw,52px);max-width:16ch}
-.hero p{font-size:17px;color:var(--mut);max-width:60ch;margin:12px 0 0}
-.metro{margin:28px 0 8px;position:relative}
-.metro svg{width:100%;height:auto;display:block}
-.stations{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:-4px}
-.st b{display:block;font-size:17px}
-.st span{color:var(--mut);font-size:14px;line-height:1.35;display:block}
-.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:32px}
-.blk h2{font-size:22px;margin-bottom:10px;display:flex;align-items:center;gap:10px}
-.blk h2::before{content:"";width:14px;height:14px;border-radius:50%;border:4px solid var(--c,var(--ink));background:var(--bg)}
-.blk ul{margin:0;padding-left:18px}.blk li{margin:4px 0}
-.big{font-size:40px;font-weight:800;line-height:1}
-.days{display:grid;gap:8px;margin:0;padding:0;list-style:none}
-.days li{display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px;align-items:start}
-.days li b{background:var(--ink);color:var(--bg);border-radius:6px;text-align:center;font-size:13px;padding:3px 0}
-.days li.done b{background:var(--green)}
-.cta{display:inline-flex;align-items:center;gap:8px;margin-top:28px;background:var(--blue);color:#fff;text-decoration:none;font-weight:800;padding:14px 22px;border-radius:999px;min-height:48px}
-.note{font-size:13px;color:var(--mut)}
-
-/* mock */
-.mockwrap{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:40px;align-items:start;padding-top:24px}
-.side h2{font-size:clamp(28px,4vw,40px)}
-.side p{color:var(--mut)}
-.steps{list-style:none;padding:0;margin:20px 0;display:grid;gap:4px;position:relative}
-.steps::before{content:"";position:absolute;left:13px;top:14px;bottom:14px;width:6px;background:linear-gradient(var(--red) 0 25%,var(--blue) 25% 50%,var(--amber) 50% 75%,var(--green) 75%);border-radius:3px}
-.steps a{display:flex;gap:14px;align-items:center;text-decoration:none;color:var(--ink);padding:8px 0;min-height:44px;position:relative}
-.steps a i{width:32px;height:32px;border-radius:50%;background:var(--bg);border:6px solid var(--c);flex:none}
-.steps a.on i{background:var(--c)}
-.steps a b{font-size:18px}.steps a span{display:block;color:var(--mut);font-size:14px}
-.phone{border:10px solid var(--ink);border-radius:40px;background:var(--phone);height:820px;max-height:calc(100vh - 110px);min-height:640px;display:flex;flex-direction:column;overflow:hidden;position:sticky;top:76px}
-.scr{flex:1;overflow-y:auto;overflow-x:hidden;padding:14px 14px 20px;display:none}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:light-dark(#e9ebee,#05070a);color:var(--ink);font:16px/1.4 Figtree,system-ui,sans-serif;overflow:hidden;display:grid;place-items:center}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+svg{display:block}
+.dev{width:400px;height:min(860px,calc(100vh - 32px));border-radius:46px;border:10px solid #000;background:var(--bg);position:relative;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 30px 80px rgba(0,0,0,.25)}
+@media(max-width:600px){body{display:block}.dev{width:100%;height:100dvh;border:0;border-radius:0;box-shadow:none}}
+.scr{flex:1;overflow-y:auto;overflow-x:hidden;display:none;position:relative}
 .scr.on{display:block}
-.ptop{display:flex;align-items:center;gap:8px;padding:12px 14px 10px;border-bottom:1px solid var(--line)}
-.ptop .dot{width:12px;height:12px;border-radius:50%;background:var(--c)}
-.ptop b{font-size:16px}.ptop small{margin-left:auto;color:var(--mut);font-size:13px}
-nav.pt{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line)}
-nav.pt a{text-decoration:none;color:var(--mut);font-size:13px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 0 10px;min-height:56px}
-nav.pt a i{width:20px;height:6px;border-radius:3px;background:var(--line)}
-nav.pt a.on{color:var(--ink)}nav.pt a.on i{background:var(--c)}
+.pad{padding:16px 18px 24px}
+.tb{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line);background:var(--bg);padding-bottom:env(safe-area-inset-bottom)}
+.tb button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 0 10px;font-size:12px;font-weight:700;color:var(--mut);min-height:58px}
+.tb button.on{color:var(--ink)}
+.tb svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tb button.on svg{stroke:var(--c)}
+.tb.dark{background:var(--night);border-color:#1e242c}.tb.dark button{color:#7c8592}.tb.dark button.on{color:#fff}
+.bar{display:flex;align-items:center;gap:10px;padding:calc(14px + env(safe-area-inset-top)) 18px 10px}
+.bar h1{font-size:28px;font-weight:800;margin:0;line-height:1.05}
+.bar .sp{flex:1}
+.info{width:36px;height:36px;border-radius:50%;background:var(--card);font-weight:800;font-size:15px;display:grid;place-items:center}
 
-.msg{max-width:86%;padding:9px 12px;border-radius:16px;margin:8px 0;font-size:15px;line-height:1.4}
-.msg small{display:block;font-weight:700;font-size:13px;margin-bottom:2px}
-.msg.s{background:var(--card);border-top-left-radius:4px}
-.msg.o{background:var(--ink);color:var(--bg);margin-left:auto;border-top-right-radius:4px}
-.cap{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 10px}
-.chip{font-size:13px;padding:4px 9px;border-radius:999px;border:2px solid var(--c);font-weight:600;animation:pop .35s ease}
-@keyframes pop{from{transform:scale(.7);opacity:0}}
-.tray{position:sticky;bottom:-20px;background:var(--phone);padding:10px 0 4px;border-top:1px solid var(--line);margin-top:10px}
-.tray p{margin:0 0 8px;font-size:13px;color:var(--mut)}
-.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:46px;border:0;border-radius:12px;background:var(--ink);color:var(--bg);font-weight:800;font-size:16px;text-decoration:none}
-.btn.c{background:var(--c);color:#fff}.btn.g{background:var(--card);color:var(--ink)}
-.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#s-talk{background:var(--night);color:#fff}
+#s-talk .info{background:#1b2129;color:#fff}
+.rec{display:inline-flex;align-items:center;gap:6px;background:#1b2129;border-radius:999px;padding:6px 11px;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+.rec i{width:8px;height:8px;border-radius:50%;background:var(--red);animation:blink 1.2s infinite}
+@keyframes blink{50%{opacity:.25}}
+.orbw{display:grid;place-items:center;height:200px;position:relative}
+.orb{width:116px;height:116px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff6a5f,var(--red) 55%,#9c120d);position:relative;transition:transform .3s}
+.orb::before,.orb::after{content:"";position:absolute;inset:-18px;border-radius:50%;border:2px solid rgba(230,38,31,.35);animation:ring 2.4s infinite}
+.orb::after{animation-delay:1.2s}
+@keyframes ring{from{transform:scale(.85);opacity:1}to{transform:scale(1.45);opacity:0}}
+.talking .orb{transform:scale(1.07)}
+.cap{min-height:86px;padding:0 22px;text-align:center}
+.who{font-size:13px;font-weight:700;color:#8d97a5}
+.say{font-size:21px;font-weight:600;line-height:1.3;margin-top:4px;animation:up .4s ease}
+@keyframes up{from{opacity:0;transform:translateY(8px)}}
+.grab{padding:10px 18px 18px}
+.grab h3{font-size:13px;color:#8d97a5;margin:0 0 10px;font-weight:700;display:flex;justify-content:space-between}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tile{background:#171c23;border-radius:14px;padding:10px;min-height:76px;display:flex;flex-direction:column;justify-content:space-between;animation:pop .45s cubic-bezier(.2,1.4,.4,1);border-top:3px solid var(--c)}
+.tile b{font-size:18px;line-height:1.1}
+.tile span{font-size:12px;color:#8d97a5}
+.tile.ghost{background:none;border:2px dashed #242a33;animation:none}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+.go{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:54px;border-radius:16px;background:var(--c);color:#fff;font-weight:800;font-size:17px;margin-top:16px}
+.go[hidden]{display:none}
+.hint{text-align:center;font-size:12px;color:#5d6672;margin-top:12px}
 
-.sec{margin:14px 0 6px;font-size:13px;font-weight:700;color:var(--mut)}
-.flow{display:flex;flex-wrap:wrap;align-items:center;gap:4px 0;margin:6px 0}
-.flow span{font-size:13px;font-weight:600;padding:5px 8px;border-radius:8px;background:var(--card)}
-.flow em{width:14px;height:3px;background:var(--c);display:inline-block}
-.flow span.end{background:var(--c);color:#fff}
-.rule{background:var(--card);border-radius:12px;padding:10px 12px;margin:8px 0;font-size:15px}
-.rule q{display:block;font-size:13px;color:var(--mut);margin-top:4px}
-.rule .fx{display:flex;gap:8px;margin-top:8px}
-.rule .fx button{border:0;background:var(--bg);border-radius:8px;padding:6px 10px;font-size:13px;font-weight:700;min-height:36px}
-.rule.fixed{outline:2px solid var(--green)}
-.fixedtag{color:var(--green);font-weight:700;font-size:13px}
-table.m{width:100%;border-collapse:collapse;font-size:13px}
-table.m th,table.m td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:center}
-table.m th:first-child,table.m td:first-child{text-align:left}
-.y{color:var(--green);font-weight:800}.n{color:var(--mut)}.p{color:var(--amber);font-weight:800}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 4px}
+.chips span{background:var(--card);border-radius:999px;padding:5px 11px;font-size:13px;font-weight:700}
+.chips b{color:var(--blue)}
+.h2{font-size:13px;font-weight:700;color:var(--mut);margin:22px 0 10px}
+.line{padding-left:6px}
+.stn{display:flex;align-items:center;gap:14px;min-height:50px;position:relative}
+.stn::before{content:"";position:absolute;left:11px;top:0;bottom:0;width:8px;background:var(--blue)}
+.stn:first-child::before{top:50%}.stn:last-child::before{bottom:50%}
+.stn i{width:30px;height:30px;border-radius:50%;background:var(--bg);border:6px solid var(--ink);position:relative;flex:none}
+.stn b{font-size:17px}
+.stn em{margin-left:auto;font-style:normal;font-size:12px;font-weight:700;background:var(--card);border-radius:8px;padding:4px 8px;color:var(--mut)}
+.nums{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.num{background:var(--card);border-radius:18px;padding:12px 12px 10px;position:relative;min-height:112px;display:flex;flex-direction:column}
+.num b{font-size:30px;font-weight:800;line-height:1;letter-spacing:-.5px}
+.num span{font-size:13px;color:var(--mut);margin-top:4px}
+.num .st{display:flex;gap:6px;margin-top:auto;padding-top:8px}
+.num .st button{width:40px;height:34px;border-radius:10px;background:var(--bg);font-weight:800;font-size:18px;line-height:1}
+.fix{background:var(--green);color:#fff;font-size:11px;font-weight:800;border-radius:6px;padding:2px 6px;align-self:flex-start;margin-bottom:6px}
+.roles{display:flex;gap:8px;overflow-x:auto;margin:0 -18px;padding:2px 18px 4px}
+.role{flex:none;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--mut);width:62px}
+.av{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:16px;background:var(--c);flex:none}
+.role.on{color:var(--ink)}.role.on .av{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--c)}
+.perm{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:14px}
+.perm div{background:var(--card);border-radius:12px;padding:10px 2px;text-align:center;font-size:11px;font-weight:700;color:var(--mut)}
+.perm svg{width:22px;height:22px;margin:0 auto 4px;stroke:var(--ink);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.perm div.off{opacity:.4}.perm div.off svg{stroke:var(--mut)}
+.perm div.half svg{stroke:var(--amber)}
 
-.who{display:flex;gap:6px;overflow-x:auto;margin:0 -14px 10px;padding:0 14px}
-.who button{flex:none;border:2px solid var(--line);background:none;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700;min-height:38px}
-.who button.on{border-color:var(--c);background:var(--c);color:#111}
-.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.kpi{background:var(--card);border-radius:12px;padding:10px}
-.kpi b{font-size:22px;display:block;line-height:1.1}
-.kpi span{font-size:12px;color:var(--mut);display:block;line-height:1.25}
-.kpi .bar{height:5px;border-radius:3px;background:var(--line);margin-top:6px;overflow:hidden}
-.kpi .bar i{display:block;height:100%;background:var(--c)}
-.kpi.warn .bar i{background:var(--red)}
-.q{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);width:100%;background:none;border-left:0;border-right:0;border-top:0;text-align:left;min-height:52px}
-.q .n2{font-weight:800;font-size:18px;width:32px;height:32px;border-radius:8px;display:grid;place-items:center;background:var(--card);flex:none}
-.q.hot .n2{background:var(--red);color:#fff}
-.q div{flex:1}.q small{display:block;color:var(--mut);font-size:13px}
-.q::after{content:"›";font-size:22px;color:var(--mut)}
-.rec h3{font-size:22px}.rec .sub{color:var(--mut);font-size:14px}
-.wf{display:flex;gap:3px;margin:10px 0}
-.wf span{flex:1;height:6px;border-radius:3px;background:var(--line)}
-.wf span.d{background:var(--c)}
-.alert{background:light-dark(#fff1f0,#2a1514);border-left:4px solid var(--red);padding:8px 10px;border-radius:8px;font-size:14px;margin:8px 0}
-.alert.a{background:light-dark(#fff8e5,#2a2310);border-color:var(--amber)}
-.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;font-size:14px;margin:10px 0}
-.kv dt{color:var(--mut)}.kv dd{margin:0;font-weight:600}
-.act{display:grid;gap:6px;margin-top:10px}
-.act button{display:flex;flex-direction:column;align-items:flex-start;border:2px solid var(--line);background:none;border-radius:12px;padding:8px 12px;min-height:48px;text-align:left}
-.act button b{font-size:15px}.act button small{color:var(--red);font-size:13px}
-.act button.ok{border-color:var(--c)}
-.lock{background:var(--card);border-radius:10px;padding:10px;font-size:14px;color:var(--mut);margin-top:10px}
-.back{border:0;background:none;padding:0 0 8px;font-weight:700;color:var(--mut);min-height:36px}
+#s-app{--brand:#0b3b5c}
+.hb{background:var(--brand);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 18px 70px}
+.hb .top{display:flex;align-items:center;gap:10px}
+.hb .logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:18px}
+.hb .logo svg{width:26px;height:26px}
+.me{margin-left:auto;display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.14);border-radius:999px;padding:4px 12px 4px 4px;font-size:13px;font-weight:700;min-height:40px;color:#fff}
+.me .av{width:32px;height:32px;font-size:13px}
+.me em{font-style:normal;opacity:.6;font-size:16px}
+.hb h2{font-size:26px;margin:18px 0 0;font-weight:800;line-height:1.1}
+.hb p{margin:2px 0 0;color:#a9c3d6;font-size:14px}
+.rings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:-56px 14px 0;position:relative}
+.ring{background:var(--bg);border-radius:18px;padding:12px 6px 10px;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.08)}
+.ring svg{width:64px;height:64px;margin:0 auto}
+.ring b{display:block;font-size:17px;margin-top:4px}
+.ring span{font-size:11px;color:var(--mut);font-weight:600}
+.qs{padding:6px 14px 20px}
+.qq{display:flex;align-items:center;gap:12px;width:100%;padding:12px 4px;border-bottom:1px solid var(--line);text-align:left;min-height:64px}
+.qq .cnt{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-weight:800;font-size:18px;background:var(--card);flex:none}
+.qq.hot .cnt{background:var(--red);color:#fff}
+.qq div{flex:1}.qq b{font-size:16px;font-weight:700;display:block}
+.stack{display:flex;margin-top:5px}.stack i{width:20px;height:20px;border-radius:50%;border:2px solid var(--bg);margin-left:-6px;background:var(--c)}.stack i:first-child{margin-left:0}
+.chev{color:var(--mut);font-size:22px}
+.toast{position:absolute;left:50%;bottom:150px;transform:translateX(-50%);background:#000;color:#fff;border-radius:999px;padding:9px 16px;font-size:13px;font-weight:700;white-space:nowrap;animation:up .3s ease;z-index:9}
+.pt .hb{padding-bottom:22px}
+.back{color:#fff;font-weight:700;font-size:15px;min-height:40px;display:flex;align-items:center}
+.ph{display:flex;align-items:center;gap:14px;margin-top:10px}
+.ph .av{width:56px;height:56px;font-size:20px}
+.ph h2{margin:0}
+.pbody{padding:16px 18px 24px}
+.big{display:flex;align-items:center;gap:16px;background:var(--card);border-radius:20px;padding:14px}
+.big svg{width:92px;height:92px;flex:none}
+.big b{font-size:19px;display:block;line-height:1.2}
+.big span{font-size:14px;color:var(--mut)}
+.mini{display:flex;gap:4px;margin:16px 0 5px}
+.mini span{flex:1;height:8px;border-radius:4px;background:var(--line)}
+.mini span.d{background:var(--brand)}
+.mini span.n{background:var(--amber)}
+.minil{display:flex;justify-content:space-between;font-size:11px;color:var(--mut);font-weight:700}
+.acts{display:grid;gap:8px;margin-top:18px}
+.act{display:flex;align-items:center;gap:12px;border-radius:16px;padding:12px 14px;background:var(--card);min-height:62px;text-align:left;width:100%}
+.act .ic{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:var(--brand);flex:none}
+.act .ic svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.act b{font-size:16px;display:block}.act small{font-size:13px;color:var(--red);font-weight:600}
+.act.lock .ic{background:var(--line)}.act.lock .ic svg{stroke:var(--mut)}
+.act.lock b{color:var(--mut)}
+.hide{display:flex;align-items:center;gap:10px;margin-top:14px;padding:12px 14px;border-radius:16px;border:2px dashed var(--line);color:var(--mut);font-weight:700;font-size:14px}
+.hide svg{width:20px;height:20px;stroke:var(--mut);fill:none;stroke-width:2;flex:none}
+.letter{position:absolute;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;z-index:15}
+.paper{background:var(--bg);width:100%;border-radius:26px 26px 0 0;padding:10px 18px 20px;animation:slide .3s ease}
+.doc{background:#fff;color:#111;border-radius:6px;box-shadow:0 2px 12px rgba(0,0,0,.15);padding:18px 18px 22px;font-size:11px;line-height:1.5}
+.doc .lh{display:flex;align-items:center;gap:8px;border-bottom:2px solid #0b3b5c;padding-bottom:8px;margin-bottom:10px;font-weight:800;font-size:13px;color:#0b3b5c}
+.doc .lh svg{width:20px;height:20px}
+.doc .l{height:6px;border-radius:3px;background:#e4e7eb;margin:6px 0}
+.doc b{font-size:12px}
+.doc .sig{margin-top:14px;display:flex;justify-content:space-between;align-items:end}
+.doc .sig div{width:44%;border-top:1px solid #999;padding-top:3px;font-size:9px;color:#666}
 
-.ask{display:flex;gap:6px}
-.ask input{flex:1;font:inherit;font-size:16px;border:2px solid var(--line);border-radius:12px;padding:10px;background:var(--bg);color:var(--ink);min-height:46px}
-.sugg{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
-.sugg button{border:1px solid var(--line);background:var(--card);border-radius:999px;font-size:13px;padding:6px 10px;min-height:36px;text-align:left}
-.diff{font:13px/1.45 ui-monospace,Menlo,monospace;background:var(--card);border-radius:10px;padding:8px 10px;overflow-x:auto;white-space:pre}
-.diff .a{color:var(--green)}.diff .r{color:var(--red)}
-.checks{list-style:none;padding:0;margin:6px 0;display:grid;gap:4px;font-size:14px}
-.checks li{display:flex;gap:8px;align-items:center}
-.checks li::before{content:"";width:16px;height:16px;border-radius:50%;background:var(--green);flex:none}
-.checks li.w::before{background:var(--amber)}
-.ver{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
-.ver i{width:14px;height:14px;border-radius:50%;border:3px solid var(--mut);flex:none}
-.ver.live i{border-color:var(--green);background:var(--green)}
-.ver.rb{opacity:.55}
-.ver div{flex:1}.ver small{display:block;color:var(--mut)}
-.ver button{border:0;background:var(--card);border-radius:8px;padding:6px 10px;font-size:13px;font-weight:700;min-height:36px}
-.typing{display:inline-flex;gap:4px;padding:12px}.typing i{width:6px;height:6px;border-radius:50%;background:var(--mut);animation:b 1s infinite}.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
-@keyframes b{50%{opacity:.2}}
-@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+.pv{background:var(--card);border-radius:22px;padding:14px;margin:4px 0 6px;animation:up .35s ease}
+.pv .q{font-size:15px;font-weight:700;background:var(--green);color:#fff;border-radius:16px 16px 4px 16px;padding:9px 12px;margin-left:auto;width:fit-content;max-width:90%}
+.ba{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;margin:14px 0}
+.ba div{background:var(--bg);border-radius:14px;padding:10px;text-align:center}
+.ba small{font-size:11px;color:var(--mut);font-weight:700;display:block}
+.ba b{font-size:18px}
+.ba .arrow{font-size:22px;color:var(--mut)}
+.ba .af b{color:var(--red)}
+.imp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.imp div{background:var(--bg);border-radius:14px;padding:10px 4px;text-align:center}
+.imp b{font-size:20px;display:block}.imp span{font-size:11px;color:var(--mut);font-weight:700}
+.imp .g b{color:var(--green)}.imp .a b{color:#c98a00}
+.two{display:grid;grid-template-columns:1fr 2fr;gap:8px;margin-top:12px}
+.btn{min-height:50px;border-radius:14px;font-weight:800;font-size:16px;background:var(--bg)}
+.btn.c{background:var(--green);color:#fff}
+.vline{padding-left:4px}
+.vr{display:flex;align-items:center;gap:14px;min-height:60px;position:relative}
+.vr::before{content:"";position:absolute;left:11px;top:0;bottom:0;width:8px;background:var(--green)}
+.vr:last-child::before{bottom:50%}.vr:first-child::before{top:50%}
+.vr i{width:30px;height:30px;border-radius:50%;background:var(--bg);border:6px solid var(--ink);flex:none;position:relative}
+.vr.live i{background:var(--green)}
+.vr.rb{opacity:.4}.vr.rb b{text-decoration:line-through}
+.vr.new{animation:pop .5s cubic-bezier(.2,1.4,.4,1)}
+.vr div{flex:1}.vr b{font-size:15px;display:block;line-height:1.25}.vr small{font-size:12px;color:var(--mut);font-weight:600}
+.vr .lv{font-size:11px;font-weight:800;color:#fff;background:var(--green);border-radius:6px;padding:3px 7px}
+.vr .rbb{font-size:13px;font-weight:800;background:var(--card);border-radius:10px;padding:8px 12px;min-height:38px}
+#chg-wrap{display:none;flex-direction:column;background:var(--bg)}
+#chg-wrap.on{display:flex}
+.sug{display:flex;gap:6px;overflow-x:auto;padding:8px 14px 4px}
+.sug button{flex:none;background:var(--card);border-radius:999px;padding:8px 12px;font-size:13px;font-weight:700;min-height:38px}
+.composer{display:flex;gap:8px;padding:8px 14px 10px}
+.composer input{flex:1;font:inherit;font-size:16px;border:0;background:var(--card);border-radius:999px;padding:0 16px;min-height:46px;color:var(--ink)}
+.send{width:46px;height:46px;border-radius:50%;background:var(--green);display:grid;place-items:center;flex:none}
+.send svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.dots{display:inline-flex;gap:5px;padding:14px 4px 4px}.dots i{width:8px;height:8px;border-radius:50%;background:var(--mut);animation:blink 1s infinite}.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
 
-@media(max-width:900px){
- .grid{grid-template-columns:minmax(0,1fr)}
- .mockwrap{grid-template-columns:minmax(0,1fr);gap:0;padding-top:0}
- .side{display:none}
- .phone{border:0;border-radius:0;height:calc(100dvh - 65px);max-height:none;min-height:0;margin:0 -16px;top:65px}
-}
-@media(max-width:600px){
- .stations{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:16px}
- .tabs a{padding:8px 12px}
- main{padding-bottom:0}
-}
+.sheet{position:absolute;inset:0;background:rgba(0,0,0,.5);display:none;align-items:flex-end;z-index:20}
+.sheet.on{display:flex}
+.sheet>div{background:var(--bg);color:var(--ink);width:100%;border-radius:26px 26px 0 0;padding:10px 20px calc(22px + env(safe-area-inset-bottom));animation:slide .3s ease}
+@keyframes slide{from{transform:translateY(100%)}}
+.grip{width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 16px}
+.sheet h2{font-size:28px;line-height:1.08;margin:0 0 18px;font-weight:800}
+.pl{display:grid;gap:12px}
+.pl>div{display:flex;gap:12px;align-items:center}
+.pl i{width:10px;height:40px;border-radius:5px;background:var(--c);flex:none}
+.pl b{font-size:17px;display:block;line-height:1.2}.pl span{font-size:13px;color:var(--mut)}
+.wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:18px}
+.wk div{height:46px;border-radius:10px;background:var(--card);font-size:10px;font-weight:800;display:grid;place-items:center;color:var(--mut);text-align:center;line-height:1.15}
+.wk div.d{background:var(--green);color:#fff}
+.close{width:100%;min-height:50px;border-radius:14px;background:var(--ink);color:var(--bg);font-weight:800;margin-top:16px}
+.fine{font-size:12px;color:var(--mut);margin:10px 0 0;text-align:center}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<header>
-  <div class="logo"><i></i>Studio</div>
-  <nav class="tabs"><a href="#plan" id="t-plan">Plan</a><a href="#interview" id="t-mock">Mock</a></nav>
-</header>
-<main>
-<section class="view" id="v-plan">
-  <div class="hero">
-    <h1>Talk to us at 9. Run your business on your own system by 5.</h1>
-    <p>Studio turns one conversation with an owner into a working custom system the same day, then changes it whenever they ask. Every change is checked, previewed and reversible. We sell the outcome, not a builder tool.</p>
+<div class="dev" id="dev">
+
+  <section class="scr" id="s-talk">
+    <div class="bar"><span class="rec"><i></i><span id="clock">00:00</span></span><span class="sp"></span><span style="font-weight:700;font-size:14px;color:#8d97a5">Harborline PT</span><button class="info" data-plan aria-label="Plan">i</button></div>
+    <div class="orbw" id="orbw"><div class="orb"></div></div>
+    <div class="cap" id="cap"></div>
+    <div class="grab">
+      <h3><span>Captured</span><span id="ncap"></span></h3>
+      <div class="tiles" id="tiles"></div>
+      <button class="go" id="build" style="--c:var(--red)" hidden>Build my system</button>
+      <p class="hint" id="hint">Tap to skip ahead</p>
+    </div>
+  </section>
+
+  <section class="scr" id="s-plan">
+    <div class="bar"><h1>Blueprint</h1><span class="sp"></span><button class="info" data-plan aria-label="Plan">i</button></div>
+    <div class="pad" style="padding-top:0">
+      <div class="chips"><span><b>9</b> records</span><span><b>31</b> rules</span><span><b>5</b> roles</span><span><b>4</b> letters</span></div>
+      <div class="h2">Patient journey</div>
+      <div class="line" id="journey"></div>
+      <div class="h2">Numbers we heard</div>
+      <div class="nums" id="nums"></div>
+      <div class="h2">Who sees what</div>
+      <div class="roles" id="roles"></div>
+      <div class="perm" id="perm"></div>
+      <button class="go" style="--c:var(--blue)" data-tab="app">Go live</button>
+    </div>
+  </section>
+
+  <section class="scr" id="s-app"></section>
+
+  <section class="scr" id="s-chg">
+    <div class="bar"><h1>Changes</h1><span class="sp"></span><button class="info" data-plan aria-label="Plan">i</button></div>
+    <div class="pad" style="padding-top:4px" id="chgbody"></div>
+  </section>
+  <div id="chg-wrap">
+    <div class="sug" id="sug"></div>
+    <form class="composer" id="composer"><input id="ask" value="Hard-stop Atlas past 8 visits in 30 days" aria-label="Ask for a change"><button class="send" aria-label="Send"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form>
   </div>
-  <div class="metro">
-    <svg viewBox="0 0 1000 90" preserveAspectRatio="none" aria-hidden="true">
-      <path d="M20 60 H230 L260 30 H480 L510 60 H730 L760 30 H980" fill="none" stroke="var(--ink)" stroke-width="14" stroke-linejoin="round" stroke-linecap="round"/>
-      <path d="M20 60 H230" stroke="var(--red)" stroke-width="8" stroke-linecap="round" fill="none"/>
-      <path d="M260 30 H480" stroke="var(--blue)" stroke-width="8" stroke-linecap="round" fill="none"/>
-      <path d="M510 60 H730" stroke="var(--amber)" stroke-width="8" stroke-linecap="round" fill="none"/>
-      <path d="M760 30 H980" stroke="var(--green)" stroke-width="8" stroke-linecap="round" fill="none"/>
-      <g fill="var(--bg)" stroke="var(--ink)" stroke-width="7"><circle cx="40" cy="60" r="14"/><circle cx="300" cy="30" r="14"/><circle cx="550" cy="60" r="14"/><circle cx="800" cy="30" r="14"/></g>
-    </svg>
-    <div class="stations">
-      <div class="st"><b>1 · Interview</b><span>45-min talk with owner + staff. Captures how work really flows.</span></div>
-      <div class="st"><b>2 · Spec</b><span>Plain-English rules, flows, roles. Owner corrects it on a phone.</span></div>
-      <div class="st"><b>3 · Live system</b><span>Data, workflows, rules, roles, letters, dashboards, their spreadsheets imported.</span></div>
-      <div class="st"><b>4 · Changes</b><span>"Add approval over $10k" → preview, tests, one-tap apply, one-tap undo.</span></div>
-    </div>
-  </div>
-  <div class="grid">
-    <div class="blk" style="--c:var(--red)">
-      <h2>Who pays</h2>
-      <ul>
-        <li>Owner-run businesses, 10–150 staff, with rules generic SaaS can't hold: clinics, distributors, law offices, contractors.</li>
-        <li>Today: bend to off-the-shelf tools plus spreadsheets, or $150k+ and 6 months with an agency.</li>
-      </ul>
-      <p style="margin:14px 0 0"><span class="big">$2k</span>/mo starting price to test, setup included. Changes unlimited within reason.</p>
-      <p class="note">Price is a guess to test, not research.</p>
-    </div>
-    <div class="blk" style="--c:var(--blue)">
-      <h2>v1 scope</h2>
-      <ul>
-        <li>Spec format: entities, workflows, rules, roles, documents, dashboards, imports, tests.</li>
-        <li>Engine runs any spec: one app, Node + SQLite per customer, phone-first UI.</li>
-        <li>AI writes spec and change patches. Engine checks them: unknown fields, dead states, failing tests block the change.</li>
-        <li>Messy spreadsheet import with a row-by-row report.</li>
-        <li>Change log: preview diff, affected records, apply, roll back.</li>
-      </ul>
-    </div>
-    <div class="blk" style="--c:var(--green)">
-      <h2>Week 1</h2>
-      <ol class="days">
-        <li class="done"><b>Day 1</b><span>3 interview transcripts + messy data (PT clinic, parts distributor, immigration law). Engine core started.</span></li>
-        <li><b>Day 2</b><span>Engine done: rules, workflows, roles, docs, dashboards, import, test runner.</span></li>
-        <li><b>Day 3</b><span>UI that renders any spec. First business live.</span></li>
-        <li><b>Day 4</b><span>Change pipeline: diff, migrate, preview, rollback.</span></li>
-        <li><b>Day 5</b><span>All 3 businesses live, 3+ changes each, honest break list.</span></li>
-        <li><b>Day 6–7</b><span>Phone demo of the real thing. Hardening.</span></li>
-      </ol>
-    </div>
-  </div>
-  <a class="cta" href="#interview">Open the clickable mock →</a>
-  <p class="note">Mock uses a made-up 4-clinic PT practice and invented data.</p>
-</section>
 
-<section class="view" id="v-mock">
-  <div class="mockwrap">
-    <div class="side">
-      <h2>One clinic, start to finish</h2>
-      <p>Harborline PT: 4 clinics, 12 clinicians, run on spreadsheets and an EMR today. Tap through on the phone, or jump to a stop.</p>
-      <ul class="steps" id="steps"></ul>
-      <p class="note">Made-up business and data. Screens are a mock of the product we'd build.</p>
+  <nav class="tb" id="tb"></nav>
+
+  <div class="sheet" id="sheet"><div>
+    <div class="grip"></div>
+    <h2>Your own software. Live today. Changed on request.</h2>
+    <div class="pl">
+      <div style="--c:var(--red)"><i></i><div><b>Owner-run businesses</b><span>Clinics, distributors, law firms</span></div></div>
+      <div style="--c:var(--blue)"><i></i><div><b>$2k / month</b><span>Changes included · price to test</span></div></div>
+      <div style="--c:var(--amber)"><i></i><div><b>AI writes it, engine proves it</b><span>Every change tested before it's live</span></div></div>
     </div>
-    <div class="phone" id="phone">
-      <div class="ptop"><span class="dot"></span><b id="ptitle">Interview</b><small id="psub"></small></div>
-
-      <div class="scr" id="s-interview">
-        <div id="chat"></div>
-        <div class="tray">
-          <p id="capcount">Tap Next to play the interview.</p>
-          <div class="row2"><button class="btn g" id="restart">Restart</button><button class="btn c" id="next">Next</button></div>
-        </div>
-      </div>
-
-      <div class="scr" id="s-spec">
-        <p class="sec">How work flows</p>
-        <div id="flows"></div>
-        <p class="sec">Rules we heard · tap Fix if wrong</p>
-        <div id="rules"></div>
-        <p class="sec">Who sees what</p>
-        <table class="m"><thead><tr><th></th><th>Owner</th><th>Director</th><th>PT</th><th>PTA</th><th>Desk</th></tr></thead>
-        <tbody id="matrix"></tbody></table>
-        <p class="note">● all &nbsp; ◐ own clinic or caseload &nbsp; – none</p>
-        <a class="btn c" href="#system" style="margin-top:14px">Looks right. Go live →</a>
-      </div>
-
-      <div class="scr" id="s-system"></div>
-
-      <div class="scr" id="s-changes">
-        <p class="sec">Ask for a change</p>
-        <div class="ask"><input id="ask" value="Hard-stop Atlas bookings past 8 visits in 30 days" aria-label="Change request"><button class="btn c" style="width:auto;padding:0 14px" id="go">Go</button></div>
-        <div class="sugg" id="sugg"></div>
-        <div id="cr"></div>
-        <p class="sec">Versions</p>
-        <div id="vers"></div>
-      </div>
-
-      <nav class="pt" id="ptnav"></nav>
-    </div>
-  </div>
-</section>
-</main>
+    <div class="wk" id="wk"></div>
+    <button class="close" id="closeSheet">Back to the app</button>
+    <p class="fine">Made-up clinic, invented data</p>
+  </div></div>
+</div>
 
 <script>
 {
 const $ = (s) => document.querySelector(s);
-const C = { interview: 'var(--red)', spec: 'var(--blue)', system: 'var(--amber)', changes: 'var(--green)' };
-const STOPS = [
-  ['interview', 'Interview', 'Owner talks, Studio captures'],
-  ['spec', 'Spec', 'Read it, fix it'],
-  ['system', 'System', 'Their own app, live'],
-  ['changes', 'Changes', 'Ask, preview, apply, undo'],
-];
-
-/* ---------- interview ---------- */
-const CONVO = [
-  ['s', 'Studio', 'Walk me through a brand-new patient. Day zero.'],
-  ['o', 'Rosa · front desk', 'Most come in as a fax. Whoever is on the desk prints it and types it into the referral log. A Google Sheet, one tab per clinic.', [['Entity', 'Referral'], ['Entity', 'Clinic ×4'], ['Pain', 'Re-typed 3 times']]],
-  ['s', 'Studio', 'And if you can\'t reach the patient?'],
-  ['o', 'Rosa · front desk', 'Three calls, a letter, then we fax the doctor and mark it unable to reach.', [['Flow', 'Received → Contacted → Scheduled'], ['Rule', '3 calls + letter → unable to reach']]],
-  ['s', 'Studio', 'Who can do evaluations?'],
-  ['o', 'Dana · owner', 'PTs only. PTAs treat under a PT\'s plan. For Medicare they can\'t write the progress note either. Due every 10th visit.', [['Role', 'PT vs PTA'], ['Rule', 'Medicare note every 10th visit, PT only']]],
-  ['o', 'Dana · owner', 'Plan of care recert is every 60 days.'],
-  ['o', 'Rosa · front desk', 'Ninety. Medicare cert is up to 90.', [['Rule', 'Recert at 90 days'], ['Fixed', 'Dana said 60, Rosa: 90']]],
-  ['s', 'Studio', 'What does Atlas do with authorizations?'],
-  ['o', 'Rosa · front desk', '8 visits per 30 days. I update the counts on Fridays, so by Thursday nobody knows.', [['Entity', 'Authorization'], ['Rule', 'Atlas: 8 visits / 30 days'], ['Pain', 'Counts a week stale']]],
-  ['o', 'Dana · owner', 'Monday morning I want one screen: visits per therapist, arrivals, auths running out, unsigned plans.', [['Dashboard', 'Monday screen'], ['Queue', 'Auths expiring']]],
-];
-const KC = { Entity: 'var(--blue)', Rule: 'var(--red)', Flow: 'var(--blue)', Role: 'var(--amber)', Pain: 'var(--mut)', Fixed: 'var(--green)', Dashboard: 'var(--green)', Queue: 'var(--green)' };
-let step = 0;
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-function drawChat() {
-  const shown = CONVO.slice(0, step);
-  let caps = 0;
-  $('#chat').innerHTML = shown.map(([w, who, t, chips]) => {
-    caps += chips ? chips.length : 0;
-    return `<div class="msg ${w}"><small>${esc(who)}</small>${esc(t)}</div>` + (chips ? `<div class="cap">${chips.map(([k, v]) => `<span class="chip" style="--c:${KC[k]}">${esc(k)}: ${esc(v)}</span>`).join('')}</div>` : '');
-  }).join('') + (step === 0 ? '<div class="msg s"><small>Studio</small>Recording. I\'ll ask "and then what happens" a lot.</div>' : '');
-  const done = step >= CONVO.length;
-  $('#capcount').textContent = done ? `${caps} things captured from 11 turns. The full interview runs 45 min, ~140 items.` : step ? `${caps} things captured so far` : 'Tap Next to play the interview.';
-  $('#next').textContent = done ? 'Build my spec →' : 'Next';
-  const s = $('#s-interview'); s.scrollTop = s.scrollHeight;
-}
-$('#next').onclick = () => { if (step >= CONVO.length) { location.hash = 'spec'; return; } step++; drawChat(); };
-$('#restart').onclick = () => { step = 0; drawChat(); };
-
-/* ---------- spec ---------- */
-const FLOWS = [
-  ['Referral', ['Received', 'Contacted', 'Verified', 'Scheduled'], 'or Unable to reach'],
-  ['Plan of care', ['Drafted', 'Sent to MD', 'Signed', 'Recert due'], 'fax at day 14, call at 21'],
-  ['Authorization', ['Requested', 'Approved', 'Running low', 'Extended'], 'or Denied'],
-];
-const RULES = [
-  { t: 'Medicare progress note due every 10th visit. Only a PT can write it. Later visits can\'t be billed until it\'s done.', q: 'Dana: "For Medicare they can\'t write the progress note either."' },
-  { t: 'Plan of care recertified every 60 days.', q: 'Dana: "recert is every 60 days"', fix: 'Plan of care recertified every 90 days (Medicare max).', fq: 'Rosa: "Ninety. Medicare cert is up to 90."' },
-  { t: 'Atlas: 8 visits per 30 days. Warn when booking past it.', q: 'Rosa: "8 visits per 30 days."' },
-  { t: '2nd no-show: letter + $50 fee. Medicaid: no fee. Only director or owner can waive.', q: 'Rosa, no-show policy' },
-  { t: 'Extension request goes in at 2 visits left or 7 days before expiry.', q: 'Rosa, auth tracker' },
-];
-const MATRIX = [['Patients', '●', '◐', '◐', '◐', '●'], ['Clinical notes', '●', '◐', '◐', '◐', '–'], ['Auths', '●', '◐', '◐', '–', '●'], ['Billing', '●', '◐', '–', '–', '◐'], ['Pay / visit stats', '●', '◐', '–', '–', '–']];
-function drawSpec() {
-  $('#flows').innerHTML = FLOWS.map(([n, s, x]) => `<div style="margin:6px 0 10px"><b style="font-size:15px">${n}</b><div class="flow">${s.map((v, i) => `<span class="${i === s.length - 1 ? 'end' : ''}">${v}</span>${i < s.length - 1 ? '<em></em>' : ''}`).join('')}</div><span class="note">${x}</span></div>`).join('');
-  $('#rules').innerHTML = RULES.map((r, i) => `<div class="rule ${r.fixed ? 'fixed' : ''}">${esc(r.fixed ? r.fix : r.t)}<q>${esc(r.fixed ? r.fq : r.q)}</q>${r.fixed ? '<span class="fixedtag">Fixed. Recert reminders now at day 80.</span>' : `<div class="fx"><button data-ok="${i}">Right</button><button data-fix="${i}">Fix</button></div>`}</div>`).join('');
-  $('#matrix').innerHTML = MATRIX.map((r) => `<tr>${r.map((c, i) => i ? `<td class="${c === '●' ? 'y' : c === '◐' ? 'p' : 'n'}">${c}</td>` : `<td>${c}</td>`).join('')}</tr>`).join('');
-}
-$('#rules').onclick = (e) => {
-  const f = e.target.dataset.fix, ok = e.target.dataset.ok;
-  if (f !== undefined) { const r = RULES[f]; if (r.fix) r.fixed = true; else { r.fix = r.t; r.fq = 'Marked for review with you'; r.fixed = true; } drawSpec(); }
-  if (ok !== undefined) { e.target.closest('.fx').innerHTML = '<span class="fixedtag">Confirmed</span>'; }
+const IC = {
+  talk: '<path d="M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+  plan: '<circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 6h7M18 8.5v7"/>',
+  app: '<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>',
+  chg: '<circle cx="6" cy="5" r="2.5"/><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="12" r="2.5"/><path d="M6 7.5v9M8.5 5c5 0 7.5 2 7.5 4.5"/>',
+  note: '<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>',
+  mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+  lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  card: '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>',
+  shield: '<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/>',
+  chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
 };
+const svg = (k) => `<svg viewBox="0 0 24 24">${IC[k]}</svg>`;
+const TABS = [['talk', 'Talk', 'var(--red)'], ['plan', 'Blueprint', 'var(--blue)'], ['app', 'App', 'var(--amber)'], ['chg', 'Changes', 'var(--green)']];
+let tab = 'talk';
 
-/* ---------- live system ---------- */
-const USERS = [['dana', 'Dana · owner'], ['rosa', 'Rosa · front desk'], ['ben', 'Ben · PTA']];
-let who = 'dana', open = null;
-const QUEUES = {
-  dana: [['6', 'Auths running out', 'Atlas ×4, Tidewater ×2', true, 'auth'], ['3', 'Plans of care unsigned > 14 days', 'Bayview Ortho ×2', true, 'poc'], ['5', 'Medicare near 10th visit', 'Progress note due', false, 'gomez'], ['9', 'Active, no visit in 30 days', 'Discharge as did-not-return?', false, 'stale']],
-  rosa: [['6', 'Auths running out', 'Send extension with progress note', true, 'auth'], ['11', 'Referrals to call today', '2 on third attempt', true, 'ref'], ['2', 'No-show fees to send', 'Medicaid excluded', false, 'ns'], ['4', 'Balances over $150', 'Booking on hold', false, 'bal']],
-  ben: [['7', 'My patients today', 'Wharf St', false, 'today'], ['1', 'Supervisory visit due', 'Gomez: 6th visit', true, 'gomez'], ['2', 'Notes not signed', 'Lock at end of day', true, 'notes']],
-};
-function kpis() {
-  if (who === 'ben') return [['38', 'my visits this wk', 63, 'Target 60'], ['94%', 'arrival rate', 100, 'Goal 90%'], ['2', 'unsigned notes', 30, '', 1]];
-  if (who === 'rosa') return [['11', 'referrals waiting', 45, ''], ['84%', 'arrival, Millbrook', 84, 'Goal 90%', 1], ['$4.1k', 'balances > $150', 40, '']];
-  return [['412', 'visits this wk', 90, 'Target 455'], ['88%', 'arrival rate', 88, 'Goal 90%', 1], ['$97', 'paid per visit', 97, 'Goal $100']];
-}
-function drawSystem() {
-  const s = $('#s-system');
-  const tabs = `<div class="who">${USERS.map(([id, n]) => `<button data-who="${id}" class="${who === id ? 'on' : ''}">${n}</button>`).join('')}</div>`;
-  if (open === 'gomez') { s.innerHTML = tabs + record(); return; }
-  s.innerHTML = tabs + `<p class="sec">${who === 'ben' ? 'My day · Mon Dec 14' : 'Monday screen · Dec 14'}</p>
-   <div class="kpis">${kpis().map(([v, l, p, t, w]) => `<div class="kpi ${w ? 'warn' : ''}"><b>${v}</b><span>${l}</span><div class="bar"><i style="width:${p}%"></i></div>${t ? `<span>${t}</span>` : ''}</div>`).join('')}</div>
-   <p class="sec">Work queues · tap to work</p>
-   ${QUEUES[who].map(([n, t, sub, hot, k]) => `<button class="q ${hot ? 'hot' : ''}" data-open="${k}"><span class="n2">${n}</span><div>${t}<small>${sub}</small></div></button>`).join('')}
-   ${who === 'rosa' ? '<div class="lock">Clinical notes hidden for front desk.</div>' : ''}
-   <p class="note" style="margin-top:12px">Try Medicare near 10th visit, then switch to Ben.</p>`;
-}
-function record() {
-  const desk = who === 'rosa', pta = who === 'ben';
-  return `<button class="back" data-open="">‹ Back</button>
-  <div class="rec"><h3>Luis Gomez</h3><div class="sub">Medicare · Wharf St · PT of record: Priya Shah</div></div>
-  <div class="wf">${[1, 1, 1, 1, 0].map((d) => `<span class="${d ? 'd' : ''}"></span>`).join('')}</div>
-  <div class="note">Referral › Eval › Plan signed › <b>Active, visit 9</b> › Discharge</div>
-  <div class="alert">Progress note due before visit 10 (Medicare).</div>
-  ${pta ? '<div class="alert a">Supervisory PT visit due: 6th visit since last PT visit.</div>' : ''}
-  <dl class="kv"><dt>Plan of care</dt><dd>Signed Nov 4 · recert by Feb 2</dd><dt>Visits</dt><dd>9 of 10 before note</dd><dt>Next appt</dt><dd>Wed Dec 16, 8:30 with ${pta ? 'you' : 'Ben (PTA)'}</dd>${desk ? '<dt>Balance</dt><dd>$0.00</dd>' : '<dt>Last note</dt><dd>Gait improved; stairs w/ rail</dd>'}</dl>
-  <div class="act">
-   ${desk ? '' : `<button class="${pta ? '' : 'ok'}"><b>Write progress note</b>${pta ? '<small>PTAs can\'t write Medicare progress notes</small>' : ''}</button>`}
-   <button><b>Book visit 10</b><small>Blocked until the progress note is signed</small></button>
-   <button class="ok"><b>Letter: plan of care to physician</b></button>
-  </div>
-  ${desk ? '<div class="lock">Clinical notes are hidden for front desk.</div>' : ''}`;
-}
-$('#s-system').onclick = (e) => {
-  const b = e.target.closest('button'); if (!b) return;
-  if (b.dataset.who) { who = b.dataset.who; drawSystem(); }
-  else if (b.dataset.open !== undefined) { open = b.dataset.open === 'gomez' ? 'gomez' : null; drawSystem(); $('#s-system').scrollTop = 0; }
-};
-
-/* ---------- changes ---------- */
-const SUGG = ['Raise no-show fee to $60', 'Text reminder 24h before every visit', 'Add pelvic health intake form at Millbrook'];
-let crState = 'idle';
-const VERS = [
-  { v: 'v14', t: 'Hard-stop Atlas bookings past 8 visits in 30 days', by: 'Rosa', when: 'just now', pending: true },
-  { v: 'v13', t: 'Recert reminder at day 80, not 50', by: 'Dana', when: 'Dec 11' },
-  { v: 'v12', t: 'Front desk can see balances, not notes', by: 'Dana', when: 'Dec 10' },
-  { v: 'v1', t: 'Go live from interview', by: 'Studio', when: 'Dec 8' },
+/* TALK */
+const SCRIPT = [
+  ['Rosa · front desk', 'Most referrals come in by fax.', ['Referrals', 'by fax', 'var(--blue)']],
+  ['Dana · owner', 'Four clinics. Twelve clinicians.', ['4', 'clinics', 'var(--blue)']],
+  ['Dana · owner', 'PTAs can\'t do evals or Medicare notes.', ['PT ≠ PTA', 'roles', 'var(--amber)']],
+  ['Rosa · front desk', 'Medicare note every 10th visit.', ['10th', 'visit note', 'var(--red)']],
+  ['Dana · owner', 'Recert every 60 days.', null],
+  ['Rosa · front desk', 'Ninety. It\'s ninety.', ['90 days', 'recert · fixed', 'var(--green)']],
+  ['Rosa · front desk', 'Atlas gives 8 visits per 30 days.', ['8 / 30d', 'Atlas cap', 'var(--red)']],
+  ['Rosa · front desk', 'Second no-show is a $50 fee.', ['$50', 'no-show', 'var(--red)']],
+  ['Dana · owner', 'Monday I want one screen.', ['Monday', 'dashboard', 'var(--green)']],
 ];
-let live = 'v13';
-function drawCR() {
-  const el = $('#cr');
-  if (crState === 'idle') { el.innerHTML = ''; }
-  else if (crState === 'thinking') el.innerHTML = '<div class="msg s"><div class="typing"><i></i><i></i><i></i></div></div>';
-  else if (crState === 'preview') el.innerHTML = `
-    <p class="sec">Preview · nothing changed yet</p>
-    <div class="rule">When booking a visit for an Atlas patient, count visits in the last 30 days. At 8, block the booking. Owner and directors can override with a reason.</div>
-    <div class="diff"><span class="r">- severity: warning</span>
-<span class="a">+ severity: block</span>
-<span class="a">+ override: [owner, director]</span>
-<span class="a">+ override needs reason</span></div>
-    <p class="sec">Impact</p>
-    <ul class="checks"><li class="w">4 booked visits would now be blocked. Directors get the list.</li><li>29 existing tests pass</li><li>3 new tests: blocks 9th, allows 8th, override logs reason</li><li>Rollback: one tap, no data lost</li></ul>
-    <div class="row2" style="margin-top:10px"><button class="btn g" id="discard">Discard</button><button class="btn c" id="apply">Apply</button></div>`;
-  else if (crState === 'applied') el.innerHTML = '<div class="rule fixed">Live as v14. Rosa and the directors were told. 4 affected visits sent to the directors\' queue.</div>';
-  $('#vers').innerHTML = VERS.filter((x) => !x.pending || crState === 'applied' || live === 'v14' || x.rolled).map((x) => `<div class="ver ${x.v === live ? 'live' : ''} ${x.rolled ? 'rb' : ''}"><i></i><div><b>${x.v}</b> ${esc(x.t)}<small>${x.by} · ${x.when}${x.v === live ? ' · live' : ''}${x.rolled ? ' · rolled back' : ''}</small></div>${x.v === live && x.v !== 'v1' ? '<button data-rb="' + x.v + '">Roll back</button>' : ''}</div>`).join('');
+let si = 0, timer = null, secs = 0, clockT = null;
+const grabbed = [];
+function tick() {
+  if (si >= SCRIPT.length) return;
+  const [who, say, tile] = SCRIPT[si++];
+  $('#cap').innerHTML = `<div class="who">${esc(who)}</div><div class="say">${esc(say)}</div>`;
+  $('#orbw').classList.add('talking'); setTimeout(() => $('#orbw').classList.remove('talking'), 400);
+  if (tile) grabbed.push(tile);
+  drawTiles();
+  if (si >= SCRIPT.length) stopTalk();
 }
-$('#sugg').innerHTML = SUGG.map((s) => `<button>${s}</button>`).join('');
-$('#sugg').onclick = (e) => { if (e.target.tagName === 'BUTTON') { $('#ask').value = e.target.textContent; } };
-$('#go').onclick = () => { crState = 'thinking'; drawCR(); setTimeout(() => { crState = 'preview'; drawCR(); }, 900); };
-$('#s-changes').addEventListener('click', (e) => {
-  if (e.target.id === 'apply') { crState = 'applied'; live = 'v14'; VERS[0].rolled = false; drawCR(); }
-  if (e.target.id === 'discard') { crState = 'idle'; drawCR(); }
-  const rb = e.target.dataset.rb;
-  if (rb) { const i = VERS.findIndex((x) => x.v === rb); VERS[i].rolled = true; live = VERS[i + 1].v; crState = 'idle'; drawCR(); }
+function drawTiles() {
+  const slots = Math.max(9, grabbed.length);
+  $('#tiles').innerHTML = Array.from({ length: slots }, (_, i) => grabbed[i] ? `<div class="tile" style="--c:${grabbed[i][2]}"><b>${esc(grabbed[i][0])}</b><span>${esc(grabbed[i][1])}</span></div>` : '<div class="tile ghost"></div>').join('');
+  $('#ncap').textContent = grabbed.length ? `${grabbed.length} of ~140` : '';
+}
+function startTalk() {
+  if (timer || si >= SCRIPT.length) return;
+  timer = setInterval(tick, 2000);
+  clockT = setInterval(() => { secs = Math.min(secs + 29, 2640); $('#clock').textContent = `${String(Math.floor(secs / 60)).padStart(2, '0')}:${String(secs % 60).padStart(2, '0')}`; }, 300);
+  tick();
+}
+function stopTalk() { clearInterval(timer); clearInterval(clockT); timer = null; $('#clock').textContent = '44:12'; $('#build').hidden = false; $('#hint').hidden = true; }
+$('#s-talk').addEventListener('click', (e) => {
+  if (e.target.closest('#build')) { go('plan'); return; }
+  if (e.target.closest('[data-plan]')) return;
+  if (si < SCRIPT.length) { clearInterval(timer); tick(); timer = si < SCRIPT.length ? setInterval(tick, 2000) : null; }
 });
 
-/* ---------- routing ---------- */
-$('#steps').innerHTML = STOPS.map(([id, n, s]) => `<li><a href="#${id}" data-s="${id}" style="--c:${C[id]}"><i></i><div><b>${n}</b><span>${s}</span></div></a></li>`).join('');
-$('#ptnav').innerHTML = STOPS.map(([id, n]) => `<a href="#${id}" data-s="${id}" style="--c:${C[id]}"><i></i>${n}</a>`).join('');
-const SUB = { interview: 'Harborline PT', spec: 'v1 draft · 31 rules', system: 'Harborline OS', changes: 'v13 live' };
-function route() {
-  const h = location.hash.slice(1) || 'plan';
-  const mock = C[h] ? h : null;
-  $('#v-plan').classList.toggle('on', !mock);
-  $('#v-mock').classList.toggle('on', !!mock);
-  $('#t-plan').classList.toggle('on', !mock);
-  $('#t-mock').classList.toggle('on', !!mock);
-  if (!mock) return;
-  document.querySelectorAll('.scr').forEach((s) => s.classList.toggle('on', s.id === 's-' + mock));
-  document.querySelectorAll('[data-s]').forEach((a) => a.classList.toggle('on', a.dataset.s === mock));
-  $('#phone').style.setProperty('--c', C[mock]);
-  $('#ptitle').textContent = STOPS.find((s) => s[0] === mock)[1];
-  $('#psub').textContent = mock === 'changes' ? (live + ' live') : SUB[mock];
-  if (mock === 'system') drawSystem();
+/* BLUEPRINT */
+const JOURNEY = [['Referral', '3 calls'], ['Eval', 'PT only'], ['Plan of care', 'MD signs'], ['Visits', 'auth checked'], ['Progress note', 'every 10th'], ['Discharge', 'letter to MD']];
+const NUMS = [
+  { v: 10, f: (v) => v + 'th', l: 'visit · Medicare note' },
+  { v: 90, f: (v) => v + ' days', l: 'plan of care recert', fixed: true, step: 5 },
+  { v: 8, f: (v) => v + ' / 30d', l: 'Atlas visit cap' },
+  { v: 50, f: (v) => '$' + v, l: '2nd no-show fee', step: 5 },
+];
+const ROLES = [['Dana', 'Owner', '#0e1116', [1, 1, 1, 1, 1]], ['Rosa', 'Desk', '#e6261f', [1, 0, 1, 1, 0]], ['Priya', 'PT', '#0a5cff', [2, 2, 1, 0, 0]], ['Ben', 'PTA', '#c98a00', [2, 2, 0, 0, 0]], ['Kim', 'Billing', '#00a05a', [1, 3, 1, 1, 0]]];
+const PERMS = [['user', 'Patients'], ['note', 'Notes'], ['shield', 'Auths'], ['card', 'Billing'], ['chart', 'Pay']];
+let roleSel = 1;
+function drawPlan() {
+  $('#journey').innerHTML = JOURNEY.map(([n, d]) => `<div class="stn"><i></i><b>${n}</b><em>${d}</em></div>`).join('');
+  $('#nums').innerHTML = NUMS.map((n, i) => `<div class="num">${n.fixed ? '<span class="fix">60→90</span>' : ''}<b>${n.f(n.v)}</b><span>${n.l}</span><div class="st"><button data-n="${i}" data-d="-1" aria-label="Less">−</button><button data-n="${i}" data-d="1" aria-label="More">+</button></div></div>`).join('');
+  $('#roles').innerHTML = ROLES.map(([n, r, c], i) => `<button class="role ${i === roleSel ? 'on' : ''}" data-r="${i}" style="--c:${c}"><span class="av">${n[0]}</span>${r}</button>`).join('');
+  const p = ROLES[roleSel][3];
+  $('#perm').innerHTML = PERMS.map(([ic, l], i) => `<div class="${p[i] === 0 ? 'off' : p[i] === 2 ? 'half' : ''}">${svg(p[i] === 0 ? 'lock' : ic)}${p[i] === 2 ? 'Own' : p[i] === 3 ? 'Read' : l}</div>`).join('');
 }
-addEventListener('hashchange', route);
-drawChat(); drawSpec(); drawCR(); route();
+$('#s-plan').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.n) { const n = NUMS[b.dataset.n]; n.v = Math.max(1, n.v + (+b.dataset.d) * (n.step || 1)); drawPlan(); }
+  if (b.dataset.r) { roleSel = +b.dataset.r; drawPlan(); }
+});
+
+/* APP */
+const PEOPLE = { dana: ['Dana', 'Owner', '#e6261f'], rosa: ['Rosa', 'Front desk', '#00a05a'], ben: ['Ben', 'PTA', '#c98a00'] };
+const ORDER = ['dana', 'rosa', 'ben'];
+let me = 'dana', view = 'home', toastT = null, letter = false;
+const RINGS = { dana: [[412, 455, 'visits'], [88, 100, 'arrived', 1, '%'], [97, 100, 'per visit', 0, '$']], rosa: [[11, 20, 'to call'], [84, 100, 'arrived', 1, '%'], [4, 10, 'fees due']], ben: [[38, 60, 'my visits'], [94, 100, 'arrived', 0, '%'], [2, 5, 'to sign', 1]] };
+const QUEUES = {
+  dana: [[6, 'Auths running out', 1, ['#e6261f', '#0a5cff', '#00a05a', '#ffb400']], [3, 'Plans unsigned 14d+', 1, ['#0a5cff', '#e6261f']], [5, 'Medicare at visit 9', 0, ['#ffb400', '#0e1116', '#0a5cff'], 1], [9, 'No visit in 30 days', 0, ['#00a05a', '#e6261f', '#0a5cff']]],
+  rosa: [[11, 'Referrals to call', 1, ['#0a5cff', '#00a05a', '#ffb400']], [6, 'Auths running out', 1, ['#e6261f', '#0a5cff']], [5, 'Medicare at visit 9', 0, ['#ffb400', '#0e1116'], 1], [2, 'No-show fees', 0, ['#ffb400']]],
+  ben: [[7, 'My patients today', 0, ['#0a5cff', '#00a05a', '#e6261f', '#ffb400']], [1, 'PT check-in due', 1, ['#ffb400'], 1], [2, 'Notes to sign', 1, ['#e6261f', '#0a5cff']]],
+};
+function ring(v, max, warn, size = 64, col) {
+  const r = size / 2 - 6, c = 2 * Math.PI * r, p = Math.min(1, v / max);
+  return `<svg viewBox="0 0 ${size} ${size}"><circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="var(--line)" stroke-width="8"/><circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="${col || (warn ? 'var(--red)' : 'var(--brand)')}" stroke-width="8" stroke-linecap="round" stroke-dasharray="${(c * p).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 ${size / 2} ${size / 2})"/></svg>`;
+}
+const LOGO = '<svg viewBox="0 0 26 26"><circle cx="13" cy="13" r="12" fill="#fff"/><path d="M5 15c3-3 5-3 8 0s5 3 8 0" stroke="#0b3b5c" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>';
+function meBtn() { const [n, r, c] = PEOPLE[me]; return `<button class="me" id="me" aria-label="Switch person"><span class="av" style="--c:${c}">${n[0]}</span>${r}<em>⇄</em></button>`; }
+function drawApp() {
+  const s = $('#s-app');
+  const L = letter ? `<div class="letter" id="letter"><div class="paper"><div class="grip"></div><div class="doc"><div class="lh">${LOGO.replace('#fff', '#0b3b5c').replace('stroke="#0b3b5c"', 'stroke="#fff"')}Harborline Physical Therapy</div><b>Plan of care · Luis Gomez</b><div class="l" style="width:70%"></div><div class="l"></div><div class="l" style="width:85%"></div><div class="l" style="width:60%"></div><b>Goals</b><div class="l" style="width:90%"></div><div class="l" style="width:75%"></div><b>Frequency</b> 2× / week · 6 weeks<div class="sig"><div>Priya Shah, PT, DPT</div><div>Physician signature</div></div></div><button class="close" id="closeLetter">Fax to Dr. Okafor</button></div></div>` : '';
+  if (view === 'pt') {
+    const pta = me === 'ben', desk = me === 'rosa';
+    s.innerHTML = `<div class="pt"><div class="hb"><div class="top"><button class="back" data-back>‹ Back</button>${meBtn()}</div>
+      <div class="ph"><span class="av" style="--c:#2a7ab0">LG</span><div><h2>Luis Gomez</h2><p>Medicare · Wharf St</p></div></div></div>
+      <div class="pbody">
+        <div class="big">${ring(9, 10, false, 92, 'var(--amber)')}<div><b>Visit 9 of 10</b><span>Progress note due next</span></div></div>
+        <div class="mini">${[1, 1, 1, 1, 2, 0].map((x) => `<span class="${x === 1 ? 'd' : x === 2 ? 'n' : ''}"></span>`).join('')}</div>
+        <div class="minil"><span>Referral</span><span>Plan</span><span>Visits</span><span>Discharge</span></div>
+        <div class="acts">
+          ${desk ? '' : `<button class="act ${pta ? 'lock' : ''}"><span class="ic">${svg(pta ? 'lock' : 'note')}</span><div><b>Progress note</b>${pta ? '<small>PT only for Medicare</small>' : ''}</div></button>`}
+          <button class="act lock"><span class="ic">${svg('lock')}</span><div><b>Book visit 10</b><small>After the note is signed</small></div></button>
+          <button class="act" data-letter><span class="ic">${svg('mail')}</span><div><b>Plan of care letter</b></div></button>
+        </div>
+        ${desk ? `<div class="hide">${svg('lock')}Clinical notes hidden for front desk</div>` : ''}
+      </div></div>${L}`;
+    return;
+  }
+  s.innerHTML = `<div class="hb"><div class="top"><span class="logo">${LOGO}Harborline</span>${meBtn()}</div>
+    <h2>Good morning, ${PEOPLE[me][0]}</h2><p>Monday · 4 clinics</p></div>
+    <div class="rings">${RINGS[me].map(([v, mx, l, w, u]) => `<div class="ring">${ring(v, mx, w)}<b>${u === '$' ? '$' + v : v + (u || '')}</b><span>${l}</span></div>`).join('')}</div>
+    <div class="qs">${QUEUES[me].map(([c, l, hot, av, pt]) => `<button class="qq ${hot ? 'hot' : ''}" ${pt ? 'data-pt' : ''}><span class="cnt">${c}</span><div><b>${l}</b><span class="stack">${av.map((x) => `<i style="--c:${x}"></i>`).join('')}</span></div><span class="chev">›</span></button>`).join('')}</div>`;
+}
+function toast(t) { document.querySelectorAll('.toast').forEach((x) => x.remove()); const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; $('#dev').appendChild(d); clearTimeout(toastT); toastT = setTimeout(() => d.remove(), 1700); }
+$('#s-app').addEventListener('click', (e) => {
+  if (e.target.closest('#me')) { me = ORDER[(ORDER.indexOf(me) + 1) % 3]; drawApp(); toast(`Now seeing what ${PEOPLE[me][0]} sees`); return; }
+  if (e.target.closest('[data-pt]')) { view = 'pt'; drawApp(); $('#s-app').scrollTop = 0; return; }
+  if (e.target.closest('[data-back]')) { view = 'home'; drawApp(); return; }
+  if (e.target.closest('[data-letter]')) { letter = true; drawApp(); return; }
+  if (e.target.id === 'closeLetter') { letter = false; drawApp(); toast('Faxed · tracked for signature'); return; }
+  if (e.target.id === 'letter') { letter = false; drawApp(); }
+});
+
+/* CHANGES */
+const VERS = [
+  { v: 'v13', t: 'Recert reminder at day 80', w: 'Dana · Thu' },
+  { v: 'v12', t: 'Desk sees balances, not notes', w: 'Dana · Wed' },
+  { v: 'v4', t: 'Referral log imported', w: 'Rosa · Dec 9' },
+  { v: 'v1', t: 'Live from the interview', w: 'Studio · Dec 8' },
+];
+let cr = 'idle', live = 'v13', fresh = false, asked = '';
+function drawChg() {
+  let pv = '';
+  if (cr === 'think') pv = `<div class="pv"><div class="q">${esc(asked)}</div><div class="dots"><i></i><i></i><i></i></div></div>`;
+  if (cr === 'preview') pv = `<div class="pv"><div class="q">${esc(asked)}</div>
+    <div class="ba"><div><small>Now</small><b>Warn</b></div><span class="arrow">→</span><div class="af"><small>After</small><b>Block</b></div></div>
+    <div class="imp"><div class="a"><b>4</b><span>visits hit</span></div><div class="g"><b>32/32</b><span>tests pass</span></div><div class="g"><b>1 tap</b><span>to undo</span></div></div>
+    <div class="two"><button class="btn" id="discard">Discard</button><button class="btn c" id="apply">Apply</button></div></div>`;
+  $('#chgbody').innerHTML = pv + `<div class="h2" style="margin-top:${pv ? 18 : 4}px">History</div><div class="vline">${VERS.map((x, i) => `<div class="vr ${x.v === live ? 'live' : ''} ${x.rb ? 'rb' : ''} ${fresh && i === 0 ? 'new' : ''}"><i></i><div><b>${esc(x.t)}</b><small>${x.v} · ${x.w}</small></div>${x.v === live ? '<span class="lv">LIVE</span>' : ''}${x.v === live && i < VERS.length - 1 ? '' : ''}</div>`).join('')}</div>
+    ${live !== 'v1' && !VERS.find((x) => x.v === live).rb ? '<button class="go" style="--c:var(--ink);color:var(--bg);margin-top:12px" data-rb>Undo ' + live + '</button>' : ''}`;
+  fresh = false;
+}
+const SUG = ['No-show fee → $60', 'Text reminder 24h before', 'Pelvic intake form'];
+$('#sug').innerHTML = SUG.map((s) => `<button>${s}</button>`).join('');
+$('#sug').onclick = (e) => { if (e.target.tagName === 'BUTTON') $('#ask').value = e.target.textContent; };
+$('#composer').onsubmit = (e) => { e.preventDefault(); asked = $('#ask').value.trim(); if (!asked) return; $('#ask').value = ''; cr = 'think'; drawChg(); setTimeout(() => { cr = 'preview'; drawChg(); }, 1100); };
+$('#chgbody').addEventListener('click', (e) => {
+  if (e.target.id === 'apply') { VERS.unshift({ v: 'v' + (+VERS[0].v.slice(1) + 1), t: asked.length > 34 ? asked.slice(0, 33) + '…' : asked, w: 'Rosa · now' }); live = VERS[0].v; cr = 'idle'; fresh = true; drawChg(); toast(`${live} is live`); }
+  if (e.target.id === 'discard') { cr = 'idle'; drawChg(); }
+  if (e.target.closest('[data-rb]')) { const i = VERS.findIndex((x) => x.v === live); VERS[i].rb = true; live = VERS[i + 1].v; drawChg(); toast(`Back on ${live}`); }
+});
+
+/* shell */
+$('#tb').innerHTML = TABS.map(([id, l, c]) => `<button data-tab="${id}" style="--c:${c}">${svg(id)}${l}</button>`).join('');
+$('#wk').innerHTML = ['Data', 'Engine', 'UI', 'Changes', '3 live', 'Demo', 'Polish'].map((d, i) => `<div class="${i === 0 ? 'd' : ''}">D${i + 1}<br>${d}</div>`).join('');
+const H2T = { talk: 'talk', blueprint: 'plan', app: 'app', changes: 'chg' };
+const T2H = { talk: 'talk', plan: 'blueprint', app: 'app', chg: 'changes' };
+function go(t) {
+  tab = t;
+  document.querySelectorAll('.scr').forEach((s) => s.classList.toggle('on', s.id === 's-' + t));
+  document.querySelectorAll('#tb button').forEach((b) => b.classList.toggle('on', b.dataset.tab === t));
+  $('#tb').classList.toggle('dark', t === 'talk');
+  $('#chg-wrap').classList.toggle('on', t === 'chg');
+  if (t === 'talk') startTalk();
+  if (t === 'app') drawApp();
+  if (location.hash.slice(1) !== T2H[t]) history.replaceState(null, '', '#' + T2H[t]);
+}
+document.addEventListener('click', (e) => {
+  const t = e.target.closest('[data-tab]'); if (t) go(t.dataset.tab);
+  if (e.target.closest('[data-plan]')) $('#sheet').classList.add('on');
+  if (e.target.id === 'closeSheet' || e.target.id === 'sheet') $('#sheet').classList.remove('on');
+});
+drawTiles(); drawPlan(); drawChg();
+const startPlan = location.hash === '#plan';
+go(H2T[location.hash.slice(1)] || 'talk');
+if (startPlan) $('#sheet').classList.add('on');
+addEventListener('hashchange', () => { const t = H2T[location.hash.slice(1)]; if (t && t !== tab) go(t); });
 }
 </script>
 </body>
