@@ -1,4 +1,10 @@
 export const FIX = {
+  'dialog-focus-in': 'When the dialog opens, move focus to its first field or its heading (with tabindex="-1"). The native <dialog> element with showModal() does this for you.',
+  'dialog-role': 'Add role="dialog" and aria-modal="true" to the dialog container, or use the native <dialog> element.',
+  'dialog-name': 'Add aria-labelledby on the dialog pointing at the id of its heading.',
+  'dialog-focus-escape': 'Keep Tab and Shift+Tab inside the open dialog (showModal() does this), and make the page behind it inert.',
+  'dialog-focus-return': 'When the dialog closes, call focus() on the button that opened it.',
+  'disclosure-state': 'Add aria-expanded="false" to the button and flip it to "true" when the panel opens; point aria-controls at the panel.',
   'image-alt': 'Add an alt attribute that says what the image shows or does. Use alt="" for decoration.',
   'input-image-alt': 'Give the image button alt text that names its action.',
   'svg-img-alt': 'Give the SVG role="img" an aria-label or a <title>.',
@@ -69,6 +75,8 @@ export const CHECK_FIX = {
   '2.2.2': 'Give moving or auto-updating content a visible pause button, or stop it after 5 seconds.',
   '2.4.2': 'Give every page a <title> that says what the page is.',
   '2.4.6': 'Make headings describe the content under them.',
+  '3.3.2': 'Add a visible <label> above the field. Placeholder text can stay as an example, but not as the only label.',
+  '4.1.3': 'Give the toast container role="status" (or aria-live="polite") and keep it in the page, so its text is announced when it changes.',
   '2.5.3': 'Start the aria-label with the visible text (for example aria-label="Cancel order" on a button showing “Cancel”), or remove the aria-label.',
   '1.4.11': 'Give form fields a border with at least 3:1 contrast against the page, for example #767676 on white.',
   '1.4.13': 'Let Escape close the popup, keep it open while the pointer is over it, and don’t hide it until the user moves away or dismisses it.',
@@ -117,9 +125,17 @@ export const CHECK_TITLE = {
   '2.4.11': 'Focused elements are hidden behind other content.',
   '2.5.3': 'Controls announce a different name from the text they show.',
   '3.2.3': 'Navigation links change order between pages.',
+  '3.3.2': 'Fields are labelled only by placeholder text that disappears while typing.',
+  '4.1.3': 'Notifications aren’t announced to screen readers.',
 };
 
 export const RULE_TITLE = {
+  'dialog-focus-in': 'Dialogs open without moving keyboard focus into them.',
+  'dialog-role': 'Dialogs aren’t announced as dialogs.',
+  'dialog-name': 'Dialogs have no accessible name.',
+  'dialog-focus-escape': 'Focus escapes open dialogs to the page behind.',
+  'dialog-focus-return': 'Closing a dialog loses the keyboard user’s place.',
+  'disclosure-state': 'Menus and panels don’t announce whether they’re open.',
   'image-alt': 'Images have no text alternative, so screen readers announce nothing useful.',
   'color-contrast': 'Text is too faint against its background.',
   'link-name': 'Links have no name, so screen readers can’t say where they go.',

@@ -40,6 +40,7 @@ function groupIssues(criteria) {
 
 function issueCard(g, i) {
   const pages = [...new Set(g.items.map((f) => path(f.url)))];
+  const uniq = new Set(g.items.map((f) => f.where || f.what)).size;
   const shots = g.items.filter((f) => f.shot).slice(0, 3);
   const wheres = [...new Set(g.items.map((f) => f.where).filter(Boolean))].slice(0, 12);
   const notes = g.items.length > 1 && !g.rule ? [...new Set(g.items.map((f) => f.what))].slice(0, 12) : [];
@@ -50,7 +51,7 @@ function issueCard(g, i) {
     <span class="num">${i + 1}</span>
     <div>
       <h3>${esc(title)}</h3>
-      <p class="meta"><a href="#c-${g.c.id}">${g.c.id} ${esc(g.c.name)}</a> · Level ${g.c.level} · ${g.items.length} instance${g.items.length > 1 ? 's' : ''} on ${pages.length} page${pages.length > 1 ? 's' : ''}</p>
+      <p class="meta"><a href="#c-${g.c.id}">${g.c.id} ${esc(g.c.name)}</a> · Level ${g.c.level} · ${uniq} element${uniq > 1 ? 's' : ''}${pages.length > 1 ? `, on ${pages.length} pages` : ''}</p>
     </div>
   </div>
   ${fix ? `<p class="fix"><b>Fix</b> ${esc(fix)}</p>` : ''}

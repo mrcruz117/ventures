@@ -30,6 +30,8 @@ export const METHOD = {
   '3.2.1': 'Watched for navigation or new windows while moving focus',
   '3.2.3': 'Compared navigation link order across crawled pages',
   '3.2.4': 'Compared names of links to the same destination across pages',
+  '3.3.2': 'Looked for fields labelled only by placeholder text',
+  '4.1.3': 'Looked for toast and notification containers outside a live region',
   '4.1.2': 'axe-core name, role and value rules on all controls, plus opening each menu, disclosure and dialog by keyboard to check its state and role are announced',
   '1.4.11': 'Measured the contrast of every form field’s border or fill against the page',
   '1.4.13': 'Hovered menus, tooltips and described controls, then pressed Escape and moved onto the revealed content',
@@ -116,7 +118,7 @@ export async function audit(startUrl, { maxPages = 8, outDir = 'report', shots =
   const queue = [startUrl.split('#')[0]];
   const visited = new Set();
   const pages = [];
-  const ctx = { outDir, shots, shotCount: 0, maxShots: 40 };
+  const ctx = { outDir, shots, shotCount: 0, maxShots: 60 };
   try {
     while (queue.length && pages.length < maxPages) {
       const url = queue.shift();
@@ -133,7 +135,7 @@ export async function audit(startUrl, { maxPages = 8, outDir = 'report', shots =
         ctx.page = {};
         const findings = [];
         const run = async (name, fn) => { try { findings.push(...await fn()); } catch (e) { log(`  ${name} failed: ${e.message.split('\n')[0]}`); } };
-        await run('axe', () => axeCheck(page));
+        await run('axe', () => axeCheck(page, ctx));
         await run('keyboard', () => keyboardCheck(page, ctx));
         await run('bypass', () => bypassCheck(page, ctx));
         await run('reflow', () => reflowCheck(page, ctx));

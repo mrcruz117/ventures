@@ -1,0 +1,12 @@
+document.querySelectorAll('[data-href]').forEach((el) => el.addEventListener('click', () => { location.href = el.dataset.href; }));
+const menuBtn = document.getElementById('acct');
+const menu = document.getElementById('acct-menu');
+if (menuBtn) menuBtn.addEventListener('click', (e) => { e.stopPropagation(); menu.classList.toggle('open'); });
+document.addEventListener('click', () => menu && menu.classList.remove('open'));
+const overlay = document.getElementById('new-invoice');
+const open = document.getElementById('open-new');
+if (open) open.addEventListener('click', () => overlay.classList.add('open'));
+document.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', () => overlay.classList.remove('open')));
+const save = document.getElementById('save-inv');
+if (save) save.addEventListener('click', () => { overlay.classList.remove('open'); const t = document.getElementById('toast'); t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2500); });
+document.querySelectorAll('.tab').forEach((t) => t.addEventListener('click', () => { document.querySelectorAll('.tab').forEach((x) => x.classList.remove('on')); t.classList.add('on'); }));

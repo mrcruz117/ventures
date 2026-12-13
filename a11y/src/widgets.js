@@ -6,7 +6,9 @@ export async function widgetCheck(page) {
   const triggers = await page.evaluate((unsafe) => {
     const a = window.__a11y;
     const re = new RegExp(unsafe, 'i');
-    const els = [...document.querySelectorAll('[aria-haspopup]:not([aria-haspopup=false]),[aria-expanded],[aria-controls],[data-bs-toggle],[data-toggle],[data-dialog],[data-modal],[data-target^="#"],button[popovertarget],button[commandfor]')];
+    const OPENER = /^[+\s]*(new|create|add|open|invite|share|filter|filters|more|options|menu|edit|details|show)\b/i;
+    const els = [...document.querySelectorAll('[aria-haspopup]:not([aria-haspopup=false]),[aria-expanded],[aria-controls],[data-bs-toggle],[data-toggle],[data-dialog],[data-modal],[data-target^="#"],button[popovertarget],button[commandfor]'),
+      ...[...document.querySelectorAll('button,[role=button]')].filter((b) => !b.form && OPENER.test(a.name(b)))];
     const seen = new Set();
     return els.filter((e) => {
       if (!a.visible(e) || e.disabled || seen.has(e)) return false;
@@ -54,22 +56,22 @@ export async function widgetCheck(page) {
     tested++;
     const label = `"${t.name || t.tag}"`;
     if (!r.dialog) {
-      if (t.expanded === null && r.expandedAfter === null && !t.haspopup) out.push(f('4.1.2', 'fail', `${label} opens a panel but doesn't tell screen readers it's open (no aria-expanded).`, { where: t.selector }));
-      else if (t.expanded !== null && r.expandedAfter === t.expanded) out.push(f('4.1.2', 'fail', `${label} opens a panel but aria-expanded stays "${t.expanded}".`, { where: t.selector }));
+      if (t.expanded === null && r.expandedAfter === null && !t.haspopup) out.push(f('4.1.2', 'fail', `${label} opens a panel but doesn't tell screen readers it's open (no aria-expanded).`, { where: t.selector, rule: 'disclosure-state' }));
+      else if (t.expanded !== null && r.expandedAfter === t.expanded) out.push(f('4.1.2', 'fail', `${label} opens a panel but aria-expanded stays "${t.expanded}".`, { where: t.selector, rule: 'disclosure-state' }));
       else out.push(f('4.1.2', 'pass', `${label} announces its open state with aria-expanded.`));
     } else {
       const d = r.dialog;
-      if (!d.focusInside) out.push(f('2.4.3', 'fail', `Opening the ${label} dialog leaves keyboard focus behind it on the page, so keyboard and screen reader users don't know it opened.`, { where: d.selector }));
+      if (!d.focusInside) out.push(f('2.4.3', 'fail', `Opening the ${label} dialog leaves keyboard focus behind it on the page, so keyboard and screen reader users don't know it opened.`, { where: d.selector, rule: 'dialog-focus-in' }));
       else out.push(f('2.4.3', 'pass', `Opening the ${label} dialog moves focus into it.`));
-      if (!d.name) out.push(f('4.1.2', 'fail', `The ${label} dialog has no accessible name; give it aria-labelledby pointing at its heading.`, { where: d.selector }));
-      if (!['dialog', 'alertdialog'].includes(d.role)) out.push(f('4.1.2', 'fail', `The ${label} popup looks and behaves like a dialog but has no dialog role, so screen readers don't announce it.`, { where: d.selector }));
+      if (!d.name) out.push(f('4.1.2', 'fail', `The ${label} dialog has no accessible name; give it aria-labelledby pointing at its heading.`, { where: d.selector, rule: 'dialog-name' }));
+      if (!['dialog', 'alertdialog'].includes(d.role)) out.push(f('4.1.2', 'fail', `The ${label} popup looks and behaves like a dialog but has no dialog role, so screen readers don't announce it.`, { where: d.selector, rule: 'dialog-role' }));
       if (d.focusInside || d.modal) {
         let escaped = false;
         for (let i = 0; i < 25; i++) {
           await page.keyboard.press('Tab');
           if (await page.evaluate(() => window.__dialog && document.activeElement && document.activeElement !== document.body && !window.__dialog.contains(document.activeElement))) { escaped = true; break; }
         }
-        if (escaped) out.push(f('2.4.3', 'fail', `Tabbing out of the ${label} dialog moves focus to the page behind it while the dialog is still open.`, { where: d.selector }));
+        if (escaped) out.push(f('2.4.3', 'fail', `Tabbing out of the ${label} dialog moves focus to the page behind it while the dialog is still open.`, { where: d.selector, rule: 'dialog-focus-escape' }));
       }
     }
     await page.keyboard.press('Escape');
@@ -81,7 +83,7 @@ export async function widgetCheck(page) {
     }), t.selector);
     if (r.dialog) {
       if (!after.closed) out.push(f('2.1.2', 'review', `Escape doesn't close the ${label} dialog. Confirm there is a keyboard-reachable close button.`, { where: r.dialog.selector }));
-      else if (!after.focusBack) out.push(f('2.4.3', 'fail', `Closing the ${label} dialog ${after.focusLost ? 'drops focus to the top of the page' : 'moves focus somewhere other than the button that opened it'}, so keyboard users lose their place.`, { where: t.selector }));
+      else if (!after.focusBack) out.push(f('2.4.3', 'fail', `Closing the ${label} dialog ${after.focusLost ? 'drops focus to the top of the page' : 'moves focus somewhere other than the button that opened it'}, so keyboard users lose their place.`, { where: t.selector, rule: 'dialog-focus-return' }));
       else out.push(f('2.4.3', 'pass', `Closing the ${label} dialog returns focus to the button that opened it.`));
     }
     if (!after.closed) {

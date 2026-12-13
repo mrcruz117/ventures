@@ -7,8 +7,10 @@ const AXE = readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
 
 const f = (c, outcome, what, extra = {}) => ({ c, outcome, what, ...extra });
 
-async function shot(page, ctx, rect, label) {
+async function shot(page, ctx, rect, label, key) {
   if (!ctx.shots || ctx.shotCount >= ctx.maxShots) return undefined;
+  ctx.shotKeys ||= new Set();
+  if (key) { if (ctx.shotKeys.has(key)) return undefined; ctx.shotKeys.add(key); }
   if (rect.w < 1 || rect.h < 1) return undefined;
   const padX = Math.max(60, (360 - rect.w) / 2);
   const padY = Math.max(36, (150 - rect.h) / 2);
@@ -28,7 +30,7 @@ async function shot(page, ctx, rect, label) {
   }
 }
 
-export async function axeCheck(page) {
+export async function axeCheck(page, ctx = {}) {
   await page.addScriptTag({ content: AXE });
   const res = await page.evaluate(async () => window.axe.run(document, {
     runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] },
@@ -39,8 +41,13 @@ export async function axeCheck(page) {
   const map = (rule) => [...new Set(rule.tags.map(criterionFromAxeTag).filter(Boolean))];
   for (const v of res.violations) {
     for (const c of map(v)) {
-      for (const n of v.nodes.slice(0, 5)) {
-        out.push(f(c, 'fail', v.help, { rule: v.id, where: n.target.join(' '), detail: n.failureSummary?.split('\n').slice(1).join(' ').trim(), impact: v.impact, count: v.nodes.length }));
+      for (const [i, n] of v.nodes.slice(0, 5).entries()) {
+        let pic;
+        if (i < 2 && n.target.length === 1 && ctx.shots) {
+          const rect = await page.evaluate((sel) => { const e = document.querySelector(sel); if (!e || !window.__a11y.visible(e)) return null; e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return { x: r.x + scrollX, y: r.y + scrollY, w: r.width, h: r.height }; }, n.target[0]).catch(() => null);
+          if (rect) pic = await shot(page, ctx, rect, v.id, `${v.id}|${n.target[0]}`);
+        }
+        out.push(f(c, 'fail', v.help, { rule: v.id, where: n.target.join(' '), detail: n.failureSummary?.split('\n').slice(1).join(' ').trim(), impact: v.impact, count: v.nodes.length, shot: pic }));
       }
     }
   }
@@ -134,7 +141,7 @@ export async function keyboardCheck(page, ctx) {
   const noIndicator = seen.filter((s) => s.visible && !s.indicator);
   for (const [i, s] of noIndicator.slice(0, 30).entries()) {
     if (i < 4) await page.focus(s.selector).catch(() => {});
-    out.push(f('2.4.7', 'fail', `No visible focus indicator on ${s.tag}${s.name ? ` "${s.name}"` : ''}.`, { where: s.selector, shot: i < 4 ? await shot(page, ctx, s.rect, 'focus') : undefined }));
+    out.push(f('2.4.7', 'fail', `No visible focus indicator on ${s.tag}${s.name ? ` "${s.name}"` : ''}.`, { where: s.selector, shot: i < 4 ? await shot(page, ctx, s.rect, 'focus', `focus|${s.selector}`) : undefined }));
   }
   if (seen.length && !noIndicator.length) out.push(f('2.4.7', 'pass', `All ${seen.length} keyboard stops show a visible focus indicator.`));
 
@@ -160,7 +167,7 @@ export async function keyboardCheck(page, ctx) {
   const handlers = await clickHandlers(page, candidates.map((p) => p.selector));
   const unreachable = candidates.filter((p, i) => handlers[i] !== 'none');
   for (const [i, p] of unreachable.entries()) if (handlers[candidates.indexOf(p)] === 'delegated' && i < 6) out.push(f('2.1.1', 'review', `${p.tag}${p.name ? ` "${p.name}"` : ''} looks clickable and isn't keyboard-reachable, but its click handler is on a parent. Confirm whether it does anything.`, { where: p.selector }));
-  for (const p of unreachable.filter((p) => handlers[candidates.indexOf(p)] === 'own').slice(0, 6)) out.push(f('2.1.1', 'fail', `Clickable ${p.tag}${p.role ? ` (role ${p.role})` : ''}${p.name ? ` "${p.name}"` : ''} can't be reached with the keyboard.`, { where: p.selector, shot: await shot(page, ctx, p.rect, 'kbd') }));
+  for (const p of unreachable.filter((p) => handlers[candidates.indexOf(p)] === 'own').slice(0, 6)) out.push(f('2.1.1', 'fail', `Clickable ${p.tag}${p.role ? ` (role ${p.role})` : ''}${p.name ? ` "${p.name}"` : ''} can't be reached with the keyboard.`, { where: p.selector, shot: await shot(page, ctx, p.rect, 'kbd', `kbd|${p.selector}`) }));
   if (seen.length && !unreachable.some((p) => handlers[candidates.indexOf(p)] === 'own')) out.push(f('2.1.1', 'pass', 'Every clickable element found is reachable by keyboard.'));
 
   const first = seen.slice(0, 3);
@@ -279,7 +286,19 @@ export async function pageFacts(page) {
   return page.evaluate(() => {
     const a = window.__a11y;
     const navLinks = [...document.querySelectorAll('nav a[href], [role=navigation] a[href], header a[href]')].map((l) => ({ name: a.name(l), href: l.getAttribute('href') })).filter((l) => l.name);
-    const links = [...document.querySelectorAll('a[href]')].map((l) => ({ name: a.name(l), href: new URL(l.getAttribute('href'), location.href).href.split('#')[0] }));
+    const links = [...document.querySelectorAll('a[href],[data-href],[data-url],[routerlink]')].map((l) => {
+      const raw = l.getAttribute('href') || l.getAttribute('data-href') || l.getAttribute('data-url') || l.getAttribute('routerlink');
+      try { return { name: a.name(l), href: new URL(raw, location.href).href.split('#')[0] }; } catch { return null; }
+    }).filter(Boolean);
+    const placeholderOnly = [...document.querySelectorAll('input:not([type=hidden]):not([type=submit]):not([type=button]):not([type=checkbox]):not([type=radio]),textarea')].filter((i) => {
+      if (!a.visible(i) || !i.placeholder) return false;
+      const lab = (i.labels && [...i.labels].some((l) => a.visible(l) && l.textContent.trim())) || i.getAttribute('aria-labelledby') || i.title;
+      const near = i.parentElement && [...i.parentElement.children].some((c) => c !== i && c.tagName === 'LABEL' && a.visible(c));
+      return !lab && !near;
+    }).slice(0, 10).map((i) => ({ selector: a.cssPath(i), placeholder: i.placeholder.slice(0, 50), aria: !!i.getAttribute('aria-label') }));
+    const toasts = [...document.querySelectorAll('[class*=toast i],[id*=toast i],[class*=snackbar i],[id*=snackbar i],[class*=notification i]:not(button):not(a),[class*=flash-message i]')]
+      .filter((e) => !e.closest('[aria-live],[role=status],[role=alert],[role=log],output') && !e.querySelector('[aria-live],[role=status],[role=alert]') && !e.closest('[class*=toast i] [class*=toast i]'))
+      .slice(0, 5).map((e) => ({ selector: a.cssPath(e), text: a.text(e.textContent).slice(0, 50) }));
     const media = [...document.querySelectorAll('video,audio,iframe[src*="youtube"],iframe[src*="vimeo"]')].map((m) => ({ tag: m.tagName.toLowerCase(), captions: !!m.querySelector?.('track[kind=captions],track[kind=subtitles]'), autoplay: m.autoplay }));
     const anim = [...document.getAnimations?.() || []].filter((x) => x.effect?.getComputedTiming?.().iterations === Infinity).length;
     const canvas = [...document.querySelectorAll('canvas')].filter((c) => a.visible(c)).length;
@@ -297,12 +316,14 @@ export async function pageFacts(page) {
     const pw = [...document.querySelectorAll('input[type=password]')].map((i) => ({ selector: a.cssPath(i), blocksPaste: i.getAttribute('onpaste')?.includes('false') || false, autocompleteOff: i.getAttribute('autocomplete') === 'off' }));
     const captcha = !!document.querySelector('iframe[src*="recaptcha"],iframe[src*="hcaptcha"],.g-recaptcha,.h-captcha,[class*=captcha]');
     const h1 = document.querySelectorAll('h1').length;
-    return { title: document.title, lang: document.documentElement.lang, navLinks, links, media, anim, canvas, gif, forms, purposeMissing, pw, captcha, h1 };
+    return { title: document.title, lang: document.documentElement.lang, navLinks, links, media, anim, canvas, gif, forms, placeholderOnly, toasts, purposeMissing, pw, captcha, h1 };
   });
 }
 
 export function factFindings(facts) {
   const out = [];
+  for (const p of facts.placeholderOnly || []) out.push(f('3.3.2', 'fail', `The field showing "${p.placeholder}" has no visible label, only placeholder text that disappears as soon as you type.`, { where: p.selector }));
+  for (const t of facts.toasts || []) out.push(f('4.1.3', 'fail', `The notification${t.text ? ` "${t.text}"` : ''} isn’t in a live region, so screen readers won’t announce it when it appears.`, { where: t.selector }));
   if (!facts.media.length) for (const c of ['1.2.1', '1.2.2', '1.2.3', '1.2.4', '1.2.5']) out.push(f(c, 'na', 'No audio or video on this page.'));
   else for (const m of facts.media) {
     out.push(f('1.2.2', m.captions ? 'review' : 'fail', m.captions ? `A ${m.tag} has a captions track; check the captions are accurate.` : `A ${m.tag} has no captions track.`));

@@ -1,0 +1,4520 @@
+{
+  "startUrl": "https://ledgerly.example/index.html",
+  "testedAt": "2026-12-13T04:57:47.695Z",
+  "pages": [
+    {
+      "url": "https://ledgerly.example/index.html",
+      "title": "Ledgerly",
+      "ms": 3240
+    },
+    {
+      "url": "https://ledgerly.example/settings.html",
+      "title": "Ledgerly",
+      "ms": 1929
+    },
+    {
+      "url": "https://ledgerly.example/invoices.html",
+      "title": "Ledgerly",
+      "ms": 2641
+    },
+    {
+      "url": "https://ledgerly.example/customers.html",
+      "title": "Ledgerly",
+      "ms": 1842
+    }
+  ],
+  "criteria": [
+    {
+      "id": "1.1.1",
+      "name": "Non-text Content",
+      "level": "A",
+      "method": "axe-core image and control-name rules on every page",
+      "status": "Not evaluated",
+      "fails": [],
+      "passes": [],
+      "reviews": []
+    },
+    {
+      "id": "1.2.1",
+      "name": "Audio-only and Video-only (Prerecorded)",
+      "level": "A",
+      "method": "",
+      "status": "Not Applicable",
+      "fails": [],
+      "passes": [],
+      "reviews": []
+    },
+    {
+      "id": "1.2.2",
+      "name": "Captions (Prerecorded)",
+      "level": "A",
+      "method": "",
+      "status": "Not Applicable",
+      "fails": [],
+      "passes": [],
+      "reviews": []
+    },
+    {
+      "id": "1.2.3",
+      "name": "Audio Description or Media Alternative (Prerecorded)",
+      "level": "A",
+      "method": "",
+      "status": "Not Applicable",
+      "fails": [],
+      "passes": [],
+      "reviews": []
+    },
+    {
+      "id": "1.2.4",
+      "name": "Captions (Live)",
+      "level": "AA",
+      "method": "",
+      "status": "Not Applicable",
+      "fails": [],
+      "passes": [],
+      "reviews": []
+    },
+    {
+      "id": "1.2.5",
+      "name": "Audio Description (Prerecorded)",
+      "level": "AA",
+      "method": "",
+      "status": "Not Applicable",
+      "fails": [],
+      "passes": [],
+      "reviews": []
+    },
+    {
+      "id": "1.3.1",
+      "name": "Info and Relationships",
+      "level": "A",
+      "method": "axe-core structure rules (labels, lists, tables, landmarks)",
+      "status": "Likely supports",
+      "fails": [],
+      "passes": [
+        {
+          "c": "1.3.1",
+          "outcome": "pass",
+          "what": "aria-hidden=\"true\" must not be present on the document body",
+          "rule": "aria-hidden-body",
+          "count": 1,
+          "url": "https://ledgerly.example/index.html"
+        },
+        {
+          "c": "1.3.1",
+          "outcome": "pass",
+          "what": "Table cell headers attributes must refer to other <th> elements in the same table",
+          "rule": "td-headers-attr",
+          "count": 1,
+          "url": "https://ledgerly.example/index.html"
+        },
+        {
+          "c": "1.3.1",
+          "outcome": "pass",
+          "what": "Table headers in a data table must refer to data cells",
+          "rule": "th-has-data-cells",
+          "count": 1,
+          "url": "https://ledgerly.example/index.html"
+        },
+        {
+          "c": "1.3.1",
+          "outcome": "pass",
+          "what": "aria-hidden=\"true\" must not be present on the document body",
+          "rule": "aria-hidden-body",
+          "count": 1,
+          "url": "https://ledgerly.example/settings.html"
+        },
+        {
+          "c": "1.3.1",
+          "outcome": "pass",
+          "what": "aria-hidden=\"true\" must not be present on the document body",
+          "rule": "aria-hidden-body",
+          "count": 1,
+          "url": "https://ledgerly.example/invoices.html"
+        },
+        {
+          "c": "1.3.1",
+          "outcome": "pass",
+          "what": "Table cell headers attributes must refer to other <th> elements in the same table",
+          "rule": "td-headers-attr",
+          "count": 1,
+          "url": "https://ledgerly.example/invoices.html"
+        },
+        {
+          "c": "1.3.1",
+          "outcome": "pass",
+          "what": "Table headers in a data table must refer to data cells",
+          "rule": "th-has-data-cells",
+          "count": 1,
+          "url": "https://ledgerly.example/invoices.html"
+        },
+        {
+          "c": "1.3.1",
+          "outcome": "pass",
+          "what": "aria-hidden=\"true\" must not be present on the document body",
+          "rule": "aria-hidden-body",
+          "count": 1,
+          "url": "https://ledgerly.example/customers.html"
+        },
+        {
+          "c": "1.3.1",
+          "outcome": "pass",
+          "what": "Table cell headers attributes must refer to other <th> elements in the same table",
+          "rule": "td-headers-attr",
+          "count": 1,
+          "url": "https://ledgerly.example/customers.html"
+        },
+        {
+          "c": "1.3.1",
+          "outcome": "pass",
+          "what": "Table headers in a data table must refer to data cells",
+          "rule": "th-has-data-cells",
+          "count": 1,
+          "url": "https://ledgerly.example/customers.html"
+        }
+      ],
+      "reviews": []
+    },
+    {
+      "id": "1.3.2",
+      "name": "Meaningful Sequence",
+      "level": "A",
+      "method": "",
+      "status": "Not evaluated",
+      "fails": [],
+      "passes": [],
+      "reviews": []
+    },
+    {
+      "id": "1.3.3",
+      "name": "Sensory Characteristics",
+      "level": "A",
+      "method": "",
+      "status": "Not evaluated",
+      "fails": [],
+      "passes": [],
+      "reviews": []
+    },
+    {
+      "id": "1.3.4",
+      "name": "Orientation",
+      "level": "AA",
+      "method": "Rendered each page in portrait and landscape and compared the content shown",
+      "status": "Supports",
+      "fails": [],
+      "passes": [
+        {
+          "c": "1.3.4",
+          "outcome": "pass",
+          "what": "Content is available in both portrait and landscape.",
+          "url": "https://ledgerly.example/index.html"
+        },
+        {
+          "c": "1.3.4",
+          "outcome": "pass",
+          "what": "Content is available in both portrait and landscape.",
+          "url": "https://ledgerly.example/settings.html"
+        },
+        {
+          "c": "1.3.4",
+          "outcome": "pass",
+          "what": "Content is available in both portrait and landscape.",
+          "url": "https://ledgerly.example/invoices.html"
+        },
+        {
+          "c": "1.3.4",
+          "outcome": "pass",
+          "what": "Content is available in both portrait and landscape.",
+          "url": "https://ledgerly.example/customers.html"
+        }
+      ],
+      "reviews": []
+    },
+    {
+      "id": "1.3.5",
+      "name": "Identify Input Purpose",
+      "level": "AA",
+      "method": "Checked personal-information fields for autocomplete purpose",
+      "status": "Partially Supports",
+      "fails": [
+        {
+          "c": "1.3.5",
+          "outcome": "fail",
+          "what": "The \"Billing email\" field doesn’t say what it collects (no autocomplete attribute), so browsers and assistive tech can’t fill it in.",
+          "where": "#new-invoice > div > div:nth-of-type(2) > input",
+          "url": "https://ledgerly.example/index.html"
+        },
+        {
+          "c": "1.3.5",
+          "outcome": "fail",
+          "what": "The \"Your email\" field doesn’t say what it collects (no autocomplete attribute), so browsers and assistive tech can’t fill it in.",
+          "where": "div:nth-of-type(2) > main > div:nth-of-type(2) > div:nth-of-type(2) > input",
+          "url": "https://ledgerly.example/settings.html"
+        },
+        {
+          "c": "1.3.5",
+          "outcome": "fail",
+          "what": "The \"Phone\" field doesn’t say what it collects (no autocomplete attribute), so browsers and assistive tech can’t fill it in.",
+          "where": "div:nth-of-type(2) > main > div:nth-of-type(2) > div:nth-of-type(3) > input",
+          "url": "https://ledgerly.example/settings.html"
+        },
+        {
+          "c": "1.3.5",
+          "outcome": "fail",
+          "what": "The \"Billing email\" field doesn’t say what it collects (no autocomplete attribute), so browsers and assistive tech can’t fill it in.",
+          "where": "#new-invoice > div > div:nth-of-type(2) > input",
+          "url": "https://ledgerly.example/invoices.html"
+        }
+      ],
+      "passes": [
+        {
+          "c": "1.3.5",
+          "outcome": "pass",
+          "what": "Personal-information fields declare their purpose with autocomplete.",
+          "url": "https://ledgerly.example/customers.html"
+        }
+      ],
+      "reviews": []
+    },
+    {
+      "id": "1.4.1",
+      "name": "Use of Color",
+      "level": "A",
+      "method": "",
+      "status": "Not evaluated",
+      "fails": [],
+      "passes": [],
+      "reviews": []
+    },
+    {
+      "id": "1.4.2",
+      "name": "Audio Control",
+      "level": "A",
+      "method": "",
+      "status": "Not Applicable",
+      "fails": [],
+      "passes": [],
+      "reviews": []
+    },
+    {
+      "id": "1.4.3",
+      "name": "Contrast (Minimum)",
+      "level": "AA",
+      "method": "axe-core contrast calculation on all visible text",
+      "status": "Does Not Support",
+      "fails": [
+        {
+          "c": "1.4.3",
+          "outcome": "fail",
+          "what": "Elements must meet minimum color contrast ratio thresholds",
+          "rule": "color-contrast",
+          "where": ".nav-label:nth-child(1)",
+          "detail": "Element has insufficient color contrast of 2.01 (foreground color: #b0b7c3, background color: #ffffff, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1",
+          "impact": "serious",
+          "count": 17,
+          "shot": "shot-3-color-contrast.png",
+          "url": "https://ledgerly.example/index.html"
+        },
+        {
+          "c": "1.4.3",
+          "outcome": "fail",
+          "what": "Elements must meet minimum color contrast ratio thresholds",
+          "rule": "color-contrast",
+          "where": ".nav-label:nth-child(6)",
+          "detail": "Element has insufficient color contrast of 2.01 (foreground color: #b0b7c3, background color: #ffffff, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1",
+          "impact": "serious",
+          "count": 17,
+          "shot": "shot-4-color-contrast.png",
+          "url": "https://ledgerly.example/index.html"
+        },
+        {
+          "c": "1.4.3",
+          "outcome": "fail",
+          "what": "Elements must meet minimum color contrast ratio thresholds",
+          "rule": "color-contrast",
+          "where": "p",
+          "detail": "Element has insufficient color contrast of 2.42 (foreground color: #9ca3af, background color: #f8fafc, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1",
+          "impact": "serious",
+          "count": 17,
+          "url": "https://ledgerly.example/index.html"
+        },
+        {
+          "c": "1.4.3",
+          "outcome": "fail",
+          "what": "Elements must meet minimum color contrast ratio thresholds",
+          "rule": "color-contrast",
+          "where": "#open-new",
+          "detail": "Element has insufficient color contrast of 4.46 (foreground color: #ffffff, background color: #6366f1, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1",
+          "impact": "serious",
+          "count": 17,
+          "url": "https://ledgerly.example/index.html"
+        },
+        {
+          "c": "1.4.3",
+          "outcome": "fail",
+          "what": "Elements must meet minimum color contrast ratio thresholds",
+          "rule": "color-contrast",
+          "where": ".card:nth-child(1) > .k",
+          "detail": "Element has insufficient color contrast of 2.53 (foreground color: #9ca3af, background color: #ffffff, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+          "impact": "serious",
+          "count": 17,
+          "url": "https://ledgerly.example/index.html"
+        },
+        {
+          "c": "1.4.3",
+          "outcome": "fail",
+          "what": "Elements must meet minimum color contrast ratio thresholds",
+          "rule": "color-contrast",
+          "where": ".nav-label:nth-child(1)",
+          "detail": "Element has insufficient color contrast of 2.01 (foreground color: #b0b7c3, background color: #ffffff, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1",
+          "impact": "serious",
+          "count": 4,
+          "url": "https://ledgerly.example/settings.html"
+        },
+        {
+          "c": "1.4.3",
+          "outcome": "fail",
+          "what": "Elements must meet minimum color contrast ratio thresholds",
+          "rule": "color-contrast",
+          "where": ".nav-label:nth-child(6)",
+          "detail": "Element has insufficient color contrast of 2.01 (foreground color: #b0b7c3, background color: #ffffff, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1",
+          "impact": "serious",
+          "count": 4,
+          "url": "https://ledgerly.example/settings.html"
+        },
+        {
+          "c": "1.4.3",
+          "outcome": "fail",
+          "what": "Elements must meet minimum color contrast ratio thresholds",
+          "rule": "color-contrast",
+          "where": "p",
+          "detail": "Element has insufficient color contrast of 2.42 (foreground color: #9ca3af, background color: #f8fafc, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1",
+          "impact": "serious",
+          "count": 4,
+          "url": "https://ledgerly.example/settings.html"
+        },
+        {
+          "c": "1.4.3",
+          "outcome": "fail",
+          "what": "Elements must meet minimum color contrast ratio thresholds",
+          "rule": "color-contrast",
+          "where": ".btn",
+          "detail": "Element has insufficient color contrast of 4.46 (foreground color: #ffffff, background color: #6366f1, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1",
+          "impact": "serious",
+          "count": 4,
+          "url": "https://ledgerly.example/settings.html"
+        },
+        {
+          "c": "1.4.3",
+          "outcome": "fail",
+          "what": "Elements must meet minimum color contrast ratio thresholds",
+          "rule": "color-contrast",
+          "where": ".nav-label:nth-child(1)",
+          "detail": "Element has insufficient color contrast of 2.01 (foreground color: #b0b7c3, background color: #ffffff, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1",
+          "impact": "serious",
+          "count": 9,
+          "url": "https://ledgerly.example/invoices.html"
+        },
+        {
+          "c": "1.4.3",
+          "outcome": "fail",
+          "what": "Elements must meet minimum color contrast ratio thresholds",
+          "rule": "color-contrast",
+          "where": ".nav-label:nth-child(6)",
+          "detail": "Element has insufficient color contrast of 2.01 (foreground color: #b0b7c3, background color: #ffffff, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1",
+          "impact": "serious",
+          "count": 9,
+          "url": "https://ledgerly.example/invoices.html"
+        },
+        {
+          "c": "1.4.3",
+          "outcome": "fail",
+          "what": "Elements must meet minimum color contrast ratio thresholds",
+          "rule": "color-contrast",
+          "where": "p",
+          "detail": "Element has insufficient color contrast of 2.42 (foreground color: #9ca3af, background color: #f8fafc, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1",
+          "impact": "serious",
+          "count": 9,
+          "url": "https://ledgerly.example/invoices.html"
+        },
+        {
+          "c": "1.4.3",
+          "outcome": "fail",
+          "what": "Elements must meet minimum color contrast ratio thresholds",
+          "rule": "color-contrast",
+          "where": "#open-new",
+          "detail": "Element has insufficient color contrast of 4.46 (foreground color: #ffffff, background color: #6366f1, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1",
+          "impact": "serious",
+          "count": 9,
+          "url": "https://ledgerly.example/invoices.html"
+        },
+        {
+          "c": "1.4.3",
+          "outcome": "fail",
+          "what": "Elements must meet minimum color contrast ratio thresholds",
+          "rule": "color-contrast",
+          "where": "a",
+          "detail": "Element has insufficient color contrast of 1.99 (foreground color: #a5b4fc, background color: #ffffff, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1",
+          "impact": "serious",
+          "count": 9,
+          "url": "https://ledgerly.example/invoices.html"
+        },
+        {
+          "c": "1.4.3",
+          "outcome": "fail",
+          "what": "Elements must meet minimum color contrast ratio thresholds",
+          "rule": "color-contrast",
+          "where": ".nav-label:nth-child(1)",
+          "detail": "Element has insufficient color contrast of 2.01 (foreground color: #b0b7c3, background color: #ffffff, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1",
+          "impact": "serious",
+          "count": 6,
+          "url": "https://ledgerly.example/customers.html"
+        },
+        {
+          "c": "1.4.3",
+          "outcome": "fail",
+          "what": "Elements must meet minimum color contrast ratio thresholds",
+          "rule": "color-contrast",
+          "where": ".nav-label:nth-child(6)",
+          "detail": "Element has insufficient color contrast of 2.01 (foreground color: #b0b7c3, background color: #ffffff, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1",
+          "impact": "serious",
+          "count": 6,
+          "url": "https://ledgerly.example/customers.html"
+        },
+        {
+          "c": "1.4.3",
+          "outcome": "fail",
+          "what": "Elements must meet minimum color contrast ratio thresholds",
+          "rule": "color-contrast",
+          "where": "p",
+          "detail": "Element has insufficient color contrast of 2.42 (foreground color: #9ca3af, background color: #f8fafc, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1",
+          "impact": "serious",
+          "count": 6,
+          "url": "https://ledgerly.example/customers.html"
+        },
+        {
+          "c": "1.4.3",
+          "outcome": "fail",
+          "what": "Elements must meet minimum color contrast ratio thresholds",
+          "rule": "color-contrast",
+          "where": "th:nth-child(1)",
+          "detail": "Element has insufficient color contrast of 2.53 (foreground color: #9ca3af, background color: #ffffff, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+          "impact": "serious",
+          "count": 6,
+          "url": "https://ledgerly.example/customers.html"
+        },
+        {
+          "c": "1.4.3",
+          "outcome": "fail",
+          "what": "Elements must meet minimum color contrast ratio thresholds",
+          "rule": "color-contrast",
+          "where": "th:nth-child(2)",
+          "detail": "Element has insufficient color contrast of 2.53 (foreground color: #9ca3af, background color: #ffffff, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+          "impact": "serious",
+          "count": 6,
+          "url": "https://ledgerly.example/customers.html"
+        }
+      ],
+      "passes": [
+        {
+          "c": "1.4.3",
+          "outcome": "pass",
+          "what": "Elements must meet minimum color contrast ratio thresholds",
+          "rule": "color-contrast",
+          "count": 42,
+          "url": "https://ledgerly.example/index.html"
+        },
+        {
+          "c": "1.4.3",
+          "outcome": "pass",
+          "what": "Elements must meet minimum color contrast ratio thresholds",
+          "rule": "color-contrast",
+          "count": 15,
+          "url": "https://ledgerly.example/settings.html"
+        },
+        {
+          "c": "1.4.3",
+          "outcome": "pass",
+          "what": "Elements must meet minimum color contrast ratio thresholds",
+          "rule": "color-contrast",
+          "count": 37,
+          "url": "https://ledgerly.example/invoices.html"
+        },
+        {
+          "c": "1.4.3",
+          "outcome": "pass",
+          "what": "Elements must meet minimum color contrast ratio thresholds",
+          "rule": "color-contrast",
+          "count": 19,
+          "url": "https://ledgerly.example/customers.html"
+        }
+      ],
+      "reviews": []
+    },
+    {
+      "id": "1.4.4",
+      "name": "Resize Text",
+      "level": "AA",
+      "method": "Rendered at the equivalent of 200% zoom and looked for clipped or off-screen content",
+      "status": "Does Not Support",
+      "fails": [
+        {
+          "c": "1.4.4",
+          "outcome": "fail",
+          "what": "Zooming and scaling must not be disabled",
+          "rule": "meta-viewport",
+          "where": "meta[name=\"viewport\"]",
+          "detail": "maximum-scale=1 on <meta> tag disables zooming on mobile devices",
+          "impact": "moderate",
+          "count": 1,
+          "url": "https://ledgerly.example/index.html"
+        },
+        {
+          "c": "1.4.4",
+          "outcome": "fail",
+          "what": "At 200% zoom, content is cut off or needs sideways scrolling.",
+          "where": "div:nth-of-type(2) > main > div:nth-of-type(2) > div:nth-of-type(3) > div:nth-of-type(1)",
+          "url": "https://ledgerly.example/index.html"
+        },
+        {
+          "c": "1.4.4",
+          "outcome": "fail",
+          "what": "Zooming and scaling must not be disabled",
+          "rule": "meta-viewport",
+          "where": "meta[name=\"viewport\"]",
+          "detail": "maximum-scale=1 on <meta> tag disables zooming on mobile devices",
+          "impact": "moderate",
+          "count": 1,
+          "url": "https://ledgerly.example/settings.html"
+        },
+        {
+          "c": "1.4.4",
+          "outcome": "fail",
+          "what": "Zooming and scaling must not be disabled",
+          "rule": "meta-viewport",
+          "where": "meta[name=\"viewport\"]",
+          "detail": "maximum-scale=1 on <meta> tag disables zooming on mobile devices",
+          "impact": "moderate",
+          "count": 1,
+          "url": "https://ledgerly.example/invoices.html"
+        },
+        {
+          "c": "1.4.4",
+          "outcome": "fail",
+          "what": "Zooming and scaling must not be disabled",
+          "rule": "meta-viewport",
+          "where": "meta[name=\"viewport\"]",
+          "detail": "maximum-scale=1 on <meta> tag disables zooming on mobile devices",
+          "impact": "moderate",
+          "count": 1,
+          "url": "https://ledgerly.example/customers.html"
+        }
+      ],
+      "passes": [
+        {
+          "c": "1.4.4",
+          "outcome": "pass",
+          "what": "At 200% zoom the page still fits and nothing is cut off.",
+          "url": "https://ledgerly.example/settings.html"
+        },
+        {
+          "c": "1.4.4",
+          "outcome": "pass",
+          "what": "At 200% zoom the page still fits and nothing is cut off.",
+          "url": "https://ledgerly.example/invoices.html"
+        },
+        {
+          "c": "1.4.4",
+          "outcome": "pass",
+          "what": "At 200% zoom the page still fits and nothing is cut off.",
+          "url": "https://ledgerly.example/customers.html"
+        }
+      ],
+      "reviews": []
+    },
+    {
+      "id": "1.4.5",
+      "name": "Images of Text",
+      "level": "AA",
+      "method": "",
+      "status": "Not evaluated",
+      "fails": [],
+      "passes": [],
+      "reviews": []
+    },
+    {
+      "id": "1.4.10",
+      "name": "Reflow",
+      "level": "AA",
+      "method": "Rendered at 320 CSS px wide (400% zoom) and found every element causing sideways scrolling",
+      "status": "Does Not Support",
+      "fails": [
+        {
+          "c": "1.4.10",
+          "outcome": "fail",
+          "what": "At 320px wide (400% zoom) this content runs 33px off screen, forcing sideways scrolling.",
+          "where": "#acct",
+          "detail": "JD",
+          "shot": "shot-16-reflow.png",
+          "url": "https://ledgerly.example/index.html"
+        },
+        {
+          "c": "1.4.10",
+          "outcome": "fail",
+          "what": "At 320px wide (400% zoom) this content runs 39px off screen, forcing sideways scrolling.",
+          "where": "div:nth-of-type(2) > main > div:nth-of-type(1) > div > h1",
+          "detail": "Good morning, Jordan",
+          "url": "https://ledgerly.example/index.html"
+        },
+        {
+          "c": "1.4.10",
+          "outcome": "fail",
+          "what": "At 320px wide (400% zoom) this content runs 39px off screen, forcing sideways scrolling.",
+          "where": "div:nth-of-type(2) > main > div:nth-of-type(1) > div > p",
+          "detail": "Here’s what’s happening with your receivables.",
+          "url": "https://ledgerly.example/index.html"
+        },
+        {
+          "c": "1.4.10",
+          "outcome": "fail",
+          "what": "At 320px wide (400% zoom) this content runs 115px off screen, forcing sideways scrolling.",
+          "where": "#open-new",
+          "detail": "+ New invoice",
+          "url": "https://ledgerly.example/index.html"
+        },
+        {
+          "c": "1.4.10",
+          "outcome": "fail",
+          "what": "At 320px wide (400% zoom) this content runs 107px off screen, forcing sideways scrolling.",
+          "where": "div:nth-of-type(2) > main > div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(1)",
+          "detail": "Outstanding",
+          "url": "https://ledgerly.example/index.html"
+        },
+        {
+          "c": "1.4.10",
+          "outcome": "fail",
+          "what": "At 320px wide (400% zoom) this content runs 33px off screen, forcing sideways scrolling.",
+          "where": "#acct",
+          "detail": "JD",
+          "shot": "shot-20-reflow.png",
+          "url": "https://ledgerly.example/settings.html"
+        },
+        {
+          "c": "1.4.10",
+          "outcome": "fail",
+          "what": "At 320px wide (400% zoom) this content runs 31px off screen, forcing sideways scrolling.",
+          "where": "div:nth-of-type(2) > main > div:nth-of-type(1) > div > h1",
+          "detail": "Settings",
+          "url": "https://ledgerly.example/settings.html"
+        },
+        {
+          "c": "1.4.10",
+          "outcome": "fail",
+          "what": "At 320px wide (400% zoom) this content runs 31px off screen, forcing sideways scrolling.",
+          "where": "div:nth-of-type(2) > main > div:nth-of-type(1) > div > p",
+          "detail": "Manage your workspace",
+          "url": "https://ledgerly.example/settings.html"
+        },
+        {
+          "c": "1.4.10",
+          "outcome": "fail",
+          "what": "At 320px wide (400% zoom) this content runs 26px off screen, forcing sideways scrolling.",
+          "where": "div:nth-of-type(2) > main > div:nth-of-type(2) > div:nth-of-type(1) > label",
+          "detail": "Business name",
+          "url": "https://ledgerly.example/settings.html"
+        },
+        {
+          "c": "1.4.10",
+          "outcome": "fail",
+          "what": "At 320px wide (400% zoom) this content runs 33px off screen, forcing sideways scrolling.",
+          "where": "#acct",
+          "detail": "JD",
+          "shot": "shot-21-reflow.png",
+          "url": "https://ledgerly.example/invoices.html"
+        },
+        {
+          "c": "1.4.10",
+          "outcome": "fail",
+          "what": "At 320px wide (400% zoom) this content runs 32px off screen, forcing sideways scrolling.",
+          "where": "div:nth-of-type(2) > main > div:nth-of-type(1) > div > h1",
+          "detail": "Invoices",
+          "url": "https://ledgerly.example/invoices.html"
+        },
+        {
+          "c": "1.4.10",
+          "outcome": "fail",
+          "what": "At 320px wide (400% zoom) this content runs 32px off screen, forcing sideways scrolling.",
+          "where": "div:nth-of-type(2) > main > div:nth-of-type(1) > div > p",
+          "detail": "5 invoices · $27,295 outstanding",
+          "url": "https://ledgerly.example/invoices.html"
+        },
+        {
+          "c": "1.4.10",
+          "outcome": "fail",
+          "what": "At 320px wide (400% zoom) this content runs 109px off screen, forcing sideways scrolling.",
+          "where": "#open-new",
+          "detail": "+ New invoice",
+          "url": "https://ledgerly.example/invoices.html"
+        },
+        {
+          "c": "1.4.10",
+          "outcome": "fail",
+          "what": "At 320px wide (400% zoom) this content runs 49px off screen, forcing sideways scrolling.",
+          "where": "main > div:nth-of-type(2) > div:nth-of-type(1) > div > div:nth-of-type(2)",
+          "detail": "Due",
+          "url": "https://ledgerly.example/invoices.html"
+        },
+        {
+          "c": "1.4.10",
+          "outcome": "fail",
+          "what": "At 320px wide (400% zoom) this content runs 33px off screen, forcing sideways scrolling.",
+          "where": "#acct",
+          "detail": "JD",
+          "shot": "shot-24-reflow.png",
+          "url": "https://ledgerly.example/customers.html"
+        },
+        {
+          "c": "1.4.10",
+          "outcome": "fail",
+          "what": "At 320px wide (400% zoom) this content runs 60px off screen, forcing sideways scrolling.",
+          "where": "div:nth-of-type(2) > main > div:nth-of-type(1) > div > h1",
+          "detail": "Customers",
+          "url": "https://ledgerly.example/customers.html"
+        },
+        {
+          "c": "1.4.10",
+          "outcome": "fail",
+          "what": "At 320px wide (400% zoom) this content runs 60px off screen, forcing sideways scrolling.",
+          "where": "div:nth-of-type(2) > main > div:nth-of-type(1) > div > p",
+          "detail": "12 active customers",
+          "url": "https://ledgerly.example/customers.html"
+        }
+      ],
+      "passes": [],
+      "reviews": []
+    },
+    {
+      "id": "1.4.11",
+      "name": "Non-text Contrast",
+      "level": "AA",
+      "method": "Measured the contrast of every form field’s border or fill against the page",
+      "status": "Does Not Support",
+      "fails": [
+        {
+          "c": "1.4.11",
+          "outcome": "fail",
+          "what": "The \"Search invoices, customers…\" input field’s boundary is hard to see (border #eef0f3 on #ffffff is 1.14:1; needs 3:1).",
+          "where": "body > div:nth-of-type(1) > div:nth-of-type(2) > input",
+          "url": "https://ledgerly.example/index.html"
+        },
+        {
+          "c": "1.4.11",
+          "outcome": "fail",
+          "what": "The \"Search invoices, customers…\" input field’s boundary is hard to see (border #eef0f3 on #ffffff is 1.14:1; needs 3:1).",
+          "where": "body > div:nth-of-type(1) > div:nth-of-type(2) > input",
+          "url": "https://ledgerly.example/settings.html"
+        },
+        {
+          "c": "1.4.11",
+          "outcome": "fail",
+          "what": "The input field’s boundary is hard to see (border #eef0f3 on #ffffff is 1.14:1; needs 3:1).",
+          "where": "div:nth-of-type(2) > main > div:nth-of-type(2) > div:nth-of-type(1) > input",
+          "url": "https://ledgerly.example/settings.html"
+        },
+        {
+          "c": "1.4.11",
+          "outcome": "fail",
+          "what": "The \"Your email\" input field’s boundary is hard to see (border #eef0f3 on #ffffff is 1.14:1; needs 3:1).",
+          "where": "div:nth-of-type(2) > main > div:nth-of-type(2) > div:nth-of-type(2) > input",
+          "url": "https://ledgerly.example/settings.html"
+        },
+        {
+          "c": "1.4.11",
+          "outcome": "fail",
+          "what": "The \"Phone\" input field’s boundary is hard to see (border #eef0f3 on #ffffff is 1.14:1; needs 3:1).",
+          "where": "div:nth-of-type(2) > main > div:nth-of-type(2) > div:nth-of-type(3) > input",
+          "url": "https://ledgerly.example/settings.html"
+        },
+        {
+          "c": "1.4.11",
+          "outcome": "fail",
+          "what": "The \"USD — US Dollar EUR — Euro\" select field’s boundary is hard to see (border #eef0f3 on #ffffff is 1.14:1; needs 3:1).",
+          "where": "div:nth-of-type(2) > main > div:nth-of-type(2) > div:nth-of-type(4) > select",
+          "url": "https://ledgerly.example/settings.html"
+        },
+        {
+          "c": "1.4.11",
+          "outcome": "fail",
+          "what": "The \"Search invoices, customers…\" input field’s boundary is hard to see (border #eef0f3 on #ffffff is 1.14:1; needs 3:1).",
+          "where": "body > div:nth-of-type(1) > div:nth-of-type(2) > input",
+          "url": "https://ledgerly.example/invoices.html"
+        },
+        {
+          "c": "1.4.11",
+          "outcome": "fail",
+          "what": "The \"Search invoices, customers…\" input field’s boundary is hard to see (border #eef0f3 on #ffffff is 1.14:1; needs 3:1).",
+          "where": "body > div:nth-of-type(1) > div:nth-of-type(2) > input",
+          "url": "https://ledgerly.example/customers.html"
+        }
+      ],
+      "passes": [],
+      "reviews": []
+    },
+    {
+      "id": "1.4.12",
+      "name": "Text Spacing",
+      "level": "AA",
+      "method": "Applied the WCAG text-spacing overrides and looked for clipped text",
+      "status": "Supports",
+      "fails": [],
+      "passes": [
+        {
+          "c": "1.4.12",
+          "outcome": "pass",
+          "what": "Inline text spacing must be adjustable with custom stylesheets",
+          "rule": "avoid-inline-spacing",
+          "count": 2,
+          "url": "https://ledgerly.example/index.html"
+        },
+        {
+          "c": "1.4.12",
+          "outcome": "pass",
+          "what": "With WCAG’s larger letter, word and line spacing applied, no text was cut off.",
+          "url": "https://ledgerly.example/index.html"
+        },
+        {
+          "c": "1.4.12",
+          "outcome": "pass",
+          "what": "Inline text spacing must be adjustable with custom stylesheets",
+          "rule": "avoid-inline-spacing",
+          "count": 2,
+          "url": "https://ledgerly.example/settings.html"
+        },
+        {
+          "c": "1.4.12",
+          "outcome": "pass",
+          "what": "With WCAG’s larger letter, word and line spacing applied, no text was cut off.",
+          "url": "https://ledgerly.example/settings.html"
+        },
+        {
+          "c": "1.4.12",
+          "outcome": "pass",
+          "what": "Inline text spacing must be adjustable with custom stylesheets",
+          "rule": "avoid-inline-spacing",
+          "count": 1,
+          "url": "https://ledgerly.example/invoices.html"
+        },
+        {
+          "c": "1.4.12",
+          "outcome": "pass",
+          "what": "With WCAG’s larger letter, word and line spacing applied, no text was cut off.",
+          "url": "https://ledgerly.example/invoices.html"
+        },
+        {
+          "c": "1.4.12",
+          "outcome": "pass",
+          "what": "With WCAG’s larger letter, word and line spacing applied, no text was cut off.",
+          "url": "https://ledgerly.example/customers.html"
+        }
+      ],
+      "reviews": []
+    },
+    {
+      "id": "1.4.13",
+      "name": "Content on Hover or Focus",
+      "level": "AA",
+      "method": "Hovered menus, tooltips and described controls, then pressed Escape and moved onto the revealed content",
+      "status": "Not Applicable",
+      "fails": [],
+      "passes": [],
+      "reviews": []
+    },
+    {
+      "id": "2.1.1",
+      "name": "Keyboard",
+      "level": "A",
+      "method": "Tabbed through each page and tried to reach every clickable element by keyboard",
+      "status": "Does Not Support",
+      "fails": [
+        {
+          "c": "2.1.1",
+          "outcome": "fail",
+          "what": "Clickable div \"JD\" can't be reached with the keyboard.",
+          "where": "#acct",
+          "shot": "shot-10-kbd.png",
+          "url": "https://ledgerly.example/index.html"
+        },
+        {
+          "c": "2.1.1",
+          "outcome": "fail",
+          "what": "Clickable div \"Dashboard\" can't be reached with the keyboard.",
+          "where": "body > div:nth-of-type(2) > div > div:nth-of-type(2)",
+          "shot": "shot-11-kbd.png",
+          "url": "https://ledgerly.example/index.html"
+        },
+        {
+          "c": "2.1.1",
+          "outcome": "fail",
+          "what": "Clickable div \"Invoices\" can't be reached with the keyboard.",
+          "where": "body > div:nth-of-type(2) > div > div:nth-of-type(3)",
+          "shot": "shot-12-kbd.png",
+          "url": "https://ledgerly.example/index.html"
+        },
+        {
+          "c": "2.1.1",
+          "outcome": "fail",
+          "what": "Clickable div \"Customers\" can't be reached with the keyboard.",
+          "where": "body > div:nth-of-type(2) > div > div:nth-of-type(4)",
+          "shot": "shot-13-kbd.png",
+          "url": "https://ledgerly.example/index.html"
+        },
+        {
+          "c": "2.1.1",
+          "outcome": "fail",
+          "what": "Clickable div \"Settings\" can't be reached with the keyboard.",
+          "where": "body > div:nth-of-type(2) > div > div:nth-of-type(5)",
+          "shot": "shot-14-kbd.png",
+          "url": "https://ledgerly.example/index.html"
+        },
+        {
+          "c": "2.1.1",
+          "outcome": "fail",
+          "what": "Clickable div \"Aging\" can't be reached with the keyboard.",
+          "where": "body > div:nth-of-type(2) > div > div:nth-of-type(7)",
+          "shot": "shot-15-kbd.png",
+          "url": "https://ledgerly.example/index.html"
+        },
+        {
+          "c": "2.1.1",
+          "outcome": "fail",
+          "what": "Clickable div \"JD\" can't be reached with the keyboard.",
+          "where": "#acct",
+          "url": "https://ledgerly.example/settings.html"
+        },
+        {
+          "c": "2.1.1",
+          "outcome": "fail",
+          "what": "Clickable div \"Dashboard\" can't be reached with the keyboard.",
+          "where": "body > div:nth-of-type(2) > div > div:nth-of-type(2)",
+          "url": "https://ledgerly.example/settings.html"
+        },
+        {
+          "c": "2.1.1",
+          "outcome": "fail",
+          "what": "Clickable div \"Invoices\" can't be reached with the keyboard.",
+          "where": "body > div:nth-of-type(2) > div > div:nth-of-type(3)",
+          "url": "https://ledgerly.example/settings.html"
+        },
+        {
+          "c": "2.1.1",
+          "outcome": "fail",
+          "what": "Clickable div \"Customers\" can't be reached with the keyboard.",
+          "where": "body > div:nth-of-type(2) > div > div:nth-of-type(4)",
+          "url": "https://ledgerly.example/settings.html"
+        },
+        {
+          "c": "2.1.1",
+          "outcome": "fail",
+          "what": "Clickable div \"Settings\" can't be reached with the keyboard.",
+          "where": "body > div:nth-of-type(2) > div > div:nth-of-type(5)",
+          "url": "https://ledgerly.example/settings.html"
+        },
+        {
+          "c": "2.1.1",
+          "outcome": "fail",
+          "what": "Clickable div \"Aging\" can't be reached with the keyboard.",
+          "where": "body > div:nth-of-type(2) > div > div:nth-of-type(7)",
+          "url": "https://ledgerly.example/settings.html"
+        },
+        {
+          "c": "2.1.1",
+          "outcome": "fail",
+          "what": "Clickable div \"JD\" can't be reached with the keyboard.",
+          "where": "#acct",
+          "url": "https://ledgerly.example/invoices.html"
+        },
+        {
+          "c": "2.1.1",
+          "outcome": "fail",
+          "what": "Clickable div \"Dashboard\" can't be reached with the keyboard.",
+          "where": "body > div:nth-of-type(2) > div > div:nth-of-type(2)",
+          "url": "https://ledgerly.example/invoices.html"
+        },
+        {
+          "c": "2.1.1",
+          "outcome": "fail",
+          "what": "Clickable div \"Invoices\" can't be reached with the keyboard.",
+          "where": "body > div:nth-of-type(2) > div > div:nth-of-type(3)",
+          "url": "https://ledgerly.example/invoices.html"
+        },
+        {
+          "c": "2.1.1",
+          "outcome": "fail",
+          "what": "Clickable div \"Customers\" can't be reached with the keyboard.",
+          "where": "body > div:nth-of-type(2) > div > div:nth-of-type(4)",
+          "url": "https://ledgerly.example/invoices.html"
+        },
+        {
+          "c": "2.1.1",
+          "outcome": "fail",
+          "what": "Clickable div \"Settings\" can't be reached with the keyboard.",
+          "where": "body > div:nth-of-type(2) > div > div:nth-of-type(5)",
+          "url": "https://ledgerly.example/invoices.html"
+        },
+        {
+          "c": "2.1.1",
+          "outcome": "fail",
+          "what": "Clickable div \"Aging\" can't be reached with the keyboard.",
+          "where": "body > div:nth-of-type(2) > div > div:nth-of-type(7)",
+          "url": "https://ledgerly.example/invoices.html"
+        },
+        {
+          "c": "2.1.1",
+          "outcome": "fail",
+          "what": "Clickable div \"JD\" can't be reached with the keyboard.",
+          "where": "#acct",
+          "url": "https://ledgerly.example/customers.html"
+        },
+        {
+          "c": "2.1.1",
+          "outcome": "fail",
+          "what": "Clickable div \"Dashboard\" can't be reached with the keyboard.",
+          "where": "body > div:nth-of-type(2) > div > div:nth-of-type(2)",
+          "url": "https://ledgerly.example/customers.html"
+        },
+        {
+          "c": "2.1.1",
+          "outcome": "fail",
+          "what": "Clickable div \"Invoices\" can't be reached with the keyboard.",
+          "where": "body > div:nth-of-type(2) > div > div:nth-of-type(3)",
+          "url": "https://ledgerly.example/customers.html"
+        },
+        {
+          "c": "2.1.1",
+          "outcome": "fail",
+          "what": "Clickable div \"Customers\" can't be reached with the keyboard.",
+          "where": "body > div:nth-of-type(2) > div > div:nth-of-type(4)",
+          "url": "https://ledgerly.example/customers.html"
+        },
+        {
+          "c": "2.1.1",
+          "outcome": "fail",
+          "what": "Clickable div \"Settings\" can't be reached with the keyboard.",
+          "where": "body > div:nth-of-type(2) > div > div:nth-of-type(5)",
+          "url": "https://ledgerly.example/customers.html"
+        },
+        {
+          "c": "2.1.1",
+          "outcome": "fail",
+          "what": "Clickable div \"Aging\" can't be reached with the keyboard.",
+          "where": "body > div:nth-of-type(2) > div > div:nth-of-type(7)",
+          "url": "https://ledgerly.example/customers.html"
+        }
+      ],
+      "passes": [],
+      "reviews": []
+    },
+    {
+      "id": "2.1.2",
+      "name": "No Keyboard Trap",
+      "level": "A",
+      "method": "Tabbed through each page watching for focus that cycles without escaping",
+      "status": "Needs review",
+      "fails": [],
+      "passes": [
+        {
+          "c": "2.1.2",
+          "outcome": "pass",
+          "what": "Focus moved through all 5 keyboard stops without getting trapped.",
+          "url": "https://ledgerly.example/index.html"
+        },
+        {
+          "c": "2.1.2",
+          "outcome": "pass",
+          "what": "Focus moved through all 8 keyboard stops without getting trapped.",
+          "url": "https://ledgerly.example/settings.html"
+        },
+        {
+          "c": "2.1.2",
+          "outcome": "pass",
+          "what": "Focus moved through all 5 keyboard stops without getting trapped.",
+          "url": "https://ledgerly.example/invoices.html"
+        },
+        {
+          "c": "2.1.2",
+          "outcome": "pass",
+          "what": "Focus moved through all 3 keyboard stops without getting trapped.",
+          "url": "https://ledgerly.example/customers.html"
+        }
+      ],
+      "reviews": [
+        {
+          "c": "2.1.2",
+          "outcome": "review",
+          "what": "Escape doesn't close the \"+ New invoice\" dialog. Confirm there is a keyboard-reachable close button.",
+          "where": "#new-invoice",
+          "url": "https://ledgerly.example/index.html"
+        },
+        {
+          "c": "2.1.2",
+          "outcome": "review",
+          "what": "Escape doesn't close the \"+ New invoice\" dialog. Confirm there is a keyboard-reachable close button.",
+          "where": "#new-invoice",
+          "url": "https://ledgerly.example/invoices.html"
+        }
+      ]
+    },
+    {
+      "id": "2.1.4",
+      "name": "Character Key Shortcuts",
+      "level": "A",
+      "method": "Pressed single letter keys with no modifier and watched for actions",
+      "status": "Needs review",
+      "fails": [],
+      "passes": [],
+      "reviews": [
+        {
+          "c": "2.1.4",
+          "outcome": "review",
+          "what": "Pressing single letter keys changed the page; check any single-key shortcuts can be turned off or remapped.",
+          "url": "https://ledgerly.example/index.html"
+        },
+        {
+          "c": "2.1.4",
+          "outcome": "review",
+          "what": "Pressing single letter keys changed the page; check any single-key shortcuts can be turned off or remapped.",
+          "url": "https://ledgerly.example/settings.html"
+        },
+        {
+          "c": "2.1.4",
+          "outcome": "review",
+          "what": "Pressing single letter keys changed the page; check any single-key shortcuts can be turned off or remapped.",
+          "url": "https://ledgerly.example/invoices.html"
+        },
+        {
+          "c": "2.1.4",
+          "outcome": "review",
+          "what": "Pressing single letter keys changed the page; check any single-key shortcuts can be turned off or remapped.",
+          "url": "https://ledgerly.example/customers.html"
+        }
+      ]
+    },
+    {
+      "id": "2.2.1",
+      "name": "Timing Adjustable",
+      "level": "A",
+      "method": "",
+      "status": "Not evaluated",
+      "fails": [],
+      "passes": [],
+      "reviews": []
+    },
+    {
+      "id": "2.2.2",
+      "name": "Pause, Stop, Hide",
+      "level": "A",
+      "method": "",
+      "status": "Likely supports",
+      "fails": [],
+      "passes": [
+        {
+          "c": "2.2.2",
+          "outcome": "pass",
+          "what": "No endlessly looping animations or auto-playing media.",
+          "url": "https://ledgerly.example/index.html"
+        },
+        {
+          "c": "2.2.2",
+          "outcome": "pass",
+          "what": "No endlessly looping animations or auto-playing media.",
+          "url": "https://ledgerly.example/settings.html"
+        },
+        {
+          "c": "2.2.2",
+          "outcome": "pass",
+          "what": "No endlessly looping animations or auto-playing media.",
+          "url": "https://ledgerly.example/invoices.html"
+        },
+        {
+          "c": "2.2.2",
+          "outcome": "pass",
+          "what": "No endlessly looping animations or auto-playing media.",
+          "url": "https://ledgerly.example/customers.html"
+        }
+      ],
+      "reviews": []
+    },
+    {
+      "id": "2.3.1",
+      "name": "Three Flashes or Below Threshold",
+      "level": "A",
+      "method": "Looked for video, animation, canvas and animated images that could flash",
+      "status": "Supports",
+      "fails": [],
+      "passes": [
+        {
+          "c": "2.3.1",
+          "outcome": "pass",
+          "what": "No video, animation, canvas or animated images, so nothing can flash.",
+          "url": "https://ledgerly.example/index.html"
+        },
+        {
+          "c": "2.3.1",
+          "outcome": "pass",
+          "what": "No video, animation, canvas or animated images, so nothing can flash.",
+          "url": "https://ledgerly.example/settings.html"
+        },
+        {
+          "c": "2.3.1",
+          "outcome": "pass",
+          "what": "No video, animation, canvas or animated images, so nothing can flash.",
+          "url": "https://ledgerly.example/invoices.html"
+        },
+        {
+          "c": "2.3.1",
+          "outcome": "pass",
+          "what": "No video, animation, canvas or animated images, so nothing can flash.",
+          "url": "https://ledgerly.example/customers.html"
+        }
+      ],
+      "reviews": []
+    },
+    {
+      "id": "2.4.1",
+      "name": "Bypass Blocks",
+      "level": "A",
+      "method": "Looked for a skip link and activated it to confirm it moves focus",
+      "status": "Needs review",
+      "fails": [],
+      "passes": [
+        {
+          "c": "2.4.1",
+          "outcome": "pass",
+          "what": "Page must have means to bypass repeated blocks",
+          "rule": "bypass",
+          "count": 1,
+          "url": "https://ledgerly.example/index.html"
+        },
+        {
+          "c": "2.4.1",
+          "outcome": "pass",
+          "what": "Few keyboard stops before the content; no repeated block to skip.",
+          "url": "https://ledgerly.example/index.html"
+        },
+        {
+          "c": "2.4.1",
+          "outcome": "pass",
+          "what": "Page must have means to bypass repeated blocks",
+          "rule": "bypass",
+          "count": 1,
+          "url": "https://ledgerly.example/invoices.html"
+        },
+        {
+          "c": "2.4.1",
+          "outcome": "pass",
+          "what": "Few keyboard stops before the content; no repeated block to skip.",
+          "url": "https://ledgerly.example/invoices.html"
+        },
+        {
+          "c": "2.4.1",
+          "outcome": "pass",
+          "what": "Few keyboard stops before the content; no repeated block to skip.",
+          "url": "https://ledgerly.example/customers.html"
+        }
+      ],
+      "reviews": [
+        {
+          "c": "2.4.1",
+          "outcome": "review",
+          "what": "No skip link; a main landmark exists, which helps screen reader users but not sighted keyboard users.",
+          "url": "https://ledgerly.example/settings.html"
+        }
+      ]
+    },
+    {
+      "id": "2.4.2",
+      "name": "Page Titled",
+      "level": "A",
+      "method": "axe-core document-title rule",
+      "status": "Supports",
+      "fails": [],
+      "passes": [
+        {
+          "c": "2.4.2",
+          "outcome": "pass",
+          "what": "Documents must have <title> element to aid in navigation",
+          "rule": "document-title",
+          "count": 1,
+          "url": "https://ledgerly.example/index.html"
+        },
+        {
+          "c": "2.4.2",
+          "outcome": "pass",
+          "what": "Documents must have <title> element to aid in navigation",
+          "rule": "document-title",
+          "count": 1,
+          "url": "https://ledgerly.example/settings.html"
+        },
+        {
+          "c": "2.4.2",
+          "outcome": "pass",
+          "what": "Documents must have <title> element to aid in navigation",
+          "rule": "document-title",
+          "count": 1,
+          "url": "https://ledgerly.example/invoices.html"
+        },
+        {
+          "c": "2.4.2",
+          "outcome": "pass",
+          "what": "Documents must have <title> element to aid in navigation",
+          "rule": "document-title",
+          "count": 1,
+          "url": "https://ledgerly.example/customers.html"
+        }
+      ],
+      "reviews": []
+    },
+    {
+      "id": "2.4.3",
+      "name": "Focus Order",
+      "level": "A",
+      "method": "Compared the keyboard focus order with the visual layout, and opened each dialog by keyboard to check focus moves in, stays in, and returns on close",
+      "status": "Partially Supports",
+      "fails": [
+        {
+          "c": "2.4.3",
+          "outcome": "fail",
+          "what": "Opening the \"+ New invoice\" dialog leaves keyboard focus behind it on the page, so keyboard and screen reader users don't know it opened.",
+          "where": "#new-invoice",
+          "rule": "dialog-focus-in",
+          "url": "https://ledgerly.example/index.html"
+        },
+        {
+          "c": "2.4.3",
+          "outcome": "fail",
+          "what": "Opening the \"+ New invoice\" dialog leaves keyboard focus behind it on the page, so keyboard and screen reader users don't know it opened.",
+          "where": "#new-invoice",
+          "rule": "dialog-focus-in",
+          "url": "https://ledgerly.example/invoices.html"
+        }
+      ],
+      "passes": [
+        {
+          "c": "2.4.3",
+          "outcome": "pass",
+          "what": "Focus order follows the visual layout top to bottom.",
+          "url": "https://ledgerly.example/index.html"
+        },
+        {
+          "c": "2.4.3",
+          "outcome": "pass",
+          "what": "Focus order follows the visual layout top to bottom.",
+          "url": "https://ledgerly.example/settings.html"
+        },
+        {
+          "c": "2.4.3",
+          "outcome": "pass",
+          "what": "Focus order follows the visual layout top to bottom.",
+          "url": "https://ledgerly.example/invoices.html"
+        },
+        {
+          "c": "2.4.3",
+          "outcome": "pass",
+          "what": "Focus order follows the visual layout top to bottom.",
+          "url": "https://ledgerly.example/customers.html"
+        }
+      ],
+      "reviews": []
+    },
+    {
+      "id": "2.4.4",
+      "name": "Link Purpose (In Context)",
+      "level": "A",
+      "method": "",
+      "status": "Likely supports",
+      "fails": [],
+      "passes": [
+        {
+          "c": "2.4.4",
+          "outcome": "pass",
+          "what": "Links must have discernible text",
+          "rule": "link-name",
+          "count": 1,
+          "url": "https://ledgerly.example/index.html"
+        },
+        {
+          "c": "2.4.4",
+          "outcome": "pass",
+          "what": "Links must have discernible text",
+          "rule": "link-name",
+          "count": 1,
+          "url": "https://ledgerly.example/invoices.html"
+        }
+      ],
+      "reviews": []
+    },
+    {
+      "id": "2.4.5",
+      "name": "Multiple Ways",
+      "level": "AA",
+      "method": "",
+      "status": "Needs review",
+      "fails": [],
+      "passes": [],
+      "reviews": [
+        {
+          "c": "2.4.5",
+          "outcome": "review",
+          "what": "Confirm there is more than one way to find each page (navigation, search or sitemap).",
+          "url": "https://ledgerly.example/index.html"
+        }
+      ]
+    },
+    {
+      "id": "2.4.6",
+      "name": "Headings and Labels",
+      "level": "AA",
+      "method": "",
+      "status": "Not evaluated",
+      "fails": [],
+      "passes": [],
+      "reviews": []
+    },
+    {
+      "id": "2.4.7",
+      "name": "Focus Visible",
+      "level": "AA",
+      "method": "Compared every keyboard stop’s focused and unfocused styles",
+      "status": "Does Not Support",
+      "fails": [
+        {
+          "c": "2.4.7",
+          "outcome": "fail",
+          "what": "No visible focus indicator on input \"Search invoices, customers…\".",
+          "where": "body > div:nth-of-type(1) > div:nth-of-type(2) > input",
+          "shot": "shot-6-focus.png",
+          "url": "https://ledgerly.example/index.html"
+        },
+        {
+          "c": "2.4.7",
+          "outcome": "fail",
+          "what": "No visible focus indicator on button.",
+          "where": "body > div:nth-of-type(1) > button:nth-of-type(1)",
+          "shot": "shot-7-focus.png",
+          "url": "https://ledgerly.example/index.html"
+        },
+        {
+          "c": "2.4.7",
+          "outcome": "fail",
+          "what": "No visible focus indicator on button.",
+          "where": "body > div:nth-of-type(1) > button:nth-of-type(2)",
+          "shot": "shot-8-focus.png",
+          "url": "https://ledgerly.example/index.html"
+        },
+        {
+          "c": "2.4.7",
+          "outcome": "fail",
+          "what": "No visible focus indicator on button \"+ New invoice\".",
+          "where": "#open-new",
+          "shot": "shot-9-focus.png",
+          "url": "https://ledgerly.example/index.html"
+        },
+        {
+          "c": "2.4.7",
+          "outcome": "fail",
+          "what": "No visible focus indicator on a \"View all\".",
+          "where": "div:nth-of-type(2) > main > div:nth-of-type(4) > div:nth-of-type(1) > a",
+          "url": "https://ledgerly.example/index.html"
+        },
+        {
+          "c": "2.4.7",
+          "outcome": "fail",
+          "what": "No visible focus indicator on input \"Search invoices, customers…\".",
+          "where": "body > div:nth-of-type(1) > div:nth-of-type(2) > input",
+          "url": "https://ledgerly.example/settings.html"
+        },
+        {
+          "c": "2.4.7",
+          "outcome": "fail",
+          "what": "No visible focus indicator on button.",
+          "where": "body > div:nth-of-type(1) > button:nth-of-type(1)",
+          "url": "https://ledgerly.example/settings.html"
+        },
+        {
+          "c": "2.4.7",
+          "outcome": "fail",
+          "what": "No visible focus indicator on button.",
+          "where": "body > div:nth-of-type(1) > button:nth-of-type(2)",
+          "url": "https://ledgerly.example/settings.html"
+        },
+        {
+          "c": "2.4.7",
+          "outcome": "fail",
+          "what": "No visible focus indicator on input.",
+          "where": "div:nth-of-type(2) > main > div:nth-of-type(2) > div:nth-of-type(1) > input",
+          "shot": "shot-19-focus.png",
+          "url": "https://ledgerly.example/settings.html"
+        },
+        {
+          "c": "2.4.7",
+          "outcome": "fail",
+          "what": "No visible focus indicator on input \"Your email\".",
+          "where": "div:nth-of-type(2) > main > div:nth-of-type(2) > div:nth-of-type(2) > input",
+          "url": "https://ledgerly.example/settings.html"
+        },
+        {
+          "c": "2.4.7",
+          "outcome": "fail",
+          "what": "No visible focus indicator on input \"Phone\".",
+          "where": "div:nth-of-type(2) > main > div:nth-of-type(2) > div:nth-of-type(3) > input",
+          "url": "https://ledgerly.example/settings.html"
+        },
+        {
+          "c": "2.4.7",
+          "outcome": "fail",
+          "what": "No visible focus indicator on select \"USD — US Dollar EUR — Euro\".",
+          "where": "div:nth-of-type(2) > main > div:nth-of-type(2) > div:nth-of-type(4) > select",
+          "url": "https://ledgerly.example/settings.html"
+        },
+        {
+          "c": "2.4.7",
+          "outcome": "fail",
+          "what": "No visible focus indicator on button \"Save changes\".",
+          "where": "div:nth-of-type(2) > main > div:nth-of-type(2) > div:nth-of-type(5) > button",
+          "url": "https://ledgerly.example/settings.html"
+        },
+        {
+          "c": "2.4.7",
+          "outcome": "fail",
+          "what": "No visible focus indicator on input \"Search invoices, customers…\".",
+          "where": "body > div:nth-of-type(1) > div:nth-of-type(2) > input",
+          "url": "https://ledgerly.example/invoices.html"
+        },
+        {
+          "c": "2.4.7",
+          "outcome": "fail",
+          "what": "No visible focus indicator on button.",
+          "where": "body > div:nth-of-type(1) > button:nth-of-type(1)",
+          "url": "https://ledgerly.example/invoices.html"
+        },
+        {
+          "c": "2.4.7",
+          "outcome": "fail",
+          "what": "No visible focus indicator on button.",
+          "where": "body > div:nth-of-type(1) > button:nth-of-type(2)",
+          "url": "https://ledgerly.example/invoices.html"
+        },
+        {
+          "c": "2.4.7",
+          "outcome": "fail",
+          "what": "No visible focus indicator on button \"+ New invoice\".",
+          "where": "#open-new",
+          "url": "https://ledgerly.example/invoices.html"
+        },
+        {
+          "c": "2.4.7",
+          "outcome": "fail",
+          "what": "No visible focus indicator on a \"Export CSV\".",
+          "where": "div:nth-of-type(2) > main > div:nth-of-type(2) > div:nth-of-type(1) > a",
+          "url": "https://ledgerly.example/invoices.html"
+        },
+        {
+          "c": "2.4.7",
+          "outcome": "fail",
+          "what": "No visible focus indicator on input \"Search invoices, customers…\".",
+          "where": "body > div:nth-of-type(1) > div:nth-of-type(2) > input",
+          "url": "https://ledgerly.example/customers.html"
+        },
+        {
+          "c": "2.4.7",
+          "outcome": "fail",
+          "what": "No visible focus indicator on button.",
+          "where": "body > div:nth-of-type(1) > button:nth-of-type(1)",
+          "url": "https://ledgerly.example/customers.html"
+        },
+        {
+          "c": "2.4.7",
+          "outcome": "fail",
+          "what": "No visible focus indicator on button.",
+          "where": "body > div:nth-of-type(1) > button:nth-of-type(2)",
+          "url": "https://ledgerly.example/customers.html"
+        }
+      ],
+      "passes": [],
+      "reviews": []
+    },
+    {
+      "id": "2.4.11",
+      "name": "Focus Not Obscured (Minimum)",
+      "level": "AA",
+      "method": "Checked whether each focused element is fully covered by other content",
+      "status": "Supports",
+      "fails": [],
+      "passes": [
+        {
+          "c": "2.4.11",
+          "outcome": "pass",
+          "what": "No focused element was fully covered by other content.",
+          "url": "https://ledgerly.example/index.html"
+        },
+        {
+          "c": "2.4.11",
+          "outcome": "pass",
+          "what": "No focused element was fully covered by other content.",
+          "url": "https://ledgerly.example/settings.html"
+        },
+        {
+          "c": "2.4.11",
+          "outcome": "pass",
+          "what": "No focused element was fully covered by other content.",
+          "url": "https://ledgerly.example/invoices.html"
+        },
+        {
+          "c": "2.4.11",
+          "outcome": "pass",
+          "what": "No focused element was fully covered by other content.",
+          "url": "https://ledgerly.example/customers.html"
+        }
+      ],
+      "reviews": []
+    },
+    {
+      "id": "2.5.1",
+      "name": "Pointer Gestures",
+      "level": "A",
+      "method": "Read the event listeners on every element looking for touch-gesture handlers",
+      "status": "Supports",
+      "fails": [],
+      "passes": [
+        {
+          "c": "2.5.1",
+          "outcome": "pass",
+          "what": "No touch-gesture handlers found on page elements.",
+          "url": "https://ledgerly.example/index.html"
+        },
+        {
+          "c": "2.5.1",
+          "outcome": "pass",
+          "what": "No touch-gesture handlers found on page elements.",
+          "url": "https://ledgerly.example/settings.html"
+        },
+        {
+          "c": "2.5.1",
+          "outcome": "pass",
+          "what": "No touch-gesture handlers found on page elements.",
+          "url": "https://ledgerly.example/invoices.html"
+        },
+        {
+          "c": "2.5.1",
+          "outcome": "pass",
+          "what": "No touch-gesture handlers found on page elements.",
+          "url": "https://ledgerly.example/customers.html"
+        }
+      ],
+      "reviews": []
+    },
+    {
+      "id": "2.5.2",
+      "name": "Pointer Cancellation",
+      "level": "A",
+      "method": "Read the event listeners on every element looking for press-to-activate handlers",
+      "status": "Likely supports",
+      "fails": [],
+      "passes": [
+        {
+          "c": "2.5.2",
+          "outcome": "pass",
+          "what": "Controls use standard click activation, which fires on release and can be cancelled by moving away.",
+          "url": "https://ledgerly.example/index.html"
+        },
+        {
+          "c": "2.5.2",
+          "outcome": "pass",
+          "what": "Controls use standard click activation, which fires on release and can be cancelled by moving away.",
+          "url": "https://ledgerly.example/settings.html"
+        },
+        {
+          "c": "2.5.2",
+          "outcome": "pass",
+          "what": "Controls use standard click activation, which fires on release and can be cancelled by moving away.",
+          "url": "https://ledgerly.example/invoices.html"
+        },
+        {
+          "c": "2.5.2",
+          "outcome": "pass",
+          "what": "Controls use standard click activation, which fires on release and can be cancelled by moving away.",
+          "url": "https://ledgerly.example/customers.html"
+        }
+      ],
+      "reviews": []
+    },
+    {
+      "id": "2.5.3",
+      "name": "Label in Name",
+      "level": "A",
+      "method": "Compared each control’s visible text with its accessible name",
+      "status": "Supports",
+      "fails": [],
+      "passes": [
+        {
+          "c": "2.5.3",
+          "outcome": "pass",
+          "what": "No controls override their visible text with a different accessible name.",
+          "url": "https://ledgerly.example/index.html"
+        },
+        {
+          "c": "2.5.3",
+          "outcome": "pass",
+          "what": "No controls override their visible text with a different accessible name.",
+          "url": "https://ledgerly.example/settings.html"
+        },
+        {
+          "c": "2.5.3",
+          "outcome": "pass",
+          "what": "No controls override their visible text with a different accessible name.",
+          "url": "https://ledgerly.example/invoices.html"
+        },
+        {
+          "c": "2.5.3",
+          "outcome": "pass",
+          "what": "No controls override their visible text with a different accessible name.",
+          "url": "https://ledgerly.example/customers.html"
+        }
+      ],
+      "reviews": []
+    },
+    {
+      "id": "2.5.4",
+      "name": "Motion Actuation",
+      "level": "A",
+      "method": "",
+      "status": "Not evaluated",
+      "fails": [],
+      "passes": [],
+      "reviews": []
+    },
+    {
+      "id": "2.5.7",
+      "name": "Dragging Movements",
+      "level": "AA",
+      "method": "Read the event listeners on every element looking for drag handlers",
+      "status": "Supports",
+      "fails": [],
+      "passes": [
+        {
+          "c": "2.5.7",
+          "outcome": "pass",
+          "what": "No drag-only interactions found: no draggable elements or drag handlers on page elements.",
+          "url": "https://ledgerly.example/index.html"
+        },
+        {
+          "c": "2.5.7",
+          "outcome": "pass",
+          "what": "No drag-only interactions found: no draggable elements or drag handlers on page elements.",
+          "url": "https://ledgerly.example/settings.html"
+        },
+        {
+          "c": "2.5.7",
+          "outcome": "pass",
+          "what": "No drag-only interactions found: no draggable elements or drag handlers on page elements.",
+          "url": "https://ledgerly.example/invoices.html"
+        },
+        {
+          "c": "2.5.7",
+          "outcome": "pass",
+          "what": "No drag-only interactions found: no draggable elements or drag handlers on page elements.",
+          "url": "https://ledgerly.example/customers.html"
+        }
+      ],
+      "reviews": []
+    },
+    {
+      "id": "2.5.8",
+      "name": "Target Size (Minimum)",
+      "level": "AA",
+      "method": "axe-core target-size rule",
+      "status": "Supports",
+      "fails": [],
+      "passes": [
+        {
+          "c": "2.5.8",
+          "outcome": "pass",
+          "what": "All touch targets must be 24px large, or leave sufficient space",
+          "rule": "target-size",
+          "count": 5,
+          "url": "https://ledgerly.example/index.html"
+        },
+        {
+          "c": "2.5.8",
+          "outcome": "pass",
+          "what": "All touch targets must be 24px large, or leave sufficient space",
+          "rule": "target-size",
+          "count": 7,
+          "url": "https://ledgerly.example/settings.html"
+        },
+        {
+          "c": "2.5.8",
+          "outcome": "pass",
+          "what": "All touch targets must be 24px large, or leave sufficient space",
+          "rule": "target-size",
+          "count": 5,
+          "url": "https://ledgerly.example/invoices.html"
+        },
+        {
+          "c": "2.5.8",
+          "outcome": "pass",
+          "what": "All touch targets must be 24px large, or leave sufficient space",
+          "rule": "target-size",
+          "count": 3,
+          "url": "https://ledgerly.example/customers.html"
+        }
+      ],
+      "reviews": []
+    },
+    {
+      "id": "3.1.1",
+      "name": "Language of Page",
+      "level": "A",
+      "method": "axe-core html-lang rules",
+      "status": "Does Not Support",
+      "fails": [
+        {
+          "c": "3.1.1",
+          "outcome": "fail",
+          "what": "<html> element must have a lang attribute",
+          "rule": "html-has-lang",
+          "where": "html",
+          "detail": "The <html> element does not have a lang attribute",
+          "impact": "serious",
+          "count": 1,
+          "shot": "shot-5-html-has-lang.png",
+          "url": "https://ledgerly.example/index.html"
+        },
+        {
+          "c": "3.1.1",
+          "outcome": "fail",
+          "what": "<html> element must have a lang attribute",
+          "rule": "html-has-lang",
+          "where": "html",
+          "detail": "The <html> element does not have a lang attribute",
+          "impact": "serious",
+          "count": 1,
+          "url": "https://ledgerly.example/settings.html"
+        },
+        {
+          "c": "3.1.1",
+          "outcome": "fail",
+          "what": "<html> element must have a lang attribute",
+          "rule": "html-has-lang",
+          "where": "html",
+          "detail": "The <html> element does not have a lang attribute",
+          "impact": "serious",
+          "count": 1,
+          "url": "https://ledgerly.example/invoices.html"
+        },
+        {
+          "c": "3.1.1",
+          "outcome": "fail",
+          "what": "<html> element must have a lang attribute",
+          "rule": "html-has-lang",
+          "where": "html",
+          "detail": "The <html> element does not have a lang attribute",
+          "impact": "serious",
+          "count": 1,
+          "url": "https://ledgerly.example/customers.html"
+        }
+      ],
+      "passes": [],
+      "reviews": []
+    },
+    {
+      "id": "3.1.2",
+      "name": "Language of Parts",
+      "level": "AA",
+      "method": "",
+      "status": "Not evaluated",
+      "fails": [],
+      "passes": [],
+      "reviews": []
+    },
+    {
+      "id": "3.2.1",
+      "name": "On Focus",
+      "level": "A",
+      "method": "Watched for navigation or new windows while moving focus",
+      "status": "Supports",
+      "fails": [],
+      "passes": [
+        {
+          "c": "3.2.1",
+          "outcome": "pass",
+          "what": "Tabbing through 5 elements caused no unexpected navigation.",
+          "url": "https://ledgerly.example/index.html"
+        },
+        {
+          "c": "3.2.1",
+          "outcome": "pass",
+          "what": "Tabbing through 8 elements caused no unexpected navigation.",
+          "url": "https://ledgerly.example/settings.html"
+        },
+        {
+          "c": "3.2.1",
+          "outcome": "pass",
+          "what": "Tabbing through 5 elements caused no unexpected navigation.",
+          "url": "https://ledgerly.example/invoices.html"
+        },
+        {
+          "c": "3.2.1",
+          "outcome": "pass",
+          "what": "Tabbing through 3 elements caused no unexpected navigation.",
+          "url": "https://ledgerly.example/customers.html"
+        }
+      ],
+      "reviews": []
+    },
+    {
+      "id": "3.2.2",
+      "name": "On Input",
+      "level": "A",
+      "method": "",
+      "status": "Not evaluated",
+      "fails": [],
+      "passes": [],
+      "reviews": []
+    },
+    {
+      "id": "3.2.3",
+      "name": "Consistent Navigation",
+      "level": "AA",
+      "method": "Compared navigation link order across crawled pages",
+      "status": "Not evaluated",
+      "fails": [],
+      "passes": [],
+      "reviews": []
+    },
+    {
+      "id": "3.2.4",
+      "name": "Consistent Identification",
+      "level": "AA",
+      "method": "Compared names of links to the same destination across pages",
+      "status": "Not evaluated",
+      "fails": [],
+      "passes": [],
+      "reviews": []
+    },
+    {
+      "id": "3.2.6",
+      "name": "Consistent Help",
+      "level": "A",
+      "method": "",
+      "status": "Not evaluated",
+      "fails": [],
+      "passes": [],
+      "reviews": []
+    },
+    {
+      "id": "3.3.1",
+      "name": "Error Identification",
+      "level": "A",
+      "method": "",
+      "status": "Not evaluated",
+      "fails": [],
+      "passes": [],
+      "reviews": []
+    },
+    {
+      "id": "3.3.2",
+      "name": "Labels or Instructions",
+      "level": "A",
+      "method": "Looked for fields labelled only by placeholder text",
+      "status": "Does Not Support",
+      "fails": [
+        {
+          "c": "3.3.2",
+          "outcome": "fail",
+          "what": "The field showing \"Search invoices, customers…\" has no visible label, only placeholder text that disappears as soon as you type.",
+          "where": "body > div:nth-of-type(1) > div:nth-of-type(2) > input",
+          "url": "https://ledgerly.example/index.html"
+        },
+        {
+          "c": "3.3.2",
+          "outcome": "fail",
+          "what": "The field showing \"Search invoices, customers…\" has no visible label, only placeholder text that disappears as soon as you type.",
+          "where": "body > div:nth-of-type(1) > div:nth-of-type(2) > input",
+          "url": "https://ledgerly.example/settings.html"
+        },
+        {
+          "c": "3.3.2",
+          "outcome": "fail",
+          "what": "The field showing \"Your email\" has no visible label, only placeholder text that disappears as soon as you type.",
+          "where": "div:nth-of-type(2) > main > div:nth-of-type(2) > div:nth-of-type(2) > input",
+          "url": "https://ledgerly.example/settings.html"
+        },
+        {
+          "c": "3.3.2",
+          "outcome": "fail",
+          "what": "The field showing \"Phone\" has no visible label, only placeholder text that disappears as soon as you type.",
+          "where": "div:nth-of-type(2) > main > div:nth-of-type(2) > div:nth-of-type(3) > input",
+          "url": "https://ledgerly.example/settings.html"
+        },
+        {
+          "c": "3.3.2",
+          "outcome": "fail",
+          "what": "The field showing \"Search invoices, customers…\" has no visible label, only placeholder text that disappears as soon as you type.",
+          "where": "body > div:nth-of-type(1) > div:nth-of-type(2) > input",
+          "url": "https://ledgerly.example/invoices.html"
+        },
+        {
+          "c": "3.3.2",
+          "outcome": "fail",
+          "what": "The field showing \"Search invoices, customers…\" has no visible label, only placeholder text that disappears as soon as you type.",
+          "where": "body > div:nth-of-type(1) > div:nth-of-type(2) > input",
+          "url": "https://ledgerly.example/customers.html"
+        }
+      ],
+      "passes": [
+        {
+          "c": "3.3.2",
+          "outcome": "pass",
+          "what": "Form field must not have multiple label elements",
+          "rule": "form-field-multiple-labels",
+          "count": 1,
+          "url": "https://ledgerly.example/index.html"
+        },
+        {
+          "c": "3.3.2",
+          "outcome": "pass",
+          "what": "Form field must not have multiple label elements",
+          "rule": "form-field-multiple-labels",
+          "count": 5,
+          "url": "https://ledgerly.example/settings.html"
+        },
+        {
+          "c": "3.3.2",
+          "outcome": "pass",
+          "what": "Form field must not have multiple label elements",
+          "rule": "form-field-multiple-labels",
+          "count": 1,
+          "url": "https://ledgerly.example/invoices.html"
+        },
+        {
+          "c": "3.3.2",
+          "outcome": "pass",
+          "what": "Form field must not have multiple label elements",
+          "rule": "form-field-multiple-labels",
+          "count": 1,
+          "url": "https://ledgerly.example/customers.html"
+        }
+      ],
+      "reviews": []
+    },
+    {
+      "id": "3.3.3",
+      "name": "Error Suggestion",
+      "level": "AA",
+      "method": "",
+      "status": "Not evaluated",
+      "fails": [],
+      "passes": [],
+      "reviews": []
+    },
+    {
+      "id": "3.3.4",
+      "name": "Error Prevention (Legal, Financial, Data)",
+      "level": "AA",
+      "method": "",
+      "status": "Not evaluated",
+      "fails": [],
+      "passes": [],
+      "reviews": []
+    },
+    {
+      "id": "3.3.7",
+      "name": "Redundant Entry",
+      "level": "A",
+      "method": "",
+      "status": "Not evaluated",
+      "fails": [],
+      "passes": [],
+      "reviews": []
+    },
+    {
+      "id": "3.3.8",
+      "name": "Accessible Authentication (Minimum)",
+      "level": "AA",
+      "method": "",
+      "status": "Not Applicable",
+      "fails": [],
+      "passes": [],
+      "reviews": []
+    },
+    {
+      "id": "4.1.2",
+      "name": "Name, Role, Value",
+      "level": "A",
+      "method": "axe-core name, role and value rules on all controls, plus opening each menu, disclosure and dialog by keyboard to check its state and role are announced",
+      "status": "Partially Supports",
+      "fails": [
+        {
+          "c": "4.1.2",
+          "outcome": "fail",
+          "what": "Buttons must have discernible text",
+          "rule": "button-name",
+          "where": ".icon:nth-child(4)",
+          "detail": "Element does not have inner text that is visible to screen readers   aria-label attribute does not exist or is empty   aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty   Element has no title attribute   Element does not have an implicit (wrapped) <label>   Element does not have an explicit <label>   Element's default semantics were not overridden with role=\"none\" or role=\"presentation\"",
+          "impact": "critical",
+          "count": 2,
+          "shot": "shot-1-button-name.png",
+          "url": "https://ledgerly.example/index.html"
+        },
+        {
+          "c": "4.1.2",
+          "outcome": "fail",
+          "what": "Buttons must have discernible text",
+          "rule": "button-name",
+          "where": ".icon:nth-child(5)",
+          "detail": "Element does not have inner text that is visible to screen readers   aria-label attribute does not exist or is empty   aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty   Element has no title attribute   Element does not have an implicit (wrapped) <label>   Element does not have an explicit <label>   Element's default semantics were not overridden with role=\"none\" or role=\"presentation\"",
+          "impact": "critical",
+          "count": 2,
+          "shot": "shot-2-button-name.png",
+          "url": "https://ledgerly.example/index.html"
+        },
+        {
+          "c": "4.1.2",
+          "outcome": "fail",
+          "what": "The \"+ New invoice\" popup looks and behaves like a dialog but has no dialog role, so screen readers don't announce it.",
+          "where": "#new-invoice",
+          "rule": "dialog-role",
+          "url": "https://ledgerly.example/index.html"
+        },
+        {
+          "c": "4.1.2",
+          "outcome": "fail",
+          "what": "Buttons must have discernible text",
+          "rule": "button-name",
+          "where": ".icon:nth-child(4)",
+          "detail": "Element does not have inner text that is visible to screen readers   aria-label attribute does not exist or is empty   aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty   Element has no title attribute   Element does not have an implicit (wrapped) <label>   Element does not have an explicit <label>   Element's default semantics were not overridden with role=\"none\" or role=\"presentation\"",
+          "impact": "critical",
+          "count": 2,
+          "url": "https://ledgerly.example/settings.html"
+        },
+        {
+          "c": "4.1.2",
+          "outcome": "fail",
+          "what": "Buttons must have discernible text",
+          "rule": "button-name",
+          "where": ".icon:nth-child(5)",
+          "detail": "Element does not have inner text that is visible to screen readers   aria-label attribute does not exist or is empty   aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty   Element has no title attribute   Element does not have an implicit (wrapped) <label>   Element does not have an explicit <label>   Element's default semantics were not overridden with role=\"none\" or role=\"presentation\"",
+          "impact": "critical",
+          "count": 2,
+          "url": "https://ledgerly.example/settings.html"
+        },
+        {
+          "c": "4.1.2",
+          "outcome": "fail",
+          "what": "Form elements must have labels",
+          "rule": "label",
+          "where": "input[value=\"Jordan Design Co.\"]",
+          "detail": "Element does not have an implicit (wrapped) <label>   Element does not have an explicit <label>   aria-label attribute does not exist or is empty   aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty   Element has no title attribute   Element has no placeholder attribute   Element's default semantics were not overridden with role=\"none\" or role=\"presentation\"",
+          "impact": "critical",
+          "count": 1,
+          "shot": "shot-17-label.png",
+          "url": "https://ledgerly.example/settings.html"
+        },
+        {
+          "c": "4.1.2",
+          "outcome": "fail",
+          "what": "Select element must have an accessible name",
+          "rule": "select-name",
+          "where": "select",
+          "detail": "Element does not have an implicit (wrapped) <label>   Element does not have an explicit <label>   aria-label attribute does not exist or is empty   aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty   Element has no title attribute   Element's default semantics were not overridden with role=\"none\" or role=\"presentation\"",
+          "impact": "critical",
+          "count": 1,
+          "shot": "shot-18-select-name.png",
+          "url": "https://ledgerly.example/settings.html"
+        },
+        {
+          "c": "4.1.2",
+          "outcome": "fail",
+          "what": "Buttons must have discernible text",
+          "rule": "button-name",
+          "where": ".icon:nth-child(4)",
+          "detail": "Element does not have inner text that is visible to screen readers   aria-label attribute does not exist or is empty   aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty   Element has no title attribute   Element does not have an implicit (wrapped) <label>   Element does not have an explicit <label>   Element's default semantics were not overridden with role=\"none\" or role=\"presentation\"",
+          "impact": "critical",
+          "count": 2,
+          "url": "https://ledgerly.example/invoices.html"
+        },
+        {
+          "c": "4.1.2",
+          "outcome": "fail",
+          "what": "Buttons must have discernible text",
+          "rule": "button-name",
+          "where": ".icon:nth-child(5)",
+          "detail": "Element does not have inner text that is visible to screen readers   aria-label attribute does not exist or is empty   aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty   Element has no title attribute   Element does not have an implicit (wrapped) <label>   Element does not have an explicit <label>   Element's default semantics were not overridden with role=\"none\" or role=\"presentation\"",
+          "impact": "critical",
+          "count": 2,
+          "url": "https://ledgerly.example/invoices.html"
+        },
+        {
+          "c": "4.1.2",
+          "outcome": "fail",
+          "what": "The \"+ New invoice\" popup looks and behaves like a dialog but has no dialog role, so screen readers don't announce it.",
+          "where": "#new-invoice",
+          "rule": "dialog-role",
+          "url": "https://ledgerly.example/invoices.html"
+        },
+        {
+          "c": "4.1.2",
+          "outcome": "fail",
+          "what": "Buttons must have discernible text",
+          "rule": "button-name",
+          "where": "button:nth-child(4)",
+          "detail": "Element does not have inner text that is visible to screen readers   aria-label attribute does not exist or is empty   aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty   Element has no title attribute   Element does not have an implicit (wrapped) <label>   Element does not have an explicit <label>   Element's default semantics were not overridden with role=\"none\" or role=\"presentation\"",
+          "impact": "critical",
+          "count": 2,
+          "shot": "shot-22-button-name.png",
+          "url": "https://ledgerly.example/customers.html"
+        },
+        {
+          "c": "4.1.2",
+          "outcome": "fail",
+          "what": "Buttons must have discernible text",
+          "rule": "button-name",
+          "where": "button:nth-child(5)",
+          "detail": "Element does not have inner text that is visible to screen readers   aria-label attribute does not exist or is empty   aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty   Element has no title attribute   Element does not have an implicit (wrapped) <label>   Element does not have an explicit <label>   Element's default semantics were not overridden with role=\"none\" or role=\"presentation\"",
+          "impact": "critical",
+          "count": 2,
+          "shot": "shot-23-button-name.png",
+          "url": "https://ledgerly.example/customers.html"
+        }
+      ],
+      "passes": [
+        {
+          "c": "4.1.2",
+          "outcome": "pass",
+          "what": "aria-hidden=\"true\" must not be present on the document body",
+          "rule": "aria-hidden-body",
+          "count": 1,
+          "url": "https://ledgerly.example/index.html"
+        },
+        {
+          "c": "4.1.2",
+          "outcome": "pass",
+          "what": "Buttons must have discernible text",
+          "rule": "button-name",
+          "count": 1,
+          "url": "https://ledgerly.example/index.html"
+        },
+        {
+          "c": "4.1.2",
+          "outcome": "pass",
+          "what": "Form elements must have labels",
+          "rule": "label",
+          "count": 1,
+          "url": "https://ledgerly.example/index.html"
+        },
+        {
+          "c": "4.1.2",
+          "outcome": "pass",
+          "what": "Links must have discernible text",
+          "rule": "link-name",
+          "count": 1,
+          "url": "https://ledgerly.example/index.html"
+        },
+        {
+          "c": "4.1.2",
+          "outcome": "pass",
+          "what": "Interactive controls must not be nested",
+          "rule": "nested-interactive",
+          "count": 3,
+          "url": "https://ledgerly.example/index.html"
+        },
+        {
+          "c": "4.1.2",
+          "outcome": "pass",
+          "what": "aria-hidden=\"true\" must not be present on the document body",
+          "rule": "aria-hidden-body",
+          "count": 1,
+          "url": "https://ledgerly.example/settings.html"
+        },
+        {
+          "c": "4.1.2",
+          "outcome": "pass",
+          "what": "Buttons must have discernible text",
+          "rule": "button-name",
+          "count": 1,
+          "url": "https://ledgerly.example/settings.html"
+        },
+        {
+          "c": "4.1.2",
+          "outcome": "pass",
+          "what": "Form elements must have labels",
+          "rule": "label",
+          "count": 3,
+          "url": "https://ledgerly.example/settings.html"
+        },
+        {
+          "c": "4.1.2",
+          "outcome": "pass",
+          "what": "Interactive controls must not be nested",
+          "rule": "nested-interactive",
+          "count": 5,
+          "url": "https://ledgerly.example/settings.html"
+        },
+        {
+          "c": "4.1.2",
+          "outcome": "pass",
+          "what": "aria-hidden=\"true\" must not be present on the document body",
+          "rule": "aria-hidden-body",
+          "count": 1,
+          "url": "https://ledgerly.example/invoices.html"
+        },
+        {
+          "c": "4.1.2",
+          "outcome": "pass",
+          "what": "Buttons must have discernible text",
+          "rule": "button-name",
+          "count": 1,
+          "url": "https://ledgerly.example/invoices.html"
+        },
+        {
+          "c": "4.1.2",
+          "outcome": "pass",
+          "what": "Form elements must have labels",
+          "rule": "label",
+          "count": 1,
+          "url": "https://ledgerly.example/invoices.html"
+        },
+        {
+          "c": "4.1.2",
+          "outcome": "pass",
+          "what": "Links must have discernible text",
+          "rule": "link-name",
+          "count": 1,
+          "url": "https://ledgerly.example/invoices.html"
+        },
+        {
+          "c": "4.1.2",
+          "outcome": "pass",
+          "what": "Interactive controls must not be nested",
+          "rule": "nested-interactive",
+          "count": 3,
+          "url": "https://ledgerly.example/invoices.html"
+        },
+        {
+          "c": "4.1.2",
+          "outcome": "pass",
+          "what": "aria-hidden=\"true\" must not be present on the document body",
+          "rule": "aria-hidden-body",
+          "count": 1,
+          "url": "https://ledgerly.example/customers.html"
+        },
+        {
+          "c": "4.1.2",
+          "outcome": "pass",
+          "what": "Form elements must have labels",
+          "rule": "label",
+          "count": 1,
+          "url": "https://ledgerly.example/customers.html"
+        },
+        {
+          "c": "4.1.2",
+          "outcome": "pass",
+          "what": "Interactive controls must not be nested",
+          "rule": "nested-interactive",
+          "count": 2,
+          "url": "https://ledgerly.example/customers.html"
+        }
+      ],
+      "reviews": []
+    },
+    {
+      "id": "4.1.3",
+      "name": "Status Messages",
+      "level": "AA",
+      "method": "Looked for toast and notification containers outside a live region",
+      "status": "Does Not Support",
+      "fails": [
+        {
+          "c": "4.1.3",
+          "outcome": "fail",
+          "what": "The notification \"Invoice saved\" isn’t in a live region, so screen readers won’t announce it when it appears.",
+          "where": "#toast",
+          "url": "https://ledgerly.example/index.html"
+        },
+        {
+          "c": "4.1.3",
+          "outcome": "fail",
+          "what": "The notification \"Invoice saved\" isn’t in a live region, so screen readers won’t announce it when it appears.",
+          "where": "#toast",
+          "url": "https://ledgerly.example/settings.html"
+        },
+        {
+          "c": "4.1.3",
+          "outcome": "fail",
+          "what": "The notification \"Invoice saved\" isn’t in a live region, so screen readers won’t announce it when it appears.",
+          "where": "#toast",
+          "url": "https://ledgerly.example/invoices.html"
+        },
+        {
+          "c": "4.1.3",
+          "outcome": "fail",
+          "what": "The notification \"Invoice saved\" isn’t in a live region, so screen readers won’t announce it when it appears.",
+          "where": "#toast",
+          "url": "https://ledgerly.example/customers.html"
+        }
+      ],
+      "passes": [],
+      "reviews": []
+    }
+  ],
+  "findings": [
+    {
+      "c": "4.1.2",
+      "outcome": "fail",
+      "what": "Buttons must have discernible text",
+      "rule": "button-name",
+      "where": ".icon:nth-child(4)",
+      "detail": "Element does not have inner text that is visible to screen readers   aria-label attribute does not exist or is empty   aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty   Element has no title attribute   Element does not have an implicit (wrapped) <label>   Element does not have an explicit <label>   Element's default semantics were not overridden with role=\"none\" or role=\"presentation\"",
+      "impact": "critical",
+      "count": 2,
+      "shot": "shot-1-button-name.png",
+      "url": "https://ledgerly.example/index.html"
+    },
+    {
+      "c": "4.1.2",
+      "outcome": "fail",
+      "what": "Buttons must have discernible text",
+      "rule": "button-name",
+      "where": ".icon:nth-child(5)",
+      "detail": "Element does not have inner text that is visible to screen readers   aria-label attribute does not exist or is empty   aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty   Element has no title attribute   Element does not have an implicit (wrapped) <label>   Element does not have an explicit <label>   Element's default semantics were not overridden with role=\"none\" or role=\"presentation\"",
+      "impact": "critical",
+      "count": 2,
+      "shot": "shot-2-button-name.png",
+      "url": "https://ledgerly.example/index.html"
+    },
+    {
+      "c": "1.4.3",
+      "outcome": "fail",
+      "what": "Elements must meet minimum color contrast ratio thresholds",
+      "rule": "color-contrast",
+      "where": ".nav-label:nth-child(1)",
+      "detail": "Element has insufficient color contrast of 2.01 (foreground color: #b0b7c3, background color: #ffffff, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1",
+      "impact": "serious",
+      "count": 17,
+      "shot": "shot-3-color-contrast.png",
+      "url": "https://ledgerly.example/index.html"
+    },
+    {
+      "c": "1.4.3",
+      "outcome": "fail",
+      "what": "Elements must meet minimum color contrast ratio thresholds",
+      "rule": "color-contrast",
+      "where": ".nav-label:nth-child(6)",
+      "detail": "Element has insufficient color contrast of 2.01 (foreground color: #b0b7c3, background color: #ffffff, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1",
+      "impact": "serious",
+      "count": 17,
+      "shot": "shot-4-color-contrast.png",
+      "url": "https://ledgerly.example/index.html"
+    },
+    {
+      "c": "1.4.3",
+      "outcome": "fail",
+      "what": "Elements must meet minimum color contrast ratio thresholds",
+      "rule": "color-contrast",
+      "where": "p",
+      "detail": "Element has insufficient color contrast of 2.42 (foreground color: #9ca3af, background color: #f8fafc, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1",
+      "impact": "serious",
+      "count": 17,
+      "url": "https://ledgerly.example/index.html"
+    },
+    {
+      "c": "1.4.3",
+      "outcome": "fail",
+      "what": "Elements must meet minimum color contrast ratio thresholds",
+      "rule": "color-contrast",
+      "where": "#open-new",
+      "detail": "Element has insufficient color contrast of 4.46 (foreground color: #ffffff, background color: #6366f1, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1",
+      "impact": "serious",
+      "count": 17,
+      "url": "https://ledgerly.example/index.html"
+    },
+    {
+      "c": "1.4.3",
+      "outcome": "fail",
+      "what": "Elements must meet minimum color contrast ratio thresholds",
+      "rule": "color-contrast",
+      "where": ".card:nth-child(1) > .k",
+      "detail": "Element has insufficient color contrast of 2.53 (foreground color: #9ca3af, background color: #ffffff, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+      "impact": "serious",
+      "count": 17,
+      "url": "https://ledgerly.example/index.html"
+    },
+    {
+      "c": "3.1.1",
+      "outcome": "fail",
+      "what": "<html> element must have a lang attribute",
+      "rule": "html-has-lang",
+      "where": "html",
+      "detail": "The <html> element does not have a lang attribute",
+      "impact": "serious",
+      "count": 1,
+      "shot": "shot-5-html-has-lang.png",
+      "url": "https://ledgerly.example/index.html"
+    },
+    {
+      "c": "1.4.4",
+      "outcome": "fail",
+      "what": "Zooming and scaling must not be disabled",
+      "rule": "meta-viewport",
+      "where": "meta[name=\"viewport\"]",
+      "detail": "maximum-scale=1 on <meta> tag disables zooming on mobile devices",
+      "impact": "moderate",
+      "count": 1,
+      "url": "https://ledgerly.example/index.html"
+    },
+    {
+      "c": "1.3.1",
+      "outcome": "pass",
+      "what": "aria-hidden=\"true\" must not be present on the document body",
+      "rule": "aria-hidden-body",
+      "count": 1,
+      "url": "https://ledgerly.example/index.html"
+    },
+    {
+      "c": "4.1.2",
+      "outcome": "pass",
+      "what": "aria-hidden=\"true\" must not be present on the document body",
+      "rule": "aria-hidden-body",
+      "count": 1,
+      "url": "https://ledgerly.example/index.html"
+    },
+    {
+      "c": "1.4.12",
+      "outcome": "pass",
+      "what": "Inline text spacing must be adjustable with custom stylesheets",
+      "rule": "avoid-inline-spacing",
+      "count": 2,
+      "url": "https://ledgerly.example/index.html"
+    },
+    {
+      "c": "4.1.2",
+      "outcome": "pass",
+      "what": "Buttons must have discernible text",
+      "rule": "button-name",
+      "count": 1,
+      "url": "https://ledgerly.example/index.html"
+    },
+    {
+      "c": "2.4.1",
+      "outcome": "pass",
+      "what": "Page must have means to bypass repeated blocks",
+      "rule": "bypass",
+      "count": 1,
+      "url": "https://ledgerly.example/index.html"
+    },
+    {
+      "c": "1.4.3",
+      "outcome": "pass",
+      "what": "Elements must meet minimum color contrast ratio thresholds",
+      "rule": "color-contrast",
+      "count": 42,
+      "url": "https://ledgerly.example/index.html"
+    },
+    {
+      "c": "2.4.2",
+      "outcome": "pass",
+      "what": "Documents must have <title> element to aid in navigation",
+      "rule": "document-title",
+      "count": 1,
+      "url": "https://ledgerly.example/index.html"
+    },
+    {
+      "c": "3.3.2",
+      "outcome": "pass",
+      "what": "Form field must not have multiple label elements",
+      "rule": "form-field-multiple-labels",
+      "count": 1,
+      "url": "https://ledgerly.example/index.html"
+    },
+    {
+      "c": "4.1.2",
+      "outcome": "pass",
+      "what": "Form elements must have labels",
+      "rule": "label",
+      "count": 1,
+      "url": "https://ledgerly.example/index.html"
+    },
+    {
+      "c": "2.4.4",
+      "outcome": "pass",
+      "what": "Links must have discernible text",
+      "rule": "link-name",
+      "count": 1,
+      "url": "https://ledgerly.example/index.html"
+    },
+    {
+      "c": "4.1.2",
+      "outcome": "pass",
+      "what": "Links must have discernible text",
+      "rule": "link-name",
+      "count": 1,
+      "url": "https://ledgerly.example/index.html"
+    },
+    {
+      "c": "4.1.2",
+      "outcome": "pass",
+      "what": "Interactive controls must not be nested",
+      "rule": "nested-interactive",
+      "count": 3,
+      "url": "https://ledgerly.example/index.html"
+    },
+    {
+      "c": "2.5.8",
+      "outcome": "pass",
+      "what": "All touch targets must be 24px large, or leave sufficient space",
+      "rule": "target-size",
+      "count": 5,
+      "url": "https://ledgerly.example/index.html"
+    },
+    {
+      "c": "1.3.1",
+      "outcome": "pass",
+      "what": "Table cell headers attributes must refer to other <th> elements in the same table",
+      "rule": "td-headers-attr",
+      "count": 1,
+      "url": "https://ledgerly.example/index.html"
+    },
+    {
+      "c": "1.3.1",
+      "outcome": "pass",
+      "what": "Table headers in a data table must refer to data cells",
+      "rule": "th-has-data-cells",
+      "count": 1,
+      "url": "https://ledgerly.example/index.html"
+    },
+    {
+      "c": "3.2.1",
+      "outcome": "pass",
+      "what": "Tabbing through 5 elements caused no unexpected navigation.",
+      "url": "https://ledgerly.example/index.html"
+    },
+    {
+      "c": "2.1.2",
+      "outcome": "pass",
+      "what": "Focus moved through all 5 keyboard stops without getting trapped.",
+      "url": "https://ledgerly.example/index.html"
+    },
+    {
+      "c": "2.4.7",
+      "outcome": "fail",
+      "what": "No visible focus indicator on input \"Search invoices, customers…\".",
+      "where": "body > div:nth-of-type(1) > div:nth-of-type(2) > input",
+      "shot": "shot-6-focus.png",
+      "url": "https://ledgerly.example/index.html"
+    },
+    {
+      "c": "2.4.7",
+      "outcome": "fail",
+      "what": "No visible focus indicator on button.",
+      "where": "body > div:nth-of-type(1) > button:nth-of-type(1)",
+      "shot": "shot-7-focus.png",
+      "url": "https://ledgerly.example/index.html"
+    },
+    {
+      "c": "2.4.7",
+      "outcome": "fail",
+      "what": "No visible focus indicator on button.",
+      "where": "body > div:nth-of-type(1) > button:nth-of-type(2)",
+      "shot": "shot-8-focus.png",
+      "url": "https://ledgerly.example/index.html"
+    },
+    {
+      "c": "2.4.7",
+      "outcome": "fail",
+      "what": "No visible focus indicator on button \"+ New invoice\".",
+      "where": "#open-new",
+      "shot": "shot-9-focus.png",
+      "url": "https://ledgerly.example/index.html"
+    },
+    {
+      "c": "2.4.7",
+      "outcome": "fail",
+      "what": "No visible focus indicator on a \"View all\".",
+      "where": "div:nth-of-type(2) > main > div:nth-of-type(4) > div:nth-of-type(1) > a",
+      "url": "https://ledgerly.example/index.html"
+    },
+    {
+      "c": "2.4.11",
+      "outcome": "pass",
+      "what": "No focused element was fully covered by other content.",
+      "url": "https://ledgerly.example/index.html"
+    },
+    {
+      "c": "2.4.3",
+      "outcome": "pass",
+      "what": "Focus order follows the visual layout top to bottom.",
+      "url": "https://ledgerly.example/index.html"
+    },
+    {
+      "c": "2.1.1",
+      "outcome": "fail",
+      "what": "Clickable div \"JD\" can't be reached with the keyboard.",
+      "where": "#acct",
+      "shot": "shot-10-kbd.png",
+      "url": "https://ledgerly.example/index.html"
+    },
+    {
+      "c": "2.1.1",
+      "outcome": "fail",
+      "what": "Clickable div \"Dashboard\" can't be reached with the keyboard.",
+      "where": "body > div:nth-of-type(2) > div > div:nth-of-type(2)",
+      "shot": "shot-11-kbd.png",
+      "url": "https://ledgerly.example/index.html"
+    },
+    {
+      "c": "2.1.1",
+      "outcome": "fail",
+      "what": "Clickable div \"Invoices\" can't be reached with the keyboard.",
+      "where": "body > div:nth-of-type(2) > div > div:nth-of-type(3)",
+      "shot": "shot-12-kbd.png",
+      "url": "https://ledgerly.example/index.html"
+    },
+    {
+      "c": "2.1.1",
+      "outcome": "fail",
+      "what": "Clickable div \"Customers\" can't be reached with the keyboard.",
+      "where": "body > div:nth-of-type(2) > div > div:nth-of-type(4)",
+      "shot": "shot-13-kbd.png",
+      "url": "https://ledgerly.example/index.html"
+    },
+    {
+      "c": "2.1.1",
+      "outcome": "fail",
+      "what": "Clickable div \"Settings\" can't be reached with the keyboard.",
+      "where": "body > div:nth-of-type(2) > div > div:nth-of-type(5)",
+      "shot": "shot-14-kbd.png",
+      "url": "https://ledgerly.example/index.html"
+    },
+    {
+      "c": "2.1.1",
+      "outcome": "fail",
+      "what": "Clickable div \"Aging\" can't be reached with the keyboard.",
+      "where": "body > div:nth-of-type(2) > div > div:nth-of-type(7)",
+      "shot": "shot-15-kbd.png",
+      "url": "https://ledgerly.example/index.html"
+    },
+    {
+      "c": "2.4.1",
+      "outcome": "pass",
+      "what": "Few keyboard stops before the content; no repeated block to skip.",
+      "url": "https://ledgerly.example/index.html"
+    },
+    {
+      "c": "1.4.10",
+      "outcome": "fail",
+      "what": "At 320px wide (400% zoom) this content runs 33px off screen, forcing sideways scrolling.",
+      "where": "#acct",
+      "detail": "JD",
+      "shot": "shot-16-reflow.png",
+      "url": "https://ledgerly.example/index.html"
+    },
+    {
+      "c": "1.4.10",
+      "outcome": "fail",
+      "what": "At 320px wide (400% zoom) this content runs 39px off screen, forcing sideways scrolling.",
+      "where": "div:nth-of-type(2) > main > div:nth-of-type(1) > div > h1",
+      "detail": "Good morning, Jordan",
+      "url": "https://ledgerly.example/index.html"
+    },
+    {
+      "c": "1.4.10",
+      "outcome": "fail",
+      "what": "At 320px wide (400% zoom) this content runs 39px off screen, forcing sideways scrolling.",
+      "where": "div:nth-of-type(2) > main > div:nth-of-type(1) > div > p",
+      "detail": "Here’s what’s happening with your receivables.",
+      "url": "https://ledgerly.example/index.html"
+    },
+    {
+      "c": "1.4.10",
+      "outcome": "fail",
+      "what": "At 320px wide (400% zoom) this content runs 115px off screen, forcing sideways scrolling.",
+      "where": "#open-new",
+      "detail": "+ New invoice",
+      "url": "https://ledgerly.example/index.html"
+    },
+    {
+      "c": "1.4.10",
+      "outcome": "fail",
+      "what": "At 320px wide (400% zoom) this content runs 107px off screen, forcing sideways scrolling.",
+      "where": "div:nth-of-type(2) > main > div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(1)",
+      "detail": "Outstanding",
+      "url": "https://ledgerly.example/index.html"
+    },
+    {
+      "c": "1.4.4",
+      "outcome": "fail",
+      "what": "At 200% zoom, content is cut off or needs sideways scrolling.",
+      "where": "div:nth-of-type(2) > main > div:nth-of-type(2) > div:nth-of-type(3) > div:nth-of-type(1)",
+      "url": "https://ledgerly.example/index.html"
+    },
+    {
+      "c": "1.4.12",
+      "outcome": "pass",
+      "what": "With WCAG’s larger letter, word and line spacing applied, no text was cut off.",
+      "url": "https://ledgerly.example/index.html"
+    },
+    {
+      "c": "1.3.4",
+      "outcome": "pass",
+      "what": "Content is available in both portrait and landscape.",
+      "url": "https://ledgerly.example/index.html"
+    },
+    {
+      "c": "2.1.4",
+      "outcome": "review",
+      "what": "Pressing single letter keys changed the page; check any single-key shortcuts can be turned off or remapped.",
+      "url": "https://ledgerly.example/index.html"
+    },
+    {
+      "c": "1.4.11",
+      "outcome": "fail",
+      "what": "The \"Search invoices, customers…\" input field’s boundary is hard to see (border #eef0f3 on #ffffff is 1.14:1; needs 3:1).",
+      "where": "body > div:nth-of-type(1) > div:nth-of-type(2) > input",
+      "url": "https://ledgerly.example/index.html"
+    },
+    {
+      "c": "2.5.3",
+      "outcome": "pass",
+      "what": "No controls override their visible text with a different accessible name.",
+      "url": "https://ledgerly.example/index.html"
+    },
+    {
+      "c": "2.5.7",
+      "outcome": "pass",
+      "what": "No drag-only interactions found: no draggable elements or drag handlers on page elements.",
+      "url": "https://ledgerly.example/index.html"
+    },
+    {
+      "c": "2.5.1",
+      "outcome": "pass",
+      "what": "No touch-gesture handlers found on page elements.",
+      "url": "https://ledgerly.example/index.html"
+    },
+    {
+      "c": "2.5.2",
+      "outcome": "pass",
+      "what": "Controls use standard click activation, which fires on release and can be cancelled by moving away.",
+      "url": "https://ledgerly.example/index.html"
+    },
+    {
+      "c": "1.4.13",
+      "outcome": "na",
+      "what": "No content appeared on hover over menus, tooltips or described controls.",
+      "url": "https://ledgerly.example/index.html"
+    },
+    {
+      "c": "2.4.3",
+      "outcome": "fail",
+      "what": "Opening the \"+ New invoice\" dialog leaves keyboard focus behind it on the page, so keyboard and screen reader users don't know it opened.",
+      "where": "#new-invoice",
+      "rule": "dialog-focus-in",
+      "url": "https://ledgerly.example/index.html"
+    },
+    {
+      "c": "4.1.2",
+      "outcome": "fail",
+      "what": "The \"+ New invoice\" popup looks and behaves like a dialog but has no dialog role, so screen readers don't announce it.",
+      "where": "#new-invoice",
+      "rule": "dialog-role",
+      "url": "https://ledgerly.example/index.html"
+    },
+    {
+      "c": "2.1.2",
+      "outcome": "review",
+      "what": "Escape doesn't close the \"+ New invoice\" dialog. Confirm there is a keyboard-reachable close button.",
+      "where": "#new-invoice",
+      "url": "https://ledgerly.example/index.html"
+    },
+    {
+      "c": "3.3.2",
+      "outcome": "fail",
+      "what": "The field showing \"Search invoices, customers…\" has no visible label, only placeholder text that disappears as soon as you type.",
+      "where": "body > div:nth-of-type(1) > div:nth-of-type(2) > input",
+      "url": "https://ledgerly.example/index.html"
+    },
+    {
+      "c": "4.1.3",
+      "outcome": "fail",
+      "what": "The notification \"Invoice saved\" isn’t in a live region, so screen readers won’t announce it when it appears.",
+      "where": "#toast",
+      "url": "https://ledgerly.example/index.html"
+    },
+    {
+      "c": "1.2.1",
+      "outcome": "na",
+      "what": "No audio or video on this page.",
+      "url": "https://ledgerly.example/index.html"
+    },
+    {
+      "c": "1.2.2",
+      "outcome": "na",
+      "what": "No audio or video on this page.",
+      "url": "https://ledgerly.example/index.html"
+    },
+    {
+      "c": "1.2.3",
+      "outcome": "na",
+      "what": "No audio or video on this page.",
+      "url": "https://ledgerly.example/index.html"
+    },
+    {
+      "c": "1.2.4",
+      "outcome": "na",
+      "what": "No audio or video on this page.",
+      "url": "https://ledgerly.example/index.html"
+    },
+    {
+      "c": "1.2.5",
+      "outcome": "na",
+      "what": "No audio or video on this page.",
+      "url": "https://ledgerly.example/index.html"
+    },
+    {
+      "c": "1.4.2",
+      "outcome": "na",
+      "what": "Nothing plays sound automatically.",
+      "url": "https://ledgerly.example/index.html"
+    },
+    {
+      "c": "2.2.2",
+      "outcome": "pass",
+      "what": "No endlessly looping animations or auto-playing media.",
+      "url": "https://ledgerly.example/index.html"
+    },
+    {
+      "c": "1.3.5",
+      "outcome": "fail",
+      "what": "The \"Billing email\" field doesn’t say what it collects (no autocomplete attribute), so browsers and assistive tech can’t fill it in.",
+      "where": "#new-invoice > div > div:nth-of-type(2) > input",
+      "url": "https://ledgerly.example/index.html"
+    },
+    {
+      "c": "3.3.8",
+      "outcome": "na",
+      "what": "No sign-in on this page.",
+      "url": "https://ledgerly.example/index.html"
+    },
+    {
+      "c": "2.3.1",
+      "outcome": "pass",
+      "what": "No video, animation, canvas or animated images, so nothing can flash.",
+      "url": "https://ledgerly.example/index.html"
+    },
+    {
+      "c": "4.1.2",
+      "outcome": "fail",
+      "what": "Buttons must have discernible text",
+      "rule": "button-name",
+      "where": ".icon:nth-child(4)",
+      "detail": "Element does not have inner text that is visible to screen readers   aria-label attribute does not exist or is empty   aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty   Element has no title attribute   Element does not have an implicit (wrapped) <label>   Element does not have an explicit <label>   Element's default semantics were not overridden with role=\"none\" or role=\"presentation\"",
+      "impact": "critical",
+      "count": 2,
+      "url": "https://ledgerly.example/settings.html"
+    },
+    {
+      "c": "4.1.2",
+      "outcome": "fail",
+      "what": "Buttons must have discernible text",
+      "rule": "button-name",
+      "where": ".icon:nth-child(5)",
+      "detail": "Element does not have inner text that is visible to screen readers   aria-label attribute does not exist or is empty   aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty   Element has no title attribute   Element does not have an implicit (wrapped) <label>   Element does not have an explicit <label>   Element's default semantics were not overridden with role=\"none\" or role=\"presentation\"",
+      "impact": "critical",
+      "count": 2,
+      "url": "https://ledgerly.example/settings.html"
+    },
+    {
+      "c": "1.4.3",
+      "outcome": "fail",
+      "what": "Elements must meet minimum color contrast ratio thresholds",
+      "rule": "color-contrast",
+      "where": ".nav-label:nth-child(1)",
+      "detail": "Element has insufficient color contrast of 2.01 (foreground color: #b0b7c3, background color: #ffffff, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1",
+      "impact": "serious",
+      "count": 4,
+      "url": "https://ledgerly.example/settings.html"
+    },
+    {
+      "c": "1.4.3",
+      "outcome": "fail",
+      "what": "Elements must meet minimum color contrast ratio thresholds",
+      "rule": "color-contrast",
+      "where": ".nav-label:nth-child(6)",
+      "detail": "Element has insufficient color contrast of 2.01 (foreground color: #b0b7c3, background color: #ffffff, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1",
+      "impact": "serious",
+      "count": 4,
+      "url": "https://ledgerly.example/settings.html"
+    },
+    {
+      "c": "1.4.3",
+      "outcome": "fail",
+      "what": "Elements must meet minimum color contrast ratio thresholds",
+      "rule": "color-contrast",
+      "where": "p",
+      "detail": "Element has insufficient color contrast of 2.42 (foreground color: #9ca3af, background color: #f8fafc, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1",
+      "impact": "serious",
+      "count": 4,
+      "url": "https://ledgerly.example/settings.html"
+    },
+    {
+      "c": "1.4.3",
+      "outcome": "fail",
+      "what": "Elements must meet minimum color contrast ratio thresholds",
+      "rule": "color-contrast",
+      "where": ".btn",
+      "detail": "Element has insufficient color contrast of 4.46 (foreground color: #ffffff, background color: #6366f1, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1",
+      "impact": "serious",
+      "count": 4,
+      "url": "https://ledgerly.example/settings.html"
+    },
+    {
+      "c": "3.1.1",
+      "outcome": "fail",
+      "what": "<html> element must have a lang attribute",
+      "rule": "html-has-lang",
+      "where": "html",
+      "detail": "The <html> element does not have a lang attribute",
+      "impact": "serious",
+      "count": 1,
+      "url": "https://ledgerly.example/settings.html"
+    },
+    {
+      "c": "4.1.2",
+      "outcome": "fail",
+      "what": "Form elements must have labels",
+      "rule": "label",
+      "where": "input[value=\"Jordan Design Co.\"]",
+      "detail": "Element does not have an implicit (wrapped) <label>   Element does not have an explicit <label>   aria-label attribute does not exist or is empty   aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty   Element has no title attribute   Element has no placeholder attribute   Element's default semantics were not overridden with role=\"none\" or role=\"presentation\"",
+      "impact": "critical",
+      "count": 1,
+      "shot": "shot-17-label.png",
+      "url": "https://ledgerly.example/settings.html"
+    },
+    {
+      "c": "1.4.4",
+      "outcome": "fail",
+      "what": "Zooming and scaling must not be disabled",
+      "rule": "meta-viewport",
+      "where": "meta[name=\"viewport\"]",
+      "detail": "maximum-scale=1 on <meta> tag disables zooming on mobile devices",
+      "impact": "moderate",
+      "count": 1,
+      "url": "https://ledgerly.example/settings.html"
+    },
+    {
+      "c": "4.1.2",
+      "outcome": "fail",
+      "what": "Select element must have an accessible name",
+      "rule": "select-name",
+      "where": "select",
+      "detail": "Element does not have an implicit (wrapped) <label>   Element does not have an explicit <label>   aria-label attribute does not exist or is empty   aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty   Element has no title attribute   Element's default semantics were not overridden with role=\"none\" or role=\"presentation\"",
+      "impact": "critical",
+      "count": 1,
+      "shot": "shot-18-select-name.png",
+      "url": "https://ledgerly.example/settings.html"
+    },
+    {
+      "c": "1.3.1",
+      "outcome": "pass",
+      "what": "aria-hidden=\"true\" must not be present on the document body",
+      "rule": "aria-hidden-body",
+      "count": 1,
+      "url": "https://ledgerly.example/settings.html"
+    },
+    {
+      "c": "4.1.2",
+      "outcome": "pass",
+      "what": "aria-hidden=\"true\" must not be present on the document body",
+      "rule": "aria-hidden-body",
+      "count": 1,
+      "url": "https://ledgerly.example/settings.html"
+    },
+    {
+      "c": "1.4.12",
+      "outcome": "pass",
+      "what": "Inline text spacing must be adjustable with custom stylesheets",
+      "rule": "avoid-inline-spacing",
+      "count": 2,
+      "url": "https://ledgerly.example/settings.html"
+    },
+    {
+      "c": "4.1.2",
+      "outcome": "pass",
+      "what": "Buttons must have discernible text",
+      "rule": "button-name",
+      "count": 1,
+      "url": "https://ledgerly.example/settings.html"
+    },
+    {
+      "c": "1.4.3",
+      "outcome": "pass",
+      "what": "Elements must meet minimum color contrast ratio thresholds",
+      "rule": "color-contrast",
+      "count": 15,
+      "url": "https://ledgerly.example/settings.html"
+    },
+    {
+      "c": "2.4.2",
+      "outcome": "pass",
+      "what": "Documents must have <title> element to aid in navigation",
+      "rule": "document-title",
+      "count": 1,
+      "url": "https://ledgerly.example/settings.html"
+    },
+    {
+      "c": "3.3.2",
+      "outcome": "pass",
+      "what": "Form field must not have multiple label elements",
+      "rule": "form-field-multiple-labels",
+      "count": 5,
+      "url": "https://ledgerly.example/settings.html"
+    },
+    {
+      "c": "4.1.2",
+      "outcome": "pass",
+      "what": "Form elements must have labels",
+      "rule": "label",
+      "count": 3,
+      "url": "https://ledgerly.example/settings.html"
+    },
+    {
+      "c": "4.1.2",
+      "outcome": "pass",
+      "what": "Interactive controls must not be nested",
+      "rule": "nested-interactive",
+      "count": 5,
+      "url": "https://ledgerly.example/settings.html"
+    },
+    {
+      "c": "2.5.8",
+      "outcome": "pass",
+      "what": "All touch targets must be 24px large, or leave sufficient space",
+      "rule": "target-size",
+      "count": 7,
+      "url": "https://ledgerly.example/settings.html"
+    },
+    {
+      "c": "3.2.1",
+      "outcome": "pass",
+      "what": "Tabbing through 8 elements caused no unexpected navigation.",
+      "url": "https://ledgerly.example/settings.html"
+    },
+    {
+      "c": "2.1.2",
+      "outcome": "pass",
+      "what": "Focus moved through all 8 keyboard stops without getting trapped.",
+      "url": "https://ledgerly.example/settings.html"
+    },
+    {
+      "c": "2.4.7",
+      "outcome": "fail",
+      "what": "No visible focus indicator on input \"Search invoices, customers…\".",
+      "where": "body > div:nth-of-type(1) > div:nth-of-type(2) > input",
+      "url": "https://ledgerly.example/settings.html"
+    },
+    {
+      "c": "2.4.7",
+      "outcome": "fail",
+      "what": "No visible focus indicator on button.",
+      "where": "body > div:nth-of-type(1) > button:nth-of-type(1)",
+      "url": "https://ledgerly.example/settings.html"
+    },
+    {
+      "c": "2.4.7",
+      "outcome": "fail",
+      "what": "No visible focus indicator on button.",
+      "where": "body > div:nth-of-type(1) > button:nth-of-type(2)",
+      "url": "https://ledgerly.example/settings.html"
+    },
+    {
+      "c": "2.4.7",
+      "outcome": "fail",
+      "what": "No visible focus indicator on input.",
+      "where": "div:nth-of-type(2) > main > div:nth-of-type(2) > div:nth-of-type(1) > input",
+      "shot": "shot-19-focus.png",
+      "url": "https://ledgerly.example/settings.html"
+    },
+    {
+      "c": "2.4.7",
+      "outcome": "fail",
+      "what": "No visible focus indicator on input \"Your email\".",
+      "where": "div:nth-of-type(2) > main > div:nth-of-type(2) > div:nth-of-type(2) > input",
+      "url": "https://ledgerly.example/settings.html"
+    },
+    {
+      "c": "2.4.7",
+      "outcome": "fail",
+      "what": "No visible focus indicator on input \"Phone\".",
+      "where": "div:nth-of-type(2) > main > div:nth-of-type(2) > div:nth-of-type(3) > input",
+      "url": "https://ledgerly.example/settings.html"
+    },
+    {
+      "c": "2.4.7",
+      "outcome": "fail",
+      "what": "No visible focus indicator on select \"USD — US Dollar EUR — Euro\".",
+      "where": "div:nth-of-type(2) > main > div:nth-of-type(2) > div:nth-of-type(4) > select",
+      "url": "https://ledgerly.example/settings.html"
+    },
+    {
+      "c": "2.4.7",
+      "outcome": "fail",
+      "what": "No visible focus indicator on button \"Save changes\".",
+      "where": "div:nth-of-type(2) > main > div:nth-of-type(2) > div:nth-of-type(5) > button",
+      "url": "https://ledgerly.example/settings.html"
+    },
+    {
+      "c": "2.4.11",
+      "outcome": "pass",
+      "what": "No focused element was fully covered by other content.",
+      "url": "https://ledgerly.example/settings.html"
+    },
+    {
+      "c": "2.4.3",
+      "outcome": "pass",
+      "what": "Focus order follows the visual layout top to bottom.",
+      "url": "https://ledgerly.example/settings.html"
+    },
+    {
+      "c": "2.1.1",
+      "outcome": "fail",
+      "what": "Clickable div \"JD\" can't be reached with the keyboard.",
+      "where": "#acct",
+      "url": "https://ledgerly.example/settings.html"
+    },
+    {
+      "c": "2.1.1",
+      "outcome": "fail",
+      "what": "Clickable div \"Dashboard\" can't be reached with the keyboard.",
+      "where": "body > div:nth-of-type(2) > div > div:nth-of-type(2)",
+      "url": "https://ledgerly.example/settings.html"
+    },
+    {
+      "c": "2.1.1",
+      "outcome": "fail",
+      "what": "Clickable div \"Invoices\" can't be reached with the keyboard.",
+      "where": "body > div:nth-of-type(2) > div > div:nth-of-type(3)",
+      "url": "https://ledgerly.example/settings.html"
+    },
+    {
+      "c": "2.1.1",
+      "outcome": "fail",
+      "what": "Clickable div \"Customers\" can't be reached with the keyboard.",
+      "where": "body > div:nth-of-type(2) > div > div:nth-of-type(4)",
+      "url": "https://ledgerly.example/settings.html"
+    },
+    {
+      "c": "2.1.1",
+      "outcome": "fail",
+      "what": "Clickable div \"Settings\" can't be reached with the keyboard.",
+      "where": "body > div:nth-of-type(2) > div > div:nth-of-type(5)",
+      "url": "https://ledgerly.example/settings.html"
+    },
+    {
+      "c": "2.1.1",
+      "outcome": "fail",
+      "what": "Clickable div \"Aging\" can't be reached with the keyboard.",
+      "where": "body > div:nth-of-type(2) > div > div:nth-of-type(7)",
+      "url": "https://ledgerly.example/settings.html"
+    },
+    {
+      "c": "2.4.1",
+      "outcome": "review",
+      "what": "No skip link; a main landmark exists, which helps screen reader users but not sighted keyboard users.",
+      "url": "https://ledgerly.example/settings.html"
+    },
+    {
+      "c": "1.4.10",
+      "outcome": "fail",
+      "what": "At 320px wide (400% zoom) this content runs 33px off screen, forcing sideways scrolling.",
+      "where": "#acct",
+      "detail": "JD",
+      "shot": "shot-20-reflow.png",
+      "url": "https://ledgerly.example/settings.html"
+    },
+    {
+      "c": "1.4.10",
+      "outcome": "fail",
+      "what": "At 320px wide (400% zoom) this content runs 31px off screen, forcing sideways scrolling.",
+      "where": "div:nth-of-type(2) > main > div:nth-of-type(1) > div > h1",
+      "detail": "Settings",
+      "url": "https://ledgerly.example/settings.html"
+    },
+    {
+      "c": "1.4.10",
+      "outcome": "fail",
+      "what": "At 320px wide (400% zoom) this content runs 31px off screen, forcing sideways scrolling.",
+      "where": "div:nth-of-type(2) > main > div:nth-of-type(1) > div > p",
+      "detail": "Manage your workspace",
+      "url": "https://ledgerly.example/settings.html"
+    },
+    {
+      "c": "1.4.10",
+      "outcome": "fail",
+      "what": "At 320px wide (400% zoom) this content runs 26px off screen, forcing sideways scrolling.",
+      "where": "div:nth-of-type(2) > main > div:nth-of-type(2) > div:nth-of-type(1) > label",
+      "detail": "Business name",
+      "url": "https://ledgerly.example/settings.html"
+    },
+    {
+      "c": "1.4.4",
+      "outcome": "pass",
+      "what": "At 200% zoom the page still fits and nothing is cut off.",
+      "url": "https://ledgerly.example/settings.html"
+    },
+    {
+      "c": "1.4.12",
+      "outcome": "pass",
+      "what": "With WCAG’s larger letter, word and line spacing applied, no text was cut off.",
+      "url": "https://ledgerly.example/settings.html"
+    },
+    {
+      "c": "1.3.4",
+      "outcome": "pass",
+      "what": "Content is available in both portrait and landscape.",
+      "url": "https://ledgerly.example/settings.html"
+    },
+    {
+      "c": "2.1.4",
+      "outcome": "review",
+      "what": "Pressing single letter keys changed the page; check any single-key shortcuts can be turned off or remapped.",
+      "url": "https://ledgerly.example/settings.html"
+    },
+    {
+      "c": "1.4.11",
+      "outcome": "fail",
+      "what": "The \"Search invoices, customers…\" input field’s boundary is hard to see (border #eef0f3 on #ffffff is 1.14:1; needs 3:1).",
+      "where": "body > div:nth-of-type(1) > div:nth-of-type(2) > input",
+      "url": "https://ledgerly.example/settings.html"
+    },
+    {
+      "c": "1.4.11",
+      "outcome": "fail",
+      "what": "The input field’s boundary is hard to see (border #eef0f3 on #ffffff is 1.14:1; needs 3:1).",
+      "where": "div:nth-of-type(2) > main > div:nth-of-type(2) > div:nth-of-type(1) > input",
+      "url": "https://ledgerly.example/settings.html"
+    },
+    {
+      "c": "1.4.11",
+      "outcome": "fail",
+      "what": "The \"Your email\" input field’s boundary is hard to see (border #eef0f3 on #ffffff is 1.14:1; needs 3:1).",
+      "where": "div:nth-of-type(2) > main > div:nth-of-type(2) > div:nth-of-type(2) > input",
+      "url": "https://ledgerly.example/settings.html"
+    },
+    {
+      "c": "1.4.11",
+      "outcome": "fail",
+      "what": "The \"Phone\" input field’s boundary is hard to see (border #eef0f3 on #ffffff is 1.14:1; needs 3:1).",
+      "where": "div:nth-of-type(2) > main > div:nth-of-type(2) > div:nth-of-type(3) > input",
+      "url": "https://ledgerly.example/settings.html"
+    },
+    {
+      "c": "1.4.11",
+      "outcome": "fail",
+      "what": "The \"USD — US Dollar EUR — Euro\" select field’s boundary is hard to see (border #eef0f3 on #ffffff is 1.14:1; needs 3:1).",
+      "where": "div:nth-of-type(2) > main > div:nth-of-type(2) > div:nth-of-type(4) > select",
+      "url": "https://ledgerly.example/settings.html"
+    },
+    {
+      "c": "2.5.3",
+      "outcome": "pass",
+      "what": "No controls override their visible text with a different accessible name.",
+      "url": "https://ledgerly.example/settings.html"
+    },
+    {
+      "c": "2.5.7",
+      "outcome": "pass",
+      "what": "No drag-only interactions found: no draggable elements or drag handlers on page elements.",
+      "url": "https://ledgerly.example/settings.html"
+    },
+    {
+      "c": "2.5.1",
+      "outcome": "pass",
+      "what": "No touch-gesture handlers found on page elements.",
+      "url": "https://ledgerly.example/settings.html"
+    },
+    {
+      "c": "2.5.2",
+      "outcome": "pass",
+      "what": "Controls use standard click activation, which fires on release and can be cancelled by moving away.",
+      "url": "https://ledgerly.example/settings.html"
+    },
+    {
+      "c": "1.4.13",
+      "outcome": "na",
+      "what": "No content appeared on hover over menus, tooltips or described controls.",
+      "url": "https://ledgerly.example/settings.html"
+    },
+    {
+      "c": "3.3.2",
+      "outcome": "fail",
+      "what": "The field showing \"Search invoices, customers…\" has no visible label, only placeholder text that disappears as soon as you type.",
+      "where": "body > div:nth-of-type(1) > div:nth-of-type(2) > input",
+      "url": "https://ledgerly.example/settings.html"
+    },
+    {
+      "c": "3.3.2",
+      "outcome": "fail",
+      "what": "The field showing \"Your email\" has no visible label, only placeholder text that disappears as soon as you type.",
+      "where": "div:nth-of-type(2) > main > div:nth-of-type(2) > div:nth-of-type(2) > input",
+      "url": "https://ledgerly.example/settings.html"
+    },
+    {
+      "c": "3.3.2",
+      "outcome": "fail",
+      "what": "The field showing \"Phone\" has no visible label, only placeholder text that disappears as soon as you type.",
+      "where": "div:nth-of-type(2) > main > div:nth-of-type(2) > div:nth-of-type(3) > input",
+      "url": "https://ledgerly.example/settings.html"
+    },
+    {
+      "c": "4.1.3",
+      "outcome": "fail",
+      "what": "The notification \"Invoice saved\" isn’t in a live region, so screen readers won’t announce it when it appears.",
+      "where": "#toast",
+      "url": "https://ledgerly.example/settings.html"
+    },
+    {
+      "c": "1.2.1",
+      "outcome": "na",
+      "what": "No audio or video on this page.",
+      "url": "https://ledgerly.example/settings.html"
+    },
+    {
+      "c": "1.2.2",
+      "outcome": "na",
+      "what": "No audio or video on this page.",
+      "url": "https://ledgerly.example/settings.html"
+    },
+    {
+      "c": "1.2.3",
+      "outcome": "na",
+      "what": "No audio or video on this page.",
+      "url": "https://ledgerly.example/settings.html"
+    },
+    {
+      "c": "1.2.4",
+      "outcome": "na",
+      "what": "No audio or video on this page.",
+      "url": "https://ledgerly.example/settings.html"
+    },
+    {
+      "c": "1.2.5",
+      "outcome": "na",
+      "what": "No audio or video on this page.",
+      "url": "https://ledgerly.example/settings.html"
+    },
+    {
+      "c": "1.4.2",
+      "outcome": "na",
+      "what": "Nothing plays sound automatically.",
+      "url": "https://ledgerly.example/settings.html"
+    },
+    {
+      "c": "2.2.2",
+      "outcome": "pass",
+      "what": "No endlessly looping animations or auto-playing media.",
+      "url": "https://ledgerly.example/settings.html"
+    },
+    {
+      "c": "1.3.5",
+      "outcome": "fail",
+      "what": "The \"Your email\" field doesn’t say what it collects (no autocomplete attribute), so browsers and assistive tech can’t fill it in.",
+      "where": "div:nth-of-type(2) > main > div:nth-of-type(2) > div:nth-of-type(2) > input",
+      "url": "https://ledgerly.example/settings.html"
+    },
+    {
+      "c": "1.3.5",
+      "outcome": "fail",
+      "what": "The \"Phone\" field doesn’t say what it collects (no autocomplete attribute), so browsers and assistive tech can’t fill it in.",
+      "where": "div:nth-of-type(2) > main > div:nth-of-type(2) > div:nth-of-type(3) > input",
+      "url": "https://ledgerly.example/settings.html"
+    },
+    {
+      "c": "3.3.8",
+      "outcome": "na",
+      "what": "No sign-in on this page.",
+      "url": "https://ledgerly.example/settings.html"
+    },
+    {
+      "c": "2.3.1",
+      "outcome": "pass",
+      "what": "No video, animation, canvas or animated images, so nothing can flash.",
+      "url": "https://ledgerly.example/settings.html"
+    },
+    {
+      "c": "4.1.2",
+      "outcome": "fail",
+      "what": "Buttons must have discernible text",
+      "rule": "button-name",
+      "where": ".icon:nth-child(4)",
+      "detail": "Element does not have inner text that is visible to screen readers   aria-label attribute does not exist or is empty   aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty   Element has no title attribute   Element does not have an implicit (wrapped) <label>   Element does not have an explicit <label>   Element's default semantics were not overridden with role=\"none\" or role=\"presentation\"",
+      "impact": "critical",
+      "count": 2,
+      "url": "https://ledgerly.example/invoices.html"
+    },
+    {
+      "c": "4.1.2",
+      "outcome": "fail",
+      "what": "Buttons must have discernible text",
+      "rule": "button-name",
+      "where": ".icon:nth-child(5)",
+      "detail": "Element does not have inner text that is visible to screen readers   aria-label attribute does not exist or is empty   aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty   Element has no title attribute   Element does not have an implicit (wrapped) <label>   Element does not have an explicit <label>   Element's default semantics were not overridden with role=\"none\" or role=\"presentation\"",
+      "impact": "critical",
+      "count": 2,
+      "url": "https://ledgerly.example/invoices.html"
+    },
+    {
+      "c": "1.4.3",
+      "outcome": "fail",
+      "what": "Elements must meet minimum color contrast ratio thresholds",
+      "rule": "color-contrast",
+      "where": ".nav-label:nth-child(1)",
+      "detail": "Element has insufficient color contrast of 2.01 (foreground color: #b0b7c3, background color: #ffffff, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1",
+      "impact": "serious",
+      "count": 9,
+      "url": "https://ledgerly.example/invoices.html"
+    },
+    {
+      "c": "1.4.3",
+      "outcome": "fail",
+      "what": "Elements must meet minimum color contrast ratio thresholds",
+      "rule": "color-contrast",
+      "where": ".nav-label:nth-child(6)",
+      "detail": "Element has insufficient color contrast of 2.01 (foreground color: #b0b7c3, background color: #ffffff, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1",
+      "impact": "serious",
+      "count": 9,
+      "url": "https://ledgerly.example/invoices.html"
+    },
+    {
+      "c": "1.4.3",
+      "outcome": "fail",
+      "what": "Elements must meet minimum color contrast ratio thresholds",
+      "rule": "color-contrast",
+      "where": "p",
+      "detail": "Element has insufficient color contrast of 2.42 (foreground color: #9ca3af, background color: #f8fafc, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1",
+      "impact": "serious",
+      "count": 9,
+      "url": "https://ledgerly.example/invoices.html"
+    },
+    {
+      "c": "1.4.3",
+      "outcome": "fail",
+      "what": "Elements must meet minimum color contrast ratio thresholds",
+      "rule": "color-contrast",
+      "where": "#open-new",
+      "detail": "Element has insufficient color contrast of 4.46 (foreground color: #ffffff, background color: #6366f1, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1",
+      "impact": "serious",
+      "count": 9,
+      "url": "https://ledgerly.example/invoices.html"
+    },
+    {
+      "c": "1.4.3",
+      "outcome": "fail",
+      "what": "Elements must meet minimum color contrast ratio thresholds",
+      "rule": "color-contrast",
+      "where": "a",
+      "detail": "Element has insufficient color contrast of 1.99 (foreground color: #a5b4fc, background color: #ffffff, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1",
+      "impact": "serious",
+      "count": 9,
+      "url": "https://ledgerly.example/invoices.html"
+    },
+    {
+      "c": "3.1.1",
+      "outcome": "fail",
+      "what": "<html> element must have a lang attribute",
+      "rule": "html-has-lang",
+      "where": "html",
+      "detail": "The <html> element does not have a lang attribute",
+      "impact": "serious",
+      "count": 1,
+      "url": "https://ledgerly.example/invoices.html"
+    },
+    {
+      "c": "1.4.4",
+      "outcome": "fail",
+      "what": "Zooming and scaling must not be disabled",
+      "rule": "meta-viewport",
+      "where": "meta[name=\"viewport\"]",
+      "detail": "maximum-scale=1 on <meta> tag disables zooming on mobile devices",
+      "impact": "moderate",
+      "count": 1,
+      "url": "https://ledgerly.example/invoices.html"
+    },
+    {
+      "c": "1.3.1",
+      "outcome": "pass",
+      "what": "aria-hidden=\"true\" must not be present on the document body",
+      "rule": "aria-hidden-body",
+      "count": 1,
+      "url": "https://ledgerly.example/invoices.html"
+    },
+    {
+      "c": "4.1.2",
+      "outcome": "pass",
+      "what": "aria-hidden=\"true\" must not be present on the document body",
+      "rule": "aria-hidden-body",
+      "count": 1,
+      "url": "https://ledgerly.example/invoices.html"
+    },
+    {
+      "c": "1.4.12",
+      "outcome": "pass",
+      "what": "Inline text spacing must be adjustable with custom stylesheets",
+      "rule": "avoid-inline-spacing",
+      "count": 1,
+      "url": "https://ledgerly.example/invoices.html"
+    },
+    {
+      "c": "4.1.2",
+      "outcome": "pass",
+      "what": "Buttons must have discernible text",
+      "rule": "button-name",
+      "count": 1,
+      "url": "https://ledgerly.example/invoices.html"
+    },
+    {
+      "c": "2.4.1",
+      "outcome": "pass",
+      "what": "Page must have means to bypass repeated blocks",
+      "rule": "bypass",
+      "count": 1,
+      "url": "https://ledgerly.example/invoices.html"
+    },
+    {
+      "c": "1.4.3",
+      "outcome": "pass",
+      "what": "Elements must meet minimum color contrast ratio thresholds",
+      "rule": "color-contrast",
+      "count": 37,
+      "url": "https://ledgerly.example/invoices.html"
+    },
+    {
+      "c": "2.4.2",
+      "outcome": "pass",
+      "what": "Documents must have <title> element to aid in navigation",
+      "rule": "document-title",
+      "count": 1,
+      "url": "https://ledgerly.example/invoices.html"
+    },
+    {
+      "c": "3.3.2",
+      "outcome": "pass",
+      "what": "Form field must not have multiple label elements",
+      "rule": "form-field-multiple-labels",
+      "count": 1,
+      "url": "https://ledgerly.example/invoices.html"
+    },
+    {
+      "c": "4.1.2",
+      "outcome": "pass",
+      "what": "Form elements must have labels",
+      "rule": "label",
+      "count": 1,
+      "url": "https://ledgerly.example/invoices.html"
+    },
+    {
+      "c": "2.4.4",
+      "outcome": "pass",
+      "what": "Links must have discernible text",
+      "rule": "link-name",
+      "count": 1,
+      "url": "https://ledgerly.example/invoices.html"
+    },
+    {
+      "c": "4.1.2",
+      "outcome": "pass",
+      "what": "Links must have discernible text",
+      "rule": "link-name",
+      "count": 1,
+      "url": "https://ledgerly.example/invoices.html"
+    },
+    {
+      "c": "4.1.2",
+      "outcome": "pass",
+      "what": "Interactive controls must not be nested",
+      "rule": "nested-interactive",
+      "count": 3,
+      "url": "https://ledgerly.example/invoices.html"
+    },
+    {
+      "c": "2.5.8",
+      "outcome": "pass",
+      "what": "All touch targets must be 24px large, or leave sufficient space",
+      "rule": "target-size",
+      "count": 5,
+      "url": "https://ledgerly.example/invoices.html"
+    },
+    {
+      "c": "1.3.1",
+      "outcome": "pass",
+      "what": "Table cell headers attributes must refer to other <th> elements in the same table",
+      "rule": "td-headers-attr",
+      "count": 1,
+      "url": "https://ledgerly.example/invoices.html"
+    },
+    {
+      "c": "1.3.1",
+      "outcome": "pass",
+      "what": "Table headers in a data table must refer to data cells",
+      "rule": "th-has-data-cells",
+      "count": 1,
+      "url": "https://ledgerly.example/invoices.html"
+    },
+    {
+      "c": "3.2.1",
+      "outcome": "pass",
+      "what": "Tabbing through 5 elements caused no unexpected navigation.",
+      "url": "https://ledgerly.example/invoices.html"
+    },
+    {
+      "c": "2.1.2",
+      "outcome": "pass",
+      "what": "Focus moved through all 5 keyboard stops without getting trapped.",
+      "url": "https://ledgerly.example/invoices.html"
+    },
+    {
+      "c": "2.4.7",
+      "outcome": "fail",
+      "what": "No visible focus indicator on input \"Search invoices, customers…\".",
+      "where": "body > div:nth-of-type(1) > div:nth-of-type(2) > input",
+      "url": "https://ledgerly.example/invoices.html"
+    },
+    {
+      "c": "2.4.7",
+      "outcome": "fail",
+      "what": "No visible focus indicator on button.",
+      "where": "body > div:nth-of-type(1) > button:nth-of-type(1)",
+      "url": "https://ledgerly.example/invoices.html"
+    },
+    {
+      "c": "2.4.7",
+      "outcome": "fail",
+      "what": "No visible focus indicator on button.",
+      "where": "body > div:nth-of-type(1) > button:nth-of-type(2)",
+      "url": "https://ledgerly.example/invoices.html"
+    },
+    {
+      "c": "2.4.7",
+      "outcome": "fail",
+      "what": "No visible focus indicator on button \"+ New invoice\".",
+      "where": "#open-new",
+      "url": "https://ledgerly.example/invoices.html"
+    },
+    {
+      "c": "2.4.7",
+      "outcome": "fail",
+      "what": "No visible focus indicator on a \"Export CSV\".",
+      "where": "div:nth-of-type(2) > main > div:nth-of-type(2) > div:nth-of-type(1) > a",
+      "url": "https://ledgerly.example/invoices.html"
+    },
+    {
+      "c": "2.4.11",
+      "outcome": "pass",
+      "what": "No focused element was fully covered by other content.",
+      "url": "https://ledgerly.example/invoices.html"
+    },
+    {
+      "c": "2.4.3",
+      "outcome": "pass",
+      "what": "Focus order follows the visual layout top to bottom.",
+      "url": "https://ledgerly.example/invoices.html"
+    },
+    {
+      "c": "2.1.1",
+      "outcome": "fail",
+      "what": "Clickable div \"JD\" can't be reached with the keyboard.",
+      "where": "#acct",
+      "url": "https://ledgerly.example/invoices.html"
+    },
+    {
+      "c": "2.1.1",
+      "outcome": "fail",
+      "what": "Clickable div \"Dashboard\" can't be reached with the keyboard.",
+      "where": "body > div:nth-of-type(2) > div > div:nth-of-type(2)",
+      "url": "https://ledgerly.example/invoices.html"
+    },
+    {
+      "c": "2.1.1",
+      "outcome": "fail",
+      "what": "Clickable div \"Invoices\" can't be reached with the keyboard.",
+      "where": "body > div:nth-of-type(2) > div > div:nth-of-type(3)",
+      "url": "https://ledgerly.example/invoices.html"
+    },
+    {
+      "c": "2.1.1",
+      "outcome": "fail",
+      "what": "Clickable div \"Customers\" can't be reached with the keyboard.",
+      "where": "body > div:nth-of-type(2) > div > div:nth-of-type(4)",
+      "url": "https://ledgerly.example/invoices.html"
+    },
+    {
+      "c": "2.1.1",
+      "outcome": "fail",
+      "what": "Clickable div \"Settings\" can't be reached with the keyboard.",
+      "where": "body > div:nth-of-type(2) > div > div:nth-of-type(5)",
+      "url": "https://ledgerly.example/invoices.html"
+    },
+    {
+      "c": "2.1.1",
+      "outcome": "fail",
+      "what": "Clickable div \"Aging\" can't be reached with the keyboard.",
+      "where": "body > div:nth-of-type(2) > div > div:nth-of-type(7)",
+      "url": "https://ledgerly.example/invoices.html"
+    },
+    {
+      "c": "2.4.1",
+      "outcome": "pass",
+      "what": "Few keyboard stops before the content; no repeated block to skip.",
+      "url": "https://ledgerly.example/invoices.html"
+    },
+    {
+      "c": "1.4.10",
+      "outcome": "fail",
+      "what": "At 320px wide (400% zoom) this content runs 33px off screen, forcing sideways scrolling.",
+      "where": "#acct",
+      "detail": "JD",
+      "shot": "shot-21-reflow.png",
+      "url": "https://ledgerly.example/invoices.html"
+    },
+    {
+      "c": "1.4.10",
+      "outcome": "fail",
+      "what": "At 320px wide (400% zoom) this content runs 32px off screen, forcing sideways scrolling.",
+      "where": "div:nth-of-type(2) > main > div:nth-of-type(1) > div > h1",
+      "detail": "Invoices",
+      "url": "https://ledgerly.example/invoices.html"
+    },
+    {
+      "c": "1.4.10",
+      "outcome": "fail",
+      "what": "At 320px wide (400% zoom) this content runs 32px off screen, forcing sideways scrolling.",
+      "where": "div:nth-of-type(2) > main > div:nth-of-type(1) > div > p",
+      "detail": "5 invoices · $27,295 outstanding",
+      "url": "https://ledgerly.example/invoices.html"
+    },
+    {
+      "c": "1.4.10",
+      "outcome": "fail",
+      "what": "At 320px wide (400% zoom) this content runs 109px off screen, forcing sideways scrolling.",
+      "where": "#open-new",
+      "detail": "+ New invoice",
+      "url": "https://ledgerly.example/invoices.html"
+    },
+    {
+      "c": "1.4.10",
+      "outcome": "fail",
+      "what": "At 320px wide (400% zoom) this content runs 49px off screen, forcing sideways scrolling.",
+      "where": "main > div:nth-of-type(2) > div:nth-of-type(1) > div > div:nth-of-type(2)",
+      "detail": "Due",
+      "url": "https://ledgerly.example/invoices.html"
+    },
+    {
+      "c": "1.4.4",
+      "outcome": "pass",
+      "what": "At 200% zoom the page still fits and nothing is cut off.",
+      "url": "https://ledgerly.example/invoices.html"
+    },
+    {
+      "c": "1.4.12",
+      "outcome": "pass",
+      "what": "With WCAG’s larger letter, word and line spacing applied, no text was cut off.",
+      "url": "https://ledgerly.example/invoices.html"
+    },
+    {
+      "c": "1.3.4",
+      "outcome": "pass",
+      "what": "Content is available in both portrait and landscape.",
+      "url": "https://ledgerly.example/invoices.html"
+    },
+    {
+      "c": "2.1.4",
+      "outcome": "review",
+      "what": "Pressing single letter keys changed the page; check any single-key shortcuts can be turned off or remapped.",
+      "url": "https://ledgerly.example/invoices.html"
+    },
+    {
+      "c": "1.4.11",
+      "outcome": "fail",
+      "what": "The \"Search invoices, customers…\" input field’s boundary is hard to see (border #eef0f3 on #ffffff is 1.14:1; needs 3:1).",
+      "where": "body > div:nth-of-type(1) > div:nth-of-type(2) > input",
+      "url": "https://ledgerly.example/invoices.html"
+    },
+    {
+      "c": "2.5.3",
+      "outcome": "pass",
+      "what": "No controls override their visible text with a different accessible name.",
+      "url": "https://ledgerly.example/invoices.html"
+    },
+    {
+      "c": "2.5.7",
+      "outcome": "pass",
+      "what": "No drag-only interactions found: no draggable elements or drag handlers on page elements.",
+      "url": "https://ledgerly.example/invoices.html"
+    },
+    {
+      "c": "2.5.1",
+      "outcome": "pass",
+      "what": "No touch-gesture handlers found on page elements.",
+      "url": "https://ledgerly.example/invoices.html"
+    },
+    {
+      "c": "2.5.2",
+      "outcome": "pass",
+      "what": "Controls use standard click activation, which fires on release and can be cancelled by moving away.",
+      "url": "https://ledgerly.example/invoices.html"
+    },
+    {
+      "c": "1.4.13",
+      "outcome": "na",
+      "what": "No content appeared on hover over menus, tooltips or described controls.",
+      "url": "https://ledgerly.example/invoices.html"
+    },
+    {
+      "c": "2.4.3",
+      "outcome": "fail",
+      "what": "Opening the \"+ New invoice\" dialog leaves keyboard focus behind it on the page, so keyboard and screen reader users don't know it opened.",
+      "where": "#new-invoice",
+      "rule": "dialog-focus-in",
+      "url": "https://ledgerly.example/invoices.html"
+    },
+    {
+      "c": "4.1.2",
+      "outcome": "fail",
+      "what": "The \"+ New invoice\" popup looks and behaves like a dialog but has no dialog role, so screen readers don't announce it.",
+      "where": "#new-invoice",
+      "rule": "dialog-role",
+      "url": "https://ledgerly.example/invoices.html"
+    },
+    {
+      "c": "2.1.2",
+      "outcome": "review",
+      "what": "Escape doesn't close the \"+ New invoice\" dialog. Confirm there is a keyboard-reachable close button.",
+      "where": "#new-invoice",
+      "url": "https://ledgerly.example/invoices.html"
+    },
+    {
+      "c": "3.3.2",
+      "outcome": "fail",
+      "what": "The field showing \"Search invoices, customers…\" has no visible label, only placeholder text that disappears as soon as you type.",
+      "where": "body > div:nth-of-type(1) > div:nth-of-type(2) > input",
+      "url": "https://ledgerly.example/invoices.html"
+    },
+    {
+      "c": "4.1.3",
+      "outcome": "fail",
+      "what": "The notification \"Invoice saved\" isn’t in a live region, so screen readers won’t announce it when it appears.",
+      "where": "#toast",
+      "url": "https://ledgerly.example/invoices.html"
+    },
+    {
+      "c": "1.2.1",
+      "outcome": "na",
+      "what": "No audio or video on this page.",
+      "url": "https://ledgerly.example/invoices.html"
+    },
+    {
+      "c": "1.2.2",
+      "outcome": "na",
+      "what": "No audio or video on this page.",
+      "url": "https://ledgerly.example/invoices.html"
+    },
+    {
+      "c": "1.2.3",
+      "outcome": "na",
+      "what": "No audio or video on this page.",
+      "url": "https://ledgerly.example/invoices.html"
+    },
+    {
+      "c": "1.2.4",
+      "outcome": "na",
+      "what": "No audio or video on this page.",
+      "url": "https://ledgerly.example/invoices.html"
+    },
+    {
+      "c": "1.2.5",
+      "outcome": "na",
+      "what": "No audio or video on this page.",
+      "url": "https://ledgerly.example/invoices.html"
+    },
+    {
+      "c": "1.4.2",
+      "outcome": "na",
+      "what": "Nothing plays sound automatically.",
+      "url": "https://ledgerly.example/invoices.html"
+    },
+    {
+      "c": "2.2.2",
+      "outcome": "pass",
+      "what": "No endlessly looping animations or auto-playing media.",
+      "url": "https://ledgerly.example/invoices.html"
+    },
+    {
+      "c": "1.3.5",
+      "outcome": "fail",
+      "what": "The \"Billing email\" field doesn’t say what it collects (no autocomplete attribute), so browsers and assistive tech can’t fill it in.",
+      "where": "#new-invoice > div > div:nth-of-type(2) > input",
+      "url": "https://ledgerly.example/invoices.html"
+    },
+    {
+      "c": "3.3.8",
+      "outcome": "na",
+      "what": "No sign-in on this page.",
+      "url": "https://ledgerly.example/invoices.html"
+    },
+    {
+      "c": "2.3.1",
+      "outcome": "pass",
+      "what": "No video, animation, canvas or animated images, so nothing can flash.",
+      "url": "https://ledgerly.example/invoices.html"
+    },
+    {
+      "c": "4.1.2",
+      "outcome": "fail",
+      "what": "Buttons must have discernible text",
+      "rule": "button-name",
+      "where": "button:nth-child(4)",
+      "detail": "Element does not have inner text that is visible to screen readers   aria-label attribute does not exist or is empty   aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty   Element has no title attribute   Element does not have an implicit (wrapped) <label>   Element does not have an explicit <label>   Element's default semantics were not overridden with role=\"none\" or role=\"presentation\"",
+      "impact": "critical",
+      "count": 2,
+      "shot": "shot-22-button-name.png",
+      "url": "https://ledgerly.example/customers.html"
+    },
+    {
+      "c": "4.1.2",
+      "outcome": "fail",
+      "what": "Buttons must have discernible text",
+      "rule": "button-name",
+      "where": "button:nth-child(5)",
+      "detail": "Element does not have inner text that is visible to screen readers   aria-label attribute does not exist or is empty   aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty   Element has no title attribute   Element does not have an implicit (wrapped) <label>   Element does not have an explicit <label>   Element's default semantics were not overridden with role=\"none\" or role=\"presentation\"",
+      "impact": "critical",
+      "count": 2,
+      "shot": "shot-23-button-name.png",
+      "url": "https://ledgerly.example/customers.html"
+    },
+    {
+      "c": "1.4.3",
+      "outcome": "fail",
+      "what": "Elements must meet minimum color contrast ratio thresholds",
+      "rule": "color-contrast",
+      "where": ".nav-label:nth-child(1)",
+      "detail": "Element has insufficient color contrast of 2.01 (foreground color: #b0b7c3, background color: #ffffff, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1",
+      "impact": "serious",
+      "count": 6,
+      "url": "https://ledgerly.example/customers.html"
+    },
+    {
+      "c": "1.4.3",
+      "outcome": "fail",
+      "what": "Elements must meet minimum color contrast ratio thresholds",
+      "rule": "color-contrast",
+      "where": ".nav-label:nth-child(6)",
+      "detail": "Element has insufficient color contrast of 2.01 (foreground color: #b0b7c3, background color: #ffffff, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1",
+      "impact": "serious",
+      "count": 6,
+      "url": "https://ledgerly.example/customers.html"
+    },
+    {
+      "c": "1.4.3",
+      "outcome": "fail",
+      "what": "Elements must meet minimum color contrast ratio thresholds",
+      "rule": "color-contrast",
+      "where": "p",
+      "detail": "Element has insufficient color contrast of 2.42 (foreground color: #9ca3af, background color: #f8fafc, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1",
+      "impact": "serious",
+      "count": 6,
+      "url": "https://ledgerly.example/customers.html"
+    },
+    {
+      "c": "1.4.3",
+      "outcome": "fail",
+      "what": "Elements must meet minimum color contrast ratio thresholds",
+      "rule": "color-contrast",
+      "where": "th:nth-child(1)",
+      "detail": "Element has insufficient color contrast of 2.53 (foreground color: #9ca3af, background color: #ffffff, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+      "impact": "serious",
+      "count": 6,
+      "url": "https://ledgerly.example/customers.html"
+    },
+    {
+      "c": "1.4.3",
+      "outcome": "fail",
+      "what": "Elements must meet minimum color contrast ratio thresholds",
+      "rule": "color-contrast",
+      "where": "th:nth-child(2)",
+      "detail": "Element has insufficient color contrast of 2.53 (foreground color: #9ca3af, background color: #ffffff, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+      "impact": "serious",
+      "count": 6,
+      "url": "https://ledgerly.example/customers.html"
+    },
+    {
+      "c": "3.1.1",
+      "outcome": "fail",
+      "what": "<html> element must have a lang attribute",
+      "rule": "html-has-lang",
+      "where": "html",
+      "detail": "The <html> element does not have a lang attribute",
+      "impact": "serious",
+      "count": 1,
+      "url": "https://ledgerly.example/customers.html"
+    },
+    {
+      "c": "1.4.4",
+      "outcome": "fail",
+      "what": "Zooming and scaling must not be disabled",
+      "rule": "meta-viewport",
+      "where": "meta[name=\"viewport\"]",
+      "detail": "maximum-scale=1 on <meta> tag disables zooming on mobile devices",
+      "impact": "moderate",
+      "count": 1,
+      "url": "https://ledgerly.example/customers.html"
+    },
+    {
+      "c": "1.3.1",
+      "outcome": "pass",
+      "what": "aria-hidden=\"true\" must not be present on the document body",
+      "rule": "aria-hidden-body",
+      "count": 1,
+      "url": "https://ledgerly.example/customers.html"
+    },
+    {
+      "c": "4.1.2",
+      "outcome": "pass",
+      "what": "aria-hidden=\"true\" must not be present on the document body",
+      "rule": "aria-hidden-body",
+      "count": 1,
+      "url": "https://ledgerly.example/customers.html"
+    },
+    {
+      "c": "1.4.3",
+      "outcome": "pass",
+      "what": "Elements must meet minimum color contrast ratio thresholds",
+      "rule": "color-contrast",
+      "count": 19,
+      "url": "https://ledgerly.example/customers.html"
+    },
+    {
+      "c": "2.4.2",
+      "outcome": "pass",
+      "what": "Documents must have <title> element to aid in navigation",
+      "rule": "document-title",
+      "count": 1,
+      "url": "https://ledgerly.example/customers.html"
+    },
+    {
+      "c": "3.3.2",
+      "outcome": "pass",
+      "what": "Form field must not have multiple label elements",
+      "rule": "form-field-multiple-labels",
+      "count": 1,
+      "url": "https://ledgerly.example/customers.html"
+    },
+    {
+      "c": "4.1.2",
+      "outcome": "pass",
+      "what": "Form elements must have labels",
+      "rule": "label",
+      "count": 1,
+      "url": "https://ledgerly.example/customers.html"
+    },
+    {
+      "c": "4.1.2",
+      "outcome": "pass",
+      "what": "Interactive controls must not be nested",
+      "rule": "nested-interactive",
+      "count": 2,
+      "url": "https://ledgerly.example/customers.html"
+    },
+    {
+      "c": "2.5.8",
+      "outcome": "pass",
+      "what": "All touch targets must be 24px large, or leave sufficient space",
+      "rule": "target-size",
+      "count": 3,
+      "url": "https://ledgerly.example/customers.html"
+    },
+    {
+      "c": "1.3.1",
+      "outcome": "pass",
+      "what": "Table cell headers attributes must refer to other <th> elements in the same table",
+      "rule": "td-headers-attr",
+      "count": 1,
+      "url": "https://ledgerly.example/customers.html"
+    },
+    {
+      "c": "1.3.1",
+      "outcome": "pass",
+      "what": "Table headers in a data table must refer to data cells",
+      "rule": "th-has-data-cells",
+      "count": 1,
+      "url": "https://ledgerly.example/customers.html"
+    },
+    {
+      "c": "3.2.1",
+      "outcome": "pass",
+      "what": "Tabbing through 3 elements caused no unexpected navigation.",
+      "url": "https://ledgerly.example/customers.html"
+    },
+    {
+      "c": "2.1.2",
+      "outcome": "pass",
+      "what": "Focus moved through all 3 keyboard stops without getting trapped.",
+      "url": "https://ledgerly.example/customers.html"
+    },
+    {
+      "c": "2.4.7",
+      "outcome": "fail",
+      "what": "No visible focus indicator on input \"Search invoices, customers…\".",
+      "where": "body > div:nth-of-type(1) > div:nth-of-type(2) > input",
+      "url": "https://ledgerly.example/customers.html"
+    },
+    {
+      "c": "2.4.7",
+      "outcome": "fail",
+      "what": "No visible focus indicator on button.",
+      "where": "body > div:nth-of-type(1) > button:nth-of-type(1)",
+      "url": "https://ledgerly.example/customers.html"
+    },
+    {
+      "c": "2.4.7",
+      "outcome": "fail",
+      "what": "No visible focus indicator on button.",
+      "where": "body > div:nth-of-type(1) > button:nth-of-type(2)",
+      "url": "https://ledgerly.example/customers.html"
+    },
+    {
+      "c": "2.4.11",
+      "outcome": "pass",
+      "what": "No focused element was fully covered by other content.",
+      "url": "https://ledgerly.example/customers.html"
+    },
+    {
+      "c": "2.4.3",
+      "outcome": "pass",
+      "what": "Focus order follows the visual layout top to bottom.",
+      "url": "https://ledgerly.example/customers.html"
+    },
+    {
+      "c": "2.1.1",
+      "outcome": "fail",
+      "what": "Clickable div \"JD\" can't be reached with the keyboard.",
+      "where": "#acct",
+      "url": "https://ledgerly.example/customers.html"
+    },
+    {
+      "c": "2.1.1",
+      "outcome": "fail",
+      "what": "Clickable div \"Dashboard\" can't be reached with the keyboard.",
+      "where": "body > div:nth-of-type(2) > div > div:nth-of-type(2)",
+      "url": "https://ledgerly.example/customers.html"
+    },
+    {
+      "c": "2.1.1",
+      "outcome": "fail",
+      "what": "Clickable div \"Invoices\" can't be reached with the keyboard.",
+      "where": "body > div:nth-of-type(2) > div > div:nth-of-type(3)",
+      "url": "https://ledgerly.example/customers.html"
+    },
+    {
+      "c": "2.1.1",
+      "outcome": "fail",
+      "what": "Clickable div \"Customers\" can't be reached with the keyboard.",
+      "where": "body > div:nth-of-type(2) > div > div:nth-of-type(4)",
+      "url": "https://ledgerly.example/customers.html"
+    },
+    {
+      "c": "2.1.1",
+      "outcome": "fail",
+      "what": "Clickable div \"Settings\" can't be reached with the keyboard.",
+      "where": "body > div:nth-of-type(2) > div > div:nth-of-type(5)",
+      "url": "https://ledgerly.example/customers.html"
+    },
+    {
+      "c": "2.1.1",
+      "outcome": "fail",
+      "what": "Clickable div \"Aging\" can't be reached with the keyboard.",
+      "where": "body > div:nth-of-type(2) > div > div:nth-of-type(7)",
+      "url": "https://ledgerly.example/customers.html"
+    },
+    {
+      "c": "2.4.1",
+      "outcome": "pass",
+      "what": "Few keyboard stops before the content; no repeated block to skip.",
+      "url": "https://ledgerly.example/customers.html"
+    },
+    {
+      "c": "1.4.10",
+      "outcome": "fail",
+      "what": "At 320px wide (400% zoom) this content runs 33px off screen, forcing sideways scrolling.",
+      "where": "#acct",
+      "detail": "JD",
+      "shot": "shot-24-reflow.png",
+      "url": "https://ledgerly.example/customers.html"
+    },
+    {
+      "c": "1.4.10",
+      "outcome": "fail",
+      "what": "At 320px wide (400% zoom) this content runs 60px off screen, forcing sideways scrolling.",
+      "where": "div:nth-of-type(2) > main > div:nth-of-type(1) > div > h1",
+      "detail": "Customers",
+      "url": "https://ledgerly.example/customers.html"
+    },
+    {
+      "c": "1.4.10",
+      "outcome": "fail",
+      "what": "At 320px wide (400% zoom) this content runs 60px off screen, forcing sideways scrolling.",
+      "where": "div:nth-of-type(2) > main > div:nth-of-type(1) > div > p",
+      "detail": "12 active customers",
+      "url": "https://ledgerly.example/customers.html"
+    },
+    {
+      "c": "1.4.4",
+      "outcome": "pass",
+      "what": "At 200% zoom the page still fits and nothing is cut off.",
+      "url": "https://ledgerly.example/customers.html"
+    },
+    {
+      "c": "1.4.12",
+      "outcome": "pass",
+      "what": "With WCAG’s larger letter, word and line spacing applied, no text was cut off.",
+      "url": "https://ledgerly.example/customers.html"
+    },
+    {
+      "c": "1.3.4",
+      "outcome": "pass",
+      "what": "Content is available in both portrait and landscape.",
+      "url": "https://ledgerly.example/customers.html"
+    },
+    {
+      "c": "2.1.4",
+      "outcome": "review",
+      "what": "Pressing single letter keys changed the page; check any single-key shortcuts can be turned off or remapped.",
+      "url": "https://ledgerly.example/customers.html"
+    },
+    {
+      "c": "1.4.11",
+      "outcome": "fail",
+      "what": "The \"Search invoices, customers…\" input field’s boundary is hard to see (border #eef0f3 on #ffffff is 1.14:1; needs 3:1).",
+      "where": "body > div:nth-of-type(1) > div:nth-of-type(2) > input",
+      "url": "https://ledgerly.example/customers.html"
+    },
+    {
+      "c": "2.5.3",
+      "outcome": "pass",
+      "what": "No controls override their visible text with a different accessible name.",
+      "url": "https://ledgerly.example/customers.html"
+    },
+    {
+      "c": "2.5.7",
+      "outcome": "pass",
+      "what": "No drag-only interactions found: no draggable elements or drag handlers on page elements.",
+      "url": "https://ledgerly.example/customers.html"
+    },
+    {
+      "c": "2.5.1",
+      "outcome": "pass",
+      "what": "No touch-gesture handlers found on page elements.",
+      "url": "https://ledgerly.example/customers.html"
+    },
+    {
+      "c": "2.5.2",
+      "outcome": "pass",
+      "what": "Controls use standard click activation, which fires on release and can be cancelled by moving away.",
+      "url": "https://ledgerly.example/customers.html"
+    },
+    {
+      "c": "1.4.13",
+      "outcome": "na",
+      "what": "No content appeared on hover over menus, tooltips or described controls.",
+      "url": "https://ledgerly.example/customers.html"
+    },
+    {
+      "c": "3.3.2",
+      "outcome": "fail",
+      "what": "The field showing \"Search invoices, customers…\" has no visible label, only placeholder text that disappears as soon as you type.",
+      "where": "body > div:nth-of-type(1) > div:nth-of-type(2) > input",
+      "url": "https://ledgerly.example/customers.html"
+    },
+    {
+      "c": "4.1.3",
+      "outcome": "fail",
+      "what": "The notification \"Invoice saved\" isn’t in a live region, so screen readers won’t announce it when it appears.",
+      "where": "#toast",
+      "url": "https://ledgerly.example/customers.html"
+    },
+    {
+      "c": "1.2.1",
+      "outcome": "na",
+      "what": "No audio or video on this page.",
+      "url": "https://ledgerly.example/customers.html"
+    },
+    {
+      "c": "1.2.2",
+      "outcome": "na",
+      "what": "No audio or video on this page.",
+      "url": "https://ledgerly.example/customers.html"
+    },
+    {
+      "c": "1.2.3",
+      "outcome": "na",
+      "what": "No audio or video on this page.",
+      "url": "https://ledgerly.example/customers.html"
+    },
+    {
+      "c": "1.2.4",
+      "outcome": "na",
+      "what": "No audio or video on this page.",
+      "url": "https://ledgerly.example/customers.html"
+    },
+    {
+      "c": "1.2.5",
+      "outcome": "na",
+      "what": "No audio or video on this page.",
+      "url": "https://ledgerly.example/customers.html"
+    },
+    {
+      "c": "1.4.2",
+      "outcome": "na",
+      "what": "Nothing plays sound automatically.",
+      "url": "https://ledgerly.example/customers.html"
+    },
+    {
+      "c": "2.2.2",
+      "outcome": "pass",
+      "what": "No endlessly looping animations or auto-playing media.",
+      "url": "https://ledgerly.example/customers.html"
+    },
+    {
+      "c": "1.3.5",
+      "outcome": "pass",
+      "what": "Personal-information fields declare their purpose with autocomplete.",
+      "url": "https://ledgerly.example/customers.html"
+    },
+    {
+      "c": "3.3.8",
+      "outcome": "na",
+      "what": "No sign-in on this page.",
+      "url": "https://ledgerly.example/customers.html"
+    },
+    {
+      "c": "2.3.1",
+      "outcome": "pass",
+      "what": "No video, animation, canvas or animated images, so nothing can flash.",
+      "url": "https://ledgerly.example/customers.html"
+    },
+    {
+      "c": "2.4.5",
+      "outcome": "review",
+      "what": "Confirm there is more than one way to find each page (navigation, search or sitemap).",
+      "url": "https://ledgerly.example/index.html"
+    }
+  ]
+}
