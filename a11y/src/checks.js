@@ -51,30 +51,34 @@ export async function keyboardCheck(page, ctx) {
   const popups = [];
   const onPopup = (p) => popups.push(p);
   page.context().on('page', onPopup);
-  const limit = Math.min(200, total + 15);
+  const limit = Math.min(300, total * 2 + 15);
+  let same = 0;
   for (let i = 0; i < limit; i++) {
     await page.keyboard.press('Tab');
     if (page.url() !== startUrl) { navigated = true; break; }
-    const step = await page.evaluate(() => {
+    const step = await page.evaluate((prev) => {
       const el = document.activeElement;
       const a = window.__a11y;
       const i = a.info(el);
       if (!i) return null;
+      if (i.selector === prev) return i;
       const focused = a.styleSnap(el);
       const obscured = a.obscured(el);
       el.blur();
       const blurred = a.styleSnap(el);
       el.focus({ preventScroll: true });
       return { ...i, indicator: a.hasIndicator(focused, blurred), obscured };
-    });
+    }, seen.length ? seen[seen.length - 1].selector : null);
     if (!step) { if (seen.length) break; else continue; }
     if (keys.has(step.selector) && seen.length && step.selector === seen[0].selector) break;
+    if (seen.length && seen[seen.length - 1].selector === step.selector) { if (++same > 10) break; continue; }
+    same = 0;
     seen.push(step);
     keys.add(step.selector);
     if (seen.length >= 12) {
       const last = seen.slice(-12).map((s) => s.selector);
       if (new Set(last).size <= 3 && keys.size < total) {
-        out.push(f('2.1.2', 'fail', `Keyboard focus gets stuck cycling between ${new Set(last).size} element(s) and can't reach the rest of the page.`, { where: last[last.length - 1], detail: `Reached ${keys.size} of ${total} focusable elements before looping.` }));
+        out.push(f('2.1.2', 'fail', `Keyboard focus gets stuck cycling between ${[...new Set(last.slice(-6))].join(' and ')} and can't reach the rest of the page.`, { where: last[last.length - 1], detail: `Reached ${keys.size} of ${total} focusable elements before looping.` }));
         break;
       }
     }

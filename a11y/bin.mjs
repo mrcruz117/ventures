@@ -13,6 +13,7 @@ const [url] = args;
 if (!url) { console.error('usage: a11y-audit <url> [--out dir] [--pages n] [--name "Product"]'); process.exit(2); }
 mkdirSync(out, { recursive: true });
 const res = await audit(url, { outDir: out, maxPages: pages, log: (m) => console.error(m) });
+if (!res.pages.length) { console.error('No pages could be tested.'); process.exit(1); }
 writeFileSync(join(out, 'audit.json'), JSON.stringify(res, null, 2));
 writeFileSync(join(out, 'index.html'), renderReport(res, { product }));
 const n = (s) => res.criteria.filter((c) => c.status === s).length;

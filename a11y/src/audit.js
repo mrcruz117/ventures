@@ -69,7 +69,7 @@ export async function audit(startUrl, { maxPages = 8, outDir = 'report', shots =
       const started = Date.now();
       try {
         const resp = await page.goto(url, { waitUntil: 'load', timeout: 30000 });
-        if (!resp || !resp.ok() || !(resp.headers()['content-type'] || '').includes('html')) { await page.close(); continue; }
+        if (!resp || !resp.ok() || !(resp.headers()['content-type'] || '').includes('html')) { log(`  skipped ${url}: ${resp ? `HTTP ${resp.status()} ${resp.headers()['content-type'] || ''}` : 'no response'}`); await page.close(); continue; }
         await page.waitForTimeout(300);
         log(`Testing ${url}`);
         ctx.page = {};
@@ -88,7 +88,7 @@ export async function audit(startUrl, { maxPages = 8, outDir = 'report', shots =
         pages.push({ url, title: facts.title, facts, findings, ms: Date.now() - started });
         for (const l of facts.links) {
           const u = new URL(l.href);
-          if (u.origin === origin && !visited.has(u.href) && !queue.includes(u.href) && !/\.(pdf|zip|png|jpe?g|svg|xml|txt|json)$/i.test(u.pathname) && !/logout|signout|delete/i.test(u.href)) queue.push(u.href);
+          if (u.origin === origin && !visited.has(u.href) && !queue.includes(u.href) && !/\.(pdf|zip|png|jpe?g|gif|webp|svg|xml|txt|json|js|mjs|css|webmanifest|ico|woff2?)$/i.test(u.pathname) && !/logout|signout|delete/i.test(u.href)) queue.push(u.href);
         }
       } catch (e) {
         log(`  could not load ${url}: ${e.message.split('\n')[0]}`);
