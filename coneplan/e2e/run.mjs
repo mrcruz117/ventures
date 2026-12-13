@@ -139,6 +139,24 @@ try {
     await p.close();
   });
 
+  await check('phone width: no table text runs past the sheet edge in any layout', async () => {
+    const over = [];
+    for (const [name, q] of Object.entries(LAYOUTS)) {
+      const p = await open(browser, `${q}&state=WA`, 390);
+      const bad = await p.$$eval(`${VIS} .cols th, ${VIS} .cols td, ${VIS} .cols li`, (els) => {
+        const r = (e) => e.closest('.sheet').getBoundingClientRect().right;
+        return els.filter((e) => {
+          const range = document.createRange();
+          range.selectNodeContents(e);
+          return range.getBoundingClientRect().right > r(e) + 0.5;
+        }).map((e) => e.textContent.trim().slice(0, 30));
+      });
+      if (bad.length) over.push(`${name}: ${bad.join(' | ')}`);
+      await p.close();
+    }
+    assert.deepEqual(over, []);
+  });
+
   await check('every layout prints on one page with the longest state notes, with and without Spanish', async () => {
     const p = await browser.newPage({ viewport: { width: 1300, height: 900 } });
     const over = [];

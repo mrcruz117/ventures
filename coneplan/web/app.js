@@ -374,10 +374,10 @@ function sheetHTML(p, man, { idx, n, locked, current, changes }) {
         <tbody>${p.measurements.map((m) => `<tr><th>${esc(m.label)}</th><td class="num">${typeof m.value === 'number' ? ft(m.value) : esc(m.value)}</td><td class="how">${esc(m.how)}</td></tr>`).join('')}</tbody>
       </table>
       ${p.kind === 'sidewalk' ? `<h3>Signs</h3>
-      <table class="t">
+      <table class="t signs">
         <tbody>${p.signs.map((s) => `<tr><th>${s.code}</th><td>${esc(s.text)}</td><td>${esc(s.where)}</td></tr>`).join('')}</tbody>
       </table>` : `<h3>Signs, in the order drivers meet them</h3>
-      <table class="t">
+      <table class="t signs">
         <tbody>${p.signs.map((s) => `<tr><th>${s.code}</th><td>${esc(s.text)}</td><td class="num">${ft(s.distanceBeforeTaper)} before the taper</td></tr>`).join('')}
         <tr><th>G20-2</th><td>END ROAD WORK</td><td class="num">past the downstream taper</td></tr></tbody>
       </table>`}

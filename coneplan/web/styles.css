@@ -100,6 +100,10 @@ footer.site { max-width: 1240px; margin: 0 auto; padding: 0 16px 32px; color: va
 @media (max-width: 560px) {
   .dist tr { display: grid; grid-template-columns: 1fr auto; }
   .dist .how { grid-column: 1 / -1; padding-top: 0; }
+  .dist th { white-space: normal; }
+  .signs tr { display: grid; grid-template-columns: 4.5em minmax(0, 1fr); }
+  .signs td:last-child { grid-column: 2; padding-top: 0; white-space: normal; color: var(--ink2); }
+  .signs th, .signs td:not(:last-child) { border-bottom: 0; }
   .diagram-wrap { overflow-x: auto; margin: 0 -18px; padding: 0 18px; }
   .diagram-wrap .diagram { min-width: 760px; }
 }
@@ -134,6 +138,8 @@ footer.site { max-width: 1240px; margin: 0 auto; padding: 0 16px 32px; color: va
   .sheet h2 { font-size: 18px; }
   .dist .how { display: table-cell; font-size: 9.5px; }
   .dist tr { display: table-row; }
+  .signs tr { display: table-row; }
+  .signs td:last-child { white-space: nowrap; color: inherit; }
   .diagram { margin: 2px 0 4px; }
 }
 .diagram .onroad { fill: #2a2a2a; }

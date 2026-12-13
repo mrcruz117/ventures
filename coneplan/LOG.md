@@ -2,6 +2,15 @@
 
 Newest first. Each loop iteration: what shipped, what's next.
 
+## 2026-12-13 — iteration 31
+Shipped
+- Phone fix: on a 390px phone the Distances table cut off its numbers at the right edge (long labels
+  were set to nowrap) and the Signs table squeezed sign names into one-word lines. Labels now wrap and
+  each sign's distance sits under its name. Print layout unchanged.
+- New e2e check: at 390px, no table cell or note runs past the sheet edge in any of the 7 layouts
+  (fails on the old CSS, passes now). e2e 8/8, npm test 26/26.
+- Found while taking phone screenshots for MC's overview page.
+
 ## 2026-12-12 — iteration 30 (check only)
 - Searched Utah and Connecticut: neither confirmed from an official source (Utah: only third-party trackers
   saying "state supplement"; Connecticut: no 11th-edition adoption notice found). Not added.
