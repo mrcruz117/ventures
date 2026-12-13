@@ -93,7 +93,7 @@ export async function login(context, { url, user, pass }, log = () => {}) {
   }
 }
 
-export async function audit(startUrl, { maxPages = 8, outDir = 'report', shots = true, viewport = { width: 1280, height: 900 }, log = () => {}, auth, storageState } = {}) {
+export async function audit(startUrl, { maxPages = 8, outDir = 'report', shots = true, viewport = { width: 1280, height: 900 }, log = () => {}, auth, storageState, judge } = {}) {
   mkdirSync(outDir, { recursive: true });
   for (const n of readdirSync(outDir)) if (/^shot-\d+-.*\.png$/.test(n)) rmSync(`${outDir}/${n}`);
   const { chromium } = require('playwright');
@@ -147,6 +147,7 @@ export async function audit(startUrl, { maxPages = 8, outDir = 'report', shots =
         await run('gestures', () => gestureCheck(page));
         await run('hover', () => hoverCheck(page));
         await run('widgets', () => widgetCheck(page));
+        if (judge) await run('judgement', () => judge(page, url));
         const facts = await pageFacts(page);
         findings.push(...factFindings(facts), ...flashFinding(facts));
         for (const x of findings) x.url = url;
@@ -167,6 +168,11 @@ export async function audit(startUrl, { maxPages = 8, outDir = 'report', shots =
   const site = siteFindings(pages);
   for (const x of site) x.url = x.url || startUrl;
   const all = [...pages.flatMap((p) => p.findings), ...site];
-  const criteria = CRITERIA.map((c) => ({ ...c, method: METHOD[c.id] || '', ...verdict(all, c.id) }));
+  const judgedMethod = 'A vision-language model reviewed the screenshot and every image, link, heading and field in context';
+  const criteria = CRITERIA.map((c) => {
+    const judgedHere = judge && all.some((x) => x.c === c.id && x.judged);
+    const method = [METHOD[c.id], judgedHere ? judgedMethod : ''].filter(Boolean).join('; ');
+    return { ...c, method, ...verdict(all, c.id) };
+  });
   return { startUrl, testedAt: new Date().toISOString(), pages: pages.map(({ url, title, ms }) => ({ url, title, ms })), criteria, findings: all };
 }

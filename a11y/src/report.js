@@ -16,9 +16,10 @@ const ACR = {
 function remarks(c) {
   if (c.status === 'Not Applicable') return esc(c.reviews[0]?.what || c.na || 'The site has no content this criterion applies to.');
   if (c.fails.length) {
+    const ai = c.fails.every((f) => f.judged) ? ' <span class="ai">AI-judged, confirm</span>' : '';
     const pages = [...new Set(c.fails.map((f) => path(f.url)))];
     const kinds = [...new Set(c.fails.map((f) => f.what))].slice(0, 3);
-    return `${esc(kinds.join(' '))} Found on ${pages.length === 1 ? esc(pages[0]) : `${pages.length} pages`}.`;
+    return `${esc(kinds.join(' '))} Found on ${pages.length === 1 ? esc(pages[0]) : `${pages.length} pages`}.${ai}`;
   }
   if (c.reviews.length) return esc(c.reviews[0].what);
   if (c.passes.length) return esc(c.passes.find((p) => !p.rule)?.what || c.passes[0].what);
@@ -51,7 +52,7 @@ function issueCard(g, i) {
     <span class="num">${i + 1}</span>
     <div>
       <h3>${esc(title)}</h3>
-      <p class="meta"><a href="#c-${g.c.id}">${g.c.id} ${esc(g.c.name)}</a> · Level ${g.c.level} · ${uniq} element${uniq > 1 ? 's' : ''}${pages.length > 1 ? `, on ${pages.length} pages` : ''}</p>
+      <p class="meta">${g.items.every((f) => f.judged) ? '<span class="ai">AI-judged, confirm</span> ' : ''}<a href="#c-${g.c.id}">${g.c.id} ${esc(g.c.name)}</a> · Level ${g.c.level} · ${uniq} element${uniq > 1 ? 's' : ''}${pages.length > 1 ? `, on ${pages.length} pages` : ''}</p>
     </div>
   </div>
   ${fix ? `<p class="fix"><b>Fix</b> ${esc(fix)}</p>` : ''}
@@ -136,6 +137,7 @@ table.acr{width:100%;border-collapse:collapse;background:var(--card);border:1px 
 .acr td:nth-child(2){width:150px}
 .cid{font-variant-numeric:tabular-nums;color:var(--ink3);font-weight:500;margin-right:4px}
 .lvl{font-weight:400;color:var(--ink3);font-size:13px;white-space:nowrap}
+.ai{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--ask);background:var(--ask-bg);padding:1px 6px;border-radius:4px;margin-left:4px}
 .how{font-size:12.5px;color:var(--ink3);margin-top:6px}
 .pill{display:inline-block;font-size:13px;font-weight:600;padding:3px 9px;border-radius:999px;white-space:nowrap}
 .pill.bad{background:var(--bad-bg);color:var(--bad)}.pill.warn{background:var(--warn-bg);color:var(--warn)}.pill.ok{background:var(--ok-bg);color:var(--ok)}.pill.ask{background:var(--ask-bg);color:var(--ask)}.pill.na{background:var(--na-bg);color:#5d626b}

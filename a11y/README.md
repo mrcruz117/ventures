@@ -13,6 +13,10 @@ Logged-in apps: `--login https://app.example.com/login --user qa@example.com --p
 account: the agent never clicks buttons or submits forms other than the login, but it does
 press single letter keys to test shortcuts.
 
+Add `--judge` (with ANTHROPIC_API_KEY set) to have a vision model review alt text, link and
+heading wording, colour-only meaning and other judgement criteria; those findings are marked
+"AI-judged, confirm" in the report.
+
 `npm test` serves fixture sites with planted bugs and checks each one is caught,
 and that the fixed site has no failures.
 
