@@ -10,12 +10,14 @@ import { renderReport } from './src/report.js';
 
 const args = process.argv.slice(2);
 const opt = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args.splice(i, 2)[1] : d; };
-const src = resolve(opt('--src', ''));
+const srcArg = opt('--src');
+const src = srcArg ? resolve(srcArg) : '';
 const out = resolve(opt('--out', 'fixed'));
 const pages = Number(opt('--pages', 8));
 const rounds = Number(opt('--rounds', 3));
 const name = opt('--name');
-if (!opt.length || !existsSync(src)) { console.error('usage: node fix.mjs --src ./static-site [--out fixed] [--pages 8] [--rounds 3] [--name Product]'); process.exit(2); }
+const useAgent = args.includes('--agent');
+if (!src || !existsSync(src)) { console.error('usage: node fix.mjs --src ./static-site [--out fixed] [--pages 8] [--rounds 3] [--name Product] [--agent]'); process.exit(2); }
 
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg' };
 function serve(dir) {
@@ -54,13 +56,23 @@ for (let r = 1; r <= rounds; r++) {
   site.close();
   console.log(`  re-audit: ${failing(last).length} criteria failing`);
 }
+let agent;
+if (useAgent && failing(last).length) {
+  const { fixWithAgent } = await import('./src/fixagent.js');
+  console.log('Agent pass: handing the remaining failures to the coding agent');
+  const reaudit = async () => { const s = await serve(code); try { return await audit(s.url, { maxPages: pages, outDir: join(out, 'after'), log: quiet }); } finally { s.close(); } };
+  agent = await fixWithAgent({ root: code, audit: last, reaudit, log: console.log });
+  last = await reaudit();
+  console.log(`  after agent: ${failing(last).length} criteria failing`);
+  if (agent.summary) console.log(agent.summary.split('\n').map((l) => `  ${l}`).join('\n'));
+}
 writeFileSync(join(out, 'after', 'audit.json'), JSON.stringify(last, null, 2));
 writeFileSync(join(out, 'after', 'index.html'), renderReport(last, { product: name }));
 let patch = '';
 try { execFileSync('git', ['diff', '--no-index', '--no-color', src, code], { encoding: 'utf8', maxBuffer: 64e6 }); } catch (e) { patch = e.stdout || ''; }
 patch = patch.split(src).join('a').split(code).join('b');
 writeFileSync(join(out, 'fixes.patch'), patch);
-writeFileSync(join(out, 'fixes.json'), JSON.stringify({ before: failing(before).map((c) => c.id), after: failing(last).map((c) => c.id), applied, left }, null, 2));
+writeFileSync(join(out, 'fixes.json'), JSON.stringify({ before: failing(before).map((c) => c.id), after: failing(last).map((c) => c.id), applied, left, agent: agent ? { summary: agent.summary, edits: agent.edits } : undefined }, null, 2));
 const gone = failing(before).filter((c) => !failing(last).some((x) => x.id === c.id));
 console.log(`After: ${failing(last).length} criteria failing (was ${failing(before).length}). Now passing or to confirm: ${gone.map((c) => c.id).join(', ') || 'none'}`);
 console.log(`Patch: ${join(out, 'fixes.patch')} (${patch.split('\n').filter((l) => /^[+-][^+-]/.test(l)).length} changed lines)`);

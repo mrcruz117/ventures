@@ -43,3 +43,19 @@ loopback and link-local targets (checked before the scan and again for every req
 browser makes), runs 2 scans at a time, allows 3 per IP per hour, and deletes results after
 24 hours. Settings: `PORT`, `SCAN_CONCURRENCY`, `SCAN_PER_IP`, `SCAN_DATA`. Needs a host with
 Chromium; see NEEDS-YOU.md.
+
+## Auto-fix
+
+```
+node fix.mjs --src ./my-static-site --out fixed --name "Example App" [--agent]
+```
+
+Serves the site, audits it, applies safe source fixes, re-audits and repeats, then writes
+`fixed/site/` (the repaired copy), `fixed/fixes.patch`, `fixed/fixes.json`, and before/after
+reports. The fix pass needs no AI: page language, pinch-zoom, visible focus styles,
+clickable divs to real links/buttons, live regions, visible labels, autocomplete, and colours
+nudged to the nearest passing contrast. `--agent` (with ANTHROPIC_API_KEY) hands what is left
+(icon-button names, dialog focus, reflow, field borders) to a coding agent that edits the
+source and re-audits until it is clean. It can only touch files inside the copy.
+
+On the Ledgerly demo the fix pass alone takes 12 failing criteria to 5 with a 78-line patch.
