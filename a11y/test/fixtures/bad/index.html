@@ -1,0 +1,28 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Acme Dashboard</title>
+<style>
+ body{font-family:sans-serif;margin:0}
+ header{position:sticky;top:0;background:#fff;height:80px;z-index:5}
+ .wide{width:900px}
+ button,a{outline:none}
+ .clip{height:20px;overflow:hidden;width:200px}
+ .low{color:#bbb;background:#fff}
+ .fake{cursor:pointer;background:#06c;color:#fff;padding:8px;display:inline-block}
+</style></head>
+<body>
+<header><nav><a href="index.html">Home</a> <a href="page2.html">Reports</a> <a href="#">Settings</a></nav></header>
+<div class="wide">
+<h2>Overview</h2>
+<p class="low">Your numbers this week are low contrast.</p>
+<img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" width="40" height="40">
+<div class="fake" onclick="alert(1)">Export</div>
+<button>Save</button>
+<div class="clip">This text will be clipped when spacing grows a lot.</div>
+<label>Email <input type="text" name="email"></label>
+<div id="trap"><button id="t1">Trap A</button><button id="t2">Trap B</button></div>
+<a href="page2.html">More</a>
+</div>
+<script>
+ document.getElementById('t2').addEventListener('keydown', e => { if (e.key === 'Tab' && !e.shiftKey) { e.preventDefault(); document.getElementById('t1').focus(); } });
+</script>
+</body></html>

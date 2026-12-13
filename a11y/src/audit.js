@@ -1,0 +1,107 @@
+import { createRequire } from 'node:module';
+import { mkdirSync } from 'node:fs';
+import { CRITERIA } from './wcag.js';
+import { HELPERS } from './inpage.js';
+import { axeCheck, keyboardCheck, bypassCheck, reflowCheck, textSpacingCheck, orientationCheck, pageFacts, factFindings, siteFindings, shortcutCheck } from './checks.js';
+
+const require = createRequire(import.meta.url);
+
+export const METHOD = {
+  '1.1.1': 'axe-core image and control-name rules on every page',
+  '1.3.1': 'axe-core structure rules (labels, lists, tables, landmarks)',
+  '1.3.4': 'Rendered each page in portrait and landscape and compared the content shown',
+  '1.3.5': 'Checked personal-information fields for autocomplete purpose',
+  '1.4.3': 'axe-core contrast calculation on all visible text',
+  '1.4.4': 'Rendered at the equivalent of 200% zoom and looked for clipped or off-screen content',
+  '1.4.10': 'Rendered at 320 CSS px wide (400% zoom) and found every element causing sideways scrolling',
+  '1.4.12': 'Applied the WCAG text-spacing overrides and looked for clipped text',
+  '2.1.1': 'Tabbed through each page and tried to reach every clickable element by keyboard',
+  '2.1.2': 'Tabbed through each page watching for focus that cycles without escaping',
+  '2.1.4': 'Pressed single letter keys with no modifier and watched for actions',
+  '2.4.1': 'Looked for a skip link and activated it to confirm it moves focus',
+  '2.4.2': 'axe-core document-title rule',
+  '2.4.3': 'Compared the keyboard focus order with the visual layout',
+  '2.4.7': 'Compared every keyboard stop’s focused and unfocused styles',
+  '2.4.11': 'Checked whether each focused element is fully covered by other content',
+  '2.5.8': 'axe-core target-size rule',
+  '3.1.1': 'axe-core html-lang rules',
+  '3.2.1': 'Watched for navigation or new windows while moving focus',
+  '3.2.3': 'Compared navigation link order across crawled pages',
+  '3.2.4': 'Compared names of links to the same destination across pages',
+  '4.1.2': 'axe-core name, role and value rules on all controls',
+};
+
+const STRONG = new Set(['1.3.4', '1.4.10', '1.4.12', '2.1.2', '2.4.2', '2.4.7', '2.4.11', '3.1.1', '3.2.1', '2.5.8', '1.4.4', '2.1.4']);
+
+export function verdict(findings, id) {
+  const mine = findings.filter((x) => x.c === id);
+  const fails = mine.filter((x) => x.outcome === 'fail');
+  const passes = mine.filter((x) => x.outcome === 'pass');
+  const reviews = mine.filter((x) => x.outcome === 'review');
+  if (fails.length) {
+    const failPages = new Set(fails.map((x) => x.url));
+    const passPages = new Set(passes.map((x) => x.url).filter((u) => !failPages.has(u)));
+    return { status: passPages.size || passes.length > fails.length ? 'Partially Supports' : 'Does Not Support', fails, passes, reviews };
+  }
+  if (reviews.length) return { status: 'Needs review', fails, passes, reviews };
+  if (passes.length) return { status: STRONG.has(id) ? 'Supports' : 'Likely supports', fails, passes, reviews };
+  if (mine.length && mine.every((x) => x.outcome === 'na')) return { status: 'Not Applicable', fails, passes, reviews };
+  return { status: 'Not evaluated', fails, passes, reviews };
+}
+
+export async function audit(startUrl, { maxPages = 8, outDir = 'report', shots = true, viewport = { width: 1280, height: 900 }, log = () => {} } = {}) {
+  mkdirSync(outDir, { recursive: true });
+  const { chromium } = require('playwright');
+  const browser = await chromium.launch();
+  const context = await browser.newContext({ viewport, reducedMotion: 'no-preference' });
+  await context.addInitScript({ content: HELPERS });
+  const origin = new URL(startUrl).origin;
+  const queue = [startUrl.split('#')[0]];
+  const visited = new Set();
+  const pages = [];
+  const ctx = { outDir, shots, shotCount: 0, maxShots: 40 };
+  try {
+    while (queue.length && pages.length < maxPages) {
+      const url = queue.shift();
+      if (visited.has(url)) continue;
+      visited.add(url);
+      const page = await context.newPage();
+      const started = Date.now();
+      try {
+        const resp = await page.goto(url, { waitUntil: 'load', timeout: 30000 });
+        if (!resp || !resp.ok() || !(resp.headers()['content-type'] || '').includes('html')) { await page.close(); continue; }
+        await page.waitForTimeout(300);
+        log(`Testing ${url}`);
+        ctx.page = {};
+        const findings = [];
+        const run = async (name, fn) => { try { findings.push(...await fn()); } catch (e) { log(`  ${name} failed: ${e.message.split('\n')[0]}`); } };
+        await run('axe', () => axeCheck(page));
+        await run('keyboard', () => keyboardCheck(page, ctx));
+        await run('bypass', () => bypassCheck(page, ctx));
+        await run('reflow', () => reflowCheck(page, ctx));
+        await run('spacing', () => textSpacingCheck(page));
+        await run('orientation', () => orientationCheck(page));
+        await run('shortcuts', () => shortcutCheck(page));
+        const facts = await pageFacts(page);
+        findings.push(...factFindings(facts));
+        for (const x of findings) x.url = url;
+        pages.push({ url, title: facts.title, facts, findings, ms: Date.now() - started });
+        for (const l of facts.links) {
+          const u = new URL(l.href);
+          if (u.origin === origin && !visited.has(u.href) && !queue.includes(u.href) && !/\.(pdf|zip|png|jpe?g|svg|xml|txt|json)$/i.test(u.pathname) && !/logout|signout|delete/i.test(u.href)) queue.push(u.href);
+        }
+      } catch (e) {
+        log(`  could not load ${url}: ${e.message.split('\n')[0]}`);
+      } finally {
+        await page.close().catch(() => {});
+      }
+    }
+  } finally {
+    await browser.close();
+  }
+  const site = siteFindings(pages);
+  for (const x of site) x.url = x.url || startUrl;
+  const all = [...pages.flatMap((p) => p.findings), ...site];
+  const criteria = CRITERIA.map((c) => ({ ...c, method: METHOD[c.id] || '', ...verdict(all, c.id) }));
+  return { startUrl, testedAt: new Date().toISOString(), pages: pages.map(({ url, title, ms }) => ({ url, title, ms })), criteria, findings: all };
+}

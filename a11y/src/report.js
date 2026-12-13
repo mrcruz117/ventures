@@ -1,0 +1,216 @@
+import { fixFor } from './fixes.js';
+
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const path = (u) => { try { const x = new URL(u); return x.pathname + x.search || '/'; } catch { return u; } };
+
+const ORDER = ['Does Not Support', 'Partially Supports', 'Needs review', 'Not evaluated', 'Likely supports', 'Supports', 'Not Applicable'];
+const TONE = {
+  'Does Not Support': 'bad', 'Partially Supports': 'warn', 'Needs review': 'ask', 'Not evaluated': 'ask',
+  'Likely supports': 'ok', Supports: 'ok', 'Not Applicable': 'na',
+};
+const ACR = {
+  'Does Not Support': 'Does Not Support', 'Partially Supports': 'Partially Supports', Supports: 'Supports',
+  'Likely supports': 'Supports', 'Not Applicable': 'Not Applicable', 'Needs review': 'To confirm', 'Not evaluated': 'To confirm',
+};
+
+function remarks(c) {
+  if (c.status === 'Not Applicable') return esc(c.reviews[0]?.what || c.na || 'The site has no content this criterion applies to.');
+  if (c.fails.length) {
+    const pages = [...new Set(c.fails.map((f) => path(f.url)))];
+    const kinds = [...new Set(c.fails.map((f) => f.what))].slice(0, 3);
+    return `${esc(kinds.join(' '))} Found on ${pages.length === 1 ? esc(pages[0]) : `${pages.length} pages`}.`;
+  }
+  if (c.reviews.length) return esc(c.reviews[0].what);
+  if (c.passes.length) return esc(c.passes.find((p) => !p.rule)?.what || c.passes[0].what);
+  return 'Needs a person: this criterion depends on meaning or intent that can’t be judged automatically yet.';
+}
+
+function groupIssues(criteria) {
+  const groups = new Map();
+  for (const c of criteria) {
+    for (const f of c.fails) {
+      const key = `${c.id}|${f.rule || f.what.replace(/".*?"/g, '').replace(/ on [a-z0-9]+\b/g, '').replace(/\(role .*?\)/g, '').replace(/\d+/g, '#')}`;
+      if (!groups.has(key)) groups.set(key, { c, items: [], rule: f.rule, what: f.what, impact: f.impact });
+      groups.get(key).items.push(f);
+    }
+  }
+  const rank = (g) => (g.c.level === 'A' ? 0 : 1) * 10 + ({ critical: 0, serious: 1, moderate: 2, minor: 3 }[g.impact] ?? 1);
+  return [...groups.values()].sort((a, b) => rank(a) - rank(b) || b.items.length - a.items.length);
+}
+
+function issueCard(g, i) {
+  const pages = [...new Set(g.items.map((f) => path(f.url)))];
+  const shots = g.items.filter((f) => f.shot).slice(0, 3);
+  const wheres = [...new Set(g.items.map((f) => f.where).filter(Boolean))].slice(0, 12);
+  const fix = [...new Set(g.items.map(fixFor).filter(Boolean))].slice(0, 4).join(' ');
+  const title = g.items.length > 1 && !g.rule ? g.items[0].what.replace(/ (on|Clickable) [a-z0-9]+\b.*$/, '').replace(/\.?$/, '.') : g.what;
+  return `<article class="issue" id="issue-${i + 1}">
+  <div class="issue-head">
+    <span class="num">${i + 1}</span>
+    <div>
+      <h3>${esc(title)}</h3>
+      <p class="meta"><a href="#c-${g.c.id}">${g.c.id} ${esc(g.c.name)}</a> · Level ${g.c.level} · ${g.items.length} instance${g.items.length > 1 ? 's' : ''} on ${pages.length} page${pages.length > 1 ? 's' : ''}</p>
+    </div>
+  </div>
+  ${fix ? `<p class="fix"><b>Fix</b> ${esc(fix)}</p>` : ''}
+  ${wheres.length ? `<details><summary>Where</summary><ul class="where">${wheres.map((w) => `<li><code>${esc(w)}</code></li>`).join('')}</ul><p class="pages">${pages.map(esc).join(' · ')}</p></details>` : `<p class="pages">${pages.map(esc).join(' · ')}</p>`}
+  ${shots.length ? `<div class="shots">${shots.map((s) => `<figure><img src="${esc(s.shot)}" alt="Screenshot: ${esc(s.what)}" loading="lazy"><figcaption>${esc(s.what)}</figcaption></figure>`).join('')}</div>` : ''}
+</article>`;
+}
+
+export function renderReport(res, { product } = {}) {
+  const name = product || new URL(res.startUrl).host;
+  const date = new Date(res.testedAt).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+  const count = (s) => res.criteria.filter((c) => c.status === s).length;
+  const failing = count('Does Not Support') + count('Partially Supports');
+  const passing = count('Supports') + count('Likely supports');
+  const confirm = count('Needs review') + count('Not evaluated');
+  const na = count('Not Applicable');
+  const issues = groupIssues(res.criteria);
+  const total = res.criteria.length;
+  const bar = [['bad', failing], ['ok', passing], ['ask', confirm], ['na', na]]
+    .map(([t, n]) => n ? `<span class="seg ${t}" style="flex:${n}" title="${n}"></span>` : '').join('');
+  const rows = [...res.criteria].sort((a, b) => a.id.localeCompare(b.id, undefined, { numeric: true }))
+    .map((c) => `<tr id="c-${c.id}" class="${TONE[c.status]}">
+  <th scope="row"><span class="cid">${c.id}</span> ${esc(c.name)} <span class="lvl">(Level ${c.level})</span></th>
+  <td><span class="pill ${TONE[c.status]}">${ACR[c.status]}</span></td>
+  <td>${remarks(c)}<div class="how">${esc(c.method || '')}</div></td>
+</tr>`).join('\n');
+  const toConfirm = res.criteria.filter((c) => ['Needs review', 'Not evaluated'].includes(c.status));
+
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Accessibility report: ${esc(name)}</title>
+<style>
+:root{--ink:#16181d;--ink2:#4a505c;--ink3:#6b7280;--line:#e3e1dc;--bg:#fbfaf7;--card:#fff;--bad:#b42318;--bad-bg:#fdecea;--warn:#a15c00;--warn-bg:#fff4e0;--ok:#1d7a46;--ok-bg:#e6f4ec;--ask:#3d4ab8;--ask-bg:#ebedfb;--na:#8a8f98;--na-bg:#f0f0ee;--accent:#1f3a8a}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 ui-sans-serif,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+a{color:var(--accent)}
+a:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:2px}
+.wrap{max-width:980px;margin:0 auto;padding:0 20px}
+header.top{background:var(--ink);color:#fff;padding:40px 0 36px}
+header.top .kicker{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#aab0bd;margin:0 0 10px}
+header.top h1{font-size:clamp(28px,5vw,44px);line-height:1.1;margin:0 0 8px;letter-spacing:-.02em}
+header.top .sub{color:#c9ced8;margin:0}
+.summary{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:-22px 0 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 16px 14px}
+.stat b{display:block;font-size:34px;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.stat span{font-size:14px;color:var(--ink2)}
+.stat.bad b{color:var(--bad)}.stat.ok b{color:var(--ok)}.stat.ask b{color:var(--ask)}.stat.na b{color:var(--na)}
+.bar{display:flex;height:10px;border-radius:5px;overflow:hidden;margin:18px 0 6px;gap:2px}
+.seg.bad{background:var(--bad)}.seg.ok{background:var(--ok)}.seg.ask{background:var(--ask)}.seg.na{background:#c9ccd1}
+.barnote{font-size:14px;color:var(--ink3);margin:0}
+section{margin:48px 0}
+h2{font-size:24px;letter-spacing:-.01em;margin:0 0 6px}
+.lede{color:var(--ink2);margin:0 0 20px;max-width:62ch}
+.issue{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--bad);border-radius:8px;padding:18px 20px;margin:0 0 14px}
+.issue-head{display:flex;gap:14px;align-items:flex-start}
+.num{flex:none;width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;font-size:14px;font-weight:600;display:grid;place-items:center;margin-top:2px}
+.issue h3{font-size:17px;margin:0 0 2px;line-height:1.35}
+.meta{margin:0;font-size:14px;color:var(--ink3)}
+.meta a{color:inherit}
+.fix{margin:12px 0 0 42px;padding:10px 12px;background:#f5f7ff;border-radius:6px;font-size:15px}
+.fix b{color:var(--accent);margin-right:6px}
+details{margin:10px 0 0 42px}
+summary{cursor:pointer;font-size:14px;color:var(--ink2)}
+.where{margin:6px 0;padding-left:18px;font-size:13px}
+code{font:13px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;background:#f2f1ed;padding:1px 5px;border-radius:4px;word-break:break-all}
+.pages{margin:6px 0 0 42px;font-size:13px;color:var(--ink3)}
+details .pages{margin-left:0}
+.shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin:14px 0 0 42px}
+figure{margin:0;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:#fafafa}
+figure img{display:block;width:100%;height:150px;object-fit:contain;background:#fff}
+figcaption{font-size:12px;color:var(--ink3);padding:6px 8px;border-top:1px solid var(--line)}
+.empty{background:var(--ok-bg);color:var(--ok);padding:16px 18px;border-radius:8px}
+table.acr{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:8px;overflow:hidden;font-size:15px}
+.acr caption{text-align:left;font-size:14px;color:var(--ink3);padding:0 0 8px}
+.acr thead th{text-align:left;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);background:#f6f5f1;padding:10px 14px;border-bottom:1px solid var(--line)}
+.acr tbody th,.acr td{padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top;text-align:left}
+.acr tbody th{font-weight:600;width:34%}
+.acr td:nth-child(2){width:150px}
+.cid{font-variant-numeric:tabular-nums;color:var(--ink3);font-weight:500;margin-right:4px}
+.lvl{font-weight:400;color:var(--ink3);font-size:13px;white-space:nowrap}
+.how{font-size:12.5px;color:var(--ink3);margin-top:6px}
+.pill{display:inline-block;font-size:13px;font-weight:600;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.pill.bad{background:var(--bad-bg);color:var(--bad)}.pill.warn{background:var(--warn-bg);color:var(--warn)}.pill.ok{background:var(--ok-bg);color:var(--ok)}.pill.ask{background:var(--ask-bg);color:var(--ask)}.pill.na{background:var(--na-bg);color:#5d626b}
+.confirm{columns:2;gap:28px;padding-left:18px;font-size:15px}
+.confirm li{break-inside:avoid;margin:0 0 6px}
+.scope{font-size:14px;color:var(--ink2)}
+.scope li{margin:0 0 4px;word-break:break-all}
+footer{border-top:1px solid var(--line);padding:24px 0 48px;font-size:13px;color:var(--ink3)}
+@media (max-width:700px){
+  .summary{grid-template-columns:repeat(2,1fr)}
+  .fix,details,.pages,.shots{margin-left:0}
+  .confirm{columns:1}
+  table.acr,.acr tbody,.acr tr,.acr th,.acr td{display:block;width:auto!important}
+  .acr thead{display:none}
+  .acr tr{border-bottom:1px solid var(--line);padding:12px 14px}
+  .acr tbody th,.acr td{border:0;padding:0 0 6px}
+}
+@media print{
+  body{background:#fff;font-size:11pt}
+  header.top{background:#fff;color:var(--ink);padding:0 0 12px;border-bottom:2px solid var(--ink)}
+  header.top .kicker,header.top .sub{color:var(--ink2)}
+  .summary{margin:16px 0 0}
+  .issue,.acr tr,figure{break-inside:avoid}
+  details{display:block}details>*{display:block}
+  a{color:inherit;text-decoration:none}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <p class="kicker">WCAG 2.2 Level A &amp; AA · Accessibility Conformance Report (draft)</p>
+    <h1>${esc(name)}</h1>
+    <p class="sub">Tested ${esc(date)} · ${res.pages.length} page${res.pages.length > 1 ? 's' : ''} · ${total} success criteria</p>
+  </div>
+</header>
+<main class="wrap">
+  <div class="summary" role="list">
+    <div class="stat bad" role="listitem"><b>${failing}</b><span>criteria failing</span></div>
+    <div class="stat ok" role="listitem"><b>${passing}</b><span>criteria passing</span></div>
+    <div class="stat ask" role="listitem"><b>${confirm}</b><span>need a person to confirm</span></div>
+    <div class="stat na" role="listitem"><b>${na}</b><span>don’t apply</span></div>
+  </div>
+  <div class="bar" aria-hidden="true">${bar}</div>
+  <p class="barnote">${failing ? `${issues.length} distinct problem${issues.length > 1 ? 's' : ''} to fix, listed below in priority order. Level A problems come first.` : 'No failures were found in the pages tested.'}</p>
+
+  <section aria-labelledby="fix-h">
+    <h2 id="fix-h">Fix these first</h2>
+    <p class="lede">Each problem was found by operating the site the way a keyboard or screen-reader user would, or by measuring the rendered page. Screenshots show the element as it looked during the test.</p>
+    ${issues.length ? issues.map(issueCard).join('\n') : '<p class="empty">Nothing failed. See the table below for the criteria that still need a person to confirm.</p>'}
+  </section>
+
+  <section aria-labelledby="acr-h">
+    <h2 id="acr-h">Conformance table</h2>
+    <p class="lede">Laid out like the WCAG section of a VPAT® 2.5 Accessibility Conformance Report. “To confirm” rows need a human judgement before this becomes a final ACR.</p>
+    <table class="acr">
+      <caption>WCAG 2.2 Level A and AA success criteria</caption>
+      <thead><tr><th scope="col">Criteria</th><th scope="col">Conformance level</th><th scope="col">Remarks and explanations</th></tr></thead>
+      <tbody>
+${rows}
+      </tbody>
+    </table>
+  </section>
+
+  ${toConfirm.length ? `<section aria-labelledby="todo-h">
+    <h2 id="todo-h">Still to confirm by a person</h2>
+    <p class="lede">These depend on meaning or intent (is this alt text accurate? is this heading descriptive?). The checklist is short on purpose: everything mechanical was already tested.</p>
+    <ul class="confirm">${toConfirm.map((c) => `<li><a href="#c-${c.id}">${c.id} ${esc(c.name)}</a></li>`).join('')}</ul>
+  </section>` : ''}
+
+  <section aria-labelledby="scope-h">
+    <h2 id="scope-h">Scope and method</h2>
+    <p class="lede">Pages were found by following links from the start page. Each page was loaded in Chromium at 1280×900 and then tested at 320px wide, at 200% text size, with WCAG text-spacing overrides, in portrait and landscape, by tabbing through every focusable element, and with the axe-core rule engine.</p>
+    <ul class="scope">${res.pages.map((p) => `<li>${esc(p.title || '(no title)')} — <code>${esc(p.url)}</code></li>`).join('')}</ul>
+  </section>
+</main>
+<footer><div class="wrap">Draft generated ${esc(new Date(res.testedAt).toISOString().slice(0, 16).replace('T', ' '))} UTC. “VPAT” is a registered service mark of the Information Technology Industry Council (ITI). This draft is not a legal opinion.</div></footer>
+</body>
+</html>`;
+}

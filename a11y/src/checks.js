@@ -1,0 +1,313 @@
+import { createRequire } from 'node:module';
+import { readFileSync } from 'node:fs';
+import { criterionFromAxeTag } from './wcag.js';
+
+const require = createRequire(import.meta.url);
+const AXE = readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
+
+const f = (c, outcome, what, extra = {}) => ({ c, outcome, what, ...extra });
+
+async function shot(page, ctx, rect, label) {
+  if (!ctx.shots || ctx.shotCount >= ctx.maxShots) return undefined;
+  const pad = 12;
+  const vp = page.viewportSize();
+  const clip = { x: Math.max(0, rect.x - pad), y: Math.max(0, rect.y - pad), width: Math.min(vp.width + 2000, rect.w + pad * 2), height: Math.min(600, rect.h + pad * 2) };
+  if (clip.width < 2 || clip.height < 2) return undefined;
+  const file = `shot-${++ctx.shotCount}-${label}.png`;
+  try {
+    await page.screenshot({ path: `${ctx.outDir}/${file}`, clip, fullPage: true });
+    return file;
+  } catch { return undefined; }
+}
+
+export async function axeCheck(page) {
+  await page.addScriptTag({ content: AXE });
+  const res = await page.evaluate(async () => window.axe.run(document, {
+    runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] },
+    resultTypes: ['violations', 'passes', 'incomplete'],
+  }));
+  const out = [];
+  const map = (rule) => [...new Set(rule.tags.map(criterionFromAxeTag).filter(Boolean))];
+  for (const v of res.violations) {
+    for (const c of map(v)) {
+      for (const n of v.nodes.slice(0, 5)) {
+        out.push(f(c, 'fail', v.help, { rule: v.id, where: n.target.join(' '), detail: n.failureSummary?.split('\n').slice(1).join(' ').trim(), impact: v.impact, count: v.nodes.length }));
+      }
+    }
+  }
+  for (const v of res.incomplete) for (const c of map(v)) out.push(f(c, 'review', v.help, { rule: v.id, where: v.nodes[0]?.target.join(' '), count: v.nodes.length }));
+  for (const v of res.passes) for (const c of map(v)) out.push(f(c, 'pass', v.help, { rule: v.id, count: v.nodes.length }));
+  return out;
+}
+
+export async function keyboardCheck(page, ctx) {
+  const out = [];
+  const startUrl = page.url();
+  await page.evaluate(() => { document.activeElement?.blur(); window.scrollTo(0, 0); });
+  const total = await page.evaluate(() => window.__a11y.focusables());
+  const seen = [];
+  const keys = new Set();
+  let navigated = false;
+  const popups = [];
+  const onPopup = (p) => popups.push(p);
+  page.context().on('page', onPopup);
+  const limit = Math.min(200, total + 15);
+  for (let i = 0; i < limit; i++) {
+    await page.keyboard.press('Tab');
+    if (page.url() !== startUrl) { navigated = true; break; }
+    const step = await page.evaluate(() => {
+      const el = document.activeElement;
+      const a = window.__a11y;
+      const i = a.info(el);
+      if (!i) return null;
+      const focused = a.styleSnap(el);
+      const obscured = a.obscured(el);
+      el.blur();
+      const blurred = a.styleSnap(el);
+      el.focus({ preventScroll: true });
+      return { ...i, indicator: a.hasIndicator(focused, blurred), obscured };
+    });
+    if (!step) { if (seen.length) break; else continue; }
+    if (keys.has(step.selector) && seen.length && step.selector === seen[0].selector) break;
+    seen.push(step);
+    keys.add(step.selector);
+    if (seen.length >= 12) {
+      const last = seen.slice(-12).map((s) => s.selector);
+      if (new Set(last).size <= 3 && keys.size < total) {
+        out.push(f('2.1.2', 'fail', `Keyboard focus gets stuck cycling between ${new Set(last).size} element(s) and can't reach the rest of the page.`, { where: last[last.length - 1], detail: `Reached ${keys.size} of ${total} focusable elements before looping.` }));
+        break;
+      }
+    }
+  }
+  page.context().off('page', onPopup);
+  if (navigated) out.push(f('3.2.1', 'fail', 'Moving keyboard focus alone navigated to another page.', { where: seen[seen.length - 1]?.selector, detail: `Went to ${page.url()}` }));
+  else if (popups.length) out.push(f('3.2.1', 'fail', 'Moving keyboard focus alone opened a new window.', { where: seen[seen.length - 1]?.selector }));
+  else if (seen.length) out.push(f('3.2.1', 'pass', `Tabbing through ${seen.length} elements caused no unexpected navigation.`));
+  for (const p of popups) await p.close().catch(() => {});
+  if (navigated) await page.goto(startUrl, { waitUntil: 'load' });
+  if (!out.some((x) => x.c === '2.1.2') && seen.length) out.push(f('2.1.2', 'pass', `Focus moved through all ${seen.length} keyboard stops without getting trapped.`));
+
+  const noIndicator = seen.filter((s) => s.visible && !s.indicator);
+  for (const [i, s] of noIndicator.slice(0, 30).entries()) {
+    if (i < 4) await page.focus(s.selector).catch(() => {});
+    out.push(f('2.4.7', 'fail', `No visible focus indicator on ${s.tag}${s.name ? ` "${s.name}"` : ''}.`, { where: s.selector, shot: i < 4 ? await shot(page, ctx, s.rect, 'focus') : undefined }));
+  }
+  if (seen.length && !noIndicator.length) out.push(f('2.4.7', 'pass', `All ${seen.length} keyboard stops show a visible focus indicator.`));
+
+  const hidden = seen.filter((s) => s.obscured && s.visible);
+  for (const s of hidden.slice(0, 5)) out.push(f('2.4.11', 'fail', `When focused, ${s.tag}${s.name ? ` "${s.name}"` : ''} is completely hidden behind other content (e.g. a sticky header).`, { where: s.selector }));
+  if (seen.length && !hidden.length) out.push(f('2.4.11', 'pass', 'No focused element was fully covered by other content.'));
+
+  const invisible = seen.filter((s) => !s.visible);
+  for (const s of invisible.slice(0, 5)) out.push(f('2.4.7', 'review', `Keyboard focus lands on an invisible element (${s.tag}${s.name ? ` "${s.name}"` : ''}).`, { where: s.selector }));
+
+  let jumps = 0;
+  for (let i = 1; i < seen.length; i++) {
+    const a = seen[i - 1].rect, b = seen[i].rect;
+    if (b.y + b.h < a.y - 400 && a.y - b.y > 400) {
+      jumps++;
+      if (jumps <= 3) out.push(f('2.4.3', 'review', `Focus jumps back up the page from "${seen[i - 1].name || seen[i - 1].tag}" to "${seen[i].name || seen[i].tag}". Check the order makes sense.`, { where: seen[i].selector }));
+    }
+  }
+  if (seen.length > 2 && !jumps) out.push(f('2.4.3', 'pass', 'Focus order follows the visual layout top to bottom.'));
+
+  const pointer = await page.evaluate(() => window.__a11y.pointerOnly());
+  const unreachable = pointer.filter((p) => !keys.has(p.selector));
+  for (const p of unreachable.slice(0, 6)) out.push(f('2.1.1', 'fail', `Clickable ${p.tag}${p.role ? ` (role ${p.role})` : ''}${p.name ? ` "${p.name}"` : ''} can't be reached with the keyboard.`, { where: p.selector, shot: await shot(page, ctx, p.rect, 'kbd') }));
+  if (seen.length && !unreachable.length) out.push(f('2.1.1', 'pass', 'Every clickable element found is reachable by keyboard.'));
+
+  const first = seen.slice(0, 3);
+  const skip = await page.evaluate((sels) => {
+    for (const s of sels) {
+      const el = document.querySelector(s);
+      const href = el?.getAttribute('href');
+      if (el?.tagName === 'A' && href && href.startsWith('#') && href.length > 1) {
+        const target = document.getElementById(decodeURIComponent(href.slice(1)));
+        if (target) return { selector: s, target: href };
+      }
+    }
+    return null;
+  }, first.map((s) => s.selector));
+  ctx.page.skip = skip;
+  ctx.page.tabStops = seen.length;
+  return out;
+}
+
+export async function bypassCheck(page, ctx) {
+  const skip = ctx.page.skip;
+  const landmarks = await page.evaluate(() => !!document.querySelector('main,[role=main]'));
+  if (skip) {
+    await page.focus(skip.selector);
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('Tab');
+    const after = await page.evaluate((t) => {
+      const target = document.getElementById(decodeURIComponent(t.slice(1)));
+      const el = document.activeElement;
+      if (!target) return false;
+      if (el && el !== document.body && (target.contains(el) || target.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING)) return true;
+      const rest = [...document.querySelectorAll('a[href],button,input,select,textarea,[tabindex]')].filter((x) => x.tabIndex >= 0 && window.__a11y.visible(x)).filter((x) => target.contains(x) || target.compareDocumentPosition(x) & Node.DOCUMENT_POSITION_FOLLOWING);
+      return rest.length === 0 && location.hash === t;
+    }, skip.target);
+    return [after ? f('2.4.1', 'pass', 'A working "skip to content" link is the first thing keyboard users reach.') : f('2.4.1', 'fail', 'The skip link is there but doesn’t move keyboard focus past the navigation.', { where: skip.selector })];
+  }
+  if ((ctx.page.tabStops || 0) <= 6) return [f('2.4.1', 'pass', 'Few keyboard stops before the content; no repeated block to skip.')];
+  return [landmarks ? f('2.4.1', 'review', 'No skip link; a main landmark exists, which helps screen reader users but not sighted keyboard users.') : f('2.4.1', 'fail', 'No skip link and no main landmark: keyboard users must tab through everything on every page.')];
+}
+
+async function overflowAt(page, width, height) {
+  await page.setViewportSize({ width, height });
+  await page.waitForTimeout(150);
+  return page.evaluate((w) => {
+    const sw = document.documentElement.scrollWidth;
+    if (sw <= w + 1) return { overflow: false };
+    const exempt = (el) => el.closest('table,pre,code,svg,canvas,video,iframe,[role=application],[style*="overflow"]') || ['auto', 'scroll'].includes(getComputedStyle(el.parentElement || el).overflowX);
+    const offenders = [];
+    for (const el of document.querySelectorAll('body *')) {
+      const r = el.getBoundingClientRect();
+      if (r.right > w + 1 && r.width > 0 && !exempt(el) && window.__a11y.visible(el)) {
+        const kids = [...el.children].some((k) => k.getBoundingClientRect().right > w + 1);
+        if (!kids) offenders.push({ selector: window.__a11y.cssPath(el), right: Math.round(r.right), text: window.__a11y.text(el.innerText).slice(0, 50) });
+      }
+      if (offenders.length >= 6) break;
+    }
+    return { overflow: true, scrollWidth: sw, offenders };
+  }, width);
+}
+
+export async function reflowCheck(page, ctx) {
+  const vp = page.viewportSize();
+  const out = [];
+  const r = await overflowAt(page, 320, 256);
+  if (r.overflow && r.offenders.length) {
+    for (const o of r.offenders.slice(0, 5)) out.push(f('1.4.10', 'fail', `At 320px wide (400% zoom) this content runs ${o.right - 320}px off screen, forcing sideways scrolling.`, { where: o.selector, detail: o.text }));
+  } else if (r.overflow) out.push(f('1.4.10', 'review', `Page is ${r.scrollWidth}px wide at 320px, but the overflow comes from content that may be exempt (tables, code, media).`));
+  else out.push(f('1.4.10', 'pass', 'At 320px wide (400% zoom) everything reflows into one column with no sideways scrolling.'));
+  if (ctx.shots && r.overflow && r.offenders.length) {
+    const file = `shot-${++ctx.shotCount}-reflow.png`;
+    await page.screenshot({ path: `${ctx.outDir}/${file}` }).catch(() => {});
+    out[0].shot = file;
+  }
+  const z = await overflowAt(page, Math.round(vp.width / 2), Math.round(vp.height / 2));
+  if (z.overflow && z.offenders.length) out.push(f('1.4.4', 'fail', `At 200% zoom, content is cut off or needs sideways scrolling.`, { where: z.offenders[0].selector }));
+  else out.push(f('1.4.4', 'pass', 'At 200% zoom the page still fits and nothing is cut off.'));
+  await page.setViewportSize(vp);
+  return out;
+}
+
+export async function textSpacingCheck(page) {
+  const clipped = await page.evaluate(() => {
+    const st = document.createElement('style');
+    st.id = '__a11y_spacing';
+    st.textContent = '*{line-height:1.5!important;letter-spacing:.12em!important;word-spacing:.16em!important}p{margin-bottom:2em!important}';
+    document.head.appendChild(st);
+    const out = [];
+    for (const el of document.querySelectorAll('body *')) {
+      const s = getComputedStyle(el);
+      if (!window.__a11y.visible(el) || !el.innerText || el.children.length > 3) continue;
+      const hidesX = ['hidden', 'clip'].includes(s.overflowX), hidesY = ['hidden', 'clip'].includes(s.overflowY);
+      if ((hidesY && el.scrollHeight > el.clientHeight + 2) || (hidesX && el.scrollWidth > el.clientWidth + 2 && s.textOverflow !== 'ellipsis' && s.whiteSpace !== 'nowrap')) {
+        out.push({ selector: window.__a11y.cssPath(el), text: window.__a11y.text(el.innerText).slice(0, 50) });
+      }
+      if (out.length >= 6) break;
+    }
+    st.remove();
+    return out;
+  });
+  if (!clipped.length) return [f('1.4.12', 'pass', 'With WCAG’s larger letter, word and line spacing applied, no text was cut off.')];
+  return clipped.map((c) => f('1.4.12', 'fail', `Text gets cut off when users increase letter, word or line spacing: "${c.text}".`, { where: c.selector }));
+}
+
+export async function orientationCheck(page) {
+  const vp = page.viewportSize();
+  const measure = async (w, h) => { await page.setViewportSize({ width: w, height: h }); await page.waitForTimeout(100); return page.evaluate(() => (document.body.innerText || '').length); };
+  const portrait = await measure(390, 844);
+  const landscape = await measure(844, 390);
+  await page.setViewportSize(vp);
+  const lo = Math.min(portrait, landscape), hi = Math.max(portrait, landscape);
+  if (hi > 200 && lo < hi * 0.3) return [f('1.3.4', 'fail', `The page shows much less content in ${portrait < landscape ? 'portrait' : 'landscape'} orientation, which suggests it is locked to one orientation.`)];
+  return [f('1.3.4', 'pass', 'Content is available in both portrait and landscape.')];
+}
+
+export async function pageFacts(page) {
+  return page.evaluate(() => {
+    const a = window.__a11y;
+    const navLinks = [...document.querySelectorAll('nav a[href], [role=navigation] a[href], header a[href]')].map((l) => ({ name: a.name(l), href: l.getAttribute('href') })).filter((l) => l.name);
+    const links = [...document.querySelectorAll('a[href]')].map((l) => ({ name: a.name(l), href: new URL(l.getAttribute('href'), location.href).href.split('#')[0] }));
+    const media = [...document.querySelectorAll('video,audio,iframe[src*="youtube"],iframe[src*="vimeo"]')].map((m) => ({ tag: m.tagName.toLowerCase(), captions: !!m.querySelector?.('track[kind=captions],track[kind=subtitles]'), autoplay: m.autoplay }));
+    const anim = [...document.getAnimations?.() || []].filter((x) => x.effect?.getComputedTiming?.().iterations === Infinity).length;
+    const forms = [...document.forms].length + document.querySelectorAll('input:not([type=hidden]),select,textarea').length;
+    const purposeMissing = [...document.querySelectorAll('input:not([type=hidden]):not([type=submit]):not([type=button]):not([type=checkbox]):not([type=radio]):not([type=search])')].filter((i) => {
+      const nm = a.name(i).toLowerCase().replace(/[*:]/g, '').trim();
+      const label = (nm + ' ' + (i.name || '') + ' ' + (i.id || '')).toLowerCase();
+      const personal = ['email', 'tel'].includes(i.type) || /^(your )?(full )?name$/.test(nm) || ['name', 'fullname', 'full_name'].includes((i.name || '').toLowerCase()) ||
+        (/e-?mail|phone|mobile|first.?name|last.?name|given.?name|family.?name|full.?name|your name|street|postcode|zip|postal|\bcity\b|company|organi[sz]ation/.test(label) && !/\b(ip|web|url|site|server|project|phase|job|search)\b/.test(label)) ||
+        (/\baddress\b/.test(label) && !/\b(ip|web|url|site|server|mac)\b|e-?mail/.test(label));
+      return personal && !i.getAttribute('autocomplete');
+    }).map((i) => ({ selector: a.cssPath(i), name: a.name(i) }));
+    const pw = [...document.querySelectorAll('input[type=password]')].map((i) => ({ selector: a.cssPath(i), blocksPaste: i.getAttribute('onpaste')?.includes('false') || false, autocompleteOff: i.getAttribute('autocomplete') === 'off' }));
+    const captcha = !!document.querySelector('iframe[src*="recaptcha"],iframe[src*="hcaptcha"],.g-recaptcha,.h-captcha,[class*=captcha]');
+    const h1 = document.querySelectorAll('h1').length;
+    return { title: document.title, lang: document.documentElement.lang, navLinks, links, media, anim, forms, purposeMissing, pw, captcha, h1 };
+  });
+}
+
+export function factFindings(facts) {
+  const out = [];
+  if (!facts.media.length) for (const c of ['1.2.1', '1.2.2', '1.2.3', '1.2.4', '1.2.5']) out.push(f(c, 'na', 'No audio or video on this page.'));
+  else for (const m of facts.media) {
+    out.push(f('1.2.2', m.captions ? 'review' : 'fail', m.captions ? `A ${m.tag} has a captions track; check the captions are accurate.` : `A ${m.tag} has no captions track.`));
+    out.push(f('1.2.5', 'review', `A ${m.tag} is present; check whether it needs audio description.`));
+    if (m.autoplay) out.push(f('1.4.2', 'review', `A ${m.tag} plays automatically; check it can be paused or muted and stops within 3 seconds.`));
+  }
+  if (!facts.media.some((m) => m.autoplay)) out.push(f('1.4.2', 'na', 'Nothing plays sound automatically.'));
+  if (facts.anim) out.push(f('2.2.2', 'review', `${facts.anim} animation(s) loop forever; check users can pause them if they last more than 5 seconds.`));
+  else out.push(f('2.2.2', 'pass', 'No endlessly looping animations or auto-playing media.'));
+  if (!facts.forms) for (const c of ['3.3.1', '3.3.3', '3.3.4', '3.3.7', '1.3.5', '3.2.2']) out.push(f(c, 'na', 'No form fields on this page.'));
+  for (const p of facts.purposeMissing.slice(0, 5)) out.push(f('1.3.5', 'fail', `The "${p.name || 'personal info'}" field doesn’t say what it collects (no autocomplete attribute), so browsers and assistive tech can’t fill it in.`, { where: p.selector }));
+  if (facts.forms && !facts.purposeMissing.length) out.push(f('1.3.5', 'pass', 'Personal-information fields declare their purpose with autocomplete.'));
+  for (const p of facts.pw) {
+    if (p.blocksPaste) out.push(f('3.3.8', 'fail', 'The password field blocks pasting, which stops people using password managers.', { where: p.selector }));
+    else out.push(f('3.3.8', 'pass', 'The password field allows pasting and password managers.'));
+  }
+  if (facts.captcha) out.push(f('3.3.8', 'review', 'A CAPTCHA is used at sign-in; check there is an accessible alternative.'));
+  if (!facts.pw.length && !facts.captcha) out.push(f('3.3.8', 'na', 'No sign-in on this page.'));
+  if (!facts.h1) out.push(f('2.4.6', 'review', 'The page has no main (h1) heading.'));
+  return out;
+}
+
+export function siteFindings(pages) {
+  const out = [];
+  const navs = pages.filter((p) => p.facts.navLinks.length >= 2);
+  if (navs.length >= 2) {
+    const base = navs[0].facts.navLinks.map((l) => l.name);
+    let bad = 0;
+    for (const p of navs.slice(1)) {
+      const names = p.facts.navLinks.map((l) => l.name);
+      const common = names.filter((n) => base.includes(n));
+      const order = base.filter((n) => common.includes(n));
+      if (common.join('|') !== order.join('|')) { bad++; out.push(f('3.2.3', 'fail', 'The navigation links appear in a different order on this page than on the first page.', { url: p.url })); }
+    }
+    if (!bad) out.push(f('3.2.3', 'pass', `Navigation is in the same order on all ${navs.length} pages checked.`));
+    const names = new Map();
+    for (const p of pages) for (const l of p.facts.links) { if (!l.name) continue; if (!names.has(l.href)) names.set(l.href, new Set()); names.get(l.href).add(l.name.toLowerCase()); }
+    const inconsistent = [...names].filter(([, s]) => s.size > 2);
+    for (const [href, s] of inconsistent.slice(0, 3)) out.push(f('3.2.4', 'review', `Links to the same place have ${s.size} different names: ${[...s].slice(0, 3).map((n) => `"${n}"`).join(', ')}.`, { where: href }));
+    if (!inconsistent.length) out.push(f('3.2.4', 'pass', 'Links to the same destination are named consistently across pages.'));
+  }
+  if (pages.length >= 2) {
+    const withNav = pages.filter((p) => p.facts.navLinks.length >= 3).length;
+    out.push(withNav >= pages.length / 2 ? f('2.4.5', 'review', 'Site navigation is present on most pages; confirm there is a second way to find pages (search, sitemap or links).') : f('2.4.5', 'review', 'Confirm there is more than one way to find each page (navigation, search or sitemap).'));
+  }
+  return out;
+}
+
+export async function shortcutCheck(page) {
+  const before = await page.evaluate(() => ({ html: document.body.innerHTML.length, url: location.href, focus: document.activeElement?.tagName }));
+  await page.evaluate(() => document.activeElement?.blur());
+  for (const k of ['j', 's', '/', '?', 'k']) await page.keyboard.press(k);
+  await page.waitForTimeout(150);
+  const after = await page.evaluate(() => ({ html: document.body.innerHTML.length, url: location.href, focus: document.activeElement?.tagName }));
+  if (after.url !== before.url) { await page.goBack().catch(() => {}); return [f('2.1.4', 'fail', 'Pressing a single letter key (no modifier) navigated away. Speech-input users trigger these by accident.')]; }
+  if (Math.abs(after.html - before.html) > 50 || after.focus !== before.focus) return [f('2.1.4', 'review', 'Pressing single letter keys changed the page; check any single-key shortcuts can be turned off or remapped.')];
+  return [f('2.1.4', 'pass', 'Single letter keys do nothing on their own.')];
+}
