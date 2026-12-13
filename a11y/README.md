@@ -1,10 +1,10 @@
 # a11y: WCAG 2.2 audit agent
 
-Tests a website the way a keyboard and screen-reader user would, then drafts the VPAT/ACR.
+Operates a website with a keyboard and pointer, at different zoom levels, spacing and orientations, runs axe-core, then drafts the VPAT/ACR. It does not use a screen reader; rows that need one are marked “To confirm”.
 
 ```
 npm install
-node bin.mjs https://staging.example.com --pages 10 --name "Example App" --out report
+node bin.mjs https://staging.example.com --pages 10 --name "Example App" --product-version 4.2 --contact a11y@example.com --out report
 open report/index.html
 ```
 

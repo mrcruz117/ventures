@@ -26,8 +26,8 @@ The output is a finished report:
   - Overlay vendors (AccessiBe and the like) are distrusted by the disability community, and the FTC has acted against them.
   - VPAT-writing tools (for example accessible.org's AI VPAT generator) fill a template from an audit you already paid someone to do.
 - **The gap**: nobody sells the manual-test layer as software at a price a 20-person SaaS company can pay this quarter.
-- **Built today**: 23 of 55 criteria are tested beyond axe.
-- **Proof**: 36 tests plant known bugs in a fixture site and assert the agent catches each one, with zero false failures on the fixed version.
+- **Built today**: 25 of 55 criteria are tested by operating the page (keyboard, zoom, spacing, hover, dialogs, motion sampling), not just by axe rules. Logged-in apps, re-test diffs and an optional AI judgement pass for the meaning-level criteria also work.
+- **Proof**: 63 tests plant known bugs and assert the agent catches each one, with zero false failures on the fixed version. An independent reviewer acting as a certified auditor found 15 problems with an earlier version; each is now a regression test. A run on a real retailer's homepage found 6 failing criteria, now being verified independently.
 
 ## Price
 - **Audit + draft ACR**: $1,500 for up to 25 pages. The same scope costs about $8k from a consultant.
@@ -44,7 +44,7 @@ The output is a finished report:
 
 ## Risks
 - **Liability**: an ACR is the vendor's own legal statement. We sell a draft plus evidence and say so on every page, and offer the human sign-off add-on.
-- **Bot protection**: real sites block headless browsers (target.com returned 429). Customers point us at staging or allow our crawler; logged-in apps need a test account. Authenticated crawling is the next build.
+- **Bot protection**: real sites block headless browsers (target.com returned 429). Customers point us at staging or allow our crawler; logged-in apps need a test account (supported).
 - **Judgement criteria**: about 15 criteria still need meaning-level judgement (alt-text accuracy, heading quality, error messages). A vision-language model can draft these, which needs an LLM API key (see NEEDS-YOU).
 - **Incumbents moving down-market**: Deque could ship this. Our edge is speed and price for small vendors, plus the evidence quality in the report.
 
