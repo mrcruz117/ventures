@@ -70,3 +70,11 @@ test('auto-fix connects a stray label to its field', () => {
   const html = readFileSync(join(fixed, 'settings.html'), 'utf8');
   assert.match(html, /<label style="font-weight:600" for="f-business-name">Business name<\/label><input value="Jordan Design Co\."[^>]*id="f-business-name"/);
 });
+
+test('contrast fallback selectors stay anchored and safe', async () => {
+  const { targetSelector } = await import('../src/autofix.js');
+  assert.equal(targetSelector('.menu-heading:nth-child(1)'), '.menu-heading');
+  assert.equal(targetSelector('#nav .link:nth-child(2) > a[href="#"]'), '#nav .link > a');
+  assert.equal(targetSelector('div > div:nth-of-type(1) > select'), null);
+  assert.equal(targetSelector('.a, .b'), null);
+});

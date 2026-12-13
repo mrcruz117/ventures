@@ -126,6 +126,12 @@ class Doc {
 }
 
 const attr = (el, n) => el.attribs?.[n];
+export function targetSelector(where) {
+  if (!where || /,|::?(before|after|hover|focus)/.test(where)) return null;
+  const sel = where.trim().replace(/\[[^\]]*\]/g, '').replace(/:nth-(child|of-type)\([^)]*\)/g, '').replace(/\s+/g, ' ');
+  if (/["'\\{};<]/.test(sel)) return null;
+  return /[.#][A-Za-z_]/.test(sel) ? sel : null;
+}
 const textOf = (el) => (el.children || []).map((c) => (c.type === 'text' ? c.data : textOf(c))).join('').replace(/\s+/g, ' ').trim();
 const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 30) || 'field';
 
@@ -320,7 +326,18 @@ export function autofix(audit, srcDir, outDir, opts = {}) {
     if (f.rule === 'color-contrast') {
       const c = contrastColors(f.detail);
       const sheet = d && stylesheet(d);
-      if (c && sheet) { cssEdits.push({ file: sheet, contrast: c, f }); continue; }
+      if (c && sheet) {
+        let anchor = null;
+        if (el && !targetSelector(f.where)) {
+          for (let p = el.parent; p && p.type === 'tag'; p = p.parent) {
+            const id = attr(p, 'id'), cls = (attr(p, 'class') || '').split(/\s+/).filter((x) => /^[A-Za-z_][\w-]*$/.test(x));
+            if (id && /^[A-Za-z][\w-]*$/.test(id)) { anchor = `#${id} ${el.name}`; break; }
+            if (cls.length) { anchor = `.${cls.join('.')} ${el.name}`; break; }
+          }
+        }
+        cssEdits.push({ file: sheet, contrast: c, f, anchor });
+        continue;
+      }
       left.push(f); continue;
     }
     left.push(f);
@@ -360,6 +377,7 @@ export function autofix(audit, srcDir, outDir, opts = {}) {
   const DARK = '#1f2328';
   touched.add(`fg|${DARK}`);
   const flips = new Map();
+  const pins = new Map();
   const contrastEdits = cssEdits.filter((x) => x.contrast);
   const flipped = new Set();
   for (const e of contrastEdits) {
@@ -378,7 +396,21 @@ export function autofix(audit, srcDir, outDir, opts = {}) {
     if (flipped.has(e)) continue;
     const c = e.contrast;
     const ok = (c.newFg && recolor(c.fg, c.newFg, e.f, 'Changed text colour', 'fg')) || (c.newBg && recolor(c.bg, c.newBg, e.f, 'Changed background colour', 'bg'));
-    if (!ok) left.push(e.f);
+    if (ok) continue;
+    const sel = targetSelector(e.f.where) || e.anchor;
+    if (sel && c.newFg && !touched.has(`pin|${sel}`)) {
+      const sheet = [...allSheets].find((p) => !VENDOR.test(relative(outDir, p))) || e.file;
+      if (!pins.has(sheet)) pins.set(sheet, new Map());
+      const m = pins.get(sheet);
+      if (!m.has(sel)) m.set(sel, { color: c.newFg, fs: [] });
+      m.get(sel).fs.push(e.f);
+      continue;
+    }
+    left.push(e.f);
+  }
+  for (const [sheet, m] of pins) {
+    cssFiles.set(sheet, load(sheet) + `\n/* tabstop: text colours that meet contrast where the original colour is computed (e.g. semi-transparent) (WCAG 1.4.3) */\n${[...m].map(([sel, v]) => `${sel}{color:${v.color}!important}`).join('\n')}\n`);
+    for (const [sel, v] of m) { touched.add(`pin|${sel}`); did(v.fs[0], `Set the text colour of ${sel} to ${v.color} (was ${contrastColors(v.fs[0].detail).fg} on ${contrastColors(v.fs[0].detail).bg})`, sheet, v.fs.length); }
   }
   for (const [sheet, sels] of flips) {
     const list = [...sels.keys()];
