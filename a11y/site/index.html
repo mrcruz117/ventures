@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tabstop: WCAG audits and VPATs, tested by an agent</title>
-<meta name="description" content="An agent that tests your product the way keyboard and screen-reader users use it, then drafts the VPAT your customers' procurement team asks for. Days, not weeks. $1,500, not $8,000.">
+<meta name="description" content="An agent that operates your product with a keyboard, at 400% zoom and more, then drafts the VPAT your customers' procurement team asks for. Days, not weeks. $1,500, not $8,000.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -122,6 +122,20 @@ footer{padding:56px 0 64px;color:var(--ink3);font-size:14px;display:flex;justify
   section{padding-top:72px}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.results{max-width:1080px;margin:0 auto;padding:8px 24px 40px}
+.results[hidden]{display:none}
+.results h2{font-family:"Instrument Serif",Georgia,serif;font-weight:400;font-size:clamp(32px,4vw,44px);line-height:1.1;margin:0 0 8px}
+.results .sum{color:var(--ink2);margin:0 0 20px}
+.rcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:0 0 14px}
+.rcard h3{font-size:18px;margin:0 0 4px}
+.rcard .meta{font-size:14px;color:var(--ink3);margin:0 0 10px}
+.rcard .fix{font-size:15px;margin:0 0 12px}
+.rcard .shots{display:flex;gap:10px;flex-wrap:wrap}
+.rcard img{max-width:100%;width:320px;height:auto;border:1px solid var(--line);border-radius:8px}
+.results .cta{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:20px}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:sp 1s linear infinite;vertical-align:-2px;margin-right:6px}
+@keyframes sp{to{transform:rotate(1turn)}}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}}
 </style>
 </head>
 <body>
@@ -147,7 +161,7 @@ footer{padding:56px 0 64px;color:var(--ink3);font-size:14px;display:flex;justify
     <div>
       <p class="kicker">WCAG 2.2 AA · VPAT® 2.5 · Section 508 · EN 301 549</p>
       <h1>The accessibility audit your buyers ask for. <em>Tested by an agent</em>, not guessed by a scanner.</h1>
-      <p class="lead">Tabstop operates your product the way keyboard, screen-reader and low-vision users do, then writes the conformance report procurement wants, with every failure shown, located and fixed for you. In an afternoon, for a fraction of a consultant’s fee.</p>
+      <p class="lead">Tabstop operates your product the way keyboard and low-vision users do, at 400% zoom, with larger text spacing and in both orientations, then writes the conformance report procurement wants, with every failure shown, located and fixed for you. In an afternoon, for a fraction of a consultant’s fee.</p>
       <form class="scan" id="scan" action="#scan" novalidate>
         <label for="url">Your product’s URL</label>
         <input id="url" name="url" type="url" inputmode="url" autocomplete="url" placeholder="https://app.yourproduct.com" required>
@@ -166,12 +180,13 @@ footer{padding:56px 0 64px;color:var(--ink3);font-size:14px;display:flex;justify
     <p id="dl-h"><b>April 26, 2027:</b> under the DOJ’s ADA Title II rule, every state and local government serving 50,000+ people must meet WCAG 2.1 AA, <b>including the software they buy</b>. Smaller entities follow in 2028. Expect every county, school district and state university you sell to ask for your VPAT.</p>
   </div>
 
+  <section id="results" class="results" aria-labelledby="results-h" hidden tabindex="-1"></section>
   <section id="how" aria-labelledby="how-h">
     <h2 id="how-h">Scanners read your code. Tabstop uses your product.</h2>
     <p class="sub">Rule engines like axe find roughly a third of WCAG problems. The rest only show up when someone actually operates the page. Until now that meant a consultant, a spreadsheet and six weeks.</p>
     <div class="cols">
       <div class="col"><div class="n">1</div><h3>Drives it by keyboard</h3><p>Tabs through every page. Catches focus traps, invisible focus, focus hidden under sticky headers, and controls only a mouse can reach.</p></div>
-      <div class="col"><div class="n">2</div><h3>Opens every dialog</h3><p>Opens menus, disclosures and modals with Enter. Checks focus moves in, stays in, and comes back on Escape, and that screen readers hear the state.</p></div>
+      <div class="col"><div class="n">2</div><h3>Opens every dialog</h3><p>Opens menus, disclosures and modals with Enter. Checks focus moves in, stays in, and comes back on Escape, and that the open state is exposed to assistive technology.</p></div>
       <div class="col"><div class="n">3</div><h3>Re-renders it</h3><p>At 320px wide, at 200% text, with WCAG text spacing, in both orientations. Names the exact element that breaks.</p></div>
       <div class="col"><div class="n">4</div><h3>Writes the ACR</h3><p>A VPAT 2.5 conformance table, a prioritised fix list with screenshots, and a short list of what a person still has to confirm.</p></div>
     </div>
@@ -261,10 +276,37 @@ footer{padding:56px 0 64px;color:var(--ink3);font-size:14px;display:flex;justify
   var d = Math.ceil((new Date('2027-04-26T00:00:00') - new Date()) / 864e5);
   document.getElementById('days').textContent = d > 0 ? d : 0;
   var f = document.getElementById('scan'), u = document.getElementById('url'), m = document.getElementById('scan-msg');
+  var R = document.getElementById('results'), busy = false;
+  function esc(x) { return String(x == null ? '' : x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function say(t, bad) { m.style.color = bad ? '#b42318' : ''; m.innerHTML = t; }
+  function show(r) {
+    var host = r.url.replace(/^https?:\/\//, '').replace(/\/.*$/, '');
+    var h = '<h2 id="results-h">' + (r.failing ? r.failing + ' WCAG criteria failing on ' + esc(host) : 'No failures found on ' + esc(host)) + '</h2>';
+    h += '<p class="sum">One page scanned. ' + (r.total > r.issues.length ? 'Showing the ' + r.issues.length + ' most serious of ' + r.total + ' problems. ' : '') + r.confirm + ' criteria still need a person to confirm.</p>';
+    r.issues.forEach(function (i, n) {
+      h += '<article class="rcard"><h3>' + (n + 1) + '. ' + esc(i.title) + '</h3><p class="meta">' + esc(i.criterion) + ' · Level ' + i.level + ' · ' + i.count + ' element' + (i.count > 1 ? 's' : '') + '</p>' + (i.fix ? '<p class="fix"><b>Fix:</b> ' + esc(i.fix) + '</p>' : '') + (i.shots.length ? '<div class="shots">' + i.shots.map(function (s) { return '<img src="' + esc(s) + '" alt="Screenshot of the problem: ' + esc(i.title) + '" loading="lazy">'; }).join('') + '</div>' : '') + '</article>';
+    });
+    h += '<div class="cta"><a class="btn primary" href="#pricing">Get the full audit and report</a><a class="btn ghost" href="sample/index.html">See a full sample report</a></div>';
+    R.innerHTML = h; R.hidden = false; R.focus();
+  }
+  function poll(id) {
+    fetch('/api/scan/' + id).then(function (x) { return x.json(); }).then(function (j) {
+      if (j.status === 'done') { busy = false; say(''); show(j.result); return; }
+      if (j.status === 'error') { busy = false; say(esc(j.error), true); return; }
+      say('<span class="spin" aria-hidden="true"></span>' + (j.status === 'queued' && j.ahead ? 'Waiting for ' + j.ahead + ' scan' + (j.ahead > 1 ? 's' : '') + ' ahead of yours…' : 'Testing the page with a keyboard, at 400% zoom and more. This takes about a minute…'));
+      setTimeout(function () { poll(id); }, 2500);
+    }).catch(function () { busy = false; say('Lost the connection. Try again.', true); });
+  }
   f.addEventListener('submit', function (e) {
     e.preventDefault();
-    if (!u.value || !/^https?:\/\/\S+\.\S+/.test(u.value)) { m.style.color = '#b42318'; m.textContent = 'Enter the full address, starting with https://'; u.setAttribute('aria-invalid', 'true'); u.focus(); return; }
-    u.removeAttribute('aria-invalid'); m.style.color = ''; m.textContent = 'Thanks. Free scans open soon; this is a preview of the site.';
+    if (busy) return;
+    if (!u.value || !/^https?:\/\/\S+\.\S+/.test(u.value)) { say('Enter the full address, starting with https://', true); u.setAttribute('aria-invalid', 'true'); u.focus(); return; }
+    u.removeAttribute('aria-invalid');
+    busy = true; say('<span class="spin" aria-hidden="true"></span>Starting…');
+    fetch('/api/scan', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ url: u.value }) })
+      .then(function (x) { if (x.status === 404 || x.status === 405 || x.status === 501) throw 0; return x.json().then(function (j) { return { ok: x.ok, j: j }; }); })
+      .then(function (r) { if (!r.ok) { busy = false; say(esc(r.j.error), true); return; } poll(r.j.id); })
+      .catch(function () { busy = false; say('Thanks. Free scans open soon; this is a preview of the site.'); });
   });
 })();
 </script>

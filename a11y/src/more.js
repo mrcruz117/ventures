@@ -51,18 +51,24 @@ export async function labelInNameCheck(page) {
     const out = { checked: 0, bad: [] };
     for (const el of document.querySelectorAll('a[href][aria-label],button[aria-label],[role=button][aria-label],[role=link][aria-label],a[href][aria-labelledby],button[aria-labelledby],input[type=submit][aria-label],input[type=button][aria-label]')) {
       if (!a.visible(el)) continue;
-      const visible = norm(el.tagName === 'INPUT' ? el.value : el.innerText);
+      const shown = (root) => { let t = ''; const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); for (let n; (n = w.nextNode());) { const p = n.parentElement; if (!p) continue; const st = getComputedStyle(p), r = p.getBoundingClientRect(); if (st.visibility === 'hidden' || r.width <= 2 || r.height <= 2 || /rect\(0(px)?,? 0(px)?/.test(st.clip) || st.clipPath.startsWith('inset(50%')) continue; t += ' ' + n.textContent; } return t; };
+      const visible = norm(el.tagName === 'INPUT' ? el.value : shown(el));
       if (!visible || visible.length < 2) continue;
       out.checked++;
       const nm = norm(a.name(el));
       if (!nm.includes(visible)) out.bad.push({ ...a.info(el), visible, accName: nm });
-      if (out.bad.length >= 8) break;
+      if (out.bad.length >= 40) break;
     }
     return out;
   });
   if (!res.checked) return [f('2.5.3', 'pass', 'No controls override their visible text with a different accessible name.')];
   if (!res.bad.length) return [f('2.5.3', 'pass', `All ${res.checked} controls with an override keep their visible text in the accessible name.`)];
-  return res.bad.map((b) => f('2.5.3', 'fail', `Shows "${b.visible}" but announces "${b.accName}", so voice users saying what they see won’t activate it.`, { where: b.selector }));
+  return res.bad.map((b) => {
+    const overlap = b.visible.split(' ').some((w) => w.length > 2 && b.accName.split(' ').includes(w));
+    return f('2.5.3', 'fail', overlap
+      ? `Shows "${b.visible}" but its accessible name is "${b.accName}", which doesn’t contain the visible text, so speech-input users who say what they see may not be able to activate it.`
+      : `Shows "${b.visible}" but screen readers announce it as "${b.accName}", a different name entirely. Speech-input users can’t activate it by saying what they see, and screen reader users may be told the wrong destination.`, { where: b.selector });
+  });
 }
 
 export async function gestureCheck(page) {

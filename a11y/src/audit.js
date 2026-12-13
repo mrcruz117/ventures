@@ -45,7 +45,7 @@ export const METHOD = {
   '2.5.7': 'Read the event listeners on every element looking for drag handlers',
 };
 
-const STRONG = new Set(['1.3.4', '1.4.4', '1.4.10', '1.4.12', '2.1.2', '2.4.7', '2.4.11', '2.5.3', '2.5.8', '3.1.1', '3.2.1']);
+const STRONG = new Set(['1.3.4', '1.4.4', '1.4.10', '1.4.12', '2.1.2', '2.4.7', '2.4.11', '2.5.3', '3.1.1', '3.2.1']);
 const PAGE_LEVEL = new Set(['1.3.4', '1.4.4', '1.4.10', '2.1.2', '2.4.1', '2.4.2', '3.1.1']);
 
 export function verdict(findings, id, pageUrls = []) {
@@ -100,13 +100,28 @@ export async function login(context, { url, user, pass }, log = () => {}) {
   }
 }
 
-export async function audit(startUrl, { maxPages = 8, outDir = 'report', shots = true, viewport = { width: 1280, height: 900 }, log = () => {}, auth, storageState, judge } = {}) {
+export async function audit(startUrl, { maxPages = 8, outDir = 'report', shots = true, viewport = { width: 1280, height: 900 }, log = () => {}, auth, storageState, judge, guard } = {}) {
   mkdirSync(outDir, { recursive: true });
   for (const n of readdirSync(outDir)) if (/^shot-\d+-.*\.png$/.test(n)) rmSync(`${outDir}/${n}`);
   const { chromium } = require('playwright');
   const browser = await chromium.launch();
   const browserVersion = browser.version();
   const context = await browser.newContext({ viewport, reducedMotion: 'no-preference', bypassCSP: true, acceptDownloads: false, ...(storageState ? { storageState } : {}) });
+  if (guard) {
+    const { lookup } = await import('node:dns/promises');
+    const verdicts = new Map();
+    const blocked = (host) => {
+      if (!verdicts.has(host)) verdicts.set(host, lookup(host.replace(/^\[|\]$/g, ''), { all: true }).then((a) => !a.length || a.some((x) => guard(x.address)), () => true));
+      return verdicts.get(host);
+    };
+    await context.route('**/*', async (route) => {
+      let host;
+      try { const u = new URL(route.request().url()); if (!/^(https?|wss?):$/.test(u.protocol)) return route.continue(); host = u.hostname; } catch { return route.abort(); }
+      return (await blocked(host)) ? route.abort('blockedbyclient') : route.continue();
+    });
+  }
+  const failedHosts = new Map();
+  context.on('requestfailed', (r) => { try { const h = new URL(r.url()).hostname; failedHosts.set(h, (failedHosts.get(h) || 0) + 1); } catch {} });
   await context.addInitScript({ content: HELPERS });
   await context.addInitScript({ content: "document.addEventListener('DOMContentLoaded',()=>{const s=document.createElement('style');s.textContent='html,body,*{scroll-behavior:auto!important}';document.head.appendChild(s)})" });
   let loggedIn = !auth;
@@ -188,5 +203,6 @@ export async function audit(startUrl, { maxPages = 8, outDir = 'report', shots =
     return { ...c, method, na: all.find((x) => x.c === c.id && x.outcome === 'na')?.what, ...verdict(all, c.id, pages.map((p) => p.url)) };
   });
   const tools = { chromium: browserVersion, axe: PKG('axe-core').version, playwright: PKG('playwright').version, engine: JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version, judged: !!judge };
-  return { startUrl, testedAt: new Date().toISOString(), tools, pages: pages.map(({ url, title, ms }) => ({ url, title, ms })), criteria, findings: all };
+  const failedRequests = [...failedHosts].sort((a, b) => b[1] - a[1]).map(([host, count]) => ({ host, count }));
+  return { startUrl, testedAt: new Date().toISOString(), tools, failedRequests, pages: pages.map(({ url, title, ms }) => ({ url, title, ms })), criteria, findings: all };
 }

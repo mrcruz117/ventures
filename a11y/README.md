@@ -34,3 +34,12 @@ node bin.mjs https://staging.example.com --out report --baseline last/audit.json
 The report opens with "Since the last audit": new problems, fixed problems, and criteria whose
 conformance level changed. With `--fail-on-new` the command exits 1 when anything new fails,
 so a CI job can block a release that breaks accessibility, and the ACR stays current.
+
+## Free scan server
+
+`node server/scan.mjs` serves the landing page in `site/` and a one-page scan API behind its
+"Scan free" box (`POST /api/scan {url}`, then poll `GET /api/scan/:id`). It refuses private,
+loopback and link-local targets (checked before the scan and again for every request the
+browser makes), runs 2 scans at a time, allows 3 per IP per hour, and deletes results after
+24 hours. Settings: `PORT`, `SCAN_CONCURRENCY`, `SCAN_PER_IP`, `SCAN_DATA`. Needs a host with
+Chromium; see NEEDS-YOU.md.

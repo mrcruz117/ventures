@@ -316,7 +316,7 @@ export async function textSpacingCheck(page) {
     const out = [];
     for (const el of document.querySelectorAll('body *')) {
       const s = getComputedStyle(el);
-      if (!window.__a11y.visible(el) || !el.innerText || el.children.length > 3) continue;
+      if (!window.__a11y.visible(el) || !el.innerText || el.children.length > 3 || el.closest('[aria-roledescription=carousel],[class*=swiper],[class*=carousel],[class*=slick],[class*=splide],[class*=glide],[class*=embla]')) continue;
       const rr = el.getBoundingClientRect();
       if (rr.width <= 2 || rr.height <= 2 || /rect\(0(px)?,? 0(px)?/.test(getComputedStyle(el).clip) || getComputedStyle(el).clipPath.startsWith('inset(50%')) continue;
       const hidesX = ['hidden', 'clip'].includes(s.overflowX), hidesY = ['hidden', 'clip'].includes(s.overflowY);
@@ -377,7 +377,7 @@ export async function pageFacts(page) {
       const lab = (i.labels && [...i.labels].some((l) => a.visible(l) && l.textContent.trim())) || i.getAttribute('aria-labelledby') || i.title;
       const near = i.parentElement && [...i.parentElement.children].some((c) => c !== i && c.tagName === 'LABEL' && a.visible(c));
       return !lab && !near;
-    }).slice(0, 10).map((i) => ({ selector: a.cssPath(i), placeholder: i.placeholder.slice(0, 50), aria: !!i.getAttribute('aria-label') }));
+    }).slice(0, 10).map((i) => ({ selector: a.cssPath(i), placeholder: i.placeholder.slice(0, 50), aria: !!i.getAttribute('aria-label'), search: i.type === 'search' || !!i.closest('[role=search],search') || /search|find/i.test(i.name + ' ' + i.id + ' ' + i.placeholder) }));
     const toasts = [...document.querySelectorAll('[class*=toast i],[id*=toast i],[class*=snackbar i],[id*=snackbar i],[class*=flash-message i],[class~=notification i],[class~=notifications i]')].filter((e) => !e.querySelector('h1,h2,h3,h4,form,input,select'))
       .filter((e) => !e.closest('[aria-live],[role=status],[role=alert],[role=log],output') && !e.querySelector('[aria-live],[role=status],[role=alert]') && !e.closest('[class*=toast i] [class*=toast i]'))
       .slice(0, 5).map((e) => ({ selector: a.cssPath(e), text: a.text(e.textContent).slice(0, 50) }));
@@ -404,7 +404,9 @@ export async function pageFacts(page) {
 
 export function factFindings(facts) {
   const out = [];
-  for (const p of facts.placeholderOnly || []) out.push(f('3.3.2', 'fail', `The field showing "${p.placeholder}" has no visible label, only placeholder text that disappears as soon as you type.`, { where: p.selector }));
+  for (const p of facts.placeholderOnly || []) out.push(p.search && p.aria
+    ? f('3.3.2', 'review', `The search field showing "${p.placeholder}" has no visible label, only placeholder text. A search box with a clear search icon or button is often accepted; confirm.`, { where: p.selector })
+    : f('3.3.2', 'fail', `The field showing "${p.placeholder}" has no visible label, only placeholder text that disappears as soon as you type.`, { where: p.selector }));
   for (const t of facts.toasts || []) out.push(f('4.1.3', 'fail', `The notification${t.text ? ` "${t.text}"` : ''} isn’t in a live region, so screen readers won’t announce it when it appears.`, { where: t.selector }));
   if (!facts.media.length) for (const c of ['1.2.1', '1.2.2', '1.2.3', '1.2.4', '1.2.5']) out.push(f(c, 'na', 'No audio or video on any page tested.'));
   else for (const m of facts.media) {

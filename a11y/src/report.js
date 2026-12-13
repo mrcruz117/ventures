@@ -13,7 +13,7 @@ const ACR = {
   'No failures found': 'To confirm', 'Not Applicable': 'Not Applicable', 'Needs review': 'To confirm', 'Not evaluated': 'To confirm',
 };
 
-function remarks(c) {
+function remarks(c, n = 1) {
   if (c.status === 'Not Applicable') return esc(c.na || 'The site has no content this criterion applies to.');
   if (c.fails.length) {
     const ai = c.fails.every((f) => f.judged) ? ' <span class="ai">AI-judged, confirm</span>' : '';
@@ -23,12 +23,12 @@ function remarks(c) {
   }
   if (c.reviews.length) return esc((c.reviews[0].rule && RULE_TITLE[c.reviews[0].rule]) || c.reviews[0].what);
   const own = c.passes.find((p) => !p.rule);
-  if (c.status === 'Supports') return esc(own?.what || 'No failures found by the checks listed below.');
+  if (c.status === 'Supports') return `${esc(own?.what || 'No failures found by the checks listed below.')} Based on ${n === 1 ? 'the one page' : `the ${n} pages`} tested.`;
   if (c.passes.length) return `No failures found${own ? `: ${esc(own.what.replace(/\.$/, ''))}` : ''}. Automated checks can’t prove this criterion is met; a person should confirm.`;
   return 'Needs a person: this criterion depends on meaning or intent that can’t be judged automatically yet.';
 }
 
-function groupIssues(criteria) {
+export function groupIssues(criteria) {
   const groups = new Map();
   for (const c of criteria) {
     for (const f of c.fails) {
@@ -80,7 +80,7 @@ export function renderReport(res, { product, version, contact, description, diff
     .map((c) => `<tr id="c-${c.id}" class="${TONE[c.status]}">
   <th scope="row"><span class="cid">${c.id}</span> ${esc(c.name)} <span class="lvl">(Level ${c.level})</span></th>
   <td><span class="pill ${TONE[c.status]}">${ACR[c.status]}</span></td>
-  <td>${remarks(c)}<div class="how">${esc(c.method || '')}</div></td>
+  <td>${remarks(c, res.pages.length)}<div class="how">${esc(c.method || '')}</div></td>
 </tr>`).join('\n');
   const table = (level, n) => `<table class="acr">
       <caption>Table ${n}: Success Criteria, Level ${level}</caption>
@@ -218,7 +218,7 @@ footer{border-top:1px solid var(--line);padding:24px 0 48px;font-size:13px;color
       ${contact ? `<div><dt>Contact information</dt><dd>${esc(contact)}</dd></div>` : ''}
       <div><dt>Evaluation methods used</dt><dd><ul>${methods.map((m) => `<li>${esc(m)}</li>`).join('')}</ul></dd></div>
       <div><dt>Applicable standards</dt><dd>Web Content Accessibility Guidelines 2.2, Level A and Level AA. Success criterion 4.1.1 Parsing is obsolete and removed in WCAG 2.2, so it is not listed.</dd></div>
-      <div><dt>Notes</dt><dd>${res.pages.length} page${res.pages.length > 1 ? 's' : ''} tested (listed under Scope). This is a draft: rows marked “To confirm” must be completed by a person before the report is final.</dd></div>
+      <div><dt>Notes</dt><dd>${res.pages.length} page${res.pages.length > 1 ? 's' : ''} tested (listed under Scope). This is a draft: rows marked “To confirm” must be completed by a person before the report is final.${(res.failedRequests || []).length ? ` ${res.failedRequests.reduce((a, b) => a + b.count, 0)} requests failed to load during testing (from ${res.failedRequests.slice(0, 4).map((h) => esc(h.host)).join(', ')}${res.failedRequests.length > 4 ? ' and others' : ''}). If these served images, styles or embedded media, results that depend on them (alt text, images of text, contrast over images, captions) may be incomplete.` : ''}</dd></div>
     </dl>
   </section>
   <div class="summary" role="list">
@@ -242,7 +242,7 @@ footer{border-top:1px solid var(--line);padding:24px 0 48px;font-size:13px;color
 
   <section aria-labelledby="fix-h">
     <h2 id="fix-h">Fix these first</h2>
-    <p class="lede">Each problem was found by operating the site with a keyboard and pointer, by measuring the rendered page, or by the axe-core rule engine. Screenshots show the element as it looked during the test.</p>
+    <p class="lede">Each problem comes from one of three sources: operating the site with a keyboard and pointer, measuring the rendered page, or the axe-core rule engine. The criterion’s method is listed in the table below. Screenshots show the element as it looked during the test.</p>
     ${issues.length ? issues.map(issueCard).join('\n') : '<p class="empty">Nothing failed. See the table below for the criteria that still need a person to confirm.</p>'}
   </section>
 
@@ -261,7 +261,7 @@ footer{border-top:1px solid var(--line);padding:24px 0 48px;font-size:13px;color
 
   <section aria-labelledby="scope-h">
     <h2 id="scope-h">Scope and method</h2>
-    <p class="lede">Pages were found by following links from the start page. Each page was loaded in Chromium at 1280×900 and then tested at 320px wide, at the equivalent of 200% zoom, with WCAG text-spacing overrides, in portrait and landscape, by tabbing through the focusable elements, by opening menus and dialogs from the keyboard, and with the axe-core rule engine. No screen reader was used.</p>
+    <p class="lede">${res.pages.length === 1 ? 'One page was tested.' : `${res.pages.length} pages were tested, found by following links from the start page.`} Each page was loaded in Chromium at 1280×900 and then tested at 320px wide, at the equivalent of 200% browser zoom (half-width layout), with WCAG text-spacing overrides, in portrait and landscape, by tabbing through the focusable elements, by opening menus and dialogs from the keyboard, and with the axe-core rule engine. No screen reader was used.</p>
     <ul class="scope">${res.pages.map((p) => `<li>${esc(p.title || '(no title)')} — <code>${esc(p.url)}</code></li>`).join('')}</ul>
   </section>
 </main>

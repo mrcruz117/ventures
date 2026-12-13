@@ -1,6 +1,6 @@
 {
   "startUrl": "https://ledgerly.example/",
-  "testedAt": "2026-12-13T05:26:07.125Z",
+  "testedAt": "2026-12-13T05:47:10.775Z",
   "tools": {
     "chromium": "157.0.8103.78",
     "axe": "4.14.1",
@@ -8,31 +8,32 @@
     "engine": "1.0.0",
     "judged": false
   },
+  "failedRequests": [],
   "pages": [
     {
       "url": "https://ledgerly.example/",
       "title": "Ledgerly",
-      "ms": 9491
+      "ms": 9550
     },
     {
       "url": "https://ledgerly.example/settings.html",
       "title": "Ledgerly",
-      "ms": 8387
+      "ms": 8358
     },
     {
       "url": "https://ledgerly.example/index.html",
       "title": "Ledgerly",
-      "ms": 8917
+      "ms": 9121
     },
     {
       "url": "https://ledgerly.example/invoices.html",
       "title": "Ledgerly",
-      "ms": 8890
+      "ms": 8971
     },
     {
       "url": "https://ledgerly.example/customers.html",
       "title": "Ledgerly",
-      "ms": 7993
+      "ms": 8178
     }
   ],
   "criteria": [
@@ -2214,7 +2215,7 @@
       "name": "Target Size (Minimum)",
       "level": "AA",
       "method": "axe-core target-size rule",
-      "status": "Supports",
+      "status": "No failures found",
       "fails": [],
       "passes": [
         {
