@@ -271,7 +271,7 @@ async function overflowAt(page, width, height) {
     const sw = document.documentElement.scrollWidth;
     const clips = [document.documentElement, document.body].some((e) => ['hidden', 'clip'].includes(getComputedStyle(e).overflowX));
     if (sw <= w + 1 && !clips) return { overflow: false };
-    const scroller = (el) => { for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) if (['auto', 'scroll'].includes(getComputedStyle(p).overflowX)) return true; return false; };
+    const scroller = (el) => { for (let p = el.parentElement; p && p !== document.body && p !== document.documentElement; p = p.parentElement) { const ox = getComputedStyle(p).overflowX; if (['auto', 'scroll'].includes(ox)) return true; } return el.closest('[aria-roledescription=carousel],[class*=swiper],[class*=carousel],[class*=slick],[class*=splide],[class*=glide],[class*=embla]') !== null; };
     const exempt = (el) => el.closest('table,pre,code,svg,canvas,video,iframe,[role=application],[role=grid],[role=toolbar]') || scroller(el);
     const offenders = [];
     for (const el of document.querySelectorAll('body *')) {
@@ -381,7 +381,7 @@ export async function pageFacts(page) {
     const toasts = [...document.querySelectorAll('[class*=toast i],[id*=toast i],[class*=snackbar i],[id*=snackbar i],[class*=flash-message i],[class~=notification i],[class~=notifications i]')].filter((e) => !e.querySelector('h1,h2,h3,h4,form,input,select'))
       .filter((e) => !e.closest('[aria-live],[role=status],[role=alert],[role=log],output') && !e.querySelector('[aria-live],[role=status],[role=alert]') && !e.closest('[class*=toast i] [class*=toast i]'))
       .slice(0, 5).map((e) => ({ selector: a.cssPath(e), text: a.text(e.textContent).slice(0, 50) }));
-    const media = [...document.querySelectorAll('video,audio,iframe[src*="youtube"],iframe[src*="youtu.be"],iframe[src*="vimeo"],iframe[src*="wistia"],iframe[src*="loom.com"],iframe[src*="vidyard"],iframe[src*="brightcove"],iframe[src*="jwplayer"],[class*=wistia_embed]')].map((m) => ({ tag: m.tagName.toLowerCase(), embed: m.tagName === 'IFRAME' || m.tagName === 'DIV', host: (m.src || '').split('/')[2] || '', captions: !!m.querySelector?.('track[kind=captions],track[kind=subtitles]'), autoplay: m.autoplay || /autoplay=1/.test(m.src || '') }));
+    const media = [...document.querySelectorAll('video,audio,iframe[src*="youtube"],iframe[src*="youtu.be"],iframe[src*="vimeo"],iframe[src*="wistia"],iframe[src*="loom.com"],iframe[src*="vidyard"],iframe[src*="brightcove"],iframe[src*="jwplayer"],[class*=wistia_embed]')].filter((m) => window.__a11y.visible(m) || m.tagName === 'AUDIO').map((m) => ({ selector: window.__a11y.cssPath(m), src: (m.currentSrc || m.src || m.querySelector?.('source')?.src || '').slice(0, 120), tag: m.tagName.toLowerCase(), embed: m.tagName === 'IFRAME' || m.tagName === 'DIV', host: (m.src || '').split('/')[2] || '', captions: !!m.querySelector?.('track[kind=captions],track[kind=subtitles]'), silent: m.tagName === 'VIDEO' && (m.muted || m.hasAttribute('muted')) && !m.controls, autoplay: m.autoplay || /autoplay=1/.test(m.src || '') }));
     const anim = [...document.getAnimations?.() || []].filter((x) => x.effect?.getComputedTiming?.().iterations === Infinity).length;
     const canvas = [...document.querySelectorAll('canvas')].filter((c) => a.visible(c)).length;
     const gif = [...document.images].filter((i) => /\.gif(\?|$)/i.test(i.currentSrc || i.src) && i.naturalWidth > 40).length;
@@ -408,12 +408,16 @@ export function factFindings(facts) {
   for (const t of facts.toasts || []) out.push(f('4.1.3', 'fail', `The notification${t.text ? ` "${t.text}"` : ''} isn’t in a live region, so screen readers won’t announce it when it appears.`, { where: t.selector }));
   if (!facts.media.length) for (const c of ['1.2.1', '1.2.2', '1.2.3', '1.2.4', '1.2.5']) out.push(f(c, 'na', 'No audio or video on any page tested.'));
   else for (const m of facts.media) {
+    const what = m.embed ? 'An embedded video' : m.tag === 'audio' ? 'An audio element' : 'A video element';
     if (m.embed) out.push(f('1.2.2', 'review', `An embedded video player${m.host ? ` (${m.host})` : ''} is present. Captions live in the player, not the page; check they are available and accurate.`));
-    else out.push(f('1.2.2', m.captions ? 'review' : 'fail', m.captions ? `${m.tag === 'audio' ? 'An' : 'A'} ${m.tag} element has a captions track; check the captions are accurate.` : `${m.tag === 'audio' ? 'An' : 'A'} ${m.tag} element has no captions or subtitles track.`));
-    out.push(f('1.2.5', 'review', `${m.embed ? 'An embedded video' : `${m.tag === 'audio' ? 'An' : 'A'} ${m.tag} element`} is present; check whether it needs audio description.`));
-    if (m.autoplay) out.push(f('1.4.2', 'review', `${m.embed ? 'An embedded video' : `${m.tag === 'audio' ? 'An' : 'A'} ${m.tag} element`} plays automatically; check it can be paused or muted and stops within 3 seconds.`));
+    else if (m.tag === 'audio') out.push(f('1.2.1', 'review', 'An audio element is present; check a transcript is provided.'));
+    else if (m.silent) out.push(f('1.2.1', 'review', 'A muted video with no controls is present (likely decorative). If it conveys information, provide a text alternative; it needs no captions if it has no audio.'));
+    else out.push(f('1.2.2', m.captions ? 'review' : 'fail', m.captions ? 'A video element has a captions track; check the captions are accurate.' : 'A video element that isn’t muted has no captions or subtitles track.', { where: m.selector, detail: m.src }));
+    if (!m.silent && m.tag !== 'audio') out.push(f('1.2.5', 'review', `${what} is present; check whether it needs audio description.`));
+    if (m.autoplay && !m.silent) out.push(f('1.4.2', 'review', `${what} plays automatically; check it can be paused or muted and stops within 3 seconds.`));
   }
-  if (!facts.media.some((m) => m.autoplay)) out.push(f('1.4.2', 'na', 'Nothing plays sound automatically on any page tested.'));
+
+  if (!facts.media.some((m) => m.autoplay && !m.silent)) out.push(f('1.4.2', 'na', 'Nothing plays sound automatically on any page tested.'));
   if (facts.anim) out.push(f('2.2.2', 'review', `${facts.anim} animation(s) loop forever; check users can pause them if they last more than 5 seconds.`));
   if (!facts.forms) for (const c of ['3.3.1', '3.3.3', '3.3.4', '3.3.7', '1.3.5', '3.2.2']) out.push(f(c, 'na', 'No form fields on any page tested.'));
   else {

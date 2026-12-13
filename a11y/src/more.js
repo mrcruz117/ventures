@@ -47,7 +47,7 @@ export async function nonTextContrastCheck(page) {
 export async function labelInNameCheck(page) {
   const res = await page.evaluate(() => {
     const a = window.__a11y;
-    const norm = (s) => (s || '').toLowerCase().replace(/[^\p{L}\p{N} ]+/gu, ' ').replace(/\s+/g, ' ').trim();
+    const norm = (s) => (s || '').toLowerCase().replace(/&|\+/g, ' and ').replace(/[^\p{L}\p{N} ]+/gu, ' ').replace(/\s+/g, ' ').trim();
     const out = { checked: 0, bad: [] };
     for (const el of document.querySelectorAll('a[href][aria-label],button[aria-label],[role=button][aria-label],[role=link][aria-label],a[href][aria-labelledby],button[aria-labelledby],input[type=submit][aria-label],input[type=button][aria-label]')) {
       if (!a.visible(el)) continue;
