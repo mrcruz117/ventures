@@ -24,3 +24,13 @@ Code: `src/checks.js` (keyboard, reflow, spacing, orientation, shortcuts, axe),
 `src/more.js` (non-text contrast, hover content, label in name, gestures),
 `src/audit.js` (crawl + verdicts), `src/report.js` (HTML report), `src/fixes.js` (fix advice).
 See THESIS.md for the business case.
+
+## Re-test every release
+
+```
+node bin.mjs https://staging.example.com --out report --baseline last/audit.json --fail-on-new
+```
+
+The report opens with "Since the last audit": new problems, fixed problems, and criteria whose
+conformance level changed. With `--fail-on-new` the command exits 1 when anything new fails,
+so a CI job can block a release that breaks accessibility, and the ACR stays current.

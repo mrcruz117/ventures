@@ -61,7 +61,7 @@ function issueCard(g, i) {
 </article>`;
 }
 
-export function renderReport(res, { product } = {}) {
+export function renderReport(res, { product, diff } = {}) {
   const name = product || new URL(res.startUrl).host;
   const date = new Date(res.testedAt).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
   const count = (s) => res.criteria.filter((c) => c.status === s).length;
@@ -145,6 +145,14 @@ table.acr{width:100%;border-collapse:collapse;background:var(--card);border:1px 
 .confirm li{break-inside:avoid;margin:0 0 6px}
 .scope{font-size:14px;color:var(--ink2)}
 .scope li{margin:0 0 4px;word-break:break-all}
+
+.dgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.dcol{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;font-size:15px}
+.dcol b{font-size:28px;display:block;line-height:1.1}
+.dcol.new{border-top:4px solid var(--bad)}.dcol.new b{color:var(--bad)}
+.dcol.gone{border-top:4px solid var(--ok)}.dcol.gone b{color:var(--ok)}
+.dcol ul{margin:8px 0 0;padding-left:18px;font-size:14px}
+@media (max-width:700px){.dgrid{grid-template-columns:1fr}}
 footer{border-top:1px solid var(--line);padding:24px 0 48px;font-size:13px;color:var(--ink3)}
 @media (max-width:700px){
   .summary{grid-template-columns:repeat(2,1fr)}
@@ -183,6 +191,16 @@ footer{border-top:1px solid var(--line);padding:24px 0 48px;font-size:13px;color
   </div>
   <div class="bar" aria-hidden="true">${bar}</div>
   <p class="barnote">${failing ? `${issues.length} distinct problem${issues.length > 1 ? 's' : ''} to fix, listed below in priority order. Level A problems come first.` : 'No failures were found in the pages tested.'}</p>
+
+  ${diff ? `<section aria-labelledby="diff-h" class="diff">
+    <h2 id="diff-h">Since the last audit</h2>
+    <p class="lede">Compared with the audit of ${esc(new Date(diff.since).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }))}.</p>
+    <div class="dgrid">
+      <div class="dcol new"><b>${diff.added.length}</b> new problem${diff.added.length === 1 ? '' : 's'}<ul>${diff.added.slice(0, 12).map((f) => `<li><span class="cid">${f.c}</span> ${esc(f.what)}${f.where ? ` <code>${esc(f.where)}</code>` : ''}</li>`).join('')}</ul></div>
+      <div class="dcol gone"><b>${diff.fixed.length}</b> fixed<ul>${diff.fixed.slice(0, 12).map((f) => `<li><span class="cid">${f.c}</span> ${esc(f.what)}</li>`).join('')}</ul></div>
+    </div>
+    ${diff.changed.length ? `<p class="scope">${diff.changed.map((c) => `${c.id} ${esc(c.name)}: ${esc(ACR[c.from])} → <b>${esc(ACR[c.to])}</b>`).join(' · ')}</p>` : ''}
+  </section>` : ''}
 
   <section aria-labelledby="fix-h">
     <h2 id="fix-h">Fix these first</h2>
