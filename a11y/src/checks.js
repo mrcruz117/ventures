@@ -9,15 +9,23 @@ const f = (c, outcome, what, extra = {}) => ({ c, outcome, what, ...extra });
 
 async function shot(page, ctx, rect, label) {
   if (!ctx.shots || ctx.shotCount >= ctx.maxShots) return undefined;
-  const pad = 12;
-  const vp = page.viewportSize();
-  const clip = { x: Math.max(0, rect.x - pad), y: Math.max(0, rect.y - pad), width: Math.min(vp.width + 2000, rect.w + pad * 2), height: Math.min(600, rect.h + pad * 2) };
-  if (clip.width < 2 || clip.height < 2) return undefined;
+  if (rect.w < 1 || rect.h < 1) return undefined;
+  const padX = Math.max(60, (360 - rect.w) / 2);
+  const padY = Math.max(36, (150 - rect.h) / 2);
+  const clip = { x: Math.max(0, rect.x - padX), y: Math.max(0, rect.y - padY), width: Math.min(1400, rect.w + padX * 2), height: Math.min(500, rect.h + padY * 2) };
   const file = `shot-${++ctx.shotCount}-${label}.png`;
+  await page.evaluate((r) => {
+    const d = document.createElement('div');
+    d.id = '__a11y_mark';
+    Object.assign(d.style, { position: 'absolute', left: `${r.x - 4}px`, top: `${r.y - 4}px`, width: `${r.w + 8}px`, height: `${r.h + 8}px`, border: '3px solid #e5262f', borderRadius: '4px', boxShadow: '0 0 0 3px rgba(255,255,255,.9)', zIndex: 2147483647, pointerEvents: 'none' });
+    document.body.appendChild(d);
+  }, rect).catch(() => {});
   try {
     await page.screenshot({ path: `${ctx.outDir}/${file}`, clip, fullPage: true });
     return file;
-  } catch { return undefined; }
+  } catch { return undefined; } finally {
+    await page.evaluate(() => document.getElementById('__a11y_mark')?.remove()).catch(() => {});
+  }
 }
 
 export async function axeCheck(page) {

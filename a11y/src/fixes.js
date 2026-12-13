@@ -69,6 +69,9 @@ export const CHECK_FIX = {
   '2.2.2': 'Give moving or auto-updating content a visible pause button, or stop it after 5 seconds.',
   '2.4.2': 'Give every page a <title> that says what the page is.',
   '2.4.6': 'Make headings describe the content under them.',
+  '2.5.3': 'Start the aria-label with the visible text (for example aria-label="Cancel order" on a button showing “Cancel”), or remove the aria-label.',
+  '1.4.11': 'Give form fields a border with at least 3:1 contrast against the page, for example #767676 on white.',
+  '1.4.13': 'Let Escape close the popup, keep it open while the pointer is over it, and don’t hide it until the user moves away or dismisses it.',
 };
 
 export function fixFor(finding) {

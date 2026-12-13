@@ -1,5 +1,5 @@
 import { createRequire } from 'node:module';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, readdirSync, rmSync } from 'node:fs';
 import { CRITERIA } from './wcag.js';
 import { HELPERS } from './inpage.js';
 import { axeCheck, keyboardCheck, bypassCheck, reflowCheck, textSpacingCheck, orientationCheck, pageFacts, factFindings, siteFindings, shortcutCheck } from './checks.js';
@@ -59,6 +59,7 @@ export function verdict(findings, id) {
 
 export async function audit(startUrl, { maxPages = 8, outDir = 'report', shots = true, viewport = { width: 1280, height: 900 }, log = () => {} } = {}) {
   mkdirSync(outDir, { recursive: true });
+  for (const n of readdirSync(outDir)) if (/^shot-\d+-.*\.png$/.test(n)) rmSync(`${outDir}/${n}`);
   const { chromium } = require('playwright');
   const browser = await chromium.launch();
   const context = await browser.newContext({ viewport, reducedMotion: 'no-preference' });
