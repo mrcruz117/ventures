@@ -22,6 +22,11 @@ export const LABELS = {
   printer: 'Print', print: 'Print', info: 'Information', 'information-circle': 'Information', 'circle-info': 'Information',
   sun: 'Light mode', moon: 'Dark mode', 'external-link': 'Open in new tab', link: 'Copy link',
   play: 'Play', pause: 'Pause', 'volume-2': 'Mute', 'speaker-wave': 'Mute', maximize: 'Full screen', 'maximize-2': 'Full screen', 'arrows-pointing-out': 'Full screen',
+  'info-circle': 'Information', check: 'Done', 'exclamation-triangle': 'Warning', 'triangle-exclamation': 'Warning', 'triangle-alert': 'Warning', 'alert-triangle': 'Warning', flag: 'Flag',
+  'sign-out-alt': 'Sign out', 'right-from-bracket': 'Sign out', 'arrow-right': 'Next', 'angle-up': 'Back to top', 'arrow-up': 'Back to top', 'chevron-up': 'Back to top',
+  'angle-left': 'Previous', 'angle-right': 'Next', cogs: 'Settings', gears: 'Settings', 'user-cog': 'Account settings', comments: 'Messages', 'comment-dots': 'Messages', 'message-square': 'Messages',
+  'facebook-f': 'Facebook', google: 'Google', 'x-twitter': 'X (Twitter)', 'circle-xmark': 'Close', 'times-circle': 'Close', 'x-circle': 'Close', 'circle-x': 'Close',
+  'magnifying-glass-plus': 'Zoom in', 'zoom-in': 'Zoom in', 'zoom-out': 'Zoom out', 'eye': 'Show', 'eye-off': 'Hide', 'eye-slash': 'Hide', bookmark: 'Bookmark', 'thumbs-up': 'Like',
   github: 'GitHub', twitter: 'Twitter', linkedin: 'LinkedIn', facebook: 'Facebook', instagram: 'Instagram', youtube: 'YouTube',
 };
 

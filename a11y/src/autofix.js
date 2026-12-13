@@ -2,7 +2,7 @@ import { parseDocument } from 'htmlparser2';
 import { selectAll, selectOne } from 'css-select';
 import { readFileSync, writeFileSync, readdirSync, statSync, mkdirSync, cpSync, existsSync } from 'node:fs';
 import { join, relative, extname, dirname, posix } from 'node:path';
-import { contrastColors, shift } from './fixes.js';
+import { contrastColors, shift, ratio } from './fixes.js';
 import { iconLabel } from './icons.js';
 
 const FOCUS_CSS = `
@@ -128,7 +128,8 @@ const attr = (el, n) => el.attribs?.[n];
 const textOf = (el) => (el.children || []).map((c) => (c.type === 'text' ? c.data : textOf(c))).join('').replace(/\s+/g, ' ').trim();
 const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 30) || 'field';
 
-export function autofix(audit, srcDir, outDir) {
+export function autofix(audit, srcDir, outDir, opts = {}) {
+  const touched = opts.touched || new Set();
   mkdirSync(outDir, { recursive: true });
   if (srcDir !== outDir) cpSync(srcDir, outDir, { recursive: true });
   const docs = new Map();
@@ -142,12 +143,11 @@ export function autofix(audit, srcDir, outDir) {
   const files = htmlFiles(outDir);
   const handled = new Set();
 
-  const stylesheet = (d) => {
-    const link = d.find('link[rel~=stylesheet][href]').find((l) => !/^(https?:)?\/\//.test(attr(l, 'href')));
-    if (!link) return null;
-    const p = join(dirname(d.file), attr(link, 'href').split(/[?#]/)[0]);
-    return existsSync(p) ? p : null;
-  };
+  const sheets = (d) => d.find('link[rel~=stylesheet][href]').map((l) => attr(l, 'href')).filter((h) => !/^(https?:)?\/\//.test(h))
+    .map((h) => join(dirname(d.file), h.split(/[?#]/)[0])).filter((p) => existsSync(p));
+  const VENDOR = /(^|[\/])(vendor|vendors|lib|libs|node_modules|third[-_]?party)[\/]|(bootstrap|fontawesome|font-awesome|all|normalize|reset)(\.min)?\.css$/i;
+  const stylesheet = (d) => { const all = sheets(d); return [...all].reverse().find((p) => !VENDOR.test(relative(outDir, p))) || all[all.length - 1] || null; };
+  const allSheets = new Set();
 
   for (const f of fails) {
     const file = fileFor(outDir, f.url);
@@ -156,6 +156,7 @@ export function autofix(audit, srcDir, outDir) {
     handled.add(key);
     const d = file && doc(file);
     const el = d && f.where ? d.one(f.where) : null;
+    if (d) for (const p of sheets(d)) allSheets.add(p);
 
     if (f.rule === 'html-has-lang' || f.rule === 'html-lang-valid') {
       if (handled.has('lang')) continue; handled.add('lang');
@@ -242,6 +243,34 @@ export function autofix(audit, srcDir, outDir) {
         continue;
       }
     }
+    if (f.rule === 'image-alt' && el && el.name === 'img' && !attr(el, 'alt')) {
+      let p = el.parent;
+      while (p && p.type === 'tag' && !['a', 'button', 'label', 'figure', 'li', 'td'].includes(p.name)) p = p.parent;
+      const words = p && p.type === 'tag' && textOf(p);
+      if (words && words.length > 1) {
+        d.setAttr(el, 'alt', '');
+        did(f, `Marked an image beside the text "${words.slice(0, 30)}" as decorative (alt="") so it isn't read twice`, file);
+        continue;
+      }
+    }
+    if (f.rule === 'aria-progressbar-name' && el) {
+      let node = el, label = '';
+      for (let up = 0; up < 4 && node && !label; up++) {
+        const sibs = (node.parent?.children || []).filter((c) => c.type === 'tag');
+        const prev = sibs[sibs.indexOf(node) - 1];
+        const t = prev ? textOf(prev).replace(/\s*\d+(\.\d+)?\s*%\s*$/, '').trim() : '';
+        if (t && /[a-z]/i.test(t) && t.length <= 60) label = t;
+        node = node.parent;
+      }
+      if (label) { d.setAttr(el, 'aria-label', label); did(f, `Named a progress bar "${label}" from the text before it`, file); continue; }
+    }
+    if (f.rule === 'link-in-text-block') {
+      const sheet = d && stylesheet(d);
+      if (sheet) {
+        if (!css.has(`${sheet}|underline`)) { css.add(`${sheet}|underline`); cssEdits.push({ file: sheet, add: '\n/* tabstop: links inside text are underlined, not just coloured (WCAG 1.4.1) */\np a:not([class]),li > p a:not([class]),td a:not([class]){text-decoration:underline}\n' }); did(f, 'Underlined links that sit inside sentences so they don’t rely on colour alone', sheet); }
+        continue;
+      }
+    }
     if (f.rule === 'dialog-role' && el) {
       d.setAttr(el, 'role', 'dialog');
       d.setAttr(el, 'aria-modal', 'true');
@@ -289,21 +318,25 @@ export function autofix(audit, srcDir, outDir) {
   const recolored = new Set();
   const load = (f) => { if (!cssFiles.has(f)) cssFiles.set(f, readFileSync(f, 'utf8')); return cssFiles.get(f); };
   const colorRe = (hex) => new RegExp(`${hex}(?![0-9a-f])`, 'gi');
-  const recolor = (from, to, f, label) => {
-    if (recolored.has(from.toLowerCase())) return true;
-    if (/^#(fff|ffffff|000|000000)$/i.test(from)) return false;
-    const targets = [...new Set([...cssEdits.filter((e) => e.file).map((e) => e.file), ...files])];
+  const PROP = { fg: '(?<![-\\w])color', bg: 'background(?:-color)?' };
+  const recolor = (from, to, f, label, which) => {
+    const k = `${which}|${from.toLowerCase()}`;
+    if (recolored.has(k)) return true;
+    if (/^#(fff|ffffff|000|000000)$/i.test(from) || touched.has(k)) return false;
+    const targets = [...new Set([...allSheets, ...cssEdits.filter((e) => e.file).map((e) => e.file), ...files])];
+    const re = (inStyle) => new RegExp(`(${inStyle ? 'style="[^"]*?' : ''}${PROP[which]}\\s*:[^;}"]*?)${from}(?![0-9a-f])`, 'gi');
     let n = 0;
     for (const t of targets) {
       const body = load(t);
-      const re = t.endsWith('.css') ? colorRe(from) : new RegExp(`(style="[^"]*)${from}(?![0-9a-f])`, 'gi');
-      const hits = (body.match(re) || []).length;
+      const r = re(!t.endsWith('.css'));
+      const hits = (body.match(r) || []).length;
       if (!hits) continue;
       n += hits;
-      cssFiles.set(t, t.endsWith('.css') ? body.replace(re, to) : body.replace(re, `$1${to}`));
+      cssFiles.set(t, body.replace(r, `$1${to}`));
     }
     if (!n) return false;
-    recolored.add(from.toLowerCase());
+    recolored.add(k);
+    touched.add(`fg|${to.toLowerCase()}`); touched.add(`bg|${to.toLowerCase()}`);
     did(f, `${label} ${from} → ${to} so text meets the contrast minimum (${n} place${n > 1 ? 's' : ''})`, targets[0]);
     return true;
   };
@@ -312,10 +345,33 @@ export function autofix(audit, srcDir, outDir) {
   for (const e of cssEdits) {
     if (e.add) { const s = load(e.file); cssFiles.set(e.file, e.prepend ? e.add.trimStart() + s : s + e.add); }
   }
-  for (const e of cssEdits.filter((x) => x.contrast)) {
+  const DARK = '#1f2328';
+  touched.add(`fg|${DARK}`);
+  const flips = new Map();
+  const contrastEdits = cssEdits.filter((x) => x.contrast);
+  const flipped = new Set();
+  for (const e of contrastEdits) {
     const c = e.contrast;
-    const ok = (c.newFg && recolor(c.fg, c.newFg, e.f, 'Changed text colour')) || (c.newBg && recolor(c.bg, c.newBg, e.f, 'Changed background colour'));
+    const light = ratio(c.fg, '#ffffff') < 1.25;
+    const bigShift = !c.newFg || ratio(c.newFg, c.fg) > 1.8;
+    if (light && bigShift && c.newBg && ratio(c.newBg, c.bg) > 1.6 && ratio(DARK, c.bg) >= c.need + 0.05 && e.f.where) {
+      const sheet = [...allSheets].find((p) => !VENDOR.test(relative(outDir, p))) || e.file;
+      if (!flips.has(sheet)) flips.set(sheet, new Map());
+      flips.get(sheet).set(e.f.where, e.f);
+      touched.add(`bg|${c.bg.toLowerCase()}`);
+      flipped.add(e);
+    }
+  }
+  for (const e of contrastEdits) {
+    if (flipped.has(e)) continue;
+    const c = e.contrast;
+    const ok = (c.newFg && recolor(c.fg, c.newFg, e.f, 'Changed text colour', 'fg')) || (c.newBg && recolor(c.bg, c.newBg, e.f, 'Changed background colour', 'bg'));
     if (!ok) left.push(e.f);
+  }
+  for (const [sheet, sels] of flips) {
+    const list = [...sels.keys()];
+    cssFiles.set(sheet, load(sheet) + `\n/* tabstop: dark text where white text on a light colour fails contrast (WCAG 1.4.3) */\n${list.join(',')}{color:${DARK}!important}\n`);
+    for (const f of sels.values()) did(f, `Switched white text on ${contrastColors(f.detail).bg} to dark text instead of darkening the colour`, sheet);
   }
   for (const [f, s] of cssFiles) writeFileSync(f, s);
   for (const d of docs.values()) d.save();

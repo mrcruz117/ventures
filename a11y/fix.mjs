@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
-import { writeFileSync, mkdirSync, rmSync, existsSync } from 'node:fs';
+import { writeFileSync, mkdirSync, rmSync, existsSync, cpSync, renameSync } from 'node:fs';
 import { join, extname, resolve } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { audit } from './src/audit.js';
@@ -44,24 +44,37 @@ console.log(`Before: ${failing(before).length} criteria failing`);
 const code = join(out, 'site');
 const applied = [];
 let last = before, left = [];
+const touched = new Set();
+const score = (a) => [failing(a).length, a.findings.filter((f) => f.outcome === 'fail').length];
+const worse = (a, b) => { const [x, y] = [score(a), score(b)]; return x[0] > y[0] || (x[0] === y[0] && x[1] > y[1]); };
+const reaudit = async () => { const s = await serve(code); try { mkdirSync(join(out, 'after'), { recursive: true }); return await audit(s.url, { maxPages: pages, outDir: join(out, 'after'), log: quiet }); } finally { s.close(); } };
 for (let r = 1; r <= rounds; r++) {
-  const res = autofix(last, r === 1 ? src : code, code);
-  applied.push(...res.applied.map((a) => ({ ...a, round: r })));
+  const snap = `${code}.prev`;
+  if (r > 1) { rmSync(snap, { recursive: true, force: true }); cpSync(code, snap, { recursive: true }); }
+  const prevLeft = left;
+  const res = autofix(last, r === 1 ? src : code, code, { touched });
   left = res.left;
   console.log(`Round ${r}: ${res.applied.length} fixes`);
   if (!res.applied.length) break;
-  site = await serve(code);
-  mkdirSync(join(out, 'after'), { recursive: true });
-  last = await audit(site.url, { maxPages: pages, outDir: join(out, 'after'), log: quiet });
-  site.close();
-  console.log(`  re-audit: ${failing(last).length} criteria failing`);
+  const next = await reaudit();
+  console.log(`  re-audit: ${failing(next).length} criteria failing`);
+  if (r > 1 && worse(next, last)) {
+    rmSync(code, { recursive: true, force: true });
+    renameSync(snap, code);
+    console.log(`  round ${r} made things worse; undone`);
+    left = prevLeft;
+    last = await reaudit();
+    break;
+  }
+  applied.push(...res.applied.map((a) => ({ ...a, round: r })));
+  last = next;
 }
+rmSync(`${code}.prev`, { recursive: true, force: true });
 let agent;
 if (useAgent && failing(last).length) {
   const { fixWithAgent } = await import('./src/fixagent.js');
   console.log('Agent pass: handing the remaining failures to the coding agent');
-  const reaudit = async () => { const s = await serve(code); try { return await audit(s.url, { maxPages: pages, outDir: join(out, 'after'), log: quiet }); } finally { s.close(); } };
-  agent = await fixWithAgent({ root: code, audit: last, reaudit, log: console.log });
+    agent = await fixWithAgent({ root: code, audit: last, reaudit, log: console.log });
   last = await reaudit();
   console.log(`  after agent: ${failing(last).length} criteria failing`);
   if (agent.summary) console.log(agent.summary.split('\n').map((l) => `  ${l}`).join('\n'));

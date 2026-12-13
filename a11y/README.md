@@ -59,3 +59,5 @@ nudged to the nearest passing contrast. `--agent` (with ANTHROPIC_API_KEY) hands
 source and re-audits until it is clean. It can only touch files inside the copy.
 
 On the Ledgerly demo the fix pass alone takes 12 failing criteria to 3 with a 136-line patch. Icon-only buttons are named when the icon is recognised: by its class (`lucide-x`, `fa-trash`), a `data-icon`-style attribute, a sprite id, a `<title>`, or its drawing matched against Lucide, Feather and Heroicons (shapes in `src/icon-shapes.json`, built by `scripts/build-icon-shapes.mjs` from those ISC/MIT packages). Each such name is marked for a person to confirm.
+
+On SB Admin 2, an open-source Bootstrap dashboard, it takes 8 failing criteria to 3 (`demo/sb-admin-before-after.jpg`). Colour fixes change only the property that failed (text colour or background) and never the same colour twice; where white text fails on a bright brand colour, the text turns dark instead of the brand being repainted. Each round is re-audited, and a round that makes things worse is rolled back.

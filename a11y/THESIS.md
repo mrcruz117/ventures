@@ -27,7 +27,7 @@ The output is a finished report:
   - VPAT-writing tools (for example accessible.org's AI VPAT generator) fill a template from an audit you already paid someone to do.
 - **The gap**: nobody sells the manual-test layer as software at a price a 20-person SaaS company can pay this quarter.
 - **Built today**: 25 of 55 criteria are tested by operating the page (keyboard, zoom, spacing, hover, dialogs, motion sampling), not just by axe rules. Logged-in apps, re-test diffs and an optional AI judgement pass for the meaning-level criteria also work.
-- **Proof**: 63 tests plant known bugs and assert the agent catches each one, with zero false failures on the fixed version. An independent reviewer acting as a certified auditor found 15 problems with an earlier version; each is now a regression test. A run on a real retailer's homepage found 6 failing criteria, now being verified independently.
+- **Proof**: 63 tests plant known bugs and assert the agent catches each one, with zero false failures on the fixed version. An independent reviewer acting as a certified auditor found 15 problems with an earlier version; each is now a regression test. A run on a real retailer's homepage found 6 failing criteria, now being verified independently. The auto-fix pass takes the Ledgerly demo from 12 failing criteria to 3, and SB Admin 2 (a popular open-source Bootstrap dashboard it was not built around) from 8 to 3 with the brand colours kept (`demo/sb-admin-before-after.jpg`).
 
 ## Price
 - **Audit + draft ACR**: $1,500 for up to 25 pages. The same scope costs about $8k from a consultant.
