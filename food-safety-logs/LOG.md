@@ -1,5 +1,13 @@
 # Build log (newest first)
 
+## 2026-12-13 · Phone screenshots + layout fix
+
+- `docs/phone/1–3.jpg` + `captions.txt` (390×844 @2x, sample kitchen) for the overview page; reproducible with
+  `docs/phone/shoot.mjs`.
+- Taking them found a real bug: on phones the corrective-action box overflowed the screen edge (fieldset
+  `min-width: min-content` with long options). Fixed in CSS; e2e now asserts no log-form element overflows at 390px.
+  Tests: 50 + e2e green.
+
 ## 2026-12-12 · Iteration 18: cooling rebound warning
 
 - A cooling batch whose temperature climbs back above 70°F after reaching it now shows a warning to

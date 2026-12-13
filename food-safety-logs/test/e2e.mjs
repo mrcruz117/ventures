@@ -60,6 +60,10 @@ async function run(name, viewport, email) {
   assert.ok(await page.isVisible('#ca'), 'corrective action shown');
   await page.fill('input[name=initials]', 'mc');
   await page.screenshot({ path: `${SHOTS}/${name}-log-fail.png`, fullPage: true });
+  if (viewport.width < 500) {
+    const over = await page.evaluate(() => [...document.querySelectorAll('#logform *')].filter((el) => el.getBoundingClientRect().right > document.documentElement.clientWidth + 1).length);
+    assert.equal(over, 0, 'log form elements overflow the phone screen');
+  }
   await page.click('button[type=submit]');
   // browser validation blocks submit: still on form
   assert.match(page.url(), /\/log\/equipment$/);

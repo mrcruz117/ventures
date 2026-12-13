@@ -1,0 +1,3 @@
+The kitchen phone: cooks tap what they're checking, and a cooling batch shows exactly when the next temperature is due.
+Logging a cooler at 45°F: it's flagged against the FDA limit right away and can't be saved without saying what was done about it.
+The owner's inspection report: every reading, who took it, and what was fixed, ready to print or hand to the inspector.
