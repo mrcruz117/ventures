@@ -409,9 +409,9 @@ export function factFindings(facts) {
   if (!facts.media.length) for (const c of ['1.2.1', '1.2.2', '1.2.3', '1.2.4', '1.2.5']) out.push(f(c, 'na', 'No audio or video on any page tested.'));
   else for (const m of facts.media) {
     if (m.embed) out.push(f('1.2.2', 'review', `An embedded video player${m.host ? ` (${m.host})` : ''} is present. Captions live in the player, not the page; check they are available and accurate.`));
-    else out.push(f('1.2.2', m.captions ? 'review' : 'fail', m.captions ? `A ${m.tag} element has a captions track; check the captions are accurate.` : `A ${m.tag} element has no captions or subtitles track.`));
-    out.push(f('1.2.5', 'review', `${m.embed ? 'An embedded video' : `A ${m.tag} element`} is present; check whether it needs audio description.`));
-    if (m.autoplay) out.push(f('1.4.2', 'review', `${m.embed ? 'An embedded video' : `A ${m.tag} element`} plays automatically; check it can be paused or muted and stops within 3 seconds.`));
+    else out.push(f('1.2.2', m.captions ? 'review' : 'fail', m.captions ? `${m.tag === 'audio' ? 'An' : 'A'} ${m.tag} element has a captions track; check the captions are accurate.` : `${m.tag === 'audio' ? 'An' : 'A'} ${m.tag} element has no captions or subtitles track.`));
+    out.push(f('1.2.5', 'review', `${m.embed ? 'An embedded video' : `${m.tag === 'audio' ? 'An' : 'A'} ${m.tag} element`} is present; check whether it needs audio description.`));
+    if (m.autoplay) out.push(f('1.4.2', 'review', `${m.embed ? 'An embedded video' : `${m.tag === 'audio' ? 'An' : 'A'} ${m.tag} element`} plays automatically; check it can be paused or muted and stops within 3 seconds.`));
   }
   if (!facts.media.some((m) => m.autoplay)) out.push(f('1.4.2', 'na', 'Nothing plays sound automatically on any page tested.'));
   if (facts.anim) out.push(f('2.2.2', 'review', `${facts.anim} animation(s) loop forever; check users can pause them if they last more than 5 seconds.`));

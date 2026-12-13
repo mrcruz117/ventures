@@ -1,5 +1,5 @@
 import { createRequire } from 'node:module';
-import { mkdirSync, readdirSync, rmSync } from 'node:fs';
+import { mkdirSync, readdirSync, rmSync, readFileSync } from 'node:fs';
 import { CRITERIA } from './wcag.js';
 import { HELPERS } from './inpage.js';
 import { axeCheck, keyboardCheck, bypassCheck, reflowCheck, textSpacingCheck, orientationCheck, pageFacts, factFindings, siteFindings, shortcutCheck } from './checks.js';
@@ -8,23 +8,24 @@ import { motionCheck } from './motion.js';
 import { nonTextContrastCheck, labelInNameCheck, gestureCheck, hoverCheck, flashFinding } from './more.js';
 
 const require = createRequire(import.meta.url);
+const PKG = (name) => { try { return JSON.parse(readFileSync(require.resolve(`${name}/package.json`), 'utf8')); } catch { return {}; } };
 
 export const METHOD = {
   '1.1.1': 'axe-core image and control-name rules on every page',
   '1.3.1': 'axe-core structure rules (labels, lists, tables, landmarks)',
-  '1.3.4': 'Rendered each page in portrait and landscape and compared the content shown',
+  '1.3.4': 'Rendered each page in portrait and landscape; compared the content shown and checked for CSS rotation or rotate-your-device prompts',
   '1.3.5': 'Checked personal-information fields for autocomplete purpose',
   '1.4.3': 'axe-core contrast calculation on all visible text',
   '1.4.4': 'Rendered at the equivalent of 200% zoom and looked for clipped or off-screen content',
-  '1.4.10': 'Rendered at 320 CSS px wide (400% zoom) and found every element causing sideways scrolling',
+  '1.4.10': 'Rendered at 320 CSS px wide (400% zoom) and found every element causing sideways scrolling or cut off by hidden overflow',
   '1.4.12': 'Applied the WCAG text-spacing overrides and looked for clipped text',
   '2.1.1': 'Tabbed through each page and tried to reach every clickable element by keyboard',
   '2.1.2': 'Tabbed through each page watching for focus that cycles without escaping',
   '2.1.4': 'Pressed single letter keys with no modifier and watched for actions',
-  '2.4.1': 'Looked for a skip link and activated it to confirm it moves focus',
+  '2.4.1': 'Looked for a skip link and activated it to confirm it moves focus; otherwise checked for a main landmark or headings (ARIA11, H69)',
   '2.4.2': 'axe-core document-title rule',
   '2.4.3': 'Compared the keyboard focus order with the visual layout, and opened each dialog by keyboard to check focus moves in, stays in, and returns on close',
-  '2.4.7': 'Compared every keyboard stop’s focused and unfocused styles',
+  '2.4.7': 'Screenshotted each keyboard stop focused and unfocused and compared the pixels (first 60 stops per page; styles compared after that)',
   '2.4.11': 'Checked whether each focused element is fully covered by other content',
   '2.5.8': 'axe-core target-size rule',
   '3.1.1': 'axe-core html-lang rules',
@@ -104,6 +105,7 @@ export async function audit(startUrl, { maxPages = 8, outDir = 'report', shots =
   for (const n of readdirSync(outDir)) if (/^shot-\d+-.*\.png$/.test(n)) rmSync(`${outDir}/${n}`);
   const { chromium } = require('playwright');
   const browser = await chromium.launch();
+  const browserVersion = browser.version();
   const context = await browser.newContext({ viewport, reducedMotion: 'no-preference', bypassCSP: true, acceptDownloads: false, ...(storageState ? { storageState } : {}) });
   await context.addInitScript({ content: HELPERS });
   await context.addInitScript({ content: "document.addEventListener('DOMContentLoaded',()=>{const s=document.createElement('style');s.textContent='html,body,*{scroll-behavior:auto!important}';document.head.appendChild(s)})" });
@@ -185,5 +187,6 @@ export async function audit(startUrl, { maxPages = 8, outDir = 'report', shots =
     const method = [METHOD[c.id], judgedHere ? judgedMethod : ''].filter(Boolean).join('; ');
     return { ...c, method, na: all.find((x) => x.c === c.id && x.outcome === 'na')?.what, ...verdict(all, c.id, pages.map((p) => p.url)) };
   });
-  return { startUrl, testedAt: new Date().toISOString(), pages: pages.map(({ url, title, ms }) => ({ url, title, ms })), criteria, findings: all };
+  const tools = { chromium: browserVersion, axe: PKG('axe-core').version, playwright: PKG('playwright').version, engine: JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version, judged: !!judge };
+  return { startUrl, testedAt: new Date().toISOString(), tools, pages: pages.map(({ url, title, ms }) => ({ url, title, ms })), criteria, findings: all };
 }

@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Accessibility report: Ledgerly (demo app)</title>
+<title>Accessibility report: Ledgerly</title>
 <style>
-:root{--ink:#16181d;--ink2:#4a505c;--ink3:#6b7280;--line:#e3e1dc;--bg:#fbfaf7;--card:#fff;--bad:#b42318;--bad-bg:#fdecea;--warn:#a15c00;--warn-bg:#fff4e0;--ok:#1d7a46;--ok-bg:#e6f4ec;--ask:#3d4ab8;--ask-bg:#ebedfb;--na:#8a8f98;--na-bg:#f0f0ee;--accent:#1f3a8a}
+:root{--ink:#16181d;--ink2:#4a505c;--ink3:#5b6170;--line:#e3e1dc;--bg:#fbfaf7;--card:#fff;--bad:#b42318;--bad-bg:#fdecea;--warn:#a15c00;--warn-bg:#fff4e0;--ok:#1d7a46;--ok-bg:#e6f4ec;--ask:#3d4ab8;--ask-bg:#ebedfb;--na:#6f747d;--na-bg:#f0f0ee;--accent:#1f3a8a}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 ui-sans-serif,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
@@ -54,6 +54,7 @@ table.acr{width:100%;border-collapse:collapse;background:var(--card);border:1px 
 .acr td:nth-child(2){width:150px}
 .cid{font-variant-numeric:tabular-nums;color:var(--ink3);font-weight:500;margin-right:4px}
 .lvl{font-weight:400;color:var(--ink3);font-size:13px;white-space:nowrap}
+.ai{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--ask);background:var(--ask-bg);padding:1px 6px;border-radius:4px;margin-left:4px}
 .how{font-size:12.5px;color:var(--ink3);margin-top:6px}
 .pill{display:inline-block;font-size:13px;font-weight:600;padding:3px 9px;border-radius:999px;white-space:nowrap}
 .pill.bad{background:var(--bad-bg);color:var(--bad)}.pill.warn{background:var(--warn-bg);color:var(--warn)}.pill.ok{background:var(--ok-bg);color:var(--ok)}.pill.ask{background:var(--ask-bg);color:var(--ask)}.pill.na{background:var(--na-bg);color:#5d626b}
@@ -61,6 +62,14 @@ table.acr{width:100%;border-collapse:collapse;background:var(--card);border:1px 
 .confirm li{break-inside:avoid;margin:0 0 6px}
 .scope{font-size:14px;color:var(--ink2)}
 .scope li{margin:0 0 4px;word-break:break-all}
+
+.dgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.dcol{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;font-size:15px}
+.dcol b{font-size:28px;display:block;line-height:1.1}
+.dcol.new{border-top:4px solid var(--bad)}.dcol.new b{color:var(--bad)}
+.dcol.gone{border-top:4px solid var(--ok)}.dcol.gone b{color:var(--ok)}
+.dcol ul{margin:8px 0 0;padding-left:18px;font-size:14px}
+@media (max-width:700px){.dgrid{grid-template-columns:1fr}}
 footer{border-top:1px solid var(--line);padding:24px 0 48px;font-size:13px;color:var(--ink3)}
 @media (max-width:700px){
   .summary{grid-template-columns:repeat(2,1fr)}
@@ -80,40 +89,63 @@ footer{border-top:1px solid var(--line);padding:24px 0 48px;font-size:13px;color
   details{display:block}details>*{display:block}
   a{color:inherit;text-decoration:none}
 }
+.info dl{display:grid;gap:0;margin:20px 0 0;border:1px solid var(--line);border-radius:10px;background:var(--card);overflow:hidden}
+.info dl>div{display:grid;grid-template-columns:minmax(140px,220px) 1fr;gap:12px;padding:10px 14px;border-top:1px solid var(--line)}
+.info dl>div:first-child{border-top:0}
+.info dt{font-weight:600;font-size:14px}
+.info dd{margin:0;font-size:14px;color:var(--ink2)}
+.info ul{margin:0;padding-left:18px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.acr+.acr{margin-top:28px}
+@media (max-width:600px){.info dl>div{grid-template-columns:1fr;gap:2px}}
 </style>
 </head>
 <body>
 <header class="top">
   <div class="wrap">
     <p class="kicker">WCAG 2.2 Level A &amp; AA · Accessibility Conformance Report (draft)</p>
-    <h1>Ledgerly (demo app)</h1>
-    <p class="sub">Tested December 13, 2026 · 4 pages · 55 success criteria</p>
+    <h1>Ledgerly</h1>
+    <p class="sub">Tested December 13, 2026 · 5 pages · 55 success criteria</p>
   </div>
 </header>
 <main class="wrap">
+  <section aria-labelledby="info-h" class="info">
+    <h2 id="info-h" class="vh">Report information</h2>
+    <dl>
+      <div><dt>Name of product / version</dt><dd>Ledgerly web app, December 2026</dd></div>
+      <div><dt>Report date</dt><dd>December 13, 2026</dd></div>
+      <div><dt>Product description</dt><dd>Online invoicing for small businesses</dd></div>
+      <div><dt>Contact information</dt><dd>accessibility@ledgerly.example</dd></div>
+      <div><dt>Evaluation methods used</dt><dd><ul><li>Automated testing in Chromium 157.0.8103.78 driven by Playwright 1.63.0</li><li>axe-core 4.14.1 rule engine</li><li>Scripted keyboard operation (tab order, focus visibility, traps, dialogs and disclosures), viewport and zoom changes, text-spacing overrides, pointer hover, and timed screenshots for flashing and motion</li><li>No assistive technology (screen reader, voice control) was used; rows marked “To confirm” need manual testing</li></ul></dd></div>
+      <div><dt>Applicable standards</dt><dd>Web Content Accessibility Guidelines 2.2, Level A and Level AA. Success criterion 4.1.1 Parsing is obsolete and removed in WCAG 2.2, so it is not listed.</dd></div>
+      <div><dt>Notes</dt><dd>5 pages tested (listed under Scope). This is a draft: rows marked “To confirm” must be completed by a person before the report is final.</dd></div>
+    </dl>
+  </section>
   <div class="summary" role="list">
     <div class="stat bad" role="listitem"><b>12</b><span>criteria failing</span></div>
-    <div class="stat ok" role="listitem"><b>14</b><span>criteria passing</span></div>
-    <div class="stat ask" role="listitem"><b>21</b><span>need a person to confirm</span></div>
+    <div class="stat ok" role="listitem"><b>6</b><span>criteria passing</span></div>
+    <div class="stat ask" role="listitem"><b>29</b><span>need a person to confirm</span></div>
     <div class="stat na" role="listitem"><b>8</b><span>don’t apply</span></div>
   </div>
-  <div class="bar" aria-hidden="true"><span class="seg bad" style="flex:12" title="12"></span><span class="seg ok" style="flex:14" title="14"></span><span class="seg ask" style="flex:21" title="21"></span><span class="seg na" style="flex:8" title="8"></span></div>
+  <div class="bar" aria-hidden="true"><span class="seg bad" style="flex:12" title="12"></span><span class="seg ok" style="flex:6" title="6"></span><span class="seg ask" style="flex:29" title="29"></span><span class="seg na" style="flex:8" title="8"></span></div>
   <p class="barnote">16 distinct problems to fix, listed below in priority order. Level A problems come first.</p>
+
+  
 
   <section aria-labelledby="fix-h">
     <h2 id="fix-h">Fix these first</h2>
-    <p class="lede">Each problem was found by operating the site the way a keyboard or screen-reader user would, or by measuring the rendered page. Screenshots show the element as it looked during the test.</p>
+    <p class="lede">Each problem was found by operating the site with a keyboard and pointer, by measuring the rendered page, or by the axe-core rule engine. Screenshots show the element as it looked during the test.</p>
     <article class="issue" id="issue-1">
   <div class="issue-head">
     <span class="num">1</span>
     <div>
       <h3>Buttons have no name, so screen readers can’t say what they do.</h3>
-      <p class="meta"><a href="#c-4.1.2">4.1.2 Name, Role, Value</a> · Level A · 4 elements, on 4 pages</p>
+      <p class="meta"><a href="#c-4.1.2">4.1.2 Name, Role, Value</a> · Level A · 4 elements, on 5 pages</p>
     </div>
   </div>
   <p class="fix"><b>Fix</b> Put text inside the button, or add an aria-label that names its action.</p>
-  <details><summary>Where</summary><ul class="where"><li><code>.icon:nth-child(4)</code></li><li><code>.icon:nth-child(5)</code></li><li><code>button:nth-child(4)</code></li><li><code>button:nth-child(5)</code></li></ul><p class="pages">/index.html · /settings.html · /invoices.html · /customers.html</p></details>
-  <div class="shots"><figure><img src="shot-1-button-name.png" alt="Screenshot: Buttons must have discernible text" loading="lazy"><figcaption>Buttons must have discernible text</figcaption></figure><figure><img src="shot-2-button-name.png" alt="Screenshot: Buttons must have discernible text" loading="lazy"><figcaption>Buttons must have discernible text</figcaption></figure><figure><img src="shot-22-button-name.png" alt="Screenshot: Buttons must have discernible text" loading="lazy"><figcaption>Buttons must have discernible text</figcaption></figure></div>
+  <details><summary>Where</summary><ul class="where"><li><code>.icon:nth-child(4)</code></li><li><code>.icon:nth-child(5)</code></li><li><code>button:nth-child(4)</code></li><li><code>button:nth-child(5)</code></li></ul><p class="pages">/ · /settings.html · /index.html · /invoices.html · /customers.html</p></details>
+  <div class="shots"><figure><img src="shot-1-button-name.png" alt="Screenshot: Buttons must have discernible text" loading="lazy"><figcaption>Buttons must have discernible text</figcaption></figure><figure><img src="shot-2-button-name.png" alt="Screenshot: Buttons must have discernible text" loading="lazy"><figcaption>Buttons must have discernible text</figcaption></figure><figure><img src="shot-23-button-name.png" alt="Screenshot: Buttons must have discernible text" loading="lazy"><figcaption>Buttons must have discernible text</figcaption></figure></div>
 </article>
 <article class="issue" id="issue-2">
   <div class="issue-head">
@@ -144,11 +176,11 @@ footer{border-top:1px solid var(--line);padding:24px 0 48px;font-size:13px;color
     <span class="num">4</span>
     <div>
       <h3>Clickable elements can’t be reached with the keyboard.</h3>
-      <p class="meta"><a href="#c-2.1.1">2.1.1 Keyboard</a> · Level A · 6 elements, on 4 pages</p>
+      <p class="meta"><a href="#c-2.1.1">2.1.1 Keyboard</a> · Level A · 6 elements, on 5 pages</p>
     </div>
   </div>
   <p class="fix"><b>Fix</b> Use a real &lt;button&gt; or &lt;a href&gt;. If you must keep a div, add tabindex=&quot;0&quot;, a role, and handle Enter and Space.</p>
-  <details><summary>Each instance</summary><ul class="where"><li>Clickable div &quot;JD&quot; can't be reached with the keyboard.</li><li>Clickable div &quot;Dashboard&quot; can't be reached with the keyboard.</li><li>Clickable div &quot;Invoices&quot; can't be reached with the keyboard.</li><li>Clickable div &quot;Customers&quot; can't be reached with the keyboard.</li><li>Clickable div &quot;Settings&quot; can't be reached with the keyboard.</li><li>Clickable div &quot;Aging&quot; can't be reached with the keyboard.</li></ul><p class="pages">/index.html · /settings.html · /invoices.html · /customers.html</p></details>
+  <details><summary>Each instance</summary><ul class="where"><li>Clickable div &quot;JD&quot; can't be reached with the keyboard.</li><li>Clickable div &quot;Dashboard&quot; can't be reached with the keyboard.</li><li>Clickable div &quot;Invoices&quot; can't be reached with the keyboard.</li><li>Clickable div &quot;Customers&quot; can't be reached with the keyboard.</li><li>Clickable div &quot;Settings&quot; can't be reached with the keyboard.</li><li>Clickable div &quot;Aging&quot; can't be reached with the keyboard.</li></ul><p class="pages">/ · /settings.html · /index.html · /invoices.html · /customers.html</p></details>
   <div class="shots"><figure><img src="shot-10-kbd.png" alt="Screenshot: Clickable div &quot;JD&quot; can't be reached with the keyboard." loading="lazy"><figcaption>Clickable div &quot;JD&quot; can't be reached with the keyboard.</figcaption></figure><figure><img src="shot-11-kbd.png" alt="Screenshot: Clickable div &quot;Dashboard&quot; can't be reached with the keyboard." loading="lazy"><figcaption>Clickable div &quot;Dashboard&quot; can't be reached with the keyboard.</figcaption></figure><figure><img src="shot-12-kbd.png" alt="Screenshot: Clickable div &quot;Invoices&quot; can't be reached with the keyboard." loading="lazy"><figcaption>Clickable div &quot;Invoices&quot; can't be reached with the keyboard.</figcaption></figure></div>
 </article>
 <article class="issue" id="issue-5">
@@ -156,11 +188,11 @@ footer{border-top:1px solid var(--line);padding:24px 0 48px;font-size:13px;color
     <span class="num">5</span>
     <div>
       <h3>Fields are labelled only by placeholder text that disappears while typing.</h3>
-      <p class="meta"><a href="#c-3.3.2">3.3.2 Labels or Instructions</a> · Level A · 3 elements, on 4 pages</p>
+      <p class="meta"><a href="#c-3.3.2">3.3.2 Labels or Instructions</a> · Level A · 3 elements, on 5 pages</p>
     </div>
   </div>
   <p class="fix"><b>Fix</b> Add a visible &lt;label&gt; above the field. Placeholder text can stay as an example, but not as the only label.</p>
-  <details><summary>Each instance</summary><ul class="where"><li>The field showing &quot;Search invoices, customers…&quot; has no visible label, only placeholder text that disappears as soon as you type.</li><li>The field showing &quot;Your email&quot; has no visible label, only placeholder text that disappears as soon as you type.</li><li>The field showing &quot;Phone&quot; has no visible label, only placeholder text that disappears as soon as you type.</li></ul><p class="pages">/index.html · /settings.html · /invoices.html · /customers.html</p></details>
+  <details><summary>Each instance</summary><ul class="where"><li>The field showing &quot;Search invoices, customers…&quot; has no visible label, only placeholder text that disappears as soon as you type.</li><li>The field showing &quot;Your email&quot; has no visible label, only placeholder text that disappears as soon as you type.</li><li>The field showing &quot;Phone&quot; has no visible label, only placeholder text that disappears as soon as you type.</li></ul><p class="pages">/ · /settings.html · /index.html · /invoices.html · /customers.html</p></details>
   
 </article>
 <article class="issue" id="issue-6">
@@ -168,11 +200,11 @@ footer{border-top:1px solid var(--line);padding:24px 0 48px;font-size:13px;color
     <span class="num">6</span>
     <div>
       <h3>The page doesn’t declare its language, so screen readers may mispronounce everything.</h3>
-      <p class="meta"><a href="#c-3.1.1">3.1.1 Language of Page</a> · Level A · 1 element, on 4 pages</p>
+      <p class="meta"><a href="#c-3.1.1">3.1.1 Language of Page</a> · Level A · 1 element, on 5 pages</p>
     </div>
   </div>
   <p class="fix"><b>Fix</b> Add lang=&quot;en&quot; (or the page language) to the &lt;html&gt; element.</p>
-  <details><summary>Where</summary><ul class="where"><li><code>html</code></li></ul><p class="pages">/index.html · /settings.html · /invoices.html · /customers.html</p></details>
+  <details><summary>Where</summary><ul class="where"><li><code>html</code></li></ul><p class="pages">/ · /settings.html · /index.html · /invoices.html · /customers.html</p></details>
   <div class="shots"><figure><img src="shot-5-html-has-lang.png" alt="Screenshot: &lt;html&gt; element must have a lang attribute" loading="lazy"><figcaption>&lt;html&gt; element must have a lang attribute</figcaption></figure></div>
 </article>
 <article class="issue" id="issue-7">
@@ -180,11 +212,11 @@ footer{border-top:1px solid var(--line);padding:24px 0 48px;font-size:13px;color
     <span class="num">7</span>
     <div>
       <h3>Dialogs open without moving keyboard focus into them.</h3>
-      <p class="meta"><a href="#c-2.4.3">2.4.3 Focus Order</a> · Level A · 1 element, on 2 pages</p>
+      <p class="meta"><a href="#c-2.4.3">2.4.3 Focus Order</a> · Level A · 1 element, on 3 pages</p>
     </div>
   </div>
   <p class="fix"><b>Fix</b> When the dialog opens, move focus to its first field or its heading (with tabindex=&quot;-1&quot;). The native &lt;dialog&gt; element with showModal() does this for you.</p>
-  <details><summary>Where</summary><ul class="where"><li><code>#new-invoice</code></li></ul><p class="pages">/index.html · /invoices.html</p></details>
+  <details><summary>Where</summary><ul class="where"><li><code>#new-invoice</code></li></ul><p class="pages">/ · /index.html · /invoices.html</p></details>
   
 </article>
 <article class="issue" id="issue-8">
@@ -192,11 +224,11 @@ footer{border-top:1px solid var(--line);padding:24px 0 48px;font-size:13px;color
     <span class="num">8</span>
     <div>
       <h3>Dialogs aren’t announced as dialogs.</h3>
-      <p class="meta"><a href="#c-4.1.2">4.1.2 Name, Role, Value</a> · Level A · 1 element, on 2 pages</p>
+      <p class="meta"><a href="#c-4.1.2">4.1.2 Name, Role, Value</a> · Level A · 1 element, on 3 pages</p>
     </div>
   </div>
   <p class="fix"><b>Fix</b> Add role=&quot;dialog&quot; and aria-modal=&quot;true&quot; to the dialog container, or use the native &lt;dialog&gt; element.</p>
-  <details><summary>Where</summary><ul class="where"><li><code>#new-invoice</code></li></ul><p class="pages">/index.html · /invoices.html</p></details>
+  <details><summary>Where</summary><ul class="where"><li><code>#new-invoice</code></li></ul><p class="pages">/ · /index.html · /invoices.html</p></details>
   
 </article>
 <article class="issue" id="issue-9">
@@ -204,11 +236,11 @@ footer{border-top:1px solid var(--line);padding:24px 0 48px;font-size:13px;color
     <span class="num">9</span>
     <div>
       <h3>Keyboard focus is invisible on some elements.</h3>
-      <p class="meta"><a href="#c-2.4.7">2.4.7 Focus Visible</a> · Level AA · 11 elements, on 4 pages</p>
+      <p class="meta"><a href="#c-2.4.7">2.4.7 Focus Visible</a> · Level AA · 10 elements, on 5 pages</p>
     </div>
   </div>
   <p class="fix"><b>Fix</b> Add a visible :focus-visible style (for example outline: 3px solid on a colour with 3:1 contrast). Never set outline: none without a replacement.</p>
-  <details><summary>Each instance</summary><ul class="where"><li>No visible focus indicator on input &quot;Search invoices, customers…&quot;.</li><li>No visible focus indicator on button.</li><li>No visible focus indicator on button &quot;+ New invoice&quot;.</li><li>No visible focus indicator on a &quot;View all&quot;.</li><li>No visible focus indicator on input.</li><li>No visible focus indicator on input &quot;Your email&quot;.</li><li>No visible focus indicator on input &quot;Phone&quot;.</li><li>No visible focus indicator on select &quot;USD — US Dollar EUR — Euro&quot;.</li><li>No visible focus indicator on button &quot;Save changes&quot;.</li><li>No visible focus indicator on a &quot;Export CSV&quot;.</li></ul><p class="pages">/index.html · /settings.html · /invoices.html · /customers.html</p></details>
+  <details><summary>Each instance</summary><ul class="where"><li>No visible focus indicator on input &quot;Search invoices, customers…&quot;.</li><li>No visible focus indicator on button.</li><li>No visible focus indicator on button &quot;+ New invoice&quot;.</li><li>No visible focus indicator on a &quot;View all&quot;.</li><li>No visible focus indicator on input &quot;Your email&quot;.</li><li>No visible focus indicator on input &quot;Phone&quot;.</li><li>No visible focus indicator on select.</li><li>No visible focus indicator on button &quot;Save changes&quot;.</li><li>No visible focus indicator on a &quot;Export CSV&quot;.</li></ul><p class="pages">/ · /settings.html · /index.html · /invoices.html · /customers.html</p></details>
   <div class="shots"><figure><img src="shot-6-focus.png" alt="Screenshot: No visible focus indicator on input &quot;Search invoices, customers…&quot;." loading="lazy"><figcaption>No visible focus indicator on input &quot;Search invoices, customers…&quot;.</figcaption></figure><figure><img src="shot-7-focus.png" alt="Screenshot: No visible focus indicator on button." loading="lazy"><figcaption>No visible focus indicator on button.</figcaption></figure><figure><img src="shot-8-focus.png" alt="Screenshot: No visible focus indicator on button." loading="lazy"><figcaption>No visible focus indicator on button.</figcaption></figure></div>
 </article>
 <article class="issue" id="issue-10">
@@ -216,11 +248,11 @@ footer{border-top:1px solid var(--line);padding:24px 0 48px;font-size:13px;color
     <span class="num">10</span>
     <div>
       <h3>Text is too faint against its background.</h3>
-      <p class="meta"><a href="#c-1.4.3">1.4.3 Contrast (Minimum)</a> · Level AA · 9 elements, on 4 pages</p>
+      <p class="meta"><a href="#c-1.4.3">1.4.3 Contrast (Minimum)</a> · Level AA · 9 elements, on 5 pages</p>
     </div>
   </div>
   <p class="fix"><b>Fix</b> Currently 2.01:1, needs 4.5:1. Nearest passing colours: text #b0b7c3 → #71757d (4.62:1). Currently 2.42:1, needs 4.5:1. Nearest passing colours: text #9ca3af → #6d727a (4.63:1). Currently 4.46:1, needs 4.5:1. Nearest passing colours: background #6366f1 → #6164ec (4.62:1). Currently 2.53:1, needs 4.5:1. Nearest passing colours: text #9ca3af → #70757e (4.63:1).</p>
-  <details><summary>Where</summary><ul class="where"><li><code>.nav-label:nth-child(1)</code></li><li><code>.nav-label:nth-child(6)</code></li><li><code>p</code></li><li><code>#open-new</code></li><li><code>.card:nth-child(1) &gt; .k</code></li><li><code>.btn</code></li><li><code>a</code></li><li><code>th:nth-child(1)</code></li><li><code>th:nth-child(2)</code></li></ul><p class="pages">/index.html · /settings.html · /invoices.html · /customers.html</p></details>
+  <details><summary>Where</summary><ul class="where"><li><code>.nav-label:nth-child(1)</code></li><li><code>.nav-label:nth-child(6)</code></li><li><code>p</code></li><li><code>#open-new</code></li><li><code>.card:nth-child(1) &gt; .k</code></li><li><code>.btn</code></li><li><code>a</code></li><li><code>th:nth-child(1)</code></li><li><code>th:nth-child(2)</code></li></ul><p class="pages">/ · /settings.html · /index.html · /invoices.html · /customers.html</p></details>
   <div class="shots"><figure><img src="shot-3-color-contrast.png" alt="Screenshot: Elements must meet minimum color contrast ratio thresholds" loading="lazy"><figcaption>Elements must meet minimum color contrast ratio thresholds</figcaption></figure><figure><img src="shot-4-color-contrast.png" alt="Screenshot: Elements must meet minimum color contrast ratio thresholds" loading="lazy"><figcaption>Elements must meet minimum color contrast ratio thresholds</figcaption></figure></div>
 </article>
 <article class="issue" id="issue-11">
@@ -228,11 +260,11 @@ footer{border-top:1px solid var(--line);padding:24px 0 48px;font-size:13px;color
     <span class="num">11</span>
     <div>
       <h3>At 320px wide (400% zoom) content runs off screen and forces sideways scrolling.</h3>
-      <p class="meta"><a href="#c-1.4.10">1.4.10 Reflow</a> · Level AA · 7 elements, on 4 pages</p>
+      <p class="meta"><a href="#c-1.4.10">1.4.10 Reflow</a> · Level AA · 7 elements, on 5 pages</p>
     </div>
   </div>
   <p class="fix"><b>Fix</b> Replace fixed widths with max-width: 100% and let the layout stack into one column below 640px.</p>
-  <details><summary>Each instance</summary><ul class="where"><li>At 320px wide (400% zoom) this content runs 33px off screen, forcing sideways scrolling.</li><li>At 320px wide (400% zoom) this content runs 39px off screen, forcing sideways scrolling.</li><li>At 320px wide (400% zoom) this content runs 115px off screen, forcing sideways scrolling.</li><li>At 320px wide (400% zoom) this content runs 107px off screen, forcing sideways scrolling.</li><li>At 320px wide (400% zoom) this content runs 31px off screen, forcing sideways scrolling.</li><li>At 320px wide (400% zoom) this content runs 26px off screen, forcing sideways scrolling.</li><li>At 320px wide (400% zoom) this content runs 32px off screen, forcing sideways scrolling.</li><li>At 320px wide (400% zoom) this content runs 109px off screen, forcing sideways scrolling.</li><li>At 320px wide (400% zoom) this content runs 49px off screen, forcing sideways scrolling.</li><li>At 320px wide (400% zoom) this content runs 60px off screen, forcing sideways scrolling.</li></ul><p class="pages">/index.html · /settings.html · /invoices.html · /customers.html</p></details>
+  <details><summary>Each instance</summary><ul class="where"><li>At 320px wide (400% zoom) this content runs 33px off screen, forcing sideways scrolling.</li><li>At 320px wide (400% zoom) this content runs 39px off screen, forcing sideways scrolling.</li><li>At 320px wide (400% zoom) this content runs 115px off screen, forcing sideways scrolling.</li><li>At 320px wide (400% zoom) this content runs 107px off screen, forcing sideways scrolling.</li><li>At 320px wide (400% zoom) this content runs 31px off screen, forcing sideways scrolling.</li><li>At 320px wide (400% zoom) this content runs 26px off screen, forcing sideways scrolling.</li><li>At 320px wide (400% zoom) this content runs 32px off screen, forcing sideways scrolling.</li><li>At 320px wide (400% zoom) this content runs 109px off screen, forcing sideways scrolling.</li><li>At 320px wide (400% zoom) this content runs 49px off screen, forcing sideways scrolling.</li><li>At 320px wide (400% zoom) this content runs 60px off screen, forcing sideways scrolling.</li></ul><p class="pages">/ · /settings.html · /index.html · /invoices.html · /customers.html</p></details>
   <div class="shots"><figure><img src="shot-16-reflow.png" alt="Screenshot: At 320px wide (400% zoom) this content runs 33px off screen, forcing sideways scrolling." loading="lazy"><figcaption>At 320px wide (400% zoom) this content runs 33px off screen, forcing sideways scrolling.</figcaption></figure><figure><img src="shot-20-reflow.png" alt="Screenshot: At 320px wide (400% zoom) this content runs 33px off screen, forcing sideways scrolling." loading="lazy"><figcaption>At 320px wide (400% zoom) this content runs 33px off screen, forcing sideways scrolling.</figcaption></figure><figure><img src="shot-21-reflow.png" alt="Screenshot: At 320px wide (400% zoom) this content runs 33px off screen, forcing sideways scrolling." loading="lazy"><figcaption>At 320px wide (400% zoom) this content runs 33px off screen, forcing sideways scrolling.</figcaption></figure></div>
 </article>
 <article class="issue" id="issue-12">
@@ -240,11 +272,11 @@ footer{border-top:1px solid var(--line);padding:24px 0 48px;font-size:13px;color
     <span class="num">12</span>
     <div>
       <h3>Form field boundaries are too faint to see (below 3:1 against the page).</h3>
-      <p class="meta"><a href="#c-1.4.11">1.4.11 Non-text Contrast</a> · Level AA · 5 elements, on 4 pages</p>
+      <p class="meta"><a href="#c-1.4.11">1.4.11 Non-text Contrast</a> · Level AA · 5 elements, on 5 pages</p>
     </div>
   </div>
   <p class="fix"><b>Fix</b> Give form fields a border with at least 3:1 contrast against the page, for example #767676 on white.</p>
-  <details><summary>Each instance</summary><ul class="where"><li>The &quot;Search invoices, customers…&quot; input field’s boundary is hard to see (border #eef0f3 on #ffffff is 1.14:1; needs 3:1).</li><li>The input field’s boundary is hard to see (border #eef0f3 on #ffffff is 1.14:1; needs 3:1).</li><li>The &quot;Your email&quot; input field’s boundary is hard to see (border #eef0f3 on #ffffff is 1.14:1; needs 3:1).</li><li>The &quot;Phone&quot; input field’s boundary is hard to see (border #eef0f3 on #ffffff is 1.14:1; needs 3:1).</li><li>The &quot;USD — US Dollar EUR — Euro&quot; select field’s boundary is hard to see (border #eef0f3 on #ffffff is 1.14:1; needs 3:1).</li></ul><p class="pages">/index.html · /settings.html · /invoices.html · /customers.html</p></details>
+  <details><summary>Each instance</summary><ul class="where"><li>The &quot;Search invoices, customers…&quot; input field’s boundary is hard to see (border #eef0f3 on #ffffff is 1.14:1; needs 3:1).</li><li>The input field’s boundary is hard to see (border #eef0f3 on #ffffff is 1.14:1; needs 3:1).</li><li>The &quot;Your email&quot; input field’s boundary is hard to see (border #eef0f3 on #ffffff is 1.14:1; needs 3:1).</li><li>The &quot;Phone&quot; input field’s boundary is hard to see (border #eef0f3 on #ffffff is 1.14:1; needs 3:1).</li><li>The select field’s boundary is hard to see (border #eef0f3 on #ffffff is 1.14:1; needs 3:1).</li></ul><p class="pages">/ · /settings.html · /index.html · /invoices.html · /customers.html</p></details>
   
 </article>
 <article class="issue" id="issue-13">
@@ -252,11 +284,11 @@ footer{border-top:1px solid var(--line);padding:24px 0 48px;font-size:13px;color
     <span class="num">13</span>
     <div>
       <h3>Personal-information fields don’t declare their purpose, so browsers and assistive tech can’t fill them in.</h3>
-      <p class="meta"><a href="#c-1.3.5">1.3.5 Identify Input Purpose</a> · Level AA · 3 elements, on 3 pages</p>
+      <p class="meta"><a href="#c-1.3.5">1.3.5 Identify Input Purpose</a> · Level AA · 3 elements, on 4 pages</p>
     </div>
   </div>
   <p class="fix"><b>Fix</b> Add autocomplete tokens (name, email, tel, street-address…) to fields that ask for the user’s own details.</p>
-  <details><summary>Each instance</summary><ul class="where"><li>The &quot;Billing email&quot; field doesn’t say what it collects (no autocomplete attribute), so browsers and assistive tech can’t fill it in.</li><li>The &quot;Your email&quot; field doesn’t say what it collects (no autocomplete attribute), so browsers and assistive tech can’t fill it in.</li><li>The &quot;Phone&quot; field doesn’t say what it collects (no autocomplete attribute), so browsers and assistive tech can’t fill it in.</li></ul><p class="pages">/index.html · /settings.html · /invoices.html</p></details>
+  <details><summary>Each instance</summary><ul class="where"><li>The &quot;Billing email&quot; field doesn’t say what it collects (no autocomplete attribute), so browsers and assistive tech can’t fill it in.</li><li>The &quot;Your email&quot; field doesn’t say what it collects (no autocomplete attribute), so browsers and assistive tech can’t fill it in.</li><li>The &quot;Phone&quot; field doesn’t say what it collects (no autocomplete attribute), so browsers and assistive tech can’t fill it in.</li></ul><p class="pages">/ · /settings.html · /index.html · /invoices.html</p></details>
   
 </article>
 <article class="issue" id="issue-14">
@@ -264,11 +296,11 @@ footer{border-top:1px solid var(--line);padding:24px 0 48px;font-size:13px;color
     <span class="num">14</span>
     <div>
       <h3>Notifications aren’t announced to screen readers.</h3>
-      <p class="meta"><a href="#c-4.1.3">4.1.3 Status Messages</a> · Level AA · 1 element, on 4 pages</p>
+      <p class="meta"><a href="#c-4.1.3">4.1.3 Status Messages</a> · Level AA · 1 element, on 5 pages</p>
     </div>
   </div>
   <p class="fix"><b>Fix</b> Give the toast container role=&quot;status&quot; (or aria-live=&quot;polite&quot;) and keep it in the page, so its text is announced when it changes.</p>
-  <details><summary>Each instance</summary><ul class="where"><li>The notification &quot;Invoice saved&quot; isn’t in a live region, so screen readers won’t announce it when it appears.</li></ul><p class="pages">/index.html · /settings.html · /invoices.html · /customers.html</p></details>
+  <details><summary>Each instance</summary><ul class="where"><li>The notification &quot;Invoice saved&quot; isn’t in a live region, so screen readers won’t announce it when it appears.</li></ul><p class="pages">/ · /settings.html · /index.html · /invoices.html · /customers.html</p></details>
   
 </article>
 <article class="issue" id="issue-15">
@@ -276,11 +308,11 @@ footer{border-top:1px solid var(--line);padding:24px 0 48px;font-size:13px;color
     <span class="num">15</span>
     <div>
       <h3>At 200% zoom, content is cut off or needs sideways scrolling.</h3>
-      <p class="meta"><a href="#c-1.4.4">1.4.4 Resize Text</a> · Level AA · 1 element</p>
+      <p class="meta"><a href="#c-1.4.4">1.4.4 Resize Text</a> · Level AA · 1 element, on 2 pages</p>
     </div>
   </div>
   <p class="fix"><b>Fix</b> Use rem units and flexible containers so text can grow to 200% without being cut off.</p>
-  <details><summary>Where</summary><ul class="where"><li><code>div:nth-of-type(2) &gt; main &gt; div:nth-of-type(2) &gt; div:nth-of-type(3) &gt; div:nth-of-type(1)</code></li></ul><p class="pages">/index.html</p></details>
+  <details><summary>Each instance</summary><ul class="where"><li>At 200% zoom, content is cut off or needs sideways scrolling.</li></ul><p class="pages">/ · /index.html</p></details>
   
 </article>
 <article class="issue" id="issue-16">
@@ -288,11 +320,11 @@ footer{border-top:1px solid var(--line);padding:24px 0 48px;font-size:13px;color
     <span class="num">16</span>
     <div>
       <h3>Pinch-zoom is disabled.</h3>
-      <p class="meta"><a href="#c-1.4.4">1.4.4 Resize Text</a> · Level AA · 1 element, on 4 pages</p>
+      <p class="meta"><a href="#c-1.4.4">1.4.4 Resize Text</a> · Level AA · 1 element, on 5 pages</p>
     </div>
   </div>
   <p class="fix"><b>Fix</b> Remove user-scalable=no and maximum-scale from the viewport meta tag.</p>
-  <details><summary>Where</summary><ul class="where"><li><code>meta[name=&quot;viewport&quot;]</code></li></ul><p class="pages">/index.html · /settings.html · /invoices.html · /customers.html</p></details>
+  <details><summary>Where</summary><ul class="where"><li><code>meta[name=&quot;viewport&quot;]</code></li></ul><p class="pages">/ · /settings.html · /index.html · /invoices.html · /customers.html</p></details>
   
 </article>
   </section>
@@ -301,7 +333,7 @@ footer{border-top:1px solid var(--line);padding:24px 0 48px;font-size:13px;color
     <h2 id="acr-h">Conformance table</h2>
     <p class="lede">Laid out like the WCAG section of a VPAT® 2.5 Accessibility Conformance Report. “To confirm” rows need a human judgement before this becomes a final ACR.</p>
     <table class="acr">
-      <caption>WCAG 2.2 Level A and AA success criteria</caption>
+      <caption>Table 1: Success Criteria, Level A</caption>
       <thead><tr><th scope="col">Criteria</th><th scope="col">Conformance level</th><th scope="col">Remarks and explanations</th></tr></thead>
       <tbody>
 <tr id="c-1.1.1" class="ask">
@@ -312,32 +344,22 @@ footer{border-top:1px solid var(--line);padding:24px 0 48px;font-size:13px;color
 <tr id="c-1.2.1" class="na">
   <th scope="row"><span class="cid">1.2.1</span> Audio-only and Video-only (Prerecorded) <span class="lvl">(Level A)</span></th>
   <td><span class="pill na">Not Applicable</span></td>
-  <td>The site has no content this criterion applies to.<div class="how"></div></td>
+  <td>No audio or video on any page tested.<div class="how"></div></td>
 </tr>
 <tr id="c-1.2.2" class="na">
   <th scope="row"><span class="cid">1.2.2</span> Captions (Prerecorded) <span class="lvl">(Level A)</span></th>
   <td><span class="pill na">Not Applicable</span></td>
-  <td>The site has no content this criterion applies to.<div class="how"></div></td>
+  <td>No audio or video on any page tested.<div class="how"></div></td>
 </tr>
 <tr id="c-1.2.3" class="na">
   <th scope="row"><span class="cid">1.2.3</span> Audio Description or Media Alternative (Prerecorded) <span class="lvl">(Level A)</span></th>
   <td><span class="pill na">Not Applicable</span></td>
-  <td>The site has no content this criterion applies to.<div class="how"></div></td>
+  <td>No audio or video on any page tested.<div class="how"></div></td>
 </tr>
-<tr id="c-1.2.4" class="na">
-  <th scope="row"><span class="cid">1.2.4</span> Captions (Live) <span class="lvl">(Level AA)</span></th>
-  <td><span class="pill na">Not Applicable</span></td>
-  <td>The site has no content this criterion applies to.<div class="how"></div></td>
-</tr>
-<tr id="c-1.2.5" class="na">
-  <th scope="row"><span class="cid">1.2.5</span> Audio Description (Prerecorded) <span class="lvl">(Level AA)</span></th>
-  <td><span class="pill na">Not Applicable</span></td>
-  <td>The site has no content this criterion applies to.<div class="how"></div></td>
-</tr>
-<tr id="c-1.3.1" class="ok">
+<tr id="c-1.3.1" class="ask">
   <th scope="row"><span class="cid">1.3.1</span> Info and Relationships <span class="lvl">(Level A)</span></th>
-  <td><span class="pill ok">Supports</span></td>
-  <td>aria-hidden=&quot;true&quot; must not be present on the document body<div class="how">axe-core structure rules (labels, lists, tables, landmarks)</div></td>
+  <td><span class="pill ask">To confirm</span></td>
+  <td>No failures found. Automated checks can’t prove this criterion is met; a person should confirm.<div class="how">axe-core structure rules (labels, lists, tables, landmarks)</div></td>
 </tr>
 <tr id="c-1.3.2" class="ask">
   <th scope="row"><span class="cid">1.3.2</span> Meaningful Sequence <span class="lvl">(Level A)</span></th>
@@ -349,16 +371,6 @@ footer{border-top:1px solid var(--line);padding:24px 0 48px;font-size:13px;color
   <td><span class="pill ask">To confirm</span></td>
   <td>Needs a person: this criterion depends on meaning or intent that can’t be judged automatically yet.<div class="how"></div></td>
 </tr>
-<tr id="c-1.3.4" class="ok">
-  <th scope="row"><span class="cid">1.3.4</span> Orientation <span class="lvl">(Level AA)</span></th>
-  <td><span class="pill ok">Supports</span></td>
-  <td>Content is available in both portrait and landscape.<div class="how">Rendered each page in portrait and landscape and compared the content shown</div></td>
-</tr>
-<tr id="c-1.3.5" class="warn">
-  <th scope="row"><span class="cid">1.3.5</span> Identify Input Purpose <span class="lvl">(Level AA)</span></th>
-  <td><span class="pill warn">Partially Supports</span></td>
-  <td>The &quot;Billing email&quot; field doesn’t say what it collects (no autocomplete attribute), so browsers and assistive tech can’t fill it in. The &quot;Your email&quot; field doesn’t say what it collects (no autocomplete attribute), so browsers and assistive tech can’t fill it in. The &quot;Phone&quot; field doesn’t say what it collects (no autocomplete attribute), so browsers and assistive tech can’t fill it in. Found on 3 pages.<div class="how">Checked personal-information fields for autocomplete purpose</div></td>
-</tr>
 <tr id="c-1.4.1" class="ask">
   <th scope="row"><span class="cid">1.4.1</span> Use of Color <span class="lvl">(Level A)</span></th>
   <td><span class="pill ask">To confirm</span></td>
@@ -367,47 +379,12 @@ footer{border-top:1px solid var(--line);padding:24px 0 48px;font-size:13px;color
 <tr id="c-1.4.2" class="na">
   <th scope="row"><span class="cid">1.4.2</span> Audio Control <span class="lvl">(Level A)</span></th>
   <td><span class="pill na">Not Applicable</span></td>
-  <td>The site has no content this criterion applies to.<div class="how"></div></td>
+  <td>Nothing plays sound automatically on any page tested.<div class="how"></div></td>
 </tr>
-<tr id="c-1.4.3" class="bad">
-  <th scope="row"><span class="cid">1.4.3</span> Contrast (Minimum) <span class="lvl">(Level AA)</span></th>
-  <td><span class="pill bad">Does Not Support</span></td>
-  <td>Elements must meet minimum color contrast ratio thresholds Found on 4 pages.<div class="how">axe-core contrast calculation on all visible text</div></td>
-</tr>
-<tr id="c-1.4.4" class="bad">
-  <th scope="row"><span class="cid">1.4.4</span> Resize Text <span class="lvl">(Level AA)</span></th>
-  <td><span class="pill bad">Does Not Support</span></td>
-  <td>Zooming and scaling must not be disabled At 200% zoom, content is cut off or needs sideways scrolling. Found on 4 pages.<div class="how">Rendered at the equivalent of 200% zoom and looked for clipped or off-screen content</div></td>
-</tr>
-<tr id="c-1.4.5" class="ask">
-  <th scope="row"><span class="cid">1.4.5</span> Images of Text <span class="lvl">(Level AA)</span></th>
-  <td><span class="pill ask">To confirm</span></td>
-  <td>Needs a person: this criterion depends on meaning or intent that can’t be judged automatically yet.<div class="how"></div></td>
-</tr>
-<tr id="c-1.4.10" class="bad">
-  <th scope="row"><span class="cid">1.4.10</span> Reflow <span class="lvl">(Level AA)</span></th>
-  <td><span class="pill bad">Does Not Support</span></td>
-  <td>At 320px wide (400% zoom) this content runs 33px off screen, forcing sideways scrolling. At 320px wide (400% zoom) this content runs 39px off screen, forcing sideways scrolling. At 320px wide (400% zoom) this content runs 115px off screen, forcing sideways scrolling. Found on 4 pages.<div class="how">Rendered at 320 CSS px wide (400% zoom) and found every element causing sideways scrolling</div></td>
-</tr>
-<tr id="c-1.4.11" class="bad">
-  <th scope="row"><span class="cid">1.4.11</span> Non-text Contrast <span class="lvl">(Level AA)</span></th>
-  <td><span class="pill bad">Does Not Support</span></td>
-  <td>The &quot;Search invoices, customers…&quot; input field’s boundary is hard to see (border #eef0f3 on #ffffff is 1.14:1; needs 3:1). The input field’s boundary is hard to see (border #eef0f3 on #ffffff is 1.14:1; needs 3:1). The &quot;Your email&quot; input field’s boundary is hard to see (border #eef0f3 on #ffffff is 1.14:1; needs 3:1). Found on 4 pages.<div class="how">Measured the contrast of every form field’s border or fill against the page</div></td>
-</tr>
-<tr id="c-1.4.12" class="ok">
-  <th scope="row"><span class="cid">1.4.12</span> Text Spacing <span class="lvl">(Level AA)</span></th>
-  <td><span class="pill ok">Supports</span></td>
-  <td>With WCAG’s larger letter, word and line spacing applied, no text was cut off.<div class="how">Applied the WCAG text-spacing overrides and looked for clipped text</div></td>
-</tr>
-<tr id="c-1.4.13" class="na">
-  <th scope="row"><span class="cid">1.4.13</span> Content on Hover or Focus <span class="lvl">(Level AA)</span></th>
-  <td><span class="pill na">Not Applicable</span></td>
-  <td>The site has no content this criterion applies to.<div class="how">Hovered menus, tooltips and described controls, then pressed Escape and moved onto the revealed content</div></td>
-</tr>
-<tr id="c-2.1.1" class="bad">
+<tr id="c-2.1.1" class="warn">
   <th scope="row"><span class="cid">2.1.1</span> Keyboard <span class="lvl">(Level A)</span></th>
-  <td><span class="pill bad">Does Not Support</span></td>
-  <td>Clickable div &quot;JD&quot; can't be reached with the keyboard. Clickable div &quot;Dashboard&quot; can't be reached with the keyboard. Clickable div &quot;Invoices&quot; can't be reached with the keyboard. Found on 4 pages.<div class="how">Tabbed through each page and tried to reach every clickable element by keyboard</div></td>
+  <td><span class="pill warn">Partially Supports</span></td>
+  <td>Clickable div &quot;JD&quot; can't be reached with the keyboard. Clickable div &quot;Dashboard&quot; can't be reached with the keyboard. Clickable div &quot;Invoices&quot; can't be reached with the keyboard. Found on 5 pages.<div class="how">Tabbed through each page and tried to reach every clickable element by keyboard</div></td>
 </tr>
 <tr id="c-2.1.2" class="ask">
   <th scope="row"><span class="cid">2.1.2</span> No Keyboard Trap <span class="lvl">(Level A)</span></th>
@@ -417,72 +394,52 @@ footer{border-top:1px solid var(--line);padding:24px 0 48px;font-size:13px;color
 <tr id="c-2.1.4" class="ask">
   <th scope="row"><span class="cid">2.1.4</span> Character Key Shortcuts <span class="lvl">(Level A)</span></th>
   <td><span class="pill ask">To confirm</span></td>
-  <td>Pressing single letter keys changed the page; check any single-key shortcuts can be turned off or remapped.<div class="how">Pressed single letter keys with no modifier and watched for actions</div></td>
+  <td>No failures found: Single letter keys do nothing on their own. Automated checks can’t prove this criterion is met; a person should confirm.<div class="how">Pressed single letter keys with no modifier and watched for actions</div></td>
 </tr>
 <tr id="c-2.2.1" class="ask">
   <th scope="row"><span class="cid">2.2.1</span> Timing Adjustable <span class="lvl">(Level A)</span></th>
   <td><span class="pill ask">To confirm</span></td>
   <td>Needs a person: this criterion depends on meaning or intent that can’t be judged automatically yet.<div class="how"></div></td>
 </tr>
-<tr id="c-2.2.2" class="ok">
+<tr id="c-2.2.2" class="ask">
   <th scope="row"><span class="cid">2.2.2</span> Pause, Stop, Hide <span class="lvl">(Level A)</span></th>
-  <td><span class="pill ok">Supports</span></td>
-  <td>No endlessly looping animations or auto-playing media.<div class="how"></div></td>
+  <td><span class="pill ask">To confirm</span></td>
+  <td>No failures found: Nothing on screen changed on its own over 6 seconds. Automated checks can’t prove this criterion is met; a person should confirm.<div class="how">Watched the page for several seconds for content that moves or updates on its own</div></td>
 </tr>
-<tr id="c-2.3.1" class="ok">
+<tr id="c-2.3.1" class="ask">
   <th scope="row"><span class="cid">2.3.1</span> Three Flashes or Below Threshold <span class="lvl">(Level A)</span></th>
-  <td><span class="pill ok">Supports</span></td>
-  <td>No video, animation, canvas or animated images, so nothing can flash.<div class="how">Looked for video, animation, canvas and animated images that could flash</div></td>
+  <td><span class="pill ask">To confirm</span></td>
+  <td>No failures found: Nothing flashed during 1.2 seconds of observation. Automated checks can’t prove this criterion is met; a person should confirm.<div class="how">Took rapid screenshots for over a second and measured luminance flashes per screen area against the general flash threshold</div></td>
 </tr>
 <tr id="c-2.4.1" class="ask">
   <th scope="row"><span class="cid">2.4.1</span> Bypass Blocks <span class="lvl">(Level A)</span></th>
   <td><span class="pill ask">To confirm</span></td>
-  <td>No skip link; a main landmark exists, which helps screen reader users but not sighted keyboard users.<div class="how">Looked for a skip link and activated it to confirm it moves focus</div></td>
+  <td>No failures found: Few keyboard stops before the content; no repeated block to skip. Automated checks can’t prove this criterion is met; a person should confirm.<div class="how">Looked for a skip link and activated it to confirm it moves focus; otherwise checked for a main landmark or headings (ARIA11, H69)</div></td>
 </tr>
-<tr id="c-2.4.2" class="ok">
+<tr id="c-2.4.2" class="ask">
   <th scope="row"><span class="cid">2.4.2</span> Page Titled <span class="lvl">(Level A)</span></th>
-  <td><span class="pill ok">Supports</span></td>
-  <td>Documents must have &lt;title&gt; element to aid in navigation<div class="how">axe-core document-title rule</div></td>
+  <td><span class="pill ask">To confirm</span></td>
+  <td>No failures found. Automated checks can’t prove this criterion is met; a person should confirm.<div class="how">axe-core document-title rule</div></td>
 </tr>
 <tr id="c-2.4.3" class="warn">
   <th scope="row"><span class="cid">2.4.3</span> Focus Order <span class="lvl">(Level A)</span></th>
   <td><span class="pill warn">Partially Supports</span></td>
-  <td>Opening the &quot;+ New invoice&quot; dialog leaves keyboard focus behind it on the page, so keyboard and screen reader users don't know it opened. Found on 2 pages.<div class="how">Compared the keyboard focus order with the visual layout, and opened each dialog by keyboard to check focus moves in, stays in, and returns on close</div></td>
+  <td>Dialogs open without moving keyboard focus into them. Found on 3 pages.<div class="how">Compared the keyboard focus order with the visual layout, and opened each dialog by keyboard to check focus moves in, stays in, and returns on close</div></td>
 </tr>
-<tr id="c-2.4.4" class="ok">
+<tr id="c-2.4.4" class="ask">
   <th scope="row"><span class="cid">2.4.4</span> Link Purpose (In Context) <span class="lvl">(Level A)</span></th>
-  <td><span class="pill ok">Supports</span></td>
-  <td>Links must have discernible text<div class="how"></div></td>
-</tr>
-<tr id="c-2.4.5" class="ask">
-  <th scope="row"><span class="cid">2.4.5</span> Multiple Ways <span class="lvl">(Level AA)</span></th>
   <td><span class="pill ask">To confirm</span></td>
-  <td>Confirm there is more than one way to find each page (navigation, search or sitemap).<div class="how"></div></td>
+  <td>No failures found. Automated checks can’t prove this criterion is met; a person should confirm.<div class="how"></div></td>
 </tr>
-<tr id="c-2.4.6" class="ask">
-  <th scope="row"><span class="cid">2.4.6</span> Headings and Labels <span class="lvl">(Level AA)</span></th>
-  <td><span class="pill ask">To confirm</span></td>
-  <td>Needs a person: this criterion depends on meaning or intent that can’t be judged automatically yet.<div class="how"></div></td>
-</tr>
-<tr id="c-2.4.7" class="bad">
-  <th scope="row"><span class="cid">2.4.7</span> Focus Visible <span class="lvl">(Level AA)</span></th>
-  <td><span class="pill bad">Does Not Support</span></td>
-  <td>No visible focus indicator on input &quot;Search invoices, customers…&quot;. No visible focus indicator on button. No visible focus indicator on button &quot;+ New invoice&quot;. Found on 4 pages.<div class="how">Compared every keyboard stop’s focused and unfocused styles</div></td>
-</tr>
-<tr id="c-2.4.11" class="ok">
-  <th scope="row"><span class="cid">2.4.11</span> Focus Not Obscured (Minimum) <span class="lvl">(Level AA)</span></th>
-  <td><span class="pill ok">Supports</span></td>
-  <td>No focused element was fully covered by other content.<div class="how">Checked whether each focused element is fully covered by other content</div></td>
-</tr>
-<tr id="c-2.5.1" class="ok">
+<tr id="c-2.5.1" class="ask">
   <th scope="row"><span class="cid">2.5.1</span> Pointer Gestures <span class="lvl">(Level A)</span></th>
-  <td><span class="pill ok">Supports</span></td>
-  <td>No touch-gesture handlers found on page elements.<div class="how">Read the event listeners on every element looking for touch-gesture handlers</div></td>
+  <td><span class="pill ask">To confirm</span></td>
+  <td>No failures found: No element has its own touch-movement handlers. Automated checks can’t prove this criterion is met; a person should confirm.<div class="how">Read the event listeners on every element looking for touch-gesture handlers</div></td>
 </tr>
-<tr id="c-2.5.2" class="ok">
+<tr id="c-2.5.2" class="ask">
   <th scope="row"><span class="cid">2.5.2</span> Pointer Cancellation <span class="lvl">(Level A)</span></th>
-  <td><span class="pill ok">Supports</span></td>
-  <td>Controls use standard click activation, which fires on release and can be cancelled by moving away.<div class="how">Read the event listeners on every element looking for press-to-activate handlers</div></td>
+  <td><span class="pill ask">To confirm</span></td>
+  <td>No failures found: Controls act on click, which fires on release and can be cancelled by moving away. Automated checks can’t prove this criterion is met; a person should confirm.<div class="how">Read the event listeners on every element looking for press-to-activate handlers</div></td>
 </tr>
 <tr id="c-2.5.3" class="ok">
   <th scope="row"><span class="cid">2.5.3</span> Label in Name <span class="lvl">(Level A)</span></th>
@@ -494,25 +451,10 @@ footer{border-top:1px solid var(--line);padding:24px 0 48px;font-size:13px;color
   <td><span class="pill ask">To confirm</span></td>
   <td>Needs a person: this criterion depends on meaning or intent that can’t be judged automatically yet.<div class="how"></div></td>
 </tr>
-<tr id="c-2.5.7" class="ok">
-  <th scope="row"><span class="cid">2.5.7</span> Dragging Movements <span class="lvl">(Level AA)</span></th>
-  <td><span class="pill ok">Supports</span></td>
-  <td>No drag-only interactions found: no draggable elements or drag handlers on page elements.<div class="how">Read the event listeners on every element looking for drag handlers</div></td>
-</tr>
-<tr id="c-2.5.8" class="ok">
-  <th scope="row"><span class="cid">2.5.8</span> Target Size (Minimum) <span class="lvl">(Level AA)</span></th>
-  <td><span class="pill ok">Supports</span></td>
-  <td>All touch targets must be 24px large, or leave sufficient space<div class="how">axe-core target-size rule</div></td>
-</tr>
 <tr id="c-3.1.1" class="bad">
   <th scope="row"><span class="cid">3.1.1</span> Language of Page <span class="lvl">(Level A)</span></th>
   <td><span class="pill bad">Does Not Support</span></td>
-  <td>&lt;html&gt; element must have a lang attribute Found on 4 pages.<div class="how">axe-core html-lang rules</div></td>
-</tr>
-<tr id="c-3.1.2" class="ask">
-  <th scope="row"><span class="cid">3.1.2</span> Language of Parts <span class="lvl">(Level AA)</span></th>
-  <td><span class="pill ask">To confirm</span></td>
-  <td>Needs a person: this criterion depends on meaning or intent that can’t be judged automatically yet.<div class="how"></div></td>
+  <td>The page doesn’t declare its language, so screen readers may mispronounce everything. Found on 5 pages.<div class="how">axe-core html-lang rules</div></td>
 </tr>
 <tr id="c-3.2.1" class="ok">
   <th scope="row"><span class="cid">3.2.1</span> On Focus <span class="lvl">(Level A)</span></th>
@@ -521,6 +463,127 @@ footer{border-top:1px solid var(--line);padding:24px 0 48px;font-size:13px;color
 </tr>
 <tr id="c-3.2.2" class="ask">
   <th scope="row"><span class="cid">3.2.2</span> On Input <span class="lvl">(Level A)</span></th>
+  <td><span class="pill ask">To confirm</span></td>
+  <td>Forms are present; check that changing a field’s value doesn’t submit or navigate without warning.<div class="how"></div></td>
+</tr>
+<tr id="c-3.2.6" class="ask">
+  <th scope="row"><span class="cid">3.2.6</span> Consistent Help <span class="lvl">(Level A)</span></th>
+  <td><span class="pill ask">To confirm</span></td>
+  <td>Needs a person: this criterion depends on meaning or intent that can’t be judged automatically yet.<div class="how"></div></td>
+</tr>
+<tr id="c-3.3.1" class="ask">
+  <th scope="row"><span class="cid">3.3.1</span> Error Identification <span class="lvl">(Level A)</span></th>
+  <td><span class="pill ask">To confirm</span></td>
+  <td>Forms are present. The agent never submits forms, so error messages weren’t triggered; check errors are described in text.<div class="how"></div></td>
+</tr>
+<tr id="c-3.3.2" class="warn">
+  <th scope="row"><span class="cid">3.3.2</span> Labels or Instructions <span class="lvl">(Level A)</span></th>
+  <td><span class="pill warn">Partially Supports</span></td>
+  <td>The field showing &quot;Search invoices, customers…&quot; has no visible label, only placeholder text that disappears as soon as you type. The field showing &quot;Your email&quot; has no visible label, only placeholder text that disappears as soon as you type. The field showing &quot;Phone&quot; has no visible label, only placeholder text that disappears as soon as you type. Found on 5 pages.<div class="how">Looked for fields labelled only by placeholder text</div></td>
+</tr>
+<tr id="c-3.3.7" class="ask">
+  <th scope="row"><span class="cid">3.3.7</span> Redundant Entry <span class="lvl">(Level A)</span></th>
+  <td><span class="pill ask">To confirm</span></td>
+  <td>Forms are present; check multi-step processes don’t ask for the same information twice.<div class="how"></div></td>
+</tr>
+<tr id="c-4.1.2" class="warn">
+  <th scope="row"><span class="cid">4.1.2</span> Name, Role, Value <span class="lvl">(Level A)</span></th>
+  <td><span class="pill warn">Partially Supports</span></td>
+  <td>Buttons have no name, so screen readers can’t say what they do. Dialogs aren’t announced as dialogs. Form fields have no label. Found on 5 pages.<div class="how">axe-core name, role and value rules on all controls, plus opening each menu, disclosure and dialog by keyboard to check its state and role are announced</div></td>
+</tr>
+      </tbody>
+    </table>
+    <table class="acr">
+      <caption>Table 2: Success Criteria, Level AA</caption>
+      <thead><tr><th scope="col">Criteria</th><th scope="col">Conformance level</th><th scope="col">Remarks and explanations</th></tr></thead>
+      <tbody>
+<tr id="c-1.2.4" class="na">
+  <th scope="row"><span class="cid">1.2.4</span> Captions (Live) <span class="lvl">(Level AA)</span></th>
+  <td><span class="pill na">Not Applicable</span></td>
+  <td>No audio or video on any page tested.<div class="how"></div></td>
+</tr>
+<tr id="c-1.2.5" class="na">
+  <th scope="row"><span class="cid">1.2.5</span> Audio Description (Prerecorded) <span class="lvl">(Level AA)</span></th>
+  <td><span class="pill na">Not Applicable</span></td>
+  <td>No audio or video on any page tested.<div class="how"></div></td>
+</tr>
+<tr id="c-1.3.4" class="ok">
+  <th scope="row"><span class="cid">1.3.4</span> Orientation <span class="lvl">(Level AA)</span></th>
+  <td><span class="pill ok">Supports</span></td>
+  <td>Content is available in both portrait and landscape.<div class="how">Rendered each page in portrait and landscape; compared the content shown and checked for CSS rotation or rotate-your-device prompts</div></td>
+</tr>
+<tr id="c-1.3.5" class="warn">
+  <th scope="row"><span class="cid">1.3.5</span> Identify Input Purpose <span class="lvl">(Level AA)</span></th>
+  <td><span class="pill warn">Partially Supports</span></td>
+  <td>The &quot;Billing email&quot; field doesn’t say what it collects (no autocomplete attribute), so browsers and assistive tech can’t fill it in. The &quot;Your email&quot; field doesn’t say what it collects (no autocomplete attribute), so browsers and assistive tech can’t fill it in. The &quot;Phone&quot; field doesn’t say what it collects (no autocomplete attribute), so browsers and assistive tech can’t fill it in. Found on 4 pages.<div class="how">Checked personal-information fields for autocomplete purpose</div></td>
+</tr>
+<tr id="c-1.4.3" class="warn">
+  <th scope="row"><span class="cid">1.4.3</span> Contrast (Minimum) <span class="lvl">(Level AA)</span></th>
+  <td><span class="pill warn">Partially Supports</span></td>
+  <td>Text is too faint against its background. Found on 5 pages.<div class="how">axe-core contrast calculation on all visible text</div></td>
+</tr>
+<tr id="c-1.4.4" class="bad">
+  <th scope="row"><span class="cid">1.4.4</span> Resize Text <span class="lvl">(Level AA)</span></th>
+  <td><span class="pill bad">Does Not Support</span></td>
+  <td>Pinch-zoom is disabled. At 200% zoom, content is cut off or needs sideways scrolling. Found on 5 pages.<div class="how">Rendered at the equivalent of 200% zoom and looked for clipped or off-screen content</div></td>
+</tr>
+<tr id="c-1.4.5" class="ask">
+  <th scope="row"><span class="cid">1.4.5</span> Images of Text <span class="lvl">(Level AA)</span></th>
+  <td><span class="pill ask">To confirm</span></td>
+  <td>Needs a person: this criterion depends on meaning or intent that can’t be judged automatically yet.<div class="how"></div></td>
+</tr>
+<tr id="c-1.4.10" class="bad">
+  <th scope="row"><span class="cid">1.4.10</span> Reflow <span class="lvl">(Level AA)</span></th>
+  <td><span class="pill bad">Does Not Support</span></td>
+  <td>At 320px wide (400% zoom) this content runs 33px off screen, forcing sideways scrolling. At 320px wide (400% zoom) this content runs 39px off screen, forcing sideways scrolling. At 320px wide (400% zoom) this content runs 115px off screen, forcing sideways scrolling. Found on 5 pages.<div class="how">Rendered at 320 CSS px wide (400% zoom) and found every element causing sideways scrolling or cut off by hidden overflow</div></td>
+</tr>
+<tr id="c-1.4.11" class="warn">
+  <th scope="row"><span class="cid">1.4.11</span> Non-text Contrast <span class="lvl">(Level AA)</span></th>
+  <td><span class="pill warn">Partially Supports</span></td>
+  <td>The &quot;Search invoices, customers…&quot; input field’s boundary is hard to see (border #eef0f3 on #ffffff is 1.14:1; needs 3:1). The input field’s boundary is hard to see (border #eef0f3 on #ffffff is 1.14:1; needs 3:1). The &quot;Your email&quot; input field’s boundary is hard to see (border #eef0f3 on #ffffff is 1.14:1; needs 3:1). Found on 5 pages.<div class="how">Measured the contrast of every form field’s border or fill against the page</div></td>
+</tr>
+<tr id="c-1.4.12" class="ok">
+  <th scope="row"><span class="cid">1.4.12</span> Text Spacing <span class="lvl">(Level AA)</span></th>
+  <td><span class="pill ok">Supports</span></td>
+  <td>With WCAG’s larger letter, word and line spacing applied, no text was cut off.<div class="how">Applied the WCAG text-spacing overrides and looked for clipped text</div></td>
+</tr>
+<tr id="c-1.4.13" class="na">
+  <th scope="row"><span class="cid">1.4.13</span> Content on Hover or Focus <span class="lvl">(Level AA)</span></th>
+  <td><span class="pill na">Not Applicable</span></td>
+  <td>No content appeared on hover over menus, tooltips or described controls.<div class="how">Hovered menus, tooltips and described controls, then pressed Escape and moved onto the revealed content</div></td>
+</tr>
+<tr id="c-2.4.5" class="ask">
+  <th scope="row"><span class="cid">2.4.5</span> Multiple Ways <span class="lvl">(Level AA)</span></th>
+  <td><span class="pill ask">To confirm</span></td>
+  <td>Confirm there is more than one way to find each page (navigation, search or sitemap).<div class="how"></div></td>
+</tr>
+<tr id="c-2.4.6" class="ask">
+  <th scope="row"><span class="cid">2.4.6</span> Headings and Labels <span class="lvl">(Level AA)</span></th>
+  <td><span class="pill ask">To confirm</span></td>
+  <td>Needs a person: this criterion depends on meaning or intent that can’t be judged automatically yet.<div class="how"></div></td>
+</tr>
+<tr id="c-2.4.7" class="warn">
+  <th scope="row"><span class="cid">2.4.7</span> Focus Visible <span class="lvl">(Level AA)</span></th>
+  <td><span class="pill warn">Partially Supports</span></td>
+  <td>No visible focus indicator on input &quot;Search invoices, customers…&quot;. No visible focus indicator on button. No visible focus indicator on button &quot;+ New invoice&quot;. Found on 5 pages.<div class="how">Screenshotted each keyboard stop focused and unfocused and compared the pixels (first 60 stops per page; styles compared after that)</div></td>
+</tr>
+<tr id="c-2.4.11" class="ok">
+  <th scope="row"><span class="cid">2.4.11</span> Focus Not Obscured (Minimum) <span class="lvl">(Level AA)</span></th>
+  <td><span class="pill ok">Supports</span></td>
+  <td>No focused element was fully covered by other content.<div class="how">Checked whether each focused element is fully covered by other content</div></td>
+</tr>
+<tr id="c-2.5.7" class="ask">
+  <th scope="row"><span class="cid">2.5.7</span> Dragging Movements <span class="lvl">(Level AA)</span></th>
+  <td><span class="pill ask">To confirm</span></td>
+  <td>No failures found: No element has its own press-and-move handlers, so no drag-only interaction was found. Automated checks can’t prove this criterion is met; a person should confirm.<div class="how">Read the event listeners on every element looking for drag handlers</div></td>
+</tr>
+<tr id="c-2.5.8" class="ok">
+  <th scope="row"><span class="cid">2.5.8</span> Target Size (Minimum) <span class="lvl">(Level AA)</span></th>
+  <td><span class="pill ok">Supports</span></td>
+  <td>No failures found by the checks listed below.<div class="how">axe-core target-size rule</div></td>
+</tr>
+<tr id="c-3.1.2" class="ask">
+  <th scope="row"><span class="cid">3.1.2</span> Language of Parts <span class="lvl">(Level AA)</span></th>
   <td><span class="pill ask">To confirm</span></td>
   <td>Needs a person: this criterion depends on meaning or intent that can’t be judged automatically yet.<div class="how"></div></td>
 </tr>
@@ -534,50 +597,25 @@ footer{border-top:1px solid var(--line);padding:24px 0 48px;font-size:13px;color
   <td><span class="pill ask">To confirm</span></td>
   <td>Needs a person: this criterion depends on meaning or intent that can’t be judged automatically yet.<div class="how">Compared names of links to the same destination across pages</div></td>
 </tr>
-<tr id="c-3.2.6" class="ask">
-  <th scope="row"><span class="cid">3.2.6</span> Consistent Help <span class="lvl">(Level A)</span></th>
-  <td><span class="pill ask">To confirm</span></td>
-  <td>Needs a person: this criterion depends on meaning or intent that can’t be judged automatically yet.<div class="how"></div></td>
-</tr>
-<tr id="c-3.3.1" class="ask">
-  <th scope="row"><span class="cid">3.3.1</span> Error Identification <span class="lvl">(Level A)</span></th>
-  <td><span class="pill ask">To confirm</span></td>
-  <td>Needs a person: this criterion depends on meaning or intent that can’t be judged automatically yet.<div class="how"></div></td>
-</tr>
-<tr id="c-3.3.2" class="bad">
-  <th scope="row"><span class="cid">3.3.2</span> Labels or Instructions <span class="lvl">(Level A)</span></th>
-  <td><span class="pill bad">Does Not Support</span></td>
-  <td>The field showing &quot;Search invoices, customers…&quot; has no visible label, only placeholder text that disappears as soon as you type. The field showing &quot;Your email&quot; has no visible label, only placeholder text that disappears as soon as you type. The field showing &quot;Phone&quot; has no visible label, only placeholder text that disappears as soon as you type. Found on 4 pages.<div class="how">Looked for fields labelled only by placeholder text</div></td>
-</tr>
 <tr id="c-3.3.3" class="ask">
   <th scope="row"><span class="cid">3.3.3</span> Error Suggestion <span class="lvl">(Level AA)</span></th>
   <td><span class="pill ask">To confirm</span></td>
-  <td>Needs a person: this criterion depends on meaning or intent that can’t be judged automatically yet.<div class="how"></div></td>
+  <td>Forms are present; check that error messages suggest how to fix the input.<div class="how"></div></td>
 </tr>
 <tr id="c-3.3.4" class="ask">
   <th scope="row"><span class="cid">3.3.4</span> Error Prevention (Legal, Financial, Data) <span class="lvl">(Level AA)</span></th>
   <td><span class="pill ask">To confirm</span></td>
-  <td>Needs a person: this criterion depends on meaning or intent that can’t be judged automatically yet.<div class="how"></div></td>
-</tr>
-<tr id="c-3.3.7" class="ask">
-  <th scope="row"><span class="cid">3.3.7</span> Redundant Entry <span class="lvl">(Level A)</span></th>
-  <td><span class="pill ask">To confirm</span></td>
-  <td>Needs a person: this criterion depends on meaning or intent that can’t be judged automatically yet.<div class="how"></div></td>
+  <td>Forms are present; if any submit legal, financial or data-changing actions, check they can be reviewed, confirmed or reversed.<div class="how"></div></td>
 </tr>
 <tr id="c-3.3.8" class="na">
   <th scope="row"><span class="cid">3.3.8</span> Accessible Authentication (Minimum) <span class="lvl">(Level AA)</span></th>
   <td><span class="pill na">Not Applicable</span></td>
-  <td>The site has no content this criterion applies to.<div class="how"></div></td>
+  <td>No sign-in on any page tested.<div class="how"></div></td>
 </tr>
-<tr id="c-4.1.2" class="warn">
-  <th scope="row"><span class="cid">4.1.2</span> Name, Role, Value <span class="lvl">(Level A)</span></th>
-  <td><span class="pill warn">Partially Supports</span></td>
-  <td>Buttons must have discernible text The &quot;+ New invoice&quot; popup looks and behaves like a dialog but has no dialog role, so screen readers don't announce it. Form elements must have labels Found on 4 pages.<div class="how">axe-core name, role and value rules on all controls, plus opening each menu, disclosure and dialog by keyboard to check its state and role are announced</div></td>
-</tr>
-<tr id="c-4.1.3" class="bad">
+<tr id="c-4.1.3" class="warn">
   <th scope="row"><span class="cid">4.1.3</span> Status Messages <span class="lvl">(Level AA)</span></th>
-  <td><span class="pill bad">Does Not Support</span></td>
-  <td>The notification &quot;Invoice saved&quot; isn’t in a live region, so screen readers won’t announce it when it appears. Found on 4 pages.<div class="how">Looked for toast and notification containers outside a live region</div></td>
+  <td><span class="pill warn">Partially Supports</span></td>
+  <td>The notification &quot;Invoice saved&quot; isn’t in a live region, so screen readers won’t announce it when it appears. Found on 5 pages.<div class="how">Looked for toast and notification containers outside a live region</div></td>
 </tr>
       </tbody>
     </table>
@@ -585,16 +623,16 @@ footer{border-top:1px solid var(--line);padding:24px 0 48px;font-size:13px;color
 
   <section aria-labelledby="todo-h">
     <h2 id="todo-h">Still to confirm by a person</h2>
-    <p class="lede">These depend on meaning or intent (is this alt text accurate? is this heading descriptive?). The checklist is short on purpose: everything mechanical was already tested.</p>
-    <ul class="confirm"><li><a href="#c-1.1.1">1.1.1 Non-text Content</a></li><li><a href="#c-1.3.2">1.3.2 Meaningful Sequence</a></li><li><a href="#c-1.3.3">1.3.3 Sensory Characteristics</a></li><li><a href="#c-1.4.1">1.4.1 Use of Color</a></li><li><a href="#c-1.4.5">1.4.5 Images of Text</a></li><li><a href="#c-2.1.2">2.1.2 No Keyboard Trap</a></li><li><a href="#c-2.1.4">2.1.4 Character Key Shortcuts</a></li><li><a href="#c-2.2.1">2.2.1 Timing Adjustable</a></li><li><a href="#c-2.4.1">2.4.1 Bypass Blocks</a></li><li><a href="#c-2.4.5">2.4.5 Multiple Ways</a></li><li><a href="#c-2.4.6">2.4.6 Headings and Labels</a></li><li><a href="#c-2.5.4">2.5.4 Motion Actuation</a></li><li><a href="#c-3.1.2">3.1.2 Language of Parts</a></li><li><a href="#c-3.2.2">3.2.2 On Input</a></li><li><a href="#c-3.2.3">3.2.3 Consistent Navigation</a></li><li><a href="#c-3.2.4">3.2.4 Consistent Identification</a></li><li><a href="#c-3.2.6">3.2.6 Consistent Help</a></li><li><a href="#c-3.3.1">3.3.1 Error Identification</a></li><li><a href="#c-3.3.3">3.3.3 Error Suggestion</a></li><li><a href="#c-3.3.4">3.3.4 Error Prevention (Legal, Financial, Data)</a></li><li><a href="#c-3.3.7">3.3.7 Redundant Entry</a></li></ul>
+    <p class="lede">These need a person: either they depend on meaning or intent (is this alt text accurate? is this heading descriptive?), or automated checks found no failures but can’t prove the criterion is met. Test them with a screen reader and by hand.</p>
+    <ul class="confirm"><li><a href="#c-1.1.1">1.1.1 Non-text Content</a></li><li><a href="#c-1.3.1">1.3.1 Info and Relationships</a></li><li><a href="#c-1.3.2">1.3.2 Meaningful Sequence</a></li><li><a href="#c-1.3.3">1.3.3 Sensory Characteristics</a></li><li><a href="#c-1.4.1">1.4.1 Use of Color</a></li><li><a href="#c-1.4.5">1.4.5 Images of Text</a></li><li><a href="#c-2.1.2">2.1.2 No Keyboard Trap</a></li><li><a href="#c-2.1.4">2.1.4 Character Key Shortcuts</a></li><li><a href="#c-2.2.1">2.2.1 Timing Adjustable</a></li><li><a href="#c-2.2.2">2.2.2 Pause, Stop, Hide</a></li><li><a href="#c-2.3.1">2.3.1 Three Flashes or Below Threshold</a></li><li><a href="#c-2.4.1">2.4.1 Bypass Blocks</a></li><li><a href="#c-2.4.2">2.4.2 Page Titled</a></li><li><a href="#c-2.4.4">2.4.4 Link Purpose (In Context)</a></li><li><a href="#c-2.4.5">2.4.5 Multiple Ways</a></li><li><a href="#c-2.4.6">2.4.6 Headings and Labels</a></li><li><a href="#c-2.5.1">2.5.1 Pointer Gestures</a></li><li><a href="#c-2.5.2">2.5.2 Pointer Cancellation</a></li><li><a href="#c-2.5.4">2.5.4 Motion Actuation</a></li><li><a href="#c-2.5.7">2.5.7 Dragging Movements</a></li><li><a href="#c-3.1.2">3.1.2 Language of Parts</a></li><li><a href="#c-3.2.2">3.2.2 On Input</a></li><li><a href="#c-3.2.3">3.2.3 Consistent Navigation</a></li><li><a href="#c-3.2.4">3.2.4 Consistent Identification</a></li><li><a href="#c-3.2.6">3.2.6 Consistent Help</a></li><li><a href="#c-3.3.1">3.3.1 Error Identification</a></li><li><a href="#c-3.3.3">3.3.3 Error Suggestion</a></li><li><a href="#c-3.3.4">3.3.4 Error Prevention (Legal, Financial, Data)</a></li><li><a href="#c-3.3.7">3.3.7 Redundant Entry</a></li></ul>
   </section>
 
   <section aria-labelledby="scope-h">
     <h2 id="scope-h">Scope and method</h2>
-    <p class="lede">Pages were found by following links from the start page. Each page was loaded in Chromium at 1280×900 and then tested at 320px wide, at 200% text size, with WCAG text-spacing overrides, in portrait and landscape, by tabbing through every focusable element, and with the axe-core rule engine.</p>
-    <ul class="scope"><li>Ledgerly — <code>https://ledgerly.example/index.html</code></li><li>Ledgerly — <code>https://ledgerly.example/settings.html</code></li><li>Ledgerly — <code>https://ledgerly.example/invoices.html</code></li><li>Ledgerly — <code>https://ledgerly.example/customers.html</code></li></ul>
+    <p class="lede">Pages were found by following links from the start page. Each page was loaded in Chromium at 1280×900 and then tested at 320px wide, at the equivalent of 200% zoom, with WCAG text-spacing overrides, in portrait and landscape, by tabbing through the focusable elements, by opening menus and dialogs from the keyboard, and with the axe-core rule engine. No screen reader was used.</p>
+    <ul class="scope"><li>Ledgerly — <code>https://ledgerly.example/</code></li><li>Ledgerly — <code>https://ledgerly.example/settings.html</code></li><li>Ledgerly — <code>https://ledgerly.example/index.html</code></li><li>Ledgerly — <code>https://ledgerly.example/invoices.html</code></li><li>Ledgerly — <code>https://ledgerly.example/customers.html</code></li></ul>
   </section>
 </main>
-<footer><div class="wrap">Draft generated 2026-12-13 04:57 UTC. “VPAT” is a registered service mark of the Information Technology Industry Council (ITI). This draft is not a legal opinion.</div></footer>
+<footer><div class="wrap">Draft generated 2026-12-13 05:20 UTC. “VPAT” is a registered service mark of the Information Technology Industry Council (ITI). This draft is not a legal opinion.</div></footer>
 </body>
 </html>

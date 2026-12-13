@@ -18,12 +18,12 @@ function remarks(c) {
   if (c.fails.length) {
     const ai = c.fails.every((f) => f.judged) ? ' <span class="ai">AI-judged, confirm</span>' : '';
     const pages = [...new Set(c.fails.map((f) => path(f.url)))];
-    const kinds = [...new Set(c.fails.map((f) => f.what))].slice(0, 3);
+    const kinds = [...new Set(c.fails.map((f) => (f.rule && RULE_TITLE[f.rule]) || f.what))].slice(0, 3).map((k) => /[.!?]$/.test(k) ? k : `${k}.`);
     return `${esc(kinds.join(' '))} Found on ${pages.length === 1 ? esc(pages[0]) : `${pages.length} pages`}.${ai}`;
   }
-  if (c.reviews.length) return esc(c.reviews[0].what);
+  if (c.reviews.length) return esc((c.reviews[0].rule && RULE_TITLE[c.reviews[0].rule]) || c.reviews[0].what);
   const own = c.passes.find((p) => !p.rule);
-  if (c.status === 'Supports') return esc(own?.what || 'No failures found.');
+  if (c.status === 'Supports') return esc(own?.what || 'No failures found by the checks listed below.');
   if (c.passes.length) return `No failures found${own ? `: ${esc(own.what.replace(/\.$/, ''))}` : ''}. Automated checks can’t prove this criterion is met; a person should confirm.`;
   return 'Needs a person: this criterion depends on meaning or intent that can’t be judged automatically yet.';
 }
@@ -63,8 +63,9 @@ function issueCard(g, i) {
 </article>`;
 }
 
-export function renderReport(res, { product, diff } = {}) {
+export function renderReport(res, { product, version, contact, description, diff } = {}) {
   const name = product || new URL(res.startUrl).host;
+  const t = res.tools || {};
   const date = new Date(res.testedAt).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
   const count = (s) => res.criteria.filter((c) => c.status === s).length;
   const failing = count('Does Not Support') + count('Partially Supports');
@@ -75,12 +76,26 @@ export function renderReport(res, { product, diff } = {}) {
   const total = res.criteria.length;
   const bar = [['bad', failing], ['ok', passing], ['ask', confirm], ['na', na]]
     .map(([t, n]) => n ? `<span class="seg ${t}" style="flex:${n}" title="${n}"></span>` : '').join('');
-  const rows = [...res.criteria].sort((a, b) => a.id.localeCompare(b.id, undefined, { numeric: true }))
+  const rowsFor = (level) => [...res.criteria].filter((c) => c.level === level).sort((a, b) => a.id.localeCompare(b.id, undefined, { numeric: true }))
     .map((c) => `<tr id="c-${c.id}" class="${TONE[c.status]}">
   <th scope="row"><span class="cid">${c.id}</span> ${esc(c.name)} <span class="lvl">(Level ${c.level})</span></th>
   <td><span class="pill ${TONE[c.status]}">${ACR[c.status]}</span></td>
   <td>${remarks(c)}<div class="how">${esc(c.method || '')}</div></td>
 </tr>`).join('\n');
+  const table = (level, n) => `<table class="acr">
+      <caption>Table ${n}: Success Criteria, Level ${level}</caption>
+      <thead><tr><th scope="col">Criteria</th><th scope="col">Conformance level</th><th scope="col">Remarks and explanations</th></tr></thead>
+      <tbody>
+${rowsFor(level)}
+      </tbody>
+    </table>`;
+  const methods = [
+    `Automated testing in Chromium${t.chromium ? ` ${t.chromium}` : ''} driven by Playwright${t.playwright ? ` ${t.playwright}` : ''}`,
+    `axe-core${t.axe ? ` ${t.axe}` : ''} rule engine`,
+    'Scripted keyboard operation (tab order, focus visibility, traps, dialogs and disclosures), viewport and zoom changes, text-spacing overrides, pointer hover, and timed screenshots for flashing and motion',
+    t.judged ? 'A vision-language model reviewed screenshots and the text of images, links, headings and fields; its findings are marked “AI-judged” and need confirmation' : '',
+    'No assistive technology (screen reader, voice control) was used; rows marked “To confirm” need manual testing',
+  ].filter(Boolean);
   const toConfirm = res.criteria.filter((c) => ['Needs review', 'Not evaluated', 'No failures found'].includes(c.status));
 
   return `<!doctype html>
@@ -90,7 +105,7 @@ export function renderReport(res, { product, diff } = {}) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Accessibility report: ${esc(name)}</title>
 <style>
-:root{--ink:#16181d;--ink2:#4a505c;--ink3:#5b6170;--line:#e3e1dc;--bg:#fbfaf7;--card:#fff;--bad:#b42318;--bad-bg:#fdecea;--warn:#a15c00;--warn-bg:#fff4e0;--ok:#1d7a46;--ok-bg:#e6f4ec;--ask:#3d4ab8;--ask-bg:#ebedfb;--na:#8a8f98;--na-bg:#f0f0ee;--accent:#1f3a8a}
+:root{--ink:#16181d;--ink2:#4a505c;--ink3:#5b6170;--line:#e3e1dc;--bg:#fbfaf7;--card:#fff;--bad:#b42318;--bad-bg:#fdecea;--warn:#a15c00;--warn-bg:#fff4e0;--ok:#1d7a46;--ok-bg:#e6f4ec;--ask:#3d4ab8;--ask-bg:#ebedfb;--na:#6f747d;--na-bg:#f0f0ee;--accent:#1f3a8a}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 ui-sans-serif,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
@@ -174,6 +189,15 @@ footer{border-top:1px solid var(--line);padding:24px 0 48px;font-size:13px;color
   details{display:block}details>*{display:block}
   a{color:inherit;text-decoration:none}
 }
+.info dl{display:grid;gap:0;margin:20px 0 0;border:1px solid var(--line);border-radius:10px;background:var(--card);overflow:hidden}
+.info dl>div{display:grid;grid-template-columns:minmax(140px,220px) 1fr;gap:12px;padding:10px 14px;border-top:1px solid var(--line)}
+.info dl>div:first-child{border-top:0}
+.info dt{font-weight:600;font-size:14px}
+.info dd{margin:0;font-size:14px;color:var(--ink2)}
+.info ul{margin:0;padding-left:18px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.acr+.acr{margin-top:28px}
+@media (max-width:600px){.info dl>div{grid-template-columns:1fr;gap:2px}}
 </style>
 </head>
 <body>
@@ -185,6 +209,18 @@ footer{border-top:1px solid var(--line);padding:24px 0 48px;font-size:13px;color
   </div>
 </header>
 <main class="wrap">
+  <section aria-labelledby="info-h" class="info">
+    <h2 id="info-h" class="vh">Report information</h2>
+    <dl>
+      <div><dt>Name of product / version</dt><dd>${esc(name)}${version ? ` ${esc(version)}` : ''}</dd></div>
+      <div><dt>Report date</dt><dd>${esc(date)}</dd></div>
+      ${description ? `<div><dt>Product description</dt><dd>${esc(description)}</dd></div>` : ''}
+      ${contact ? `<div><dt>Contact information</dt><dd>${esc(contact)}</dd></div>` : ''}
+      <div><dt>Evaluation methods used</dt><dd><ul>${methods.map((m) => `<li>${esc(m)}</li>`).join('')}</ul></dd></div>
+      <div><dt>Applicable standards</dt><dd>Web Content Accessibility Guidelines 2.2, Level A and Level AA. Success criterion 4.1.1 Parsing is obsolete and removed in WCAG 2.2, so it is not listed.</dd></div>
+      <div><dt>Notes</dt><dd>${res.pages.length} page${res.pages.length > 1 ? 's' : ''} tested (listed under Scope). This is a draft: rows marked “To confirm” must be completed by a person before the report is final.</dd></div>
+    </dl>
+  </section>
   <div class="summary" role="list">
     <div class="stat bad" role="listitem"><b>${failing}</b><span>criteria failing</span></div>
     <div class="stat ok" role="listitem"><b>${passing}</b><span>criteria passing</span></div>
@@ -206,31 +242,26 @@ footer{border-top:1px solid var(--line);padding:24px 0 48px;font-size:13px;color
 
   <section aria-labelledby="fix-h">
     <h2 id="fix-h">Fix these first</h2>
-    <p class="lede">Each problem was found by operating the site the way a keyboard or screen-reader user would, or by measuring the rendered page. Screenshots show the element as it looked during the test.</p>
+    <p class="lede">Each problem was found by operating the site with a keyboard and pointer, by measuring the rendered page, or by the axe-core rule engine. Screenshots show the element as it looked during the test.</p>
     ${issues.length ? issues.map(issueCard).join('\n') : '<p class="empty">Nothing failed. See the table below for the criteria that still need a person to confirm.</p>'}
   </section>
 
   <section aria-labelledby="acr-h">
     <h2 id="acr-h">Conformance table</h2>
     <p class="lede">Laid out like the WCAG section of a VPAT® 2.5 Accessibility Conformance Report. “To confirm” rows need a human judgement before this becomes a final ACR.</p>
-    <table class="acr">
-      <caption>WCAG 2.2 Level A and AA success criteria</caption>
-      <thead><tr><th scope="col">Criteria</th><th scope="col">Conformance level</th><th scope="col">Remarks and explanations</th></tr></thead>
-      <tbody>
-${rows}
-      </tbody>
-    </table>
+    ${table('A', 1)}
+    ${table('AA', 2)}
   </section>
 
   ${toConfirm.length ? `<section aria-labelledby="todo-h">
     <h2 id="todo-h">Still to confirm by a person</h2>
-    <p class="lede">These depend on meaning or intent (is this alt text accurate? is this heading descriptive?). The checklist is short on purpose: everything mechanical was already tested.</p>
+    <p class="lede">These need a person: either they depend on meaning or intent (is this alt text accurate? is this heading descriptive?), or automated checks found no failures but can’t prove the criterion is met. Test them with a screen reader and by hand.</p>
     <ul class="confirm">${toConfirm.map((c) => `<li><a href="#c-${c.id}">${c.id} ${esc(c.name)}</a></li>`).join('')}</ul>
   </section>` : ''}
 
   <section aria-labelledby="scope-h">
     <h2 id="scope-h">Scope and method</h2>
-    <p class="lede">Pages were found by following links from the start page. Each page was loaded in Chromium at 1280×900 and then tested at 320px wide, at 200% text size, with WCAG text-spacing overrides, in portrait and landscape, by tabbing through every focusable element, and with the axe-core rule engine.</p>
+    <p class="lede">Pages were found by following links from the start page. Each page was loaded in Chromium at 1280×900 and then tested at 320px wide, at the equivalent of 200% zoom, with WCAG text-spacing overrides, in portrait and landscape, by tabbing through the focusable elements, by opening menus and dialogs from the keyboard, and with the axe-core rule engine. No screen reader was used.</p>
     <ul class="scope">${res.pages.map((p) => `<li>${esc(p.title || '(no title)')} — <code>${esc(p.url)}</code></li>`).join('')}</ul>
   </section>
 </main>
