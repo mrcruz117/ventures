@@ -64,19 +64,19 @@ svg{display:block}
 .chips b{color:var(--blue)}
 .h2{font-size:13px;font-weight:700;color:var(--mut);margin:22px 0 10px}
 .line{padding-left:6px}
-.stn{display:flex;align-items:center;gap:14px;min-height:50px;position:relative}
+.stn{display:flex;align-items:center;padding:4px 0;gap:14px;min-height:50px;position:relative}
 .stn::before{content:"";position:absolute;left:11px;top:0;bottom:0;width:8px;background:var(--blue)}
 .stn:first-child::before{top:50%}.stn:last-child::before{bottom:50%}
 .stn i{width:30px;height:30px;border-radius:50%;background:var(--bg);border:6px solid var(--ink);position:relative;flex:none}
-.stn b{font-size:17px}
+.stn{width:100%;text-align:left}.stn div{flex:1}.stn b{font-size:17px}.stn p{margin:2px 0 6px;font-size:13px;color:var(--mut);line-height:1.35}.stn.open i{background:var(--blue)}
 .stn em{margin-left:auto;font-style:normal;font-size:12px;font-weight:700;background:var(--card);border-radius:8px;padding:4px 8px;color:var(--mut)}
 .nums{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .num{background:var(--card);border-radius:18px;padding:12px 12px 10px;position:relative;min-height:112px;display:flex;flex-direction:column}
 .num b{font-size:30px;font-weight:800;line-height:1;letter-spacing:-.5px}
 .num span{font-size:13px;color:var(--mut);margin-top:4px}
-.num .st{display:flex;gap:6px;margin-top:auto;padding-top:8px}
+.num .reg{margin-top:auto;font-size:12px;font-weight:700;color:var(--mut);display:flex;align-items:center;gap:4px}.num .st{display:flex;gap:6px;margin-top:auto;padding-top:8px}
 .num .st button{width:40px;height:34px;border-radius:10px;background:var(--bg);font-weight:800;font-size:18px;line-height:1}
-.fix{background:var(--green);color:#fff;font-size:11px;font-weight:800;border-radius:6px;padding:2px 6px;align-self:flex-start;margin-bottom:6px}
+.num .fix{color:#fff;font-size:12px;margin-top:0;background:#007a44;color:#fff;font-size:11px;font-weight:800;border-radius:6px;padding:2px 6px;align-self:flex-start;margin-bottom:6px}
 .roles{display:flex;gap:8px;overflow-x:auto;margin:0 -18px;padding:2px 18px 4px}
 .role{flex:none;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--mut);width:62px}
 .av{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:16px;background:var(--c);flex:none}
@@ -109,7 +109,7 @@ svg{display:block}
 .qq div{flex:1}.qq b{font-size:16px;font-weight:700;display:block}
 .stack{display:flex;margin-top:5px}.stack i{width:20px;height:20px;border-radius:50%;border:2px solid var(--bg);margin-left:-6px;background:var(--c)}.stack i:first-child{margin-left:0}
 .chev{color:var(--mut);font-size:22px}
-.toast{position:absolute;left:50%;bottom:150px;transform:translateX(-50%);background:#000;color:#fff;border-radius:999px;padding:9px 16px;font-size:13px;font-weight:700;white-space:nowrap;animation:up .3s ease;z-index:9}
+.toast{position:absolute;left:50%;bottom:210px;transform:translateX(-50%);background:#000;color:#fff;border-radius:999px;padding:9px 16px;font-size:13px;font-weight:700;white-space:nowrap;animation:up .3s ease;z-index:9}
 .pt .hb{padding-bottom:22px}
 .back{color:#fff;font-weight:700;font-size:15px;min-height:40px;display:flex;align-items:center}
 .ph{display:flex;align-items:center;gap:14px;margin-top:10px}
@@ -132,6 +132,19 @@ svg{display:block}
 .act b{font-size:16px;display:block}.act small{font-size:13px;color:var(--red);font-weight:600}
 .act.lock .ic{background:var(--line)}.act.lock .ic svg{stroke:var(--mut)}
 .act.lock b{color:var(--mut)}
+.lr{display:flex;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px solid var(--line);min-height:66px}
+.lr .av{width:40px;height:40px;font-size:14px}
+.lr div{flex:1}.lr b{display:block;font-size:16px}.lr small{font-size:13px;color:var(--mut)}
+.lr[data-pt]{cursor:pointer}
+.la{background:var(--brand);color:#fff;border-radius:10px;padding:8px 12px;font-size:13px;font-weight:800;min-height:38px;flex:none}
+.lr .ok{color:var(--green);font-weight:800;font-size:13px}
+.lr.dn b{color:var(--mut);text-decoration:line-through}
+.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.nh{font-size:20px;margin:0 0 12px;font-weight:800}
+.nf{margin:10px 0}.nf label{font-size:13px;font-weight:700;color:var(--mut);display:block;margin-bottom:6px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}.seg span{background:var(--card);border-radius:10px;padding:9px 14px;font-weight:700;font-size:14px;cursor:pointer;min-height:40px}
+.seg span.on{background:var(--brand);color:#fff}
 .hide{display:flex;align-items:center;gap:10px;margin-top:14px;padding:12px 14px;border-radius:16px;border:2px dashed var(--line);color:var(--mut);font-weight:700;font-size:14px}
 .hide svg{width:20px;height:20px;stroke:var(--mut);fill:none;stroke-width:2;flex:none}
 .letter{position:absolute;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;z-index:15}
@@ -232,11 +245,11 @@ svg{display:block}
 
   <section class="scr" id="s-chg">
     <div class="bar"><h1>Changes</h1><span class="sp"></span><button class="info" data-plan aria-label="Plan">i</button></div>
-    <div class="pad" style="padding-top:4px" id="chgbody"></div>
+    <div class="pad" style="padding-top:4px;padding-bottom:48px" id="chgbody"></div>
   </section>
   <div id="chg-wrap">
     <div class="sug" id="sug"></div>
-    <form class="composer" id="composer"><input id="ask" value="Hard-stop Atlas past 8 visits in 30 days" aria-label="Ask for a change"><button class="send" aria-label="Send"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form>
+    <form class="composer" id="composer"><input id="ask" value="Hard-stop Atlas past 8 visits in 30 days" placeholder="Ask for a change…" aria-label="Ask for a change"><button class="send" aria-label="Send"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form>
   </div>
 
   <nav class="tb" id="tb"></nav>
@@ -265,6 +278,7 @@ const IC = {
   app: '<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>',
   chg: '<circle cx="6" cy="5" r="2.5"/><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="12" r="2.5"/><path d="M6 7.5v9M8.5 5c5 0 7.5 2 7.5 4.5"/>',
   note: '<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>',
+  cal: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
   mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
   lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
   user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
@@ -318,9 +332,10 @@ $('#s-talk').addEventListener('click', (e) => {
 });
 
 /* BLUEPRINT */
-const JOURNEY = [['Referral', '3 calls'], ['Eval', 'PT only'], ['Plan of care', 'MD signs'], ['Visits', 'auth checked'], ['Progress note', 'every 10th'], ['Discharge', 'letter to MD']];
+const JOURNEY = [['Referral', '3 calls', 'Call ×3, letter, fax the doctor. Then unable to reach.'], ['Eval', 'PT only', 'Within 5 business days of referral.'], ['Plan of care', 'MD signs', 'Fax at day 14, call at day 21. Medicare: signed in 30 days.'], ['Visits', 'auth checked', 'Each booking checks visits left and auth dates.'], ['Progress note', 'every 10th', 'Medicare. PT writes it. Visit 10 waits for it.'], ['Discharge', 'letter to MD', 'No visit in 30 days → did not return.']];
+let openStn = -1;
 const NUMS = [
-  { v: 10, f: (v) => v + 'th', l: 'visit · Medicare note' },
+  { v: 10, f: (v) => v + 'th', l: 'visit · Medicare note', fixedReg: true },
   { v: 90, f: (v) => v + ' days', l: 'plan of care recert', fixed: true, step: 5 },
   { v: 8, f: (v) => v + ' / 30d', l: 'Atlas visit cap' },
   { v: 50, f: (v) => '$' + v, l: '2nd no-show fee', step: 5 },
@@ -329,8 +344,8 @@ const ROLES = [['Dana', 'Owner', '#0e1116', [1, 1, 1, 1, 1]], ['Rosa', 'Desk', '
 const PERMS = [['user', 'Patients'], ['note', 'Notes'], ['shield', 'Auths'], ['card', 'Billing'], ['chart', 'Pay']];
 let roleSel = 1;
 function drawPlan() {
-  $('#journey').innerHTML = JOURNEY.map(([n, d]) => `<div class="stn"><i></i><b>${n}</b><em>${d}</em></div>`).join('');
-  $('#nums').innerHTML = NUMS.map((n, i) => `<div class="num">${n.fixed ? '<span class="fix">60→90</span>' : ''}<b>${n.f(n.v)}</b><span>${n.l}</span><div class="st"><button data-n="${i}" data-d="-1" aria-label="Less">−</button><button data-n="${i}" data-d="1" aria-label="More">+</button></div></div>`).join('');
+  $('#journey').innerHTML = JOURNEY.map(([n, d, x], i) => `<button class="stn ${openStn === i ? 'open' : ''}" data-stn="${i}"><i></i><div><b>${n}</b>${openStn === i ? `<p>${x}</p>` : ''}</div><em>${d}</em></button>`).join('');
+  $('#nums').innerHTML = NUMS.map((n, i) => `<div class="num">${n.fixed ? '<span class="fix">60→90</span>' : ''}<b>${n.f(n.v)}</b><span>${n.l}</span>${n.fixedReg ? '<span class="reg">Medicare rule</span>' : `<div class="st"><button data-n="${i}" data-d="-1" aria-label="Less">−</button><button data-n="${i}" data-d="1" aria-label="More">+</button></div>`}</div>`).join('');
   $('#roles').innerHTML = ROLES.map(([n, r, c], i) => `<button class="role ${i === roleSel ? 'on' : ''}" data-r="${i}" style="--c:${c}"><span class="av">${n[0]}</span>${r}</button>`).join('');
   const p = ROLES[roleSel][3];
   $('#perm').innerHTML = PERMS.map(([ic, l], i) => `<div class="${p[i] === 0 ? 'off' : p[i] === 2 ? 'half' : ''}">${svg(p[i] === 0 ? 'lock' : ic)}${p[i] === 2 ? 'Own' : p[i] === 3 ? 'Read' : l}</div>`).join('');
@@ -339,6 +354,7 @@ $('#s-plan').addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.n) { const n = NUMS[b.dataset.n]; n.v = Math.max(1, n.v + (+b.dataset.d) * (n.step || 1)); drawPlan(); }
   if (b.dataset.r) { roleSel = +b.dataset.r; drawPlan(); }
+  if (b.dataset.stn) { openStn = openStn === +b.dataset.stn ? -1 : +b.dataset.stn; drawPlan(); }
 });
 
 /* APP */
@@ -351,6 +367,20 @@ const QUEUES = {
   rosa: [[11, 'Referrals to call', 1, ['#0a5cff', '#00a05a', '#ffb400']], [6, 'Auths running out', 1, ['#e6261f', '#0a5cff']], [5, 'Medicare at visit 9', 0, ['#ffb400', '#0e1116'], 1], [2, 'No-show fees', 0, ['#ffb400']]],
   ben: [[7, 'My patients today', 0, ['#0a5cff', '#00a05a', '#e6261f', '#ffb400']], [1, 'PT check-in due', 1, ['#ffb400'], 1], [2, 'Notes to sign', 1, ['#e6261f', '#0a5cff']]],
 };
+const LISTS = {
+  'Auths running out': [['Maya Chen', 'Atlas · 1 visit left', 'Request ext.'], ['Tom Reyes', 'Atlas · ends Fri', 'Request ext.'], ['Ines Ortiz', 'Tidewater · 2 left', 'Request ext.'], ['Sam Patel', 'Atlas · 2 left', 'Request ext.']],
+  'Plans unsigned 14d+': [['Ruth Ames', 'Bayview Ortho · day 19', 'Fax again'], ['Leo Grant', 'Dr. Okafor · day 22', 'Call office'], ['Ana Diaz', 'Bayview Ortho · day 15', 'Fax again']],
+  'Medicare at visit 9': [['Luis Gomez', 'Visit 9 · note due', null, 1], ['June Park', 'Visit 9 · note due', 'Assign PT'], ['Earl Webb', 'Visit 8', 'Assign PT']],
+  'No visit in 30 days': [['Kara Moss', '34 days', 'Discharge'], ['Will Tan', '41 days', 'Discharge'], ['Bea Nunez', '31 days', 'Call']],
+  'Referrals to call': [['Omar Fields', '3rd call', 'Called'], ['Lily Brandt', '1st call', 'Called'], ['Ray Cole', '2nd call', 'Called']],
+  'No-show fees': [['Dale Ruiz', '2nd no-show · $50', 'Send letter'], ['Ivy Shaw', '2nd no-show · $50', 'Send letter']],
+  'My patients today': [['Luis Gomez', '8:30 · visit 9', null, 1], ['Maya Chen', '9:15', 'Check in'], ['Tom Reyes', '10:00', 'Check in']],
+  'PT check-in due': [['Luis Gomez', '6th visit since PT', null, 1]],
+  'Notes to sign': [['Maya Chen', 'Dec 11 note', 'Sign'], ['Ana Diaz', 'Dec 11 note', 'Sign']],
+};
+let listName = '', noteSigned = false, noteOpen = false, booked = false;
+const done = new Set();
+const COLS = ['#e6261f', '#0a5cff', '#00a05a', '#c98a00', '#2a7ab0', '#7a4bd1'];
 function ring(v, max, warn, size = 64, col) {
   const r = size / 2 - 6, c = 2 * Math.PI * r, p = Math.min(1, v / max);
   return `<svg viewBox="0 0 ${size} ${size}"><circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="var(--line)" stroke-width="8"/><circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="${col || (warn ? 'var(--red)' : 'var(--brand)')}" stroke-width="8" stroke-linecap="round" stroke-dasharray="${(c * p).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 ${size / 2} ${size / 2})"/></svg>`;
@@ -360,33 +390,52 @@ function meBtn() { const [n, r, c] = PEOPLE[me]; return `<button class="me" id="
 function drawApp() {
   const s = $('#s-app');
   const L = letter ? `<div class="letter" id="letter"><div class="paper"><div class="grip"></div><div class="doc"><div class="lh">${LOGO.replace('#fff', '#0b3b5c').replace('stroke="#0b3b5c"', 'stroke="#fff"')}Harborline Physical Therapy</div><b>Plan of care · Luis Gomez</b><div class="l" style="width:70%"></div><div class="l"></div><div class="l" style="width:85%"></div><div class="l" style="width:60%"></div><b>Goals</b><div class="l" style="width:90%"></div><div class="l" style="width:75%"></div><b>Frequency</b> 2× / week · 6 weeks<div class="sig"><div>Priya Shah, PT, DPT</div><div>Physician signature</div></div></div><button class="close" id="closeLetter">Fax to Dr. Okafor</button></div></div>` : '';
+  if (view === 'list') {
+    const rows = LISTS[listName] || [];
+    s.innerHTML = `<div class="pt"><div class="hb"><div class="top"><button class="back" data-back>‹ Back</button>${meBtn()}</div><h2>${esc(listName)}</h2><p>${rows.length - rows.filter((r) => done.has(listName + r[0])).length} to do</p></div>
+      <div class="qs">${rows.map(([n, t, a, open], i) => `<div class="lr ${done.has(listName + n) ? 'dn' : ''}" ${open ? 'data-pt role="button" tabindex="0"' : ''}><span class="av" style="--c:${COLS[i % COLS.length]}">${n.split(' ').map((x) => x[0]).join('')}</span><div><b>${esc(n)}</b><small>${esc(t)}</small></div>${open ? '<span class="chev">›</span>' : done.has(listName + n) ? '<span class="ok">Done</span>' : `<button class="la" data-do="${esc(n)}">${esc(a)}</button>`}</div>`).join('')}</div></div>`;
+    return;
+  }
   if (view === 'pt') {
     const pta = me === 'ben', desk = me === 'rosa';
     s.innerHTML = `<div class="pt"><div class="hb"><div class="top"><button class="back" data-back>‹ Back</button>${meBtn()}</div>
       <div class="ph"><span class="av" style="--c:#2a7ab0">LG</span><div><h2>Luis Gomez</h2><p>Medicare · Wharf St</p></div></div></div>
       <div class="pbody">
-        <div class="big">${ring(9, 10, false, 92, 'var(--amber)')}<div><b>Visit 9 of 10</b><span>Progress note due next</span></div></div>
+        <div class="big">${ring(noteSigned ? 10 : 9, 10, false, 92, noteSigned ? 'var(--green)' : 'var(--amber)')}<div><b>${noteSigned ? 'Note signed' : 'Visit 9 of 10'}</b><span>${booked ? 'Visit 10 booked · Wed 8:30' : noteSigned ? 'Visit 10 can be booked' : 'Progress note due next'}</span></div></div>
         <div class="mini">${[1, 1, 1, 1, 2, 0].map((x) => `<span class="${x === 1 ? 'd' : x === 2 ? 'n' : ''}"></span>`).join('')}</div>
         <div class="minil"><span>Referral</span><span>Plan</span><span>Visits</span><span>Discharge</span></div>
         <div class="acts">
-          ${desk ? '' : `<button class="act ${pta ? 'lock' : ''}"><span class="ic">${svg(pta ? 'lock' : 'note')}</span><div><b>Progress note</b>${pta ? '<small>PT only for Medicare</small>' : ''}</div></button>`}
-          <button class="act lock"><span class="ic">${svg('lock')}</span><div><b>Book visit 10</b><small>After the note is signed</small></div></button>
+          ${desk ? '' : noteSigned ? `<button class="act" data-toast="Signed by ${me === 'dana' ? 'Dana' : 'Priya'} · locked"><span class="ic" style="background:var(--green)">${svg('note')}</span><div><b>Progress note</b><small style="color:var(--green)">Signed today</small></div></button>` : `<button class="act ${pta ? 'lock' : ''}" ${pta ? 'data-toast="Medicare progress notes need a PT"' : 'data-note'}><span class="ic">${svg(pta ? 'lock' : 'note')}</span><div><b>Progress note</b>${pta ? '<small>PT only for Medicare</small>' : ''}</div></button>`}
+          ${noteSigned ? `<button class="act" data-book><span class="ic">${svg('cal')}</span><div><b>${booked ? 'Visit 10 booked' : 'Book visit 10'}</b>${booked ? '<small style="color:var(--green)">Wed 8:30 · Ben</small>' : ''}</div></button>` : `<button class="act lock" data-toast="Blocked until the progress note is signed"><span class="ic">${svg('lock')}</span><div><b>Book visit 10</b><small>After the note is signed</small></div></button>`}
           <button class="act" data-letter><span class="ic">${svg('mail')}</span><div><b>Plan of care letter</b></div></button>
         </div>
         ${desk ? `<div class="hide">${svg('lock')}Clinical notes hidden for front desk</div>` : ''}
-      </div></div>${L}`;
+      </div></div>${L}${noteOpen ? `<div class="letter" id="notesheet"><div class="paper"><div class="grip"></div><h3 class="nh">Progress note · visit 9</h3>
+        <div class="nf"><label>Pain</label><div class="seg"><span>2</span><span class="on">3</span><span>4</span><span>5</span></div></div>
+        <div class="nf"><label>Knee flexion</label><div class="seg"><span>95°</span><span>105°</span><span class="on">115°</span></div></div>
+        <div class="nf"><label>Goals</label><div class="seg"><span class="on">On track</span><span>Revise</span></div></div>
+        <div class="nf"><label>Plan</label><div class="seg"><span class="on">Continue 2×/wk</span><span>Discharge</span></div></div>
+        <button class="close" id="signNote">Sign note</button></div></div>` : ''}`;
     return;
   }
   s.innerHTML = `<div class="hb"><div class="top"><span class="logo">${LOGO}Harborline</span>${meBtn()}</div>
     <h2>Good morning, ${PEOPLE[me][0]}</h2><p>Monday · 4 clinics</p></div>
     <div class="rings">${RINGS[me].map(([v, mx, l, w, u]) => `<div class="ring">${ring(v, mx, w)}<b>${u === '$' ? '$' + v : v + (u || '')}</b><span>${l}</span></div>`).join('')}</div>
-    <div class="qs">${QUEUES[me].map(([c, l, hot, av, pt]) => `<button class="qq ${hot ? 'hot' : ''}" ${pt ? 'data-pt' : ''}><span class="cnt">${c}</span><div><b>${l}</b><span class="stack">${av.map((x) => `<i style="--c:${x}"></i>`).join('')}</span></div><span class="chev">›</span></button>`).join('')}</div>`;
+    <div class="qs">${QUEUES[me].map(([c, l, hot, av, pt]) => `<button class="qq ${hot ? 'hot' : ''}" data-list="${esc(l)}"><span class="cnt">${c}</span><div><b>${l}</b><span class="stack">${av.map((x) => `<i style="--c:${x}"></i>`).join('')}</span></div><span class="chev">›</span></button>`).join('')}</div>`;
 }
 function toast(t) { document.querySelectorAll('.toast').forEach((x) => x.remove()); const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; $('#dev').appendChild(d); clearTimeout(toastT); toastT = setTimeout(() => d.remove(), 1700); }
 $('#s-app').addEventListener('click', (e) => {
   if (e.target.closest('#me')) { me = ORDER[(ORDER.indexOf(me) + 1) % 3]; drawApp(); toast(`Now seeing what ${PEOPLE[me][0]} sees`); return; }
+  const dob = e.target.closest('[data-do]'); if (dob) { done.add(listName + dob.dataset.do); drawApp(); toast(dob.textContent + ' · logged'); return; }
+  const lq = e.target.closest('[data-list]'); if (lq) { listName = lq.dataset.list; view = 'list'; drawApp(); $('#s-app').scrollTop = 0; return; }
   if (e.target.closest('[data-pt]')) { view = 'pt'; drawApp(); $('#s-app').scrollTop = 0; return; }
-  if (e.target.closest('[data-back]')) { view = 'home'; drawApp(); return; }
+  if (e.target.closest('[data-back]')) { view = view === 'pt' && listName ? 'list' : 'home'; if (view === 'home') listName = ''; drawApp(); return; }
+  if (e.target.closest('[data-note]')) { noteOpen = true; drawApp(); return; }
+  if (e.target.id === 'signNote') { noteOpen = false; noteSigned = true; drawApp(); toast('Signed · visit 10 unlocked'); return; }
+  if (e.target.id === 'notesheet') { noteOpen = false; drawApp(); return; }
+  if (e.target.closest('[data-book]')) { if (!booked) { booked = true; drawApp(); toast('Booked · auth checked'); } return; }
+  const tt = e.target.closest('[data-toast]'); if (tt) { tt.classList.remove('shake'); void tt.offsetWidth; tt.classList.add('shake'); toast(tt.dataset.toast); return; }
+  if (e.target.closest('.seg span')) { const sp = e.target.closest('.seg span'); sp.parentNode.querySelectorAll('span').forEach((x) => x.classList.remove('on')); sp.classList.add('on'); return; }
   if (e.target.closest('[data-letter]')) { letter = true; drawApp(); return; }
   if (e.target.id === 'closeLetter') { letter = false; drawApp(); toast('Faxed · tracked for signature'); return; }
   if (e.target.id === 'letter') { letter = false; drawApp(); }
