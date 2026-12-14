@@ -45,6 +45,13 @@ const CSS = `
 .legal-doc li{margin:6px 0}
 .note{font-size:14px;color:var(--mut)}
 @media(max-width:520px){.dw-two{grid-template-columns:1fr}}
+.pg h1{overflow-wrap:anywhere}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--line:#3a3a3a;--soft:#1b1b1b}
+:root:not([data-theme=light]) .dark{background:#161616}
+:root:not([data-theme=light]) .dw-card{background:#141414;border:1px solid #333}
+:root:not([data-theme=light]) .dw-sheet{border:8px solid #1e1e1e;outline:1px solid #3a3a3a}
+:root:not([data-theme=light]) .btn:not(.red),:root:not([data-theme=light]) .form input,:root:not([data-theme=light]) .form textarea{border-color:#4a4a4a}
+:root:not([data-theme=light]) .draft{background:#3a3000;color:#ffe9a6;border-color:#6b5a00}}
 `;
 
 function shell({ title, body, head = '', desc = '', keepRevise = false }) {
