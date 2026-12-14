@@ -1,0 +1,45 @@
+Cust #,Company Name,Buyer/Contact,Phone,Terms,Credit Limit,Tier,Sales Rep,Bal Due,Oldest Past Due (days),Notes
+1001,Brightwater Paper Mill,Rick Saldana,(570) 555-0142,Net 45,"$75,000.00",A,Gary Pruitt,"$61,240.18",12,contract pricing ~30 SKUs - see Tess sheet; SHIP COMPLETE
+1002,Tri-County Aggregates,Joanne Pike,(570) 555-0188,net 30,50k,A,KL,22810.40,,
+1003,Harlan Valley Foods,Marty Gruber,(570) 555-0107,Net 30,40000,a,Tess Okafor,18455.92,5,washdown / SS bearings
+1004,Ostrander Plastics,Beth Kowal,570-555-0123,2/10 N30,"$25,000",A,Danny Reyes,9120.55,0,
+1005,Millbrook Water Authority,Dennis Huang,570.555.0166,NET30,15k,Tier B,MB,3380.00,,TAX EXEMPT cert exp 3/2027
+1006,Kessler Box & Container,Sandy Voight,(570) 555-0191,NET30,"$20,000.00",B,TO,21460.3,18,over limit - Marcy
+1007,Feeney Machine & Tool,Al Feeney,570-555-0114,N30,10k,B,Danny R.,7840.25,72,HOLD 60+
+1008,Ridgeway Township Public Works,Carla Diehl,570 555 0130,NET30,"$8,000",C,Marcus Bell,1215.60,,TAX EXEMPT - need new cert
+1009,Sunderland Dairy Co-op,Phil Amato,(570) 555-0153,N30,"$30,000.00",A,Tess Okafor,"$14,002.11",,SHIP COMPLETE
+1010,Pine Hollow Sawmill,Gus Lindqvist,570-555-0175,Net 30,"$12,000.00",b,KL,"$5,530.00",33,
+1011,Corwin Precision Grinding,Lena Corwin,570-555-0102,net 30,7k,C,PN,2210.48,,
+1009,Sunderland Dairy Coop,Phil Amato,570-555-0153,Net 30,30000,A,Tess,,,dup?
+1012,Whitlock Conveyor Service,Tom Whitlock,570-555-0168,2% 10 Net 30,25k,A,Priya Nandakumar,11980,,
+1013,Granger Ag Equipment,Rob Granger,570-555-0144,N30,"$10,000.00",B,Ken L,4410.75,0,hyd hose assemblies mostly
+1014,Delmont Steel Fabricators,Vic Delmont,570-555-0197,N30,"$15,000",Tier B,Danny Reyes,15890.2,41,
+1015,Allegheny Ridge Quarry,Tina Brandt,,N45,"$35,000.00",A,Ken Lutz (outside),9876.00,,
+1016,Bramwell Bottling,Nate Osei,570-555-0136,Net 30,"$12,000.00",B,TO,3100,0,
+1017,Fulton Feed & Grain,Hank Ebersole,570-555-0181,NET30,8000,c,MB,$0.00,,Fulton walk-in mostly
+1018,Lockhart Textile Finishing,Rosa Lockhart,570-555-0112,Net 30,"$10,000.00",B,Priya Nandakumar,6720.90,,
+1019,Quill Creek Brewing,Jamie Faber,570-555-0170,CC on file,,C,Marcus Bell,$0.00,0,
+1020,Stanek Auto Salvage,Ed Stanek,570-555-0119,C.O.D.,,list,Danny R.,,,COD ONLY - bounced check 2024
+1021,Northgate Cold Storage,Yvonne Park,570-555-0149,N30,"$20,000",B,Tess,8812.66,,
+1022,Bellamy Printing,Owen Bellamy,570-555-0163,NET30,5000,C,Priya Nandakumar,$880.00,0,new acct 9/2026
+1023,Hartwell Hydraulic Repair,Gina Hartwell,570-555-0125,2/10 N30,"$15,000",Tier A,Ken L,"$4,350.10",,
+1024,Copperhead Mining Services,Lou Barretta,570-555-0187,Net 45,40000,a,Gary,38220.00,64,HOLD - Walt talking to Lou
+1025,Vantage Packaging Systems,Deb Rinaldi,570-555-0104,Net 30,15k,B,Danny Reyes,2990.35,0,
+1026,Emberly Foundry,Karl Emberly,570-555-0138,net 30,"$25,000",A,Tess,19340.80,22,
+1027,Two Rivers Recycling,Joe Malinowski,570-555-0172,NET30,6k,C,MB,6150.00,,slightly over
+1028,Pembrook Elevator & Lift,,570-555-0110,Net 30,8000,B,PN,1440,0,
+1029,Hagerty Lumber Supply,Mike Hagerty,570-555-0155,net 30,5k,C,KL,$0.00,,inactive?
+1030,Orchard Lane Cannery,Patty Shultz,570-555-0193,N30,18k,B,TO,7210.45,,seasonal - Aug/Sep heavy
+1031,Kinney Truck & Trailer,Darrell Kinney,570-555-0127,N30,"$10,000",c,DR,3555,0,
+1032,Summit Ridge Ski Resort,Alex Moreau,570-555-0146,net 30,12000,Tier B,MB,,,"lift bearings, Nov-Mar"
+1033,Ironbridge Pallet,Carl Yoder,570-555-0161,Prepay,N/A,list,PN,0,,
+1034,Marlow Chemical Blending,Diane Marlow,570-555-0179,N30,"$20,000",B,Danny Reyes,11200.00,0,
+1035,Westfall Mechanical Contractors,Brian Westfall,570-555-0115,N30,15k,B,Ken Lutz (outside),"$9,980.20",15,
+1036,Coldspring Ice Co,Lynn Petrakis,570-555-0189,net 30,"$5,000",C,TO,420.00,,
+1037,Dunmore Gear Works,Ray Okonkwo,570-555-0134,N30,"$10,000.00",B,Priya N,0.00,0,
+1038,Lakeview Concrete Products,Steve Halloran,570-555-0151,net 30,"$15,000",b,KL,7215,,
+1039,Barlow Tank & Pressure,Ivy Barlow,570-555-0198,Net 30,"$12,000",C,MB,2875.4,,
+1040,Fenwick Electric Motor Repair,Paul Fenwick,570-555-0108,2/10 N30,20k,A,Danny Reyes,"$6,605.00",0,
+1041,Graystone Machine LLC,Ted Gray,570-555-0122,COD,N/A,,Danny Reyes,11042,212,IN COLLECTIONS - bankrupt 6/2026 DO NOT SELL
+,Brightwater Paper Mill Inc.,R. Saldana,,Net 45,"$75,000",A,Gary,,,new ship-to Plant 2 - Elkridge Rd
+1042,Feeney Machine and Tool,Al Feeney,570-555-0114,N30,,B,DR,,,see 1007

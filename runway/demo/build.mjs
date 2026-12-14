@@ -5,7 +5,7 @@ import { install } from '../tools/install.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, 'demo/out');
-const SITE = process.env.DECKWRIGHT_SITE || '/mnt/project-files/deckwright-site/dist';
+const SITE = process.env.DECKWRIGHT_SITE || path.join(ROOT, '../deckwright/site/dist');
 const read = (p) => JSON.parse(fs.readFileSync(path.join(ROOT, p), 'utf8'));
 
 fs.rmSync(OUT, { recursive: true, force: true });

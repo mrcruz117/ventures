@@ -1,0 +1,1285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Studio Intake</title>
+<meta name="claude:search" content="Studio Intake is a phone-first tool for interviewing a local business about how it runs. An AI interviewer asks one question at a time while captured roles, rules, workflows and pains pop in as coloured tiles with a coverage meter, then the answers become a plain-English spec the owner confirms and approves, and finally build tickets grouped by epic. Includes a replay of a finished sample restaurant intake. Like a requirements-gathering chat with a live spec builder.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#0e1116,#f2f4f7);--mut:light-dark(#5b6470,#97a1ae);--line:light-dark(#e5e7eb,#262c35);--card:light-dark(#f3f4f6,#171c23);--card2:light-dark(#e9ebee,#1e242c);--red:#e6261f;--blue:#0a5cff;--amber:#ffb400;--green:#00a05a;--night:#0e1116;--rt:light-dark(#cf1d16,#ff6a62);--bt:light-dark(#0a5cff,#6f9cff);--gt:light-dark(#007a44,#33c483);--at:light-dark(#8a5d00,#ffc94d);--amb:light-dark(#fff4d6,#2a2210);--grn:light-dark(#e3f6ec,#0f2a1d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+button:disabled{cursor:default;opacity:.45}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+svg{display:block;flex:none}
+h1,h2,h3{margin:0;line-height:1.08;font-weight:800}
+p{margin:0}
+[hidden]{display:none!important}
+.ico{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+
+#app{height:100%;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;gap:8px;padding:calc(6px + env(safe-area-inset-top,0px)) max(10px,env(safe-area-inset-right,0px)) 6px max(10px,env(safe-area-inset-left,0px));border-bottom:1px solid var(--line);background:var(--bg);min-height:58px;flex:none}
+.ib{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;flex:none}
+.ib:hover{background:var(--card)}
+.logo{width:44px;height:44px;display:grid;place-items:center;flex:none}
+.logo i{width:22px;height:22px;border-radius:50%;border:6px solid var(--ink);background:var(--red)}
+.tt{flex:1;display:flex;flex-direction:column;line-height:1.15;overflow:hidden}
+.tt b{font-size:18px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tt span{font-size:13px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sv{font-size:13px;font-weight:700;color:var(--mut);white-space:nowrap;display:flex;align-items:center;gap:6px;padding-right:4px}
+.sv i{width:8px;height:8px;border-radius:50%;background:var(--mut)}
+.sv.ok i{background:var(--green)}.sv.bad{color:var(--rt)}.sv.bad i{background:var(--red)}.sv.busy i{background:var(--amber)}
+.stages{display:flex;align-items:center;padding:0 max(12px,calc((100% - 720px)/2));border-bottom:1px solid var(--line);flex:none;background:var(--bg)}
+.stages button{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;font-size:14px;font-weight:700;color:var(--mut);position:relative}
+.stages button::before{content:"";width:14px;height:14px;border-radius:50%;border:4px solid currentColor;background:var(--bg);flex:none}
+.stages button.on{color:var(--ink)}
+.stages button.on::before{background:var(--red);border-color:var(--ink)}
+.stages button.done{color:var(--ink)}
+.stages button.done::before{background:var(--ink)}
+.stages hr{flex:0 0 18px;border:0;height:4px;background:var(--line);margin:0}
+
+main{flex:1;overflow-y:auto;overflow-x:hidden;position:relative;overscroll-behavior:contain}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border-radius:14px;font-weight:800;font-size:16px;background:var(--ink);color:var(--bg);text-decoration:none}
+.btn.red{background:var(--red);color:#fff}
+.btn.blue{background:var(--blue);color:#fff}
+.btn.green{background:var(--green);color:#fff}
+.btn.ghost{background:var(--card);color:var(--ink)}
+.btn.sm{min-height:44px;padding:0 14px;font-size:15px;border-radius:12px}
+.btn.wide{width:100%}
+.mut{color:var(--mut)}
+.scroll{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-block:10px}
+.scroll::-webkit-scrollbar{display:none}
+.scroll a,.scroll button{flex:none;min-height:40px;display:inline-flex;align-items:center;padding:0 14px;border-radius:999px;background:var(--card);font-weight:700;font-size:14px;text-decoration:none;color:var(--ink);white-space:nowrap}
+
+/* home */
+.home{padding-bottom:40px}
+.hh{padding-top:24px}
+.hh h1{font-size:clamp(36px,7vw,52px)}
+.hh p{font-size:17px;color:var(--mut);margin-top:8px;max-width:36em}
+.acts{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-top:20px}
+@media(min-width:760px){.acts{grid-template-columns:minmax(0,1fr) minmax(0,1.6fr)}}
+.act{border-radius:24px;padding:20px;text-align:left;display:flex;flex-direction:column;gap:6px;min-height:150px;position:relative;overflow:hidden}
+.act b{font-size:26px;font-weight:800;line-height:1.08}
+.act .d{font-size:15px;opacity:.9;max-width:30em}
+.act.smp b{padding-right:52px}
+.act.new{background:var(--red);color:#fff;justify-content:flex-end}
+.act.new .plus{position:absolute;top:18px;left:20px;width:44px;height:44px;border-radius:50%;background:#fff;color:var(--red);display:grid;place-items:center}
+.act.smp{background:var(--night);color:#fff}
+.act.smp .d{color:#b3bcc8;opacity:1}
+.metro{display:flex;align-items:flex-start;margin:18px 0 4px;position:relative}
+.metro div{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;position:relative;text-align:center}
+.metro div::before{content:"";position:absolute;top:9px;left:0;right:0;height:6px;background:var(--c,var(--red))}
+.metro div:first-child::before{left:50%}.metro div:last-child::before{right:50%}
+.metro i{width:24px;height:24px;border-radius:50%;background:#fff;border:6px solid #0e1116;position:relative;box-shadow:0 0 0 3px #fff}
+.metro em{font-style:normal;font-size:14px;font-weight:800;color:#fff}
+.metro small{font-size:13px;color:#b3bcc8;line-height:1.25;padding:0 4px}
+.play{position:absolute;top:18px;right:18px;width:44px;height:44px;border-radius:50%;background:#fff;color:var(--night);display:grid;place-items:center}
+.sh{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:32px 0 12px}
+.sh h2{font-size:24px}
+.sh span{font-size:14px;color:var(--mut)}
+.list{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+@media(min-width:760px){.list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.row{display:flex;align-items:stretch;background:var(--card);border-radius:18px;overflow:hidden}
+.row .open{flex:1;text-align:left;padding:14px 16px;display:flex;flex-direction:column;gap:4px;min-height:88px}
+.row b{font-size:20px;font-weight:800;line-height:1.15}
+.row .meta{font-size:14px;color:var(--mut)}
+.row .del{width:52px;display:grid;place-items:center;color:var(--mut)}
+.row .del:hover{color:var(--rt)}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:800;padding:3px 10px;border-radius:999px;align-self:flex-start;white-space:nowrap}
+.p-interview{background:var(--blue);color:#fff}.p-spec{background:var(--amber);color:#111}.p-approved{background:var(--green);color:#fff}.p-tickets{background:var(--ink);color:var(--bg)}
+.empty{border:2px dashed var(--line);border-radius:20px;padding:24px 20px;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.empty b{font-size:20px;font-weight:800}
+.empty p{color:var(--mut);max-width:34em}
+.skel{height:88px;border-radius:18px;background:linear-gradient(90deg,var(--card) 30%,var(--card2) 50%,var(--card) 70%);background-size:300% 100%;animation:sk 1.4s linear infinite}
+@keyframes sk{from{background-position:100% 0}to{background-position:0 0}}
+
+/* forms */
+.form{max-width:680px;padding-top:22px;padding-bottom:48px;display:flex;flex-direction:column;gap:20px}
+.form h1{font-size:clamp(34px,6vw,46px)}
+.fld{display:flex;flex-direction:column;gap:6px}
+.fld label,.fld .lb{font-weight:800;font-size:16px}
+.fld small{font-size:14px;color:var(--mut)}
+.in{width:100%;min-height:50px;border-radius:14px;border:2px solid var(--line);background:var(--bg);padding:12px 14px;font-size:16px}
+.in:focus{border-color:var(--ink);outline:none}
+textarea.in{resize:vertical;min-height:120px;line-height:1.45}
+.presets{display:flex;flex-wrap:wrap;gap:8px}
+.presets button{min-height:40px;padding:0 14px;border-radius:999px;background:var(--card);font-weight:700;font-size:14px}
+.presets button.on{background:var(--ink);color:var(--bg)}
+.drop{border:2px dashed var(--line);border-radius:16px;padding:16px;display:flex;align-items:center;gap:14px;cursor:pointer;min-height:76px}
+.drop.over{border-color:var(--blue);background:var(--card)}
+.drop b{font-weight:800}
+.drop input{position:absolute;width:1px;height:1px;opacity:0}
+.fcards{display:grid;gap:8px}
+.fcard{background:var(--card);border-radius:14px;padding:12px 8px 12px 14px;display:flex;gap:10px;align-items:flex-start}
+.fcard div{flex:1}
+.fcard b{display:block;font-weight:800;overflow-wrap:anywhere}
+.fcard span{font-size:14px;color:var(--mut)}
+.cols{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.cols em{font-style:normal;font-size:13px;background:var(--bg);border-radius:6px;padding:1px 7px}
+.err{color:var(--rt);font-weight:700;font-size:14px}
+.note{border-radius:16px;padding:14px 16px;background:var(--amb);display:flex;gap:12px;align-items:flex-start}
+.note b{display:block;font-weight:800}
+.note p{font-size:15px}
+
+/* interview */
+.iv{height:100%;display:grid;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.iv{grid-template-columns:minmax(0,1fr) 380px}}
+.ivm{display:flex;flex-direction:column;height:100%;overflow:hidden}
+.chat{flex:1;overflow-y:auto;padding:16px max(14px,env(safe-area-inset-left,0px)) 18px;display:flex;flex-direction:column;gap:14px;overscroll-behavior:contain}
+.chat>*{max-width:760px;width:100%;margin-inline:auto}
+.brief{background:var(--card);border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.brief b{font-size:22px;font-weight:800;line-height:1.1}
+.brief span{color:var(--mut);font-size:15px}
+.chips2{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.chips2 em{font-style:normal;font-size:13px;font-weight:700;background:var(--bg);border-radius:8px;padding:3px 9px}
+.msg{display:flex;flex-direction:column;gap:4px}
+.msg .who{font-size:13px;font-weight:700;color:var(--mut);display:flex;align-items:center;gap:6px}
+.msg.ai .who i{width:12px;height:12px;border-radius:50%;border:3px solid var(--ink);background:var(--red)}
+.bub{font-size:18px;line-height:1.38;padding:12px 15px;border-radius:20px;max-width:88%;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.ai .bub{background:var(--card);border-top-left-radius:6px;align-self:flex-start;font-weight:600}
+.msg.cl{align-items:flex-end}
+.msg.cl .bub{background:var(--ink);color:var(--bg);border-top-right-radius:6px}
+.bub.thinking{color:var(--mut);font-weight:600}
+.dots{display:inline-flex;gap:5px;padding:6px 2px}
+.dots i{width:8px;height:8px;border-radius:50%;background:var(--mut);animation:dt 1s infinite}
+.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+@keyframes dt{0%,60%,100%{opacity:.25;transform:none}30%{opacity:1;transform:translateY(-3px)}}
+.caps{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;max-width:92%}
+.chip{display:inline-flex;flex-direction:column;align-items:flex-start;border-radius:12px;padding:5px 11px 6px;font-weight:800;font-size:15px;line-height:1.15;animation:pop .5s cubic-bezier(.2,1.5,.4,1) both}
+.chip small{font-size:13px;font-weight:700;opacity:.8}
+@keyframes pop{from{transform:scale(.5) translateY(6px);opacity:0}}
+.k-rule{background:var(--red);color:#fff}
+.k-workflow{background:var(--blue);color:#fff}
+.k-thing{background:var(--amber);color:#14110a}
+.k-role{background:var(--green);color:#fff}
+.k-pain{background:var(--ink);color:var(--bg)}
+.k-document{background:var(--bg);color:var(--ink);box-shadow:inset 0 0 0 2.5px var(--ink)}
+.k-dashboard{background:var(--bg);color:var(--ink);box-shadow:inset 0 0 0 2.5px var(--blue)}
+.k-integration{background:var(--bg);color:var(--ink);box-shadow:inset 0 0 0 2.5px var(--amber)}
+.k-fix{background:var(--grn);color:var(--gt);box-shadow:inset 0 0 0 2.5px var(--green)}
+.capping{font-size:13px;font-weight:700;color:var(--mut);display:flex;align-items:center;gap:6px}
+.capping .dots i{width:6px;height:6px}
+.caperr{font-size:14px;color:var(--rt);font-weight:700;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.caperr button{min-height:36px;padding:0 12px;border-radius:10px;background:var(--card);color:var(--ink)}
+.endcard{background:var(--night);color:#fff;border-radius:22px;padding:20px;display:flex;flex-direction:column;gap:12px;animation:pop .5s both}
+.endcard b{font-size:26px;font-weight:800;line-height:1.1}
+.endcard span{color:#b3bcc8}
+.endcard .btn{background:#fff;color:var(--night)}
+.errbub{background:var(--amb);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.errbub b{font-weight:800}
+
+.tray{cursor:pointer;flex:none;border-top:1px solid var(--line);padding:10px max(14px,env(safe-area-inset-left,0px)) 10px;text-align:left;display:flex;flex-direction:column;gap:8px;background:var(--bg);width:100%}
+@media(min-width:900px){.tray{display:none}}
+.trow{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;font-weight:700}
+.trow span{color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.trow em{font-style:normal;white-space:nowrap;display:flex;align-items:center;gap:2px}
+.seg{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
+.seg i{height:8px;border-radius:4px;background:var(--line);overflow:hidden;display:block}
+.seg i b{display:block;height:100%;width:0;transition:width .5s}
+.c-r{background:var(--red)}.c-b{background:var(--blue)}.c-a{background:var(--amber)}.c-g{background:var(--green)}.c-k{background:var(--ink)}
+.latest{display:flex;gap:6px;overflow:hidden;mask-image:linear-gradient(90deg,#000 85%,transparent);-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);min-height:44px}
+.latest .chip{flex:none;white-space:nowrap;font-size:14px;padding:4px 10px 5px}
+.latest .none{font-size:14px;color:var(--mut);align-self:center}
+
+.side{border-left:1px solid var(--line);overflow-y:auto;padding:16px;display:none}
+@media(min-width:900px){.side{display:block}}
+.cp h2{font-size:22px;display:flex;justify-content:space-between;align-items:baseline}
+.cp h2 span{font-size:15px;color:var(--mut);font-weight:700}
+.meters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;margin:14px 0 18px}
+.meter{display:flex;flex-direction:column;gap:4px}
+.meter div{display:flex;justify-content:space-between;font-size:14px;font-weight:700}
+.meter div span{color:var(--mut);font-variant-numeric:tabular-nums}
+.meter.miss div b{color:var(--mut)}
+.meter i{height:8px;border-radius:4px;background:var(--line);display:block;overflow:hidden}
+.meter i b{display:block;height:100%;transition:width .5s}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.tile{border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:2px;min-height:78px;animation:pop .5s cubic-bezier(.2,1.5,.4,1) both;font-weight:800;line-height:1.15}
+.tile small{font-size:13px;opacity:.8;font-weight:700}
+.tile span{font-size:13px;font-weight:500;opacity:.9;line-height:1.3}
+.tile b{font-size:16px}
+
+.ctl{flex:none;border-top:1px solid var(--line);padding:10px max(12px,env(safe-area-inset-left,0px)) calc(10px + env(safe-area-inset-bottom,0px));background:var(--bg)}
+.ctl>*{max-width:760px;margin-inline:auto}
+.rpc{display:flex;align-items:center;gap:8px}
+.rpc .ib{background:var(--card)}
+.rpp{flex:1;display:flex;flex-direction:column;gap:5px}
+.rpp span{font-size:13px;color:var(--mut);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rpbar{height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.rpbar i{display:block;height:100%;background:var(--red);transition:width .4s}
+.cmp{display:flex;flex-direction:column;gap:8px}
+.cmpr{display:flex;align-items:flex-end;gap:8px}
+.cmpr textarea{flex:1;min-height:48px;max-height:160px;resize:none;border-radius:16px;border:2px solid var(--line);background:var(--bg);padding:11px 14px;font-size:16px;line-height:1.4}
+.cmpr textarea:focus{border-color:var(--ink);outline:none}
+.send{width:48px;height:48px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;flex:none}
+.mic{width:48px;height:48px;border-radius:50%;background:var(--card);display:grid;place-items:center;flex:none}
+.mic.on{background:var(--red);color:#fff;animation:pulse 1.2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 8px rgba(230,38,31,.18)}}
+.cmpt{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px}
+.cmpt select{min-height:40px;border-radius:10px;border:0;background:var(--card);padding:0 10px;font-weight:700;font-size:15px;max-width:60%}
+.cmpt .lnk{min-height:40px;padding:0 12px;border-radius:10px;font-weight:800;background:var(--card);display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.off{margin:auto;max-width:460px;text-align:left;display:flex;flex-direction:column;gap:12px;padding:24px 4px}
+.off .sig{width:56px;height:56px;border-radius:50%;border:10px solid var(--ink);background:var(--card2)}
+.off b{font-size:28px;font-weight:800;line-height:1.1}
+.off p{color:var(--mut);font-size:17px}
+.off .row2{display:flex;gap:8px;flex-wrap:wrap}
+
+/* sheet / toast */
+.scrim{position:fixed;inset:0;background:rgba(5,7,10,.5);z-index:20;display:flex;align-items:flex-end;justify-content:center;animation:fd .2s both}
+@keyframes fd{from{opacity:0}}
+.sheet{background:var(--bg);width:100%;max-width:560px;max-height:86%;border-radius:24px 24px 0 0;overflow-y:auto;padding:8px 16px calc(20px + env(safe-area-inset-bottom,0px));animation:su .25s cubic-bezier(.2,.9,.3,1) both}
+@media(min-width:700px){.scrim{align-items:center}.sheet{border-radius:24px}}
+@keyframes su{from{transform:translateY(40px);opacity:0}}
+.shd{display:flex;justify-content:space-between;align-items:center;position:sticky;top:-8px;background:var(--bg);padding:8px 0;z-index:1}
+.shd b{font-size:20px;font-weight:800}
+.sheet .q{font-size:17px;margin:4px 0 16px}
+.sheet .acts2{display:flex;gap:8px;flex-wrap:wrap}
+.sheet textarea{width:100%;min-height:260px;font:13px/1.4 ui-monospace,Menlo,monospace;border-radius:12px;border:2px solid var(--line);background:var(--card);padding:10px}
+.toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 12px 10px 18px;border-radius:14px;font-weight:700;z-index:30;display:flex;align-items:center;gap:12px;max-width:calc(100% - 32px);animation:su .25s both}
+.toast button{min-height:36px;padding:0 12px;border-radius:10px;background:var(--bg);color:var(--ink);font-weight:800}
+
+/* loading */
+.load{max-width:520px;margin:0 auto;padding:48px 20px;display:flex;flex-direction:column;gap:16px}
+.load b{font-size:30px;font-weight:800;line-height:1.1}
+.load p{color:var(--mut)}
+.lline{display:flex;flex-direction:column;gap:0;margin-top:8px}
+.lline div{display:flex;align-items:center;gap:14px;min-height:48px;position:relative;font-weight:700}
+.lline div::before{content:"";position:absolute;left:9px;top:0;bottom:0;width:6px;background:var(--line)}
+.lline div:first-child::before{top:50%}.lline div:last-child::before{bottom:50%}
+.lline i{width:24px;height:24px;border-radius:50%;border:5px solid var(--line);background:var(--bg);position:relative;flex:none}
+.lline .on i{border-color:var(--ink);background:var(--red);animation:pulse 1.2s infinite}
+.lline .done i{border-color:var(--ink);background:var(--ink)}
+.lline .done::before{background:var(--ink)}
+.lline span{color:var(--mut);font-weight:600;font-size:14px;margin-left:auto;font-variant-numeric:tabular-nums}
+
+/* spec */
+.spec{padding-bottom:40px}
+.shead{padding-top:22px}
+.kick{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px;font-weight:700;color:var(--mut)}
+.shead h1{font-size:clamp(40px,8vw,56px);margin-top:10px}
+.shead .type{font-size:18px;font-weight:600;margin-top:6px}
+.locs{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.locs em{font-style:normal;font-size:14px;font-weight:700;background:var(--card);border-radius:8px;padding:4px 10px}
+.sum{font-size:17px;margin-top:14px;max-width:44em;color:var(--ink)}
+.sum.clamp{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.morebtn{font-weight:800;color:var(--bt);min-height:40px;font-size:15px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:16px}
+.kpi{background:var(--card);border-radius:16px;padding:10px 10px 12px;text-align:left;display:flex;flex-direction:column;min-height:84px;text-decoration:none;color:var(--ink)}
+.kpi b{font-size:clamp(28px,7vw,40px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.kpi span{font-size:13px;font-weight:700;color:var(--mut);margin-top:auto;padding-top:6px}
+.kpi.oq{background:var(--amber);color:#14110a}.kpi.oq span{color:#14110a;opacity:.8}
+.secnav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);margin-top:14px}
+.sec{padding-top:26px;scroll-margin-top:64px}
+.sec>h2{font-size:clamp(26px,5vw,34px);display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.sec>h2 span{font-size:16px;color:var(--mut);font-weight:700}
+.sec>p.lead{color:var(--mut);margin-top:4px;font-size:15px}
+.oqb{background:var(--amb);border-radius:22px;padding:18px 18px 8px;margin-top:22px}
+.oqb h2{font-size:24px;display:flex;gap:10px;align-items:center}
+.oqb h2 i{width:30px;height:30px;border-radius:50%;background:var(--amber);color:#14110a;display:grid;place-items:center;font-style:normal;font-size:18px}
+.oqb ul{list-style:none;padding:0;margin:12px 0 0}
+.oqb li{padding:10px 0;border-top:1px solid light-dark(#f0deb0,#3b3118);font-size:16px;font-weight:600}
+.oqb li:first-child{border-top:0}
+.wfs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-top:14px}
+@media(min-width:760px){.wfs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.wf{background:var(--card);border-radius:22px;padding:16px 16px 12px}
+.wf h3{font-size:21px}
+.wf .for{font-size:14px;color:var(--mut);font-weight:700;margin-top:2px}
+.stns{margin-top:12px}
+.stn{display:flex;gap:14px;align-items:flex-start;position:relative;padding:5px 0 7px}
+.stn::before{content:"";position:absolute;left:9px;top:0;bottom:0;width:6px;background:var(--c)}
+.stn:first-child::before{top:14px}.stn:last-child::before{bottom:calc(100% - 14px)}
+.stn i{width:24px;height:24px;border-radius:50%;background:var(--bg);border:5px solid var(--ink);flex:none;position:relative}
+.stn:first-child i,.stn:last-child i{background:var(--ink)}
+.stn div{padding-top:1px}
+.stn b{font-size:17px;font-weight:800;line-height:1.2}
+.stn small{display:block;font-size:14px;color:var(--mut);line-height:1.3;margin-top:1px}
+.exc{margin-top:10px;border-top:2px dashed var(--line);padding-top:10px}
+.exc h4{margin:0 0 6px;font-size:14px;font-weight:800;color:var(--rt)}
+.exc p{font-size:15px;padding:4px 0 4px 18px;position:relative;line-height:1.35}
+.exc p::before{content:"";position:absolute;left:2px;top:11px;width:8px;height:8px;border-radius:50%;background:var(--red)}
+.rbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{min-height:40px;padding:0 14px;border-radius:999px;background:var(--card);font-weight:700;font-size:14px}
+.tabs button.on{background:var(--ink);color:var(--bg)}
+.rules{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-top:14px}
+@media(min-width:760px){.rules{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.rule{background:var(--card);border-radius:20px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;box-shadow:inset 0 0 0 2px transparent;transition:box-shadow .2s}
+.rule.ok{box-shadow:inset 0 0 0 2.5px var(--green)}
+.rtop{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;font-weight:700;color:var(--mut)}
+.rid{background:var(--red);color:#fff;border-radius:8px;padding:2px 8px;font-weight:800}
+.cf{display:inline-flex;align-items:center;gap:5px}
+.cf::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--green)}
+.cf.medium::before{background:var(--amber)}.cf.low::before{background:var(--red)}
+.edt{background:var(--blue);color:#fff;border-radius:8px;padding:2px 8px}
+.rnums{display:flex;flex-wrap:wrap;gap:6px 14px}
+.rnums b{font-size:28px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.rtext{font-size:17px;font-weight:600;line-height:1.38}
+.quote{margin:0;font-size:15px;color:var(--mut);border-left:4px solid var(--line);padding-left:10px;line-height:1.4}
+.quote cite{display:block;font-style:normal;font-weight:700;font-size:13px;margin-top:3px}
+.racts{display:flex;gap:8px;margin-top:auto}
+.racts button{min-height:44px;padding:0 14px;border-radius:12px;background:var(--bg);font-weight:800;font-size:15px;display:inline-flex;align-items:center;gap:6px}
+.racts .cfm{flex:1;justify-content:center}
+.racts .cfm.on{background:var(--green);color:#fff}
+.redit{display:flex;flex-direction:column;gap:8px}
+.redit textarea{min-height:96px}
+.roles{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-top:14px}
+@media(min-width:760px){.roles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:1100px){.roles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.role{background:var(--card);border-radius:20px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.role h3{font-size:20px;display:flex;align-items:center;gap:8px}
+.role h3 em{font-style:normal;font-size:13px;background:var(--green);color:#fff;border-radius:999px;padding:2px 9px}
+.role .does{font-size:15px;color:var(--mut);line-height:1.35}
+.gl{display:grid;grid-template-columns:5.6em minmax(0,1fr);gap:4px 10px;align-items:start}
+.gl dt{font-size:13px;font-weight:800;padding-top:4px}
+.gl dd{margin:0;display:flex;flex-wrap:wrap;gap:4px}
+.tg{font-size:14px;font-weight:600;border-radius:8px;padding:3px 9px;line-height:1.3}
+.tg.y{background:var(--grn);color:var(--gt)}
+.tg.n{background:light-dark(#fde5e4,#3a1413);color:var(--rt);}
+.tg.ap{background:light-dark(#e4ecff,#14213d);color:var(--bt)}
+.gl .no{font-size:14px;color:var(--mut);padding-top:3px}
+.things{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin-top:14px}
+@media(min-width:600px){.things{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:1000px){.things{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.thing{background:var(--card);border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.thing h3{font-size:19px}
+.thing p{font-size:15px;color:var(--mut);line-height:1.35}
+.lives{font-size:14px;font-weight:700;display:flex;gap:6px;align-items:baseline}
+.lives::before{content:"Today";background:var(--amber);color:#14110a;border-radius:6px;padding:1px 7px;font-size:13px;flex:none}
+details.fx summary{cursor:pointer;font-weight:800;font-size:14px;min-height:40px;display:flex;align-items:center;list-style:none;gap:6px;color:var(--bt)}
+details.fx summary::-webkit-details-marker{display:none}
+details.fx summary::before{content:"+";font-size:18px;width:14px}
+details.fx[open] summary::before{content:"−"}
+.flist{display:flex;flex-wrap:wrap;gap:4px;padding-bottom:6px}
+.flist em{font-style:normal;font-size:13px;background:var(--bg);border-radius:6px;padding:2px 8px}
+.rowsx{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin-top:14px}
+@media(min-width:760px){.rowsx{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.rx{background:var(--card);border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.rx h3{font-size:18px}
+.rx .sub{font-size:14px;color:var(--mut);font-weight:600}
+.rx ul{margin:2px 0 0;padding-left:18px;font-size:15px;line-height:1.4}
+.dir{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:800;border-radius:8px;padding:2px 8px;background:var(--bg);align-self:flex-start}
+.pain b{font-size:17px;line-height:1.3}
+.pain .cost{font-size:16px;font-weight:800;color:var(--rt)}
+.dock{position:sticky;bottom:0;z-index:6;background:var(--bg);border-top:1px solid var(--line);padding:10px 0 calc(10px + env(safe-area-inset-bottom,0px))}
+.dock .wrap{display:flex;align-items:center;gap:12px}
+.dprog{flex:1;display:flex;flex-direction:column;gap:5px}
+.dprog b{font-size:15px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dprog i{height:6px;border-radius:3px;background:var(--line);display:block;overflow:hidden}
+.dprog i b{display:block;height:100%;background:var(--green);transition:width .3s}
+.dock .btn{flex:none}
+.smpnote{font-size:13px;color:var(--mut);margin-top:10px}
+
+/* tickets */
+.tk{padding-top:22px;padding-bottom:48px}
+.tk h1{font-size:clamp(40px,8vw,56px)}
+.tk .sub{font-size:17px;color:var(--mut);margin-top:6px}
+.szbar{display:flex;height:40px;border-radius:12px;overflow:hidden;margin-top:16px;gap:3px}
+.szbar div{flex-shrink:0;min-width:max-content;display:flex;align-items:center;padding:0 10px;font-weight:800;font-size:14px;white-space:nowrap;overflow:hidden}
+.sz-S{background:var(--green);color:#fff}.sz-M{background:var(--blue);color:#fff}.sz-L{background:var(--red);color:#fff}
+.tkacts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.epic{padding-top:24px;scroll-margin-top:64px}
+.epic>h2{font-size:clamp(24px,5vw,30px);display:flex;align-items:center;gap:10px}
+.epic>h2 i{width:22px;height:22px;border-radius:50%;border:5px solid var(--ink);background:var(--c);flex:none}
+.epic>h2 span{font-size:16px;color:var(--mut);font-weight:700}
+.tgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin-top:12px;padding-left:9px;border-left:6px solid var(--c);margin-left:8px;padding-left:14px}
+@media(min-width:760px){.tgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tkt{background:var(--card);border-radius:18px;padding:14px 16px 6px;display:flex;flex-direction:column;gap:6px}
+.ttop{display:flex;align-items:center;gap:8px}
+.tid{font-weight:800;font-size:14px;color:var(--mut)}
+.sz{margin-left:auto;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px}
+.tkt h3{font-size:19px;line-height:1.2}
+.tkt .why{font-size:15px;color:var(--mut);line-height:1.38}
+.tkt .rr{display:flex;flex-wrap:wrap;gap:5px;margin-top:2px}
+.tkt .rr em{font-style:normal;font-size:13px;font-weight:800;background:var(--red);color:#fff;border-radius:7px;padding:2px 8px}
+.tkt details ul{margin:0 0 10px;padding-left:18px;font-size:15px;line-height:1.42;display:flex;flex-direction:column;gap:6px}
+.tkt details.rl p{font-size:14px;margin:0 0 6px;line-height:1.35}
+.tkt details.rl b{color:var(--rt)}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+<header class="top">
+  <button class="ib" id="back" aria-label="Back" hidden><svg class="ico" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <span class="logo" id="logo" aria-hidden="true"><i></i></span>
+  <div class="tt"><b id="tt1">Studio Intake</b><span id="tt2">Interview, spec, build tickets</span></div>
+  <span class="sv" id="sv" hidden><i></i><span></span></span>
+  <claude-share></claude-share>
+</header>
+<nav class="stages" id="stages" hidden aria-label="Stages">
+  <button data-st="interview">Interview</button><hr><button data-st="spec">Spec</button><hr><button data-st="tickets">Tickets</button>
+</nav>
+<main id="main"><p class="wrap" style="padding-top:24px">Loading Studio Intake…</p></main>
+</div>
+<script type="application/json" id="marea">{"replay":[{"role":"ai","who":"Studio","text":"Hi Elena, I'm Studio. One question at a time, about 30 minutes. At the end you get a plain-English spec to check before anything gets built. First: what is Marea, in two sentences?"},{"role":"client","who":"Elena · owner","text":"Cuban-Peruvian. Two restaurants, Little Havana on Calle Ocho since 2014 and Coral Gables since 2020. And catering and private events, which went from a side hustle to almost a third of revenue.","captured":[{"kind":"thing","label":"Two locations","detail":"Little Havana (2014), Coral Gables (2020)"},{"kind":"thing","label":"Catering events","detail":"Almost 1/3 of revenue"}]},{"role":"ai","who":"Studio","text":"A third of revenue from catering. Where does it hurt more, the restaurants or the catering?"},{"role":"client","who":"Elena · owner","text":"Catering, 100%. The restaurants run on Toast, fine. Catering lives in a Google Sheet, Instagram DMs, the website form email and Yami's phone. BEOs are Word docs. Costing is an Excel from who knows when.","captured":[{"kind":"pain","label":"Catering is scattered","detail":"Sheet, IG DMs, form email, phone, Word"},{"kind":"integration","label":"Toast POS","detail":"Restaurants only. Later, not now"}]},{"role":"ai","who":"Studio","text":"Parking Toast for later. Walk me through one real catering job, first message to last payment. Pick a recent one."},{"role":"client","who":"Elena · owner","text":"A quince at Gables last month. The mom DMs us on Instagram, Yami sends a quote, they pay a deposit, we confirm, they give us the final number, we do the party, we invoice, they pay the rest.","captured":[{"kind":"workflow","label":"Catering lifecycle","detail":"Inquiry to quote to deposit to confirm to headcount to event to invoice to paid"}]},{"role":"ai","who":"Studio","text":"So: inquiry → quoted → deposit paid → confirmed → headcount locked → executed → invoiced → paid. Is 'confirmed' its own step, or the moment the deposit lands?"},{"role":"client","who":"Elena · owner","text":"Deposit in, it's confirmed. Although for regulars Andrés sometimes confirms on a handshake and the deposit comes later.","captured":[{"kind":"rule","label":"Deposit confirms","detail":"Deposit received = confirmed, mostly"}]},{"role":"ai","who":"Studio","text":"Those two pull against each other. If a regular holds the patio on a handshake and a paying client wants the same Saturday, who gets it? Should the system ever confirm without a deposit?"},{"role":"client","who":"Elena · owner","text":"...No. That's literally how we got burned in July. Deposit first, always, regulars too. I'll tell Andrés.","captured":[{"kind":"rule","label":"No deposit, no date","detail":"No exceptions, regulars included"},{"kind":"fix","label":"No handshake confirms","detail":"Elena dropped the regulars exception"}]},{"role":"ai","who":"Studio","text":"Clear: nothing is confirmed until the deposit is paid. How big is the deposit?"},{"role":"client","who":"Elena · owner","text":"30%.","captured":[{"kind":"rule","label":"Deposit 30%","detail":"Corrected next turn"}]},{"role":"client","who":"Yami · catering","text":"Sorry, jumping in, Yami here. It's 50% now. We changed it in March after the Brickell no-show. 30% is the old contract, and the website still says 30.","captured":[{"kind":"fix","label":"Deposit is 50%","detail":"Changed March 2026"},{"kind":"pain","label":"Stale terms","detail":"Website and contract still say 30%"}]},{"role":"client","who":"Elena · owner","text":"She's right, 50. Fix the website too. See, this is why I need a system.","captured":[{"kind":"rule","label":"50% deposit","detail":"Of the quote total, to confirm"}]},{"role":"ai","who":"Studio","text":"50% everywhere, website included. Yami, since you're here: how do you price? Per head, per tray?"},{"role":"client","who":"Yami · catering","text":"Per head, three packages. Classic $38, Signature $52, Chef's Table $75. Add-ons on top: ceviche station $12 a head, whole lechón $650. Bar is quoted separately.","captured":[{"kind":"rule","label":"Per-head tiers","detail":"Classic $38, Signature $52, Chef's Table $75"},{"kind":"thing","label":"Add-ons","detail":"Ceviche station $12/head, lechón $650, bar"}]},{"role":"ai","who":"Studio","text":"Smallest job you'll take, and what goes on top of the per-head price?"},{"role":"client","who":"Yami · catering","text":"Drop-off delivery is $1,500 minimum, before tax. Under that I send them to the restaurant for pickup trays. Private staffed events get 20% service charge, drop-off doesn't. Then 7% tax, on the service charge too I think. I have to check with our accountant.","captured":[{"kind":"rule","label":"$1,500 minimum","detail":"Drop-off delivery, before tax"},{"kind":"rule","label":"20% service charge","detail":"Private events only, not drop-off"},{"kind":"rule","label":"7% sales tax","detail":"On the order"},{"kind":"rule","label":"Tax on service charge","detail":"Probably yes. Confirm with accountant"}]},{"role":"ai","who":"Studio","text":"I'll mark tax on the service charge 'to confirm'. Math check: 60 guests, Signature, private. 60 × $52 = $3,120, +20% = $3,744, +7% = $4,006.08. Deposit $2,003.04. Right?"},{"role":"client","who":"Yami · catering","text":"Exactly how I do it on the calculator. Takes me 20 minutes a quote because the Sheet doesn't do math, and then I retype it all into Word.","captured":[{"kind":"pain","label":"Quotes by hand","detail":"About 20 min each, retyped into Word"}]},{"role":"ai","who":"Studio","text":"How long is a quote good for?"},{"role":"client","who":"Yami · catering","text":"10 days. After that prices move, seafood especially. Honestly half the time I forget to follow up, they go cold, and I mark them lost.","captured":[{"kind":"rule","label":"Quotes expire 10 days","detail":"Then the event is lost"},{"kind":"pain","label":"No follow-up","detail":"Quotes go cold"}]},{"role":"ai","who":"Studio","text":"So a nudge to you on day 7, and it expires on day 10. When does the final headcount lock?"},{"role":"client","who":"Yami · catering","text":"7 days before. After that it can go up if Tomás says OK, never down. They pay for the number they gave us.","captured":[{"kind":"rule","label":"Headcount locks 7 days","detail":"Final count due 7 days out"},{"kind":"rule","label":"Locked count only up","detail":"Up needs kitchen OK, billed on locked count"}]},{"role":"ai","who":"Studio","text":"And if they cancel?"},{"role":"client","who":"Elena · owner","text":"Inside 14 days they lose the deposit. Outside 14 days we refund it minus a fee... no, full refund. We're nice.","captured":[{"kind":"rule","label":"Cancel inside 14 days","detail":"Deposit forfeited"},{"kind":"rule","label":"Cancel 14+ days out","detail":"Full deposit refund"}]},{"role":"ai","who":"Studio","text":"14+ days out, full refund; inside 14, you keep the deposit. Does anything need sign-off before you say yes?"},{"role":"client","who":"Elena · owner","text":"Anything over 80 guests, Andrés approves. Big events eat the whole Gables kitchen.","captured":[{"kind":"rule","label":"Over 80 needs GM","detail":"Andrés approves"}]},{"role":"ai","who":"Studio","text":"Over 80 on the quote, or on the final count? A 70-person quote can turn into 95."},{"role":"client","who":"Elena · owner","text":"Hm. On the quote. And if it grows past 80 later, Andrés looks again.","captured":[{"kind":"rule","label":"Re-approve if it grows","detail":"Crosses 80 after approval, GM again"}]},{"role":"ai","who":"Studio","text":"Now July. I heard there was a double booking."},{"role":"client","who":"Elena · owner","text":"July 18. Two private events, same Saturday, both on the Gables patio. One was in the Sheet, one only in Yami's DMs. We moved one inside and comped dessert. About $600 and a very angry mother of the bride.","captured":[{"kind":"pain","label":"Double booking","detail":"Jul 18, Gables patio, about $600 + reputation"}]},{"role":"ai","who":"Studio","text":"So each space holds one event per time slot. What spaces are there, and how many fit?"},{"role":"client","who":"Elena · owner","text":"Gables: patio up to 120, private room 40. Little Havana: back room 50. Plus off-site, which is only limited by staff.","captured":[{"kind":"thing","label":"Event spaces","detail":"CG patio 120, CG private room 40, LH back room 50, off-site"}]},{"role":"ai","who":"Studio","text":"Wait: the patio fits 120, but over 80 needs Andrés. So 81 to 120 on the patio is fine with his approval?"},{"role":"client","who":"Elena · owner","text":"Exactly. 80 is about the kitchen, 120 is the fire marshal. Tomás, tell them about September.","captured":[{"kind":"rule","label":"Capacity is a hard cap","detail":"80 = kitchen approval, capacity = never exceed"}]},{"role":"client","who":"Tomás · chef","text":"Corporate lunch, one guest with a shellfish allergy. It was in an email to Yami, never made the BEO. We caught it because the guest asked the server about the causa de camarón. Too close.","captured":[{"kind":"pain","label":"Missed allergy","detail":"Shellfish, Sept, not on the BEO"}]},{"role":"ai","who":"Studio","text":"What would have stopped it?"},{"role":"client","who":"Tomás · chef","text":"Allergies on the BEO, big and red, and I sign that I read it. No signature, the event doesn't go out. And version numbers: half the time BEO quantities are wrong because the count changed and the Word doc didn't.","captured":[{"kind":"rule","label":"Kitchen signs allergies","detail":"No signature, no event"},{"kind":"rule","label":"Versioned BEOs","detail":"New version on every change"},{"kind":"pain","label":"Stale BEOs","detail":"Quantities wrong after changes"}]},{"role":"ai","who":"Studio","text":"So every event lists allergies, or an explicit 'none'; the BEO is versioned; and nothing is executed until the kitchen signs the current version. Only you can sign?"},{"role":"client","who":"Tomás · chef","text":"Me, or the sous at that location: Daniela at Little Havana, Rafa at Gables. And if allergies change after we sign, we sign again.","captured":[{"kind":"role","label":"Sous chefs","detail":"One per location, can acknowledge BEOs"},{"kind":"rule","label":"Re-sign on allergy change","detail":"New BEO version needs a new signature"}]},{"role":"ai","who":"Studio","text":"Costing. Elena, what food cost are you aiming for?"},{"role":"client","who":"Elena · owner","text":"30%. Over 32% I want to know. I'm pretty sure ceviche mixto and lomo saltado are underwater.","captured":[{"kind":"rule","label":"Food cost target 30%","detail":"Per dish"},{"kind":"rule","label":"Flag over 32%","detail":"Owner wants to know"}]},{"role":"ai","who":"Studio","text":"Your Excel says ceviche mixto $7.10 on $24 = 29.6%, lomo saltado $8.40 on $29 = 29.0%. Both look fine, but both costs are dated March 2022. Tomás, real numbers?"},{"role":"client","who":"Tomás · chef","text":"That Excel is from 2022, maybe half updated. Shrimp was $7 a pound, now $11.50, octopus worse: ceviche is more like $9.40 a plate. Tenderloin's up about 25%, so lomo is around $10.30.","captured":[{"kind":"thing","label":"Recipes","detail":"Cost per plate, Excel, half stale"},{"kind":"fix","label":"Ceviche mixto 39%","detail":"$9.40 on $24, not 29.6%"},{"kind":"fix","label":"Lomo saltado 35.5%","detail":"$10.30 on $29, not 29.0%"}]},{"role":"ai","who":"Studio","text":"So 39% and 35.5%. Two flags, as Elena guessed. I'd mark any cost older than 12 months as stale. Do catering menus use the same recipes?"},{"role":"client","who":"Tomás · chef","text":"Same recipes, smaller. A catering portion is about 70% of a plate. And yes, flag the old ones.","captured":[{"kind":"rule","label":"Catering portion 70%","detail":"Of the plated recipe cost"},{"kind":"rule","label":"Stale after 12 months","detail":"Old recipe costs flagged"}]},{"role":"ai","who":"Studio","text":"Purchasing. How does ordering work today?"},{"role":"client","who":"Tomás · chef","text":"Sunday night we count both kitchens on paper. Order is par minus on hand, pars per location. Monday I text vendors: seafood Mon/Thu $250 min, meat Tue/Fri $400, produce daily but Sunday $150.","captured":[{"kind":"workflow","label":"Weekly count + order","detail":"Sunday paper count, Monday texts"},{"kind":"rule","label":"Suggested order","detail":"Par minus on hand, per location"},{"kind":"thing","label":"Vendors","detail":"Order days + minimums"}]},{"role":"ai","who":"Studio","text":"And when Little Havana runs out of ají amarillo on a Friday?"},{"role":"client","who":"Tomás · chef","text":"Someone drives a tub over from Gables. Nobody writes it down, so Sunday's count is wrong at both places. Doesn't need approval, just needs to be written down.","captured":[{"kind":"workflow","label":"Transfers","detail":"Between locations"},{"kind":"pain","label":"Untracked transfers","detail":"Counts wrong at both"},{"kind":"rule","label":"Log every transfer","detail":"No approval needed"}]},{"role":"ai","who":"Studio","text":"Access. Elena, you see everything?"},{"role":"client","who":"Elena · owner","text":"Everything. Andrés sees Coral Gables, costs included. Tomás sees costs and inventory, not what each client paid. Yami sees events and clients, not food cost. Line staff: prep sheets and BEOs for their kitchen, that's it.","captured":[{"kind":"role","label":"Owner","detail":"Sees everything"},{"kind":"role","label":"GM","detail":"Own location incl. costs"},{"kind":"role","label":"Chef","detail":"Costs + inventory, not client revenue"},{"kind":"role","label":"Catering coordinator","detail":"Events + clients, no food cost"},{"kind":"role","label":"Line staff","detail":"Prep sheets + BEOs, own kitchen"}]},{"role":"ai","who":"Studio","text":"Check: Yami builds the quotes. If she can't see food cost, she can't see margin on her own events. Intended?"},{"role":"client","who":"Elena · owner","text":"Intended. She sells, I watch margin. She sees prices, not costs. And Andrés sees Gables catering, clients and revenue. Not Little Havana.","captured":[{"kind":"rule","label":"Coordinator sees no cost","detail":"Prices yes, cost and margin no"},{"kind":"rule","label":"GM scoped to location","detail":"Gables events, clients, revenue"}]},{"role":"ai","who":"Studio","text":"Documents. What goes out the door?"},{"role":"client","who":"Yami · catering","text":"The proposal to the client, the invoice after, the BEO to kitchen and floor, and Tomás's prep sheets for the line.","captured":[{"kind":"document","label":"Proposal","detail":"To client"},{"kind":"document","label":"Invoice","detail":"After the event"},{"kind":"document","label":"BEO","detail":"Kitchen + floor"},{"kind":"document","label":"Prep sheet","detail":"Line staff"}]},{"role":"ai","who":"Studio","text":"Monday morning, one screen. Elena, what's on it?"},{"role":"client","who":"Elena · owner","text":"Catering pipeline in dollars. Events in the next two weeks. Deposits we're waiting on. Food cost by dish, bad ones in red. And real margin per event: I think catering runs 25%. Could be 10. No idea.","captured":[{"kind":"dashboard","label":"Owner Monday screen","detail":"Pipeline $, next 14 days, deposits due, food cost"},{"kind":"pain","label":"Unknown margin","detail":"Guess 25%, could be 10%"}]},{"role":"client","who":"Tomás · chef","text":"And what's below par, per location. From the counts you already have.","captured":[{"kind":"dashboard","label":"Below par","detail":"Per location"}]},{"role":"ai","who":"Studio","text":"Recap: deposit 50%, nothing confirmed without it. Quotes expire day 10. Headcount locks 7 days out, only up. Cancel inside 14 days keeps the deposit. Over 80 needs Andrés. Allergies need a kitchen signature. Anything wrong?"},{"role":"client","who":"Elena · owner","text":"Close. Andrés approves Gables. Big off-site jobs run out of Little Havana come to me, there's no GM there.","captured":[{"kind":"fix","label":"LH approvals go to owner","detail":"No GM at Little Havana"}]},{"role":"ai","who":"Studio","text":"Updated. You'll get the spec to review: 34 rules and 5 open questions, starting with tax on the service charge. Nothing gets built until you sign off."}],"spec":{"business":{"name":"Marea","type":"Restaurant group (Cuban-Peruvian) with catering and private events","locations":["Little Havana, Miami (since 2014)","Coral Gables, Miami (since 2020)"],"size":"2 restaurants, about 45 staff; catering and private events are almost a third of revenue","summary":"Marea is a Cuban-Peruvian restaurant group in Miami with two restaurants and a fast-growing catering and private-events business. The restaurants run fine on Toast. Catering does not: inquiries arrive by Instagram DM, website form email and phone; they're tracked in a Google Sheet, quoted by calculator, and BEOs are typed in Word. Costing is a 2022 Excel and ordering is done by text from Sunday paper counts. This has caused a double-booked patio, a shellfish allergy that nearly reached a guest, and nobody knowing the real margin on catering. We will build one system for catering and events, menu costing, purchasing and inventory, with role-based access, generated documents and dashboards."},"people":[{"role":"Owner","count":1,"does":"Runs the group; watches margin; approves 80+ guest events for Little Havana and its off-site jobs (Elena Varela)","can_see":["everything at both locations"],"cannot_see":[],"can_approve":["events over 80 guests (Little Havana / off-site)","refund exceptions","price and package changes"]},{"role":"General manager","count":1,"does":"Runs Coral Gables; approves big events there (Andrés Pino)","can_see":["own location: events, clients, catering revenue, food cost, inventory"],"cannot_see":["the other location"],"can_approve":["events over 80 guests at their location"]},{"role":"Chef / kitchen manager","count":1,"does":"Recipes, costing, ordering and both kitchens (Tomás Quispe)","can_see":["recipe costs","food cost %","inventory and pars","vendors and orders","transfers","BEOs and prep sheets"],"cannot_see":["catering revenue by client","event invoices"],"can_approve":["headcount increases after lock","BEO allergy acknowledgement"]},{"role":"Sous chef","count":2,"does":"Runs one kitchen; does the Sunday count; signs BEOs (Daniela at Little Havana, Rafa at Coral Gables)","can_see":["own location: inventory, prep sheets, BEOs"],"cannot_see":["recipe costs","catering revenue","the other location"],"can_approve":["BEO allergy acknowledgement for their location"]},{"role":"Catering coordinator","count":1,"does":"Answers inquiries, quotes, books and follows up on events (Yami Rojas)","can_see":["inquiries","events","clients","package and menu prices","deposits and invoices"],"cannot_see":["food cost","recipe cost","event margin"],"can_approve":[]},{"role":"Line staff","count":38,"does":"Cooks and floor staff","can_see":["prep sheets and BEOs for their location"],"cannot_see":["prices","costs","clients","revenue"],"can_approve":[]}],"things":[{"name":"Event","plural":"Events","description":"A catering job or private event, from first inquiry to final payment","fields":["client","event date","start / end time","location","space (or off-site address)","type: drop-off / private","guest count","locked headcount","package","add-ons","allergies (or none)","status","quote sent date","subtotal","service charge","tax","total","deposit due","deposit paid","balance","approval (who, when)","source: Instagram / form / phone / repeat"],"today_lives_in":"Google Sheet + Instagram DMs + email + Yami's phone"},{"name":"Client","plural":"Clients","description":"Person or company booking catering","fields":["name","company","phone","email","past events","notes"],"today_lives_in":"Google Sheet + phone contacts"},{"name":"Space","plural":"Spaces","description":"A bookable area at a location","fields":["location","name","capacity"],"today_lives_in":"Elena's head"},{"name":"Package","plural":"Packages","description":"Per-head catering tier","fields":["name","price per head","included courses"],"today_lives_in":"Website + Word template"},{"name":"Add-on","plural":"Add-ons","description":"Extras priced on top of a package","fields":["name","price","per head or flat"],"today_lives_in":"Yami's memory"},{"name":"Dish","plural":"Dishes","description":"A menu item with its recipe cost","fields":["name","category","locations","menu price per location","recipe cost","cost last updated","food cost %","catering portion cost"],"today_lives_in":"Excel (2022, about half stale)"},{"name":"Inventory item","plural":"Inventory items","description":"Something the kitchens stock and order","fields":["name","category","unit","vendor","par per location","on hand per location","last counted"],"today_lives_in":"Paper count sheets on a clipboard"},{"name":"Vendor","plural":"Vendors","description":"A supplier","fields":["name","category","contact","phone","order days","delivery days","minimum order","how to order"],"today_lives_in":"Tomás's phone + vendors list"},{"name":"Transfer","plural":"Transfers","description":"Stock moved between the two locations","fields":["date","from","to","item","quantity","who"],"today_lives_in":"Not recorded"}],"workflows":[{"name":"Catering event lifecycle","for":"Event","steps":["Inquiry (Instagram, form, phone)","Quoted (proposal sent, valid 10 days)","Deposit paid (50%)","Confirmed (after deposit, and approval if over 80)","Headcount locked (7 days before)","Executed (kitchen has signed the BEO)","Invoiced","Paid"],"exceptions":["Lost: quote expired or client declined","Cancelled: inside 14 days the deposit is forfeited, 14+ days it is refunded in full","Headcount above 80 after approval goes back for approval","Headcount after lock: up only with kitchen OK"]},{"name":"Weekly count and order","for":"Inventory item","steps":["Sunday night: each location counts on hand","System suggests par minus on hand per item","Chef reviews and adjusts","Orders grouped by vendor, checked against order days and minimums","Orders sent to vendors (text today)"],"exceptions":["Order below vendor minimum: warn, suggest topping up or waiting for next order day"]},{"name":"Transfer between locations","for":"Transfer","steps":["Staff logs item, quantity, from, to","On-hand adjusted at both locations","Chef sees it in the transfer log"],"exceptions":[]},{"name":"Recipe cost update","for":"Dish","steps":["Chef updates recipe cost","Food cost % recalculated","Dishes over 32% flagged to owner"],"exceptions":["Cost older than 12 months shown as stale"]}],"rules":[{"id":"R1","rule":"No event is confirmed until the deposit is paid. No exceptions, regulars included.","numbers":[],"said_by":"Elena Varela (owner)","quote":"Deposit first, always, regulars too.","confidence":"high"},{"id":"R2","rule":"The deposit to confirm an event is 50% of the quote total (tax and service charge included). The old 30% on the website and contract template is wrong.","numbers":["50%"],"said_by":"Yami Rojas (catering coordinator)","quote":"It's 50% now. We changed it in March after the Brickell no-show.","confidence":"high"},{"id":"R3","rule":"A quote expires 10 days after it is sent. An expired quote with no deposit becomes Lost.","numbers":["10 days"],"said_by":"Yami Rojas (catering coordinator)","quote":"10 days. After that prices move, seafood especially.","confidence":"high"},{"id":"R4","rule":"The catering coordinator is reminded on day 7 of an open quote, before it expires.","numbers":["day 7"],"said_by":"Yami Rojas (catering coordinator)","quote":"Honestly half the time I forget to follow up, they go cold, and I mark them lost.","confidence":"medium"},{"id":"R5","rule":"Catering is priced per head on one of three packages: Classic $38, Signature $52, Chef's Table $75.","numbers":["$38","$52","$75"],"said_by":"Yami Rojas (catering coordinator)","quote":"Classic $38, Signature $52, Chef's Table $75.","confidence":"high"},{"id":"R6","rule":"Add-ons are priced on top of the package: ceviche station $12 per head, whole lechón $650. Bar is quoted separately.","numbers":["$12/head","$650"],"said_by":"Yami Rojas (catering coordinator)","quote":"Add-ons on top: ceviche station $12 a head, whole lechón $650. Bar is quoted separately.","confidence":"high"},{"id":"R7","rule":"Drop-off delivery catering has a $1,500 minimum before tax. Smaller orders are offered restaurant pickup trays instead.","numbers":["$1,500"],"said_by":"Yami Rojas (catering coordinator)","quote":"Drop-off delivery is $1,500 minimum, before tax.","confidence":"high"},{"id":"R8","rule":"Private (staffed) events carry a 20% service charge. Drop-off catering does not.","numbers":["20%"],"said_by":"Yami Rojas (catering coordinator)","quote":"Private staffed events get 20% service charge, drop-off doesn't.","confidence":"high"},{"id":"R9","rule":"7% sales tax is added to every catering order.","numbers":["7%"],"said_by":"Yami Rojas (catering coordinator)","quote":"Then 7% tax","confidence":"high"},{"id":"R10","rule":"Sales tax is charged on the service charge too (subtotal + service charge, then 7%). To confirm with the accountant.","numbers":["7%","20%"],"said_by":"Yami Rojas (catering coordinator)","quote":"on the service charge too I think. I have to check with our accountant.","confidence":"low"},{"id":"R11","rule":"The final headcount is due, and locks, 7 days before the event.","numbers":["7 days"],"said_by":"Yami Rojas (catering coordinator)","quote":"7 days before.","confidence":"high"},{"id":"R12","rule":"After the lock, the headcount can go up only with kitchen approval and can never go down. The client is billed on the locked count or higher.","numbers":[],"said_by":"Yami Rojas (catering coordinator)","quote":"After that it can go up if Tomás says OK, never down. They pay for the number they gave us.","confidence":"high"},{"id":"R13","rule":"If a client cancels within 14 days of the event, the deposit is forfeited.","numbers":["14 days"],"said_by":"Elena Varela (owner)","quote":"Inside 14 days they lose the deposit.","confidence":"high"},{"id":"R14","rule":"If a client cancels 14 or more days before the event, the deposit is refunded in full.","numbers":["14 days"],"said_by":"Elena Varela (owner)","quote":"no, full refund. We're nice.","confidence":"high"},{"id":"R15","rule":"An event quoted at more than 80 guests needs approval before it can be confirmed: the Coral Gables GM for Gables events, the owner for Little Havana and its off-site jobs.","numbers":["80 guests"],"said_by":"Elena Varela (owner)","quote":"Andrés approves Gables. Big off-site jobs run out of Little Havana come to me, there's no GM there.","confidence":"high"},{"id":"R16","rule":"If an approved event's headcount later rises past 80, it needs approval again.","numbers":["80"],"said_by":"Elena Varela (owner)","quote":"And if it grows past 80 later, Andrés looks again.","confidence":"high"},{"id":"R17","rule":"A space can hold only one confirmed (or deposit-pending) event per time slot. A second booking on the same space and slot is blocked.","numbers":[],"said_by":"Elena Varela (owner)","quote":"Two private events, same Saturday, both on the Gables patio.","confidence":"high"},{"id":"R18","rule":"Space capacity is a hard limit: Coral Gables patio 120, Coral Gables private room 40, Little Havana back room 50. Off-site has no space limit, only staffing.","numbers":["120","40","50"],"said_by":"Elena Varela (owner)","quote":"Gables: patio up to 120, private room 40. Little Havana: back room 50.","confidence":"high"},{"id":"R19","rule":"Every event records allergies, or an explicit 'none', before its BEO goes to the kitchen. Allergies print prominently on the BEO.","numbers":[],"said_by":"Tomás Quispe (chef / kitchen manager)","quote":"Allergies on the BEO, big and red","confidence":"high"},{"id":"R20","rule":"An event cannot be marked executed until the chef or that location's sous chef has signed the current BEO version.","numbers":[],"said_by":"Tomás Quispe (chef / kitchen manager)","quote":"No signature, the event doesn't go out.","confidence":"high"},{"id":"R21","rule":"Any change to headcount, menu or allergies creates a new BEO version. An allergy change clears the kitchen signature and needs a new one.","numbers":[],"said_by":"Tomás Quispe (chef / kitchen manager)","quote":"And if allergies change after we sign, we sign again.","confidence":"high"},{"id":"R22","rule":"Target food cost is 30% of menu price for every dish.","numbers":["30%"],"said_by":"Elena Varela (owner)","quote":"30%. Over 32% I want to know.","confidence":"high"},{"id":"R23","rule":"Any dish whose food cost is over 32% is flagged to the owner.","numbers":["32%"],"said_by":"Elena Varela (owner)","quote":"Over 32% I want to know.","confidence":"high"},{"id":"R24","rule":"A recipe cost not updated in more than 12 months is marked stale, and its food cost % is shown as unreliable.","numbers":["12 months"],"said_by":"Tomás Quispe (chef / kitchen manager)","quote":"And yes, flag the old ones.","confidence":"medium"},{"id":"R25","rule":"A catering portion costs 70% of the plated recipe cost.","numbers":["70%"],"said_by":"Tomás Quispe (chef / kitchen manager)","quote":"A catering portion is about 70% of a plate.","confidence":"medium"},{"id":"R26","rule":"Inventory is counted every Sunday night, separately at each location.","numbers":["Sunday"],"said_by":"Tomás Quispe (chef / kitchen manager)","quote":"Sunday night we count both kitchens on paper.","confidence":"high"},{"id":"R27","rule":"Suggested order per item and location = par minus on hand, never below zero.","numbers":[],"said_by":"Tomás Quispe (chef / kitchen manager)","quote":"Order is par minus on hand, pars per location.","confidence":"high"},{"id":"R28","rule":"Orders are grouped by vendor and must respect that vendor's order days and minimum (e.g. seafood Mon/Thu $250, meat Tue/Fri $400, produce Mon–Sat $150).","numbers":["$250","$400","$150"],"said_by":"Tomás Quispe (chef / kitchen manager)","quote":"seafood Mon/Thu $250 min, meat Tue/Fri $400, produce daily but Sunday $150.","confidence":"high"},{"id":"R29","rule":"Every transfer between locations is logged (from, to, item, quantity, who) and adjusts on-hand at both. No approval needed; the chef sees all transfers.","numbers":[],"said_by":"Tomás Quispe (chef / kitchen manager)","quote":"Doesn't need approval, just needs to be written down.","confidence":"high"},{"id":"R30","rule":"The owner sees everything, at both locations.","numbers":[],"said_by":"Elena Varela (owner)","quote":"Everything.","confidence":"high"},{"id":"R31","rule":"A GM sees only their own location, including food costs and that location's catering clients and revenue.","numbers":[],"said_by":"Elena Varela (owner)","quote":"And Andrés sees Gables catering, clients and revenue. Not Little Havana.","confidence":"high"},{"id":"R32","rule":"The chef sees recipe costs and inventory at both locations, but not catering revenue by client.","numbers":[],"said_by":"Elena Varela (owner)","quote":"Tomás sees costs and inventory, not what each client paid.","confidence":"high"},{"id":"R33","rule":"The catering coordinator sees events, clients and prices, but never food cost or event margin.","numbers":[],"said_by":"Elena Varela (owner)","quote":"She sees prices, not costs.","confidence":"high"},{"id":"R34","rule":"Line staff see only prep sheets and BEOs for their own location.","numbers":[],"said_by":"Elena Varela (owner)","quote":"Line staff: prep sheets and BEOs for their kitchen, that's it.","confidence":"high"}],"documents":[{"name":"Catering proposal / quote","when":"Event moves to Quoted","to":"Client (PDF by email or text)","contains":["client and event details","package and per-head price","add-ons","subtotal","20% service charge (private events only)","7% tax","total","50% deposit amount","expiry date (10 days)","headcount and cancellation terms"]},{"name":"BEO (banquet event order)","when":"Event confirmed; new version on every change","to":"Kitchen and floor at the event's location","contains":["version number","date, time, location, space","locked or current headcount","package and menu items with quantities (catering portions)","ALLERGIES (or 'none'), prominent","setup and timeline","staff","kitchen signature and timestamp"]},{"name":"Invoice","when":"Event executed","to":"Client","contains":["final headcount","line items","service charge","tax","deposit received","balance due"]},{"name":"Prep sheet","when":"Daily per location, and per event","to":"Line staff","contains":["items to prep with quantities","event it is for","allergy flags"]}],"dashboards":[{"for":"Owner","wants":["catering pipeline in $ by status (quoted, confirmed)","events in the next 14 days","deposits outstanding","food cost % by dish, over 32% in red","margin per event","items below par per location"]},{"for":"General manager","wants":["own-location events in the next 14 days","pending approvals (over 80 guests)","own-location food cost % by dish","own-location items below par"]},{"for":"Chef / kitchen manager","wants":["items below par per location","suggested orders by vendor","food cost % by dish with stale costs marked","BEOs waiting for signature","recent transfers"]},{"for":"Catering coordinator","wants":["pipeline by status","quotes expiring soon","deposits outstanding","headcounts due in the next 7 days"]}],"integrations":[{"system":"Toast POS","direction":"in","notes":"Restaurants only. Out of scope for now; later for sales mix and actual food cost."},{"system":"Google Sheet (catering tracker)","direction":"in","notes":"One-time import of past and open events; clean statuses, amounts and duplicates."},{"system":"Costing Excel","direction":"in","notes":"One-time import of dishes and recipe costs; mark stale costs."},{"system":"Vendor list and count sheets","direction":"in","notes":"One-time import of vendors, items, units and pars."},{"system":"Email / SMS","direction":"out","notes":"Send proposals and invoices to clients; quote reminders to the coordinator. Vendor orders stay by text for now."}],"pains":[{"pain":"Double-booked the Gables patio on July 18 because one event was only in Instagram DMs","cost":"About $600 in comps plus an angry client"},{"pain":"Shellfish allergy in an email never made it to the BEO (September corporate lunch)","cost":"Near miss on a guest's safety; caught by a server"},{"pain":"Nobody knows real catering margin","cost":"Owner guesses 25%, could be 10%"},{"pain":"Quotes calculated by hand and retyped into Word","cost":"About 20 minutes per quote"},{"pain":"Quotes not followed up","cost":"Lost events"},{"pain":"Recipe costs from 2022, about half stale","cost":"Ceviche mixto really 39% and lomo saltado 35.5%, both shown as about 29%"},{"pain":"BEO quantities wrong after headcount changes","cost":"Over- or under-prep"},{"pain":"Transfers between locations not recorded","cost":"Sunday counts and orders wrong at both kitchens"},{"pain":"Website and contract still say 30% deposit","cost":"Clients expect the old terms"}],"open_questions":["Does the 7% sales tax apply to the 20% service charge? Yami to confirm with the accountant (R10).","When is the balance due after the invoice (on receipt, or within N days)? Not covered in the interview.","Does the bar count toward the $1,500 drop-off minimum, and how are bar packages priced?","How long is a time slot for double-booking checks (whole day, or event time plus setup and breakdown)? Can the patio host a lunch and a dinner event on the same day?","Who covers day-to-day GM tasks at Little Havana (only event approvals go to Elena)? Is there a floor manager who needs a role?"]},"tickets":[{"id":"T1","epic":"Catering & events","title":"Event record and status pipeline","why":"One place for every catering job instead of a Sheet, DMs and a phone.","acceptance":["Given a new inquiry from Instagram, the website form or phone, when Yami saves it, then it appears as an Event in status Inquiry with its source recorded.","Given an event, when its status changes, then only these moves are allowed: Inquiry → Quoted → Deposit paid → Confirmed → Headcount locked → Executed → Invoiced → Paid, plus Lost and Cancelled.","Given a status change, when it is saved, then who changed it and when is recorded on the event."],"rules":["R1","R3"],"size":"M"},{"id":"T2","epic":"Catering & events","title":"Quote builder with packages, service charge and tax","why":"Quotes take 20 minutes by calculator today and are retyped into Word.","acceptance":["Given 60 guests on Signature for a private event, when Yami builds the quote, then it shows subtotal $3,120.00, service charge $624.00, tax $262.08, total $4,006.08 and deposit $2,003.04 (R5, R8, R9, R10, R2).","Given a drop-off order, when the quote is built, then no service charge is added (R8).","Given a drop-off order under $1,500 before tax, when Yami tries to send it, then the system blocks it and suggests restaurant pickup trays (R7).","Given add-ons, when they are added, then the ceviche station is $12 per head and the whole lechón $650 flat (R6)."],"rules":["R2","R5","R6","R7","R8","R9","R10"],"size":"L"},{"id":"T3","epic":"Catering & events","title":"Deposit gate for confirmation","why":"Handshake confirmations caused the July double booking.","acceptance":["Given a quoted event with no deposit recorded, when anyone tries to confirm it, then confirmation is refused, for regulars too (R1).","Given a deposit of at least 50% of the quote total, when it is recorded, then the event can move to Confirmed (R2)."],"rules":["R1","R2"],"size":"S"},{"id":"T4","epic":"Catering & events","title":"Space booking and double-booking check","why":"Two private events landed on the Gables patio on July 18.","acceptance":["Given the Gables patio is held by an event on a date and slot, when another event is booked into the same space and slot, then it is blocked and the conflicting event is shown (R17).","Given an event of 130 guests, when the Gables patio is chosen, then it is refused because the patio holds 120 (R18).","Given an off-site event, when it is saved, then no space capacity check is applied (R18)."],"rules":["R17","R18"],"size":"M"},{"id":"T5","epic":"Catering & events","title":"Approval for events over 80 guests","why":"Big events take over the whole kitchen.","acceptance":["Given a Gables quote over 80 guests, when Yami tries to confirm it, then it waits for Andrés's approval (R15).","Given a Little Havana or LH off-site quote over 80 guests, when Yami tries to confirm it, then it waits for Elena's approval (R15).","Given an approved event of 75 that grows to 85, when the headcount is saved, then the approval is cleared and requested again (R16)."],"rules":["R15","R16"],"size":"M"},{"id":"T6","epic":"Catering & events","title":"Headcount lock at 7 days","why":"Final numbers drift after the kitchen has ordered.","acceptance":["Given an event 7 days out, when the day starts, then the headcount locks and Yami is told if no final count was entered (R11).","Given a locked headcount, when Yami lowers it, then the change is refused (R12).","Given a locked headcount, when Yami raises it, then it needs Tomás's OK, and the invoice uses the higher number (R12)."],"rules":["R11","R12"],"size":"S"},{"id":"T7","epic":"Catering & events","title":"Cancellations and deposit refunds","why":"Cancellation terms are applied by memory today.","acceptance":["Given a confirmed event cancelled 10 days before, when it is cancelled, then the deposit is marked forfeited (R13).","Given a confirmed event cancelled 20 days before, when it is cancelled, then a full deposit refund is recorded as owed (R14).","Given an event cancelled exactly 14 days before, when it is cancelled, then the deposit is refunded in full (R14)."],"rules":["R13","R14"],"size":"S"},{"id":"T8","epic":"Catering & events","title":"Quote expiry and follow-up reminders","why":"Half the quotes go cold with no follow-up.","acceptance":["Given a quote sent 7 days ago with no deposit, when the day starts, then Yami gets a reminder to follow up (R4).","Given a quote sent more than 10 days ago with no deposit, when the day starts, then the event moves to Lost and the quote is marked expired (R3)."],"rules":["R3","R4"],"size":"S"},{"id":"T9","epic":"Catering & events","title":"Allergies and kitchen acknowledgement","why":"A shellfish allergy in an email never reached the kitchen.","acceptance":["Given an event with the allergy field empty, when Yami confirms it, then she must enter the allergies or tick 'none' (R19).","Given an event whose current BEO version is not signed, when anyone marks it executed, then it is refused (R20).","Given a signed BEO, when the allergies change, then a new version is made and the signature is cleared until Tomás or that location's sous signs again (R21)."],"rules":["R19","R20","R21"],"size":"M"},{"id":"T10","epic":"Menu costing","title":"Dishes and recipe costs per location","why":"Costing lives in a 2022 Excel.","acceptance":["Given a dish, when Tomás enters its recipe cost and menu price for each location, then food cost % is shown per location.","Given a recipe cost last updated more than 12 months ago, when the dish is shown, then it is marked stale (R24)."],"rules":["R24"],"size":"M"},{"id":"T11","epic":"Menu costing","title":"Food cost targets and flags","why":"Ceviche mixto and lomo saltado look like 29% but are really 39% and 35.5%.","acceptance":["Given ceviche mixto at $24 with recipe cost $9.40, when the cost is saved, then food cost shows 39.2% and the dish is flagged (R23).","Given a dish at 31%, when it is shown, then it is above the 30% target but not flagged (R22, R23).","Given a dish newly crosses 32%, when the cost is saved, then Elena is notified (R23)."],"rules":["R22","R23"],"size":"S"},{"id":"T12","epic":"Menu costing","title":"Event cost and margin","why":"Elena doesn't know if catering margin is 25% or 10%.","acceptance":["Given an event with menu items and a headcount, when costs are calculated, then each item uses 70% of the plated recipe cost per guest (R25).","Given an executed event, when Elena opens it, then she sees revenue, food cost and margin %; Yami never sees cost or margin (R33)."],"rules":["R25","R33"],"size":"M"},{"id":"T13","epic":"Purchasing & inventory","title":"Vendors with order days and minimums","why":"Ordering terms live in Tomás's phone.","acceptance":["Given a vendor, when it is saved, then it has order days, delivery days, a minimum order and how to order.","Given Bahía Seafood Co. (Mon/Thu, $250 minimum), when an order for it is drafted on a Tuesday, then the system warns that the next order day is Thursday (R28)."],"rules":["R28"],"size":"S"},{"id":"T14","epic":"Purchasing & inventory","title":"Sunday count on a phone","why":"Counts are on paper and retyped, or never typed.","acceptance":["Given it is Sunday night, when the sous at Little Havana opens the count, then only Little Havana's items show, in shelf order, with units (R26).","Given a count is submitted, when it is saved, then on hand is updated for that location only and the count date is stamped (R26)."],"rules":["R26"],"size":"M"},{"id":"T15","epic":"Purchasing & inventory","title":"Suggested order by vendor","why":"Ordering is par minus on hand in Tomás's head.","acceptance":["Given ají amarillo paste par 12 and on hand 5 at Gables, when the suggested order is built, then it suggests 7 (R27).","Given on hand above par, when the suggested order is built, then it suggests 0, not a negative (R27).","Given a vendor's suggested total under its minimum, when Tomás reviews it, then the shortfall is shown (R28)."],"rules":["R27","R28"],"size":"M"},{"id":"T16","epic":"Purchasing & inventory","title":"Transfers between locations","why":"Friday tubs driven across town make Sunday counts wrong.","acceptance":["Given 2 tubs of ají amarillo moved from Gables to Little Havana, when a transfer is logged, then Gables on hand drops by 2 and Little Havana's rises by 2, with who and when (R29).","Given a logged transfer, when Tomás opens the transfer log, then he sees it without anyone approving it (R29)."],"rules":["R29"],"size":"S"},{"id":"T17","epic":"People & access","title":"Roles and permissions","why":"Each person should see only what their job needs.","acceptance":["Given Yami is logged in, when she opens an event, then she sees prices and totals but no food cost or margin (R33).","Given Tomás is logged in, when he opens the catering list, then client revenue and invoices are hidden (R32).","Given Elena is logged in, when she opens anything, then she sees all of it at both locations (R30)."],"rules":["R30","R32","R33"],"size":"M"},{"id":"T18","epic":"People & access","title":"Location scoping","why":"The GM and line staff should only see their own location.","acceptance":["Given Andrés is logged in, when he opens events or costs, then he sees Coral Gables only, including clients and revenue (R31).","Given a Little Havana line cook, when they log in, then they see only Little Havana prep sheets and BEOs (R34)."],"rules":["R31","R34"],"size":"S"},{"id":"T19","epic":"Documents","title":"Catering proposal PDF","why":"Proposals are retyped into Word.","acceptance":["Given a quoted event, when Yami clicks Send, then a PDF shows package, add-ons, service charge (private only), 7% tax, total, 50% deposit and expiry date 10 days out (R2, R3, R8, R9).","Given the proposal terms, when it is generated, then it states the 7-day headcount lock and the 14-day cancellation terms (R11, R13, R14)."],"rules":["R2","R3","R8","R9","R11","R13","R14"],"size":"M"},{"id":"T20","epic":"Documents","title":"Versioned BEO","why":"BEO quantities go stale after headcount changes.","acceptance":["Given a confirmed event, when the BEO is generated, then it shows version, space, headcount, catering quantities and allergies at the top in red, or 'none' (R19, R25).","Given the headcount or menu changes, when it is saved, then BEO version +1 is generated and the kitchen sees the new version (R21).","Given the BEO, when the chef or sous signs it, then the signer and time are printed on it (R20)."],"rules":["R19","R20","R21","R25"],"size":"M"},{"id":"T21","epic":"Documents","title":"Invoice","why":"Invoices are built by hand after the event.","acceptance":["Given an executed event, when Yami invoices it, then the invoice uses the locked headcount or higher, subtracts the deposit and shows the balance (R12).","Given a drop-off event, when it is invoiced, then there is no service charge line (R8)."],"rules":["R8","R12"],"size":"S"},{"id":"T22","epic":"Documents","title":"Prep sheets","why":"Line staff need a clean list of what to prep.","acceptance":["Given events and the daily menu at a location, when the prep sheet is generated, then it lists items and quantities by event, with allergy flags (R19).","Given a line cook, when they open prep sheets, then they see only their location, with no prices or costs (R34)."],"rules":["R19","R34"],"size":"S"},{"id":"T23","epic":"Dashboards","title":"Owner Monday dashboard","why":"Elena wants one screen on Monday morning.","acceptance":["Given open events, when Elena opens the dashboard, then she sees the pipeline in $ by status, events in the next 14 days and deposits outstanding (R2).","Given executed events, when she opens margin, then she sees margin per event and the average for the last 90 days (R25)."],"rules":["R2","R25"],"size":"M"},{"id":"T24","epic":"Dashboards","title":"Food cost by dish","why":"Underwater dishes stay hidden in an old Excel.","acceptance":["Given all dishes, when the food cost view opens, then dishes are sorted by food cost %, over 32% in red, stale costs marked (R23, R24).","Given Yami is logged in, when she tries to open this view, then access is denied (R33)."],"rules":["R23","R24","R33"],"size":"S"},{"id":"T25","epic":"Dashboards","title":"Items below par","why":"Tomás wants to see shortages before the Monday order.","acceptance":["Given the latest count, when the below-par view opens, then items with on hand below par are listed per location with the shortfall (R27).","Given Andrés is logged in, when he opens it, then he sees Coral Gables only (R31)."],"rules":["R27","R31"],"size":"S"},{"id":"T26","epic":"Data import","title":"Import catering inquiries sheet","why":"Past and open events must come over clean.","acceptance":["Given the catering sheet, when it is imported, then mixed date formats are read, amounts like \"$1,800\", \"1800\" and \"~4000\" become numbers, and statuses like \"dep paid\", \"CONFIRMED\" and \"Canceled\" map to the pipeline (R1).","Given duplicate rows for the same client and date, when imported, then they are merged and listed for Yami to check.","Given two confirmed events on the same space and slot (e.g. July 18 Gables patio), when imported, then they are flagged as a conflict, not rejected (R17).","Given notes like \"allergy shellfish!!\", when imported, then they are copied into the event's allergy field for review (R19)."],"rules":["R1","R17","R19"],"size":"M"},{"id":"T27","epic":"Data import","title":"Import menu costing","why":"The Excel is the only record of recipe costs.","acceptance":["Given the costing file, when it is imported, then each dish gets its price per location, recipe cost and last-updated date, and costs dated before Dec 2025 are marked stale (R24).","Given a dish with no recipe cost, when imported, then it is listed as missing cost and excluded from averages (R22)."],"rules":["R22","R24"],"size":"S"},{"id":"T28","epic":"Data import","title":"Import vendors, items, pars and counts","why":"Vendors and pars must be in before the first Sunday count.","acceptance":["Given the vendors file, when imported, then order days and minimums are parsed (R28).","Given the count sheet with typos (\"Little Havanna\", \"lbs\" vs \"lb\"), when imported, then locations and units are normalised and items are matched across both locations (R26, R27)."],"rules":["R26","R27","R28"],"size":"S"}],"files":[{"name":"catering_inquiries.csv","rows":35,"cols":14},{"name":"inventory_counts.csv","rows":116,"cols":10},{"name":"menu_costing.csv","rows":42,"cols":8},{"name":"vendors.csv","rows":10,"cols":11},{"name":"Website text","kb":6}],"room":["Elena · owner","Yami · catering","Tomás · chef"]}</script>
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const str=v=>v==null?'':typeof v==='string'?v:typeof v==='object'?JSON.stringify(v):String(v);
+const arr=v=>Array.isArray(v)?v:(v==null||v===''?[]:[v]);
+const clamp=(a,x,b)=>Math.max(a,Math.min(b,x));
+const M=JSON.parse($('#marea').textContent);
+const main=$('#main');
+const IC={
+ back:'<path d="M15 5l-7 7 7 7"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+ send:'<path d="M12 19V5M5 12l7-7 7 7"/>',pause:'<path d="M9 5v14M15 5v14"/>',play:'<path d="M7 5l12 7-12 7z" fill="currentColor"/>',
+ next:'<path d="M6 5l8 7-8 7M18 5v14"/>',copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',
+ check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+ x:'<path d="M6 6l12 12M18 6L6 18"/>',plus:'<path d="M12 5v14M5 12h14"/>',chev:'<path d="M9 5l7 7-7 7"/>',stop:'<rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor"/>',
+ file:'<path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4M9 13h6M9 17h6"/>'};
+const ic=(n,s)=>`<svg class="ico" viewBox="0 0 24 24"${s?` style="width:${s}px;height:${s}px"`:''}>${IC[n]}</svg>`;
+
+const SCHEMA=`{
+  "business": { "name": "", "type": "", "locations": [""], "size": "", "summary": "one paragraph" },
+  "people": [ { "role": "", "count": 0, "does": "", "can_see": [""], "cannot_see": [""], "can_approve": [""] } ],
+  "things": [ { "name": "", "plural": "", "description": "", "fields": [""], "today_lives_in": "spreadsheet / paper / app name" } ],
+  "workflows": [ { "name": "", "for": "thing name", "steps": [""], "exceptions": [""] } ],
+  "rules": [ { "id": "R1", "rule": "plain sentence", "numbers": [""], "said_by": "", "quote": "", "confidence": "high|medium|low" } ],
+  "documents": [ { "name": "", "when": "", "to": "", "contains": [""] } ],
+  "dashboards": [ { "for": "role", "wants": [""] } ],
+  "integrations": [ { "system": "", "direction": "in|out|both", "notes": "" } ],
+  "pains": [ { "pain": "", "cost": "" } ],
+  "open_questions": [ "" ]
+}`;
+const TSCHEMA=`{ "id": "T1", "epic": "", "title": "", "why": "", "acceptance": ["Given … when … then …"], "rules": ["R1"], "size": "S|M|L" }`;
+const AREAS=[
+ {k:'people',kind:'role',l:'People',c:'g',t:3},{k:'things',kind:'thing',l:'Things',c:'a',t:3},
+ {k:'workflows',kind:'workflow',l:'Workflows',c:'b',t:2},{k:'rules',kind:'rule',l:'Rules',c:'r',t:8},
+ {k:'documents',kind:'document',l:'Documents',c:'k',t:1},{k:'dashboards',kind:'dashboard',l:'Dashboards',c:'b',t:1},
+ {k:'integrations',kind:'integration',l:'Integrations',c:'a',t:1},{k:'pains',kind:'pain',l:'Pains',c:'k',t:2}];
+const KL={role:'Person',thing:'Thing',workflow:'Workflow',rule:'Rule',document:'Document',dashboard:'Dashboard',integration:'Integration',pain:'Pain',fix:'Corrected'};
+const STL={interview:'Interviewing',spec:'Spec to review',approved:'Approved',tickets:'Tickets ready'};
+const PRESETS=['Restaurant','Salon','Clinic','Gym','Retail shop','Trades','Agency'];
+const ECOL=['var(--red)','var(--blue)','var(--amber)','var(--green)'];
+
+/* ---------- capabilities ---------- */
+const cap={};
+const use=n=>{try{return window.claude&&typeof window.claude.use==='function'?Promise.resolve(window.claude.use(n)).catch(()=>null):Promise.resolve(null)}catch(e){return Promise.resolve(null)}};
+let aiOff=false;
+const aiState=()=>aiOff?null:cap.sample;
+for(const n of ['sample','db','dictation']) use(n).then(v=>{cap[n]=v||null;capChanged(n)});
+
+/* ---------- state ---------- */
+let view='', cur=null, sampleI=null, listSt='wait', list=[];
+const FATAL=['not_granted','sampling_disabled','not_declared','capability_disabled','capability_removed','unavailable_here'];
+const ERR={rate_limited:'Claude is busy for you right now. Wait a minute, then try again.',session_expired:'Your Claude session expired. Sign in again, then try again.',invalid_json:"Claude's answer wasn't usable, even after a second try.",invalid_shape:"Claude's answer was missing parts of the spec, even after a second try.",refused:'Claude declined this one. Try rewording the last answer.',prompt_too_large:'This intake is too long to send in one go.',empty_completion:'Claude sent back nothing. Try again.'};
+const errText=e=>ERR[e&&e.code]||'Something went wrong talking to Claude. Try again.';
+const isFatal=e=>e&&FATAL.includes(e.code);
+
+function blankSpec(name,type){return{business:{name:name||'',type:type||'',locations:[],size:'',summary:''},people:[],things:[],workflows:[],rules:[],documents:[],dashboards:[],integrations:[],pains:[],open_questions:[]}}
+function normSpec(s,it){
+ s=s&&typeof s==='object'&&!Array.isArray(s)?s:{};
+ const ob=k=>arr(s[k]).filter(x=>x&&typeof x==='object'&&!Array.isArray(x));
+ const b=s.business&&typeof s.business==='object'?s.business:{};
+ const out={business:{name:str(b.name)||(it&&it.name)||'',type:str(b.type)||(it&&it.type)||'',locations:arr(b.locations).map(str).filter(Boolean),size:str(b.size),summary:str(b.summary)},
+  people:ob('people').map(p=>({role:str(p.role)||'Role',count:Number(p.count)||0,does:str(p.does),can_see:arr(p.can_see).map(str).filter(Boolean),cannot_see:arr(p.cannot_see).map(str).filter(Boolean),can_approve:arr(p.can_approve).map(str).filter(Boolean)})),
+  things:ob('things').map(t=>({name:str(t.name)||'Thing',plural:str(t.plural),description:str(t.description),fields:arr(t.fields).map(str).filter(Boolean),today_lives_in:str(t.today_lives_in)})),
+  workflows:ob('workflows').map(w=>({name:str(w.name)||'Workflow',for:str(w.for),steps:arr(w.steps).map(str).filter(Boolean),exceptions:arr(w.exceptions).map(str).filter(Boolean)})),
+  rules:[],documents:ob('documents').map(d=>({name:str(d.name)||'Document',when:str(d.when),to:str(d.to),contains:arr(d.contains).map(str).filter(Boolean)})),
+  dashboards:ob('dashboards').map(d=>({for:str(d.for)||'Everyone',wants:arr(d.wants).map(str).filter(Boolean)})),
+  integrations:ob('integrations').map(i=>({system:str(i.system)||'System',direction:['in','out','both'].includes(i.direction)?i.direction:'both',notes:str(i.notes)})),
+  pains:ob('pains').map(p=>({pain:str(p.pain),cost:str(p.cost)})).filter(p=>p.pain),
+  open_questions:arr(s.open_questions).map(str).filter(Boolean)};
+ const seen=new Set();let n=0;
+ for(const r of ob('rules')){n++;let id=str(r.id).trim()||'R'+n;while(seen.has(id))id=id+'b';seen.add(id);
+  const c=String(r.confidence||'').toLowerCase();
+  out.rules.push({id,rule:str(r.rule),numbers:arr(r.numbers).map(str).filter(Boolean),said_by:str(r.said_by),quote:str(r.quote),confidence:['high','medium','low'].includes(c)?c:'medium',...(r.owner_edited?{owner_edited:true}:{})});}
+ return out;
+}
+function normCaps(c){return arr(c).filter(x=>x&&typeof x==='object'&&KL[x.kind]).slice(0,6).map(x=>({kind:x.kind,label:str(x.label).slice(0,60),detail:str(x.detail).slice(0,120)}))}
+function normTickets(v){
+ const a=Array.isArray(v)?v:(v&&Array.isArray(v.tickets)?v.tickets:null);if(!a)return null;
+ const t=a.filter(x=>x&&typeof x==='object'&&x.title).map((x,i)=>({id:str(x.id)||'T'+(i+1),epic:str(x.epic)||'General',title:str(x.title),why:str(x.why),acceptance:arr(x.acceptance).map(str).filter(Boolean),rules:arr(x.rules).map(str).filter(Boolean),size:['S','M','L'].includes(String(x.size).toUpperCase())?String(x.size).toUpperCase():'M'}));
+ return t.length?t:null;
+}
+
+/* ---------- generic UI ---------- */
+function sheet(title,html,onMount){
+ closeSheet();{const o=$('.toast');o&&o.remove()}
+ const s=document.createElement('div');s.className='scrim';s.id='scrim';
+ s.innerHTML=`<div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="shd"><b>${esc(title)}</b><button class="ib" data-x aria-label="Close">${ic('x')}</button></div>${html}</div>`;
+ s.addEventListener('click',e=>{if(e.target===s||e.target.closest('[data-x]'))closeSheet()});
+ document.body.appendChild(s);onMount&&onMount($('.sheet',s));
+ const f=$('button,textarea',$('.sheet',s));f&&f.focus({preventScroll:true});
+}
+function closeSheet(){const s=$('#scrim');s&&s.remove()}
+addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
+let toastT;
+function toast(msg,undo){
+ const o=$('.toast');o&&o.remove();clearTimeout(toastT);
+ const t=document.createElement('div');t.className='toast';t.setAttribute('role','status');
+ t.innerHTML=`<span>${esc(msg)}</span>${undo?'<button>Undo</button>':''}`;
+ if(undo)$('button',t).onclick=()=>{undo();t.remove()};
+ document.body.appendChild(t);toastT=setTimeout(()=>t.remove(),undo?6000:2600);
+}
+function fmtDate(ms){if(!ms)return'';const d=new Date(ms),n=new Date();const same=d.toDateString()===n.toDateString();
+ return same?'Today '+d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):d.toLocaleDateString([],{month:'short',day:'numeric',year:d.getFullYear()===n.getFullYear()?undefined:'numeric'})}
+
+/* ---------- top bar ---------- */
+function setTop(t1,t2,back,stage){
+ $('#tt1').textContent=t1||'Studio Intake';$('#tt2').textContent=t2||'';
+ $('#back').hidden=!back;$('#logo').hidden=!!back;$('#back').onclick=back||null;
+ const st=$('#stages');st.hidden=!stage;
+ if(stage&&cur){const reach={interview:true,spec:canSpec(cur),tickets:!!(cur.tickets&&cur.tickets.length)};
+  const order=['interview','spec','tickets'];const ci=order.indexOf(stage);
+  for(const b of $$('button',st)){const s=b.dataset.st,i=order.indexOf(s);b.className=s===stage?'on':(i<ci?'done':'');b.disabled=!reach[s];b.setAttribute('aria-current',s===stage?'step':'false')}}
+ svShow();
+}
+$('#stages').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled||!cur)return;goStage(b.dataset.st)});
+function canSpec(it){return it.sample?true:(it.status&&it.status!=='interview')}
+function goStage(s){
+ if(cur.sample){nav(s==='interview'?'sample':s==='spec'?'sample-spec':'sample-tickets');return}
+ if(s==='interview')showInterview();else if(s==='spec')showSpec();else showTickets();
+}
+
+/* ---------- saving ---------- */
+let svState='',saving=false,saveT;
+function svShow(){
+ const el=$('#sv');if(!cur){el.hidden=true;return}
+ el.hidden=false;const sp=$('span',el);
+ let cls='',txt='';
+ if(cur.sample){txt='Sample';}
+ else if(cap.db===null){txt='Not saved';cls='bad'}
+ else if(cap.db===undefined){txt='Connecting';cls='busy'}
+ else txt=svState==='saving'?'Saving':svState==='err'?'Not saved':svState==='ok'?'Saved':'';
+ if(svState==='saving')cls='busy';if(svState==='err')cls='bad';if(svState==='ok'&&!cur.sample&&cap.db)cls='ok';
+ el.className='sv '+cls;sp.textContent=txt;el.hidden=!txt;
+}
+const dirtySet=new Set();
+function save(it=cur){if(!it||it.sample)return;it.updated=Date.now();dirtySet.add(it);clearTimeout(saveT);saveT=setTimeout(flush,700)}
+async function flush(){
+ if(saving||!dirtySet.size)return;
+ const db=cap.db;if(!db){svShow();return}
+ const it=dirtySet.values().next().value;dirtySet.delete(it);
+ saving=true;svState='saving';svShow();
+ const body=toDoc(it);
+ try{await db.doc('intakes/'+it.id).set(body);svState='ok'}
+ catch(e){
+  if(e&&e.code==='unavailable'){await new Promise(r=>setTimeout(r,800+Math.random()*1200));try{await db.doc('intakes/'+it.id).set(toDoc(it));svState='ok'}catch(e2){svState='err';toast("Couldn't save. Your work stays on screen; we'll retry on the next change.")}}
+  else{svState='err';toast(e&&e.code==='quota_exceeded'?'Storage is full. Delete an old intake, then try again.':"Couldn't save this intake.")}
+ }
+ saving=false;svShow();if(dirtySet.size)flush();
+}
+function toDoc(it){
+ const sp=it.spec||blankSpec();
+ return JSON.parse(JSON.stringify({id:it.id,name:it.name,type:it.type,room:it.room||'',website:it.website||'',files:it.files||[],transcript:it.transcript,spec:sp,tickets:it.tickets||null,confirmed:it.confirmed||{},status:it.status,created:it.created,updated:it.updated||Date.now(),approved_at:it.approved_at||null,
+  counts:{rules:sp.rules.length,workflows:sp.workflows.length,people:sp.people.length,open:sp.open_questions.length,tickets:(it.tickets||[]).length,turns:it.transcript.length}}));
+}
+function fromDoc(d){
+ const it={...d};it.transcript=arr(d.transcript).filter(t=>t&&t.text).map(t=>({role:t.role==='ai'?'ai':'client',who:str(t.who),text:str(t.text),captured:normCaps(t.captured)}));
+ it.spec=normSpec(d.spec,it);it.tickets=normTickets(d.tickets);it.confirmed=d.confirmed&&typeof d.confirmed==='object'?{...d.confirmed}:{};
+ it.files=arr(d.files).filter(f=>f&&f.name);it.status=STL[d.status]?d.status:'interview';return it;
+}
+
+/* ---------- router ---------- */
+function nav(h){if(location.hash.slice(1)===h)route();else location.hash=h}
+addEventListener('hashchange',route);
+function leave(){rpStop();abortAll();closeSheet();stopDict()}
+function route(){
+ leave();
+ const h=location.hash.slice(1);
+ if(h==='sample')return startSample('replay');
+ if(h==='sample-spec')return startSample('spec');
+ if(h==='sample-tickets')return startSample('tickets');
+ if(h==='new')return showNew();
+ if(/^i-[A-Za-z0-9-]+$/.test(h))return openIntake(h.slice(2));
+ showHome();
+}
+function capChanged(n){
+ if(n==='db'){if(view==='home')loadList();if(pendingOpen&&location.hash.slice(1)==='i-'+pendingOpen)openIntake(pendingOpen);svShow();if(cap.db&&dirtySet.size)flush();}
+ if(n==='sample'){if(view==='new')newBanner();if(view==='interview'&&cur&&!cur.sample)ivLive();}
+ if(n==='dictation'){bindDict();if(view==='interview')micShow()}
+}
+
+/* ---------- home ---------- */
+function showHome(){
+ view='home';cur=null;setTop('Studio Intake','Interview, spec, build tickets');
+ main.innerHTML=`<div class="home"><div class="wrap">
+ <div class="hh"><h1>Intakes</h1><p>Interview a business, turn it into a spec they approve, then into build tickets.</p></div>
+ <div class="acts">
+  <button class="act new" id="h-new"><span class="plus">${ic('plus',26)}</span><b>New intake</b><span class="d">Start an interview with a business</span></button>
+  <button class="act smp" id="h-smp"><span class="play">${ic('play',20)}</span><b>See a finished sample</b><span class="d">Marea, a two-location restaurant group. 2-minute replay.</span>
+   <div class="metro">
+    <div style="--c:var(--red)"><i></i><em>Interview</em><small>One question at a time</small></div>
+    <div style="--c:var(--blue)"><i></i><em>Spec</em><small>Plain English</small></div>
+    <div style="--c:var(--green)"><i></i><em>Approve</em><small>Owner confirms rules</small></div>
+    <div style="--c:var(--amber)"><i></i><em>Tickets</em><small>What we build</small></div>
+   </div></button>
+ </div>
+ <div class="sh"><h2>Saved intakes</h2><span id="h-n"></span></div>
+ <div id="h-list"></div>
+ </div></div>`;
+ $('#h-new').onclick=()=>nav('new');$('#h-smp').onclick=()=>nav('sample');
+ loadList();
+}
+let listTimer,listReq=0;
+async function loadList(){
+ if(view!=='home')return;
+ const el=$('#h-list');if(!el)return;
+ if(cap.db===undefined){el.innerHTML=skel();clearTimeout(listTimer);listTimer=setTimeout(()=>{if(view==='home'&&cap.db===undefined)el.innerHTML=skel()+'<p class="mut" style="margin-top:10px">Still connecting to saved intakes…</p>'},10000);return}
+ if(cap.db===null){el.innerHTML=`<div class="empty"><b>Saving is off in this view</b><p>Open Studio Intake in Claude to save interviews and see them here. The Marea sample works anywhere.</p></div>`;return}
+ const my=++listReq;el.innerHTML=skel();
+ let done=false;clearTimeout(listTimer);
+ listTimer=setTimeout(()=>{if(!done&&my===listReq&&view==='home'){el.innerHTML=`<div class="empty"><b>Can't reach saved intakes yet</b><p>The connection is slow. Your intakes are safe.</p><button class="btn sm ghost" id="h-retry">Try again</button></div>`;$('#h-retry').onclick=loadList}},10000);
+ try{
+  const snap=await cap.db.collection('intakes').orderBy('updated','desc').limit(100).get();
+  done=true;clearTimeout(listTimer);if(my!==listReq||view!=='home')return;
+  list=snap.docs.filter(d=>d.exists).map(d=>({...d.data(),id:d.id}));renderList();
+ }catch(e){done=true;clearTimeout(listTimer);if(my!==listReq||view!=='home')return;
+  el.innerHTML=`<div class="empty"><b>Couldn't load saved intakes</b><p>Something went wrong reading them. Nothing was lost.</p><button class="btn sm ghost" id="h-retry">Try again</button></div>`;$('#h-retry').onclick=loadList}
+}
+const skel=()=>'<div class="list"><div class="skel"></div><div class="skel"></div></div>';
+function renderList(){
+ const el=$('#h-list');if(!el)return;$('#h-n').textContent=list.length?list.length+(list.length===1?' intake':' intakes'):'';
+ if(!list.length){el.innerHTML=`<div class="empty"><b>No intakes yet</b><p>Start one with a business owner in the room, or send them this page. Watch the Marea sample first to see where it ends up.</p><button class="btn sm red" id="h-new2">${ic('plus',18)} New intake</button></div>`;$('#h-new2').onclick=()=>nav('new');return}
+ el.innerHTML='<div class="list">'+list.map(d=>{const c=d.counts||{};const st=STL[d.status]?d.status:'interview';
+  const bits=[str(d.type),c.rules?c.rules+' rules':'',c.tickets?c.tickets+' tickets':'',fmtDate(d.updated)].filter(Boolean).join(' · ');
+  return `<div class="row"><button class="open" data-id="${esc(d.id)}"><span class="pill p-${st==='interview'?'interview':st}">${esc(STL[st])}</span><b>${esc(d.name||'Untitled')}</b><span class="meta">${esc(bits)}</span></button><button class="del" data-del="${esc(d.id)}" aria-label="Delete ${esc(d.name||'intake')}">${ic('trash',20)}</button></div>`}).join('')+'</div>';
+ el.onclick=e=>{const o=e.target.closest('[data-id]'),d=e.target.closest('[data-del]');
+  if(o)nav('i-'+o.dataset.id);
+  if(d){const it=list.find(x=>x.id===d.dataset.del);sheet('Delete this intake?',`<p class="q">${esc(it&&it.name||'This intake')}, its transcript, spec and tickets will be gone for everyone.</p><div class="acts2"><button class="btn red" id="dl-y">Delete</button><button class="btn ghost" data-x>Keep it</button></div>`,s=>{$('#dl-y',s).onclick=async()=>{closeSheet();try{await cap.db.doc('intakes/'+d.dataset.del).delete();list=list.filter(x=>x.id!==d.dataset.del);renderList();toast('Intake deleted')}catch(e){toast("Couldn't delete it. Try again.")}}})}
+ };
+}
+
+/* ---------- new intake ---------- */
+let draft={name:'',type:'',room:'',website:'',files:[]};
+function showNew(){
+ view='new';cur=null;setTop('New intake','Set up the interview',()=>nav(''));
+ main.innerHTML=`<form class="wrap form" id="nf" novalidate>
+ <h1>Who are we talking to?</h1>
+ <div id="nf-ai"></div>
+ <div class="fld"><label for="f-name">Business name</label><input class="in" id="f-name" autocomplete="organization" placeholder="Marea" value="${esc(draft.name)}"><span class="err" id="f-name-e" hidden>Add the business name to start.</span></div>
+ <div class="fld"><label for="f-type">What kind of business</label><input class="in" id="f-type" placeholder="Restaurant group with catering" value="${esc(draft.type)}"><div class="presets" id="f-pre">${PRESETS.map(p=>`<button type="button" class="${draft.type===p?'on':''}">${p}</button>`).join('')}</div></div>
+ <div class="fld"><label for="f-room">Who's answering</label><input class="in" id="f-room" placeholder="Elena, owner; Yami, catering" value="${esc(draft.room)}"><small>Names and roles, separated by semicolons. You pick who is speaking as you go.</small></div>
+ <div class="fld"><label for="f-web">Their website text <span class="mut">(optional)</span></label><textarea class="in" id="f-web" placeholder="Paste the About, Menu or Services pages. The interviewer checks answers against it.">${esc(draft.website)}</textarea><small id="f-web-n"></small></div>
+ <div class="fld"><span class="lb">Their spreadsheets <span class="mut">(optional)</span></span>
+  <label class="drop" id="f-drop" for="f-csv">${ic('file',28)}<span><b>Add CSV files</b><br><span class="mut">Read on this device, summarised for the interviewer</span></span><input type="file" id="f-csv" accept=".csv,.tsv,text/csv,text/tab-separated-values" multiple></label>
+  <div class="fcards" id="f-files"></div></div>
+ <button class="btn red wide" id="f-go" type="submit" style="min-height:56px;font-size:18px">Start interview</button>
+ </form>`;
+ const f=$('#nf');
+ const sync=()=>{draft.name=$('#f-name').value;draft.type=$('#f-type').value;draft.room=$('#f-room').value;draft.website=$('#f-web').value;$('#f-web-n').textContent=draft.website?Math.round(draft.website.length/100)/10+'k characters':'';};
+ f.addEventListener('input',()=>{sync();$$('#f-pre button').forEach(b=>b.classList.toggle('on',b.textContent===draft.type))});sync();
+ $('#f-pre').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('#f-type').value=b.textContent;sync();$$('#f-pre button').forEach(x=>x.classList.toggle('on',x===b))};
+ $('#f-csv').onchange=e=>{addFiles(e.target.files);e.target.value=''};
+ const dr=$('#f-drop');dr.ondragover=e=>{e.preventDefault();dr.classList.add('over')};dr.ondragleave=()=>dr.classList.remove('over');
+ dr.ondrop=e=>{e.preventDefault();dr.classList.remove('over');addFiles(e.dataTransfer.files)};
+ renderFiles();newBanner();
+ f.onsubmit=e=>{e.preventDefault();sync();if(!draft.name.trim()){$('#f-name-e').hidden=false;$('#f-name').focus();return}createIntake()};
+}
+function newBanner(){
+ const el=$('#nf-ai');if(!el)return;const go=$('#f-go');
+ if(cap.sample===null){el.innerHTML=`<div class="note"><span>${ic('x',22)}</span><div><b>AI interviewer unavailable here</b><p>Open this page in Claude to run a live interview. You can still watch the Marea sample.</p></div></div>`;go.disabled=true;go.textContent='Open in Claude to interview'}
+ else{el.innerHTML='';go.disabled=false;go.textContent='Start interview'}
+}
+function addFiles(fl){
+ for(const file of [...fl]){
+  if(file.size>5e6){toast(file.name+' is over 5 MB, skipped');continue}
+  const r=new FileReader();r.onload=()=>{try{const s=summarise(file.name,String(r.result));draft.files.push(s);renderFiles()}catch(e){toast("Couldn't read "+file.name)}};r.onerror=()=>toast("Couldn't read "+file.name);r.readAsText(file);
+ }
+}
+function renderFiles(){
+ const el=$('#f-files');if(!el)return;
+ el.innerHTML=draft.files.map((f,i)=>`<div class="fcard"><div><b>${esc(f.name)}</b><span>${f.rows} rows · ${f.cols.length} columns</span><div class="cols">${f.cols.slice(0,8).map(c=>`<em>${esc(c)}</em>`).join('')}${f.cols.length>8?`<em>+${f.cols.length-8} more</em>`:''}</div></div><button type="button" class="ib" data-rm="${i}" aria-label="Remove ${esc(f.name)}">${ic('x',20)}</button></div>`).join('');
+ el.onclick=e=>{const b=e.target.closest('[data-rm]');if(b){draft.files.splice(+b.dataset.rm,1);renderFiles()}};
+}
+function parseCSV(t){
+ const d=(t.split('\n')[0].match(/\t/g)||[]).length>(t.split('\n')[0].match(/,/g)||[]).length?'\t':',';
+ const rows=[];let row=[],f='',q=false;
+ for(let i=0;i<t.length;i++){const c=t[i];
+  if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+  else if(c==='"')q=true;else if(c===d){row.push(f);f=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(f);f='';if(row.some(x=>x.trim()))rows.push(row);row=[]}else f+=c}
+ row.push(f);if(row.some(x=>x.trim()))rows.push(row);return rows;
+}
+function summarise(name,text){
+ const rows=parseCSV(text.replace(/^﻿/,''));if(!rows.length)throw 0;
+ const head=rows[0].map((h,i)=>h.trim()||'Column '+(i+1)),body=rows.slice(1);
+ const lines=[`${body.length} rows. Columns:`];
+ head.forEach((h,i)=>{const v=body.map(r=>(r[i]||'').trim()).filter(Boolean);
+  const nums=v.map(x=>parseFloat(x.replace(/[$,%\s]/g,''))).filter(n=>!isNaN(n));
+  let d=`- ${h}: `;
+  if(!v.length)d+='empty';
+  else if(nums.length>=v.length*.8)d+=`numbers ${Math.min(...nums)} to ${Math.max(...nums)}${v.length<body.length?`, ${body.length-v.length} blank`:''}`;
+  else{const cnt={};v.forEach(x=>cnt[x]=(cnt[x]||0)+1);const u=Object.keys(cnt);
+   d+=u.length<=12?'values '+u.sort((a,b)=>cnt[b]-cnt[a]).map(x=>`"${x.slice(0,40)}" (${cnt[x]})`).join(', '):`${u.length} different values, e.g. ${u.slice(0,3).map(x=>'"'+x.slice(0,40)+'"').join(', ')}`;
+   if(v.length<body.length)d+=`, ${body.length-v.length} blank`}
+  lines.push(d)});
+ lines.push('First rows:');body.slice(0,3).forEach(r=>lines.push('  '+r.map(x=>x.trim()).join(' | ').slice(0,300)));
+ return{name,rows:body.length,cols:head,summary:lines.join('\n').slice(0,3500)};
+}
+function createIntake(){
+ const now=Date.now();
+ cur={id:now.toString(36)+Math.random().toString(36).slice(2,7),name:draft.name.trim(),type:draft.type.trim(),room:draft.room.trim(),website:draft.website.trim().slice(0,12000),files:draft.files.slice(),transcript:[],spec:null,tickets:null,confirmed:{},status:'interview',created:now,updated:now};
+ cur.spec=blankSpec(cur.name,cur.type);
+ draft={name:'',type:'',room:'',website:'',files:[]};
+ cached[cur.id]=cur;save(cur);nav('i-'+cur.id);
+}
+
+/* ---------- open saved ---------- */
+const cached={};let pendingOpen=null;
+async function openIntake(id){
+ if(cached[id]){cur=cached[id];pendingOpen=null;return showStage(cur)}
+ view='opening';cur=null;setTop('Opening intake','',()=>nav(''));
+ if(cap.db===undefined){pendingOpen=id;main.innerHTML='<div class="load"><b>Opening the intake…</b><p>Connecting to saved intakes.</p></div>';return}
+ pendingOpen=null;
+ if(cap.db===null){main.innerHTML=`<div class="off"><span class="sig"></span><b>Can't open saved intakes here</b><p>Open Studio Intake in Claude to see saved interviews.</p><div class="row2"><button class="btn" id="o-h">Back to intakes</button></div></div>`;$('#o-h').onclick=()=>nav('');return}
+ main.innerHTML='<div class="load"><b>Opening the intake…</b></div>';
+ try{const s=await cap.db.doc('intakes/'+id).get();if(location.hash.slice(1)!=='i-'+id)return;
+  if(!s.exists)throw{code:'missing'};cur=fromDoc({...s.data(),id});cached[id]=cur;showStage(cur);
+ }catch(e){main.innerHTML=`<div class="off"><span class="sig"></span><b>${e&&e.code==='missing'?'This intake is gone':"Couldn't open this intake"}</b><p>${e&&e.code==='missing'?'It may have been deleted.':'Something went wrong reading it.'}</p><div class="row2"><button class="btn" id="o-h">Back to intakes</button>${e&&e.code==='missing'?'':'<button class="btn ghost" id="o-r">Try again</button>'}</div></div>`;$('#o-h').onclick=()=>nav('');const r=$('#o-r');if(r)r.onclick=()=>openIntake(id)}
+}
+function showStage(it){if(it.status==='tickets'&&it.tickets)showTickets();else if(it.status!=='interview')showSpec();else showInterview()}
+
+/* ---------- sample ---------- */
+function makeSample(){
+ const sp=normSpec(M.spec);
+ return{id:'sample',sample:true,name:sp.business.name||'Marea',type:sp.business.type,room:M.room.join('; '),files:M.files,transcript:[],spec:sp,tickets:null,confirmed:{},status:'spec',created:0};
+}
+function startSample(stage){
+ if(stage==='replay'||!sampleI)sampleI=makeSample();
+ cur=sampleI;
+ if(stage!=='replay'&&cur.transcript.length<M.replay.length)cur.transcript=M.replay.map(t=>({role:t.role==='ai'?'ai':'client',who:t.who,text:t.text,captured:normCaps(t.captured)}));
+ if(stage==='replay')showInterview();else if(stage==='spec')showSpec();
+ else{if(!cur.tickets){cur.tickets=normTickets(M.tickets);if(cur.status!=='tickets')cur.status='tickets'}showTickets()}
+}
+
+/* ---------- coverage ---------- */
+function counts(it){
+ const c={};AREAS.forEach(a=>c[a.k]=0);
+ if(it.sample||!it.spec||!it.spec.rules){for(const t of it.transcript)for(const x of t.captured||[]){const a=AREAS.find(a=>a.kind===(x.kind==='fix'?'rule':x.kind));if(a&&x.kind!=='fix')c[a.k]++}}
+ else AREAS.forEach(a=>c[a.k]=arr(it.spec[a.k]).length);
+ return c;
+}
+function allCaps(it){const o=[];it.transcript.forEach(t=>(t.captured||[]).forEach(x=>o.push(x)));return o}
+function covHTML(it,full){
+ const c=counts(it),miss=AREAS.filter(a=>c[a.k]<a.t),caps=allCaps(it);
+ if(!full){
+  const latest=caps.slice(-4).reverse();
+  return `<div class="trow"><span>${miss.length?'Missing: '+miss.map(a=>a.l).join(', '):'Every area covered'}</span><em>${caps.length} captured ${ic('chev',16)}</em></div>
+  <div class="seg" aria-hidden="true">${AREAS.map(a=>`<i><b class="c-${a.c}" style="width:${Math.min(100,c[a.k]/a.t*100)}%"></b></i>`).join('')}</div>
+  <div class="latest">${latest.length?latest.map((x,i)=>chip(x,i===0)).join(''):'<span class="none">Captured roles, rules and workflows appear here as they answer.</span>'}</div>`}
+ return `<div class="cp"><h2>Captured <span>${caps.length} items</span></h2>
+ <div class="meters">${AREAS.map(a=>{const p=Math.min(100,c[a.k]/a.t*100);return `<div class="meter${c[a.k]<a.t?' miss':''}"><div><b>${a.l}</b><span>${c[a.k]}${c[a.k]<a.t?' of '+a.t:''}</span></div><i><b class="c-${a.c}" style="width:${p}%"></b></i></div>`}).join('')}</div>
+ <div class="tiles">${caps.slice().reverse().map((x,i)=>`<div class="tile k-${x.kind}"${i?' style="animation:none"':''}><small>${KL[x.kind]}</small><b>${esc(x.label)}</b>${x.detail?`<span>${esc(x.detail)}</span>`:''}</div>`).join('')||'<p class="mut">Nothing captured yet.</p>'}</div></div>`;
+}
+const chip=(x,anim,delay)=>`<span class="chip k-${x.kind}"${anim===false?' style="animation:none"':delay?` style="animation-delay:${delay}ms"`:''}><small>${KL[x.kind]}</small>${esc(x.label)}</span>`;
+function renderCaptured(){
+ if(view!=='interview'||!cur)return;
+ const t=$('#tray');if(t)t.innerHTML=covHTML(cur,false);
+ const s=$('#side');if(s)s.innerHTML=covHTML(cur,true);
+ const sh=$('#scrim .sheet .cp');if(sh)sh.outerHTML=covHTML(cur,true);
+}
+
+/* ---------- interview ---------- */
+let RP={};
+function showInterview(){
+ view='interview';
+ const it=cur;
+ setTop(it.name,it.sample?'Sample interview · replay':(it.type||'Interview'),()=>it.sample?nav(''):nav(''),'interview');
+ main.innerHTML=`<section class="iv"><div class="ivm"><div class="chat" id="chat" aria-live="polite"></div><div class="tray" id="tray" role="button" tabindex="0" aria-label="Show everything captured"></div><div class="ctl" id="ctl"></div></div><aside class="side" id="side" aria-label="Captured"></aside></section>`;
+ const chat=$('#chat');
+ const fl=arr(it.files);
+ chat.innerHTML=`<div class="brief"><b>${esc(it.name)}</b><span>${esc(it.type||'Business')}${it.room?' · '+esc(it.room.split(';').map(s=>s.trim()).filter(Boolean).join(', ')):''}</span>${fl.length||it.website?`<div class="chips2">${it.website?`<em>Website text · ${Math.max(1,Math.round(it.website.length/1024))} KB</em>`:''}${fl.map(f=>`<em>${esc(f.name)}${f.rows!=null?' · '+f.rows+' rows':f.kb?' · '+f.kb+' KB':''}</em>`).join('')}</div>`:''}</div>`;
+ const tr=$('#tray');tr.onclick=()=>sheet('',covHTML(cur,true));tr.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tr.click()}};
+ if(it.sample){
+  it.transcript=[];renderCaptured();
+  $('#ctl').innerHTML=`<div class="rpc"><button class="ib" id="rp-p" aria-label="Pause">${ic('pause')}</button><div class="rpp"><div class="rpbar"><i id="rp-bar" style="width:0"></i></div><span id="rp-n">Starting the replay…</span></div><button class="ib" id="rp-x" aria-label="Next turn">${ic('next')}</button><button class="btn sm" id="rp-s">Spec ${ic('chev',16)}</button></div>`;
+  $('#rp-p').onclick=rpToggle;$('#rp-x').onclick=rpSkip;$('#rp-s').onclick=()=>nav('sample-spec');
+  chat.addEventListener('click',e=>{if(!e.target.closest('button'))rpSkip()});
+  rpStart();
+ }else{
+  for(const t of it.transcript){const el=addBubble(t);if(t.role==='client')renderTurnCaps(el,t,false)}
+  renderCaptured();ivLive();
+ }
+}
+function addBubble(t,o={}){
+ const chat=$('#chat');if(!chat)return document.createElement('div');
+ const d=document.createElement('div');d.className='msg '+(t.role==='ai'?'ai':'cl');
+ d.innerHTML=`<div class="who">${t.role==='ai'?'<i></i>Studio':esc(t.who||'Client')}</div><div class="bub${o.thinking?' thinking':''}">${o.thinking?'<span class="dots" aria-label="Thinking"><i></i><i></i><i></i></span>':esc(t.text)}</div>${t.role==='client'?'<div class="caps"></div>':''}`;
+ const end=$('.endcard',chat);chat.insertBefore(d,end||null);scrollChat();return d;
+}
+function setBubble(el,text){const b=$('.bub',el);if(!b)return;b.classList.remove('thinking');b.textContent=text;scrollChat()}
+let scT;function scrollChat(){const c=$('#chat');if(!c)return;cancelAnimationFrame(scT);scT=requestAnimationFrame(()=>c.scrollTo({top:c.scrollHeight,behavior:'smooth'}))}
+function renderTurnCaps(el,t,anim){
+ const c=$('.caps',el);if(!c)return;
+ if(t.capping){c.innerHTML='<span class="capping"><span class="dots"><i></i><i></i><i></i></span>Capturing</span>';return}
+ if(t.capErr){c.innerHTML=`<span class="caperr">Couldn't capture this answer <button data-recap>Retry</button></span>`;$('[data-recap]',c).onclick=()=>queueExtract(cur,t,el);return}
+ c.innerHTML=(t.captured||[]).map((x,i)=>chip(x,anim,anim?220+i*140:0)).join('');
+ if(anim)scrollChat();
+}
+
+/* replay */
+function rpStart(){RP={i:0,t:0,iv:0,paused:false,ready:false,fin:null,on:true,done:false};rpTurn()}
+function rpClear(){clearTimeout(RP.t);clearInterval(RP.iv);RP.t=RP.iv=0}
+function rpStop(){if(RP.on){rpClear();RP.on=false}}
+function rpUpd(){const n=$('#rp-n'),b=$('#rp-bar');const L=M.replay.length;if(n)n.textContent=RP.done?'Interview done · tap Spec to continue':`Turn ${Math.min(RP.i+1,L)} of ${L} · tap the chat to skip`;if(b)b.style.width=Math.min(100,(RP.i+1)/L*100)+'%'}
+function rpTurn(){
+ if(!RP.on||view!=='interview')return;
+ const R=M.replay;if(RP.i>=R.length)return rpEnd();
+ const src=R[RP.i];rpUpd();
+ if(src.role==='ai'){
+  const full=src.text,el=addBubble({role:'ai',text:''},{thinking:true});let n=0;
+  RP.fin=()=>{rpClear();setBubble(el,full);cur.transcript.push({role:'ai',who:'Studio',text:full,captured:[]});RP.fin=null};
+  RP.t=setTimeout(()=>{const dur=Math.min(1100,full.length*13),step=Math.max(1,Math.ceil(full.length/Math.max(1,dur/30)));
+   RP.iv=setInterval(()=>{n+=step;if(n>=full.length){RP.fin();rpNext(450)}else setBubble(el,full.slice(0,n))},30)},430);
+ }else{
+  const t={role:'client',who:src.who,text:src.text,captured:normCaps(src.captured)};
+  const el=addBubble(t);cur.transcript.push(t);RP.fin=null;
+  RP.t=setTimeout(()=>{RP.fin=null;renderTurnCaps(el,t,true);renderCaptured();rpNext(clamp(1100,500+src.text.length*8,2100))},300);
+  RP.fin=()=>{rpClear();renderTurnCaps(el,t,true);renderCaptured();RP.fin=null};
+ }
+}
+function rpNext(ms){clearTimeout(RP.t);RP.t=setTimeout(()=>{RP.i++;if(RP.paused)RP.ready=true;else rpTurn()},ms)}
+function rpSkip(){if(!RP.on||RP.done)return;if(RP.fin)RP.fin();rpClear();RP.i++;RP.ready=false;rpTurn()}
+function rpToggle(){
+ RP.paused=!RP.paused;const b=$('#rp-p');if(b){b.innerHTML=ic(RP.paused?'play':'pause');b.setAttribute('aria-label',RP.paused?'Play':'Pause')}
+ if(!RP.paused){if(RP.done){}else if(RP.ready){RP.ready=false;rpTurn()}}
+}
+function rpEnd(){
+ RP.done=true;rpUpd();const c=$('#chat');if(!c)return;
+ const n=allCaps(cur).length;
+ const d=document.createElement('div');d.className='endcard';
+ d.innerHTML=`<b>Interview done</b><span>${M.replay.length} turns · ${n} things captured · ${cur.spec.rules.length} rules in the spec</span><button class="btn wide" id="rp-go">See the spec ${ic('chev',18)}</button>`;
+ c.appendChild(d);scrollChat();$('#rp-go').onclick=()=>nav('sample-spec');
+ RP.t=setTimeout(()=>{if(RP.on&&!RP.paused&&view==='interview')nav('sample-spec')},4000);
+}
+
+/* live interview */
+let busy=false,ctls=new Set(),extractQ=Promise.resolve(),pendingCaps=0;
+function abortAll(){stopAsk()}
+function newCtl(){const c=new AbortController();ctls.add(c);return c}
+function people(it){return(it.room||'').split(/;|\n/).map(s=>s.trim()).filter(Boolean).map(s=>s.replace(/\s*,\s*/,' · '))}
+function ivLive(){
+ if(view!=='interview'||!cur||cur.sample)return;
+ const ctl=$('#ctl'),s=aiState();
+ const off=$('#ivoff');off&&off.remove();
+ if(s===null){
+  ctl.innerHTML='';const chat=$('#chat');const d=document.createElement('div');d.className='off';d.id='ivoff';
+  d.innerHTML=`<span class="sig"></span><b>AI interviewer unavailable here</b><p>Open this page in Claude to run the interview live. ${cur.transcript.length?'Everything so far is kept.':'Your setup is kept.'}</p><div class="row2">${canSpec(cur)||cur.transcript.length>2?'<button class="btn" id="off-spec">See the spec</button>':''}<button class="btn ghost" id="off-smp">Watch the sample</button></div>`;
+  chat.appendChild(d);const a=$('#off-spec');a&&(a.onclick=()=>showSpec());$('#off-smp').onclick=()=>nav('sample');return;
+ }
+ if(!$('#cmp',ctl)){
+  const ppl=people(cur);
+  ctl.innerHTML=`<form class="cmp" id="cmp"><div class="cmpt">${ppl.length>1?`<select id="who" aria-label="Who is answering">${ppl.map(p=>`<option>${esc(p)}</option>`).join('')}</select>`:`<span class="mut">${esc(ppl[0]||'Client')} answering</span>`}<button type="button" class="lnk" id="to-spec">Review spec ${ic('chev',16)}</button></div>
+  <div class="cmpr"><textarea id="ans" rows="1" placeholder="Type their answer…" aria-label="Their answer"></textarea><button type="button" class="mic" id="mic" aria-label="Dictate" hidden>${ic('mic')}</button><button class="send" id="send" aria-label="Send">${ic('send')}</button></div></form>`;
+  const ta=$('#ans');
+  ta.addEventListener('input',()=>{ta.style.height='auto';ta.style.height=Math.min(160,ta.scrollHeight+4)+'px'});
+  ta.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&matchMedia('(hover:hover)').matches){e.preventDefault();sendAnswer()}});
+  $('#cmp').onsubmit=e=>{e.preventDefault();if(busy)stopAsk();else sendAnswer()};
+  $('#mic').onclick=micClick;$('#to-spec').onclick=()=>reviewSpec();
+  const lastWho=[...cur.transcript].reverse().find(t=>t.role==='client');const w=$('#who');if(w&&lastWho)w.value=lastWho.who;
+ }
+ micShow();setBusy(busy);
+ if(s===undefined){if(!cur.transcript.length&&!$('#ivwait')){const d=document.createElement('div');d.className='msg ai';d.id='ivwait';d.innerHTML='<div class="who"><i></i>Studio</div><div class="bub thinking">Connecting to Claude…</div>';$('#chat').appendChild(d)}return}
+ const w=$('#ivwait');w&&w.remove();
+ const last=cur.transcript[cur.transcript.length-1];
+ if((!last||last.role==='client')&&!busy)askNext();
+}
+function setBusy(b){busy=b;const s=$('#send');if(s){s.innerHTML=ic(b?'stop':'send');s.setAttribute('aria-label',b?'Stop':'Send')}}
+function stopAsk(){for(const c of ctls)if(c.ask)try{c.abort()}catch(e){}}
+async function askNext(){
+ const s=aiState();if(!s||busy||!cur||cur.sample)return;
+ const it=cur;setBusy(true);
+ const el=addBubble({role:'ai',text:''},{thinking:true});
+ const c=newCtl();c.ask=true;
+ try{
+  const r=await s(interviewerPrompt(it),{modelTier:'quick',cache:false,signal:c.signal,onText:({text})=>setBubble(el,cleanQ(text))});
+  const text=cleanQ(r.text);setBubble(el,text);it.transcript.push({role:'ai',who:'Studio',text,captured:[]});save(it);
+ }catch(e){
+  if(e&&e.code==='cancelled'){if(e.text&&cleanQ(e.text)){const t=cleanQ(e.text);setBubble(el,t);it.transcript.push({role:'ai',who:'Studio',text:t,captured:[]});save(it)}else el.remove()}
+  else{el.remove();if(isFatal(e)){aiOff=true;ivLive()}else errBubble(errText(e),()=>askNext())}
+ }finally{ctls.delete(c);setBusy(false);const ta=$('#ans');if(ta&&matchMedia('(hover:hover)').matches)ta.focus({preventScroll:true})}
+}
+function errBubble(msg,retry){
+ const chat=$('#chat');if(!chat)return;const d=document.createElement('div');d.className='errbub';
+ d.innerHTML=`<b>${esc(msg)}</b><button class="btn sm ghost">Try again</button>`;$('button',d).onclick=()=>{d.remove();retry()};chat.appendChild(d);scrollChat();
+}
+const cleanQ=t=>String(t||'').trim().replace(/^\**studio\**\s*:\s*/i,'').replace(/^"(.*)"$/s,'$1').trim();
+function sendAnswer(){
+ const ta=$('#ans');if(!ta||busy)return;
+ if(cap.dictation&&cap.dictation.active&&cap.dictation.active()){cap.dictation.stop().catch(()=>{})}
+ const text=ta.value.trim();if(!text)return;
+ $$('.errbub').forEach(e=>e.remove());
+ const w=$('#who');const who=w?w.value:(people(cur)[0]||'Client');
+ const t={role:'client',who,text,captured:[]};cur.transcript.push(t);
+ ta.value='';dictBase='';ta.style.height='';
+ const el=addBubble(t);save();queueExtract(cur,t,el);askNext();
+}
+function queueExtract(it,t,el){
+ t.capping=true;delete t.capErr;renderTurnCaps(el,t);pendingCaps++;
+ extractQ=extractQ.then(()=>extract(it,t,el)).catch(()=>{}).finally(()=>{pendingCaps--});
+}
+async function extract(it,t,el){
+ const idx=it.transcript.indexOf(t);if(idx<0){t.capping=false;return}
+ const c=newCtl();
+ try{
+  const out=await askJSON(extractPrompt(it,idx),v=>v&&typeof v==='object'&&!Array.isArray(v)&&v.spec&&typeof v.spec==='object'&&!Array.isArray(v.spec),{modelTier:'default',signal:c.signal});
+  it.spec=normSpec(out.spec,it);if(!it.spec.business.name)it.spec.business.name=it.name;
+  t.captured=normCaps(out.captured);t.capping=false;
+  if(cur===it){renderTurnCaps(el,t,true);renderCaptured()}save(it);
+ }catch(e){t.capping=false;if(e&&e.code==='cancelled'){t.capErr=true}else{t.capErr=true;if(isFatal(e)){aiOff=true;if(cur===it)ivLive()}}if(cur===it)renderTurnCaps(el,t)}
+ finally{ctls.delete(c)}
+}
+async function askJSON(prompt,valid,opts={},onProg){
+ const s=aiState();if(!s)throw{code:'unavailable_here'};
+ let last;
+ for(let a=0;a<2;a++){
+  const input=a?prompt+'\n\nIMPORTANT: your previous reply could not be used. Reply with only the JSON value, starting with { and ending with }, with every key of the schema present.':prompt;
+  const o={cache:false,...opts};if(onProg)o.onText=({text})=>onProg(text);
+  try{
+   let v;
+   if(typeof s.json==='function'){try{v=await s.json(input,o)}catch(e){if(e&&e.code==='capability_removed'){const r=await s(input,o);v=looseJSON(r.text)}else throw e}}
+   else{const r=await s(input,o);v=looseJSON(r.text)}
+   if(valid(v))return v;last={code:'invalid_shape'};
+  }catch(e){if(!e||(e.code!=='invalid_json'&&e.code!=='parse'))throw e;last=e.code==='parse'?{code:'invalid_json'}:e}
+ }
+ throw last||{code:'invalid_json'};
+}
+function looseJSON(t){t=String(t||'');const f=t.match(/```(?:json)?\s*([\s\S]*?)```/);if(f)t=f[1];const a=t.search(/[\[{]/),b=Math.max(t.lastIndexOf('}'),t.lastIndexOf(']'));try{return JSON.parse(t.slice(a,b+1))}catch(e){throw{code:'parse'}}}
+
+/* prompts */
+function ctxText(it,max=9000){
+ let s='';if(it.website)s+=`Their website text (may be out of date):\n${it.website.slice(0,Math.min(6000,max))}\n\n`;
+ for(const f of arr(it.files))if(f.summary)s+=`Their spreadsheet "${f.name}":\n${f.summary}\n\n`;
+ return(s||'Nothing.').slice(0,max);
+}
+function txt(it,upto){const lines=it.transcript.slice(0,upto).map(t=>`${t.role==='ai'?'Studio':(t.who||'Client')}: ${t.text}`);let s=lines.join('\n');if(s.length>40000)s='[earlier turns cut]\n'+s.slice(-40000);return s}
+function capSummary(it){
+ const c=counts(it),sp=it.spec;
+ let s=AREAS.map(a=>`${a.l}: ${c[a.k]}`).join(', ');
+ if(sp&&sp.rules.length)s+='\nRules so far: '+sp.rules.map(r=>`${r.id} ${r.rule}`).join(' | ').slice(0,3000);
+ if(sp&&sp.workflows.length)s+='\nWorkflows so far: '+sp.workflows.map(w=>`${w.name}: ${w.steps.join(' > ')}`).join(' | ').slice(0,1500);
+ if(sp&&sp.open_questions.length)s+='\nOpen questions: '+sp.open_questions.join(' | ').slice(0,1200);
+ return s;
+}
+function interviewerPrompt(it){
+ const c=counts(it),miss=AREAS.filter(a=>c[a.k]<a.t).sort((a,b)=>c[a.k]/a.t-c[b.k]/b.t).map(a=>a.l);
+ const first=!it.transcript.length,ppl=people(it),firstName=(ppl[0]||'').split(/[ ·,]/)[0];
+ const qs=it.transcript.filter(t=>t.role==='ai').length;
+ return `You are the interviewer for Studio, a software contractor that builds custom internal software for local businesses. You are interviewing ${it.name}${it.type?', a '+it.type:''}.${ppl.length?' Answering: '+ppl.join('; ')+'.':''}
+
+Goal: learn enough to write a build spec covering:
+- People: each role, how many, what they do, what they may and may not see, what they approve
+- Things they track: the records, their fields, and where each lives today (spreadsheet, paper, app)
+- Workflows: the steps in order, and the exceptions
+- Rules, with exact numbers: amounts, percentages, deadlines, thresholds, minimums
+- Documents they send or print
+- Dashboards: what each role wants to see at a glance
+- Integrations: other systems they use
+- Pains: what goes wrong and what it costs
+
+How you ask:
+- Exactly one question per message. At most two short sentences, under 35 words in total.
+- Plain spoken words. No lists, no markdown, no praise ("great", "perfect", "thanks for sharing").
+- If the last answer was vague ("some", "usually", "a while", "it depends"), ask for the concrete number, name or a real example before moving on.
+- Reflect the key fact back in a few words when it helps them confirm it, e.g. "So: 50% deposit to confirm."
+- If the last answer contradicts something said earlier, or their website or spreadsheets, name the conflict plainly and ask which is right.
+- Prefer real recent cases: "Walk me through the last one."
+- When the current topic is clear, move to the weakest area. Weakest now: ${miss.length?miss.join(', '):'none, all areas have something'}.
+- You have asked ${qs} questions. Once every area is covered and you have asked about 25, ask whether anything is missing; after that, tell them you have what you need and they can review the spec.
+
+What they gave us before the interview:
+${ctxText(it)}
+
+Captured so far:
+${capSummary(it)}
+
+${first?`The interview has not started. Write your opening message: greet ${firstName||'them'} in a few words, say you will ask one question at a time and they will get a plain-English spec to check before anything is built, then ask what ${it.name} is, in two sentences.`:`Transcript so far:\n${txt(it)}\n\nWrite Studio's next message only, with no name label.`}`;
+}
+function extractPrompt(it,idx){
+ const t=it.transcript[idx];
+ return `You keep the build spec for a Studio intake interview with ${it.name}${it.type?' ('+it.type+')':''}. Read the LATEST ANSWER and update the spec.
+
+Reply with only one JSON object, no prose before or after:
+{"spec": { ...the whole updated spec... }, "captured": [ {"kind": "rule", "label": "50% deposit", "detail": "Of the quote total, to confirm"} ]}
+
+The spec follows this schema exactly: same keys, arrays stay arrays, strings stay strings.
+${SCHEMA}
+
+How to update:
+- Keep everything already in the spec. Change an item only when the latest answer corrects it, and then change it in place.
+- rules: one plain sentence each. Keep existing ids; a new rule gets the next number (R1, R2, ...). "numbers" holds the exact figures as strings ("50%", "$1,500", "7 days"). "said_by" is the speaker exactly as shown in the transcript. "quote" is their own words, short, copied exactly. confidence: "high" if stated plainly, "medium" if implied, "low" if hedged ("I think") or contradicted.
+- workflows: steps in order as short phrases; exceptions as short phrases.
+- people: one entry per role.
+- Never invent facts, names or numbers. If something needed is unknown or unclear, add a short question to open_questions; remove a question once it is answered.
+- business: fill from what they said and their website. summary: two or three sentences.
+
+"captured" lists 0 to 4 things the LATEST ANSWER added or changed, nothing older. kind is one of: role, thing, workflow, rule, document, dashboard, integration, pain, fix ("fix" means it corrected something said earlier). label: 2 to 4 words. detail: under 10 words. Use [] if the answer added nothing.
+
+What they gave us before the interview:
+${ctxText(it,5000)}
+
+Current spec:
+${JSON.stringify(it.spec||blankSpec(it.name,it.type))}
+
+Transcript before the latest answer:
+${txt(it,idx)||'(none)'}
+
+LATEST ANSWER, from ${t.who||'Client'}:
+${t.text}`;
+}
+function finalPrompt(it){
+ return `You are finishing the build spec from a Studio intake interview with ${it.name}${it.type?' ('+it.type+')':''}. The business owner will read it, so write plain English.
+
+Reply with only one JSON object: {"spec": { ... }} where the spec follows this schema exactly:
+${SCHEMA}
+
+Do this:
+- Check every item against the transcript. Later corrections win over earlier statements; fix anything the transcript contradicts.
+- Add anything the transcript covers that the draft missed. Merge duplicates.
+- Keep rule ids where you can; renumber only to remove gaps, R1 upward.
+- Every rule has said_by and a short quote copied exactly from the transcript. Use confidence "low" where the speaker hedged or nobody confirmed.
+- business.summary: one short paragraph of three or four sentences: what the business is, what is broken today, what we will build.
+- open_questions: every number, rule or step we still need, as short questions, at most 8.
+- Never invent anything that was not said or shown in their files.
+
+What they gave us before the interview:
+${ctxText(it,6000)}
+
+Draft spec:
+${JSON.stringify(it.spec)}
+
+Transcript:
+${txt(it)}`;
+}
+function ticketPrompt(it){
+ const sp=JSON.parse(JSON.stringify(it.spec));sp.rules.forEach(r=>{if(it.confirmed[r.id])r.owner_confirmed=true});
+ return `You turn an approved build spec into build tickets for Studio's build agents. Studio builds and maintains custom internal software for ${it.name}${it.type?' ('+it.type+')':''}.
+
+Reply with only one JSON object: {"tickets": [ ... ]} where every ticket follows this shape exactly:
+${TSCHEMA}
+
+Rules for the tickets:
+- Group them into 4 to 8 epics named for areas of the business (for example "People & access", "Data import", "Documents", "Dashboards", plus the main workflows).
+- Order tickets in build order and number them T1, T2, ... Start with importing their existing spreadsheets and with people & access where the spec has them.
+- Every rule in the spec is covered by at least one ticket's "rules" (rule ids like "R4").
+- title: under 8 words. why: one sentence in the owner's terms.
+- acceptance: 2 to 4 criteria, each written "Given …, when …, then …", using the exact numbers from the rules.
+- size: "S" (under a day), "M" (one to three days), "L" (more).
+- No tickets for anything the spec marks as out of scope or later.
+- Rules with "owner_confirmed": true were confirmed by the owner; "owner_edited": true means the owner rewrote it, so use their wording.
+
+Approved spec:
+${JSON.stringify(sp)}`;
+}
+
+/* dictation */
+let dictBase='',dictBound=false;
+function bindDict(){
+ const d=cap.dictation;if(!d||dictBound)return;dictBound=true;
+ try{
+  d.onPartial(({text})=>{const ta=$('#ans');if(!ta)return;ta.value=dictBase+(text?(dictBase?' ':'')+text.trim():'');ta.dispatchEvent(new Event('input'))});
+  d.onFinal(({text})=>{const ta=$('#ans');if(!ta)return;dictBase=(dictBase+text).replace(/^\s+/,'');ta.value=dictBase;ta.dispatchEvent(new Event('input'))});
+  d.onState(({state,reason})=>{const m=$('#mic');if(m){m.classList.toggle('on',state!=='idle');m.setAttribute('aria-label',state==='idle'?'Dictate':'Stop dictating')}
+   if(state==='idle'&&reason==='unavailable'){cap.dictation=null;micShow()}
+   if(state==='idle'&&(reason==='rate_limited'||reason==='upstream_error'))toast('Dictation stopped. Try again in a moment.')});
+ }catch(e){}
+}
+function micShow(){const m=$('#mic');if(m)m.hidden=!cap.dictation}
+function micClick(){
+ const d=cap.dictation;if(!d)return;
+ if(d.active&&d.active()){d.stop().catch(()=>{});return}
+ const ta=$('#ans');dictBase=ta?ta.value.trim():'';
+ d.start().catch(e=>{if(e&&(e.code==='not_granted'||e.code==='unavailable')){cap.dictation=null;micShow();toast(e.code==='not_granted'?'Dictation is off. Type the answer instead.':'Dictation is not available here.')}else if(e&&e.code!=='stopped'&&e.code!=='dismissed')toast('Dictation could not start. Try again.')});
+}
+function stopDict(){const d=cap.dictation;try{if(d&&d.active&&d.active())d.stop().catch(()=>{})}catch(e){}}
+
+/* ---------- build spec (live) ---------- */
+function loader(title,steps,sub){
+ main.innerHTML=`<div class="load" id="ld"><b>${esc(title)}</b><p id="ld-sub">${esc(sub||'')}</p><div class="lline">${steps.map((s,i)=>`<div class="${i?'':'on'}"><i></i>${esc(s)}<span></span></div>`).join('')}</div><button class="btn ghost sm" id="ld-stop" style="align-self:flex-start">Stop</button></div>`;
+ const rows=$$('.lline div');
+ return{step(i,note){rows.forEach((r,j)=>{r.className=j<i?'done':j===i?'on':'';});if(note!=null&&rows[i])$('span',rows[i]).textContent=note},
+  sub(t){const e=$('#ld-sub');if(e)e.textContent=t}};
+}
+async function reviewSpec(){
+ if(!cur||cur.sample)return;
+ if(cur.transcript.filter(t=>t.role==='client').length<2){toast('Get a few answers first.');return}
+ stopAsk();stopDict();
+ const it=cur;view='building';setTop(it.name,'Writing the spec',()=>showInterview(),'spec');
+ const L=loader('Writing the spec',['Waiting for the last answers','Checking every rule against the transcript','Listing open questions'],'This usually takes under a minute.');
+ const c=newCtl();$('#ld-stop').onclick=()=>{c.abort();showInterview()};
+ const t0=Date.now();const tick=setInterval(()=>L.sub(Math.round((Date.now()-t0)/1000)+' s so far'),1000);
+ try{
+  if(pendingCaps)await extractQ;if(c.signal.aborted)return;
+  L.step(1);
+  const out=await askJSON(finalPrompt(it),v=>v&&typeof v==='object'&&v.spec&&typeof v.spec==='object'&&Array.isArray(v.spec.rules),{modelTier:'default',signal:c.signal},t=>L.step(t.length>4000?2:1,(t.length/1000).toFixed(1)+'k characters'));
+  it.spec=normSpec(out.spec,it);
+  for(const k of Object.keys(it.confirmed))if(!it.spec.rules.some(r=>r.id===k))delete it.confirmed[k];
+  it.status='spec';save(it);if(cur===it)showSpec();
+ }catch(e){
+  if(e&&e.code==='cancelled')return;
+  if(isFatal(e))aiOff=true;
+  main.innerHTML=`<div class="off"><span class="sig"></span><b>The spec didn't come together</b><p>${esc(isFatal(e)?'AI interviewer unavailable here. Open this page in Claude to finish the spec.':errText(e))} You can also review what was captured as is.</p><div class="row2">${isFatal(e)?'':'<button class="btn red" id="bs-r">Try again</button>'}<button class="btn ghost" id="bs-u">Use captured spec</button><button class="btn ghost" id="bs-b">Back to interview</button></div></div>`;
+  const r=$('#bs-r');r&&(r.onclick=reviewSpec);$('#bs-u').onclick=()=>{it.status='spec';save();showSpec()};$('#bs-b').onclick=()=>showInterview();
+ }finally{clearInterval(tick);ctls.delete(c)}
+}
+
+/* ---------- spec view ---------- */
+let ruleFilter='all';
+function showSpec(){
+ view='spec';const it=cur,sp=it.spec,b=sp.business;
+ setTop(it.name,it.sample?'Sample spec':'Spec for review',()=>it.sample?nav(''):showInterview(),'spec');
+ const nConf=sp.rules.filter(r=>it.confirmed[r.id]).length;
+ const secs=[['wf','Workflows',sp.workflows.length],['rules','Rules',sp.rules.length],['roles','Who sees what',sp.people.length],['things','Things they track',sp.things.length],['docs','Documents',sp.documents.length],['dash','Dashboards',sp.dashboards.length],['int','Integrations',sp.integrations.length],['pains','Pains',sp.pains.length]].filter(s=>s[2]);
+ const empty=!sp.rules.length&&!sp.workflows.length&&!sp.people.length;
+ main.innerHTML=`<div class="spec" id="spec">
+ <div class="wrap shead">
+  <div class="kick"><span class="pill p-${it.status==='interview'?'spec':it.status}" id="sp-st">${esc(it.status==='approved'||it.status==='tickets'?'Approved':'Draft for review')}</span><span>${it.transcript.length} turns${it.updated&&!it.sample?' · '+esc(fmtDate(it.updated)):''}</span></div>
+  <h1>${esc(b.name||it.name)}</h1>
+  ${b.type||it.type?`<p class="type">${esc(b.type||it.type)}</p>`:''}
+  ${b.locations.length?`<div class="locs">${b.locations.map(l=>`<em>${esc(l)}</em>`).join('')}</div>`:''}${b.size?`<p class="mut" style="margin-top:8px;font-size:15px">${esc(b.size)}</p>`:''}
+  ${b.summary?`<p class="sum clamp" id="sum">${esc(b.summary)}</p><button class="morebtn" id="more">Read all</button>`:''}
+  <div class="kpis">
+   <a class="kpi" href="#" data-go="rules"><b>${sp.rules.length}</b><span>Rules</span></a>
+   <a class="kpi" href="#" data-go="wf"><b>${sp.workflows.length}</b><span>Workflows</span></a>
+   <a class="kpi" href="#" data-go="roles"><b>${sp.people.length}</b><span>Roles</span></a>
+   <a class="kpi oq" href="#" data-go="oq"><b>${sp.open_questions.length}</b><span>Open questions</span></a>
+  </div>
+  ${it.sample?'<p class="smpnote">Sample data from a fictional restaurant. Confirming and editing here is not saved.</p>':''}
+ </div>
+ ${secs.length?`<nav class="secnav"><div class="wrap scroll">${secs.map(s=>`<a href="#" data-go="${s[0]}">${s[1]}</a>`).join('')}</div></nav>`:''}
+ <div class="wrap">
+ ${empty?`<div class="empty" style="margin-top:22px"><b>Nothing captured yet</b><p>Go back to the interview and get a few answers first.</p><button class="btn sm" id="sp-back">Back to interview</button></div>`:''}
+ ${sp.open_questions.length?`<section class="oqb sec" id="s-oq"><h2><i>?</i>Still to answer</h2><ul>${sp.open_questions.map(q=>`<li>${esc(q)}</li>`).join('')}</ul></section>`:''}
+ ${sp.workflows.length?`<section class="sec" id="s-wf"><h2>How work flows <span>${sp.workflows.length}</span></h2><div class="wfs">${sp.workflows.map((w,i)=>wfHTML(w,i)).join('')}</div></section>`:''}
+ ${sp.rules.length?`<section class="sec" id="s-rules"><h2>The rules <span id="r-n">${nConf} of ${sp.rules.length} confirmed</span></h2><p class="lead">Each rule comes from something someone said. Confirm it, or fix the wording.</p>
+  <div class="rbar"><div class="tabs" id="r-tabs">${[['all','All'],['todo','To confirm'],['ok','Confirmed'],['low','Unsure']].map(([k,l])=>`<button data-f="${k}" class="${ruleFilter===k?'on':''}">${l}</button>`).join('')}</div><button class="btn sm ghost" id="r-all">${ic('check',18)} Confirm all clear ones</button></div>
+  <div class="rules" id="rules">${sp.rules.map(r=>ruleHTML(r)).join('')}</div><p class="mut" id="r-none" hidden style="margin-top:12px">No rules in this view.</p></section>`:''}
+ ${sp.people.length?`<section class="sec" id="s-roles"><h2>Who sees what <span>${sp.people.length} roles</span></h2><div class="roles">${sp.people.map(roleHTML).join('')}</div></section>`:''}
+ ${sp.things.length?`<section class="sec" id="s-things"><h2>Things they track <span>${sp.things.length}</span></h2><div class="things">${sp.things.map(t=>`<div class="thing"><h3>${esc(t.plural||t.name)}</h3>${t.description?`<p>${esc(t.description)}</p>`:''}${t.today_lives_in?`<span class="lives">${esc(t.today_lives_in)}</span>`:''}${t.fields.length?`<details class="fx"><summary>${t.fields.length} fields</summary><div class="flist">${t.fields.map(f=>`<em>${esc(f)}</em>`).join('')}</div></details>`:''}</div>`).join('')}</div></section>`:''}
+ ${sp.documents.length?`<section class="sec" id="s-docs"><h2>Documents it makes <span>${sp.documents.length}</span></h2><div class="rowsx">${sp.documents.map(d=>`<div class="rx"><h3>${esc(d.name)}</h3><span class="sub">${esc([d.when,d.to&&('to '+d.to)].filter(Boolean).join(' · '))}</span>${d.contains.length?`<details class="fx"><summary>What's on it · ${d.contains.length}</summary><div class="flist">${d.contains.map(f=>`<em>${esc(f)}</em>`).join('')}</div></details>`:''}</div>`).join('')}</div></section>`:''}
+ ${sp.dashboards.length?`<section class="sec" id="s-dash"><h2>Dashboards <span>${sp.dashboards.length}</span></h2><div class="rowsx">${sp.dashboards.map(d=>`<div class="rx"><h3>For ${esc(d.for)}</h3><ul>${d.wants.map(w=>`<li>${esc(w)}</li>`).join('')}</ul></div>`).join('')}</div></section>`:''}
+ ${sp.integrations.length?`<section class="sec" id="s-int"><h2>Other systems <span>${sp.integrations.length}</span></h2><div class="rowsx">${sp.integrations.map(i=>`<div class="rx"><span class="dir">${i.direction==='in'?'Into Studio':i.direction==='out'?'Out from Studio':'Both ways'}</span><h3>${esc(i.system)}</h3>${i.notes?`<span class="sub">${esc(i.notes)}</span>`:''}</div>`).join('')}</div></section>`:''}
+ ${sp.pains.length?`<section class="sec" id="s-pains"><h2>What it costs them today <span>${sp.pains.length}</span></h2><div class="rowsx">${sp.pains.map(p=>`<div class="rx pain"><b>${esc(p.pain)}</b>${p.cost?`<span class="cost">${esc(p.cost)}</span>`:''}</div>`).join('')}</div></section>`:''}
+ </div></div>
+ <div class="dock" id="dock"></div>`;
+ main.scrollTop=0;
+ renderDock();applyFilter();
+ const sm=$('#more');sm&&(sm.onclick=()=>{const s=$('#sum');s.classList.toggle('clamp');sm.textContent=s.classList.contains('clamp')?'Read all':'Show less'});
+ const bk=$('#sp-back');bk&&(bk.onclick=()=>showInterview());
+ $('#spec').addEventListener('click',specClick);
+ const ra=$('#r-all');ra&&(ra.onclick=confirmAll);
+}
+function stepSplit(s){const m=String(s).match(/^(.*?)\s*\((.+)\)\s*$/);return m&&m[1]?[m[1],m[2]]:[s,'']}
+function wfHTML(w,i){
+ return `<div class="wf" style="--c:${ECOL[i%4]}"><h3>${esc(w.name)}</h3>${w.for?`<p class="for">For each ${esc(w.for)}</p>`:''}
+ <div class="stns">${w.steps.map(s=>{const[a,b]=stepSplit(s);return `<div class="stn"><i></i><div><b>${esc(a)}</b>${b?`<small>${esc(b)}</small>`:''}</div></div>`}).join('')}</div>
+ ${w.exceptions.length?`<div class="exc"><h4>Off the line</h4>${w.exceptions.map(e=>`<p>${esc(e)}</p>`).join('')}</div>`:''}</div>`;
+}
+function ruleHTML(r){
+ const ok=!!cur.confirmed[r.id];
+ return `<article class="rule${ok?' ok':''}" data-r="${esc(r.id)}" data-c="${esc(r.confidence)}">
+ <div class="rtop"><span class="rid">${esc(r.id)}</span><span class="cf ${esc(r.confidence)}">${r.confidence==='high'?'Clear':r.confidence==='medium'?'Implied':'Unsure'}</span>${r.owner_edited?'<span class="edt">Edited</span>':''}</div>
+ ${r.numbers.length?`<div class="rnums">${r.numbers.map(n=>`<b>${esc(n)}</b>`).join('')}</div>`:''}
+ <p class="rtext">${esc(r.rule)}</p>
+ ${r.quote?`<blockquote class="quote">“${esc(r.quote)}”${r.said_by?`<cite>${esc(r.said_by)}</cite>`:''}</blockquote>`:''}
+ <div class="racts"><button class="cfm${ok?' on':''}" data-act="cfm" aria-pressed="${ok}">${ic('check',18)}${ok?'Confirmed':'Confirm'}</button><button data-act="edit">${ic('edit',18)}Edit</button></div></article>`;
+}
+function roleHTML(p){
+ const tg=(a,c)=>a.length?a.map(x=>`<span class="tg ${c}">${esc(x)}</span>`).join(''):'<span class="no">Nothing listed</span>';
+ return `<div class="role"><h3>${esc(p.role)}${p.count?`<em>${p.count}</em>`:''}</h3>${p.does?`<p class="does">${esc(p.does)}</p>`:''}
+ <dl class="gl"><dt>Sees</dt><dd>${tg(p.can_see,'y')}</dd>${p.cannot_see.length?`<dt>Can't see</dt><dd>${tg(p.cannot_see,'n')}</dd>`:''}${p.can_approve.length?`<dt>Approves</dt><dd>${tg(p.can_approve,'ap')}</dd>`:''}</dl></div>`;
+}
+function specClick(e){
+ const g=e.target.closest('[data-go]');
+ if(g){e.preventDefault();const t=$('#s-'+g.dataset.go);t&&t.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});return}
+ const tb=e.target.closest('#r-tabs button');if(tb){ruleFilter=tb.dataset.f;$$('#r-tabs button').forEach(b=>b.classList.toggle('on',b===tb));applyFilter();return}
+ const a=e.target.closest('[data-act]');if(!a)return;
+ const card=a.closest('.rule'),id=card&&card.dataset.r,r=cur.spec.rules.find(x=>x.id===id);if(!r)return;
+ if(a.dataset.act==='cfm'){if(cur.confirmed[id])delete cur.confirmed[id];else cur.confirmed[id]=true;rerule(r);save();renderDock();applyFilter()}
+ if(a.dataset.act==='edit'){
+  card.innerHTML=`<div class="rtop"><span class="rid">${esc(r.id)}</span><span>Editing</span></div><div class="redit"><label class="lb" for="re-t">Rule</label><textarea class="in" id="re-t">${esc(r.rule)}</textarea><label class="lb" for="re-n">Numbers <span class="mut">(comma separated)</span></label><input class="in" id="re-n" value="${esc(r.numbers.join(', '))}"><div class="racts"><button class="cfm on" data-act="save">${ic('check',18)}Save and confirm</button><button data-act="cancel">Cancel</button></div></div>`;
+  $('#re-t',card).focus();
+ }
+ if(a.dataset.act==='cancel')rerule(r);
+ if(a.dataset.act==='save'){
+  const t=$('#re-t',card).value.trim();if(!t){$('#re-t',card).focus();return}
+  const nums=$('#re-n',card).value.split(',').map(s=>s.trim()).filter(Boolean);
+  if(t!==r.rule||nums.join('|')!==r.numbers.join('|')){r.rule=t;r.numbers=nums;r.owner_edited=true}
+  cur.confirmed[id]=true;rerule(r);save();renderDock();applyFilter();
+ }
+}
+function rerule(r){const c=$(`.rule[data-r="${CSS.escape(r.id)}"]`);if(c){const t=document.createElement('div');t.innerHTML=ruleHTML(r);c.replaceWith(t.firstElementChild)}}
+function applyFilter(){
+ let n=0;for(const c of $$('#rules .rule')){const ok=!!cur.confirmed[c.dataset.r];const show=ruleFilter==='all'||(ruleFilter==='ok'&&ok)||(ruleFilter==='todo'&&!ok)||(ruleFilter==='low'&&c.dataset.c!=='high');c.hidden=!show;if(show)n++}
+ const e=$('#r-none');if(e)e.hidden=!!n;
+ const rn=$('#r-n');if(rn)rn.textContent=`${cur.spec.rules.filter(r=>cur.confirmed[r.id]).length} of ${cur.spec.rules.length} confirmed`;
+}
+function confirmAll(){
+ const ids=cur.spec.rules.filter(r=>r.confidence==='high'&&!cur.confirmed[r.id]).map(r=>r.id);
+ if(!ids.length){toast('No clear rules left to confirm');return}
+ ids.forEach(id=>cur.confirmed[id]=true);ids.forEach(id=>rerule(cur.spec.rules.find(r=>r.id===id)));save();renderDock();applyFilter();
+ toast(`${ids.length} rules confirmed`,()=>{ids.forEach(id=>delete cur.confirmed[id]);ids.forEach(id=>rerule(cur.spec.rules.find(r=>r.id===id)));save();renderDock();applyFilter()});
+}
+function renderDock(){
+ const d=$('#dock');if(!d)return;const sp=cur.spec,n=sp.rules.filter(r=>cur.confirmed[r.id]).length,tot=sp.rules.length;
+ const appr=cur.status==='approved'||cur.status==='tickets';
+ d.innerHTML=`<div class="wrap"><div class="dprog"><b>${appr?'Spec approved':`${n} of ${tot} rules confirmed`}</b><i><b style="width:${appr?100:tot?n/tot*100:0}%"></b></i></div>${appr?`<button class="btn red" id="d-tk">${cur.tickets?'See tickets':'Generate build tickets'}</button>`:`<button class="btn green" id="d-ap"${tot?'':' disabled'}>Approve spec</button>`}</div>`;
+ const ap=$('#d-ap');ap&&(ap.onclick=approve);const tk=$('#d-tk');tk&&(tk.onclick=()=>cur.tickets?goStage('tickets'):genTickets());
+}
+function approve(){
+ const sp=cur.spec,left=sp.rules.filter(r=>!cur.confirmed[r.id]).length;
+ sheet('Approve this spec?',`<p class="q">${left?`<b>${left} rule${left>1?'s are':' is'} not confirmed yet.</b> They will be built as written. `:'Every rule is confirmed. '}${sp.open_questions.length?`${sp.open_questions.length} open question${sp.open_questions.length>1?'s':''} will go to the build team to chase.`:''}</p><div class="acts2"><button class="btn green" id="ap-y">Approve spec</button><button class="btn ghost" data-x>Keep reviewing</button></div>`,
+ s=>{$('#ap-y',s).onclick=()=>{closeSheet();cur.status='approved';cur.approved_at=Date.now();save();const p=$('#sp-st');if(p){p.className='pill p-approved';p.textContent='Approved'}renderDock();toast('Spec approved')}});
+}
+
+/* ---------- tickets ---------- */
+async function genTickets(){
+ const it=cur;view='building';setTop(it.name,'Writing build tickets',()=>showSpec(),'tickets');
+ if(it.sample){
+  const L=loader('Writing build tickets',['Reading the approved spec','Splitting it into epics','Writing acceptance criteria'],'Sample: tickets come from the finished Marea intake.');
+  $('#ld-stop').hidden=true;
+  for(let i=1;i<3;i++){await new Promise(r=>setTimeout(r,550));if(cur!==it||view!=='building')return;L.step(i)}
+  await new Promise(r=>setTimeout(r,550));if(cur!==it||view!=='building')return;
+  it.tickets=normTickets(M.tickets);it.status='tickets';nav('sample-tickets');return;
+ }
+ const L=loader('Writing build tickets',['Reading the approved spec','Splitting it into epics','Writing acceptance criteria'],'Usually under two minutes.');
+ const c=newCtl();$('#ld-stop').onclick=()=>{c.abort();showSpec()};
+ const t0=Date.now();const tick=setInterval(()=>L.sub(Math.round((Date.now()-t0)/1000)+' s so far'),1000);
+ try{
+  const out=await askJSON(ticketPrompt(it),v=>!!normTickets(v),{modelTier:'default',signal:c.signal},t=>{const n=(t.match(/"title"/g)||[]).length;L.step(n?2:1,n?n+' tickets':(t.length/1000).toFixed(1)+'k characters')});
+  it.tickets=normTickets(out);it.status='tickets';save(it);if(cur===it)showTickets();
+ }catch(e){
+  if(e&&e.code==='cancelled')return;if(isFatal(e))aiOff=true;
+  main.innerHTML=`<div class="off"><span class="sig"></span><b>No tickets yet</b><p>${esc(isFatal(e)?'AI unavailable here. Open this page in Claude to generate tickets.':errText(e))}</p><div class="row2">${isFatal(e)?'':'<button class="btn red" id="tk-r">Try again</button>'}<button class="btn ghost" id="tk-b">Back to spec</button></div></div>`;
+  const r=$('#tk-r');r&&(r.onclick=genTickets);$('#tk-b').onclick=()=>showSpec();
+ }finally{clearInterval(tick);ctls.delete(c)}
+}
+function showTickets(){
+ view='tickets';const it=cur,T=it.tickets||[];
+ setTop(it.name,it.sample?'Sample build tickets':'Build tickets',()=>it.sample?nav('sample-spec'):showSpec(),'tickets');
+ const epics=[];for(const t of T){let e=epics.find(x=>x.n===t.epic);if(!e)epics.push(e={n:t.epic,t:[]});e.t.push(t)}
+ const sz={S:0,M:0,L:0};T.forEach(t=>sz[t.size]++);
+ const rmap={};it.spec.rules.forEach(r=>rmap[r.id]=r.rule);
+ main.innerHTML=`<div class="tk wrap">
+ <h1>${T.length} build tickets</h1><p class="sub">${epics.length} epics for ${esc(it.name)} · from the approved spec</p>
+ <div class="szbar" role="img" aria-label="${sz.S} small, ${sz.M} medium, ${sz.L} large">${['S','M','L'].filter(k=>sz[k]).map(k=>`<div class="sz-${k}" style="flex:${sz[k]}">${sz[k]} ${k==='S'?'small':k==='M'?'medium':'large'}</div>`).join('')}</div>
+ <div class="tkacts"><button class="btn" id="tk-copy">${ic('copy',18)} Copy as JSON</button>${it.sample?'':'<button class="btn ghost" id="tk-re">Regenerate</button>'}</div>
+ ${it.sample?'<p class="smpnote">Sample tickets from the finished Marea intake.</p>':''}
+ <nav class="scroll" style="margin-top:8px">${epics.map((e,i)=>`<a href="#" data-ep="${i}">${esc(e.n)} · ${e.t.length}</a>`).join('')}</nav>
+ ${epics.map((e,i)=>`<section class="epic" id="ep-${i}" style="--c:${ECOL[i%4]}"><h2><i></i>${esc(e.n)} <span>${e.t.length}</span></h2><div class="tgrid">${e.t.map(t=>`<article class="tkt"><div class="ttop"><span class="tid">${esc(t.id)}</span><span class="sz sz-${t.size}" title="${t.size==='S'?'Small':t.size==='M'?'Medium':'Large'}">${t.size}</span></div><h3>${esc(t.title)}</h3>${t.why?`<p class="why">${esc(t.why)}</p>`:''}
+  ${t.rules.length?`<details class="fx rl"><summary>Follows ${t.rules.length} rule${t.rules.length>1?'s':''} · ${t.rules.map(esc).join(', ')}</summary>${t.rules.map(r=>`<p><b>${esc(r)}</b> ${esc(rmap[r]||'Not in the spec')}</p>`).join('')}</details>`:''}
+  ${t.acceptance.length?`<details class="fx"><summary>Acceptance criteria · ${t.acceptance.length}</summary><ul>${t.acceptance.map(a=>`<li>${esc(a)}</li>`).join('')}</ul></details>`:''}</article>`).join('')}</div></section>`).join('')}
+ </div>`;
+ main.scrollTop=0;
+ main.querySelector('.tk').addEventListener('click',e=>{const a=e.target.closest('[data-ep]');if(a){e.preventDefault();$('#ep-'+a.dataset.ep).scrollIntoView({behavior:'smooth',block:'start'})}});
+ $('#tk-copy').onclick=()=>{const j=JSON.stringify(T,null,2);
+  const fall=()=>sheet('Ticket JSON',`<p class="q">Copying is blocked here. Select all and copy.</p><textarea readonly id="tk-j">${esc(j)}</textarea>`,s=>{const t=$('#tk-j',s);t.focus();t.select()});
+  try{navigator.clipboard.writeText(j).then(()=>toast(T.length+' tickets copied as JSON'),fall)}catch(e){fall()}};
+ const re=$('#tk-re');re&&(re.onclick=()=>sheet('Regenerate tickets?',`<p class="q">This replaces all ${T.length} tickets with a fresh set from the spec.</p><div class="acts2"><button class="btn red" id="rg-y">Regenerate</button><button class="btn ghost" data-x>Keep these</button></div>`,s=>{$('#rg-y',s).onclick=()=>{closeSheet();genTickets()}}));
+}
+
+route();
+}
+</script>
+</body>
+</html>
