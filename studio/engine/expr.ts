@@ -9,18 +9,40 @@
 //   if(payer.name == 'Medicare', 10, 0)
 //   days_between(notice_date, today())
 
-const OPS = {
+import type { Expr } from './types.ts';
+
+export type Node =
+  | { k: 'lit'; v: unknown }
+  | { k: 'list'; items: Node[] }
+  | { k: 'ref'; path: string[] }
+  | { k: 'not' | 'neg'; a: Node }
+  | { k: 'bin'; op: string; a: Node; b: Node }
+  | { k: 'call'; fn: string; args: Node[] };
+
+export interface Ctx {
+  get(path: string[]): unknown;
+  today(): string;
+  now?(): string;
+  holidays?: string[];
+  label?(name: string): unknown;
+  scope(r: unknown, extra?: Record<string, unknown>): Ctx | null;
+}
+
+interface Token { t: string; v?: unknown }
+
+const OPS: Record<string, number> = {
   or: 1, and: 2,
   '==': 3, '!=': 3, '<': 4, '<=': 4, '>': 4, '>=': 4, in: 4, 'not in': 4,
   '+': 5, '-': 5, '*': 6, '/': 6, '%': 6,
 };
 
 export class ExprError extends Error {
-  constructor(msg, src) { super(src ? `${msg} in: ${src}` : msg); this.src = src; }
+  src?: string;
+  constructor(msg: string, src?: string) { super(src ? `${msg} in: ${src}` : msg); this.src = src; }
 }
 
-function tokenize(src) {
-  const toks = [];
+function tokenize(src: string): Token[] {
+  const toks: Token[] = [];
   let i = 0;
   while (i < src.length) {
     const c = src[i];
@@ -39,7 +61,7 @@ function tokenize(src) {
       let j = i; while (j < src.length && /[A-Za-z0-9_$]/.test(src[j])) j++;
       const w = src.slice(i, j);
       if (w === 'not' && /^\s+in\b/.test(src.slice(j))) {
-        const m = src.slice(j).match(/^\s+in\b/); toks.push({ t: 'op', v: 'not in' }); i = j + m[0].length; continue;
+        const m = src.slice(j).match(/^\s+in\b/)!; toks.push({ t: 'op', v: 'not in' }); i = j + m[0].length; continue;
       }
       if (w === 'and' || w === 'or' || w === 'in') toks.push({ t: 'op', v: w });
       else if (w === 'not') toks.push({ t: 'not' });
@@ -61,39 +83,39 @@ function tokenize(src) {
   return toks;
 }
 
-export function parse(src) {
+export function parse(src: unknown): Node {
   if (typeof src !== 'string') throw new ExprError('Expression must be a string');
   const toks = tokenize(src);
   let p = 0;
   const peek = () => toks[p];
   const next = () => toks[p++];
-  const expect = (t) => { const k = next(); if (k.t !== t) throw new ExprError(`Expected '${t}'`, src); return k; };
+  const expect = (t: string): Token => { const k = next(); if (k.t !== t) throw new ExprError(`Expected '${t}'`, src); return k; };
 
-  function primary() {
+  function primary(): Node {
     const k = next();
     if (k.t === 'num' || k.t === 'str' || k.t === 'lit') return { k: 'lit', v: k.v };
     if (k.t === 'not') return { k: 'not', a: unaryOperand() };
     if (k.t === 'op' && k.v === '-') return { k: 'neg', a: unaryOperand() };
     if (k.t === '(') { const e = expr(0); expect(')'); return e; }
     if (k.t === '[') {
-      const items = [];
+      const items: Node[] = [];
       if (peek().t !== ']') { do { items.push(expr(0)); } while (peek().t === ',' && next()); }
       expect(']'); return { k: 'list', items };
     }
     if (k.t === 'id') {
       if (peek().t === '(') {
-        next(); const args = [];
+        next(); const args: Node[] = [];
         if (peek().t !== ')') { do { args.push(expr(0)); } while (peek().t === ',' && next()); }
-        expect(')'); return { k: 'call', fn: k.v, args };
+        expect(')'); return { k: 'call', fn: k.v as string, args };
       }
-      const path = [k.v];
-      while (peek().t === '.') { next(); path.push(expect('id').v); }
+      const path = [k.v as string];
+      while (peek().t === '.') { next(); path.push(expect('id').v as string); }
       return { k: 'ref', path };
     }
-    throw new ExprError(`Unexpected token ${k.t === 'eof' ? 'end of expression' : JSON.stringify(k.v ?? k.t)}`, src);
+    throw new ExprError(`Unexpected token ${k.t === 'eof' ? 'end of expression' : JSON.stringify(k.v ?? k.t)}`, src as string);
   }
-  function unaryOperand() { return primary(); }
-  function expr(minPrec) {
+  function unaryOperand(): Node { return primary(); }
+  function expr(minPrec: number): Node {
     let left = primary();
     for (;;) {
       const k = peek();
@@ -102,11 +124,11 @@ export function parse(src) {
         left = { k: 'call', fn: 'if', args: [left, a, b] }; continue;
       }
       if (k.t !== 'op') break;
-      const prec = OPS[k.v];
+      const prec = OPS[k.v as string];
       if (prec === undefined || prec <= minPrec - 1 || prec < minPrec) break;
       next();
       const right = expr(prec + 1);
-      left = { k: 'bin', op: k.v, a: left, b: right };
+      left = { k: 'bin', op: k.v as string, a: left, b: right };
     }
     return left;
   }
@@ -115,8 +137,8 @@ export function parse(src) {
   return ast;
 }
 
-const cache = new Map();
-export function compile(src) {
+const cache = new Map<string, Node>();
+export function compile(src: Expr): Node {
   if (src === true || src === false || src == null) return { k: 'lit', v: src ?? null };
   if (typeof src === 'number') return { k: 'lit', v: src };
   let ast = cache.get(src);
@@ -127,22 +149,22 @@ export function compile(src) {
 // ---------- dates ----------
 // Dates are ISO strings 'YYYY-MM-DD'. Arithmetic on dates: date + n days.
 const DAY = 86400000;
-const isDate = (v) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}(T.*)?$/.test(v);
-const toMs = (d) => Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10));
-const fromMs = (ms) => new Date(ms).toISOString().slice(0, 10);
+const isDate = (v: unknown): v is string => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}(T.*)?$/.test(v);
+const toMs = (d: string): number => Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10));
+const fromMs = (ms: number): string => new Date(ms).toISOString().slice(0, 10);
 export const dates = {
-  addDays: (d, n) => fromMs(toMs(d) + Math.round(n) * DAY),
-  between: (a, b) => Math.round((toMs(b) - toMs(a)) / DAY),
-  addMonths(d, n) {
+  addDays: (d: string, n: number): string => fromMs(toMs(d) + Math.round(n) * DAY),
+  between: (a: string, b: string): number => Math.round((toMs(b) - toMs(a)) / DAY),
+  addMonths(d: string, n: number): string {
     const dt = new Date(toMs(d)); const day = dt.getUTCDate();
     dt.setUTCDate(1); dt.setUTCMonth(dt.getUTCMonth() + n);
     const last = new Date(Date.UTC(dt.getUTCFullYear(), dt.getUTCMonth() + 1, 0)).getUTCDate();
     dt.setUTCDate(Math.min(day, last)); return fromMs(dt.getTime());
   },
-  weekday: (d) => new Date(toMs(d)).getUTCDay(),
+  weekday: (d: string): number => new Date(toMs(d)).getUTCDay(),
   isDate,
   // Times of day are 'HH:MM' strings, so plain string comparison orders them.
-  parseTime(v) {
+  parseTime(v: unknown): string | null | undefined {
     if (v == null) return null; const s = String(v).trim().toLowerCase().replace(/\s+/g, '');
     if (!s) return null;
     const m = s.match(/^(\d{1,2})(?::?(\d{2}))?(a|p|am|pm)?$/); if (!m) return undefined;
@@ -151,64 +173,66 @@ export const dates = {
     if (h > 23 || mi > 59) return undefined;
     return String(h).padStart(2, '0') + ':' + String(mi).padStart(2, '0');
   },
-  minutes: (t) => { const [h, m] = String(t).split(':'); return +h * 60 + +m; },
-  fromMinutes: (n) => { n = ((Math.round(n) % 1440) + 1440) % 1440; return String(Math.floor(n / 60)).padStart(2, '0') + ':' + String(n % 60).padStart(2, '0'); },
-  fmtTime(t) { if (!t) return ''; const n = dates.minutes(t); const h = Math.floor(n / 60), m = n % 60; return `${h % 12 || 12}${m ? ':' + String(m).padStart(2, '0') : ''}${h < 12 ? 'am' : 'pm'}`; },
+  minutes: (t: unknown): number => { const [h, m] = String(t).split(':'); return +h * 60 + +m; },
+  fromMinutes: (n: number): string => { n = ((Math.round(n) % 1440) + 1440) % 1440; return String(Math.floor(n / 60)).padStart(2, '0') + ':' + String(n % 60).padStart(2, '0'); },
+  fmtTime(t: unknown): string { if (!t) return ''; const n = dates.minutes(t); const h = Math.floor(n / 60), m = n % 60; return `${h % 12 || 12}${m ? ':' + String(m).padStart(2, '0') : ''}${h < 12 ? 'am' : 'pm'}`; },
 };
 
 // ---------- evaluation ----------
 // ctx: { get(path[]) -> value, related(name) -> rows[] , scope(row) -> ctx, today, user }
-function truthy(v) { return !(v === null || v === undefined || v === false || v === 0 || v === '' || (Array.isArray(v) && v.length === 0)); }
-function num(v) { return v === null || v === undefined || v === '' ? 0 : Number(v); }
+function truthy(v: unknown): boolean { return !(v === null || v === undefined || v === false || v === 0 || v === '' || (Array.isArray(v) && v.length === 0)); }
+function num(v: unknown): number { return v === null || v === undefined || v === '' ? 0 : Number(v); }
 
-function cmp(op, a, b) {
+function cmp(op: string, a: unknown, b: unknown): boolean | undefined {
   if (a === undefined) a = null; if (b === undefined) b = null;
   if (op === '==') return a === b || (a != null && b != null && String(a) === String(b) && typeof a !== 'boolean' && typeof b !== 'boolean');
   if (op === '!=') return !cmp('==', a, b);
   if (a === null || b === null) return false;
   if (typeof a === 'number' || typeof b === 'number') { a = Number(a); b = Number(b); }
-  switch (op) { case '<': return a < b; case '<=': return a <= b; case '>': return a > b; case '>=': return a >= b; }
+  const x = a as number, y = b as number;
+  switch (op) { case '<': return x < y; case '<=': return x <= y; case '>': return x > y; case '>=': return x >= y; }
 }
 
-const FNS = {
+type Fn = (ctx: Ctx, ...args: never[]) => unknown;
+const FNS: Record<string, Fn | null> = {
   if: null, // lazy, handled in evalNode
   coalesce: null,
-  today: (ctx) => ctx.today(),
-  now: (ctx) => ctx.now ? ctx.now() : new Date().toISOString(),
-  days: (ctx, n) => num(n),
-  add_days: (ctx, d, n) => (d ? dates.addDays(d, num(n)) : null),
-  add_months: (ctx, d, n) => (d ? dates.addMonths(d, num(n)) : null),
-  days_between: (ctx, a, b) => (a && b ? dates.between(a, b) : null),
-  days_until: (ctx, d) => (d ? dates.between(ctx.today(), d) : null),
-  days_since: (ctx, d) => (d ? dates.between(d, ctx.today()) : null),
-  business_day_before: (ctx, d) => { if (!d) return null; let x = d; while ([0, 6].includes(dates.weekday(x)) || (ctx.holidays || []).includes(x)) x = dates.addDays(x, -1); return x; },
-  year: (ctx, d) => (d ? +String(d).slice(0, 4) : null),
-  month: (ctx, d) => (d ? String(d).slice(0, 7) : null),
-  week: (ctx, d) => { if (!d) return null; const ms = toMs(d); const wd = (new Date(ms).getUTCDay() + 6) % 7; return fromMs(ms - wd * DAY); },
-  round: (ctx, v, n = 0) => { const f = 10 ** num(n); return Math.round(num(v) * f) / f; },
-  floor: (ctx, v) => Math.floor(num(v)),
-  ceil: (ctx, v) => Math.ceil(num(v)),
-  abs: (ctx, v) => Math.abs(num(v)),
+  today: (ctx: Ctx) => ctx.today(),
+  now: (ctx: Ctx) => ctx.now ? ctx.now() : new Date().toISOString(),
+  days: (ctx: Ctx, n: unknown) => num(n),
+  add_days: (ctx: Ctx, d: string, n: unknown) => (d ? dates.addDays(d, num(n)) : null),
+  add_months: (ctx: Ctx, d: string, n: unknown) => (d ? dates.addMonths(d, num(n)) : null),
+  days_between: (ctx: Ctx, a: string, b: string) => (a && b ? dates.between(a, b) : null),
+  days_until: (ctx: Ctx, d: string) => (d ? dates.between(ctx.today(), d) : null),
+  days_since: (ctx: Ctx, d: string) => (d ? dates.between(d, ctx.today()) : null),
+  business_day_before: (ctx: Ctx, d: string) => { if (!d) return null; let x = d; while ([0, 6].includes(dates.weekday(x)) || (ctx.holidays || []).includes(x)) x = dates.addDays(x, -1); return x; },
+  year: (ctx: Ctx, d: unknown) => (d ? +String(d).slice(0, 4) : null),
+  month: (ctx: Ctx, d: unknown) => (d ? String(d).slice(0, 7) : null),
+  week: (ctx: Ctx, d: string) => { if (!d) return null; const ms = toMs(d); const wd = (new Date(ms).getUTCDay() + 6) % 7; return fromMs(ms - wd * DAY); },
+  round: (ctx: Ctx, v: unknown, n: unknown = 0) => { const f = 10 ** num(n); return Math.round(num(v) * f) / f; },
+  floor: (ctx: Ctx, v: unknown) => Math.floor(num(v)),
+  ceil: (ctx: Ctx, v: unknown) => Math.ceil(num(v)),
+  abs: (ctx: Ctx, v: unknown) => Math.abs(num(v)),
   min: null, max: null, // overloaded: aggregate or scalar
-  lower: (ctx, s) => (s == null ? '' : String(s).toLowerCase()),
-  upper: (ctx, s) => (s == null ? '' : String(s).toUpperCase()),
-  concat: (ctx, ...a) => a.map((x) => (x == null ? '' : x)).join(''),
-  contains: (ctx, s, sub) => (s == null ? false : String(s).toLowerCase().includes(String(sub).toLowerCase())),
-  starts_with: (ctx, s, sub) => (s == null ? false : String(s).toLowerCase().startsWith(String(sub).toLowerCase())),
-  len: (ctx, s) => (s == null ? 0 : Array.isArray(s) ? s.length : String(s).length),
-  is_blank: (ctx, v) => v === null || v === undefined || v === '' || (Array.isArray(v) && v.length === 0),
-  money: (ctx, v) => (v == null ? '' : '$' + num(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })),
-  pct: (ctx, v, n = 0) => (v == null ? '' : (num(v) * 100).toFixed(num(n)) + '%'),
-  fmt_date: (ctx, d) => { if (!d) return ''; const [y, m, dd] = String(d).slice(0, 10).split('-'); return `${+m}/${+dd}/${y}`; },
-  add_minutes: (ctx, t, n) => (t ? dates.fromMinutes(dates.minutes(t) + num(n)) : null),
-  minutes_between: (ctx, a, b) => (a && b ? dates.minutes(b) - dates.minutes(a) : null),
-  fmt_time: (ctx, t) => dates.fmtTime(t),
-  label: (ctx, field) => ctx.label ? ctx.label(field) : field,
+  lower: (ctx: Ctx, s: unknown) => (s == null ? '' : String(s).toLowerCase()),
+  upper: (ctx: Ctx, s: unknown) => (s == null ? '' : String(s).toUpperCase()),
+  concat: (ctx: Ctx, ...a: unknown[]) => a.map((x) => (x == null ? '' : x)).join(''),
+  contains: (ctx: Ctx, s: unknown, sub: unknown) => (s == null ? false : String(s).toLowerCase().includes(String(sub).toLowerCase())),
+  starts_with: (ctx: Ctx, s: unknown, sub: unknown) => (s == null ? false : String(s).toLowerCase().startsWith(String(sub).toLowerCase())),
+  len: (ctx: Ctx, s: unknown) => (s == null ? 0 : Array.isArray(s) ? s.length : String(s).length),
+  is_blank: (ctx: Ctx, v: unknown) => v === null || v === undefined || v === '' || (Array.isArray(v) && v.length === 0),
+  money: (ctx: Ctx, v: unknown) => (v == null ? '' : '$' + num(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })),
+  pct: (ctx: Ctx, v: unknown, n: unknown = 0) => (v == null ? '' : (num(v) * 100).toFixed(num(n)) + '%'),
+  fmt_date: (ctx: Ctx, d: unknown) => { if (!d) return ''; const [y, m, dd] = String(d).slice(0, 10).split('-'); return `${+m}/${+dd}/${y}`; },
+  add_minutes: (ctx: Ctx, t: unknown, n: unknown) => (t ? dates.fromMinutes(dates.minutes(t) + num(n)) : null),
+  minutes_between: (ctx: Ctx, a: unknown, b: unknown) => (a && b ? dates.minutes(b) - dates.minutes(a) : null),
+  fmt_time: (ctx: Ctx, t: unknown) => dates.fmtTime(t),
+  label: (ctx: Ctx, field: string) => ctx.label ? ctx.label(field) : field,
 };
 // Aggregates take (collection, perRowExpr?) where perRowExpr is evaluated in each row's scope.
 const AGG = new Set(['count', 'sum', 'avg', 'min', 'max', 'any', 'all', 'first', 'last', 'filter', 'pluck', 'count_distinct']);
 
-function evalNode(n, ctx) {
+function evalNode(n: Node, ctx: Ctx): unknown {
   switch (n.k) {
     case 'lit': return n.v;
     case 'list': return n.items.map((x) => evalNode(x, ctx));
@@ -231,7 +255,7 @@ function evalNode(n, ctx) {
         case '*': return num(a) * num(b);
         case '/': return num(b) === 0 ? null : num(a) / num(b);
         case '%': return num(b) === 0 ? null : num(a) % num(b);
-        case 'in': return Array.isArray(b) ? b.some((x) => cmp('==', a, x)) : typeof b === 'string' ? b.includes(a) : false;
+        case 'in': return Array.isArray(b) ? b.some((x) => cmp('==', a, x)) : typeof b === 'string' ? b.includes(a as string) : false;
         case 'not in': return !(Array.isArray(b) ? b.some((x) => cmp('==', a, x)) : false);
         default: return cmp(n.op, a, b);
       }
@@ -246,26 +270,26 @@ function evalNode(n, ctx) {
       if (AGG.has(fn) && args.length >= 1 && (args[0].k === 'ref' || args[0].k === 'call') && (fn !== 'min' && fn !== 'max' || args.length <= 3)) {
         const coll = evalNode(args[0], ctx);
         if (Array.isArray(coll) && (args[0].k === 'ref' || coll.every((r) => r && typeof r === 'object'))) {
-          return aggregate(fn, coll, args[1], args[2], ctx);
+          return aggregate(fn, coll as object[], args[1], args[2], ctx);
         }
-        if (fn === 'min' || fn === 'max') { const vals = args.map((a) => evalNode(a, ctx)).filter((v) => v != null); return vals.length ? vals.reduce((x, y) => (fn === 'min' ? (y < x ? y : x) : (y > x ? y : x))) : null; }
+        if (fn === 'min' || fn === 'max') { const vals = args.map((a) => evalNode(a, ctx)).filter((v) => v != null) as number[]; return vals.length ? vals.reduce((x, y) => (fn === 'min' ? (y < x ? y : x) : (y > x ? y : x))) : null; }
         if (fn === 'count' && coll == null) return 0;
       }
       if (fn === 'min' || fn === 'max') {
-        const vals = args.map((a) => evalNode(a, ctx)).filter((v) => v != null);
+        const vals = args.map((a) => evalNode(a, ctx)).filter((v) => v != null) as number[];
         if (!vals.length) return null;
         return vals.reduce((x, y) => (fn === 'min' ? (y < x ? y : x) : (y > x ? y : x)));
       }
       const f = FNS[fn];
       if (!f) throw new ExprError(`Unknown function ${fn}()`);
-      return f(ctx, ...args.map((a) => evalNode(a, ctx)));
+      return (f as (ctx: Ctx, ...a: unknown[]) => unknown)(ctx, ...args.map((a) => evalNode(a, ctx)));
     }
   }
-  throw new ExprError('Bad node ' + n.k);
+  throw new ExprError('Bad node ' + (n as Node).k);
 }
 
-function aggregate(fn, rows, perRow, perRow2, ctx) {
-  const scoped = (r, e) => evalNode(e, ctx.scope(r));
+function aggregate(fn: string, rows: object[], perRow: Node | undefined, perRow2: Node | undefined, ctx: Ctx): unknown {
+  const scoped = (r: object, e: Node) => evalNode(e, ctx.scope(r)!);
   switch (fn) {
     case 'count': return perRow ? rows.filter((r) => truthy(scoped(r, perRow))).length : rows.length;
     case 'filter': return perRow ? rows.filter((r) => truthy(scoped(r, perRow))) : rows;
@@ -276,13 +300,13 @@ function aggregate(fn, rows, perRow, perRow2, ctx) {
       const hit = perRow ? list.find((r) => truthy(scoped(r, perRow))) : list[0];
       return hit === undefined ? null : perRow2 ? scoped(hit, perRow2) : hit;
     }
-    case 'pluck': return rows.map((r) => scoped(r, perRow));
-    case 'count_distinct': return new Set(rows.map((r) => scoped(r, perRow))).size;
+    case 'pluck': return rows.map((r) => scoped(r, perRow!));
+    case 'count_distinct': return new Set(rows.map((r) => scoped(r, perRow!))).size;
     default: {
       // sum/avg/min/max(coll, valueExpr, whereExpr?)
       let list = rows;
       if (perRow2) list = list.filter((r) => truthy(scoped(r, perRow2)));
-      const vals = list.map((r) => (perRow ? scoped(r, perRow) : r)).filter((v) => v !== null && v !== undefined && v !== '');
+      const vals = list.map((r) => (perRow ? scoped(r, perRow) : r)).filter((v) => v !== null && v !== undefined && v !== '') as number[];
       if (fn === 'sum') return vals.reduce((s, v) => s + num(v), 0);
       if (!vals.length) return null;
       if (fn === 'avg') return vals.reduce((s, v) => s + num(v), 0) / vals.length;
@@ -291,16 +315,17 @@ function aggregate(fn, rows, perRow, perRow2, ctx) {
   }
 }
 
-export function evaluate(src, ctx) {
+export function evaluate(src: Expr, ctx: Ctx): unknown {
   try { return evalNode(compile(src), ctx); }
   catch (e) { if (e instanceof ExprError && !e.src && typeof src === 'string') throw new ExprError(e.message, src); throw e; }
 }
 export { truthy };
 
 // Static analysis: collect identifier paths and function names used.
-export function refs(src) {
-  const out = { paths: [], fns: [], aggregates: [] };
-  const walk = (n, inAgg) => {
+export interface PathRef { path: string[]; scoped: string[] | null; collection?: boolean }
+export function refs(src: Expr): { paths: PathRef[]; fns: string[]; aggregates: string[][] } {
+  const out: { paths: PathRef[]; fns: string[]; aggregates: string[][] } = { paths: [], fns: [], aggregates: [] };
+  const walk = (n: Node | undefined, inAgg: string[] | null): void => {
     if (!n) return;
     if (n.k === 'ref') out.paths.push({ path: n.path, scoped: inAgg || null });
     else if (n.k === 'call') {
@@ -322,31 +347,33 @@ export const KNOWN_FUNCTIONS = new Set([...Object.keys(FNS), ...AGG]);
 
 // Template rendering: "Dear {{patient.first_name}}," and blocks:
 //   {{#each lines}} ... {{/each}}   {{#if expr}} ... {{else}} ... {{/if}}
-export function renderTemplate(tpl, ctx, escape = (s) => s) {
+type TNode = { kind: 'root' | 'each' | 'if'; expr?: string; children: TNode[]; alt?: null } | { kind: 'text'; v: string } | { kind: 'else' } | { kind: 'expr'; expr: string };
+type Block = Extract<TNode, { children: TNode[] }>;
+export function renderTemplate(tpl: string, ctx: Ctx, escape: (s: string) => string = (s) => s): string {
   const re = /\{\{\s*(#each|#if|\/each|\/if|else)?\s*([^}]*?)\s*\}\}/g;
   // build tree
-  const root = { kind: 'root', children: [] }; const stack = [root]; let last = 0, m;
+  const root: Block = { kind: 'root', children: [] }; const stack: Block[] = [root]; let last = 0, m;
   while ((m = re.exec(tpl))) {
     const top = stack[stack.length - 1];
     if (m.index > last) top.children.push({ kind: 'text', v: tpl.slice(last, m.index) });
     last = re.lastIndex;
     const [, tag, body] = m;
-    if (tag === '#each' || tag === '#if') { const node = { kind: tag.slice(1), expr: body, children: [], alt: null }; top.children.push(node); stack.push(node); }
+    if (tag === '#each' || tag === '#if') { const node: Block = { kind: tag === '#each' ? 'each' : 'if', expr: body, children: [], alt: null }; top.children.push(node); stack.push(node); }
     else if (tag === 'else') top.children.push({ kind: 'else' });
     else if (tag === '/each' || tag === '/if') stack.pop();
     else top.children.push({ kind: 'expr', expr: body });
   }
   if (last < tpl.length) root.children.push({ kind: 'text', v: tpl.slice(last) });
-  const render = (nodes, c) => nodes.map((n) => {
+  const render = (nodes: TNode[], c: Ctx): string => nodes.map((n) => {
     if (n.kind === 'text') return n.v;
     if (n.kind === 'expr') { const v = evaluate(n.expr, c); return escape(v == null ? '' : typeof v === 'number' ? String(Math.round(v * 100) / 100) : String(v)); }
-    if (n.kind === 'each') { const rows = evaluate(n.expr, c) || []; return rows.map((r, i) => render(n.children, c.scope(r, { index: i + 1 }))).join(''); }
+    if (n.kind === 'each') { const rows = (evaluate(n.expr, c) || []) as unknown[]; return rows.map((r, i) => render(n.children, c.scope(r, { index: i + 1 })!)).join(''); }
     if (n.kind === 'if') { const [yes, no] = splitElse(n); return truthy(evaluate(n.expr, c)) ? render(yes, c) : render(no, c); }
     return '';
   }).join('');
   return render(root.children, ctx);
 }
-function splitElse(n) {
+function splitElse(n: Block): [TNode[], TNode[]] {
   const i = n.children.findIndex((c) => c.kind === 'else');
   return i < 0 ? [n.children, []] : [n.children.slice(0, i), n.children.slice(i + 1)];
 }

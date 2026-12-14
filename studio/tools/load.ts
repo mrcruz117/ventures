@@ -1,15 +1,18 @@
 // Build a Marea app instance: seed + import the client's own spreadsheets.
-import fs from 'fs';
-import { App } from '../engine/runtime.js';
-import { MemoryStore } from '../engine/store.js';
-import { validateSpec } from '../engine/spec.js';
-import { runImport } from '../engine/importer.js';
-import { runSetup } from '../engine/testkit.js';
-export function load(dir, { today = '2026-12-14' } = {}) {
-  const spec = JSON.parse(fs.readFileSync(dir + '/system.json', 'utf8'));
+import fs from 'node:fs';
+import { App } from '../engine/runtime.ts';
+import { MemoryStore } from '../engine/store.ts';
+import { validateSpec } from '../engine/spec.ts';
+import { runImport } from '../engine/importer.ts';
+import type { ImportReport } from '../engine/importer.ts';
+import { runSetup } from '../engine/testkit.ts';
+import type { SpecInput } from '../engine/types.ts';
+
+export function load(dir: string, { today = '2026-12-14' } = {}) {
+  const spec: SpecInput = JSON.parse(fs.readFileSync(dir + '/system.json', 'utf8'));
   const problems = validateSpec(spec);
   const app = new App(spec, { store: new MemoryStore(), today }).seed();
-  const reports = [];
+  const reports: (ImportReport & { id: string })[] = [];
   for (const im of app.spec.imports) {
     const csv = fs.readFileSync(dir + '/files/' + im.file, 'utf8');
     reports.push({ id: im.id, ...runImport(app, { id: 'system', name: 'Import', role: '__system' }, im, csv) });
@@ -17,7 +20,7 @@ export function load(dir, { today = '2026-12-14' } = {}) {
   const setup = runSetup(app);
   return { app, spec, problems, reports, setup };
 }
-if (process.argv[2]) {
+if (process.argv[1] === import.meta.filename && process.argv[2]) {
   const { app, problems, reports } = load(process.argv[2]);
   console.log('spec problems:', problems.length); problems.forEach((p) => console.log('  ', p.where, '-', p.message));
   for (const r of reports) {

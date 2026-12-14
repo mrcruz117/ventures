@@ -4,14 +4,15 @@
 // workflow states) before anything touches data. Every change request must
 // pass validateSpec before it can be previewed.
 
-import { refs, compile, KNOWN_FUNCTIONS } from './expr.js';
+import { refs, compile, KNOWN_FUNCTIONS } from './expr.ts';
+import type { Spec, Role, Entity, Field, Option, State, Expr, Effect } from './types.ts';
 
 const TYPES = new Set(['text', 'longtext', 'number', 'integer', 'money', 'percent', 'date', 'time', 'datetime', 'bool', 'enum', 'ref', 'email', 'phone', 'multi']);
-const titleCase = (s) => s.replace(/_/g, ' ').replace(/^\w/, (c) => c.toUpperCase());
+const titleCase = (s: string): string => s.replace(/_/g, ' ').replace(/^\w/, (c) => c.toUpperCase());
 
-export function normalizeSpec(input) {
-  if (input && input.__normalized) return input;
-  const spec = JSON.parse(JSON.stringify(input));
+export function normalizeSpec(input: unknown): Spec {
+  if (input && (input as Spec).__normalized) return input as Spec;
+  const spec: Spec = JSON.parse(JSON.stringify(input));
   spec.app ||= { name: 'App' };
   spec.settings ||= {};
   spec.roles ||= [];
@@ -21,7 +22,7 @@ export function normalizeSpec(input) {
   spec.dashboards ||= [];
   spec.imports ||= [];
   spec.tests ||= [];
-  spec.roleMap = Object.fromEntries(spec.roles.map((r) => [r.id, { label: titleCase(r.id), default: 'none', ...r }]));
+  spec.roleMap = Object.fromEntries(spec.roles.map((r) => [r.id, { label: titleCase(r.id), default: 'none', ...(r as Partial<Role> & { id: string }) }]));
   spec.roleMap.__system = { id: '__system', label: 'System', default: 'all' };
   for (const e of spec.entities) {
     e.label ||= titleCase(e.id);
@@ -37,7 +38,7 @@ export function normalizeSpec(input) {
     for (const f of e.fields) {
       f.label ||= titleCase(f.id);
       f.type ||= f.ref ? 'ref' : f.options ? 'enum' : 'text';
-      if (f.type === 'enum' || f.type === 'multi') f.options = (f.options || []).map((o) => (typeof o === 'string' ? { id: o, label: titleCase(o) } : { label: titleCase(o.id), ...o }));
+      if (f.type === 'enum' || f.type === 'multi') f.options = ((f.options || []) as (string | Option)[]).map((o) => (typeof o === 'string' ? { id: o, label: titleCase(o) } : { label: titleCase(o.id), ...(o as Partial<Option> & { id: string }) }));
       if (f.default !== undefined) {
         if (typeof f.default === 'string' && f.default.startsWith('=')) f.defaultExpr = f.default.slice(1);
         else if (typeof f.default === 'string' && !['text', 'longtext', 'enum', 'email', 'phone', 'multi'].includes(f.type)) f.defaultExpr = f.default;
@@ -50,65 +51,70 @@ export function normalizeSpec(input) {
     if (e.workflow) {
       const wf = e.workflow;
       wf.field ||= 'status';
-      wf.states = (wf.states || []).map((s) => (typeof s === 'string' ? { id: s, label: titleCase(s) } : { label: titleCase(s.id), ...s }));
+      wf.states = ((wf.states || []) as (string | State)[]).map((s) => (typeof s === 'string' ? { id: s, label: titleCase(s) } : { label: titleCase(s.id), ...(s as Partial<State> & { id: string }) }));
       wf.initial ||= wf.states[0]?.id;
       wf.stateMap = Object.fromEntries(wf.states.map((s) => [s.id, s]));
       wf.transitions ||= [];
-      for (const t of wf.transitions) { t.label ||= titleCase(t.id); if (typeof t.from === 'string') t.from = [t.from]; }
+      for (const t of wf.transitions) { t.label ||= titleCase(t.id); if (typeof t.from === 'string') t.from = [t.from as string]; }
       wf.transitionMap = Object.fromEntries(wf.transitions.map((t) => [t.id, t]));
       if (!e.fieldMap[wf.field]) {
-        const f = { id: wf.field, label: wf.label || 'Status', type: 'enum', options: wf.states.map((s) => ({ id: s.id, label: s.label })), readonly: true };
+        const f: Field = { id: wf.field, label: wf.label || 'Status', type: 'enum', options: wf.states.map((s) => ({ id: s.id, label: s.label })), readonly: true };
         e.fields.unshift(f); e.fieldMap[f.id] = f;
       }
     }
   }
   spec.entityMap = Object.fromEntries(spec.entities.map((e) => [e.id, e]));
   Object.defineProperty(spec, '__normalized', { value: true, enumerable: false });
-  for (const k of ['roleMap', 'entityMap']) Object.defineProperty(spec, k, { value: spec[k], enumerable: false });
+  for (const k of ['roleMap', 'entityMap'] as const) Object.defineProperty(spec, k, { value: spec[k], enumerable: false });
   for (const e of spec.entities) {
-    for (const k of ['fieldMap', 'collectionMap']) Object.defineProperty(e, k, { value: e[k], enumerable: false });
-    if (e.workflow) for (const k of ['stateMap', 'transitionMap']) Object.defineProperty(e.workflow, k, { value: e.workflow[k], enumerable: false });
+    for (const k of ['fieldMap', 'collectionMap'] as const) Object.defineProperty(e, k, { value: e[k], enumerable: false });
+    if (e.workflow) for (const k of ['stateMap', 'transitionMap'] as const) Object.defineProperty(e.workflow, k, { value: e.workflow[k], enumerable: false });
   }
   return spec;
 }
 
 // Strip derived maps so a spec can be stored/diffed.
-export function cleanSpec(spec) { return JSON.parse(JSON.stringify(spec)); }
+export function cleanSpec(spec: Spec): Spec { return JSON.parse(JSON.stringify(spec)); }
 
-export function validateSpec(input) {
-  const problems = [];
-  let spec;
-  try { spec = normalizeSpec(input); } catch (e) { return [{ where: 'spec', message: e.message }]; }
-  const P = (where, message) => problems.push({ where, message });
+export interface Problem { where: string; message: string }
+type Walk = { kind: 'coll' | 'rows'; entity: Entity | null } | { error: string } | null;
+type Roots = Record<string, unknown> & { __rowsEntity?: Entity };
+const errText = (e: unknown) => e instanceof Error ? e.message : String(e);
+
+export function validateSpec(input: unknown): Problem[] {
+  const problems: Problem[] = [];
+  let spec: Spec;
+  try { spec = normalizeSpec(input); } catch (e) { return [{ where: 'spec', message: errText(e) }]; }
+  const P = (where: string, message: string) => problems.push({ where, message });
   const ids = new Set();
   for (const e of spec.entities) {
     if (ids.has(e.id)) P(e.id, 'duplicate entity id'); ids.add(e.id);
     if (!/^[a-z][a-z0-9_]*$/.test(e.id)) P(e.id, 'entity ids must be snake_case');
   }
   const roleIds = new Set(spec.roles.map((r) => r.id));
-  const checkRoles = (where, list) => (list || []).forEach((r) => { if (!roleIds.has(r)) P(where, `unknown role '${r}'`); });
+  const checkRoles = (where: string, list: string[] | undefined) => (list || []).forEach((r) => { if (!roleIds.has(r)) P(where, `unknown role '${r}'`); });
 
   // Expression checker: walks identifier paths against the schema.
-  const checkExpr = (where, src, ent, extraRoots = {}, outerEnt = null) => {
+  const checkExpr = (where: string, src: Expr, ent: Entity, extraRoots: Roots = {}, outerEnt: Entity | null = null) => {
     if (src === true || src === false || src == null || typeof src === 'number') return;
     let r;
-    try { compile(src); r = refs(src); } catch (e) { P(where, `bad expression: ${e.message}`); return; }
+    try { compile(src); r = refs(src); } catch (e) { P(where, `bad expression: ${errText(e)}`); return; }
     for (const fn of r.fns) if (!KNOWN_FUNCTIONS.has(fn)) P(where, `unknown function ${fn}() in: ${src}`);
     for (const { path, scoped } of r.paths) {
-      let base = ent;
+      let base: Entity | null = ent;
       if (scoped) {
         // resolve the collection's entity
         const ce = walk(ent, scoped, extraRoots);
-        if (ce && ce.kind === 'coll') base = ce.entity; else if (ce && ce.kind === 'rows') base = ce.entity;
+        if (ce && 'kind' in ce) base = ce.entity;
       }
       const res = walk(base, path, extraRoots, scoped ? ent : outerEnt);
-      if (res && res.error) P(where, `${res.error} in: ${src}`);
+      if (res && 'error' in res) P(where, `${res.error} in: ${src}`);
     }
   };
-  const walk = (ent, path, extraRoots, outer) => {
+  const walk = (ent: Entity | null, path: string[], extraRoots: Roots, outer?: Entity | null): Walk => {
     const [head, ...rest] = path;
-    const roots = { user: 'any', old: 'self', input: 'any', settings: 'settings', parent: 'parent', index: 'any', rows: 'rows', value: 'any', ...extraRoots };
-    let cur = ent, kind = 'entity';
+    const roots: Record<string, unknown> = { user: 'any', old: 'self', input: 'any', settings: 'settings', parent: 'parent', index: 'any', rows: 'rows', value: 'any', ...extraRoots };
+    let cur = ent;
     if (!(ent && ent.fieldMap[head]) && !(ent && ent.collectionMap[head]) && head in roots) {
       const r = roots[head];
       if (r === 'any') return null;
@@ -116,14 +122,14 @@ export function validateSpec(input) {
       if (r === 'self') { cur = ent; }
       else if (r === 'parent') { cur = outer || null; if (!cur) return null; }
       else if (r === 'rows') return { kind: 'rows', entity: extraRoots.__rowsEntity || ent };
-      else if (typeof r === 'object') { cur = r; }
+      else if (typeof r === 'object') { cur = r as Entity; }
       if (!rest.length) return null;
       return walkFrom(cur, rest);
     }
     if (['id', 'created_at', 'updated_at', 'created_by'].includes(head)) return null;
     return walkFrom(cur, path);
   };
-  const walkFrom = (ent, path) => {
+  const walkFrom = (ent: Entity | null, path: string[]): Walk => {
     let cur = ent;
     for (let i = 0; i < path.length; i++) {
       const seg = path[i];
@@ -133,7 +139,7 @@ export function validateSpec(input) {
       const c = cur.collectionMap[seg];
       if (!f && !c) return { error: `unknown field '${seg}' on ${cur.id}` };
       if (c) { const ce = spec.entityMap[c.entity]; if (i === path.length - 1) return { kind: 'coll', entity: ce }; cur = ce; continue; }
-      if (f.type === 'ref') { cur = spec.entityMap[f.ref]; continue; }
+      if (f.type === 'ref') { cur = spec.entityMap[f.ref!]; continue; }
       if (i < path.length - 1) return { error: `'${seg}' is not a reference, can't read '${path[i + 1]}'` };
     }
     return null;
@@ -145,8 +151,8 @@ export function validateSpec(input) {
       const w = `${e.id}.${f.id}`;
       if (fids.has(f.id)) P(w, 'duplicate field'); fids.add(f.id);
       if (!TYPES.has(f.type)) P(w, `unknown type '${f.type}'`);
-      if (f.type === 'ref' && !spec.entityMap[f.ref]) P(w, `references unknown entity '${f.ref}'`);
-      if (f.type === 'enum' && !f.options.length && !f.formula) P(w, 'enum without options');
+      if (f.type === 'ref' && !spec.entityMap[f.ref!]) P(w, `references unknown entity '${f.ref}'`);
+      if (f.type === 'enum' && !f.options!.length && !f.formula) P(w, 'enum without options');
       if (f.formula) checkExpr(w + ' formula', f.formula, e);
       if (f.defaultExpr) checkExpr(w + ' default', f.defaultExpr, e);
       if (typeof f.required === 'string') checkExpr(w + ' required', f.required, e);
@@ -169,7 +175,7 @@ export function validateSpec(input) {
     for (const [role, a] of Object.entries(e.access)) {
       if (!roleIds.has(role)) P(`${e.id} access`, `unknown role '${role}'`);
       if (a && typeof a === 'object') {
-        for (const k of ['read', 'create', 'update', 'delete']) if (typeof a[k] === 'string') checkExpr(`${e.id} access ${role}.${k}`, a[k], e);
+        for (const k of ['read', 'create', 'update', 'delete'] as const) if (typeof a[k] === 'string') checkExpr(`${e.id} access ${role}.${k}`, a[k], e);
         for (const h of [...(a.hide || []), ...(a.readonly || [])]) if (!e.fieldMap[h]) P(`${e.id} access ${role}`, `unknown field '${h}'`);
       }
     }
@@ -179,7 +185,7 @@ export function validateSpec(input) {
       if (!wf.stateMap[wf.initial]) P(`${e.id} workflow`, `initial state '${wf.initial}' not defined`);
       for (const t of wf.transitions) {
         const w = `${e.id} transition ${t.id}`;
-        if (!wf.stateMap[t.to]) P(w, `target state '${t.to}' not defined`);
+        if (!wf.stateMap[t.to!]) P(w, `target state '${t.to}' not defined`);
         for (const f of t.from || []) if (f !== '*' && !wf.stateMap[f]) P(w, `from state '${f}' not defined`);
         checkRoles(w, t.roles);
         for (const g of t.guards || []) { checkExpr(w, g.check, e); checkRoles(w, g.unless_role); }
@@ -191,7 +197,7 @@ export function validateSpec(input) {
       }
       // reachability
       let grew = true;
-      while (grew) { grew = false; for (const t of wf.transitions) if ((!t.from || t.from.includes('*') || t.from.some((f) => reach.has(f))) && !reach.has(t.to)) { reach.add(t.to); grew = true; } }
+      while (grew) { grew = false; for (const t of wf.transitions) if ((!t.from || t.from.includes('*') || t.from.some((f) => reach.has(f))) && !reach.has(t.to!)) { reach.add(t.to!); grew = true; } }
       for (const s of wf.states) if (!reach.has(s.id) && !s.legacy) P(`${e.id} workflow`, `state '${s.id}' can never be reached`);
     }
     for (const t of e.actions || []) {
@@ -214,7 +220,7 @@ export function validateSpec(input) {
       checkActions(w, a.do, e);
     }
   }
-  function checkActions(w, actions, e) {
+  function checkActions(w: string, actions: Effect[] | undefined, e: Entity) {
     for (const act of actions || []) {
       if (act.set) for (const [k, x] of Object.entries(act.set)) { if (!e.fieldMap[k]) P(w, `sets unknown field '${k}'`); checkExpr(w, x, e); }
       if (act.create) {
@@ -224,10 +230,10 @@ export function validateSpec(input) {
       }
       if (act.update_related) {
         const res = walkFrom(e, act.update_related.path.split('.'));
-        if (res && res.error) P(w, `update_related: ${res.error}`);
+        if (res && 'error' in res) P(w, `update_related: ${res.error}`);
         else {
           const f = e.fieldMap[act.update_related.path.split('.')[0]];
-          const te = res?.kind === 'coll' ? res.entity : (f?.type === 'ref' && !act.update_related.path.includes('.') ? spec.entityMap[f.ref] : null);
+          const te = res && 'kind' in res && res.kind === 'coll' ? res.entity : (f?.type === 'ref' && !act.update_related.path.includes('.') ? spec.entityMap[f.ref!] : null);
           if (!te) P(w, `update_related path '${act.update_related.path}' must be a ref or a collection`);
           else for (const [k, x] of Object.entries(act.update_related.set || {})) { if (!te.fieldMap[k]) P(w, `sets unknown field '${k}' on ${te.id}`); checkExpr(w, x, te, {}, e); }
         }
@@ -241,21 +247,20 @@ export function validateSpec(input) {
     if (!e) { P(`document ${d.id}`, `unknown entity '${d.entity}'`); continue; }
     checkRoles(`document ${d.id}`, d.roles);
     // check template expressions
-    const re = /\{\{\s*(#each|#if)?\s*([^}#/]*?)\s*\}\}/g; let m; const stack = [e];
+    const stack: (Entity | null)[] = [e];
     const tokens = [...d.template.matchAll(/\{\{\s*(#each|#if|\/each|\/if|else)?\s*([^}]*?)\s*\}\}/g)];
     for (const t of tokens) {
       const [, tag, body] = t; const cur = stack[stack.length - 1];
       if (tag === '/each') { stack.pop(); continue; }
       if (tag === '/if' || tag === 'else') continue;
       if (!body) continue;
-      checkExpr(`document ${d.id}`, body, cur, { index: 'any' });
+      if (cur) checkExpr(`document ${d.id}`, body, cur, { index: 'any' });
       if (tag === '#each') {
         let r; try { r = refs(body); } catch { continue; }
         const p = r.paths[0]?.path; const res = p ? walk(cur, p, {}) : null;
-        stack.push(res?.kind === 'coll' ? res.entity : null);
+        stack.push(res && 'kind' in res && res.kind === 'coll' ? res.entity : null);
       }
     }
-    void re; void m;
   }
   for (const db of spec.dashboards) {
     checkRoles(`dashboard ${db.id}`, db.roles);
@@ -272,9 +277,9 @@ export function validateSpec(input) {
   }
   for (const e of spec.entities) if (e.schedule) {
     const sc = e.schedule;
-    for (const k of ['date', 'start', 'end', 'lane']) if (!sc[k] || !e.fieldMap[sc[k]]) P(`${e.id} schedule`, `schedule.${k} must name a field`);
+    for (const k of ['date', 'start', 'end', 'lane'] as const) if (!sc[k] || !e.fieldMap[sc[k]]) P(`${e.id} schedule`, `schedule.${k} must name a field`);
     if (sc.date && e.fieldMap[sc.date] && e.fieldMap[sc.date].type !== 'date') P(`${e.id} schedule`, 'schedule.date must be a date field');
-    for (const k of ['start', 'end']) if (sc[k] && e.fieldMap[sc[k]] && e.fieldMap[sc[k]].type !== 'time') P(`${e.id} schedule`, `schedule.${k} must be a time field`);
+    for (const k of ['start', 'end'] as const) if (sc[k] && e.fieldMap[sc[k]] && e.fieldMap[sc[k]].type !== 'time') P(`${e.id} schedule`, `schedule.${k} must be a time field`);
     if (sc.tone_by && !e.fieldMap[sc.tone_by]) P(`${e.id} schedule`, `unknown tone_by field '${sc.tone_by}'`);
   }
   for (const im of spec.imports) {

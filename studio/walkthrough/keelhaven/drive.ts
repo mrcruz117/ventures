@@ -1,7 +1,9 @@
 import { chromium } from 'playwright';
-import fs from 'fs';
+import fs from 'node:fs';
+import type { Frame, FrameLocator } from 'playwright';
+import type { Segment } from '../stage.ts';
 const D='/tmp/t3';
-const T = JSON.parse(fs.readFileSync(D+'/timing.json'));
+const T: Segment[] = JSON.parse(fs.readFileSync(D+'/timing.json', 'utf8'));
 const seg = Object.fromEntries(T.map(s => [s.id, s]));
 fs.rmSync(D+'/frames', { recursive: true, force: true }); fs.mkdirSync(D+'/frames');
 const b = await chromium.launch();
@@ -9,44 +11,44 @@ const p = await b.newPage({ viewport: { width: 540, height: 960 }, deviceScaleFa
 p.on('pageerror', e => console.log('ERR', e.message));
 p.on('console', m => { if (m.type()==='error') console.log('CONSOLE', m.text()); });
 await p.goto('file://'+D+'/stage.html');
-await p.evaluate(() => { document.getElementById('f').src='file:///home/user/studio/dist/keelhaven/intake.html'; document.getElementById('g').src='file:///home/user/studio/dist/keelhaven/index.html'; });
+await p.evaluate(() => { (document.getElementById('f') as HTMLIFrameElement).src='file:///home/user/studio/dist/keelhaven/intake.html'; (document.getElementById('g') as HTMLIFrameElement).src='file:///home/user/studio/dist/keelhaven/index.html'; });
 await p.waitForTimeout(2500);
 const F = p.frameLocator('#f'), G = p.frameLocator('#g');
 const cdp = await p.context().newCDPSession(p);
-const frames = [];
+const frames: number[] = [];
 cdp.on('Page.screencastFrame', async ({ data, metadata, sessionId }) => {
   const n = frames.length; fs.writeFileSync(`${D}/frames/${String(n).padStart(5, '0')}.jpg`, Buffer.from(data, 'base64'));
-  frames.push(metadata.timestamp); cdp.send('Page.screencastFrameAck', { sessionId }).catch(() => {});
+  frames.push(metadata.timestamp!); cdp.send('Page.screencastFrameAck', { sessionId }).catch(() => {});
 });
-const sleep = (ms) => p.waitForTimeout(ms);
-const starts = {}; let t0;
-function sents(text, dur) {
-  const ss = text.match(/[^.?!]+[.?!]+/g).map(s => s.trim());
+const sleep = (ms: number) => p.waitForTimeout(ms);
+const starts: Record<string, number> = {}; let t0 = 0;
+function sents(text: string, dur: number): [string, number][] {
+  const ss = text.match(/[^.?!]+[.?!]+/g)!.map(s => s.trim());
   const total = ss.reduce((a, s) => a + s.length, 0);
-  return ss.map(s => [s, Math.round((dur - 0.45) * 1000 * s.length / total)]);
+  return ss.map((s): [string, number] => [s, Math.round((dur - 0.45) * 1000 * s.length / total)]);
 }
-async function begin(id) {
+async function begin(id: string): Promise<number> {
   starts[id] = (Date.now() - t0) / 1000;
   await p.evaluate((x) => window.caption(x), sents(seg[id].text, seg[id].dur));
   return Date.now() + seg[id].dur * 1000;
 }
-async function until(end) { const w = end - Date.now(); if (w > 0) await sleep(w); }
-async function tap(fr, sel) {
+async function until(end: number) { const w = end - Date.now(); if (w > 0) await sleep(w); }
+async function tap(fr: FrameLocator | Frame, sel: string) {
   const loc = fr.locator(sel).first();
   await loc.evaluate(el => el.scrollIntoView({block:'nearest'}));
   await sleep(120);
   const bb = await loc.boundingBox();
   if (bb) await p.evaluate(([x, y]) => window.tapAt(x, y), [bb.x + bb.width / 2, bb.y + bb.height / 2]);
   await sleep(200);
-  await loc.evaluate(el => el.click());
+  await loc.evaluate(el => (el as HTMLElement).click());
 }
-const gx = (js) => p.frame({ url: /keelhaven\/index\.html/ }).evaluate(js);
+const gx = (js: string) => p.frame({ url: /keelhaven\/index\.html/ })!.evaluate(js);
 // prep: Tito hasn't found the seal yet in this take
 await gx(`(() => { const a = __studio.app; const l = a.store.all('wo_line').find(r => r.description && r.description.startsWith('Replace stbd')); a.store.remove('wo_line', l.id); a.notifications = a.notifications.filter(n => !/Replace stbd/.test(n.message)); __studio.S.user = 'tito'; __studio.go({ v: 'home' }, false); })()`);
 const SW = await gx(`__studio.app.store.all('work_order').find(r => r.wo_no == '26-047').id`);
 const MH = await gx(`__studio.app.store.all('work_order').find(r => r.wo_no == '26-044').id`);
-const scrollG = (top) => G.locator('#main').evaluate((el, t) => el.scrollTo({ top: t, behavior: 'smooth' }), top);
-const scrollToSel = (sel) => G.locator(sel).first().evaluate(el => el.scrollIntoView({ behavior: 'smooth', block: 'center' }));
+const scrollG = (top: number) => G.locator('#main').evaluate((el, t) => el.scrollTo({ top: t, behavior: 'smooth' }), top);
+const scrollToSel = (sel: string) => G.locator(sel).first().evaluate(el => el.scrollIntoView({ behavior: 'smooth', block: 'center' }));
 await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 92, everyNthFrame: 1 });
 t0 = Date.now();
 // INTRO
@@ -58,7 +60,7 @@ await p.evaluate(() => window.hideCard());
 end = await begin('intake');
 await sleep(900); await tap(F, '#h-smp');
 await sleep(3600);
-for (let i = 0; i < 9; i++) { await sleep(520); await F.locator('#chat').evaluate(el => el.click()); }
+for (let i = 0; i < 9; i++) { await sleep(520); await F.locator('#chat').evaluate(el => (el as HTMLElement).click()); }
 await until(end);
 // BEHIND
 await p.evaluate(() => { window.setStep('plan'); window.bc(true); });

@@ -28,5 +28,5 @@ node --test claimback/test/engine.test.ts claimback/test/ui.test.ts
 (cd claimback/server && go vet ./... && go test ./...)
 node claimback/build.ts
 step "studio: sample client tests"
-for c in studio/clients/*/; do node studio/tools/test.mjs "${c%/}"; done
+for c in studio/clients/*/; do node studio/tools/test.ts "${c%/}"; done
 printf '\nall green\n'

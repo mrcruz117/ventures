@@ -1,27 +1,29 @@
-# Builds clients/linden/system.json. The spec is the product; this script only saves typing.
-import json, os
-HERE = os.path.dirname(os.path.abspath(__file__))
+// Builds clients/linden/system.json. The spec is the product; this script only saves typing.
+import fs from 'node:fs';
+import path from 'node:path';
+import type { Json, Obj } from '../../tools/json.ts';
+const HERE = import.meta.dirname;
 
-HYG = "['cleaning', 'perio_maint']"
-RESTO = "['filling', 'crown_prep', 'crown_seat']"
-LIVE = "['scheduled', 'confirmed', 'checked_in', 'seated']"
-CLIN = ['owner', 'dentist', 'hygienist']
-DESK = ['owner', 'front_desk', 'office_manager']
+const HYG = "['cleaning', 'perio_maint']"
+const RESTO = "['filling', 'crown_prep', 'crown_seat']"
+const LIVE = "['scheduled', 'confirmed', 'checked_in', 'seated']"
+const CLIN = ["owner", "dentist", "hygienist"]
+const DESK = ["owner", "front_desk", "office_manager"]
 
-settings = {
+const settings = {
     "recall_months": 6, "perio_recall_months": 3, "recall_window_days": 30, "recall_max_calls": 3,
     "preauth_threshold": 1000, "preauth_followup_days": 14, "preauth_valid_days": 180,
     "major_down": 0.5, "lab_warn_days": 2, "noshow_flag": 2, "test_today": "2026-12-14",
 }
 
-roles = [
+const roles = [
     {"id": "owner", "label": "Owner dentist", "default": "all"},
     {"id": "dentist", "label": "Dentist"},
     {"id": "hygienist", "label": "Hygienist", "hide_types": ["money"]},
     {"id": "office_manager", "label": "Office manager"},
     {"id": "front_desk", "label": "Front desk"},
 ]
-users = [
+const users = [
     {"id": "jordan", "name": "Jordan Lee", "role": "front_desk"},
     {"id": "priya", "name": "Dr. Priya Raman", "role": "owner", "staff": "ST-1"},
     {"id": "marcus", "name": "Dr. Marcus Bell", "role": "dentist", "staff": "ST-2"},
@@ -30,40 +32,41 @@ users = [
     {"id": "carmen", "name": "Carmen Diaz", "role": "office_manager"},
 ]
 
-def acc(read=True, create=False, update=False, delete=False, hide=None, readonly=None):
-    a = {"read": read, "create": create, "update": update, "delete": delete}
-    if hide: a["hide"] = hide
-    if readonly: a["readonly"] = readonly
-    return a
+function acc(read: Json = true, create: Json = false, update: Json = false, delete_: Json = false, { hide, readonly }: { hide?: string[]; readonly?: string[] } = {}): Obj {
+    const a: Obj = {"read": read, "create": create, "update": update, "delete": delete_};
+    if (hide?.length) a["hide"] = hide;
+    if (readonly?.length) a["readonly"] = readonly;
+    return a;
+}
 
-ALL = acc(True, True, True, False)
-READ = acc(True)
+const ALL = acc(true, true, true, false)
+const READ = acc(true)
 
-entities = []
+const entities: Obj[] = [];
 
-entities.append({
+entities.push({
     "id": "staff", "label": "Provider", "plural": "Providers", "prefix": "ST", "title": "name", "icon": "user", "group": "Setup",
     "subtitle": "label('kind')", "nav_roles": ["owner"],
-    "fields": [{"id": "name", "required": True}, {"id": "kind", "type": "enum", "options": ["dentist", "hygienist"], "required": True}],
+    "fields": [{"id": "name", "required": true}, {"id": "kind", "type": "enum", "options": ["dentist", "hygienist"], "required": true}],
     "collections": [{"id": "appointments", "entity": "appointment", "via": "provider", "label": "Appointments", "columns": ["date", "start", "patient", "kind"]}],
-    "access": {r: READ for r in ["dentist", "hygienist", "office_manager", "front_desk"]},
+    "access": Object.fromEntries(["dentist", "hygienist", "office_manager", "front_desk"].map((r) => [r, READ])),
 })
-entities.append({
-    "id": "op", "label": "Operatory", "plural": "Operatories", "prefix": "OP", "title": "name", "hidden": True, "subtitle": "label('kind')",
-    "fields": [{"id": "name", "required": True}, {"id": "kind", "type": "enum", "options": [{"id": "restorative", "label": "Restorative"}, {"id": "hygiene", "label": "Hygiene"}], "required": True}, {"id": "order", "type": "integer"}],
-    "access": {r: READ for r in ["dentist", "hygienist", "office_manager", "front_desk"]},
+entities.push({
+    "id": "op", "label": "Operatory", "plural": "Operatories", "prefix": "OP", "title": "name", "hidden": true, "subtitle": "label('kind')",
+    "fields": [{"id": "name", "required": true}, {"id": "kind", "type": "enum", "options": [{"id": "restorative", "label": "Restorative"}, {"id": "hygiene", "label": "Hygiene"}], "required": true}, {"id": "order", "type": "integer"}],
+    "access": Object.fromEntries(["dentist", "hygienist", "office_manager", "front_desk"].map((r) => [r, READ])),
 })
-entities.append({
+entities.push({
     "id": "plan", "label": "Insurance plan", "plural": "Insurance plans", "prefix": "INS", "title": "name", "icon": "shield", "group": "Setup",
     "subtitle": "concat(pct(preventive_pct), ' / ', pct(basic_pct), ' / ', pct(major_pct), ' · ', money(annual_max), ' max')",
     "nav_roles": ["owner", "office_manager"],
     "fields": [
-        {"id": "name", "label": "Plan", "required": True, "unique": True},
-        {"id": "carrier", "required": True},
-        {"id": "preventive_pct", "label": "Preventive", "type": "percent", "required": True},
-        {"id": "basic_pct", "label": "Basic", "type": "percent", "required": True},
-        {"id": "major_pct", "label": "Major", "type": "percent", "required": True},
-        {"id": "annual_max", "label": "Annual max", "type": "money", "required": True},
+        {"id": "name", "label": "Plan", "required": true, "unique": true},
+        {"id": "carrier", "required": true},
+        {"id": "preventive_pct", "label": "Preventive", "type": "percent", "required": true},
+        {"id": "basic_pct", "label": "Basic", "type": "percent", "required": true},
+        {"id": "major_pct", "label": "Major", "type": "percent", "required": true},
+        {"id": "annual_max", "label": "Annual max", "type": "money", "required": true},
         {"id": "cleanings_per_year", "label": "Cleanings / year", "type": "integer", "default": 2},
         {"id": "notes", "type": "longtext"},
     ],
@@ -71,27 +74,27 @@ entities.append({
     "list": {"columns": ["name", "annual_max"], "sort": "name"},
     "access": {"office_manager": ALL, "front_desk": READ, "dentist": READ, "hygienist": READ},
 })
-entities.append({
+entities.push({
     "id": "procedure", "label": "Procedure", "plural": "Fee schedule", "prefix": "PR", "title": "concat(code, ' ', name)", "icon": "doc", "group": "Setup",
     "subtitle": "label('category')", "match": ["code"], "nav_roles": ["owner", "office_manager"],
     "fields": [
-        {"id": "code", "label": "Code", "required": True, "unique": True},
-        {"id": "name", "required": True},
-        {"id": "category", "type": "enum", "options": [{"id": "preventive", "label": "Preventive", "aliases": ["prev", "diagnostic"]}, {"id": "basic", "label": "Basic", "aliases": ["restorative", "basic restorative"]}, {"id": "major", "label": "Major", "aliases": ["prosth", "prosthodontic", "major restorative"]}], "required": True},
-        {"id": "fee", "type": "money", "required": True},
+        {"id": "code", "label": "Code", "required": true, "unique": true},
+        {"id": "name", "required": true},
+        {"id": "category", "type": "enum", "options": [{"id": "preventive", "label": "Preventive", "aliases": ["prev", "diagnostic"]}, {"id": "basic", "label": "Basic", "aliases": ["restorative", "basic restorative"]}, {"id": "major", "label": "Major", "aliases": ["prosth", "prosthodontic", "major restorative"]}], "required": true},
+        {"id": "fee", "type": "money", "required": true},
         {"id": "needs_lab", "label": "Lab case", "type": "bool"},
     ],
     "list": {"columns": ["code", "category", "fee"], "sort": "code"},
     "access": {"office_manager": ALL, "front_desk": READ, "dentist": READ, "hygienist": READ},
 })
 
-# ---------------- patient ----------------
-entities.append({
+// ---------------- patient ----------------
+entities.push({
     "id": "patient", "label": "Patient", "plural": "Patients", "prefix": "PT", "title": "name", "icon": "user", "group": "Patients",
     "subtitle": "concat(if(plan, plan.name, 'Self-pay'), if(next_visit, concat(' · next ', fmt_date(next_visit)), if(recall_due, concat(' · recall ', fmt_date(recall_due)), '')))",
     "search": ["name", "phone", "email", "member_id"],
     "fields": [
-        {"id": "name", "required": True, "section": "Patient"},
+        {"id": "name", "required": true, "section": "Patient"},
         {"id": "dob", "label": "Date of birth", "type": "date", "section": "Patient"},
         {"id": "phone", "type": "phone", "section": "Patient"},
         {"id": "email", "type": "email", "section": "Patient"},
@@ -110,9 +113,9 @@ entities.append({
         {"id": "next_visit", "label": "Next visit", "type": "date", "formula": "min(appointments, date, date >= today() and status in " + LIVE + ")", "section": "Recall"},
         {"id": "recall_state", "label": "Recall", "type": "enum", "options": [{"id": "booked", "label": "Booked"}, {"id": "overdue", "label": "Overdue"}, {"id": "due", "label": "Due soon"}, {"id": "letter", "label": "Send letter"}, {"id": "ok", "label": "Not due"}],
          "formula": "if(next_visit, 'booked', recall_due == null, 'ok', days_until(recall_due) > settings.recall_window_days, 'ok', coalesce(recall_calls, 0) >= settings.recall_max_calls, 'letter', recall_due < today(), 'overdue', 'due')", "section": "Recall"},
-        {"id": "recall_calls", "label": "Recall calls logged", "type": "integer", "readonly": True, "section": "Recall"},
-        {"id": "last_call", "label": "Last recall call", "type": "date", "readonly": True, "section": "Recall"},
-        {"id": "last_call_note", "label": "Call note", "readonly": True, "section": "Recall"},
+        {"id": "recall_calls", "label": "Recall calls logged", "type": "integer", "readonly": true, "section": "Recall"},
+        {"id": "last_call", "label": "Last recall call", "type": "date", "readonly": true, "section": "Recall"},
+        {"id": "last_call_note", "label": "Call note", "readonly": true, "section": "Recall"},
         {"id": "no_shows", "label": "No-shows (12 mo)", "type": "integer", "formula": "count(appointments, status == 'no_show' and days_since(date) <= 365)", "section": "Recall"},
     ],
     "collections": [
@@ -129,7 +132,7 @@ entities.append({
     ],
     "actions": [
         {"id": "log_call", "label": "Log recall call", "roles": DESK, "when": "recall_state in ['due', 'overdue']",
-         "inputs": [{"id": "note", "label": "What happened", "type": "text", "field": "last_call_note", "required": True}],
+         "inputs": [{"id": "note", "label": "What happened", "type": "text", "field": "last_call_note", "required": true}],
          "set": {"recall_calls": "coalesce(recall_calls, 0) + 1", "last_call": "today()"}},
     ],
     "list": {"columns": ["name", "plan", "recall_state", "balance"], "sort": "name",
@@ -138,15 +141,15 @@ entities.append({
                          {"id": "perio", "label": "Perio", "where": "perio"},
                          {"id": "owes", "label": "Owes money", "where": "balance > 0"}]},
     "access": {
-        "dentist": acc(True, True, True, hide=["balance"]),
-        "hygienist": acc(True, False, True, readonly=["name", "dob", "phone", "email", "plan", "member_id"]),
-        "office_manager": acc(True, True, True, hide=["clinical_notes"]),
-        "front_desk": acc(True, True, True, hide=["clinical_notes"], readonly=["perio", "premed", "medical_alert"]),
+        "dentist": acc(true, true, true, false, { hide:["balance"] }),
+        "hygienist": acc(true, false, true, false, { readonly:["name", "dob", "phone", "email", "plan", "member_id"] }),
+        "office_manager": acc(true, true, true, false, { hide:["clinical_notes"] }),
+        "front_desk": acc(true, true, true, false, { hide:["clinical_notes"], readonly:["perio", "premed", "medical_alert"] }),
     },
 })
 
-# ---------------- appointment ----------------
-kinds = [
+// ---------------- appointment ----------------
+const kinds = [
     {"id": "cleaning", "label": "Cleaning", "color": "#2a9d8f", "aliases": ["prophy", "recall", "hyg", "adult prophy", "child prophy", "cleaning/exam"]},
     {"id": "perio_maint", "label": "Perio maintenance", "color": "#3a7d44", "aliases": ["perio", "perio maint", "pm", "srp"]},
     {"id": "new_patient", "label": "New patient", "color": "#6a4c93", "aliases": ["np", "new pt", "comp exam", "new"]},
@@ -155,24 +158,24 @@ kinds = [
     {"id": "crown_seat", "label": "Crown seat", "color": "#e9a23b", "aliases": ["seat", "cr seat", "deliver crown"]},
     {"id": "emergency", "label": "Emergency", "color": "#b5179e", "aliases": ["er", "emerg", "toothache", "limited"]},
 ]
-entities.append({
+entities.push({
     "id": "appointment", "label": "Appointment", "plural": "Schedule", "prefix": "AP", "title": "patient.name", "icon": "calendar", "group": "Schedule",
     "subtitle": "concat(fmt_date(date), ' · ', fmt_time(start), '–', fmt_time(end), ' · ', label('kind'), ' · ', op.name)",
     "schedule": {"date": "date", "start": "start", "end": "end", "lane": "op", "lane_order": "order", "tone_by": "kind", "hours": ["07:00", "17:00"]},
     "fields": [
-        {"id": "patient", "type": "ref", "ref": "patient", "required": True, "section": "Visit"},
-        {"id": "kind", "label": "Visit type", "type": "enum", "options": kinds, "required": True, "section": "Visit"},
-        {"id": "date", "type": "date", "required": True, "section": "Visit"},
-        {"id": "start", "label": "Starts", "type": "time", "required": True, "section": "Visit"},
+        {"id": "patient", "type": "ref", "ref": "patient", "required": true, "section": "Visit"},
+        {"id": "kind", "label": "Visit type", "type": "enum", "options": kinds, "required": true, "section": "Visit"},
+        {"id": "date", "type": "date", "required": true, "section": "Visit"},
+        {"id": "start", "label": "Starts", "type": "time", "required": true, "section": "Visit"},
         {"id": "minutes", "label": "Length (min)", "type": "integer", "section": "Visit", "min": 10,
          "default": "=if(kind == 'new_patient', 90, kind == 'crown_prep', 90, kind in ['crown_seat', 'emergency'], 30, 60)", "help": "Standard lengths fill in from the visit type"},
         {"id": "end", "label": "Ends", "type": "time", "formula": "add_minutes(start, minutes)", "section": "Visit"},
-        {"id": "op", "label": "Chair", "type": "ref", "ref": "op", "required": True, "section": "Visit"},
-        {"id": "provider", "type": "ref", "ref": "staff", "required": True, "section": "Visit"},
-        {"id": "treatment", "label": "Treatment plan", "type": "ref", "ref": "treatment", "touch_parent": True, "section": "Visit"},
+        {"id": "op", "label": "Chair", "type": "ref", "ref": "op", "required": true, "section": "Visit"},
+        {"id": "provider", "type": "ref", "ref": "staff", "required": true, "section": "Visit"},
+        {"id": "treatment", "label": "Treatment plan", "type": "ref", "ref": "treatment", "touch_parent": true, "section": "Visit"},
         {"id": "notes", "label": "Clinical notes", "type": "longtext", "section": "Visit"},
-        {"id": "premed_confirmed", "label": "Premed confirmed", "type": "bool", "readonly": True, "section": "Visit"},
-        {"id": "cancel_reason", "label": "Reason", "readonly": True, "section": "Visit"},
+        {"id": "premed_confirmed", "label": "Premed confirmed", "type": "bool", "readonly": true, "section": "Visit"},
+        {"id": "cancel_reason", "label": "Reason", "readonly": true, "section": "Visit"},
         {"id": "cleanings_before", "label": "Cleanings already this year", "type": "integer", "section": "Visit",
          "formula": "count(patient.appointments, kind in " + HYG + " and year(date) == year(parent.date) and status not in ['cancelled', 'no_show'] and id != parent.id)"},
     ],
@@ -201,7 +204,7 @@ entities.append({
             {"id": "complete", "label": "Finish visit", "from": ["seated"], "to": "completed", "roles": CLIN},
             {"id": "no_show", "label": "No-show", "from": ["scheduled", "confirmed"], "to": "no_show", "roles": DESK, "tone": "danger", "hidden_when": "days_until(date) > 0"},
             {"id": "cancel", "label": "Cancel", "from": ["scheduled", "confirmed"], "to": "cancelled", "roles": DESK, "tone": "danger",
-             "inputs": [{"id": "reason", "label": "Why", "type": "text", "field": "cancel_reason", "required": True}]},
+             "inputs": [{"id": "reason", "label": "Why", "type": "text", "field": "cancel_reason", "required": true}]},
         ],
     },
     "actions": [
@@ -243,23 +246,23 @@ entities.append({
                          {"id": "tomorrow", "label": "Tomorrow", "where": "days_until(date) == 1"},
                          {"id": "unconfirmed", "label": "Unconfirmed", "where": "status == 'scheduled' and days_until(date) >= 0 and days_until(date) <= 2"}]},
     "access": {
-        "dentist": acc(True, True, True),
-        "hygienist": acc(True, False, True),
-        "office_manager": acc(True, True, True, hide=["notes"]),
-        "front_desk": acc(True, True, True, hide=["notes"]),
+        "dentist": acc(true, true, true),
+        "hygienist": acc(true, false, true),
+        "office_manager": acc(true, true, true, false, { hide:["notes"] }),
+        "front_desk": acc(true, true, true, false, { hide:["notes"] }),
     },
 })
 
-# ---------------- treatment plan ----------------
-entities.append({
+// ---------------- treatment plan ----------------
+entities.push({
     "id": "treatment", "label": "Treatment plan", "plural": "Treatment", "prefix": "TX", "title": "patient.name", "icon": "clipboard", "group": "Treatment",
     "subtitle": "concat(title_text, ' · ', money(fee_total))",
     "match": ["ref_no"],
     "fields": [
-        {"id": "ref_no", "label": "Plan #", "readonly": True, "section": "Plan"},
-        {"id": "patient", "type": "ref", "ref": "patient", "required": True, "section": "Plan"},
-        {"id": "dentist", "type": "ref", "ref": "staff", "required": True, "section": "Plan"},
-        {"id": "presented_on", "label": "Presented", "type": "date", "readonly": True, "section": "Plan"},
+        {"id": "ref_no", "label": "Plan #", "readonly": true, "section": "Plan"},
+        {"id": "patient", "type": "ref", "ref": "patient", "required": true, "section": "Plan"},
+        {"id": "dentist", "type": "ref", "ref": "staff", "required": true, "section": "Plan"},
+        {"id": "presented_on", "label": "Presented", "type": "date", "readonly": true, "section": "Plan"},
         {"id": "title_text", "label": "Work", "formula": "coalesce(first(lines, procedure.needs_lab, procedure.name), first(lines, procedure.category == 'major', procedure.name), first(lines, true, procedure.name), 'No procedures yet')", "section": "Plan"},
         {"id": "fee_total", "label": "Fee", "type": "money", "formula": "sum(lines, fee)", "section": "Estimate"},
         {"id": "ins_raw", "label": "Coverage before max", "type": "money", "formula": "sum(lines, ins_raw)", "section": "Estimate"},
@@ -269,15 +272,15 @@ entities.append({
         {"id": "has_major", "label": "Has major work", "type": "bool", "formula": "any(lines, procedure.category == 'major')", "section": "Insurance"},
         {"id": "needs_preauth", "label": "Needs preauth", "type": "bool", "formula": "patient.plan != null and (has_major or fee_total > settings.preauth_threshold)", "section": "Insurance"},
         {"id": "preauth_status", "label": "Preauth", "formula": "last(preauths, true, status)", "section": "Insurance"},
-        {"id": "self_pay_signed", "label": "Signed to go ahead without preauth", "type": "bool", "readonly": True, "section": "Insurance"},
+        {"id": "self_pay_signed", "label": "Signed to go ahead without preauth", "type": "bool", "readonly": true, "section": "Insurance"},
         {"id": "deposit_due", "label": "Due before work starts", "type": "money", "formula": "if(has_major, round(patient_portion * settings.major_down, 2), 0)", "section": "Estimate"},
-        {"id": "deposit_paid", "label": "Paid toward it", "type": "money", "readonly": True, "section": "Estimate"},
+        {"id": "deposit_paid", "label": "Paid toward it", "type": "money", "readonly": true, "section": "Estimate"},
         {"id": "preauth_ok", "type": "bool", "formula": "not needs_preauth or preauth_status == 'approved' or self_pay_signed", "section": "Insurance"},
         {"id": "deposit_ok", "type": "bool", "formula": "deposit_due <= 0 or coalesce(deposit_paid, 0) >= deposit_due - 0.005", "section": "Estimate"},
         {"id": "ready_to_schedule", "label": "Ready to book", "type": "bool", "formula": "status in ['accepted', 'scheduled'] and preauth_ok and deposit_ok", "section": "Plan"},
         {"id": "blocker", "label": "Waiting on", "section": "Plan",
          "formula": "if(status in ['draft', 'presented'], 'waiting on the patient to sign', not preauth_ok, if(preauth_status == 'submitted', concat('preauth sent to ', patient.plan.carrier, ', no answer yet'), preauth_status == 'denied', 'preauth denied', concat('needs a preauth to ', patient.plan.carrier)), not deposit_ok, concat(money(deposit_due - coalesce(deposit_paid, 0)), ' down payment'), '')"},
-        {"id": "decline_reason", "label": "Reason", "readonly": True, "section": "Plan"},
+        {"id": "decline_reason", "label": "Reason", "readonly": true, "section": "Plan"},
     ],
     "collections": [
         {"id": "lines", "entity": "tx_line", "via": "treatment", "label": "Procedures", "columns": ["procedure", "tooth", "fee", "ins_raw"]},
@@ -301,14 +304,14 @@ entities.append({
             {"id": "mark_scheduled", "label": "Mark scheduled", "from": ["accepted"], "to": "scheduled", "roles": ["owner"], "hidden_when": "true"},
             {"id": "complete", "label": "Mark complete", "from": ["scheduled"], "to": "completed", "roles": ["owner", "dentist"]},
             {"id": "decline", "label": "Patient declined", "from": ["presented", "accepted"], "to": "declined", "roles": ["owner", "dentist", "office_manager", "front_desk"], "tone": "danger",
-             "inputs": [{"id": "reason", "label": "Why", "type": "text", "field": "decline_reason", "required": True}]},
+             "inputs": [{"id": "reason", "label": "Why", "type": "text", "field": "decline_reason", "required": true}]},
         ],
     },
     "actions": [
         {"id": "request_preauth", "label": "Start preauth", "roles": ["owner", "office_manager"], "when": "needs_preauth and count(preauths) == 0 and status in ['presented', 'accepted']",
          "effects": [{"create": {"entity": "preauth", "values": {"treatment": "id"}}}]},
         {"id": "take_deposit", "label": "Take down payment", "roles": ["owner", "office_manager", "front_desk"], "when": "status == 'accepted' and not deposit_ok",
-         "inputs": [{"id": "amount", "label": "Amount received", "type": "money", "required": True, "suggest": "deposit_due - coalesce(deposit_paid, 0)"}],
+         "inputs": [{"id": "amount", "label": "Amount received", "type": "money", "required": true, "suggest": "deposit_due - coalesce(deposit_paid, 0)"}],
          "set": {"deposit_paid": "coalesce(deposit_paid, 0) + input.amount"}},
         {"id": "self_pay", "label": "Patient signs: go ahead without preauth", "roles": ["owner", "office_manager", "front_desk"],
          "when": "needs_preauth and preauth_status != 'approved' and not self_pay_signed and status == 'accepted'", "set": {"self_pay_signed": "true"}},
@@ -326,18 +329,18 @@ entities.append({
                          {"id": "open", "label": "To present", "where": "status in ['draft', 'presented']"},
                          {"id": "booked", "label": "Scheduled", "where": "status == 'scheduled'"}]},
     "access": {
-        "dentist": acc(True, True, True),
-        "hygienist": acc(True),
-        "office_manager": acc(True, True, True),
-        "front_desk": acc(True, False, False),
+        "dentist": acc(true, true, true),
+        "hygienist": acc(true),
+        "office_manager": acc(true, true, true),
+        "front_desk": acc(true, false, false),
     },
 })
-entities.append({
-    "id": "tx_line", "label": "Procedure", "plural": "Procedures", "prefix": "TL", "hidden": True,
+entities.push({
+    "id": "tx_line", "label": "Procedure", "plural": "Procedures", "prefix": "TL", "hidden": true,
     "title": "concat(procedure.code, ' ', procedure.name, if(tooth, concat(' #', tooth), ''))",
     "fields": [
-        {"id": "treatment", "label": "Plan", "type": "ref", "ref": "treatment", "required": True, "touch_parent": True, "on_delete": "cascade"},
-        {"id": "procedure", "type": "ref", "ref": "procedure", "required": True},
+        {"id": "treatment", "label": "Plan", "type": "ref", "ref": "treatment", "required": true, "touch_parent": true, "on_delete": "cascade"},
+        {"id": "procedure", "type": "ref", "ref": "procedure", "required": true},
         {"id": "tooth", "label": "Tooth"},
         {"id": "fee", "type": "money", "default": "=procedure.fee", "help": "From the fee schedule"},
         {"id": "category", "formula": "if(procedure.category == 'major', 'Major', procedure.category == 'basic', 'Basic', 'Preventive')"},
@@ -348,17 +351,17 @@ entities.append({
     "access": {"dentist": ALL, "office_manager": ALL, "hygienist": READ, "front_desk": READ},
 })
 
-entities.append({
+entities.push({
     "id": "preauth", "label": "Preauth", "plural": "Preauths", "prefix": "PA", "title": "treatment.patient.name", "icon": "shield", "group": "Treatment",
     "subtitle": "concat(treatment.patient.plan.carrier, ' · ', money(amount), if(submitted_on, concat(' · sent ', fmt_date(submitted_on)), ''))",
     "fields": [
-        {"id": "treatment", "label": "Treatment plan", "type": "ref", "ref": "treatment", "required": True, "touch_parent": True},
+        {"id": "treatment", "label": "Treatment plan", "type": "ref", "ref": "treatment", "required": true, "touch_parent": true},
         {"id": "carrier", "formula": "treatment.patient.plan.carrier"},
         {"id": "amount", "label": "Fee submitted", "type": "money", "formula": "treatment.fee_total"},
-        {"id": "submitted_on", "label": "Sent", "type": "date", "readonly": True},
+        {"id": "submitted_on", "label": "Sent", "type": "date", "readonly": true},
         {"id": "waiting_days", "label": "Days waiting", "type": "integer", "formula": "if(status == 'submitted', days_since(submitted_on), null)"},
-        {"id": "approved_amount", "label": "Carrier will pay", "type": "money", "readonly": True},
-        {"id": "decided_on", "label": "Answer received", "type": "date", "readonly": True},
+        {"id": "approved_amount", "label": "Carrier will pay", "type": "money", "readonly": true},
+        {"id": "decided_on", "label": "Answer received", "type": "date", "readonly": true},
         {"id": "expires", "label": "Good until", "type": "date", "formula": "if(status == 'approved' and decided_on, decided_on + settings.preauth_valid_days, null)"},
         {"id": "carrier_ref", "label": "Carrier reference #"},
         {"id": "notes", "type": "longtext"},
@@ -369,9 +372,9 @@ entities.append({
         "transitions": [
             {"id": "submit", "label": "Sent to carrier", "from": ["to_submit"], "to": "submitted", "roles": ["owner", "office_manager"], "set": {"submitted_on": "today()"}},
             {"id": "approve", "label": "Approved", "from": ["submitted"], "to": "approved", "roles": ["owner", "office_manager"], "set": {"decided_on": "today()"},
-             "inputs": [{"id": "amount", "label": "Carrier will pay", "type": "money", "field": "approved_amount", "required": True, "suggest": "treatment.ins_estimate"}]},
+             "inputs": [{"id": "amount", "label": "Carrier will pay", "type": "money", "field": "approved_amount", "required": true, "suggest": "treatment.ins_estimate"}]},
             {"id": "deny", "label": "Denied", "from": ["submitted"], "to": "denied", "roles": ["owner", "office_manager"], "tone": "danger", "set": {"decided_on": "today()"},
-             "inputs": [{"id": "why", "label": "Carrier's reason", "type": "text", "field": "notes", "required": True}]},
+             "inputs": [{"id": "why", "label": "Carrier's reason", "type": "text", "field": "notes", "required": true}]},
             {"id": "resubmit", "label": "Resubmit", "from": ["denied"], "to": "submitted", "roles": ["owner", "office_manager"], "set": {"submitted_on": "today()"}},
         ],
     },
@@ -389,25 +392,25 @@ entities.append({
     "access": {"office_manager": ALL, "dentist": READ, "front_desk": READ},
 })
 
-entities.append({
-    "id": "lab", "label": "Lab", "prefix": "LAB", "title": "name", "hidden": True,
-    "fields": [{"id": "name", "required": True}, {"id": "turnaround_days", "label": "Turnaround (days)", "type": "integer", "required": True}, {"id": "phone", "type": "phone"}],
-    "access": {r: READ for r in ["dentist", "hygienist", "office_manager", "front_desk"]},
+entities.push({
+    "id": "lab", "label": "Lab", "prefix": "LAB", "title": "name", "hidden": true,
+    "fields": [{"id": "name", "required": true}, {"id": "turnaround_days", "label": "Turnaround (days)", "type": "integer", "required": true}, {"id": "phone", "type": "phone"}],
+    "access": Object.fromEntries(["dentist", "hygienist", "office_manager", "front_desk"].map((r) => [r, READ])),
 })
-entities.append({
+entities.push({
     "id": "lab_case", "label": "Lab case", "plural": "Lab cases", "prefix": "LC", "title": "patient.name", "icon": "flask", "group": "Lab",
     "subtitle": "concat(label('kind'), if(tooth, concat(' #', tooth), ''), ' · ', lab.name, if(due_back, concat(' · due ', fmt_date(due_back)), ''))",
     "fields": [
-        {"id": "patient", "type": "ref", "ref": "patient", "required": True},
-        {"id": "kind", "label": "Case", "type": "enum", "options": [{"id": "crown", "label": "Crown", "aliases": ["pfm", "zirconia", "emax", "e.max", "cr"]}, {"id": "bridge", "label": "Bridge", "aliases": ["br", "3-unit"]}, {"id": "night_guard", "label": "Night guard", "aliases": ["ng", "guard", "occlusal guard"]}, {"id": "denture", "label": "Denture", "aliases": ["partial", "flipper"]}], "required": True},
+        {"id": "patient", "type": "ref", "ref": "patient", "required": true},
+        {"id": "kind", "label": "Case", "type": "enum", "options": [{"id": "crown", "label": "Crown", "aliases": ["pfm", "zirconia", "emax", "e.max", "cr"]}, {"id": "bridge", "label": "Bridge", "aliases": ["br", "3-unit"]}, {"id": "night_guard", "label": "Night guard", "aliases": ["ng", "guard", "occlusal guard"]}, {"id": "denture", "label": "Denture", "aliases": ["partial", "flipper"]}], "required": true},
         {"id": "tooth"},
         {"id": "shade"},
-        {"id": "lab", "type": "ref", "ref": "lab", "required": True},
+        {"id": "lab", "type": "ref", "ref": "lab", "required": true},
         {"id": "sent_on", "label": "Sent", "type": "date"},
         {"id": "due_back", "label": "Due back", "type": "date", "formula": "if(sent_on, sent_on + lab.turnaround_days, null)"},
         {"id": "seat_appt", "label": "Seat appointment", "type": "ref", "ref": "appointment", "formula": "first(patient.appointments, kind == 'crown_seat' and status in " + LIVE + ", id)"},
         {"id": "seat_date", "label": "Seat date", "type": "date", "formula": "seat_appt.date"},
-        {"id": "remake_reason", "label": "Remake reason", "readonly": True},
+        {"id": "remake_reason", "label": "Remake reason", "readonly": true},
     ],
     "workflow": {
         "field": "status",
@@ -416,7 +419,7 @@ entities.append({
             {"id": "send", "label": "Sent to lab", "from": ["to_send"], "to": "sent", "roles": ["owner", "dentist", "front_desk", "office_manager"], "set": {"sent_on": "today()"}},
             {"id": "receive", "label": "Case is back", "from": ["sent"], "to": "received", "roles": ["owner", "dentist", "front_desk", "office_manager", "hygienist"]},
             {"id": "remake", "label": "Send back for remake", "from": ["received"], "to": "sent", "roles": ["owner", "dentist"], "tone": "danger", "set": {"sent_on": "today()"},
-             "inputs": [{"id": "why", "label": "What's wrong", "type": "text", "field": "remake_reason", "required": True}]},
+             "inputs": [{"id": "why", "label": "What's wrong", "type": "text", "field": "remake_reason", "required": true}]},
             {"id": "seat", "label": "Seated", "from": ["received"], "to": "seated", "roles": ["owner", "dentist"]},
         ],
     },
@@ -427,34 +430,34 @@ entities.append({
     ],
     "list": {"columns": ["kind", "lab", "due_back", "status"], "sort": "due_back",
              "filters": [{"id": "out", "label": "At the lab", "where": "status == 'sent'"}, {"id": "back", "label": "Back, not seated", "where": "status == 'received'"}]},
-    "access": {"dentist": ALL, "office_manager": ALL, "front_desk": acc(True, True, True), "hygienist": acc(True, False, True)},
+    "access": {"dentist": ALL, "office_manager": ALL, "front_desk": acc(true, true, true), "hygienist": acc(true, false, true)},
 })
 
-documents = [
+const documents = [
     {"id": "estimate", "label": "Treatment estimate", "entity": "treatment", "roles": ["owner", "dentist", "office_manager", "front_desk"],
      "template": "<header><h1>Linden Family Dental</h1><p>Treatment estimate</p></header>"
-     "<h2>{{patient.name}}</h2><p class='meta'>Plan {{coalesce(ref_no, id)}} · {{dentist.name}} · {{fmt_date(coalesce(presented_on, today()))}} · {{if(patient.plan, patient.plan.name, 'Self-pay')}}</p>"
-     "<table><tr><th>Procedure</th><th>Fee</th><th>Ins. est.</th><th>You</th></tr>"
-     "{{#each lines}}<tr><td>{{procedure.code}} {{procedure.name}}{{#if tooth}} #{{tooth}}{{/if}}</td><td>{{money(fee)}}</td><td>{{money(ins_raw)}}</td><td>{{money(pt_raw)}}</td></tr>{{/each}}"
-     "<tr class='sub'><td>Total</td><td>{{money(fee_total)}}</td><td>{{money(ins_raw)}}</td><td>{{money(fee_total - ins_raw)}}</td></tr>"
-     "{{#if capped}}<tr><td colspan='3'>Insurance stops at your remaining annual max</td><td>{{money(patient.remaining_max)}}</td></tr>{{/if}}"
-     "<tr class='tot'><td colspan='2'>Insurance pays (est.)</td><td colspan='2'>{{money(ins_estimate)}}</td></tr>"
-     "<tr class='tot'><td colspan='2'>You pay (est.)</td><td colspan='2'>{{money(patient_portion)}}</td></tr></table>"
-     "{{#if deposit_due > 0}}<p><b>Before we start:</b> 50% of your portion, {{money(deposit_due)}}, is due at the first visit.</p>{{/if}}"
-     "{{#if needs_preauth}}<p>We'll ask {{patient.plan.carrier}} to pre-approve this. If you choose to go ahead before they answer, you're responsible for the full estimate.</p>{{/if}}"
-     "<p>This is an estimate. Your insurance decides what it pays when the claim is filed.</p><p class='sig'>Patient signature ____________________ Date ________</p>"},
+      + "<h2>{{patient.name}}</h2><p class='meta'>Plan {{coalesce(ref_no, id)}} · {{dentist.name}} · {{fmt_date(coalesce(presented_on, today()))}} · {{if(patient.plan, patient.plan.name, 'Self-pay')}}</p>"
+      + "<table><tr><th>Procedure</th><th>Fee</th><th>Ins. est.</th><th>You</th></tr>"
+      + "{{#each lines}}<tr><td>{{procedure.code}} {{procedure.name}}{{#if tooth}} #{{tooth}}{{/if}}</td><td>{{money(fee)}}</td><td>{{money(ins_raw)}}</td><td>{{money(pt_raw)}}</td></tr>{{/each}}"
+      + "<tr class='sub'><td>Total</td><td>{{money(fee_total)}}</td><td>{{money(ins_raw)}}</td><td>{{money(fee_total - ins_raw)}}</td></tr>"
+      + "{{#if capped}}<tr><td colspan='3'>Insurance stops at your remaining annual max</td><td>{{money(patient.remaining_max)}}</td></tr>{{/if}}"
+      + "<tr class='tot'><td colspan='2'>Insurance pays (est.)</td><td colspan='2'>{{money(ins_estimate)}}</td></tr>"
+      + "<tr class='tot'><td colspan='2'>You pay (est.)</td><td colspan='2'>{{money(patient_portion)}}</td></tr></table>"
+      + "{{#if deposit_due > 0}}<p><b>Before we start:</b> 50% of your portion, {{money(deposit_due)}}, is due at the first visit.</p>{{/if}}"
+      + "{{#if needs_preauth}}<p>We'll ask {{patient.plan.carrier}} to pre-approve this. If you choose to go ahead before they answer, you're responsible for the full estimate.</p>{{/if}}"
+      + "<p>This is an estimate. Your insurance decides what it pays when the claim is filed.</p><p class='sig'>Patient signature ____________________ Date ________</p>"},
     {"id": "preauth_summary", "label": "Preauth summary", "entity": "preauth", "roles": ["owner", "office_manager"],
      "template": "<header><h1>Linden Family Dental</h1><p>Predetermination request</p></header><h2>{{treatment.patient.name}}</h2>"
-     "<p class='meta'>{{carrier}} · Member {{treatment.patient.member_id}} · DOB {{fmt_date(treatment.patient.dob)}}</p>"
-     "<table><tr><th>Code</th><th>Tooth</th><th>Fee</th></tr>{{#each treatment.lines}}<tr><td>{{procedure.code}} {{procedure.name}}</td><td>{{tooth}}</td><td>{{money(fee)}}</td></tr>{{/each}}"
-     "<tr class='tot'><td colspan='2'>Total submitted</td><td>{{money(amount)}}</td></tr></table><p>Treating dentist: {{treatment.dentist.name}}. X-rays and narrative attached in the carrier portal.</p>"},
+      + "<p class='meta'>{{carrier}} · Member {{treatment.patient.member_id}} · DOB {{fmt_date(treatment.patient.dob)}}</p>"
+      + "<table><tr><th>Code</th><th>Tooth</th><th>Fee</th></tr>{{#each treatment.lines}}<tr><td>{{procedure.code}} {{procedure.name}}</td><td>{{tooth}}</td><td>{{money(fee)}}</td></tr>{{/each}}"
+      + "<tr class='tot'><td colspan='2'>Total submitted</td><td>{{money(amount)}}</td></tr></table><p>Treating dentist: {{treatment.dentist.name}}. X-rays and narrative attached in the carrier portal.</p>"},
     {"id": "recall_letter", "label": "Recall letter", "entity": "patient", "roles": ["owner", "front_desk", "office_manager"], "when": "recall_state in ['letter', 'overdue']",
      "template": "<header><h1>Linden Family Dental</h1><p>We miss you</p></header><p>Dear {{name}},</p>"
-     "<p>Your next cleaning was due {{fmt_date(recall_due)}}{{#if perio}} (every 3 months for your gum health){{/if}}. We tried to reach you by phone and would love to get you back on the schedule.</p>"
-     "<p>Call us or reply to this letter and we'll find a time that works.</p><p>Linden Family Dental</p>"},
+      + "<p>Your next cleaning was due {{fmt_date(recall_due)}}{{#if perio}} (every 3 months for your gum health){{/if}}. We tried to reach you by phone and would love to get you back on the schedule.</p>"
+      + "<p>Call us or reply to this letter and we'll find a time that works.</p><p>Linden Family Dental</p>"},
 ]
 
-dashboards = [
+const dashboards = [
     {"id": "desk", "label": "Today", "roles": ["front_desk"], "widgets": [
         {"id": "unconf", "type": "metric", "label": "Unconfirmed tomorrow", "entity": "appointment", "where": "days_until(date) == 1 and status == 'scheduled'", "value": "count(rows)", "alert_when": "value > 0"},
         {"id": "recall", "type": "metric", "label": "Recall calls to make", "entity": "patient", "where": "recall_state in ['due', 'overdue']", "value": "count(rows)"},
@@ -467,14 +470,14 @@ dashboards = [
         {"id": "mine", "type": "metric", "label": "My patients today", "entity": "appointment", "where": "date == today() and provider == user.staff and status != 'cancelled'", "value": "count(rows)"},
         {"id": "premed", "type": "metric", "label": "Premed today", "entity": "appointment", "where": "date == today() and provider == user.staff and patient.premed and status not in ['cancelled', 'completed']", "value": "count(rows)", "alert_when": "value > 0"},
         {"id": "perio", "type": "metric", "label": "Perio patients", "entity": "appointment", "where": "date == today() and provider == user.staff and patient.perio", "value": "count(rows)"},
-        {"id": "sched", "type": "schedule", "label": "My chair today", "entity": "appointment", "where": "provider == user.staff", "only_used_lanes": True},
+        {"id": "sched", "type": "schedule", "label": "My chair today", "entity": "appointment", "where": "provider == user.staff", "only_used_lanes": true},
         {"id": "next", "type": "queue", "label": "Up next", "entity": "appointment", "where": "date == today() and provider == user.staff and status in ['scheduled', 'confirmed', 'checked_in', 'seated']", "sort": "start", "columns": ["start", "kind"], "actions": ["confirm_premed", "seat", "complete"], "limit": 5},
     ]},
     {"id": "doc", "label": "Today", "roles": ["dentist"], "widgets": [
         {"id": "mine", "type": "metric", "label": "My patients today", "entity": "appointment", "where": "date == today() and provider == user.staff and status != 'cancelled'", "value": "count(rows)"},
         {"id": "present", "type": "metric", "label": "Plans to present", "entity": "treatment", "where": "status == 'draft' and dentist == user.staff", "value": "count(rows)"},
         {"id": "labs", "type": "metric", "label": "Crowns at the lab", "entity": "lab_case", "where": "status == 'sent'", "value": "count(rows)"},
-        {"id": "sched", "type": "schedule", "label": "My chairs today", "entity": "appointment", "where": "provider == user.staff", "only_used_lanes": True},
+        {"id": "sched", "type": "schedule", "label": "My chairs today", "entity": "appointment", "where": "provider == user.staff", "only_used_lanes": true},
         {"id": "labq", "type": "queue", "label": "Lab cases to watch", "entity": "lab_case", "where": "status in ['sent', 'received'] and seat_appt != null", "sort": "due_back", "columns": ["due_back", "lab"], "actions": ["receive"], "limit": 5},
     ]},
     {"id": "om", "label": "Today", "roles": ["office_manager"], "widgets": [
@@ -494,9 +497,9 @@ dashboards = [
     ]},
 ]
 
-imports = [
+const imports = [
     {"id": "patients", "label": "Patient list (old software export)", "entity": "patient", "file": "patients.csv", "key": ["name"],
-     "columns": {"name": {"from": ["Patient Name"], "person": True}, "dob": ["Birthdate"], "phone": ["Home/Cell"], "email": ["E-Mail"], "plan": {"from": ["Primary Ins"], "map": {"Self Pay": "", "self-pay": "", "cash": ""}}, "member_id": ["Subscriber ID"],
+     "columns": {"name": {"from": ["Patient Name"], "person": true}, "dob": ["Birthdate"], "phone": ["Home/Cell"], "email": ["E-Mail"], "plan": {"from": ["Primary Ins"], "map": {"Self Pay": "", "self-pay": "", "cash": ""}}, "member_id": ["Subscriber ID"],
                  "benefits_used": ["Ins Used YTD"], "balance": ["Pat Bal"], "last_hygiene": ["Last Prophy"], "perio": ["Perio?"], "premed": ["Premed"], "medical_alert": ["Med Alert"]}},
     {"id": "schedule", "label": "Appointment book (old software export)", "entity": "appointment", "file": "appointments.csv",
      "columns": {"patient": ["Patient"], "date": ["Appt Date"], "start": ["Time"], "minutes": ["Len"], "op": ["Op"], "provider": ["Prov"], "kind": ["Reason"],
@@ -513,7 +516,7 @@ imports = [
                  "status": {"from": ["Back?"], "map": {"yes": "received", "y": "received", "no": "sent", "": "sent", "seated": "seated", "not sent": "to_send"}}}},
 ]
 
-seed = {
+const seed: Record<string, Obj[]> = {
     "staff": [{"id": "ST-1", "name": "Dr. Priya Raman", "kind": "dentist"}, {"id": "ST-2", "name": "Dr. Marcus Bell", "kind": "dentist"},
               {"id": "ST-3", "name": "Tasha Greene", "kind": "hygienist"}, {"id": "ST-4", "name": "Luis Ortega", "kind": "hygienist"}],
     "op": [{"id": "OP-1", "name": "Op 1", "kind": "restorative", "order": 1}, {"id": "OP-2", "name": "Op 2", "kind": "restorative", "order": 2},
@@ -532,15 +535,15 @@ seed = {
         {"code": "D4341", "name": "Scaling & root planing (quad)", "category": "basic", "fee": 260},
         {"code": "D2391", "name": "Composite filling, 1 surface", "category": "basic", "fee": 185}, {"code": "D2392", "name": "Composite filling, 2 surfaces", "category": "basic", "fee": 235},
         {"code": "D2393", "name": "Composite filling, 3 surfaces", "category": "basic", "fee": 285},
-        {"code": "D2740", "name": "Porcelain crown", "category": "major", "fee": 1250, "needs_lab": True}, {"code": "D2950", "name": "Core buildup", "category": "major", "fee": 285},
-        {"code": "D6010", "name": "Implant body", "category": "major", "fee": 2100}, {"code": "D6065", "name": "Implant crown", "category": "major", "fee": 1450, "needs_lab": True},
-        {"code": "D6240", "name": "Bridge pontic", "category": "major", "fee": 1150, "needs_lab": True}, {"code": "D3330", "name": "Root canal, molar", "category": "major", "fee": 1100},
-        {"code": "D9944", "name": "Night guard", "category": "basic", "fee": 450, "needs_lab": True}, {"code": "D7140", "name": "Extraction", "category": "basic", "fee": 195},
+        {"code": "D2740", "name": "Porcelain crown", "category": "major", "fee": 1250, "needs_lab": true}, {"code": "D2950", "name": "Core buildup", "category": "major", "fee": 285},
+        {"code": "D6010", "name": "Implant body", "category": "major", "fee": 2100}, {"code": "D6065", "name": "Implant crown", "category": "major", "fee": 1450, "needs_lab": true},
+        {"code": "D6240", "name": "Bridge pontic", "category": "major", "fee": 1150, "needs_lab": true}, {"code": "D3330", "name": "Root canal, molar", "category": "major", "fee": 1100},
+        {"code": "D9944", "name": "Night guard", "category": "basic", "fee": 450, "needs_lab": true}, {"code": "D7140", "name": "Extraction", "category": "basic", "fee": 195},
     ],
 }
 
-for p in seed["procedure"]: p["id"] = "PR-" + p["code"]
-spec = {
+for (const p of seed["procedure"]) p["id"] = "PR-" + p["code"];
+const spec: Obj = {
     "app": {"name": "Linden", "tagline": "Schedule, recall, treatment and lab cases", "brand": "#1f4e79", "accent": "#3fb8a0", "client": "Linden Family Dental",
             "tabs": ["appointment", "patient", "treatment", "lab_case", "preauth", "plan", "procedure", "staff"],
             "admin_roles": ["owner", "office_manager"], "logo": "tooth", "demo_now": "10:40",
@@ -548,6 +551,7 @@ spec = {
     "settings": settings, "roles": roles, "users": users, "entities": entities, "documents": documents,
     "dashboards": dashboards, "imports": imports, "seed": seed,
 }
-spec["tests"] = json.load(open(os.path.join(HERE, "tests.json")))
-json.dump(spec, open(os.path.join(HERE, "system.json"), "w"), indent=1, ensure_ascii=False)
-print("wrote system.json:", len(entities), "entities,", len(spec["tests"]), "tests")
+const tests: Json[] = JSON.parse(fs.readFileSync(path.join(HERE, 'tests.json'), 'utf8'));
+spec["tests"] = tests;
+fs.writeFileSync(path.join(HERE, 'system.json'), JSON.stringify(spec, null, 1));
+console.log('wrote system.json:', entities.length, 'entities,', tests.length, 'tests');

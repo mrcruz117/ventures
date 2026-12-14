@@ -1,39 +1,41 @@
 // Records the Linden walkthrough: intake tool + app in a phone frame, captions timed to the narration.
-import { createRequire } from 'module'; const require = createRequire(import.meta.url); const { chromium } = require('playwright');
-import fs from 'fs';
+import { chromium } from 'playwright';
+import fs from 'node:fs';
+import type { Frame, FrameLocator } from 'playwright';
+import type { Segment, StudioHandle } from '../../../walkthrough/stage.ts';
 const D = process.argv[2] || '/tmp/lv';
-const T = JSON.parse(fs.readFileSync(D + '/timing.json'));
+const T: Segment[] = JSON.parse(fs.readFileSync(D + '/timing.json', 'utf8'));
 const seg = Object.fromEntries(T.map((s) => [s.id, s]));
 fs.rmSync(D + '/frames', { recursive: true, force: true }); fs.mkdirSync(D + '/frames');
 const b = await chromium.launch();
 const p = await b.newPage({ viewport: { width: 540, height: 960 }, deviceScaleFactor: 2 });
 p.on('pageerror', (e) => console.log('ERR', e.message));
 await p.goto('file://' + D + '/stage.html');
-await p.evaluate(() => { localStorage.clear(); document.getElementById('f').src = 'file:///home/user/studio/dist/linden/intake.html'; document.getElementById('g').src = 'file:///home/user/studio/dist/linden/index.html'; });
+await p.evaluate(() => { localStorage.clear(); (document.getElementById('f') as HTMLIFrameElement).src = 'file:///home/user/studio/dist/linden/intake.html'; (document.getElementById('g') as HTMLIFrameElement).src = 'file:///home/user/studio/dist/linden/index.html'; });
 await p.waitForTimeout(2500);
 const F = p.frameLocator('#f'), G = p.frameLocator('#g');
-const gf = p.frames().find((f) => f.url().includes('linden/index.html'));
+const gf = p.frames().find((f) => f.url().includes('linden/index.html'))!;
 await gf.evaluate(() => { localStorage.clear(); });
 const cdp = await p.context().newCDPSession(p);
-const frames = [];
+const frames: number[] = [];
 cdp.on('Page.screencastFrame', async ({ data, metadata, sessionId }) => {
   const n = frames.length; fs.writeFileSync(`${D}/frames/${String(n).padStart(5, '0')}.jpg`, Buffer.from(data, 'base64'));
-  frames.push(metadata.timestamp); cdp.send('Page.screencastFrameAck', { sessionId }).catch(() => {});
+  frames.push(metadata.timestamp!); cdp.send('Page.screencastFrameAck', { sessionId }).catch(() => {});
 });
-const sleep = (ms) => p.waitForTimeout(ms);
-const starts = {}; let t0;
-const sents = (text, dur) => { const ss = text.match(/[^.?!]+[.?!]+/g).map((s) => s.trim()); const tot = ss.reduce((a, s) => a + s.length, 0); return ss.map((s) => [s, Math.round((dur - 0.45) * 1000 * s.length / tot)]); };
-async function begin(id) { starts[id] = (Date.now() - t0) / 1000; await p.evaluate((x) => window.caption(x), sents(seg[id].text, seg[id].dur)); return Date.now() + seg[id].dur * 1000; }
-async function until(end) { const w = end - Date.now(); if (w > 0) await sleep(w); }
-async function tap(fr, sel) {
+const sleep = (ms: number) => p.waitForTimeout(ms);
+const starts: Record<string, number> = {}; let t0 = 0;
+const sents = (text: string, dur: number): [string, number][] => { const ss = text.match(/[^.?!]+[.?!]+/g)!.map((s) => s.trim()); const tot = ss.reduce((a, s) => a + s.length, 0); return ss.map((s): [string, number] => [s, Math.round((dur - 0.45) * 1000 * s.length / tot)]); };
+async function begin(id: string): Promise<number> { starts[id] = (Date.now() - t0) / 1000; await p.evaluate((x) => window.caption(x), sents(seg[id].text, seg[id].dur)); return Date.now() + seg[id].dur * 1000; }
+async function until(end: number) { const w = end - Date.now(); if (w > 0) await sleep(w); }
+async function tap(fr: FrameLocator | Frame, sel: string) {
   const loc = fr.locator(sel).first();
   await loc.evaluate((el) => el.scrollIntoView({ block: 'nearest' })); await sleep(120);
   const bb = await loc.boundingBox();
   if (bb) await p.evaluate(([x, y]) => window.tapAt(x, y), [bb.x + bb.width / 2, bb.y + bb.height / 2]);
-  await sleep(200); await loc.evaluate((el) => el.click());
+  await sleep(200); await loc.evaluate((el) => (el as HTMLElement).click());
 }
-const scrollG = (top) => G.locator('#main').evaluate((el, t) => el.scrollTo({ top: t, behavior: 'smooth' }), top);
-const S = (fn, arg) => gf.evaluate(fn, arg);
+const scrollG = (top: number) => G.locator('#main').evaluate((el, t) => el.scrollTo({ top: t, behavior: 'smooth' }), top);
+const S = <R>(fn: () => R) => gf.evaluate(fn);
 await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 92, everyNthFrame: 1 });
 t0 = Date.now();
 // INTRO
@@ -44,7 +46,7 @@ await p.evaluate(() => { window.setStep('talk'); window.hideCard(); });
 end = await begin('intake');
 await sleep(900); await tap(F, '#h-smp');
 await sleep(2200);
-for (let i = 0; i < 40; i++) { await sleep(170); await F.locator('#chat').evaluate((el) => el.click()); }
+for (let i = 0; i < 40; i++) { await sleep(170); await F.locator('#chat').evaluate((el) => (el as HTMLElement).click()); }
 await until(end);
 // BEHIND
 await p.evaluate(() => { window.setStep('plan'); window.bc(true); });
@@ -67,15 +69,15 @@ end = await begin('book');
 await sleep(300);
 await G.locator('#main').evaluate((el) => el.scrollTo({ top: 330, behavior: 'smooth' })); await sleep(900);
 const lane = G.locator('.lane[data-slot="OP-3"]');
-const bb = await lane.boundingBox();
-const yIn = await lane.evaluate((el) => (720 - +el.dataset.from) * +el.dataset.px + 6);
+const bb = (await lane.boundingBox())!;
+const yIn = await lane.evaluate((el) => (720 - +(el as HTMLElement).dataset.from!) * +(el as HTMLElement).dataset.px! + 6);
 const sc = 0.865;
 await p.evaluate(([x, y]) => window.tapAt(x, y), [bb.x + bb.width / 2, bb.y + yIn * sc]);
 await sleep(200);
 await lane.evaluate((el, yy) => { const r = el.getBoundingClientRect(); el.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: r.left + 10, clientY: r.top + yy })); }, yIn);
 await sleep(900);
-const pid = await S(() => window.__studio.app.store.all('patient').find((r) => r.name === 'Wesley Yoon')?.id || window.__studio.app.store.all('patient')[3].id);
-const setv = async (name, v) => { await G.locator(`#form [name="${name}"]`).evaluate((el, v) => { el.value = v; }, v); await sleep(450); };
+const pid = await S(() => { const st = (window.__studio as StudioHandle).app.store; return st.all('patient').find((r) => r.name === 'Wesley Yoon')?.id || st.all('patient')[3].id; });
+const setv = async (name: string, v: string) => { await G.locator(`#form [name="${name}"]`).evaluate((el, v) => { (el as HTMLInputElement).value = v; }, v); await sleep(450); };
 await setv('patient', pid);
 await G.locator('#form .seg, #form [name="kind"]').first().evaluate(() => {});
 await setv('kind', 'cleaning'); await setv('provider', 'ST-3'); await setv('start', '10:00');
@@ -104,7 +106,7 @@ await sleep(2600);
 await until(end);
 // ESTIMATE
 end = await begin('estimate');
-await S(() => window.__studio.go({ v: 'rec', e: 'treatment', id: 'TX-1001' })); await sleep(1400);
+await S(() => (window.__studio as StudioHandle).go({ v: 'rec', e: 'treatment', id: 'TX-1001' })); await sleep(1400);
 await tap(G, '[data-doc="estimate"]');
 await sleep(2600); await G.locator('.panel').evaluate((el) => el.scrollTo({ top: 180, behavior: 'smooth' }));
 await until(end + 400);

@@ -3,31 +3,77 @@
 // workflow guards and automations are enforced in one place, identically in
 // the browser demo, the Node server and the test runner.
 
-import { evaluate, truthy, renderTemplate, dates } from './expr.js';
-import { MemoryStore } from './store.js';
-import { normalizeSpec } from './spec.js';
+import { evaluate, truthy, renderTemplate, dates } from './expr.ts';
+import { MemoryStore } from './store.ts';
+import { normalizeSpec } from './spec.ts';
+import type { Ctx } from './expr.ts';
+import type { Spec, Entity, Field, Row, User, Role, Access, Transition, Effect, Automation, Widget, Input, Settings, Expr } from './types.ts';
+
+export interface Issue { field?: string; rule?: string; message: string }
+export interface Blocker { kind: 'role' | 'guard' | 'require' | 'input'; field?: string; message: string }
+export interface StudioDetails { field?: string; errors?: Issue[]; warnings?: Issue[]; reasons?: Blocker[] }
+export type UserRef = string | User;
+export interface Vars {
+  user?: User;
+  old?: Row | null;
+  input?: Record<string, unknown>;
+  parent?: Row | null;
+  _parentEnt?: Entity | null;
+  rows?: Row[];
+  settings?: Settings;
+  [k: string]: unknown;
+}
+export interface RowsOpts { where?: Expr; search?: string; sort?: Entity['list'] extends infer L ? L extends { sort?: infer S } ? S : never : never; limit?: number }
+export interface RecordView { id: string; _e: string; _title: string; _subtitle: unknown; _alerts: { id: string; tone: string; message: string }[]; _meta: { created_at?: string; updated_at?: string; created_by?: string }; [k: string]: unknown }
+export interface WriteResult { record: RecordView; warnings: Issue[] }
+export interface TransitionView { id: string; label: string; to: string | null | undefined; tone: string | null; inputs: Input[]; allowed: boolean; reasons: Blocker[]; action?: boolean }
+export interface Notification { id: string; at: string; entity: string; record: string; title: string; to_role: string | null; to_user: unknown; message: string; tone: string; done: boolean; source?: string }
+export interface AuditEntry { at: string; user: string; user_name: string; op: string; entity: string; id: string; changes: Record<string, [unknown, unknown]>; [k: string]: unknown }
+export interface ScheduleItem { id: string; lane: unknown; start: unknown; end: unknown; title: string; subtitle: unknown; state: { id: string; label: string; tone: string } | null; kind: { id: string; label: string; color: string | null } | null; alerts: RecordView['_alerts'] }
+export interface ScheduleView { entity: string; date: string; from: string; to: string; lanes: { id: string; title: string; sub?: unknown }[]; items: ScheduleItem[]; canCreate: boolean; fields: { date: string; start: string; lane: string } }
+export interface WidgetView {
+  id?: string; type?: string; label?: string; format?: string; entity?: string; help?: string;
+  error?: string; hidden?: boolean;
+  value?: unknown; tone?: string | null; count?: number;
+  groups?: { key: string; value: unknown; count: number }[]; target?: number | null;
+  total?: number; columns?: string[]; rows?: (RecordView & { _actions: TransitionView[] })[];
+  schedule?: ScheduleView;
+}
 
 export class StudioError extends Error {
-  constructor(code, message, details) { super(message); this.code = code; this.details = details; }
+  code: string;
+  details?: StudioDetails;
+  constructor(code: string, message: string, details?: StudioDetails) { super(message); this.code = code; this.details = details; }
 }
 
 const META = new Set(['id', '_e', 'created_at', 'updated_at', 'created_by', 'updated_by']);
-const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const esc = (s: string): string => String(s).replace(/[&<>"']/g, (c) => (({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' } as Record<string, string>)[c]));
 
 export class App {
-  constructor(spec, { store, today, clock } = {}) {
+  spec: Spec;
+  store: MemoryStore;
+  fixedToday: string | null;
+  clock: (() => string) | null;
+  audit: AuditEntry[];
+  notifications: Notification[];
+  _idx: Map<string, Map<unknown, Row[]>>;
+  _idxVersion: number;
+  _memo: WeakMap<Row, Map<string, unknown>>;
+  _memoVersion: number | string;
+  depth: number;
+  constructor(spec: unknown, { store, today, clock }: { store?: MemoryStore; today?: string | null; clock?: (() => string) | null } = {}) {
     this.spec = normalizeSpec(spec);
     this.store = store || new MemoryStore();
     this.fixedToday = today || null;
     this.clock = clock || null;
     this.audit = [];
     this.notifications = [];
-    this._idx = null; this._idxVersion = -1;
+    this._idx = new Map(); this._idxVersion = -1;
     this._memo = new WeakMap(); this._memoVersion = -1;
     this.depth = 0;
   }
 
-  seed() {
+  seed(): this {
     for (const [eid, rows] of Object.entries(this.spec.seed || {})) {
       if (this.store.all(eid).length) continue;
       for (const r of rows) this.create({ id: 'system', name: 'Setup', role: '__system' }, eid, r, { system: true, skipAutomations: true });
@@ -35,84 +81,84 @@ export class App {
     return this;
   }
   // ---------- spec helpers ----------
-  entity(id) {
+  entity(id: string): Entity {
     const e = this.spec.entityMap[id];
     if (!e) throw new StudioError('unknown_entity', `Unknown entity '${id}'`);
     return e;
   }
-  field(ent, name) { return ent.fieldMap[name]; }
-  today() { return this.fixedToday || new Date().toISOString().slice(0, 10); }
-  now() { return this.clock ? this.clock() : (this.fixedToday ? this.fixedToday + 'T12:00:00Z' : new Date().toISOString()); }
-  user(userOrId) {
+  field(ent: Entity, name: string): Field | undefined { return ent.fieldMap[name]; }
+  today(): string { return this.fixedToday || new Date().toISOString().slice(0, 10); }
+  now(): string { return this.clock ? this.clock() : (this.fixedToday ? this.fixedToday + 'T12:00:00Z' : new Date().toISOString()); }
+  user(userOrId: UserRef): User {
     if (userOrId && typeof userOrId === 'object') return userOrId;
     const u = this.spec.users.find((x) => x.id === userOrId);
     if (!u) throw new StudioError('unknown_user', `Unknown user '${userOrId}'`);
     return u;
   }
-  role(u) { return this.spec.roleMap[u.role] || { id: u.role, default: 'none' }; }
+  role(u: User): Role { return this.spec.roleMap[u.role] || { id: u.role, default: 'none' }; }
 
   // ---------- indexes / memo ----------
-  children(entityId, via, parentId) {
+  children(entityId: string, via: string, parentId: unknown): Row[] {
     if (this._idxVersion !== this.store.version) { this._idx = new Map(); this._idxVersion = this.store.version; }
     const key = entityId + '|' + via;
     let m = this._idx.get(key);
     if (!m) {
       m = new Map();
-      for (const r of this.store.all(entityId)) { const k = r[via]; if (k == null) continue; if (!m.has(k)) m.set(k, []); m.get(k).push(r); }
+      for (const r of this.store.all(entityId)) { const k = r[via]; if (k == null) continue; if (!m.has(k)) m.set(k, []); m.get(k)!.push(r); }
       this._idx.set(key, m);
     }
     return m.get(parentId) || [];
   }
-  memo(row) {
+  memo(row: Row): Map<string, unknown> {
     const mv = this.store.version + '|' + this.today();
     if (this._memoVersion !== mv) { this._memo = new WeakMap(); this._memoVersion = mv; }
     let m = this._memo.get(row); if (!m) { m = new Map(); this._memo.set(row, m); } return m;
   }
 
   // ---------- expression context ----------
-  ctx(ent, row, vars = {}) {
+  ctx(ent: Entity | null, row: Row | null, vars: Vars = {}): Ctx {
     const app = this;
-    const self = {
+    const self: Ctx = {
       today: () => app.today(),
       now: () => app.now(),
       holidays: app.spec.settings?.holidays || [],
-      get(path) { return app.resolve(ent, row, path, vars); },
-      label(name) { const f = ent?.fieldMap[name]; const v = row?.[name]; if (!f) return v ?? ''; if (f.type === 'enum') return f.options.find((o) => o.id === v)?.label ?? v ?? ''; if (ent.workflow && name === ent.workflow.field) return ent.workflow.stateMap[v]?.label ?? v; return v ?? ''; },
-      scope(r, extra = {}) {
+      get(path: string[]) { return app.resolve(ent, row, path, vars); },
+      label(name: string) { const f = ent?.fieldMap[name]; const v = row?.[name]; if (!f) return v ?? ''; if (f.type === 'enum') return f.options!.find((o) => o.id === v)?.label ?? v ?? ''; if (ent!.workflow && name === ent!.workflow.field) return ent!.workflow.stateMap[v as string]?.label ?? v; return v ?? ''; },
+      scope(r: Row | null, extra: Vars = {}): Ctx {
         const e = r && r._e ? app.entity(r._e) : ent;
         return app.ctx(e, r, { ...vars, ...extra, parent: row, _parentEnt: ent });
       },
     };
     return self;
   }
-  eval(src, ent, row, vars) { return evaluate(src, this.ctx(ent, row, vars)); }
-  test(src, ent, row, vars) { if (src === undefined || src === null || src === true) return true; if (src === false) return false; return truthy(this.eval(src, ent, row, vars)); }
+  eval(src: Expr, ent: Entity | null, row: Row | null, vars?: Vars): unknown { return evaluate(src, this.ctx(ent, row, vars)); }
+  test(src: Expr, ent: Entity | null, row: Row | null, vars?: Vars): boolean { if (src === undefined || src === null || src === true) return true; if (src === false) return false; return truthy(this.eval(src, ent, row, vars)); }
 
-  resolve(ent, row, path, vars) {
+  resolve(ent: Entity | null, row: Row | null, path: string[], vars: Vars): unknown {
     const [head, ...rest] = path;
     let val, curEnt = ent;
     if (head in vars && !(row && ent?.fieldMap[head])) {
       val = vars[head];
-      curEnt = head === 'old' ? ent : head === 'parent' ? vars._parentEnt : (val && val._e ? this.entity(val._e) : null);
+      curEnt = head === 'old' ? ent : head === 'parent' ? vars._parentEnt ?? null : ((val as Row | null)?._e ? this.entity((val as Row)._e!) : null);
       if (head === 'user' || head === 'settings' || head === 'input') curEnt = null;
     } else if (head === 'settings') { val = this.spec.settings || {}; curEnt = null; }
     else if (head === 'user' && vars.user) { val = vars.user; curEnt = null; }
     else if (head === 'rows' && vars.rows) { val = vars.rows; curEnt = null; }
     else {
-      val = this.fieldValue(ent, row, head, rest.length > 0);
+      val = this.fieldValue(ent!, row, head, rest.length > 0);
       const hf = ent?.fieldMap[head];
-      curEnt = hf?.type === 'ref' ? this.entity(hf.ref) : ent?.collectionMap[head] ? this.entity(ent.collectionMap[head].entity) : ent;
+      curEnt = hf?.type === 'ref' ? this.entity(hf.ref!) : ent?.collectionMap[head] ? this.entity(ent.collectionMap[head].entity) : ent;
     }
     for (let i = 0; i < rest.length; i++) {
       if (val == null) return null;
       const seg = rest[i];
       if (curEnt && val && typeof val === 'object' && !Array.isArray(val)) {
-        val = this.fieldValue(curEnt, val, seg, i < rest.length - 1);
+        val = this.fieldValue(curEnt, val as Row, seg, i < rest.length - 1);
         const f = curEnt.fieldMap[seg];
-        curEnt = f && f.type === 'ref' ? this.entity(f.ref) : (curEnt.collectionMap[seg] ? this.entity(curEnt.collectionMap[seg].entity) : null);
+        curEnt = f && f.type === 'ref' ? this.entity(f.ref!) : (curEnt.collectionMap[seg] ? this.entity(curEnt.collectionMap[seg].entity) : null);
         if (f && f.type === 'ref' && i < rest.length - 1) { /* already dereferenced by fieldValue */ }
       } else if (typeof val === 'object') {
-        const v = val[seg];
+        const v = (val as Record<string, unknown>)[seg] as Row | null | undefined;
         if (v && typeof v === 'object' && v._e) curEnt = this.entity(v._e);
         val = v;
       } else return null;
@@ -121,7 +167,7 @@ export class App {
   }
 
   // Returns a field's value. For ref fields, `deref` returns the referenced record.
-  fieldValue(ent, row, name, deref = false) {
+  fieldValue(ent: Entity, row: Row | null, name: string, deref = false): unknown {
     if (!row) return null;
     if (META.has(name)) return row[name] ?? null;
     const coll = ent.collectionMap[name];
@@ -138,21 +184,21 @@ export class App {
     }
     if (f.formula) {
       const m = this.memo(row);
-      if (m.has(name)) { const hv = m.get(name); return f.type === 'ref' && deref && hv != null ? this.store.get(f.ref, hv) : hv; }
+      if (m.has(name)) { const hv = m.get(name); return f.type === 'ref' && deref && hv != null ? this.store.get(f.ref!, hv) : hv; }
       if (++this.depth > 60) { this.depth = 0; throw new StudioError('cycle', `Formula cycle at ${ent.id}.${name}`); }
-      let v;
+      let v: unknown;
       try { v = this.eval(f.formula, ent, row, {}); } finally { this.depth--; }
       if (typeof v === 'number' && (f.type === 'money')) v = Math.round(v * 100) / 100;
       m.set(name, v);
-      return f.type === 'ref' && deref ? this.store.get(f.ref, v) : v;
+      return f.type === 'ref' && deref ? this.store.get(f.ref!, v) : v;
     }
     const v = row[name] ?? null;
-    if (f.type === 'ref' && deref) return v == null ? null : this.store.get(f.ref, v);
+    if (f.type === 'ref' && deref) return v == null ? null : this.store.get(f.ref!, v);
     return v;
   }
 
   // ---------- access control ----------
-  access(u, ent) {
+  access(u: User, ent: Entity): Access {
     const role = this.role(u);
     const rule = ent.access?.[u.role];
     const base = role.default || 'none';
@@ -165,15 +211,15 @@ export class App {
     if (rule === 'none') return { read: false, create: false, update: false, delete: false, hide: [], readonly: [] };
     return { read: rule.read ?? def.read, create: rule.create ?? def.create, update: rule.update ?? def.update, delete: rule.delete ?? def.delete, hide: rule.hide || [], readonly: rule.readonly || [] };
   }
-  can(u, action, ent, row) {
-    u = this.user(u); ent = typeof ent === 'string' ? this.entity(ent) : ent;
+  can(who: UserRef, action: 'read' | 'create' | 'update' | 'delete', entRef: Entity | string, row?: Row | null): boolean {
+    const u = this.user(who); const ent = typeof entRef === 'string' ? this.entity(entRef) : entRef;
     const a = this.access(u, ent)[action];
     if (a === true || a === false) return a;
     if (row === undefined) return a != null; // some rows possibly
     return this.test(a, ent, row, { user: u });
   }
-  hiddenFields(u, ent) {
-    u = this.user(u);
+  hiddenFields(who: UserRef, ent: Entity): Set<string> {
+    const u = this.user(who);
     const role = this.role(u);
     const hidden = new Set(this.access(u, ent).hide);
     for (const f of ent.fields) {
@@ -186,10 +232,10 @@ export class App {
   }
 
   // ---------- reads ----------
-  view(u, entId, row) {
-    u = this.user(u); const ent = this.entity(entId);
+  view(who: UserRef, entId: string, row: Row): RecordView {
+    const u = this.user(who); const ent = this.entity(entId);
     const hidden = this.hiddenFields(u, ent);
-    const out = { id: row.id, _e: ent.id };
+    const out = { id: row.id, _e: ent.id } as RecordView;
     for (const f of ent.fields) {
       if (hidden.has(f.id)) continue;
       let v = this.fieldValue(ent, row, f.id);
@@ -201,23 +247,23 @@ export class App {
     out._meta = { created_at: row.created_at, updated_at: row.updated_at, created_by: row.created_by };
     return out;
   }
-  title(ent, row) {
+  title(ent: Entity, row: Row | null): string {
     if (!row) return '';
     if (ent.title && ent.fieldMap[ent.title]) {
       const v = this.fieldValue(ent, row, ent.title);
       const f = ent.fieldMap[ent.title];
-      if (f.type === 'ref') { const r = this.store.get(f.ref, v); return r ? this.title(this.entity(f.ref), r) : row.id; }
+      if (f.type === 'ref') { const r = this.store.get(f.ref!, v); return r ? this.title(this.entity(f.ref!), r) : row.id; }
       return v == null || v === '' ? row.id : String(v);
     }
     if (ent.title) { const v = safe(() => this.eval(ent.title, ent, row, {})); return v == null || v === '' ? row.id : String(v); }
     return row.id;
   }
-  alerts(u, ent, row) {
+  alerts(u: User, ent: Entity, row: Row): { id: string; tone: string; message: string }[] {
     return (ent.alerts || []).filter((a) => (!a.roles || a.roles.includes(u.role)) && safe(() => this.test(a.when, ent, row, { user: u }), false))
       .map((a) => ({ id: a.id, tone: a.tone || 'warn', message: a.message.includes('{{') ? renderTemplate(a.message, this.ctx(ent, row, { user: u })) : a.message }));
   }
-  rows(u, entId, { where, search, sort, limit } = {}) {
-    u = this.user(u); const ent = this.entity(entId);
+  rows(who: UserRef, entId: string, { where, search, sort, limit }: RowsOpts = {}): Row[] {
+    const u = this.user(who); const ent = this.entity(entId);
     const acc = this.access(u, ent);
     if (acc.read === false) throw new StudioError('forbidden', `${u.name} cannot see ${ent.plural}`);
     let rows = this.store.all(ent.id);
@@ -231,31 +277,31 @@ export class App {
     const s = sort || ent.list?.sort;
     if (s) {
       const [fieldExpr, dir] = typeof s === 'string' ? s.split(/\s+/) : [s.field, s.dir];
-      const k = (r) => safe(() => this.eval(fieldExpr, ent, r, { user: u }));
+      const k = (r: Row) => safe(() => this.eval(fieldExpr, ent, r, { user: u })) as number | string | null;
       const d = (dir || 'asc').toLowerCase() === 'desc' ? -1 : 1;
-      rows = rows.map((r) => [k(r), r]).sort((a, b) => (a[0] == null) - (b[0] == null) || (a[0] < b[0] ? -d : a[0] > b[0] ? d : 0)).map((x) => x[1]);
+      rows = rows.map((r): [number | string | null, Row] => [k(r), r]).sort((a, b) => Number(a[0] == null) - Number(b[0] == null) || (a[0]! < b[0]! ? -d : a[0]! > b[0]! ? d : 0)).map((x) => x[1]);
     }
     if (limit) rows = rows.slice(0, limit);
     return rows;
   }
-  list(u, entId, opts) { const rows = this.rows(u, entId, opts); return rows.map((r) => this.view(u, entId, r)); }
-  get(u, entId, id) {
-    u = this.user(u); const ent = this.entity(entId);
+  list(u: UserRef, entId: string, opts?: RowsOpts): RecordView[] { const rows = this.rows(u, entId, opts); return rows.map((r) => this.view(u, entId, r)); }
+  get(who: UserRef, entId: string, id: string): RecordView {
+    const u = this.user(who); const ent = this.entity(entId);
     const row = this.store.get(ent.id, id);
     if (!row) throw new StudioError('not_found', `${ent.label} ${id} not found`);
     if (!this.can(u, 'read', ent, row)) throw new StudioError('forbidden', `${u.name} cannot see ${ent.label} ${id}`);
     return this.view(u, ent.id, row);
   }
   // Full record page: fields, workflow, related collections, documents.
-  page(u, entId, id) {
-    u = this.user(u); const ent = this.entity(entId);
+  page(who: UserRef, entId: string, id: string) {
+    const u = this.user(who); const ent = this.entity(entId);
     const row = this.store.get(ent.id, id);
     const rec = this.get(u, entId, id);
     const related = [];
     for (const c of ent.collections) {
       const ce = this.entity(c.entity);
       if (c.hidden || !this.can(u, 'read', ce)) continue;
-      const kids = this.fieldValue(ent, row, c.id).filter((r) => this.can(u, 'read', ce, r));
+      const kids = (this.fieldValue(ent, row, c.id) as Row[]).filter((r) => this.can(u, 'read', ce, r));
       related.push({ id: c.id, label: c.label, entity: c.entity, via: c.via, layout: c.layout || null, first: !!c.first, canCreate: this.can(u, 'create', ce), columns: (c.columns || ce.list?.columns || ce.fields.slice(0, 4).map((f) => f.id)).filter((f) => !this.hiddenFields(u, ce).has(f)), rows: kids.map((k) => this.view(u, ce.id, k)) });
     }
     return {
@@ -264,13 +310,13 @@ export class App {
       canUpdate: this.can(u, 'update', ent, row),
       canDelete: this.can(u, 'delete', ent, row),
       readonly: [...this.readonlyFields(u, ent, row)],
-      transitions: this.transitionsFor(u, ent, row),
+      transitions: this.transitionsFor(u, ent, row!),
       related,
       documents: this.spec.documents.filter((d) => d.entity === ent.id && (!d.roles || d.roles.includes(u.role)) && safe(() => this.test(d.when, ent, row, { user: u }), false)).map((d) => ({ id: d.id, label: d.label })),
       history: this.audit.filter((a) => a.entity === ent.id && a.id === id).slice(-20).reverse(),
     };
   }
-  readonlyFields(u, ent, row) {
+  readonlyFields(u: User, ent: Entity, row: Row | null): Set<string> {
     const s = new Set(this.access(u, ent).readonly);
     for (const f of ent.fields) {
       if (f.formula || f.readonly === true) s.add(f.id);
@@ -279,14 +325,14 @@ export class App {
       if (f.editable_by && !f.editable_by.includes(u.role)) s.add(f.id);
     }
     if (ent.workflow && row) {
-      const st = ent.workflow.stateMap[row[ent.workflow.field]];
+      const st = ent.workflow.stateMap[row[ent.workflow.field] as string];
       if (st?.locked) for (const f of ent.fields) if (!(st.editable || []).includes(f.id)) s.add(f.id);
     }
     return s;
   }
 
   // ---------- writes ----------
-  coerce(f, v) {
+  coerce(f: Field, v: unknown): unknown {
     if (v === undefined) return undefined;
     if (v === '' || v === null) return null;
     switch (f.type) {
@@ -307,13 +353,13 @@ export class App {
         return t;
       }
       case 'enum': {
-        const opt = f.options.find((o) => o.id === v || o.label === v);
-        if (!opt) throw new StudioError('invalid', `${f.label}: '${v}' is not one of ${f.options.map((o) => o.label).join(', ')}`, { field: f.id });
+        const opt = f.options!.find((o) => o.id === v || o.label === v);
+        if (!opt) throw new StudioError('invalid', `${f.label}: '${v}' is not one of ${f.options!.map((o) => o.label).join(', ')}`, { field: f.id });
         return opt.id;
       }
       case 'ref': {
-        const id = typeof v === 'object' ? v.id : String(v);
-        if (!this.store.get(f.ref, id)) throw new StudioError('invalid', `${f.label}: ${id} does not exist`, { field: f.id });
+        const id = typeof v === 'object' ? (v as Row).id : String(v);
+        if (!this.store.get(f.ref!, id)) throw new StudioError('invalid', `${f.label}: ${id} does not exist`, { field: f.id });
         return id;
       }
       case 'multi': return Array.isArray(v) ? v : String(v).split(/\s*[,;]\s*/).filter(Boolean);
@@ -321,8 +367,8 @@ export class App {
     }
   }
 
-  validate(u, ent, row, op, old) {
-    const errors = [], warnings = [];
+  validate(u: User, ent: Entity, row: Row, op: 'create' | 'update', old?: Row | null): { errors: Issue[]; warnings: Issue[] } {
+    const errors: Issue[] = [], warnings: Issue[] = [];
     for (const f of ent.fields) {
       if (f.formula) continue;
       const req = f.required === true || (typeof f.required === 'string' && safe(() => this.test(f.required, ent, row, { user: u, old }), false));
@@ -342,13 +388,13 @@ export class App {
     }
     return { errors, warnings };
   }
-  msg(m, ent, row, vars) { return m && m.includes('{{') ? renderTemplate(m, this.ctx(ent, row, vars)) : m; }
+  msg(m: string, ent: Entity, row: Row, vars: Vars): string { return m && m.includes('{{') ? renderTemplate(m, this.ctx(ent, row, vars)) : m; }
 
-  create(u, entId, values = {}, { system = false, skipAutomations = false } = {}) {
-    u = this.user(u); const ent = this.entity(entId);
+  create(who: UserRef, entId: string, values: Record<string, unknown> = {}, { system = false, skipAutomations = false } = {}): WriteResult {
+    const u = this.user(who); const ent = this.entity(entId);
     if (!system && !this.can(u, 'create', ent)) throw new StudioError('forbidden', `${u.name} (${this.role(u).label}) cannot create ${ent.plural}`);
-    const row = { id: values.id || this.store.nextId(ent.id, ent.prefix), _e: ent.id };
-    const hidden = system ? new Set() : this.hiddenFields(u, ent);
+    const row: Row = { id: (values.id as string) || this.store.nextId(ent.id, ent.prefix), _e: ent.id };
+    const hidden = system ? new Set<string>() : this.hiddenFields(u, ent);
     for (const f of ent.fields) {
       if (f.formula) continue;
       if (values[f.id] !== undefined && !system && hidden.has(f.id)) throw new StudioError('forbidden', `${u.name} cannot set ${f.label}`);
@@ -374,11 +420,11 @@ export class App {
       if (ent.workflow) this.runAutomations(u, ent, this.store.get(ent.id, row.id), `enter:${row[ent.workflow.field]}`, null);
       this.touchParents(u, ent, this.store.get(ent.id, row.id), null);
     }
-    return { record: this.view(u, ent.id, this.store.get(ent.id, row.id)), warnings };
+    return { record: this.view(u, ent.id, this.store.get(ent.id, row.id)!), warnings };
   }
 
-  update(u, entId, id, values = {}, { system = false } = {}) {
-    u = this.user(u); const ent = this.entity(entId);
+  update(who: UserRef, entId: string, id: string, values: Record<string, unknown> = {}, { system = false } = {}): WriteResult {
+    const u = this.user(who); const ent = this.entity(entId);
     const old = this.store.get(ent.id, id);
     if (!old) throw new StudioError('not_found', `${ent.label} ${id} not found`);
     if (!system && !this.can(u, 'update', ent, old)) throw new StudioError('forbidden', `${u.name} (${this.role(u).label}) cannot edit this ${ent.label.toLowerCase()}`);
@@ -403,11 +449,11 @@ export class App {
     this.log(u, 'update', ent, id, old, row);
     this.runAutomations(u, ent, row, 'update', old);
     this.touchParents(u, ent, this.store.get(ent.id, id), old);
-    return { record: this.view(u, ent.id, this.store.get(ent.id, id)), warnings };
+    return { record: this.view(u, ent.id, this.store.get(ent.id, id)!), warnings };
   }
 
-  remove(u, entId, id) {
-    u = this.user(u); const ent = this.entity(entId);
+  remove(who: UserRef, entId: string, id: string): void {
+    const u = this.user(who); const ent = this.entity(entId);
     const old = this.store.get(ent.id, id);
     if (!old) throw new StudioError('not_found', `${ent.label} ${id} not found`);
     if (!this.can(u, 'delete', ent, old)) throw new StudioError('forbidden', `${u.name} cannot delete this ${ent.label.toLowerCase()}`);
@@ -423,32 +469,32 @@ export class App {
   }
 
   // Re-run automations on parents when a child changes (e.g. quote lines → quote margin check).
-  touchParents(u, ent, row, old) {
+  touchParents(u: User, ent: Entity, row: Row | null, old: Row | null): void {
     for (const f of ent.fields) if (f.type === 'ref' && f.touch_parent) {
-      const pid = (row || old)[f.id]; if (!pid) continue;
-      const pe = this.entity(f.ref); const prow = this.store.get(pe.id, pid); if (!prow) continue;
+      const pid = (row || old)![f.id]; if (!pid) continue;
+      const pe = this.entity(f.ref!); const prow = this.store.get(pe.id, pid); if (!prow) continue;
       this.runAutomations(u, pe, prow, 'child_change', prow);
     }
   }
 
   // ---------- workflow ----------
-  transitionsFor(u, ent, row) {
+  transitionsFor(u: User, ent: Entity, row: Row): TransitionView[] {
     const acts = (ent.actions || []).filter((a) => !a.when || safe(() => this.test(a.when, ent, row, { user: u }), false)).map((t) => {
       const blocked = this.transitionBlocks(u, ent, row, t, {}, true);
       return { id: t.id, label: t.label, to: null, tone: t.tone || null, inputs: t.inputs || [], allowed: blocked.length === 0, reasons: blocked, action: true };
     }).filter((t) => !t.reasons.some((r) => r.kind === 'role'));
     if (!ent.workflow) return acts;
-    const cur = row[ent.workflow.field];
+    const cur = row[ent.workflow.field] as string;
     return [...ent.workflow.transitions.filter((t) => (!t.from || t.from.includes(cur) || t.from.includes('*')) && t.to !== cur || (t.from && t.from.includes(cur) && t.to === cur))
       .filter((t) => !t.hidden_when || !safe(() => this.test(t.hidden_when, ent, row, { user: u }), false))
       .map((t) => {
         const blocked = this.transitionBlocks(u, ent, row, t, {}, true);
         return { id: t.id, label: t.label, to: t.to, tone: t.tone || null, inputs: t.inputs || [], allowed: blocked.length === 0, reasons: blocked };
       })
-      .filter((t) => !(t.reasons.some((r) => r.kind === 'role') && ent.workflow.hide_unpermitted !== false)), ...acts];
+      .filter((t) => !(t.reasons.some((r) => r.kind === 'role') && ent.workflow!.hide_unpermitted !== false)), ...acts];
   }
-  transitionBlocks(u, ent, row, t, input, preview = false) {
-    const out = [];
+  transitionBlocks(u: User, ent: Entity, row: Row, t: Transition, input: Record<string, unknown>, preview = false): Blocker[] {
+    const out: Blocker[] = [];
     if (t.roles && !t.roles.includes(u.role)) out.push({ kind: 'role', message: `Only ${t.roles.map((r) => this.spec.roleMap[r]?.label || r).join(' or ')} can ${t.label.toLowerCase()}` });
     if (!this.can(u, 'update', ent, row) && !t.roles) out.push({ kind: 'role', message: `${u.name} cannot change this ${ent.label.toLowerCase()}` });
     for (const g of t.guards || []) {
@@ -463,23 +509,23 @@ export class App {
     if (!preview) for (const i of t.inputs || []) if (i.required && (input[i.id] == null || input[i.id] === '')) out.push({ kind: 'input', message: `${i.label} is required` });
     return out;
   }
-  transition(u, entId, id, tid, input = {}, { system = false } = {}) {
-    u = this.user(u); const ent = this.entity(entId);
+  transition(who: UserRef, entId: string, id: string, tid: string, input: Record<string, unknown> = {}, { system = false } = {}): WriteResult {
+    const u = this.user(who); const ent = this.entity(entId);
     const wf = ent.workflow;
     const action = (ent.actions || []).find((a) => a.id === tid);
     const t = action || wf?.transitionMap[tid]; if (!t) throw new StudioError('invalid', `Unknown action '${tid}'`);
     const old = this.store.get(ent.id, id);
     if (!old) throw new StudioError('not_found', `${ent.label} ${id} not found`);
     if (!system && !this.can(u, 'read', ent, old)) throw new StudioError('forbidden', `${u.name} cannot see this ${ent.label.toLowerCase()}`);
-    const cur = wf ? old[wf.field] : null;
+    const cur = (wf ? old[wf.field] : null) as string;
     if (action && action.when && !this.test(action.when, ent, old, { user: u })) throw new StudioError('invalid', `${t.label} isn't available right now`);
-    if (!action && t.from && !t.from.includes(cur) && !t.from.includes('*')) throw new StudioError('invalid', `Can't ${t.label.toLowerCase()} from ${wf.stateMap[cur]?.label || cur}`);
+    if (!action && t.from && !t.from.includes(cur) && !t.from.includes('*')) throw new StudioError('invalid', `Can't ${t.label.toLowerCase()} from ${wf!.stateMap[cur]?.label || cur}`);
     const pre = { ...old };
     for (const i of t.inputs || []) if (i.field && input[i.id] !== undefined && input[i.id] !== '') pre[i.field] = this.coerce(ent.fieldMap[i.field], input[i.id]);
     const blocks = system ? [] : this.transitionBlocks(u, ent, pre, t, input);
     if (blocks.length) throw new StudioError('blocked', blocks.map((b) => b.message).join('; '), { reasons: blocks });
-    const row = { ...old, updated_at: this.now(), updated_by: u.id };
-    if (!action) row[wf.field] = t.to;
+    const row: Row = { ...old, updated_at: this.now(), updated_by: u.id };
+    if (!action) row[wf!.field] = t.to;
     const vars = { user: u, old, input };
     for (const [k, expr] of Object.entries(t.set || {})) row[k] = this.coerce(ent.fieldMap[k], this.eval(expr, ent, row, vars));
     for (const i of t.inputs || []) if (i.field && input[i.id] !== undefined) row[i.field] = this.coerce(ent.fieldMap[i.field], input[i.id]);
@@ -488,16 +534,16 @@ export class App {
     this.store.update(ent.id, id, row);
     this.log(u, action ? 'action' : 'transition', ent, id, old, row, { transition: t.id, label: t.label, from: cur, to: action ? cur : t.to, input });
     const after = this.store.get(ent.id, id);
-    this.runActions(u, ent, after, t.effects || [], { old, input });
+    this.runActions(u, ent, after!, t.effects || [], { old, input });
     this.runAutomations(u, ent, this.store.get(ent.id, id), `transition:${t.id}`, old, { input });
     if (!action && cur !== t.to) this.runAutomations(u, ent, this.store.get(ent.id, id), `enter:${t.to}`, old, { input });
     this.runAutomations(u, ent, this.store.get(ent.id, id), 'update', old);
     this.touchParents(u, ent, this.store.get(ent.id, id), old);
-    return { record: this.view(u, ent.id, this.store.get(ent.id, id)), warnings };
+    return { record: this.view(u, ent.id, this.store.get(ent.id, id)!), warnings };
   }
 
   // ---------- automations ----------
-  runAutomations(u, ent, row, event, old, extra = {}) {
+  runAutomations(u: User, ent: Entity, row: Row | null, event: string, old: Row | null, extra: Vars = {}): void {
     if (!row) return;
     if (this.depth > 20) throw new StudioError('cycle', `Automation loop on ${ent.id} (${event})`);
     for (const a of ent.automations) {
@@ -512,23 +558,24 @@ export class App {
       try { this.runActions(u, ent, this.store.get(ent.id, cur.id) || cur, a.do, vars, a); } finally { this.depth--; }
     }
   }
-  runActions(u, ent, row, actions, vars, auto) {
+  runActions(u: User, ent: Entity, row: Row, actions: Effect[] | undefined, vars: Vars, auto?: Automation): void {
     const sys = { id: 'system', name: auto ? `Automation: ${auto.label || auto.id}` : 'System', role: '__system' };
     for (const act of actions || []) {
       const cur = this.store.get(ent.id, row.id) || row;
       const v = { user: u, ...vars };
       if (act.set) {
-        const patch = {};
+        const patch: Record<string, unknown> = {};
         for (const [k, e] of Object.entries(act.set)) patch[k] = this.eval(e, ent, cur, v);
         const changed = Object.entries(patch).some(([k, val]) => JSON.stringify(this.coerce(ent.fieldMap[k], val)) !== JSON.stringify(cur[k] ?? null));
         if (changed) this.update(sys, ent.id, cur.id, patch, { system: true });
       }
       if (act.create) {
         const ce = this.entity(act.create.entity);
-        const vals = {};
-        for (const [k, e] of Object.entries(act.create.values || {})) vals[k] = this.eval(e, ent, cur, v);
+        const vals: Record<string, unknown> = {};
+        const mk = act.create;
+        for (const [k, e] of Object.entries(mk.values || {})) vals[k] = this.eval(e, ent, cur, v);
         if (act.create.unless_exists) {
-          const exists = this.store.all(ce.id).some((r) => this.test(act.create.unless_exists, ce, r, { ...v, parent: cur, _parentEnt: ent }));
+          const exists = this.store.all(ce.id).some((r) => this.test(mk.unless_exists, ce, r, { ...v, parent: cur, _parentEnt: ent }));
           if (exists) continue;
         }
         this.create(sys, ce.id, vals, { system: true });
@@ -536,18 +583,18 @@ export class App {
       if (act.update_related) {
         const pth = act.update_related.path.split('.');
         let target = this.resolve(ent, cur, pth, {});
-        if (typeof target === 'string') { const lf = ent.fieldMap[pth[0]]; if (pth.length === 1 && lf?.type === 'ref') target = this.store.get(lf.ref, target); }
+        if (typeof target === 'string') { const lf = ent.fieldMap[pth[0]]; if (pth.length === 1 && lf?.type === 'ref') target = this.store.get(lf.ref!, target); }
         const list = Array.isArray(target) ? target : target ? [target] : [];
         for (const t of list) {
           const te = this.entity(t._e);
-          const patch = {};
+          const patch: Record<string, unknown> = {};
           for (const [k, e] of Object.entries(act.update_related.set)) patch[k] = this.eval(e, te, t, { ...v, parent: cur, _parentEnt: ent });
           this.update(sys, te.id, t.id, patch, { system: true });
         }
       }
       if (act.transition) {
-        const t = ent.workflow.transitionMap[act.transition];
-        if (t && (!t.from || t.from.includes(cur[ent.workflow.field]))) this.transition(sys, ent.id, cur.id, act.transition, {}, { system: true });
+        const t = ent.workflow!.transitionMap[act.transition];
+        if (t && (!t.from || t.from.includes(cur[ent.workflow!.field] as string))) this.transition(sys, ent.id, cur.id, act.transition, {}, { system: true });
       }
       if (act.notify) {
         const n = act.notify;
@@ -560,7 +607,7 @@ export class App {
     }
   }
   // Daily scheduler: runs `on: daily` automations against every record.
-  runDaily() {
+  runDaily(): { fired: number; notifications: number } {
     const sys = { id: 'system', name: 'Daily run', role: '__system' };
     let fired = 0; const before = this.notifications.length;
     for (const ent of this.spec.entities) {
@@ -573,38 +620,38 @@ export class App {
           const key = `_auto_${a.id}`;
           if (a.once !== false && cur[key]) continue; // daily automations fire once per record unless once:false
           if (a.once !== false) this.store.update(ent.id, cur.id, { ...cur, [key]: this.today() });
-          this.runActions(sys, ent, this.store.get(ent.id, cur.id), a.do, { user: sys }, a); fired++;
+          this.runActions(sys, ent, this.store.get(ent.id, cur.id)!, a.do, { user: sys }, a); fired++;
         }
       }
     }
     return { fired, notifications: this.notifications.length - before };
   }
-  inbox(u) {
-    u = this.user(u);
+  inbox(who: UserRef): Notification[] {
+    const u = this.user(who);
     return this.notifications.filter((n) => !n.done && (n.to_role === u.role || n.to_user === u.id || (n.to_role === '*')) && safe(() => this.can(u, 'read', n.entity, this.store.get(n.entity, n.record)), false)).reverse();
   }
 
-  log(u, op, ent, id, before, after, extra = {}) {
-    const changes = {};
+  log(u: User, op: string, ent: Entity, id: string, before: Row | null, after: Row | null, extra: Record<string, unknown> = {}): void {
+    const changes: Record<string, [unknown, unknown]> = {};
     if (before && after) for (const k of Object.keys({ ...before, ...after })) if (!k.startsWith('_') && !['updated_at', 'updated_by'].includes(k) && JSON.stringify(before[k]) !== JSON.stringify(after[k])) changes[k] = [before[k] ?? null, after[k] ?? null];
     this.audit.push({ at: this.now(), user: u.id, user_name: u.name, op, entity: ent.id, id, changes, ...extra });
     if (this.audit.length > 5000) this.audit.splice(0, 1000);
   }
 
   // ---------- dashboards ----------
-  dashboards(u) { u = this.user(u); return this.spec.dashboards.filter((d) => !d.roles || d.roles.includes(u.role)).map((d) => ({ id: d.id, label: d.label })); }
-  dashboard(u, id) {
-    u = this.user(u);
+  dashboards(who: UserRef): { id: string; label: string }[] { const u = this.user(who); return this.spec.dashboards.filter((d) => !d.roles || d.roles.includes(u.role)).map((d) => ({ id: d.id, label: d.label })); }
+  dashboard(who: UserRef, id: string) {
+    const u = this.user(who);
     const d = this.spec.dashboards.find((x) => x.id === id);
     if (!d) throw new StudioError('not_found', `Dashboard ${id} not found`);
     if (d.roles && !d.roles.includes(u.role)) throw new StudioError('forbidden', `${u.name} cannot open ${d.label}`);
-    return { id: d.id, label: d.label, widgets: d.widgets.filter((w) => !w.roles || w.roles.includes(u.role)).map((w) => { try { return this.widget(u, w); } catch (e) { return { ...pick(w, ['id', 'type', 'label']), error: e.message }; } }) };
+    return { id: d.id, label: d.label, widgets: d.widgets.filter((w) => !w.roles || w.roles.includes(u.role)).map((w) => { try { return this.widget(u, w); } catch (e) { return { ...pick(w, ['id', 'type', 'label']), error: e instanceof Error ? e.message : String(e) }; } }) };
   }
-  widget(u, w) {
+  widget(u: User, w: Widget): WidgetView {
     const ent = this.entity(w.entity);
     if (!this.can(u, 'read', ent)) return { ...pick(w, ['id', 'type', 'label']), hidden: true };
     const rows = w.type === 'schedule' ? [] : this.rows(u, ent.id, { where: w.where });
-    const agg = (rs) => evaluate(w.value || 'count(rows)', { ...this.ctx(ent, null, { user: u, rows: rs }), get: (p) => (p[0] === 'rows' ? rs : this.resolve(ent, null, p, { user: u, rows: rs })), scope: (r) => this.ctx(this.entity(r._e), r, { user: u }) });
+    const agg = (rs: Row[]) => evaluate(w.value || 'count(rows)', { ...this.ctx(ent, null, { user: u, rows: rs }), get: (p: string[]) => (p[0] === 'rows' ? rs : this.resolve(ent, null, p, { user: u, rows: rs })), scope: (r: unknown) => this.ctx(this.entity((r as Row)._e!), r as Row, { user: u }) });
     const base = { id: w.id, type: w.type, label: w.label, format: w.format, entity: ent.id, help: w.help };
     if (w.type === 'metric') {
       const v = agg(rows);
@@ -612,20 +659,20 @@ export class App {
       return { ...base, value: v, tone, count: rows.length };
     }
     if (w.type === 'bar' || w.type === 'trend') {
-      const groups = new Map();
+      const groups = new Map<unknown, Row[]>();
       for (const r of rows) {
         let k = safe(() => this.eval(w.group, ent, r, { user: u }));
-        if (k && typeof k === 'object') k = this.title(this.entity(k._e), k);
-        const f = typeof w.group === 'string' && ent.fieldMap[w.group];
-        if (f?.type === 'ref' && k) k = this.title(this.entity(f.ref), this.store.get(f.ref, k));
-        if (f?.type === 'enum') k = f.options.find((o) => o.id === k)?.label || k;
-        if (ent.workflow && w.group === ent.workflow.field) k = ent.workflow.stateMap[k]?.label || k;
+        if (k && typeof k === 'object') k = this.title(this.entity((k as Row)._e!), k as Row);
+        const f = typeof w.group === 'string' ? ent.fieldMap[w.group] : undefined;
+        if (f?.type === 'ref' && k) k = this.title(this.entity(f.ref!), this.store.get(f.ref!, k));
+        if (f?.type === 'enum') k = f.options!.find((o) => o.id === k)?.label || k;
+        if (ent.workflow && w.group === ent.workflow.field) k = ent.workflow.stateMap[k as string]?.label || k;
         k = k ?? '(none)';
-        if (!groups.has(k)) groups.set(k, []); groups.get(k).push(r);
+        if (!groups.has(k)) groups.set(k, []); groups.get(k)!.push(r);
       }
       let out = [...groups.entries()].map(([k, rs]) => ({ key: String(k), value: agg(rs), count: rs.length }));
       if (w.type === 'trend') out.sort((a, b) => (a.key < b.key ? -1 : 1));
-      else out.sort((a, b) => (w.sort === 'key' ? (a.key < b.key ? -1 : 1) : (b.value ?? 0) - (a.value ?? 0)));
+      else out.sort((a, b) => (w.sort === 'key' ? (a.key < b.key ? -1 : 1) : ((b.value as number) ?? 0) - ((a.value as number) ?? 0)));
       if (w.limit) out = w.type === 'trend' ? out.slice(-w.limit) : out.slice(0, w.limit);
       return { ...base, groups: out, target: w.target ?? null };
     }
@@ -635,10 +682,10 @@ export class App {
       if (w.limit) rs = rs.slice(0, w.limit);
       const hidden = this.hiddenFields(u, ent);
       const columns = (w.columns || ent.list?.columns || []).filter((c) => !hidden.has(c));
-      return { ...base, total, columns, rows: rs.map((r) => ({ ...this.view(u, ent.id, r), _actions: (w.actions || []).map((a) => this.transitionsFor(u, ent, r).find((t) => t.id === a)).filter(Boolean) })) };
+      return { ...base, total, columns, rows: rs.map((r) => ({ ...this.view(u, ent.id, r), _actions: (w.actions || []).map((a) => this.transitionsFor(u, ent, r).find((t) => t.id === a)).filter((t): t is TransitionView => !!t) })) };
     }
     if (w.type === 'schedule') {
-      const day = w.day ? this.eval(w.day, ent, null, { user: u }) : this.today();
+      const day = (w.day ? this.eval(w.day, ent, null, { user: u }) : this.today()) as string;
       return { ...base, schedule: this.schedule(u, ent.id, day, { where: w.where, onlyUsedLanes: !!w.only_used_lanes }) };
     }
     throw new StudioError('invalid', `Unknown widget type ${w.type}`);
@@ -646,20 +693,20 @@ export class App {
 
   // ---------- schedule (day grid by lane, e.g. appointments by chair) ----------
   // entity.schedule: { date, start, end, lane, hours: ['07:00','18:00'], lane_order, tone_by }
-  schedule(u, entId, day, { where, onlyUsedLanes = false } = {}) {
-    u = this.user(u); const ent = this.entity(entId); const sc = ent.schedule;
+  schedule(who: UserRef, entId: string, day: string, { where, onlyUsedLanes = false }: { where?: string; onlyUsedLanes?: boolean } = {}): ScheduleView {
+    const u = this.user(who); const ent = this.entity(entId); const sc = ent.schedule;
     if (!sc) throw new StudioError('invalid', `${ent.plural} have no schedule`);
     day = day || this.today();
     const rows = this.rows(u, ent.id, { where: `${sc.date} == '${day}'` + (where ? ` and (${where})` : ''), sort: sc.start });
-    const laneF = ent.fieldMap[sc.lane]; const laneEnt = laneF?.type === 'ref' ? this.entity(laneF.ref) : null;
-    let lanes = laneEnt ? this.store.all(laneEnt.id).map((r) => ({ id: r.id, title: this.title(laneEnt, r), sub: laneEnt.subtitle ? safe(() => this.eval(laneEnt.subtitle, laneEnt, r, { user: u })) : null, row: r }))
+    const laneF = ent.fieldMap[sc.lane]; const laneEnt = laneF?.type === 'ref' ? this.entity(laneF.ref!) : null;
+    let lanes: { id: string; title: string; sub?: unknown; row?: Row }[] = laneEnt ? this.store.all(laneEnt.id).map((r) => ({ id: r.id, title: this.title(laneEnt, r), sub: laneEnt.subtitle ? safe(() => this.eval(laneEnt.subtitle, laneEnt, r, { user: u })) : null, row: r }))
       : (laneF?.options || []).map((o) => ({ id: o.id, title: o.label }));
-    if (sc.lane_order && laneEnt) lanes.sort((a, b) => (safe(() => this.eval(sc.lane_order, laneEnt, a.row, {})) ?? 0) - (safe(() => this.eval(sc.lane_order, laneEnt, b.row, {})) ?? 0));
+    if (sc.lane_order && laneEnt) lanes.sort((a, b) => ((safe(() => this.eval(sc.lane_order, laneEnt, a.row!, {})) as number) ?? 0) - ((safe(() => this.eval(sc.lane_order, laneEnt, b.row!, {})) as number) ?? 0));
     const toneF = sc.tone_by ? ent.fieldMap[sc.tone_by] : null;
     const items = rows.map((r) => {
       const v = this.view(u, ent.id, r);
-      const st = ent.workflow?.stateMap[r[ent.workflow.field]];
-      const opt = toneF?.options?.find((o) => o.id === r[sc.tone_by]);
+      const st = ent.workflow?.stateMap[r[ent.workflow.field] as string];
+      const opt = toneF?.options?.find((o) => o.id === r[sc.tone_by!]);
       return { id: r.id, lane: r[sc.lane] ?? null, start: this.fieldValue(ent, r, sc.start), end: this.fieldValue(ent, r, sc.end), title: v._title, subtitle: v._subtitle, state: st ? { id: st.id, label: st.label, tone: st.tone || 'neutral' } : null, kind: opt ? { id: opt.id, label: opt.label, color: opt.color || null } : null, alerts: v._alerts };
     }).filter((i) => i.start);
     if (onlyUsedLanes) { const used = new Set(items.map((i) => i.lane)); lanes = lanes.filter((l) => used.has(l.id)); }
@@ -668,8 +715,8 @@ export class App {
   }
 
   // ---------- documents ----------
-  document(u, docId, recordId) {
-    u = this.user(u);
+  document(who: UserRef, docId: string, recordId: string): { id: string; label: string; title: string; html: string } {
+    const u = this.user(who);
     const d = this.spec.documents.find((x) => x.id === docId);
     if (!d) throw new StudioError('not_found', `Document ${docId} not found`);
     if (d.roles && !d.roles.includes(u.role)) throw new StudioError('forbidden', `${u.name} cannot generate ${d.label}`);
@@ -682,16 +729,16 @@ export class App {
   }
 
   // ---------- meta for UI ----------
-  describeFor(u) {
-    u = this.user(u);
+  describeFor(who: UserRef) {
+    const u = this.user(who);
     const nav = this.spec.entities.filter((e) => !e.hidden && (!e.nav_roles || e.nav_roles.includes(u.role)) && this.can(u, 'read', e)).map((e) => ({ id: e.id, label: e.plural, group: e.group || null, canCreate: this.can(u, 'create', e) }));
     return { app: this.spec.app, user: u, role: this.role(u), nav, dashboards: this.dashboards(u), users: this.spec.users.map((x) => ({ id: x.id, name: x.name, role: x.role, roleLabel: this.spec.roleMap[x.role]?.label || x.role })), imports: this.spec.imports.filter((i) => !i.roles || i.roles.includes(u.role)).map((i) => ({ id: i.id, label: i.label, entity: i.entity })) };
   }
-  schemaFor(u, entId) {
-    u = this.user(u); const ent = this.entity(entId); const hidden = this.hiddenFields(u, ent);
+  schemaFor(who: UserRef, entId: string) {
+    const u = this.user(who); const ent = this.entity(entId); const hidden = this.hiddenFields(u, ent);
     return {
       id: ent.id, label: ent.label, plural: ent.plural,
-      fields: ent.fields.filter((f) => !hidden.has(f.id)).map((f) => ({ ...pick(f, ['id', 'label', 'type', 'ref', 'options', 'required', 'help', 'section', 'formula', 'multiline']), required: f.required === true, computed: !!f.formula })),
+      fields: ent.fields.filter((f) => !hidden.has(f.id)).map((f) => ({ ...pick(f, ['id', 'label', 'type', 'ref', 'options', 'required', 'help', 'section', 'formula', 'multiline']), id: f.id, label: f.label, type: f.type, required: f.required === true, computed: !!f.formula })),
       workflow: ent.workflow ? { field: ent.workflow.field, states: ent.workflow.states } : null,
       list: { columns: (ent.list?.columns || ent.fields.slice(0, 5).map((f) => f.id)).filter((c) => !hidden.has(c)), filters: ent.list?.filters || [] },
       canCreate: this.can(u, 'create', ent),
@@ -700,5 +747,5 @@ export class App {
   }
 }
 
-function safe(fn, fallback = null) { try { return fn(); } catch { return fallback; } }
-function pick(o, ks) { const r = {}; for (const k of ks) if (o[k] !== undefined) r[k] = o[k]; return r; }
+function safe<T, F = null>(fn: () => T, fallback: F = null as F): T | F { try { return fn(); } catch { return fallback; } }
+function pick<T extends object, K extends keyof T>(o: T, ks: K[]): Partial<Pick<T, K>> { const r: Partial<Pick<T, K>> = {}; for (const k of ks) if (o[k] !== undefined) r[k] = o[k]; return r; }

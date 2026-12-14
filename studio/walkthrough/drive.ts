@@ -1,6 +1,8 @@
-import { chromium } from '/tmp/shots/node_modules/playwright/index.mjs';
-import fs from 'fs';
-const T = JSON.parse(fs.readFileSync('/tmp/tour/timing.json'));
+import { chromium } from 'playwright';
+import fs from 'node:fs';
+import type { Frame, FrameLocator } from 'playwright';
+import type { Segment } from './stage.ts';
+const T: Segment[] = JSON.parse(fs.readFileSync('/tmp/tour/timing.json', 'utf8'));
 const seg = Object.fromEntries(T.map(s => [s.id, s]));
 fs.rmSync('/tmp/tour/frames', { recursive: true, force: true }); fs.mkdirSync('/tmp/tour/frames');
 const b = await chromium.launch();
@@ -9,33 +11,33 @@ p.on('pageerror', e => console.log('ERR', e.message));
 await p.goto('file:///tmp/tour/stage.html'); await p.waitForTimeout(1500);
 const f = p.frameLocator('#f');
 const cdp = await p.context().newCDPSession(p);
-const frames = [];
+const frames: number[] = [];
 cdp.on('Page.screencastFrame', async ({ data, metadata, sessionId }) => {
   const n = frames.length; fs.writeFileSync(`/tmp/tour/frames/${String(n).padStart(5, '0')}.jpg`, Buffer.from(data, 'base64'));
-  frames.push(metadata.timestamp); cdp.send('Page.screencastFrameAck', { sessionId }).catch(() => {});
+  frames.push(metadata.timestamp!); cdp.send('Page.screencastFrameAck', { sessionId }).catch(() => {});
 });
-const sleep = (ms) => p.waitForTimeout(ms);
-const starts = {};
-let t0;
+const sleep = (ms: number) => p.waitForTimeout(ms);
+const starts: Record<string, number> = {};
+let t0 = 0;
 // sentences split proportional
-function sents(text, dur) {
-  const ss = text.match(/[^.?!]+[.?!]+/g).map(s => s.trim());
+function sents(text: string, dur: number): [string, number][] {
+  const ss = text.match(/[^.?!]+[.?!]+/g)!.map(s => s.trim());
   const total = ss.reduce((a, s) => a + s.length, 0);
-  return ss.map(s => [s, Math.round((dur - 0.45) * 1000 * s.length / total)]);
+  return ss.map((s): [string, number] => [s, Math.round((dur - 0.45) * 1000 * s.length / total)]);
 }
-async function begin(id) {
+async function begin(id: string): Promise<number> {
   starts[id] = (Date.now() - t0) / 1000;
   const s = seg[id];
   await p.evaluate((x) => window.caption(x), sents(s.text, s.dur));
   return Date.now() + s.dur * 1000;
 }
-async function until(end) { const w = end - Date.now(); if (w > 0) await sleep(w); }
-async function tap(sel) {
+async function until(end: number) { const w = end - Date.now(); if (w > 0) await sleep(w); }
+async function tap(sel: string) {
   const loc = f.locator(sel).first();
   const bb = await loc.boundingBox();
   if (bb) await p.evaluate(([x, y]) => window.tapAt(x, y), [bb.x + bb.width / 2, bb.y + bb.height / 2]);
   await sleep(180);
-  await loc.evaluate(el => el.click());
+  await loc.evaluate(el => (el as HTMLElement).click());
 }
 await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 92, everyNthFrame: 1 });
 t0 = Date.now();
@@ -44,14 +46,14 @@ await p.evaluate(() => window.card(`<div class="logo"><i></i>Studio</div><h1>An 
 let end = await begin('intro'); await until(end);
 // WHO
 await p.evaluate(() => window.card(`<div class="logo"><i></i>Studio</div><h1>Who pays</h1><p>Miami businesses that outgrew spreadsheets.</p><div class="pill" id="pl"><span>Clinics</span><span>Distributors</span><span>Law firms</span><span>Contractors</span></div><h1 style="margin-top:44px">Setup fee<br><span>+ monthly retainer</span></h1><p>Upkeep and changes included</p>`, '#00a05a'));
-await sleep(300); await p.evaluate(() => document.getElementById('pl').classList.add('show'));
+await sleep(300); await p.evaluate(() => document.getElementById('pl')!.classList.add('show'));
 end = await begin('who'); await until(end);
 // TALK
 await p.evaluate(() => window.setStep('talk'));
 await tap('.tb button[data-tab="talk"]');
 await p.evaluate(() => window.hideCard());
 end = await begin('talk');
-for (let i = 0; i < 8; i++) { await sleep(1150); await f.locator('#orbw').evaluate(el => el.click()); }
+for (let i = 0; i < 8; i++) { await sleep(1150); await f.locator('#orbw').evaluate(el => (el as HTMLElement).click()); }
 await until(end);
 // BLUEPRINT
 await p.evaluate(() => window.setStep('plan'));
