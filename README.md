@@ -18,6 +18,7 @@ Run all tests and builds from the root with `npm test` (Node 22, Go; about four 
 | [batchmark/](batchmark/) | Turns a handmade soap or skincare recipe into an FDA-compliant label. One question per screen. | Typecheck | `node batchmark/build.ts` → publish `batchmark/dist/index.html` |
 | [guilty-party/](guilty-party/) | Murder mystery party written around your own guests, checked so exactly one can be the killer. See its README. | `npx tsc -p guilty-party`, `node --test guilty-party/test/*.test.ts` | `node guilty-party/build.ts` → publish `guilty-party/dist/index.html` |
 | [owed/](owed/) | Flight delay compensation checker (EU, UK, Canada, US) with the claim letter and search pages for airlines and routes. See its README. | `npx tsc -p owed`, `node --test owed/test/*.test.ts` | `node owed/build.ts` → publish `owed/dist/site/` |
+| [squire-labs/](squire-labs/) | One-page site for Squire Labs, the studio behind these products. | `npx tsc -p squire-labs`, `node --test squire-labs/test/*.test.ts` | `node squire-labs/build.ts` → publish `squire-labs/dist/` |
 | [shared/](shared/) | Code used by more than one product. | | |
 
 Built output (`dist/`, `demo/out/`), videos and review screenshots stay out of git. Publish demos from the build folders above.
