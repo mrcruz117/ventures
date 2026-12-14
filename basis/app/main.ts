@@ -6,7 +6,7 @@ import * as PK from './packet.ts';
 import type { PacketCtx } from './packet.ts';
 import { loadScript } from '../../shared/dom.ts';
 import { loadJsPDF } from '../../shared/jspdf-cdn.ts';
-import { errorCode } from '../../shared/claude.ts';
+import { errorCode, saveFile } from '../../shared/claude.ts';
 
 declare const SAMPLE_TEXT: string;
 
@@ -340,11 +340,9 @@ async function makePdf(b: HTMLButtonElement): Promise<void>{
   const st=byId('pdfSt');if(!st)return;b.disabled=true;st.textContent='Making your PDF…';
   try{
     const doc=PK.pdf(await loadJsPDF(),ctx(calc().c));
-    const dl=window.claude?await window.claude.use('downloads'):null;
-    if(!dl){st.textContent='Saving files needs the Claude app. Open this page in Claude to save the PDF.';return}
     const name=`IRS-reply-${S.notice?.year||2024}${S.name?'-'+S.name.replace(/[^A-Za-z]+/g,'-'):''}.pdf`;
-    await dl.save({filename:name,data:doc.output('arraybuffer')});
-    st.textContent='Saved. Print it, sign it, and send it with your papers.';
+    const how=await saveFile(name,doc.output('blob'));
+    st.textContent=how==='saved'?'Saved. Print it, sign it, and send it with your papers.':'Downloaded. Print it, sign it, and send it with your papers.';
   }catch(e){st.textContent=errorCode(e)==='declined'?'Not saved.':'Couldn’t save the PDF. Try again.'}
   finally{b.disabled=false}
 }
