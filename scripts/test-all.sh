@@ -18,6 +18,7 @@ node --test scout/test/*.test.ts
 node scout/demo/build.ts
 step "loadsheet: engine tests + independent Go oracle + build"
 node loadsheet/src/test/test.ts
+node --test loadsheet/src/test/download.test.ts
 (cd loadsheet/oracle && go run . ../src/test/cases.json)
 node loadsheet/build.ts
 step "basis: tests + build"
