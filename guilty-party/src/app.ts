@@ -4,6 +4,7 @@ import { mysteryPortrait, portrait } from './portrait.ts';
 import { ART, CARDS, GLASS, HERO } from './art.ts';
 import { Live, type ClassicState, type HostState, type QuickState } from './live.ts';
 import { buzz, isMuted, play, toggleMute, unlock } from './sound.ts';
+import { here, linkBase } from './links.ts';
 
 type Mode = 'classic' | 'quick';
 type View = 'home' | 'mode' | 'theme' | 'guests' | 'build' | 'party';
@@ -19,7 +20,6 @@ interface Host {
   hs: HostState | null;
 }
 
-const BASE = 'https://claude.ai/artifact/LNuo9tcgefPSiYqBE49pwF';
 const SAMPLE = ['Maya', 'Jordan', 'Priya', 'Sam', 'Theo', 'Alex', 'Rosa', 'Kenji'];
 const KEY = 'gp3';
 const CSTEPS = ['Doors open', 'Round 1 · The body', 'Round 2 · Evidence', 'Round 3 · Secrets', 'Accuse', 'Reveal'] as const;
@@ -511,8 +511,8 @@ function invite(i: number): void {
   if (!g || !st.theme) return;
   const T = THEMES[st.theme];
   const msg = st.mode === 'quick'
-    ? `${nm(g, i)}, we're playing Poisoned Punch ${T.at}. Your secret role (don't show anyone): ${BASE}#${code(i)}`
-    : `${nm(g, i)}, you're invited to ${T.name}, a murder mystery party. You're ${title(g, i)}. Your secret card (don't show anyone): ${BASE}#${code(i)}`;
+    ? `${nm(g, i)}, we're playing Poisoned Punch ${T.at}. Your secret role (don't show anyone): ${linkBase(here())}#${code(i)}`
+    : `${nm(g, i)}, you're invited to ${T.name}, a murder mystery party. You're ${title(g, i)}. Your secret card (don't show anyone): ${linkBase(here())}#${code(i)}`;
   const done = (): void => { toast = i; render(); setTimeout(() => { if (toast === i) { toast = null; render(); } }, 2500); };
   const fail = (): void => { linkText = msg; render(); };
   try { navigator.clipboard.writeText(msg).then(done, fail); } catch { fail(); }
