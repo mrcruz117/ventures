@@ -12,5 +12,4 @@ __pycache__/
 .env
 .env.*
 qa-fix-*/
-owed/index.html
 *.tgz

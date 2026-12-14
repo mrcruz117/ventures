@@ -2,7 +2,7 @@
 
 Monorepo for every product we build. One folder per product, each with its source, tests and build.
 Read [ENGINEERING.md](ENGINEERING.md) first: strict TypeScript, Go for services, Vite + React + TanStack Router/Query for app UIs.
-Run all tests and builds from the root with `npm test` (Node 22, Python 3; about four minutes, most of it the Deckwright sweep).
+Run all tests and builds from the root with `npm test` (Node 22, Go; about four minutes, most of it the Deckwright sweep).
 
 ## Products
 
@@ -15,9 +15,9 @@ Run all tests and builds from the root with `npm test` (Node 22, Python 3; about
 | [basis/](basis/) | Answers an IRS CP2000 underreported-income notice line by line and builds the response packet. | `node --test basis/tests/*.test.ts` | `node basis/build.ts` → publish `basis/dist/` |
 | [studio/](studio/) | The AI dev shop: `intake/` runs the client interview into a spec, `engine/` turns a spec into a working business system, `clients/` holds three sample clients end to end, `businesses/` raw interviews for the next ones. | `node studio/tools/test.ts studio/clients/<client>` | `node studio/ui/build.ts studio/clients/<client> studio/dist/<client>/index.html`; intake page: `node studio/intake/app/build.ts` |
 | [claimback/](claimback/) | Finds Amazon FBA units Amazon lost, damaged or refunded without a return, and writes each claim. Phone page plus a Go billing service (Stripe). See its README. | `node --test claimback/test/*.test.ts` and `go test` in `claimback/server` | `node claimback/build.ts` → publish `claimback/dist/index.html` |
-| [batchmark/](batchmark/) | Turns a handmade soap or skincare recipe into an FDA-compliant label. Single page. | None yet | Publish `batchmark/index.html` |
-| [guilty-party/](guilty-party/) | Murder mystery party written around your own guests, checked so exactly one can be the killer. `engine.js` + `app.js` are inlined into `index.html`. | None yet | Publish `guilty-party/index.html` |
-| [owed/](owed/) | Flight delay compensation checker (EU, UK, Canada and more). | None yet | `cd owed && python3 build.py` → publish `owed/index.html` |
+| [batchmark/](batchmark/) | Turns a handmade soap or skincare recipe into an FDA-compliant label. One question per screen. | Typecheck | `node batchmark/build.ts` → publish `batchmark/dist/index.html` |
+| [guilty-party/](guilty-party/) | Murder mystery party written around your own guests, checked so exactly one can be the killer. See its README. | `npx tsc -p guilty-party`, `node --test guilty-party/test/*.test.ts` | `node guilty-party/build.ts` → publish `guilty-party/dist/index.html` |
+| [owed/](owed/) | Flight delay compensation checker (EU, UK, Canada, US) with the claim letter and search pages for airlines and routes. See its README. | `npx tsc -p owed`, `node --test owed/test/*.test.ts` | `node owed/build.ts` → publish `owed/dist/site/` |
 | [shared/](shared/) | Code used by more than one product. | | |
 
 Built output (`dist/`, `demo/out/`), videos and review screenshots stay out of git. Publish demos from the build folders above.

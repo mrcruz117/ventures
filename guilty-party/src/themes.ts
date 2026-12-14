@@ -1,7 +1,42 @@
-const THEMES = {
+export type ThemeKey = 'owl' | 'pines' | 'star';
+
+export interface Item { n: string; where: string; key: string; how: string }
+
+export interface Theme {
+  name: string;
+  short: string;
+  at: string;
+  deaths: string[];
+  blurb: string;
+  time: string;
+  victim: string;
+  victimRole: string;
+  dress: string;
+  open: string;
+  rooms: string[];
+  items: Item[];
+  cast: [string, string, string, string][];
+}
+
+export const THEMES: Record<ThemeKey, Theme> = {
   owl: {
     name: 'Last Call at the Gilded Owl',
     short: 'Gilded Owl',
+    at: 'at the Gilded Owl',
+    deaths: [
+      '{n} ordered "the usual." It was not the usual.',
+      '{n} grabbed the nearest glass during a trumpet solo. Wrong glass.',
+      '{n} raised a toast to Rex. Then joined him.',
+      '{n} said the punch had "a lovely almond finish." Correct, and also fatal.',
+      '{n} drank the punch and danced one last Charleston. Gracefully. Then not.',
+      '{n} took a sip, said "the band is flat tonight," and was never heard from again.',
+      '{n} asked the bartender for something strong. Got it.',
+      '{n} insisted on paying for the round. Paid dearly.',
+      '{n} slumped into the velvet booth. Very dramatic. Very dead.',
+      '{n} downed the punch to win a bet. Won the bet. Lost everything else.',
+      '{n} tried the punch "just to be polite." Manners are overrated.',
+      '{n} swooned. Everyone assumed it was the music. It was the punch.'
+    ],
     blurb: '1926. A jazz supper club. The owner is found dead before the last song.',
     time: '10:40 pm',
     victim: 'Rex Valentine',
@@ -34,6 +69,21 @@ const THEMES = {
   pines: {
     name: 'Snowed In at Hollow Pines',
     short: 'Hollow Pines',
+    at: 'at Hollow Pines',
+    deaths: [
+      '{n} warmed up with a mug of punch by the fire. Warmed up permanently.',
+      '{n} said "this tastes like after-ski bliss." Half right.',
+      '{n} drank the punch and went for a nap in the sauna. Long nap.',
+      '{n} chugged it to win a dare. Snowball fights are cancelled.',
+      '{n} toasted "to the blizzard!" The blizzard won.',
+      '{n} poured a second mug "for the road." There is no road.',
+      '{n} took one sip, then a very long lie-down in the snow.',
+      '{n} declared the punch "very hygge." It was very poisoned.',
+      '{n} sipped quietly in the library. The library is quieter now.',
+      '{n} mistook the punch for cocoa. Easy mistake. Final mistake.',
+      '{n} drank, sighed, and slid gently under the bearskin rug.',
+      '{n} said "I feel funny." Nobody laughed.'
+    ],
     blurb: 'A ski lodge in a blizzard. The road is gone, and so is the host.',
     time: '11:15 pm',
     victim: 'Margot Fairweather',
@@ -66,6 +116,21 @@ const THEMES = {
   star: {
     name: 'Final Night on the Starliner',
     short: 'Starliner',
+    at: 'aboard the Starliner',
+    deaths: [
+      '{n} drank the punch in zero gravity. It went everywhere. So did {n}.',
+      '{n} asked the replicator for punch. Got punch. Plus extras.',
+      '{n} toasted "to the stars!" and is now among them.',
+      '{n} sipped the punch on the observation deck. Great view. Short visit.',
+      '{n} said the punch tasted "out of this world." Soon was.',
+      '{n} drank it, floated gently, and was filed as space debris.',
+      '{n} ran a scan on the punch. Drank it before the scan finished.',
+      '{n} took a sip during the asteroid shower. Bad timing all round.',
+      '{n} said "this is the best punch in the galaxy." Last review.',
+      '{n} drank the punch and politely asked to be ejected out the airlock. Granted.',
+      '{n} hiccuped once and drifted off toward Neptune.',
+      '{n} raised a glass to the captain. Reunion soon.'
+    ],
     blurb: 'A luxury space cruise, last night before docking. The captain is dead.',
     time: '21:30 ship time',
     victim: 'Captain Orla Vance',
@@ -96,185 +161,3 @@ const THEMES = {
     ]
   }
 };
-
-function rng(seed) {
-  let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6D2B79F5) >>> 0;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-const pick = (r, a) => a[Math.floor(r() * a.length)];
-function shuffle(r, a) {
-  a = a.slice();
-  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
-  return a;
-}
-const list = a => a.length < 2 ? (a[0] || '') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
-const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
-
-function check(n, nRooms, stmts, R, hyp) {
-  const dom = Array.from({ length: n }, () => new Set(Array.from({ length: nRooms }, (_, i) => i)));
-  let access = null;
-  const why = Array(n).fill(null);
-  const cut = (p, keep, s) => {
-    for (const r of [...dom[p]]) if (!keep(r)) { dom[p].delete(r); if (r === R && !why[p]) why[p] = s; }
-  };
-  for (const s of stmts) {
-    if (s.by === hyp) continue;
-    if (s.k === 'self') cut(s.by, r => r === s.L, s);
-    else if (s.k === 'saw') { cut(s.by, r => r === s.L, s); cut(s.x, r => r === s.L, s); }
-    else if (s.k === 'only') { for (let p = 0; p < n; p++) s.S.includes(p) ? cut(p, r => r === s.L, s) : cut(p, r => r !== s.L, s); }
-    else if (s.k === 'guard') { for (let p = 0; p < n; p++) if (!s.S.includes(p)) cut(p, r => r !== R, s); }
-    else if (s.k === 'key') access = s;
-  }
-  const broken = dom.findIndex(d => d.size === 0);
-  if (broken >= 0) return { ok: false, type: 'contra', p: broken };
-  if (!dom[hyp].has(R)) return { ok: false, type: 'loc', s: why[hyp] };
-  if (access && !access.S.includes(hyp)) return { ok: false, type: 'key', s: access };
-  return { ok: true };
-}
-
-function attempt(r, theme, names) {
-  const n = names.length;
-  const T = THEMES[theme];
-  const rooms = T.rooms;
-  const R = Math.floor(r() * rooms.length);
-  const W = Math.floor(r() * T.items.length);
-  const order = shuffle(r, names.map((_, i) => i));
-  const K = order[0];
-  const inn = order.slice(1);
-  const others = shuffle(r, rooms.map((_, i) => i).filter(i => i !== R));
-  const k = Math.max(2, Math.min(4, Math.floor(inn.length / 2)));
-  const used = others.slice(0, k);
-  const loc = Array(n).fill(-1);
-  inn.forEach((p, i) => { loc[p] = used[i % k]; });
-  loc[K] = R;
-  const occ = rm => inn.filter(p => loc[p] === rm);
-  const C = pick(r, used);
-  const late = shuffle(r, inn).slice(0, 1 + Math.floor(r() * 3));
-  const isLate = p => late.includes(p);
-  const tellers = {};
-  for (const rm of used) {
-    const cand = occ(rm).filter(p => !isLate(p));
-    if (!cand.length) return null;
-    tellers[rm] = pick(r, cand);
-  }
-  const holders = [K, ...shuffle(r, inn).slice(0, 1 + Math.floor(r() * 2))];
-  const keeper = pick(r, inn);
-  const guard = pick(r, inn.filter(p => p !== keeper));
-  const decoy = pick(r, inn.filter(p => p !== guard));
-  const stmts = [];
-  for (let p = 0; p < n; p++) stmts.push({ k: 'self', by: p, L: p === K ? C : loc[p], round: 1 });
-  for (const p of inn) {
-    const mates = occ(loc[p]).filter(q => q !== p && !isLate(q));
-    if (mates.length) stmts.push({ k: 'saw', by: p, x: pick(r, mates), L: loc[p], round: 2 });
-  }
-  const cMates = occ(C).filter(q => !isLate(q));
-  stmts.push({ k: 'saw', by: K, x: pick(r, cMates.length ? cMates : occ(C)), L: C, round: 2, lie: true });
-  for (const rm of used) stmts.push({ k: 'only', by: tellers[rm], L: rm, S: occ(rm), round: 3 });
-  stmts.push({ k: 'key', by: keeper, S: holders, round: 3 });
-  if (r() < 0.6) stmts.push({ k: 'guard', by: guard, S: shuffle(r, [K, decoy]), round: 3 });
-  const counts = [1, 2, 3].map(rd => {
-    const sub = stmts.filter(s => s.round <= rd);
-    return names.map((_, h) => check(n, rooms.length, sub, R, h).ok).filter(Boolean).length;
-  });
-  const finalOk = check(n, rooms.length, stmts, R, K).ok;
-  if (!finalOk || counts[2] !== 1 || counts[0] !== n || counts[1] < 2 || counts[1] > Math.max(3, Math.ceil(n / 2))) return null;
-  return { theme, names, R, W, K, loc, C, holders, keeper, stmts, counts };
-}
-
-function build(theme, names, seed) {
-  const r = rng(seed);
-  for (let i = 0; i < 500; i++) {
-    const g = attempt(r, theme, names);
-    if (!g) continue;
-    const d = dress(g, r, seed);
-    solution(d);
-    if (!d.weak) return d;
-  }
-  return null;
-}
-
-function dress(g, r, seed) {
-  const T = THEMES[g.theme];
-  const n = g.names.length;
-  const cast = shuffle(r, T.cast).slice(0, n);
-  g.seed = seed;
-  g.cast = cast.map(c => ({ title: c[0], costume: c[1], motive: c[2], secret: c[3] }));
-  g.item = T.items[g.W];
-  g.room = T.rooms[g.R];
-  return g;
-}
-
-function nameOf(g, p, viewer) { return p === viewer ? 'me' : g.names[p]; }
-
-function say(g, s) {
-  const T = THEMES[g.theme];
-  const rm = i => T.rooms[i];
-  const N = p => g.names[p];
-  if (s.k === 'self') return `At ${T.time} I was in ${rm(s.L)}.`;
-  if (s.k === 'saw') return `I was in ${rm(s.L)} at ${T.time}, and so was ${N(s.x)}.`;
-  if (s.k === 'only') {
-    const o = s.S.filter(p => p !== s.by).map(N);
-    return o.length ? `I was in ${rm(s.L)} at ${T.time}. The only other ${o.length > 1 ? 'people' : 'person'} in there with me: ${list(o)}. Nobody else.` : `I was alone in ${rm(s.L)} at ${T.time}. Nobody else came in.`;
-  }
-  if (s.k === 'guard') return `I could see the door to ${rm(g.R)} from where I stood all evening. Only ${list(s.S.map(N))} went through it.`;
-  if (s.k === 'key') {
-    const who = s.S.map(p => nameOf(g, p, s.by));
-    return `${g.item.where} Only ${list(who)} had ${g.item.key}.`;
-  }
-  return '';
-}
-
-function guestCard(g, p) {
-  const T = THEMES[g.theme];
-  const c = g.cast[p];
-  const mine = rd => g.stmts.filter(s => s.by === p && s.round === rd).map(s => say(g, s));
-  const killer = p === g.K;
-  const rounds = [
-    { t: 'Round 1 · Introductions', lines: [`Introduce yourself as ${c.title}.`, ...mine(1).map(x => `Say: “${x}”`)] },
-    { t: 'Round 2 · Evidence', lines: mine(2).length ? mine(2).map(x => `Share this: “${x}”`) : ['Listen hard. Ask who was with whom.'] },
-    { t: 'Round 3 · Secrets come out', lines: [...mine(3).map(x => `Share this: “${x}”`), `Your motive, if anyone digs: ${c.motive}`, `Your secret. Protect it, but admit it if someone guesses: ${c.secret}`] }
-  ];
-  let brief;
-  if (killer) {
-    const teller = g.stmts.find(s => s.k === 'only' && s.L === g.C);
-    rounds[2].lines.push(`${g.names[teller.by]} will say you weren't in ${T.rooms[g.C]}. Say they must have missed you.`);
-    brief = `You killed ${T.victim}. At ${T.time} you slipped into ${g.room} and used ${g.item.n}. Everyone else tells the truth. You may lie.`;
-  } else {
-    brief = `You did not kill ${T.victim}. Tell the truth, and find out who is lying.`;
-  }
-  return { name: g.names[p], ...c, killer, brief, rounds };
-}
-
-function solution(g) {
-  const T = THEMES[g.theme];
-  const n = g.names.length;
-  const N = p => g.names[p];
-  const k = g.K;
-  const teller = g.stmts.find(s => s.k === 'only' && s.L === g.C);
-  const steps = [];
-  steps.push(`${N(k)} said they were in ${T.rooms[g.C]}. But ${N(teller.by)} was in there and named everyone present. ${N(k)} wasn't one of them. ${N(k)} lied.`);
-  const holders = g.holders.map(N);
-  steps.push(`${g.item.where} Only ${list(holders)} had ${g.item.key}, ${N(g.keeper)} said.`);
-  const cleared = [];
-  for (let p = 0; p < n; p++) {
-    if (p === k) continue;
-    const w = g.stmts.find(s => s.by !== k && s.by !== p && ((s.k === 'saw' && s.x === p) || (s.k === 'only' && s.S.includes(p))));
-    const gd = g.stmts.find(s => s.k === 'guard' && s.by !== p && !s.S.includes(p));
-    let why;
-    if (w) why = `${N(w.by)} places them in ${T.rooms[g.loc[p]]}`;
-    else if (!g.holders.includes(p)) why = `never had ${g.item.key}`;
-    else if (gd) why = `${N(gd.by)} never saw them go into ${g.room}`;
-    else why = null;
-    cleared.push({ name: N(p), why: why || 'their story holds up' });
-    if (!why) g.weak = true;
-  }
-  return { killer: N(k), title: g.cast[k].title, how: g.item.how, room: g.room, motive: g.cast[k].motive, steps, cleared };
-}
-
-if (typeof module !== 'undefined') module.exports = { THEMES, build, guestCard, solution, say };

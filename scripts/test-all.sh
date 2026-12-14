@@ -29,4 +29,14 @@ node --test claimback/test/engine.test.ts claimback/test/ui.test.ts
 node claimback/build.ts
 step "studio: sample client tests"
 for c in studio/clients/*/; do node studio/tools/test.ts "${c%/}"; done
+step "batchmark: build"
+node batchmark/build.ts
+step "guilty-party: typecheck, tests, build"
+npx tsc -p guilty-party
+node --test guilty-party/test/*.test.ts
+node guilty-party/build.ts
+step "owed: typecheck, tests, build"
+npx tsc -p owed
+node --test --no-warnings owed/test/*.test.ts
+node owed/build.ts
 printf '\nall green\n'
