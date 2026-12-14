@@ -48,6 +48,8 @@ test('refused setting is shown, and fixing it brings the plans back', { skip: !c
   await p.goto(base + '/app/sheds.html');
   await p.waitForSelector('#res .no');
   assert.ok(await p.locator('#exposure').isVisible());
+  const e = await p.locator('#err').boundingBox(), h = await p.locator('#hud').boundingBox();
+  assert.ok(e.y + e.height <= h.y, 'refusal banner clears the Build bar');
   await p.selectOption('#exposure', 'B');
   await p.waitForSelector('#res .ok');
   assert.match(await p.locator('#res').textContent(), /\d+\/\d+Code checks pass/);
