@@ -1,0 +1,1241 @@
+[
+ {
+  "slug": "fort-collins-co",
+  "name": "Fort Collins",
+  "state": "CO",
+  "stateName": "Colorado",
+  "region": "Northern Colorado",
+  "code": "2024 IRC",
+  "permit": {
+   "need": "yes",
+   "text": "Yes for a deck attached to the house, more than 30 in. above grade, over 200 sq ft, or serving the front door. Replacing joists, posts, beams, stairs or guards also needs one.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 30,
+   "src": "h",
+   "text": "Piers for a deck attached to the house at least 30 in. below grade. Freestanding decks 12 in."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the guide. Its tables use a 40 psf live load."
+  },
+  "guard": {
+   "in": 36,
+   "src": "irc"
+  },
+  "fit": "with",
+  "fitText": "Mostly. Fort Collins asks for a site plan, a framing plan, a side view and connection details, all of which the set has. Multi-story decks, hot tubs, beams hung on hangers and some other cases need stamped plans, which we don't make.",
+  "asks": [
+   [
+    "Site plan with distances to property lines",
+    "set",
+    "A0"
+   ],
+   [
+    "Floor plan with piers, posts, beams, joists, ledger, stairs, guards",
+    "set",
+    "S1, S2"
+   ],
+   [
+    "Side view with pier depth and guard height",
+    "set",
+    "A2, S3"
+   ],
+   [
+    "Lateral, ledger, joist, beam and post connection details",
+    "set",
+    "D1, D2"
+   ],
+   [
+    "Information sheet (page 5)",
+    "you",
+    "City form"
+   ],
+   [
+    "Photo of where the deck will go",
+    "you",
+    "Your photo"
+   ]
+  ],
+  "notes": [
+   "Plans are submitted as PDFs."
+  ],
+  "apply": {
+   "t": "Fort Collins residential deck guide",
+   "url": "https://www.fortcollins.gov/files/sharedassets/city/v/1/planning-development-amp-transportation/permitting/residential-deck-guide.pdf"
+  },
+  "sources": {
+   "h": [
+    "City of Fort Collins Residential Deck Guide (rev. 6.24.2026)",
+    "https://www.fortcollins.gov/files/sharedassets/city/v/1/planning-development-amp-transportation/permitting/residential-deck-guide.pdf"
+   ]
+  }
+ },
+ {
+  "slug": "larimer-county-co",
+  "name": "Larimer County",
+  "state": "CO",
+  "stateName": "Colorado",
+  "region": "Northern Colorado",
+  "code": "2021 IRC",
+  "permit": {
+   "need": "yes",
+   "text": "Yes if the deck is more than 30 in. above grade or serves as the main entry or exit. Otherwise no permit.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 30,
+   "src": "h",
+   "text": "Footings for an attached deck at least 30 in. below grade."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Varies by elevation; the county publishes span tables from 40 psf (5,500 ft or less) upward."
+  },
+  "guard": {
+   "in": 36,
+   "src": "h"
+  },
+  "fit": "with",
+  "fitText": "Mostly. The county asks for plan view, cross sections and elevations showing footings, posts, beams, joists, ledger and connections, which the set draws. Multi-span decks, sites above 8,000 ft, and some locations need an engineer's stamp, which we don't make.",
+  "asks": [
+   [
+    "Plans to scale: plan view, sections, elevations, 2 sets",
+    "set",
+    "S1, S3, A2"
+   ],
+   [
+    "Footings, posts, beams, joists, ledger, connections",
+    "set",
+    "S1, S2, D1"
+   ],
+   [
+    "Site plan, 3 copies",
+    "set",
+    "A0"
+   ],
+   [
+    "Residential Building Permit Application",
+    "you",
+    "County form"
+   ]
+  ],
+  "notes": [
+   "Covers unincorporated Larimer County. Decks must also meet the Land Use Code setbacks."
+  ],
+  "apply": {
+   "t": "Larimer County deck information",
+   "url": "https://www.larimer.gov/sites/default/files/uploads/2022/decks.pdf"
+  },
+  "sources": {
+   "h": [
+    "Larimer County Residential Deck Information",
+    "https://www.larimer.gov/sites/default/files/uploads/2022/decks.pdf"
+   ]
+  }
+ },
+ {
+  "slug": "boulder-co",
+  "name": "Boulder",
+  "state": "CO",
+  "stateName": "Colorado",
+  "region": "Boulder County",
+  "code": "Not stated on the guide page",
+  "permit": {
+   "need": "yes",
+   "text": "Yes. The city lists what to submit for attached and freestanding uncovered decks. Exemptions are not listed on the page.",
+   "src": "h"
+  },
+  "frost": {
+   "in": null,
+   "src": null,
+   "text": "Not published on the guide page. The footing plan must show depth."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published on the guide page."
+  },
+  "guard": {
+   "in": 36,
+   "src": "irc"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Boulder asks for a site plan, elevations, framing plan, ledger, stair, guard and footing details. The set has each. Every sheet needs a scale bar and a 3 in. square for the city's stamp.",
+  "asks": [
+   [
+    "Site plan with setbacks and easements",
+    "set",
+    "A0"
+   ],
+   [
+    "Building elevations with deck and guard heights",
+    "set",
+    "A2"
+   ],
+   [
+    "Framing plan: species, grade, sizes, spans, connectors",
+    "set",
+    "S1, D2"
+   ],
+   [
+    "Ledger attachment and flashing details",
+    "set",
+    "D1"
+   ],
+   [
+    "Stair, landing, guard and handrail details",
+    "set",
+    "D1"
+   ],
+   [
+    "Footing plan: location, diameter, depth",
+    "set",
+    "S2"
+   ],
+   [
+    "Survey stamped by a Colorado land surveyor",
+    "you",
+    "From a surveyor"
+   ],
+   [
+    "Scope of Work and stormwater fee forms",
+    "you",
+    "City forms"
+   ]
+  ],
+  "notes": [
+   "Historic, floodplain, wetland or wildfire-zone lots may need more approvals."
+  ],
+  "apply": {
+   "t": "Boulder residential deck requirements guide",
+   "url": "https://bouldercolorado.gov/residential-deck-requirements-guide"
+  },
+  "sources": {
+   "h": [
+    "City of Boulder Residential Deck Requirements Guide",
+    "https://bouldercolorado.gov/residential-deck-requirements-guide"
+   ]
+  }
+ },
+ {
+  "slug": "glenwood-springs-co",
+  "name": "Glenwood Springs",
+  "state": "CO",
+  "stateName": "Colorado",
+  "region": "Western Slope",
+  "code": "2021 IRC",
+  "permit": {
+   "need": "yes",
+   "text": "Yes if the deck is over 200 sq ft, more than 30 in. above grade, attached to the house, or serves a required exit door.",
+   "src": "h"
+  },
+  "frost": {
+   "in": null,
+   "src": null,
+   "text": "Not published in the guide."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "The guide says \"snow load 40 psf minimum\" without saying ground or roof."
+  },
+  "guard": {
+   "in": 36,
+   "src": "irc"
+  },
+  "fit": "ready",
+  "fitText": "Yes. The city asks for plans with deck, railing, stair and footing details, a structural top view with ledger, beams, joists and posts, and a site plan. Plans don't need a stamp unless an architect drew them.",
+  "asks": [
+   [
+    "Plans with deck, railing, stair and footing details",
+    "set",
+    "S2, D1"
+   ],
+   [
+    "Structural top view: ledger, beams, joists, posts",
+    "set",
+    "S1"
+   ],
+   [
+    "Site plan with distances to lot lines",
+    "set",
+    "A0"
+   ],
+   [
+    "Construction Management Plan Checklist",
+    "you",
+    "City form"
+   ]
+  ],
+  "notes": [
+   "Decking must meet the Colorado Wildfire Resiliency Code. Average first review is 14 business days."
+  ],
+  "apply": {
+   "t": "Glenwood Springs deck permit guide",
+   "url": "https://cogs.us/DocumentCenter/View/10864/DeckPermitGuideFINAL20260615"
+  },
+  "sources": {
+   "h": [
+    "City of Glenwood Springs Deck, Patio, Porch Permit Guide (2026)",
+    "https://cogs.us/DocumentCenter/View/10864/DeckPermitGuideFINAL20260615"
+   ]
+  }
+ },
+ {
+  "slug": "highland-ut",
+  "name": "Highland",
+  "state": "UT",
+  "stateName": "Utah",
+  "region": "Utah County",
+  "code": "Not stated in the handout",
+  "permit": {
+   "need": "yes",
+   "text": "Yes for covered decks and for uncovered decks over 120 sq ft or more than 30 in. above grade.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 30,
+   "src": "h",
+   "text": "Footings for all decks can be 30 in. below grade."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the handout."
+  },
+  "guard": {
+   "in": 36,
+   "src": "h"
+  },
+  "fit": "with",
+  "fitText": "Mostly. Highland asks for a site plan, elevations, stairs, guards and handrails, which the set has. The handout also lists engineering for decks over 30 in. and requires hot tub decks to be designed by an engineer; we don't make stamped plans. It asks for 8.5x11 paper; the set prints at 11x17.",
+  "asks": [
+   [
+    "Site plan to scale with setbacks and easements",
+    "set",
+    "A0"
+   ],
+   [
+    "Elevation drawings",
+    "set",
+    "A2"
+   ],
+   [
+    "Stairways, guardrails, handrails",
+    "set",
+    "D1"
+   ],
+   [
+    "HOA architectural committee approval",
+    "you",
+    "From your HOA"
+   ]
+  ],
+  "notes": [
+   "Designed for a 60 psf live load, per the handout. The handout is dated 2010."
+  ],
+  "apply": {
+   "t": "Highland deck requirements",
+   "url": "https://www.highlandut.gov/DocumentCenter/View/66"
+  },
+  "sources": {
+   "h": [
+    "Highland City Minimum Code Requirements for Decks",
+    "https://www.highlandut.gov/DocumentCenter/View/66"
+   ]
+  }
+ },
+ {
+  "slug": "lake-stevens-wa",
+  "name": "Lake Stevens",
+  "state": "WA",
+  "stateName": "Washington",
+  "region": "Snohomish County",
+  "code": "2021 IRC with Washington amendments",
+  "permit": {
+   "need": "yes",
+   "text": "Yes if the deck is 200 sq ft or more, 30 in. or more above grade, attached to the house, or serves the required exit door.",
+   "src": "h"
+  },
+  "frost": {
+   "in": null,
+   "src": null,
+   "text": "Not stated in the tip sheet text."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the tip sheet."
+  },
+  "guard": {
+   "in": 36,
+   "src": "irc"
+  },
+  "fit": "with",
+  "fitText": "Mostly. The tip sheet follows the IRC prescriptive deck rules the set uses. Multi-level decks, hot tubs, decks over 14 ft, ledgers on overhangs or veneer, and freestanding decks may need a licensed architect or engineer.",
+  "asks": [],
+  "notes": [
+   "Designed for a 60 psf live load and 10 psf dead load, per the tip sheet."
+  ],
+  "apply": {
+   "t": "Lake Stevens deck tip sheet",
+   "url": "https://lakestevenswa.gov/DocumentCenter/View/15163/Handout_Deck_Tip-Sheet"
+  },
+  "sources": {
+   "h": [
+    "City of Lake Stevens Deck Tip Sheet (July 2024)",
+    "https://lakestevenswa.gov/DocumentCenter/View/15163/Handout_Deck_Tip-Sheet"
+   ]
+  }
+ },
+ {
+  "slug": "washougal-wa",
+  "name": "Washougal",
+  "state": "WA",
+  "stateName": "Washington",
+  "region": "Clark County",
+  "code": "Not stated in the handout",
+  "permit": {
+   "need": "yes",
+   "text": "Yes. Building permits are required for all decks.",
+   "src": "h"
+  },
+  "frost": {
+   "in": null,
+   "src": null,
+   "text": "Not published in the handout."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the handout."
+  },
+  "guard": {
+   "in": 36,
+   "src": "h"
+  },
+  "fit": "with",
+  "fitText": "Mostly. Washougal asks for a site plan, elevations, foundation plan, framing plan, guard detail and connections, which the set has. Decks over 9 ft tall or 240 sq ft need engineering by a Washington engineer, which we don't make.",
+  "asks": [
+   [
+    "Site plan with lot lines, north arrow, setbacks, grades",
+    "set",
+    "A0"
+   ],
+   [
+    "Deck elevations",
+    "set",
+    "A2"
+   ],
+   [
+    "Foundation plan: footing and post size and location",
+    "set",
+    "S2"
+   ],
+   [
+    "Framing: lumber size, spacing, span",
+    "set",
+    "S1"
+   ],
+   [
+    "Guardrail detail with attachment",
+    "set",
+    "D1"
+   ],
+   [
+    "Connections to existing construction",
+    "set",
+    "D1"
+   ],
+   [
+    "Deck Permit Application",
+    "you",
+    "City form"
+   ],
+   [
+    "Geotechnical report if lot slope over 15%",
+    "pro",
+    "Washington engineer"
+   ]
+  ],
+  "notes": [
+   "Submit two copies of the site and structural plans."
+  ],
+  "apply": {
+   "t": "Washougal deck handout",
+   "url": "https://www.cityofwashougal.us/DocumentCenter/View/593/Decks-Plan-Review-PDF"
+  },
+  "sources": {
+   "h": [
+    "City of Washougal Decks handout",
+    "https://www.cityofwashougal.us/DocumentCenter/View/593/Decks-Plan-Review-PDF"
+   ]
+  }
+ },
+ {
+  "slug": "cleveland-tn",
+  "name": "Cleveland",
+  "state": "TN",
+  "stateName": "Tennessee",
+  "region": "Southeast Tennessee",
+  "code": "Not stated in the checklist",
+  "permit": {
+   "need": "yes",
+   "text": "Yes, except a detached deck under 200 sq ft and less than 30 in. above the ground.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 12,
+   "src": "h",
+   "text": "All footings at least 12 in. deep, sized by IRC Table R507.3.1."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the checklist."
+  },
+  "guard": {
+   "in": 36,
+   "src": "irc"
+  },
+  "fit": "with",
+  "fitText": "Mostly. Cleveland's checklist follows the IRC R507 deck tables, the same tables the set uses. Decks with a hot tub or over 14 ft tall need an engineered design, which we don't make.",
+  "asks": [],
+  "notes": [
+   "Ground-sitting prefab deck footings are not allowed."
+  ],
+  "apply": {
+   "t": "Cleveland deck inspection checklist",
+   "url": "https://www.clevelandtn.gov/DocumentCenter/View/2050/DECK-INSPECTION-CHECKLIST-2018"
+  },
+  "sources": {
+   "h": [
+    "City of Cleveland Residential Inspection Checklist: Decks (2018)",
+    "https://www.clevelandtn.gov/DocumentCenter/View/2050/DECK-INSPECTION-CHECKLIST-2018"
+   ]
+  }
+ },
+ {
+  "slug": "oregon-city-or",
+  "name": "Oregon City",
+  "state": "OR",
+  "stateName": "Oregon",
+  "region": "Portland metro",
+  "code": "Oregon Residential Specialty Code",
+  "permit": {
+   "need": "yes",
+   "text": "Yes for decks more than 30 in. above the ground, or covered by a roof over 200 sq ft or more.",
+   "src": "h"
+  },
+  "frost": {
+   "in": null,
+   "src": null,
+   "text": "Not published in the guide."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the guide."
+  },
+  "guard": {
+   "in": 36,
+   "src": "irc"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Oregon City asks for two sets of detailed construction plans and a scaled site plan with setbacks and easements. The set has both.",
+  "asks": [
+   [
+    "Two sets of detailed construction plans",
+    "set",
+    "S1 to D2"
+   ],
+   [
+    "Site plan to scale with easements and setbacks",
+    "set",
+    "A0"
+   ],
+   [
+    "Planning application",
+    "you",
+    "City form"
+   ],
+   [
+    "Building permit application",
+    "you",
+    "City form"
+   ]
+  ],
+  "notes": [
+   "Decks over 30 in. must meet zoning setbacks. Review runs from over the counter to about two weeks."
+  ],
+  "apply": {
+   "t": "Oregon City deck guide",
+   "url": "https://orcity.org/DocumentCenter/View/3542/Construct-a-Deck-Guide"
+  },
+  "sources": {
+   "h": [
+    "Oregon City: Constructing a Deck or Patio at your Home",
+    "https://orcity.org/DocumentCenter/View/3542/Construct-a-Deck-Guide"
+   ]
+  }
+ },
+ {
+  "slug": "sherwood-or",
+  "name": "Sherwood",
+  "state": "OR",
+  "stateName": "Oregon",
+  "region": "Portland metro",
+  "code": "2023 Oregon Residential Specialty Code",
+  "permit": {
+   "need": "yes",
+   "text": "Yes for decks more than 30 in. above the ground, measured at any point within 3 ft of the deck.",
+   "src": "h"
+  },
+  "frost": {
+   "in": null,
+   "src": null,
+   "text": "Not published on the page."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published on the page."
+  },
+  "guard": {
+   "in": 36,
+   "src": "irc"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Sherwood wants a site plan, elevations, foundation plan, framing plan, and a cross section with connection details, all drawn to ORSC R507. The set has each.",
+  "asks": [
+   [
+    "Site plan with distances to property lines",
+    "set",
+    "A0"
+   ],
+   [
+    "Elevation plans",
+    "set",
+    "A2"
+   ],
+   [
+    "Foundation plan",
+    "set",
+    "S2"
+   ],
+   [
+    "Framing plan",
+    "set",
+    "S1"
+   ],
+   [
+    "Cross section and connection details",
+    "set",
+    "S3, D1"
+   ],
+   [
+    "Clean Water Services pre-screening letter",
+    "you",
+    "From CWS"
+   ],
+   [
+    "Composite decking specs",
+    "you",
+    "From the maker"
+   ]
+  ],
+  "notes": [
+   "Even without a permit, the deck must meet zoning rules."
+  ],
+  "apply": {
+   "t": "Sherwood decks page",
+   "url": "https://www.sherwoodoregon.gov/decks/"
+  },
+  "sources": {
+   "h": [
+    "City of Sherwood: Decks",
+    "https://www.sherwoodoregon.gov/decks/"
+   ]
+  }
+ },
+ {
+  "slug": "bend-or",
+  "name": "Bend",
+  "state": "OR",
+  "stateName": "Oregon",
+  "region": "Central Oregon",
+  "code": "Not stated on the page",
+  "permit": {
+   "need": "yes",
+   "text": "Yes if the deck or porch is more than 30 in. above the ground or includes stairs. Electrical, plumbing or gas work needs its own permit.",
+   "src": "h"
+  },
+  "frost": {
+   "in": null,
+   "src": null,
+   "text": "Not published on the page."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published on the page."
+  },
+  "guard": {
+   "in": 36,
+   "src": "irc"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Bend asks for detailed deck plans with dimensions, materials and framing, drawn to scale, plus a site plan. The set covers both. A hot tub deck often needs a structural engineer's calculations, which we don't make.",
+  "asks": [
+   [
+    "Deck plans: dimensions, materials, framing, to scale",
+    "set",
+    "S1 to D2, M1"
+   ],
+   [
+    "Site plan showing the deck",
+    "set",
+    "A0"
+   ],
+   [
+    "Residential Submittal Checklist",
+    "you",
+    "City form"
+   ]
+  ],
+  "notes": [
+   "Plans must be flattened PDFs before upload."
+  ],
+  "apply": {
+   "t": "Bend decks, porches and patio covers guide",
+   "url": "https://bendoregon.gov/services/permits-licenses/property-owners/decks-porches-and-patios/"
+  },
+  "sources": {
+   "h": [
+    "City of Bend: Decks, Porches and Patio Covers Permitting Guide",
+    "https://bendoregon.gov/services/permits-licenses/property-owners/decks-porches-and-patios/"
+   ]
+  }
+ },
+ {
+  "slug": "boise-id",
+  "name": "Boise",
+  "state": "ID",
+  "stateName": "Idaho",
+  "region": "Treasure Valley",
+  "code": "Not stated in the guide",
+  "permit": {
+   "need": "yes",
+   "text": "Yes when a deck is more than 12 in. above grade.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 24,
+   "src": "h",
+   "text": "The guide gives a 24 in. frost depth for foundations."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the guide."
+  },
+  "guard": {
+   "in": 36,
+   "src": "irc"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Boise's guide doesn't list deck drawings. The set is drawn to the IRC deck tables, with a site plan for the setback check.",
+  "asks": [],
+  "notes": [
+   "Call Planning for deck setbacks. Historic districts need a Certificate of Appropriateness first."
+  ],
+  "apply": {
+   "t": "Boise residential construction guide",
+   "url": "https://www.cityofboise.org/media/4932/residential-construction.pdf"
+  },
+  "sources": {
+   "h": [
+    "City of Boise Residential Construction: Do I Need a Building Permit? (5/2023)",
+    "https://www.cityofboise.org/media/4932/residential-construction.pdf"
+   ]
+  }
+ },
+ {
+  "slug": "knox-county-tn",
+  "name": "Knox County",
+  "state": "TN",
+  "stateName": "Tennessee",
+  "region": "East Tennessee",
+  "code": "2018 IRC",
+  "permit": {
+   "need": "unknown",
+   "text": "The handout doesn't say when a permit is needed.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 12,
+   "src": "h",
+   "text": "Minimum footing depth 12 in., sized by the handout's pier chart."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the handout."
+  },
+  "guard": {
+   "in": 36,
+   "src": "h"
+  },
+  "fit": "ready",
+  "fitText": "Yes. The county's handout sizes joists, beams, posts and footings from IRC deck tables, the same tables the set uses.",
+  "asks": [],
+  "notes": [
+   "Covers unincorporated Knox County. Aluminum flashing is not allowed."
+  ],
+  "apply": {
+   "t": "Knox County deck handout",
+   "url": "https://www.KnoxCounty.org/codes/pdfs/construction_info/DeckInformation.pdf"
+  },
+  "sources": {
+   "h": [
+    "Knox County Residential Deck Code Handout (rev. 060821)",
+    "https://www.KnoxCounty.org/codes/pdfs/construction_info/DeckInformation.pdf"
+   ]
+  }
+ },
+ {
+  "slug": "park-county-co",
+  "name": "Park County",
+  "state": "CO",
+  "stateName": "Colorado",
+  "region": "South Park",
+  "code": "2018 IRC",
+  "permit": {
+   "need": "yes",
+   "text": "Yes. A deck uses the standard building permit application.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 24,
+   "src": "h",
+   "text": "Prescriptive minimum footer depth 24 in. below finished grade. The county notes frost can reach ten feet."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Varies by location; the county publishes a snow load map by parcel."
+  },
+  "guard": {
+   "in": 36,
+   "src": "irc"
+  },
+  "fit": "no",
+  "fitText": "No. Park County requires plans stamped by a Colorado registered structural engineer, because of its special wind and snow loads. Our set carries no stamp.",
+  "asks": [
+   [
+    "Building permit application",
+    "you",
+    "County form"
+   ],
+   [
+    "Stamped plans",
+    "pro",
+    "Colorado structural engineer"
+   ]
+  ],
+  "notes": [
+   "Some areas also need fire district approval."
+  ],
+  "apply": {
+   "t": "Park County building FAQ",
+   "url": "https://parkcountyco.gov/m/faq?cat=15"
+  },
+  "sources": {
+   "h": [
+    "Park County Building FAQ",
+    "https://parkcountyco.gov/m/faq?cat=15"
+   ]
+  }
+ },
+ {
+  "slug": "springville-ut",
+  "name": "Springville",
+  "state": "UT",
+  "stateName": "Utah",
+  "region": "Utah County",
+  "code": "Not stated in the pamphlet",
+  "permit": {
+   "need": "yes",
+   "text": "Yes for any deck attached to the home. Freestanding decks follow the accessory structure rules.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 30,
+   "src": "h",
+   "text": "Post footings at least 30 in. deep."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the deck pamphlet."
+  },
+  "guard": {
+   "in": 36,
+   "src": "h"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Springville asks for footing depth, stair details, a framing plan, a structural drawing and a site plan. The set has each.",
+  "asks": [
+   [
+    "Footing information with post depth",
+    "set",
+    "S2, S3"
+   ],
+   [
+    "Stair detail drawings",
+    "set",
+    "D1"
+   ],
+   [
+    "Framing plan",
+    "set",
+    "S1"
+   ],
+   [
+    "Structural drawing",
+    "set",
+    "S3, D1"
+   ],
+   [
+    "Site plan with setbacks and irrigation lines",
+    "set",
+    "A0"
+   ],
+   [
+    "Electrical plans, if any",
+    "you",
+    "Your electrician"
+   ]
+  ],
+  "notes": [
+   "Plan review takes about 3 weeks."
+  ],
+  "apply": {
+   "t": "Springville deck pamphlet",
+   "url": "https://www.springvilleutah.gov/community-development/wp-content/uploads/sites/5/2026/04/deck-pamphlet.pdf"
+  },
+  "sources": {
+   "h": [
+    "Springville Deck Construction pamphlet",
+    "https://www.springvilleutah.gov/community-development/wp-content/uploads/sites/5/2026/04/deck-pamphlet.pdf"
+   ]
+  }
+ },
+ {
+  "slug": "potlatch-id",
+  "name": "Potlatch",
+  "state": "ID",
+  "stateName": "Idaho",
+  "region": "North Idaho",
+  "code": "Not stated in the application",
+  "permit": {
+   "need": "yes",
+   "text": "Yes. The city says decks must have an approved building permit before work starts.",
+   "src": "p"
+  },
+  "frost": {
+   "in": null,
+   "src": null,
+   "text": "Not published in the deck application."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the deck application."
+  },
+  "guard": {
+   "in": 36,
+   "src": "irc"
+  },
+  "fit": "with",
+  "fitText": "Mostly. Potlatch asks for a site plan and plans showing how the deck meets code, which the set covers. Latah County reviews the plans and some structures need a stamp from an Idaho architect or engineer, so ask first.",
+  "asks": [
+   [
+    "Site plan with distances, utilities, easements",
+    "set",
+    "A0"
+   ],
+   [
+    "Plans showing code compliance",
+    "set",
+    "S1 to D2"
+   ],
+   [
+    "Deck worksheet and detail choices",
+    "you",
+    "City form"
+   ],
+   [
+    "Building permit application signed by the owner",
+    "you",
+    "City form"
+   ]
+  ],
+  "notes": [
+   "Plans are submitted electronically. Latah County does the plan review."
+  ],
+  "apply": {
+   "t": "Potlatch deck application",
+   "url": "https://www.cityofpotlatch.org/_files/ugd/b70f42_a1a9da6927e44bc199048f693586b451.pdf"
+  },
+  "sources": {
+   "h": [
+    "City of Potlatch Deck Application",
+    "https://www.cityofpotlatch.org/_files/ugd/b70f42_a1a9da6927e44bc199048f693586b451.pdf"
+   ],
+   "p": [
+    "City of Potlatch permits page",
+    "https://www.cityofpotlatch.org/permits-1"
+   ]
+  }
+ },
+ {
+  "slug": "island-county-wa",
+  "name": "Island County",
+  "state": "WA",
+  "stateName": "Washington",
+  "region": "Whidbey and Camano",
+  "code": "2021 IRC with Washington amendments",
+  "permit": {
+   "need": "unknown",
+   "text": "The handout doesn't say when a permit is needed.",
+   "src": "h"
+  },
+  "frost": {
+   "in": null,
+   "src": null,
+   "text": "Footings at least 12 in. below undisturbed ground. Attached decks go below the frost line, which the handout doesn't state."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the handout."
+  },
+  "guard": {
+   "in": 36,
+   "src": "h"
+  },
+  "fit": "with",
+  "fitText": "Mostly. The handout reprints the state's R507 deck rules, the same rules the set uses. Multi-level decks, hot tubs, steep slopes, decks over 14 ft and ledgers on a cantilever may need a Washington architect or engineer.",
+  "asks": [],
+  "notes": [],
+  "apply": {
+   "t": "Island County deck handout",
+   "url": "https://www.islandcountywa.gov/DocumentCenter/View/7227/2021-ISLAND-COUNTY-IRC-DECK-HANDOUT"
+  },
+  "sources": {
+   "h": [
+    "Island County 2021 IRC Prescriptive Exterior Deck Handout",
+    "https://www.islandcountywa.gov/DocumentCenter/View/7227/2021-ISLAND-COUNTY-IRC-DECK-HANDOUT"
+   ]
+  }
+ },
+ {
+  "slug": "kaysville-ut",
+  "name": "Kaysville",
+  "state": "UT",
+  "stateName": "Utah",
+  "region": "Davis County",
+  "code": "2021 IRC as adopted by Utah",
+  "permit": {
+   "need": "unknown",
+   "text": "The design criteria page doesn't say when a deck permit is needed.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 30,
+   "src": "h",
+   "text": "Frost depth 30 in."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Varies by site; the city points to the Utah State University snow load lookup."
+  },
+  "guard": {
+   "in": 36,
+   "src": "irc"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Kaysville publishes no deck checklist. The set is drawn to the IRC deck tables the city has adopted.",
+  "asks": [],
+  "notes": [
+   "Decks are designed for a 40 psf live load, per the city."
+  ],
+  "apply": {
+   "t": "Kaysville design criteria",
+   "url": "https://kaysville.gov/750/Design-Criteria"
+  },
+  "sources": {
+   "h": [
+    "Kaysville Design Criteria",
+    "https://kaysville.gov/750/Design-Criteria"
+   ]
+  }
+ },
+ {
+  "slug": "spokane-wa",
+  "name": "Spokane",
+  "state": "WA",
+  "stateName": "Washington",
+  "region": "Spokane area",
+  "code": "Not stated in the policy",
+  "permit": {
+   "need": "unknown",
+   "text": "The frost depth policy doesn't cover deck permits.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 24,
+   "src": "h",
+   "text": "Frost depth 24 in. below finished grade, per the joint City and County policy."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the policy."
+  },
+  "guard": {
+   "in": 36,
+   "src": "irc"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Spokane's frost depth policy is the only published deck number. The set draws footings to that depth and the IRC deck tables.",
+  "asks": [],
+  "notes": [
+   "The policy is shared by the City and County of Spokane."
+  ],
+  "apply": {
+   "t": "Spokane frost depth policy",
+   "url": "https://static.spokanecity.org/documents/business/resources/guidesheets/construction/frost-depth-joint-policy.pdf"
+  },
+  "sources": {
+   "h": [
+    "Spokane City/County Policy BUILD-07, Official Frost Depth",
+    "https://static.spokanecity.org/documents/business/resources/guidesheets/construction/frost-depth-joint-policy.pdf"
+   ]
+  }
+ },
+ {
+  "slug": "jackson-county-or",
+  "name": "Jackson County",
+  "state": "OR",
+  "stateName": "Oregon",
+  "region": "Southern Oregon",
+  "code": "2023 Oregon Residential Specialty Code",
+  "permit": {
+   "need": "yes",
+   "text": "Yes, except decks whose walking surface is not more than 30 in. above grade within 3 ft of the deck (ORSC R105.2).",
+   "src": "h"
+  },
+  "frost": {
+   "in": null,
+   "src": null,
+   "text": "The plan leaves the frost line depth blank for the applicant to fill in. Footings bear on undisturbed soil below grade."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not stated for the county. The state plan covers ground snow loads up to 70 psf."
+  },
+  "guard": {
+   "in": 36,
+   "src": "irc"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Jackson County posts the state's free prescriptive plan for single-level attached decks, filled in by the applicant with a site plan added. The set draws the same R507 tables as full sheets, and the reviewer decides.",
+  "asks": [
+   [
+    "Site plan per local submission rules",
+    "set",
+    "A0"
+   ],
+   [
+    "Deck design values filled in on the plan",
+    "set",
+    "C1"
+   ]
+  ],
+  "notes": [
+   "The state plan excludes hot tubs, multi-span joists and wind speeds of 120 mph or more."
+  ],
+  "apply": {
+   "t": "Jackson County prescriptive deck plan",
+   "url": "https://cms2.revize.com/revize/jacksoncountyor/Document%20Center/Departments/Development%20Services/Building/Residential%20Plan%20Requirements/2025-permit-ready-deck.pdf"
+  },
+  "sources": {
+   "h": [
+    "Jackson County copy of the Oregon prescriptive exterior deck plan (2023 ORSC)",
+    "https://cms2.revize.com/revize/jacksoncountyor/Document%20Center/Departments/Development%20Services/Building/Residential%20Plan%20Requirements/2025-permit-ready-deck.pdf"
+   ]
+  }
+ },
+ {
+  "slug": "washington-county-or",
+  "name": "Washington County",
+  "state": "OR",
+  "stateName": "Oregon",
+  "region": "Portland metro",
+  "code": "2023 Oregon Residential Specialty Code",
+  "permit": {
+   "need": "yes",
+   "text": "Yes, except decks whose walking surface is not more than 30 in. above grade within 3 ft of the deck (ORSC R105.2).",
+   "src": "h"
+  },
+  "frost": {
+   "in": null,
+   "src": null,
+   "text": "The plan leaves the frost line depth blank for the applicant to fill in. Footings bear on undisturbed soil below grade."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not stated for the county. The state plan covers ground snow loads up to 70 psf."
+  },
+  "guard": {
+   "in": 36,
+   "src": "irc"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Washington County posts the state's free prescriptive plan for single-level attached decks, filled in by the applicant with a site plan added. The set draws the same R507 tables as full sheets, and the reviewer decides.",
+  "asks": [
+   [
+    "Site plan per local submission rules",
+    "set",
+    "A0"
+   ],
+   [
+    "Deck design values filled in on the plan",
+    "set",
+    "C1"
+   ]
+  ],
+  "notes": [
+   "The state plan excludes hot tubs, multi-span joists and wind speeds of 120 mph or more."
+  ],
+  "apply": {
+   "t": "Washington County prescriptive deck plan",
+   "url": "https://www.washingtoncountyor.gov/lut/building-services/documents/oregon-prescriptive-deck-guide-2023/download"
+  },
+  "sources": {
+   "h": [
+    "Washington County copy of the Oregon prescriptive exterior deck plan (2023 ORSC)",
+    "https://www.washingtoncountyor.gov/lut/building-services/documents/oregon-prescriptive-deck-guide-2023/download"
+   ]
+  }
+ }
+]

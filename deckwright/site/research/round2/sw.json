@@ -1,0 +1,821 @@
+[
+ {
+  "slug": "longmont-co",
+  "name": "Longmont",
+  "state": "CO",
+  "stateName": "Colorado",
+  "region": "Boulder County",
+  "code": "Adopted IRC (edition not stated in the guide)",
+  "permit": {
+   "need": "yes",
+   "text": "Yes. The guide says a permit is needed for any addition, alteration, repair or demolition, and lists no deck exemption.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 30,
+   "src": "h",
+   "text": "Footings and caissons at least 30 in. below grade and 8 in. in diameter."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the guide. Beams and joists are sized for a 40 psf live load."
+  },
+  "guard": {
+   "in": 36,
+   "src": "h"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Longmont asks for a plan view with footing depths, beam and post layout, and a framing plan with member sizes, spans, stairs and guards. The set draws each one. You add an Improvement Location Certificate.",
+  "asks": [
+   [
+    "Improvement Location Certificate or site plan to scale",
+    "set",
+    "A0 (ILC from a surveyor)"
+   ],
+   [
+    "Plan view: footing size and depth, beams, posts",
+    "set",
+    "S1, S2"
+   ],
+   [
+    "Framing plan: species, grade, joist and beam sizes and spans",
+    "set",
+    "S1, M1"
+   ],
+   [
+    "Stairs, guardrails, window wells",
+    "set",
+    "D1"
+   ],
+   [
+    "Completed building guide, page 7",
+    "you",
+    "City form"
+   ],
+   [
+    "Building permit application",
+    "you",
+    "City form"
+   ]
+  ],
+  "notes": [
+   "Plans are sent as a PDF by email or on a flash drive."
+  ],
+  "apply": {
+   "t": "Longmont deck building guide",
+   "url": "https://longmontcolorado.gov/wp-content/uploads/2024/07/Decks-Building-Guide-2020.pdf"
+  },
+  "sources": {
+   "h": [
+    "City of Longmont Single Family Residential Uncovered Decks guide (rev. 01/10/20)",
+    "https://longmontcolorado.gov/wp-content/uploads/2024/07/Decks-Building-Guide-2020.pdf"
+   ]
+  }
+ },
+ {
+  "slug": "berthoud-co",
+  "name": "Berthoud",
+  "state": "CO",
+  "stateName": "Colorado",
+  "region": "Northern Colorado",
+  "code": "2024 IRC",
+  "permit": {
+   "need": "yes",
+   "text": "Yes. The guide says permits are required by ordinance. It lists no deck exemption.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 36,
+   "src": "h",
+   "text": "The footing detail shows a 36 in. minimum footing depth."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the guide."
+  },
+  "guard": {
+   "in": 36,
+   "src": "h"
+  },
+  "fit": "with",
+  "fitText": "Mostly. Berthoud asks for a site plan, house attachment, footing and cross-section details, which the set draws. Decks hung on a cantilever or over veneer need an engineer-stamped approval, which we don't make.",
+  "asks": [
+   [
+    "Site plan with setbacks, easements and utilities",
+    "set",
+    "A0"
+   ],
+   [
+    "House attachment and ledger detail",
+    "set",
+    "D1"
+   ],
+   [
+    "Footing detail",
+    "set",
+    "S2, D1"
+   ],
+   [
+    "Cross-section deck plan",
+    "set",
+    "S3"
+   ],
+   [
+    "Locate property pins or provide an ILC",
+    "you",
+    "Your lot or a surveyor"
+   ],
+   [
+    "Health department approval if on septic",
+    "you",
+    "County health"
+   ]
+  ],
+  "notes": [
+   "Apply online through Community Core."
+  ],
+  "apply": {
+   "t": "Berthoud uncovered deck guide",
+   "url": "https://www.berthoud.org/DocumentCenter/View/7507/2024-IRC-Building-Guide---Uncovered-Decks--Porches"
+  },
+  "sources": {
+   "h": [
+    "Town of Berthoud 2024 IRC Building Guide: Uncovered Decks and Porches (SAFEbuilt, Jan. 2026)",
+    "https://www.berthoud.org/DocumentCenter/View/7507/2024-IRC-Building-Guide---Uncovered-Decks--Porches"
+   ]
+  }
+ },
+ {
+  "slug": "wellington-co",
+  "name": "Wellington",
+  "state": "CO",
+  "stateName": "Colorado",
+  "region": "Northern Colorado",
+  "code": "2018 IRC with local amendments",
+  "permit": {
+   "need": "yes",
+   "text": "Yes. The checklist covers the deck permit, applied for online as a residential alteration. It lists no exemptions.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 30,
+   "src": "h",
+   "text": "Holes at least 30 in. below grade for the local frost line."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the checklist."
+  },
+  "guard": {
+   "in": 36,
+   "src": "irc"
+  },
+  "fit": "with",
+  "fitText": "Mostly. Wellington asks for a site plan, a plan view and the construction details page, which the set covers. Hot tub decks and decks hung on a cantilever or veneer need engineered plans, which we don't make.",
+  "asks": [
+   [
+    "Site or plot plan",
+    "set",
+    "A0"
+   ],
+   [
+    "Plan view with footing, beam and joist sizes and spans",
+    "set",
+    "S1, S2"
+   ],
+   [
+    "Construction details page of the SAFEbuilt guide",
+    "you",
+    "Town form, filled from the set"
+   ],
+   [
+    "HOA approval if needed",
+    "you",
+    "Your HOA"
+   ]
+  ],
+  "notes": [
+   "Septic lots need Larimer County Health approval for the deck."
+  ],
+  "apply": {
+   "t": "Wellington uncovered deck checklist",
+   "url": "https://wellingtoncolorado.gov/DocumentCenter/View/4106/Uncovered-Deck--Project-Checklist"
+  },
+  "sources": {
+   "h": [
+    "Town of Wellington Uncovered Deck Project Checklist",
+    "https://wellingtoncolorado.gov/DocumentCenter/View/4106/Uncovered-Deck--Project-Checklist"
+   ]
+  }
+ },
+ {
+  "slug": "post-falls-id",
+  "name": "Post Falls",
+  "state": "ID",
+  "stateName": "Idaho",
+  "region": "North Idaho",
+  "code": "2018 IRC (the guide's tables cite it)",
+  "permit": {
+   "need": "yes",
+   "text": "Yes if the deck is over 200 sq ft, attached to any structure, more than 30 in. above grade, or serves the main exit.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 24,
+   "src": "h",
+   "text": "Frost depth is 24 in. below grade. Freestanding decks may use 12 in."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the guide."
+  },
+  "guard": {
+   "in": 36,
+   "src": "irc"
+  },
+  "fit": "with",
+  "fitText": "Mostly. Post Falls asks for a site plan, a framing plan, a cross section, a stair and guard detail and a footing detail. The set draws all five. Glulam or LVL beams need a beam report, and posts over 10 ft usually need engineering, which we don't make.",
+  "asks": [
+   [
+    "Building permit application",
+    "you",
+    "City form"
+   ],
+   [
+    "Site plan",
+    "set",
+    "A0"
+   ],
+   [
+    "Deck framing plan: lumber, sizes, spans, footings",
+    "set",
+    "S1, S2"
+   ],
+   [
+    "Deck cross section: connectors, footing size and depth, guard",
+    "set",
+    "S3"
+   ],
+   [
+    "Stair and guardrail detail",
+    "set",
+    "D1"
+   ],
+   [
+    "Footing and post detail",
+    "set",
+    "S2, D1"
+   ],
+   [
+    "Lateral load hold-downs shown on the framing plan",
+    "set",
+    "S1, D1"
+   ]
+  ],
+  "notes": [
+   "The guide says guards are required where the walking surface is more than 36 in. above grade."
+  ],
+  "apply": {
+   "t": "Post Falls basic deck guide",
+   "url": "https://www.postfalls.gov/DocumentCenter/View/1283/Residential-Deck-Guide-PDF"
+  },
+  "sources": {
+   "h": [
+    "City of Post Falls Basic Deck Guide (rev. 3.4.26)",
+    "https://www.postfalls.gov/DocumentCenter/View/1283/Residential-Deck-Guide-PDF"
+   ]
+  }
+ },
+ {
+  "slug": "moscow-id",
+  "name": "Moscow",
+  "state": "ID",
+  "stateName": "Idaho",
+  "region": "North Idaho",
+  "code": "Not stated in the handout",
+  "permit": {
+   "need": "unknown",
+   "text": "The handout walks through the permit for an uncovered deck attached to the house. It doesn't say which decks are exempt.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 30,
+   "src": "h",
+   "text": "Bottom of the footing no less than 30 in. below finished grade."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the handout."
+  },
+  "guard": {
+   "in": 36,
+   "src": "h"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Moscow asks for two copies of a site plan and filled-in deck plan, details and stair drawings. The set covers the same items as full sheets.",
+  "asks": [
+   [
+    "Building permit application",
+    "you",
+    "City form"
+   ],
+   [
+    "Site plan with distances to property lines, 2 copies",
+    "set",
+    "A0"
+   ],
+   [
+    "Deck plan: joists, beams, posts, footings",
+    "set",
+    "S1, S2"
+   ],
+   [
+    "Ledger, beam and post details",
+    "set",
+    "D1"
+   ],
+   [
+    "Stair plan: width, stringers, rise and run, handrail",
+    "set",
+    "D1"
+   ]
+  ],
+  "notes": [
+   "The handout is dated January 1, 2021."
+  ],
+  "apply": {
+   "t": "Moscow deck handout and worksheet",
+   "url": "https://www.ci.moscow.id.us/DocumentCenter/View/21220/Deck-Handout--Worksheet-PDF"
+  },
+  "sources": {
+   "h": [
+    "City of Moscow Residential Uncovered Deck Handout (updated 1-1-2021)",
+    "https://www.ci.moscow.id.us/DocumentCenter/View/21220/Deck-Handout--Worksheet-PDF"
+   ]
+  }
+ },
+ {
+  "slug": "elmore-county-id",
+  "name": "Elmore County",
+  "state": "ID",
+  "stateName": "Idaho",
+  "region": "Southwest Idaho",
+  "code": "2012 IRC (the handout's basis)",
+  "permit": {
+   "need": "yes",
+   "text": "Yes if the deck is over 30 in. high, over 200 sq ft, roofed and serving an exit, or a repair of 25% or more of an old deck.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 24,
+   "src": "h",
+   "text": "Bottom of footing at least 24 in. below grade. Deeper north of Tollgate: Pine and Featherville 30 in., Atlanta 36 in."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the deck handout. Span tables use a 40 psf live load."
+  },
+  "guard": {
+   "in": 36,
+   "src": "irc"
+  },
+  "fit": "ready",
+  "fitText": "Yes. The county publishes prescriptive deck details for single-span, single-level decks, built from the same IRC deck rules the set uses.",
+  "asks": [],
+  "notes": [
+   "A copy of the deck details must be on site for each inspection."
+  ],
+  "apply": {
+   "t": "Elmore County prescriptive deck details",
+   "url": "https://elmorecounty.org/wp-content/uploads/2022/01/deck-elmore-county.pdf"
+  },
+  "sources": {
+   "h": [
+    "Elmore County, Idaho Prescriptive Deck Details (08/01/2020)",
+    "https://elmorecounty.org/wp-content/uploads/2022/01/deck-elmore-county.pdf"
+   ]
+  }
+ },
+ {
+  "slug": "clinton-ut",
+  "name": "Clinton",
+  "state": "UT",
+  "stateName": "Utah",
+  "region": "Davis County",
+  "code": "Not stated in the handout",
+  "permit": {
+   "need": "yes",
+   "text": "Yes for any deck attached to the home, or 30 in. or more above grade.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 30,
+   "src": "h",
+   "text": "Footings must extend to frost depth, 30 in."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the handout. Decks are designed for a 40 psf live load."
+  },
+  "guard": {
+   "in": 36,
+   "src": "h"
+  },
+  "fit": "with",
+  "fitText": "Mostly. Clinton asks for a site plan, a floor plan with footing, ledger and lateral load details, and an elevation with heights, guards and stairs. The set has each one, though the handout says plans may need a Utah engineer.",
+  "asks": [
+   [
+    "Site plan with setbacks and rear-yard hard surfaces",
+    "set",
+    "A0"
+   ],
+   [
+    "Floor plan: size, footings, joists, posts, beams",
+    "set",
+    "S1, S2"
+   ],
+   [
+    "Ledger and lateral load attachment detail",
+    "set",
+    "D1"
+   ],
+   [
+    "Elevation: height, guard, stairs, handrail",
+    "set",
+    "A2, D1"
+   ]
+  ],
+  "notes": [
+   "Inspections: footings before concrete, then framing and final."
+  ],
+  "apply": {
+   "t": "Clinton deck handout",
+   "url": "https://www.clintoncity.net/DocumentCenter/View/128/Deck-Requirements-PDF"
+  },
+  "sources": {
+   "h": [
+    "Clinton City Deck Handout (rev. 9/21/2023)",
+    "https://www.clintoncity.net/DocumentCenter/View/128/Deck-Requirements-PDF"
+   ]
+  }
+ },
+ {
+  "slug": "roy-ut",
+  "name": "Roy",
+  "state": "UT",
+  "stateName": "Utah",
+  "region": "Weber County",
+  "code": "2021 IRC",
+  "permit": {
+   "need": "yes",
+   "text": "Yes for decks attached to the home. Not needed for a freestanding deck under 200 sq ft, under 30 in. above grade, and not serving the main exit.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 30,
+   "src": "h",
+   "text": "The deck section shows footings 30 in. minimum below grade."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the handout."
+  },
+  "guard": {
+   "in": 36,
+   "src": "irc"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Roy asks for a site plan, a floor plan with framing and ledger flashing, and an elevation with footing size and depth, guard, handrail and stairs. The set covers each item.",
+  "asks": [
+   [
+    "Site plan with setbacks and rear-yard hard surfaces",
+    "set",
+    "A0"
+   ],
+   [
+    "Floor plan: joists, lumber grade, posts, beams",
+    "set",
+    "S1, M1"
+   ],
+   [
+    "Attachment and ledger flashing detail",
+    "set",
+    "D1"
+   ],
+   [
+    "Elevation: footing size and depth, guard, handrail, stairs",
+    "set",
+    "A2, S3, D1"
+   ],
+   [
+    "My City Inspector account",
+    "you",
+    "Online"
+   ]
+  ],
+  "notes": [
+   "Plans are submitted electronically."
+  ],
+  "apply": {
+   "t": "Roy deck permit information",
+   "url": "https://cms7files1.revize.com/roycityut/Departments/building%20permits%20inspections/handouts/Residential%20Deck%20Permit%20Information.pdf"
+  },
+  "sources": {
+   "h": [
+    "Roy City Deck Permit Information (rev. May 2024)",
+    "https://cms7files1.revize.com/roycityut/Departments/building%20permits%20inspections/handouts/Residential%20Deck%20Permit%20Information.pdf"
+   ]
+  }
+ },
+ {
+  "slug": "billings-mt",
+  "name": "Billings",
+  "state": "MT",
+  "stateName": "Montana",
+  "region": "Yellowstone County",
+  "code": "Not stated in the workbook",
+  "permit": {
+   "need": "unknown",
+   "text": "The workbook is the city's deck permit submittal. It doesn't list which decks are exempt.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 42,
+   "src": "h",
+   "text": "Bottom of pier or footing at 42 in. below grade."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the workbook."
+  },
+  "guard": {
+   "in": 36,
+   "src": "h"
+  },
+  "fit": "with",
+  "fitText": "Mostly. The workbook is for single-level, square or rectangle decks, which the set fits. Hot tub decks need stamped plans, and multi-level or odd-shaped decks may need a design professional, which we don't provide.",
+  "asks": [
+   [
+    "Site plan: lot lines, setbacks, structures",
+    "set",
+    "A0"
+   ],
+   [
+    "Plan view with stairs, landings, guards",
+    "set",
+    "S1, D1"
+   ],
+   [
+    "Deck worksheet: joists, ledger, beam, species",
+    "set",
+    "S1, D2, M1"
+   ],
+   [
+    "Footing and pier sizes",
+    "set",
+    "S2"
+   ]
+  ],
+  "notes": [
+   "Stairs need a concrete landing as wide as the stairs and 36 in. deep."
+  ],
+  "apply": {
+   "t": "Billings deck submittal workbook",
+   "url": "https://billingsmt.gov/DocumentCenter/View/5038"
+  },
+  "sources": {
+   "h": [
+    "City of Billings Deck Submittal Workbook",
+    "https://billingsmt.gov/DocumentCenter/View/5038"
+   ]
+  }
+ },
+ {
+  "slug": "washoe-county-nv",
+  "name": "Washoe County",
+  "state": "NV",
+  "stateName": "Nevada",
+  "region": "Reno area",
+  "code": "Not stated in the handout",
+  "permit": {
+   "need": "unknown",
+   "text": "The handout covers the permit submittal for decks and patio covers. It doesn't list which decks are exempt.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 24,
+   "src": "c",
+   "text": "The county's structural checklist lists footing frost depth as 24 in."
+  },
+  "snow": {
+   "psf": null,
+   "src": "h",
+   "text": "Varies by elevation. The county table gives 30 psf up to 5,000 ft west of US 395 and much more higher up."
+  },
+  "guard": {
+   "in": 36,
+   "src": "irc"
+  },
+  "fit": "with",
+  "fitText": "Mostly. Washoe asks for a site plan, footing details, sections and elevations, which the set draws. Its list of documents also includes structural calculations, and engineering is required above 70 psf snow, more than 12 ft out or 10 ft up. We don't make calculations.",
+  "asks": [
+   [
+    "Site plan",
+    "set",
+    "A0"
+   ],
+   [
+    "Foundation and footing details",
+    "set",
+    "S2, D1"
+   ],
+   [
+    "Elevations and sections",
+    "set",
+    "A2, S3"
+   ],
+   [
+    "Structural engineering calculations",
+    "pro",
+    "Ask the county if yours needs them"
+   ],
+   [
+    "Owner-builder affidavit",
+    "you",
+    "County form"
+   ],
+   [
+    "HOA or TRPA approval if it applies",
+    "you",
+    "Your HOA or TRPA"
+   ]
+  ],
+  "notes": [
+   "Submittals are electronic only, through OneNV."
+  ],
+  "apply": {
+   "t": "Washoe County decks and patio covers handout",
+   "url": "https://www.washoecounty.gov/building/Files_2020/Decks-and-Patio-Covers-handout-2021.pdf"
+  },
+  "sources": {
+   "h": [
+    "Washoe County Decks and Patio Covers Required Submittal (2021)",
+    "https://www.washoecounty.gov/building/Files_2020/Decks-and-Patio-Covers-handout-2021.pdf"
+   ],
+   "c": [
+    "Washoe County Structural Plan Review Checklist",
+    "https://www.washoecounty.gov/building/Files/Files/Handouts/Structural%20Checklist-final.pdf"
+   ]
+  }
+ },
+ {
+  "slug": "heber-city-ut",
+  "name": "Heber City",
+  "state": "UT",
+  "stateName": "Utah",
+  "region": "Wasatch Back",
+  "code": "2015 IRC",
+  "permit": {
+   "need": "yes",
+   "text": "Yes for an attached deck over 70 sq ft, over 7 ft in one direction, over 30 in. above grade, roofed, or with stairs of 4 or more risers. A freestanding deck needs one over 200 sq ft or with 4 or more risers.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 36,
+   "src": "h",
+   "text": "Footings for attached decks extend below the frost level, 36 in."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the handout."
+  },
+  "guard": {
+   "in": 36,
+   "src": "h"
+  },
+  "fit": "with",
+  "fitText": "Partly. Heber asks for framing, ledger, lateral restraint, guard, stair and footing information, which the set shows. The handout also requires engineering for any deck that is roofed or more than 30 in. above grade, and we don't make stamped plans. A low attached deck fits the set.",
+  "asks": [
+   [
+    "Ledger size and lag bolt spacing",
+    "set",
+    "D1"
+   ],
+   [
+    "Lateral restraint at each end",
+    "set",
+    "D1"
+   ],
+   [
+    "Joist size, spacing, hangers; beam size and span",
+    "set",
+    "S1, D2"
+   ],
+   [
+    "Guards, stairs, handrail",
+    "set",
+    "D1"
+   ],
+   [
+    "Column size, spacing and connectors; footing and pier sizes",
+    "set",
+    "S2, D2"
+   ],
+   [
+    "Engineering for decks over 30 in. or roofed",
+    "pro",
+    "Utah-licensed engineer"
+   ]
+  ],
+  "notes": [],
+  "apply": {
+   "t": "Heber City deck permit checklist",
+   "url": "https://www.heberut.gov/DocumentCenter/View/133/Deck-Permit-Combined-Handout-PDF"
+  },
+  "sources": {
+   "h": [
+    "Heber City Deck Permit Requirement Checklist (2015 IRC)",
+    "https://www.heberut.gov/DocumentCenter/View/133/Deck-Permit-Combined-Handout-PDF"
+   ]
+  }
+ },
+ {
+  "slug": "boulder-county-co",
+  "name": "Boulder County",
+  "state": "CO",
+  "stateName": "Colorado",
+  "region": "Boulder County",
+  "code": "2021 IRC with county amendments",
+  "permit": {
+   "need": "yes",
+   "text": "Yes for decks over 200 sq ft, decks attached to a dwelling, and freestanding decks 30 in. or more above grade.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 30,
+   "src": "h",
+   "text": "Footing depth at least 30 in."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Varies by site. Decks where ground snow load is over 70 psf, or wind is 140 mph or more, must be designed by a licensed Colorado design professional."
+  },
+  "guard": {
+   "in": 36,
+   "src": "irc"
+  },
+  "fit": "with",
+  "fitText": "Partly. The county asks for a site plan, a floor plan and elevations with footing size and depth, which the set draws. But it says most of unincorporated Boulder County exceeds the prescriptive rules and needs sealed drawings, which we don't make. Check your parcel's loads first.",
+  "asks": [
+   [
+    "Site plan with distances and north arrow",
+    "set",
+    "A0"
+   ],
+   [
+    "Floor plan at 1/4 in. scale: joists, posts, beams, lumber grade",
+    "set",
+    "S1, M1"
+   ],
+   [
+    "Elevations: height, footing size and depth, guard, stairs",
+    "set",
+    "A2, S3, D1"
+   ],
+   [
+    "Ignition-resistant decking per county amendment R390",
+    "set",
+    "M1 (check the product)"
+   ],
+   [
+    "Sealed drawings where loads exceed prescriptive limits",
+    "pro",
+    "Colorado-licensed design professional"
+   ]
+  ],
+  "notes": [
+   "Apply online through Accela Citizen Access with PDF drawings."
+  ],
+  "apply": {
+   "t": "Boulder County residential deck requirements (B09)",
+   "url": "https://bouldercounty.gov/property-and-land/land-use/building/building-publications/residential-deck-requirements-b09/"
+  },
+  "sources": {
+   "h": [
+    "Boulder County Residential Deck Requirements, B09",
+    "https://bouldercounty.gov/property-and-land/land-use/building/building-publications/residential-deck-requirements-b09/"
+   ]
+  }
+ }
+]

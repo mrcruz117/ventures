@@ -1,0 +1,1548 @@
+[
+ {
+  "slug": "duluth-mn",
+  "name": "Duluth",
+  "state": "MN",
+  "stateName": "Minnesota",
+  "region": "Northeast Minnesota",
+  "code": "Minnesota Residential Code (Section R507)",
+  "permit": {
+   "need": "yes",
+   "text": "Yes if the deck is attached to the dwelling or is 30 in. or more above grade.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 60,
+   "src": "h",
+   "text": "Minimum depth to the bottom of footings is 60 in. for decks attached to a structure with frost footings."
+  },
+  "snow": {
+   "psf": 60,
+   "src": "mn"
+  },
+  "guard": {
+   "in": 36,
+   "src": "h"
+  },
+  "fit": "with",
+  "fitText": "Mostly. Duluth asks for a site plan, a survey, deck and step plans and deck sections as PDFs. The set has all but the survey. Decks with more than 2 ledgers or 2 beams may need structural engineering, which we don't provide.",
+  "asks": [
+   [
+    "Site plan",
+    "set",
+    "A0"
+   ],
+   [
+    "Deck and step plans",
+    "set",
+    "A1, S1, D1"
+   ],
+   [
+    "Deck sections",
+    "set",
+    "S3"
+   ],
+   [
+    "Survey",
+    "you",
+    "See the city's Site and Survey Packet"
+   ],
+   [
+    "Engineered product info, if LVL or similar is used",
+    "you",
+    "From your supplier"
+   ]
+  ],
+  "notes": [
+   "Apply on ePlace at least two weeks before you want to start. Shoreland or floodplain lots may need a second permit."
+  ],
+  "apply": {
+   "t": "Duluth residential deck checklist",
+   "url": "https://duluthmn.gov/media/hbsb0swr/form-residential-deck-permit-application-65.pdf"
+  },
+  "sources": {
+   "h": [
+    "City of Duluth Residential Deck Checklist",
+    "https://duluthmn.gov/media/hbsb0swr/form-residential-deck-permit-application-65.pdf"
+   ],
+   "mn": [
+    "Minnesota Rules 1303.1700, Ground Snow Load",
+    "https://www.revisor.mn.gov/rules/1303.1700/"
+   ],
+   "p": [
+    "City of Duluth Residential Decks page",
+    "https://duluthmn.gov/csi/residential-projects/decks/"
+   ]
+  }
+ },
+ {
+  "slug": "north-mankato-mn",
+  "name": "North Mankato",
+  "state": "MN",
+  "stateName": "Minnesota",
+  "region": "South central Minnesota",
+  "code": "2020 Minnesota Residential Code",
+  "permit": {
+   "need": "yes",
+   "text": "Yes. A permit and plan review are required for all decks and elevated platforms.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 42,
+   "src": "d",
+   "text": "Minimum footing depth is 42 in."
+  },
+  "snow": {
+   "psf": 50,
+   "src": "mn"
+  },
+  "guard": {
+   "in": 36,
+   "src": "d"
+  },
+  "fit": "ready",
+  "fitText": "Yes. North Mankato lists twelve items to show: dimensions, joists, beams, ledger and lateral connections, posts, decking, footings, stairs, guards and an elevation. The set draws each one.",
+  "asks": [
+   [
+    "Site plan: lot, structures, distances to lot lines",
+    "set",
+    "A0"
+   ],
+   [
+    "Joist, beam and post sizes and connections",
+    "set",
+    "S1, D1"
+   ],
+   [
+    "Ledger fasteners, flashing and lateral load connections",
+    "set",
+    "D1"
+   ],
+   [
+    "Footing location, diameter, depth and spacing",
+    "set",
+    "S2"
+   ],
+   [
+    "Stair rise, run, stringers and lighting",
+    "set",
+    "D1"
+   ],
+   [
+    "Guard height, infill and post attachment",
+    "set",
+    "D1"
+   ],
+   [
+    "Side elevation with height above grade",
+    "set",
+    "A2"
+   ],
+   [
+    "Decking material and direction",
+    "set",
+    "M1, A1"
+   ],
+   [
+    "Signed permit application",
+    "you",
+    "City form"
+   ]
+  ],
+  "notes": [
+   "Permits take about 7 to 10 business days after a complete application. Notched guard posts are not allowed."
+  ],
+  "apply": {
+   "t": "North Mankato deck handout",
+   "url": "https://cms2.revize.com/revize/mankato/Document%20Center/Services/Community%20Development/Building%20Inspection/Deck%20Plan%20Submittal%20Requirements.pdf"
+  },
+  "sources": {
+   "h": [
+    "City of North Mankato Deck Plan Submittal Requirements (March 2023)",
+    "https://cms2.revize.com/revize/mankato/Document%20Center/Services/Community%20Development/Building%20Inspection/Deck%20Plan%20Submittal%20Requirements.pdf"
+   ],
+   "mn": [
+    "Minnesota Rules 1303.1700, Ground Snow Load",
+    "https://www.revisor.mn.gov/rules/1303.1700/"
+   ],
+   "d": [
+    "City of North Mankato Decks code sheet (March 2023)",
+    "https://cms2.revize.com/revize/mankato/Document%20Center/Services/Community%20Development/Building%20Inspection/Deck.pdf"
+   ]
+  }
+ },
+ {
+  "slug": "ham-lake-mn",
+  "name": "Ham Lake",
+  "state": "MN",
+  "stateName": "Minnesota",
+  "region": "North metro",
+  "code": "Based in part on the 2015 Minnesota Residential Code",
+  "permit": {
+   "need": "yes",
+   "text": "Yes, except a freestanding deck not attached to the house and no more than 30 in. above grade.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 42,
+   "src": "h",
+   "text": "The base of the footing must be at least 42 in. below finished grade."
+  },
+  "snow": {
+   "psf": 50,
+   "src": "mn"
+  },
+  "guard": {
+   "in": 36,
+   "src": "irc"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Ham Lake wants plans that show exactly how the deck will be built, plus a site plan or survey. Home-store plans are accepted if complete; ours are full dimensioned sheets.",
+  "asks": [
+   [
+    "Deck plans showing how it will be built",
+    "set",
+    "A1, S1 to D1"
+   ],
+   [
+    "Site plan or survey with the deck",
+    "set",
+    "A0"
+   ],
+   [
+    "Composite decking or rail acceptance reports",
+    "you",
+    "From the maker"
+   ]
+  ],
+  "notes": [
+   "Lot lines must be marked for inspection unless the city says otherwise."
+  ],
+  "apply": {
+   "t": "Ham Lake deck handout",
+   "url": "https://www.hamlakemn.gov/sites/default/files/files/DECK%20CONSTRUCTION%20REQUIREMENTS.pdf"
+  },
+  "sources": {
+   "h": [
+    "City of Ham Lake Deck Construction Requirements",
+    "https://www.hamlakemn.gov/sites/default/files/files/DECK%20CONSTRUCTION%20REQUIREMENTS.pdf"
+   ],
+   "mn": [
+    "Minnesota Rules 1303.1700, Ground Snow Load",
+    "https://www.revisor.mn.gov/rules/1303.1700/"
+   ]
+  }
+ },
+ {
+  "slug": "inver-grove-heights-mn",
+  "name": "Inver Grove Heights",
+  "state": "MN",
+  "stateName": "Minnesota",
+  "region": "South metro",
+  "code": "Minnesota State Building Code",
+  "permit": {
+   "need": "yes",
+   "text": "Yes for all decks attached to the home, and detached decks 30 in. or more above grade.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 42,
+   "src": "h",
+   "text": "42 in. minimum for a traditional concrete footing."
+  },
+  "snow": {
+   "psf": 50,
+   "src": "mn"
+  },
+  "guard": {
+   "in": 36,
+   "src": "h"
+  },
+  "fit": "ready",
+  "fitText": "Yes. The city asks for a cross section, plan view, joist, beam and post sizes, footing size and depth, guard details, lateral hardware, ledger fasteners and decking. The set covers each.",
+  "asks": [
+   [
+    "Cross section",
+    "set",
+    "S3"
+   ],
+   [
+    "Plan view with joist, beam and post sizes",
+    "set",
+    "S1"
+   ],
+   [
+    "Footing sizes and depth",
+    "set",
+    "S2"
+   ],
+   [
+    "Guardrail details",
+    "set",
+    "D1"
+   ],
+   [
+    "Lateral load hardware and ledger fasteners",
+    "set",
+    "D1, D2"
+   ],
+   [
+    "Stair framing view",
+    "set",
+    "D1"
+   ],
+   [
+    "Site plan on a survey or plat map",
+    "set",
+    "A0"
+   ],
+   [
+    "Deck Permit Worksheet",
+    "you",
+    "City form"
+   ]
+  ],
+  "notes": [
+   "Allow 7 to 10 business days for plan review. Apply on the city portal."
+  ],
+  "apply": {
+   "t": "Inver Grove Heights deck handout",
+   "url": "https://www.ighmn.gov/DocumentCenter/View/12130/Deck-Handout-PDF"
+  },
+  "sources": {
+   "h": [
+    "City of Inver Grove Heights Decks handout",
+    "https://www.ighmn.gov/DocumentCenter/View/12130/Deck-Handout-PDF"
+   ],
+   "mn": [
+    "Minnesota Rules 1303.1700, Ground Snow Load",
+    "https://www.revisor.mn.gov/rules/1303.1700/"
+   ]
+  }
+ },
+ {
+  "slug": "bloomington-mn",
+  "name": "Bloomington",
+  "state": "MN",
+  "stateName": "Minnesota",
+  "region": "Twin Cities",
+  "code": "Not stated in the handout",
+  "permit": {
+   "need": "yes",
+   "text": "Yes for any deck attached to a structure, or a detached deck more than 30 in. above grade.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 42,
+   "src": "h",
+   "text": "Minimum depth to the base of the footing is 42 in."
+  },
+  "snow": {
+   "psf": 50,
+   "src": "mn"
+  },
+  "guard": {
+   "in": 36,
+   "src": "h"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Bloomington's sheet gives span, beam and footing tables for 40 psf live load, the same prescriptive approach the set uses.",
+  "asks": [],
+  "notes": [
+   "Decks over 5 ft above grade have different setback limits than lower decks."
+  ],
+  "apply": {
+   "t": "Bloomington deck handout",
+   "url": "https://www.bloomingtonmn.gov/sites/default/files/2023-08/Residential%20Deck%20Handout.pdf"
+  },
+  "sources": {
+   "h": [
+    "City of Bloomington Residential Decks Information Sheet",
+    "https://www.bloomingtonmn.gov/sites/default/files/2023-08/Residential%20Deck%20Handout.pdf"
+   ],
+   "mn": [
+    "Minnesota Rules 1303.1700, Ground Snow Load",
+    "https://www.revisor.mn.gov/rules/1303.1700/"
+   ]
+  }
+ },
+ {
+  "slug": "spring-lake-park-mn",
+  "name": "Spring Lake Park",
+  "state": "MN",
+  "stateName": "Minnesota",
+  "region": "North metro",
+  "code": "2020 Minnesota Residential Code",
+  "permit": {
+   "need": "yes",
+   "text": "Yes for all decks and deck repairs, except a freestanding deck no more than 30 in. above grade with no door onto it.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 42,
+   "src": "h",
+   "text": "Footings at least 42 in. below grade, on undisturbed soil."
+  },
+  "snow": {
+   "psf": 50,
+   "src": "mn"
+  },
+  "guard": {
+   "in": 36,
+   "src": "h"
+  },
+  "fit": "with",
+  "fitText": "Mostly. The city lists scaled plans with footings, posts, beams, joists, ledger, lateral connections and an elevation with guard design, which the set covers. A deck that carries a hot tub needs engineered plans, which we don't make.",
+  "asks": [
+   [
+    "All dimensions drawn to scale",
+    "set",
+    "A1"
+   ],
+   [
+    "Footing size and depth",
+    "set",
+    "S2"
+   ],
+   [
+    "Post, beam, header, joist and ledger sizes",
+    "set",
+    "S1"
+   ],
+   [
+    "Lateral load connection details",
+    "set",
+    "D1"
+   ],
+   [
+    "Elevation with height and guard design",
+    "set",
+    "A2, D1"
+   ],
+   [
+    "Type and size of all materials",
+    "set",
+    "M1"
+   ],
+   [
+    "Property survey with the deck and distances",
+    "you",
+    "From a surveyor"
+   ],
+   [
+    "Signed building permit application",
+    "you",
+    "City form"
+   ]
+  ],
+  "notes": [
+   "Plans from home centers are seldom accepted. Some lots sit on corrected soil pads; check before you dig."
+  ],
+  "apply": {
+   "t": "Spring Lake Park deck handout",
+   "url": "https://slpmn.org/sites/default/files/fileattachments/administration/page/4125/deck_handout_permit_application.pdf"
+  },
+  "sources": {
+   "h": [
+    "City of Spring Lake Park Deck Information",
+    "https://slpmn.org/sites/default/files/fileattachments/administration/page/4125/deck_handout_permit_application.pdf"
+   ],
+   "mn": [
+    "Minnesota Rules 1303.1700, Ground Snow Load",
+    "https://www.revisor.mn.gov/rules/1303.1700/"
+   ]
+  }
+ },
+ {
+  "slug": "grand-rapids-mn",
+  "name": "Grand Rapids",
+  "state": "MN",
+  "stateName": "Minnesota",
+  "region": "Northern Minnesota",
+  "code": "Based in part on the 2015 Minnesota State Building Code",
+  "permit": {
+   "need": "yes",
+   "text": "Yes, except a freestanding deck no more than 30 in. above grade, which still needs a zoning permit.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 60,
+   "src": "h",
+   "text": "Footings at least 60 in. below grade (frost line), except decks not connected to a dwelling."
+  },
+  "snow": {
+   "psf": 60,
+   "src": "mn"
+  },
+  "guard": {
+   "in": 36,
+   "src": "h"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Grand Rapids sizes footings, beams and joists from tables for 40 psf live load. The set draws to the same kind of prescriptive tables.",
+  "asks": [],
+  "notes": [
+   "Permits are usually processed within 5 business days of complete plans."
+  ],
+  "apply": {
+   "t": "Grand Rapids deck handout",
+   "url": "https://cityofgrandrapidsmn.com/sites/default/files/fileattachments/community_development/page/2544/decks.pdf"
+  },
+  "sources": {
+   "h": [
+    "City of Grand Rapids (MN) Decks handout",
+    "https://cityofgrandrapidsmn.com/sites/default/files/fileattachments/community_development/page/2544/decks.pdf"
+   ],
+   "mn": [
+    "Minnesota Rules 1303.1700, Ground Snow Load",
+    "https://www.revisor.mn.gov/rules/1303.1700/"
+   ]
+  }
+ },
+ {
+  "slug": "silver-lake-mn",
+  "name": "Silver Lake",
+  "state": "MN",
+  "stateName": "Minnesota",
+  "region": "McLeod County",
+  "code": "Minnesota State Building Code",
+  "permit": {
+   "need": "yes",
+   "text": "Yes for decks attached to a structure or 30 in. or more above grade. Not for a lower deck that is unattached and not on an accessible route.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 42,
+   "src": "h",
+   "text": "Minimum depth to the base of the footing is 42 in."
+  },
+  "snow": {
+   "psf": 50,
+   "src": "mn"
+  },
+  "guard": {
+   "in": 36,
+   "src": "h"
+  },
+  "fit": "ready",
+  "fitText": "Yes. The handout asks for two copies of a scaled site plan and plans showing footings, posts, beams, joist and decking direction and nearby windows. The set has each.",
+  "asks": [
+   [
+    "Site plan drawn to scale, 2 copies",
+    "set",
+    "A0"
+   ],
+   [
+    "Footing, post and beam locations",
+    "set",
+    "S1, S2"
+   ],
+   [
+    "Joist and decking direction",
+    "set",
+    "S1, A1"
+   ],
+   [
+    "Windows near the deck and stairs",
+    "set",
+    "A2"
+   ],
+   [
+    "Supplement to Deck Permit Application worksheet",
+    "you",
+    "Form in the handout"
+   ],
+   [
+    "Certificate of Survey, if the city requires it",
+    "you",
+    "From a surveyor"
+   ]
+  ],
+  "notes": [],
+  "apply": {
+   "t": "Silver Lake deck handout",
+   "url": "https://www.cityofsilverlake.org/documents/777/Decks.pdf"
+  },
+  "sources": {
+   "h": [
+    "City of Silver Lake Decks handout (MNSPECT, May 2016)",
+    "https://www.cityofsilverlake.org/documents/777/Decks.pdf"
+   ],
+   "mn": [
+    "Minnesota Rules 1303.1700, Ground Snow Load",
+    "https://www.revisor.mn.gov/rules/1303.1700/"
+   ]
+  }
+ },
+ {
+  "slug": "fargo-nd",
+  "name": "Fargo",
+  "state": "ND",
+  "stateName": "North Dakota",
+  "region": "Red River Valley",
+  "code": "International Residential Code, as adopted",
+  "permit": {
+   "need": "yes",
+   "text": "Yes. A building permit is required before any work on a new or replacement patio deck.",
+   "src": "h"
+  },
+  "frost": {
+   "in": null,
+   "src": null,
+   "text": "Fargo does not require footings for uncovered attached decks to reach the 4.5 ft frost depth, but encourages it. The glossary recommends 52 in."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the handout."
+  },
+  "guard": {
+   "in": 36,
+   "src": "h"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Fargo asks for beam, joist and post sizes and a plan with post, beam and stair locations, to scale or dimensioned. The set is dimensioned and to scale.",
+  "asks": [
+   [
+    "Beam, joist and post sizes",
+    "set",
+    "S1"
+   ],
+   [
+    "Plan with posts, beams and stairs, to scale or dimensioned",
+    "set",
+    "A1, S1"
+   ],
+   [
+    "How the deck attaches to the house",
+    "set",
+    "D1"
+   ],
+   [
+    "Estimated value of the deck",
+    "you",
+    "Your estimate"
+   ]
+  ],
+  "notes": [
+   "A deck built for future enclosure also needs a foundation inspection. Flat 2x4 or 2x6 handrails are no longer accepted."
+  ],
+  "apply": {
+   "t": "Fargo deck handout",
+   "url": "https://download.fargond.gov/0/deck_handout_current.pdf"
+  },
+  "sources": {
+   "h": [
+    "City of Fargo Patio Decks handout",
+    "https://download.fargond.gov/0/deck_handout_current.pdf"
+   ]
+  }
+ },
+ {
+  "slug": "oxbow-nd",
+  "name": "Oxbow",
+  "state": "ND",
+  "stateName": "North Dakota",
+  "region": "Fargo area",
+  "code": "Not stated in the handout",
+  "permit": {
+   "need": "yes",
+   "text": "Yes for all decks, any size, attached or not.",
+   "src": "h"
+  },
+  "frost": {
+   "in": null,
+   "src": null,
+   "text": "Frost-protected footings are recommended but not required. Oxbow's frost depth is 54 in."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the handout."
+  },
+  "guard": {
+   "in": 36,
+   "src": "h"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Oxbow wants a site plan, plan view and elevations on paper at least 11x17, showing footings, posts, beams, joists, guards and stairs. The set prints at 11x17.",
+  "asks": [
+   [
+    "Site plan to scale with distances to lot lines",
+    "set",
+    "A0"
+   ],
+   [
+    "Plan view: size, stairs, joists, decking",
+    "set",
+    "A1, S1"
+   ],
+   [
+    "Elevations: posts, beams, height, footing depth",
+    "set",
+    "A2, S2"
+   ],
+   [
+    "Hangers, flashing and fasteners",
+    "set",
+    "D1, D2"
+   ],
+   [
+    "Guard and stair details",
+    "set",
+    "D1"
+   ]
+  ],
+  "notes": [
+   "A deck you may enclose later needs frost footings, possibly designed by a registered engineer."
+  ],
+  "apply": {
+   "t": "Oxbow deck handout",
+   "url": "https://www.oxbownd.com/documents/546/2023_Deck_Handout.pdf"
+  },
+  "sources": {
+   "h": [
+    "City of Oxbow Guideline for Building Residential Decks (2023)",
+    "https://www.oxbownd.com/documents/546/2023_Deck_Handout.pdf"
+   ]
+  }
+ },
+ {
+  "slug": "horace-nd",
+  "name": "Horace",
+  "state": "ND",
+  "stateName": "North Dakota",
+  "region": "Fargo area",
+  "code": "Not stated in the handout",
+  "permit": {
+   "need": "yes",
+   "text": "Yes, except a deck of 120 sq ft or less, no more than 7 in. above grade, not attached and not serving the required exit door.",
+   "src": "h"
+  },
+  "frost": {
+   "in": null,
+   "src": null,
+   "text": "Not stated in the handout."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the handout."
+  },
+  "guard": {
+   "in": 36,
+   "src": "irc"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Horace wants a site plan and neat, scaled deck plans with posts, beams, joists, fasteners, flashing, hangers, guards and stairs. The set covers each.",
+  "asks": [
+   [
+    "Site plan with distances to property lines",
+    "set",
+    "A0"
+   ],
+   [
+    "Deck size and stair location",
+    "set",
+    "A1"
+   ],
+   [
+    "Post, beam, joist and header sizes and spacing",
+    "set",
+    "S1"
+   ],
+   [
+    "Fasteners, flashing and joist hangers",
+    "set",
+    "D1, D2"
+   ],
+   [
+    "Guard, stair and handrail details",
+    "set",
+    "D1"
+   ]
+  ],
+  "notes": [
+   "Permit $50 plus $17.50 plan review, per the 2023 handout."
+  ],
+  "apply": {
+   "t": "Horace deck handout",
+   "url": "https://cms7files.revize.com/cityofhoracend/Departments/Building%20Permits%20and%20Inspections/Deck%20Handout%20(2023_01-30).pdf"
+  },
+  "sources": {
+   "h": [
+    "City of Horace Deck Handout (updated 1/3/2023)",
+    "https://cms7files.revize.com/cityofhoracend/Departments/Building%20Permits%20and%20Inspections/Deck%20Handout%20(2023_01-30).pdf"
+   ]
+  }
+ },
+ {
+  "slug": "minot-nd",
+  "name": "Minot",
+  "state": "ND",
+  "stateName": "North Dakota",
+  "region": "North central North Dakota",
+  "code": "Not stated in the checklist",
+  "permit": {
+   "need": "unknown",
+   "text": "The checklist explains how to apply on the city portal but doesn't say which decks are exempt.",
+   "src": "h"
+  },
+  "frost": {
+   "in": null,
+   "src": null,
+   "text": "Not stated in the checklist."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the handout."
+  },
+  "guard": {
+   "in": 36,
+   "src": "irc"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Minot asks for a site plan with distances to lot lines and plans showing dimensions, foundation type and materials, and points to the AWC DCA-6 guide. The set covers both.",
+  "asks": [
+   [
+    "Site plan with distances to property lines and structures",
+    "set",
+    "A0"
+   ],
+   [
+    "Deck plans: dimensions, foundation type, materials",
+    "set",
+    "A1, S2, M1"
+   ]
+  ],
+  "notes": [
+   "Review can take up to two weeks."
+  ],
+  "apply": {
+   "t": "Minot deck checklist",
+   "url": "https://www.minotnd.gov/DocumentCenter/View/2987/Deck"
+  },
+  "sources": {
+   "h": [
+    "City of Minot Checklist for Building a Deck",
+    "https://www.minotnd.gov/DocumentCenter/View/2987/Deck"
+   ]
+  }
+ },
+ {
+  "slug": "aberdeen-sd",
+  "name": "Aberdeen",
+  "state": "SD",
+  "stateName": "South Dakota",
+  "region": "Northeast South Dakota",
+  "code": "2018 International Residential Code",
+  "permit": {
+   "need": "unknown",
+   "text": "The handout explains the deck permit and its inspections but doesn't list which decks are exempt.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 48,
+   "src": "h",
+   "text": "Attached decks need frost-protected footings at least 48 in. below grade."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the handout."
+  },
+  "guard": {
+   "in": 36,
+   "src": "h"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Aberdeen asks for a site survey or plot plan showing the house and deck against the lot lines; a sketch is allowed if no survey exists. Sheet A0 is that plan.",
+  "asks": [
+   [
+    "Site plan or plot survey with the deck and lot lines",
+    "set",
+    "A0"
+   ],
+   [
+    "Property pins exposed for the setback check",
+    "you",
+    "Your lot"
+   ]
+  ],
+  "notes": [
+   "Uncovered decks may reach 10 ft into setbacks but no closer than 15 ft to a lot line."
+  ],
+  "apply": {
+   "t": "Aberdeen deck handout",
+   "url": "https://www.aberdeen.sd.us/DocumentCenter/View/10597/Exterior-Deck-Information-"
+  },
+  "sources": {
+   "h": [
+    "City of Aberdeen Exterior Decks handout",
+    "https://www.aberdeen.sd.us/DocumentCenter/View/10597/Exterior-Deck-Information-"
+   ]
+  }
+ },
+ {
+  "slug": "st-paul-mn",
+  "name": "St. Paul",
+  "state": "MN",
+  "stateName": "Minnesota",
+  "region": "Twin Cities",
+  "code": "Not stated in the handout",
+  "permit": {
+   "need": "yes",
+   "text": "Yes, except a deck no more than 30 in. above grade, not attached to a structure with frost footings and not on an accessible route.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 42,
+   "src": "h",
+   "text": "Minimum footing depth is 3 ft 6 in. (42 in.) for decks attached to a house or garage with frost footings."
+  },
+  "snow": {
+   "psf": 50,
+   "src": "mn"
+  },
+  "guard": {
+   "in": 36,
+   "src": "h"
+  },
+  "fit": "ready",
+  "fitText": "Yes. St. Paul asks for three drawings: a site plan with distances to lot lines, a framing plan with joists, posts and beams, and a cross section with joist, beam and footing sizes. The set has all three.",
+  "asks": [
+   [
+    "Site plan with house, deck and distances to lot lines",
+    "set",
+    "A0"
+   ],
+   [
+    "Framing plan: size, joist direction, posts, beams",
+    "set",
+    "S1"
+   ],
+   [
+    "Cross section: joist, beam and footing sizes",
+    "set",
+    "S3"
+   ],
+   [
+    "Survey or corner stakes, if asked at inspection",
+    "you",
+    "Your lot"
+   ]
+  ],
+  "notes": [
+   "Zoning setbacks apply to decks over 24 in. even without a building permit. Historic districts need Heritage Preservation Commission approval."
+  ],
+  "apply": {
+   "t": "St. Paul deck handout",
+   "url": "https://www.stpaul.gov/sites/default/files/Media%20Root/Safety%20%26%20Inspections/DSI.Bldg_Decks.pdf"
+  },
+  "sources": {
+   "h": [
+    "City of Saint Paul DSI Decks handout",
+    "https://www.stpaul.gov/sites/default/files/Media%20Root/Safety%20%26%20Inspections/DSI.Bldg_Decks.pdf"
+   ],
+   "mn": [
+    "Minnesota Rules 1303.1700, Ground Snow Load",
+    "https://www.revisor.mn.gov/rules/1303.1700/"
+   ]
+  }
+ },
+ {
+  "slug": "hopkins-mn",
+  "name": "Hopkins",
+  "state": "MN",
+  "stateName": "Minnesota",
+  "region": "West metro",
+  "code": "Based in part on the 2015 Minnesota State Building Code",
+  "permit": {
+   "need": "yes",
+   "text": "Yes, except a freestanding deck no more than 30 in. above grade and not on an accessible route.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 42,
+   "src": "h",
+   "text": "Footings at least 42 in. below grade, except decks not connected to a dwelling."
+  },
+  "snow": {
+   "psf": 50,
+   "src": "mn"
+  },
+  "guard": {
+   "in": 36,
+   "src": "h"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Hopkins' checklist asks for a site plan with north arrow, framing plan, elevation, a section from footing to guard, and ledger, stair and guard details, at a scale of at least 1/4 in. = 1 ft. The set has each sheet. Home-store plans are returned; ours are full dimensioned sheets, but the reviewer decides.",
+  "asks": [
+   [
+    "Site plan with north arrow, lot lines and distances",
+    "set",
+    "A0"
+   ],
+   [
+    "Framing plan: joists, beams, ledger, columns, species and grade",
+    "set",
+    "S1, M1"
+   ],
+   [
+    "Elevation with railing height",
+    "set",
+    "A2"
+   ],
+   [
+    "Section from footing to top of guard",
+    "set",
+    "S3"
+   ],
+   [
+    "Ledger, lateral load, hanger and column connections",
+    "set",
+    "D1, D2"
+   ],
+   [
+    "Stair and guard details",
+    "set",
+    "D1"
+   ],
+   [
+    "Footing depth and width at base",
+    "set",
+    "S2"
+   ]
+  ],
+  "notes": [
+   "Permits are typically processed within 5 business days of complete plans."
+  ],
+  "apply": {
+   "t": "Hopkins deck handout",
+   "url": "https://hopkinsmn.com/DocumentCenter/View/1033/Decks-An-Overview-of-Permit-and-Code-Requirements-PDF"
+  },
+  "sources": {
+   "h": [
+    "City of Hopkins Decks: An Overview of Permit and Code Requirements",
+    "https://hopkinsmn.com/DocumentCenter/View/1033/Decks-An-Overview-of-Permit-and-Code-Requirements-PDF"
+   ],
+   "mn": [
+    "Minnesota Rules 1303.1700, Ground Snow Load",
+    "https://www.revisor.mn.gov/rules/1303.1700/"
+   ]
+  }
+ },
+ {
+  "slug": "albert-lea-mn",
+  "name": "Albert Lea",
+  "state": "MN",
+  "stateName": "Minnesota",
+  "region": "Southern Minnesota",
+  "code": "Not stated in the info sheet",
+  "permit": {
+   "need": "yes",
+   "text": "Yes if the deck is over 30 in. off the ground, attached or not. No permit for an unattached deck under 30 in.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 42,
+   "src": "h",
+   "text": "Footings at least 42 in. below grade, except decks not connected to a dwelling."
+  },
+  "snow": {
+   "psf": 50,
+   "src": "mn"
+  },
+  "guard": {
+   "in": 36,
+   "src": "irc"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Albert Lea's checklist asks for a site plan, footing detail, framing detail, stair detail, decking and guard details. The set has a sheet for each.",
+  "asks": [
+   [
+    "Site plan with property lines and distances",
+    "set",
+    "A0"
+   ],
+   [
+    "Footing depth, size and construction",
+    "set",
+    "S2, S3"
+   ],
+   [
+    "Ledger, joist, beam and post sizes and attachments",
+    "set",
+    "S1, D1"
+   ],
+   [
+    "Lateral anchors and ledger flashing",
+    "set",
+    "D1"
+   ],
+   [
+    "Stair rise, run and construction",
+    "set",
+    "D1"
+   ],
+   [
+    "Decking material and orientation",
+    "set",
+    "A1, M1"
+   ],
+   [
+    "Guard height, post and spindle spacing",
+    "set",
+    "D1"
+   ],
+   [
+    "List of hangers and fasteners",
+    "set",
+    "D2"
+   ]
+  ],
+  "notes": [
+   "Decks may not sit closer than 3 ft to a side lot line or 15 ft to the front or rear line."
+  ],
+  "apply": {
+   "t": "Albert Lea deck handout",
+   "url": "https://www.cityofalbertlea.org/wp-content/uploads/2025/04/Residential-Decks-Info-Sheet.pdf"
+  },
+  "sources": {
+   "h": [
+    "City of Albert Lea Residential Decks Information Sheet",
+    "https://www.cityofalbertlea.org/wp-content/uploads/2025/04/Residential-Decks-Info-Sheet.pdf"
+   ],
+   "mn": [
+    "Minnesota Rules 1303.1700, Ground Snow Load",
+    "https://www.revisor.mn.gov/rules/1303.1700/"
+   ]
+  }
+ },
+ {
+  "slug": "cass-county-mn",
+  "name": "Cass County",
+  "state": "MN",
+  "stateName": "Minnesota",
+  "region": "North central Minnesota",
+  "code": "2006 International Residential Code, per the packet",
+  "permit": {
+   "need": "yes",
+   "text": "Yes for decks attached to the home or 30 in. or more above grade, in unincorporated Cass County.",
+   "src": "h"
+  },
+  "frost": {
+   "in": null,
+   "src": null,
+   "text": "Footings must extend to frost depth. The packet doesn't give a number."
+  },
+  "snow": {
+   "psf": 60,
+   "src": "mn"
+  },
+  "guard": {
+   "in": 36,
+   "src": "h"
+  },
+  "fit": "ready",
+  "fitText": "Yes. The county asks for one set each of site, floor and elevation plans, and says plans need not be professionally drawn. The set includes all three.",
+  "asks": [
+   [
+    "Site plan to scale with setbacks, septic and wells",
+    "set",
+    "A0"
+   ],
+   [
+    "Floor plan: deck size, joists, decking, posts, beams, connections",
+    "set",
+    "A1, S1, D1"
+   ],
+   [
+    "Elevation plan",
+    "set",
+    "A2"
+   ],
+   [
+    "Permit application",
+    "you",
+    "County form"
+   ]
+  ],
+  "notes": [
+   "The packet cites the 2006 IRC; ask the county which code it enforces now."
+  ],
+  "apply": {
+   "t": "Cass County deck handout",
+   "url": "https://casscounty.com/DocumentCenter/View/344/Informational-Packet---Decks"
+  },
+  "sources": {
+   "h": [
+    "Cass County Informational Packet: Decks",
+    "https://casscounty.com/DocumentCenter/View/344/Informational-Packet---Decks"
+   ],
+   "mn": [
+    "Minnesota Rules 1303.1700, Ground Snow Load",
+    "https://www.revisor.mn.gov/rules/1303.1700/"
+   ]
+  }
+ },
+ {
+  "slug": "monticello-mn",
+  "name": "Monticello",
+  "state": "MN",
+  "stateName": "Minnesota",
+  "region": "Wright County",
+  "code": "Based in part on the 2020 Minnesota State Building Code",
+  "permit": {
+   "need": "yes",
+   "text": "Yes, except a freestanding deck up to 200 sq ft, no more than 30 in. above grade, with joists on precast pier blocks and no beams or posts.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 42,
+   "src": "h",
+   "text": "The base of the footing must be at least 42 in. below finished grade."
+  },
+  "snow": {
+   "psf": 50,
+   "src": "mn"
+  },
+  "guard": {
+   "in": 36,
+   "src": "irc"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Monticello wants neat plans at a scale of at least 1/4 in. = 1 ft that show exactly how the deck will be built. The set is full dimensioned sheets, but the reviewer decides.",
+  "asks": [
+   [
+    "Plans showing exactly how the deck will be built",
+    "set",
+    "A1, S1 to D1"
+   ],
+   [
+    "Deck plan details fill-in sheet",
+    "you",
+    "Form in the handout"
+   ]
+  ],
+  "notes": [
+   "Permits are typically processed within 7 business days."
+  ],
+  "apply": {
+   "t": "Monticello deck handout",
+   "url": "https://www.monticellomn.gov/DocumentCenter/View/231/Supplemental-Deck-Permit-Form-PDF"
+  },
+  "sources": {
+   "h": [
+    "City of Monticello Decks handout (revised 3/1/2024)",
+    "https://www.monticellomn.gov/DocumentCenter/View/231/Supplemental-Deck-Permit-Form-PDF"
+   ],
+   "mn": [
+    "Minnesota Rules 1303.1700, Ground Snow Load",
+    "https://www.revisor.mn.gov/rules/1303.1700/"
+   ]
+  }
+ },
+ {
+  "slug": "richfield-mn",
+  "name": "Richfield",
+  "state": "MN",
+  "stateName": "Minnesota",
+  "region": "Twin Cities",
+  "code": "Not stated in the handout",
+  "permit": {
+   "need": "yes",
+   "text": "Yes for any deck 30 in. or more above grade, or attached to a structure with frost footings.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 42,
+   "src": "h",
+   "text": "Footings at least 42 in. deep."
+  },
+  "snow": {
+   "psf": 50,
+   "src": "mn"
+  },
+  "guard": {
+   "in": 36,
+   "src": "h"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Richfield asks for scaled plans showing footings, guard height and design, joists, beams, posts, decking, lumber and deck height. The set covers each. You add a Certificate of Survey.",
+  "asks": [
+   [
+    "Footing size, depth and forms",
+    "set",
+    "S2, S3"
+   ],
+   [
+    "Guard height and design",
+    "set",
+    "D1"
+   ],
+   [
+    "Joist, beam and post sizes and spacing",
+    "set",
+    "S1"
+   ],
+   [
+    "Deck size and height off the ground",
+    "set",
+    "A1, A2"
+   ],
+   [
+    "Floor boards and lumber type",
+    "set",
+    "M1"
+   ],
+   [
+    "Certificate of Survey with deck and setbacks",
+    "you",
+    "May be on file at City Hall"
+   ]
+  ],
+  "notes": [
+   "Push-pin footings need pins at least 50 in. long."
+  ],
+  "apply": {
+   "t": "Richfield deck handout",
+   "url": "https://www.richfieldmn.gov/DocumentCenter/View/339/Decks-PDF"
+  },
+  "sources": {
+   "h": [
+    "City of Richfield Residential Decks handout",
+    "https://www.richfieldmn.gov/DocumentCenter/View/339/Decks-PDF"
+   ],
+   "mn": [
+    "Minnesota Rules 1303.1700, Ground Snow Load",
+    "https://www.revisor.mn.gov/rules/1303.1700/"
+   ]
+  }
+ },
+ {
+  "slug": "winona-mn",
+  "name": "Winona",
+  "state": "MN",
+  "stateName": "Minnesota",
+  "region": "Southeast Minnesota",
+  "code": "2020 Minnesota Residential Code",
+  "permit": {
+   "need": "yes",
+   "text": "Yes for decks more than 30 in. above grade, attached to a structure with frost footings, or part of an accessible route.",
+   "src": "h"
+  },
+  "frost": {
+   "in": null,
+   "src": null,
+   "text": "Not stated in the handout. The inspector checks footing depth and width."
+  },
+  "snow": {
+   "psf": 50,
+   "src": "mn"
+  },
+  "guard": {
+   "in": 36,
+   "src": "irc"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Winona requires both a plan view and a section view, plus a site plan, showing footings, posts, beams, joists, stairs, deck height and footing depth. The set has each.",
+  "asks": [
+   [
+    "Site plan",
+    "set",
+    "A0"
+   ],
+   [
+    "Deck plan with footing, post, beam and joist sizes",
+    "set",
+    "S1, S2"
+   ],
+   [
+    "Section view with deck height and footing depth",
+    "set",
+    "S3"
+   ],
+   [
+    "Building permit application and affidavit",
+    "you",
+    "City forms"
+   ]
+  ],
+  "notes": [],
+  "apply": {
+   "t": "Winona deck handout",
+   "url": "https://www.winonamn.gov/DocumentCenter/View/6168"
+  },
+  "sources": {
+   "h": [
+    "City of Winona Residential Decks handout",
+    "https://www.winonamn.gov/DocumentCenter/View/6168"
+   ],
+   "mn": [
+    "Minnesota Rules 1303.1700, Ground Snow Load",
+    "https://www.revisor.mn.gov/rules/1303.1700/"
+   ]
+  }
+ },
+ {
+  "slug": "lakeville-mn",
+  "name": "Lakeville",
+  "state": "MN",
+  "stateName": "Minnesota",
+  "region": "South metro",
+  "code": "Not stated in the handout",
+  "permit": {
+   "need": "unknown",
+   "text": "The handout lists what to submit for a deck permit but doesn't say which decks are exempt.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 42,
+   "src": "h",
+   "text": "Footings below frost depth, with at least 42 in. of cover from the bottom of the footing to grade."
+  },
+  "snow": {
+   "psf": 50,
+   "src": "mn"
+  },
+  "guard": {
+   "in": 36,
+   "src": "h"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Lakeville wants scaled, dimensioned plans no larger than 11x17: a floor plan with joists, beams, posts, footings, decking, lumber grade and house attachment, and elevations with height, footing depth, guards and stairs. The set prints at 11x17.",
+  "asks": [
+   [
+    "Floor plan: joists, beams, posts and footings",
+    "set",
+    "S1, S2"
+   ],
+   [
+    "Decking, lumber species and grade",
+    "set",
+    "M1"
+   ],
+   [
+    "Rim board and attachment to the house",
+    "set",
+    "D1"
+   ],
+   [
+    "Elevations: height, footing diameter and depth, guards, stairs",
+    "set",
+    "A2, S3, D1"
+   ],
+   [
+    "Certificate of Survey with the deck drawn on it",
+    "you",
+    "May be on file with the city"
+   ],
+   [
+    "Building permit application",
+    "you",
+    "City form"
+   ]
+  ],
+  "notes": [
+   "Decks attached at a house cantilever need a special design."
+  ],
+  "apply": {
+   "t": "Lakeville deck handout",
+   "url": "https://lakevilleparksandrec.com/DocumentCenter/View/200/Deck-PDF"
+  },
+  "sources": {
+   "h": [
+    "City of Lakeville Residential Decks: Building and Zoning Requirements (rev. 4/15/2021)",
+    "https://lakevilleparksandrec.com/DocumentCenter/View/200/Deck-PDF"
+   ],
+   "mn": [
+    "Minnesota Rules 1303.1700, Ground Snow Load",
+    "https://www.revisor.mn.gov/rules/1303.1700/"
+   ]
+  }
+ },
+ {
+  "slug": "west-st-paul-mn",
+  "name": "West St. Paul",
+  "state": "MN",
+  "stateName": "Minnesota",
+  "region": "South metro",
+  "code": "Not stated in the handout",
+  "permit": {
+   "need": "yes",
+   "text": "Yes for any deck attached to a structure or 30 in. or more above grade. A lower deck that is unattached and not on an accessible route is exempt.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 42,
+   "src": "h",
+   "text": "Footings at least 42 in. deep and 12 in. in diameter, formed with cardboard tubes."
+  },
+  "snow": {
+   "psf": 50,
+   "src": "mn"
+  },
+  "guard": {
+   "in": 36,
+   "src": "h"
+  },
+  "fit": "ready",
+  "fitText": "Yes. West St. Paul asks for a survey plus one set of plans showing footings, guard height and design, joists, beams, posts, floorboards, lumber, deck height and distances to lot lines. The set covers each.",
+  "asks": [
+   [
+    "Footing size, depth and form type",
+    "set",
+    "S2, S3"
+   ],
+   [
+    "Guard height and design",
+    "set",
+    "D1"
+   ],
+   [
+    "Joist, beam and post sizes and spacing",
+    "set",
+    "S1"
+   ],
+   [
+    "Floorboards and lumber type",
+    "set",
+    "M1"
+   ],
+   [
+    "Distance to property lines",
+    "set",
+    "A0"
+   ],
+   [
+    "Height of deck off the ground",
+    "set",
+    "A2"
+   ],
+   [
+    "Survey showing the deck location and size",
+    "you",
+    "From a surveyor"
+   ]
+  ],
+  "notes": [
+   "Plans can be emailed as a PDF to the city."
+  ],
+  "apply": {
+   "t": "West St. Paul deck handout",
+   "url": "https://www.wspmn.gov/DocumentCenter/View/4395/Decks-Handout"
+  },
+  "sources": {
+   "h": [
+    "City of West St. Paul Deck Handout",
+    "https://www.wspmn.gov/DocumentCenter/View/4395/Decks-Handout"
+   ],
+   "mn": [
+    "Minnesota Rules 1303.1700, Ground Snow Load",
+    "https://www.revisor.mn.gov/rules/1303.1700/"
+   ]
+  }
+ }
+]

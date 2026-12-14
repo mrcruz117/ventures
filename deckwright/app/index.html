@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deckwright</title>
+<meta name="claude:search" content="Deckwright turns a deck's size and height into a full deck plan set to bring to a permit application. You set width, depth, height, decking and stairs; it sizes joists, beam, posts and footings against building-code span tables, shows the deck in 3D with a build-sequence scrubber, and draws site plan, deck plan, elevations, framing, foundation, section, construction details, connector schedules, materials and code-check sheets, exportable as an 11x17 PDF, with a checkout to unlock the clean set. Looks like a Swiss-style drafting tool: white, black and signal red.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f2f2f2);--mut:light-dark(#5c5c5c,#a8a8a8);--line:light-dark(#111,#f2f2f2);--soft:light-dark(#efefef,#1c1c1c);--red:#e4002b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,Arial,sans-serif;overflow-x:clip}
+header{background:#111;color:#fff;padding:14px max(4vw,16px);display:flex;align-items:center;gap:16px;flex-wrap:wrap;border-bottom:6px solid var(--red)}
+header b{font:800 26px/1 Archivo;font-stretch:112%;letter-spacing:-.01em}
+header span{color:#cfcfcf;font-size:15px;flex:1 1 220px}
+header .price{background:var(--red);color:#fff;font-weight:800;padding:8px 12px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 360px;border-bottom:3px solid var(--line)}
+#view{position:relative;min-height:440px;background:linear-gradient(#cfe3f1,#eef4f7 70%);touch-action:none}
+#view canvas{display:block;width:100%;height:100%}
+#hud{position:absolute;left:0;right:0;bottom:0;padding:10px 14px;background:rgba(17,17,17,.82);color:#fff;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+#hud label{font-weight:700;font-size:14px}
+#hud input{flex:1 1 160px;accent-color:var(--red);height:32px}
+#stepname{font-size:14px;min-width:9em}
+#title{position:absolute;left:14px;top:12px;font:800 clamp(26px,4vw,44px)/1.05 Archivo;font-stretch:112%;color:#111;text-shadow:0 1px 0 #fff8}
+#title small{display:block;font:600 15px/1.4 Archivo;font-stretch:100%;color:#333}
+aside{border-left:3px solid var(--line);padding:16px;display:grid;gap:14px;align-content:start}
+aside h2{margin:0;font:800 18px/1.1 Archivo;font-stretch:112%}
+.f{display:grid;gap:6px}
+.f>span{font-size:13px;font-weight:700;color:var(--mut)}
+.num{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;border:2px solid var(--line)}
+.num button{background:var(--soft);color:var(--ink);border:0;font:700 20px Archivo;height:44px;cursor:pointer}
+.num output{display:grid;place-items:center;font:800 20px Archivo}
+.seg{display:flex;border:2px solid var(--line)}
+.seg button{flex:1;min-height:44px;background:var(--bg);color:var(--ink);border:0;border-left:2px solid var(--line);font:600 14px Archivo;cursor:pointer;padding:4px 6px}
+.seg button:first-child{border-left:0}
+.seg button[aria-pressed=true]{background:#111;color:#fff}
+:root[data-theme=dark] .seg button[aria-pressed=true],.dk .seg button[aria-pressed=true]{background:var(--red)}
+select{font:600 16px Archivo;height:44px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:0 8px;width:100%}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+#res{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-bottom:3px solid var(--line)}
+#res div{padding:16px max(2vw,14px);border-left:1px solid var(--line)}
+#res div:first-child{border-left:0}
+#res b{display:block;font:800 clamp(22px,2.6vw,34px)/1.05 Archivo;font-stretch:112%}
+#res span{font-size:14px;color:var(--mut)}
+#res .ok b{color:var(--red)}
+.band{padding:clamp(22px,3vw,40px) max(4vw,16px)}
+.band h2{font:800 clamp(28px,4vw,44px)/1.05 Archivo;font-stretch:112%;margin:0 0 6px}
+.band p.lead{margin:0 0 18px;color:var(--mut);max-width:62ch}
+#tabs{display:flex;gap:0;border:2px solid var(--line);margin-bottom:14px;overflow-x:auto}
+#tabs button{flex:1 0 auto;white-space:nowrap;min-height:44px;padding:6px 14px;border:0;border-left:2px solid var(--line);background:var(--bg);color:var(--ink);font:700 15px Archivo;cursor:pointer}
+#tabs button:first-child{border-left:0}
+#tabs button[aria-selected=true]{background:var(--red);color:#fff}
+#sheetwrap{overflow:auto;border:2px solid var(--line);background:#fff}
+#sheetwrap.zoom{max-height:80vh}
+#sheetwrap svg{display:block;width:100%;height:auto}
+#sheetwrap.zoom svg{width:1100px;max-width:none}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.btn{min-height:44px;padding:8px 16px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:700 15px Archivo;cursor:pointer}
+.btn.red{background:var(--red);border-color:var(--red);color:#fff}
+#buy{background:#111;color:#fff;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center}
+#buy h2{color:#fff}
+#buy ul{margin:8px 0 0;padding-left:18px;color:#ddd}
+#buy .big{font:800 clamp(48px,7vw,84px)/1 Archivo;font-stretch:112%;color:#fff}
+#modal{position:fixed;inset:0;background:#000a;display:none;place-items:center;padding:16px;z-index:9}
+#modal.on{display:grid}
+#modal form{background:var(--bg);color:var(--ink);border:3px solid var(--line);padding:20px;max-width:440px;width:100%;display:grid;gap:12px;max-height:94vh;overflow:auto}
+#modal input{font:16px Archivo;height:46px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px;width:100%}
+#modal p{margin:0;font-size:14px;color:var(--mut)}#coerr{color:var(--red)!important;font-weight:700}
+.cardbox{height:46px;border:2px dashed var(--mut);display:grid;place-items:center;font-size:13px;color:var(--mut);padding:0 8px;text-align:center}
+#sum{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;font-size:15px;border-top:2px solid var(--line);border-bottom:2px solid var(--line);padding:10px 0}
+#sum b{font-size:20px}
+#paid{display:none;background:var(--red);color:#fff;padding:10px max(4vw,16px);font-weight:700}
+#modal h3{margin:0 0 6px;font:800 24px Archivo;font-stretch:112%}
+details#lot{border:2px solid var(--line);padding:0 12px}details#lot summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer}details#lot[open]{padding-bottom:12px}
+details#lot input{font:16px Archivo;height:44px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:0 8px;width:100%}
+#warn{display:none;background:#111;color:#fff;padding:12px max(4vw,16px);border-left:8px solid var(--red)}
+#err{display:none;position:absolute;inset:auto 14px 70px 14px;background:var(--red);color:#fff;padding:10px 12px;font-weight:700}
+footer{padding:16px max(4vw,16px);font-size:13px;color:var(--mut);border-top:1px solid var(--line)}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}aside{border-left:0;border-top:3px solid var(--line)}#view{min-height:0;height:56vh}#res{grid-template-columns:repeat(2,minmax(0,1fr))}#res div:nth-child(odd){border-left:0}#res div{border-top:1px solid var(--line)}#res div:last-child{grid-column:1/-1}#buy{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.switch{display:flex;border-bottom:3px solid var(--line)}.switch a{flex:1;text-align:center;padding:10px;font:700 15px Archivo;color:var(--ink);text-decoration:none;border-left:2px solid var(--line)}.switch a:first-child{border-left:0}.switch a[aria-current]{background:var(--red);color:#fff}
+</style>
+</head>
+<body>
+<header><b>Deckwright</b><span>Deck plans drawn to the IRC deck tables, sized to your yard, in about three minutes.</span><a class="price" href="#buy">$79 plan set</a></header>
+<nav class="switch"><a href="index.html" aria-current="page">Decks</a><a href="sheds.html">Sheds</a></nav>
+<div id="paid" role="status"></div>
+<main>
+  <section id="view" aria-label="3D model of your deck">
+    <div id="title">15' × 12' deck<small>Drag to orbit. Pinch to zoom.</small></div>
+    <div id="err"></div>
+    <div id="hud"><label for="step">Build</label><input id="step" type="range" min="0" max="6" step="1" value="6"><span id="stepname">Finished deck</span></div>
+  </section>
+  <aside>
+    <h2>Your deck</h2>
+    <div class="two">
+      <div class="f"><span>Width along house</span><div class="num" data-k="width" data-min="6" data-max="40" data-step="1" data-u="ft"><button aria-label="Narrower">−</button><output id="o-width"></output><button aria-label="Wider">+</button></div></div>
+      <div class="f"><span>Depth from house</span><div class="num" data-k="depth" data-min="6" data-max="32" data-step="1" data-u="ft"><button aria-label="Shallower">−</button><output id="o-depth"></output><button aria-label="Deeper">+</button></div></div>
+    </div>
+    <div class="f"><span>Shape</span><div class="seg" data-k="shape"><button data-v="rect">Rectangle</button><button data-v="L">L-shape</button></div></div>
+    <div id="wingbox" style="display:none">
+      <div class="f"><span>Second part of the L, on the</span><div class="seg" data-k="wingSide"><button data-v="left">Left</button><button data-v="right">Right</button></div></div>
+      <div class="two">
+        <div class="f"><span>Its width along house</span><div class="num" data-k="wingW" data-min="4" data-max="24" data-step="1" data-u="ft"><button aria-label="Narrower wing">−</button><output id="o-wingW"></output><button aria-label="Wider wing">+</button></div></div>
+        <div class="f"><span>Its depth from house</span><div class="num" data-k="wingD" data-min="4" data-max="32" data-step="1" data-u="ft"><button aria-label="Shallower wing">−</button><output id="o-wingD"></output><button aria-label="Deeper wing">+</button></div></div>
+      </div>
+    </div>
+    <div class="f"><span>Height of deck surface above grade</span><div class="num" data-k="height" data-min="18" data-max="144" data-step="6" data-u="in"><button aria-label="Lower">−</button><output id="o-height"></output><button aria-label="Higher">+</button></div></div>
+    <div class="f"><span>Support at the house</span><div class="seg" data-k="attach"><button data-v="ledger">Ledger on house</button><button data-v="free">Freestanding</button></div></div>
+    <div class="f"><span>Decking</span><div class="seg" data-k="decking"><button data-v="wood54">PT 5/4</button><button data-v="wood2x">PT 2×6</button><button data-v="composite">Composite</button></div></div>
+    <div class="f"><span>Stairs</span><div class="seg" data-k="stairs"><button data-v="none">None</button><button data-v="front">Front</button><button data-v="left">Left</button><button data-v="right">Right</button></div></div>
+    <div class="two">
+      <label class="f"><span>Lumber</span><select id="species"><option value="southernPine">Southern pine</option><option value="douglasFirLarch_hemFir_sprucePineFir">Fir / hem-fir / SPF</option><option value="redwood_westernCedars_ponderosaPine_redPine">Redwood / cedar</option></select></label>
+      <label class="f"><span>Soil bearing</span><select id="soil"><option value="1500">1,500 psf (clay)</option><option value="2000">2,000 psf</option><option value="3000">3,000 psf (sand, gravel)</option></select></label>
+    </div>
+    <details id="lot"><summary>Lot and site plan</summary>
+      <div class="two">
+        <label class="f"><span>Lot width, ft</span><input id="lotW" type="number" inputmode="numeric" value="60"></label>
+        <label class="f"><span>Lot depth, ft</span><input id="lotD" type="number" inputmode="numeric" value="120"></label>
+        <label class="f"><span>House width, ft</span><input id="houseW" type="number" inputmode="numeric" value="40"></label>
+        <label class="f"><span>House depth, ft</span><input id="houseD" type="number" inputmode="numeric" value="36"></label>
+        <label class="f"><span>House to left lot line, ft</span><input id="houseL" type="number" inputmode="numeric" value="10"></label>
+        <label class="f"><span>House to street, ft</span><input id="front" type="number" inputmode="numeric" value="25"></label>
+        <label class="f"><span>Deck from house left corner, ft</span><input id="deckX" type="number" inputmode="numeric" value="12"></label>
+        <label class="f"><span>Street name</span><input id="street" value=""></label>
+        <label class="f"><span>Required rear setback, ft</span><input id="rearReq" type="number" inputmode="numeric" placeholder="ask zoning"></label>
+        <label class="f"><span>Required side setback, ft</span><input id="sideReq" type="number" inputmode="numeric" placeholder="ask zoning"></label>
+      </div>
+    </details>
+    <label class="f"><span>State</span><select id="state"><option value="">Most US states (IRC)</option><option value="FL">Florida</option><option value="CA">California</option><option value="WA">Washington</option><option value="other">Other / not sure</option></select></label>
+    <div class="two">
+      <label class="f"><span>Frost depth, inches</span><select id="frost"><option>12</option><option>18</option><option>24</option><option>30</option><option>36</option><option>42</option><option>48</option><option>54</option><option>60</option></select></label>
+      <label class="f"><span>Ground snow load</span><select id="snow"><option value="40">40 psf or less</option><option value="50">50 psf</option><option value="60">60 psf</option><option value="70">70 psf</option><option value="80">Over 70 psf</option></select></label>
+    </div>
+  </aside>
+</main>
+<div id="warn" role="status"></div>
+<section id="res" aria-live="polite"></section>
+<section class="band" id="plans">
+  <h2>Your plan set</h2>
+  <p class="lead">Ten sheets, redrawn every time you change a number: the items building departments list on their deck permit checklists. Every joist, beam, post and footing is sized from the 2021 IRC deck tables, the code most US building departments use.</p>
+  <div id="tabs" role="tablist"></div>
+  <div id="sheetwrap"></div>
+  <div class="row"><button class="btn" id="zoom">Zoom sheet</button><button class="btn" id="pdf">Download preview PDF</button><span id="pdfmsg" style="color:var(--mut);font-size:14px">Free preview carries a watermark.</span></div>
+</section>
+<section class="band" id="buy">
+  <div>
+    <h2>Get the clean set</h2>
+    <ul><li>Print-ready PDF, 11×17, no watermark</li><li>Shopping list you can send to the lumber yard</li><li>Edit and regenerate for 30 days</li><li>If your building department asks for changes, we redraw free</li></ul>
+  </div>
+  <div id="buybox"><div class="big">$79</div><button class="btn red" id="pay" style="margin-top:10px;width:100%">Buy plan set</button></div>
+</section>
+<footer>Prototype. Prices on the materials sheet are sample figures. Plans are prescriptive-code designs for single-level residential decks; your building department has the final say.</footer>
+<div id="modal" role="dialog" aria-modal="true" aria-labelledby="mh"><form id="co" novalidate>
+  <h3 id="mh">Your plan set</h3>
+  <div id="sum"></div>
+  <label class="f"><span>Owner name, printed on every sheet</span><input id="c-name" autocomplete="name" required></label>
+  <label class="f"><span>Site address, printed on every sheet</span><input id="c-addr" autocomplete="street-address" required></label>
+  <label class="f"><span>Email for the PDF and receipt</span><input id="c-email" type="email" autocomplete="email" required></label>
+  <div id="card" class="f"><span>Card</span><div class="cardbox">Secure card field loads here from the payment provider</div></div>
+  <p id="testnote">Test mode. No card is charged.</p>
+  <button class="btn red" id="paynow" type="submit">Pay $79</button>
+  <button class="btn" id="mclose" type="button">Cancel</button>
+  <p id="coerr" role="alert"></p>
+</form></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="engine.js"></script>
+<script src="sheets.js"></script>
+<script>
+{
+const S = { shape: 'rect', wingSide: 'right', wingW: 10, wingD: 18, width: 15, depth: 12, height: 48, attach: 'ledger', decking: 'composite', stairs: 'front', species: 'southernPine', soil: 2000, frost: 24, snow: 40, stairPos: 0.72, state: '', lot: { lotW: 60, lotD: 120, houseW: 40, houseD: 36, houseL: 10, front: 25, deckX: 12, street: '', rearReq: null, sideReq: null } };
+try { Object.assign(S, JSON.parse(localStorage.getItem('deckwright') || '{}')); } catch (e) {}
+const NUMK = ['wingW', 'wingD', 'width', 'depth', 'height', 'soil', 'frost', 'snow', 'stairPos'];
+const ENUMK = { shape: ['rect', 'L'], wingSide: ['left', 'right'], attach: ['ledger', 'free'], decking: ['wood54', 'wood2x', 'composite'], stairs: ['none', 'front', 'left', 'right'], species: ['southernPine', 'douglasFirLarch_hemFir_sprucePineFir', 'redwood_westernCedars_ponderosaPine_redPine'], state: ['', 'FL', 'CA', 'WA', 'other'] };
+function prefill(o) {
+  for (const [k, v] of Object.entries(o || {})) {
+    if (NUMK.includes(k) && isFinite(+v)) S[k] = +v;
+    else if (ENUMK[k] && ENUMK[k].includes(String(v))) S[k] = String(v);
+    else if (k.startsWith('lot.')) { const kk = k.slice(4); S.lot = { ...(S.lot || {}), [kk]: kk === 'street' ? String(v).slice(0, 60) : +v }; }
+  }
+}
+try { const q = new URLSearchParams(location.search); if ([...q.keys()].length) prefill(Object.fromEntries(q)); } catch (e) {}
+addEventListener('message', (e) => { if (e.data && e.data.type === 'deckwright:prefill') { prefill(e.data.values); if (window.deckApp) run(); } });
+let D = null, tab = 'A1', sheetList = [];
+const $ = (q) => document.querySelector(q);
+const LOTK = ['lotW', 'lotD', 'houseW', 'houseD', 'houseL', 'front', 'deckX', 'street', 'rearReq', 'sideReq'];
+const STEPS = ['Footings', 'Posts', 'Beam', 'Ledger and joists', 'Decking', 'Guards', 'Stairs'];
+
+function bindControls() {
+  document.querySelectorAll('.num').forEach((n) => {
+    const k = n.dataset.k, [dn, up] = n.querySelectorAll('button');
+    const st = +n.dataset.step;
+    dn.onclick = () => set(k, Math.max(+n.dataset.min, S[k] - st));
+    up.onclick = () => set(k, Math.min(+n.dataset.max, S[k] + st));
+  });
+  document.querySelectorAll('.seg').forEach((g) => g.querySelectorAll('button').forEach((b) => b.onclick = () => set(g.dataset.k, b.dataset.v)));
+  for (const id of ['species', 'soil', 'frost', 'snow']) $('#' + id).onchange = (e) => set(id, id === 'species' ? e.target.value : +e.target.value);
+  $('#state').onchange = (e) => { set('state', e.target.value); paintOrder(); };
+  for (const id of LOTK) $('#' + id).oninput = (e) => { S.lot = { ...(S.lot || {}), [id]: id === 'street' ? e.target.value : (e.target.value === '' ? null : +e.target.value) }; set('lot', S.lot); };
+  $('#zoom').onclick = () => $('#sheetwrap').classList.toggle('zoom');
+  $('#pay').onclick = openCheckout;
+  $('#mclose').onclick = () => $('#modal').classList.remove('on');
+  $('#co').onsubmit = submitCheckout;
+  $('#pdf').onclick = downloadPdf;
+  $('#step').oninput = (e) => showStep(+e.target.value, true);
+}
+function syncControls() {
+  document.querySelectorAll('.num').forEach((n) => { const k = n.dataset.k, v = S[k]; n.querySelector('output').textContent = n.dataset.u === 'ft' ? `${v}'` : `${v}"`; });
+  document.querySelectorAll('.seg').forEach((g) => g.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(S[g.dataset.k] === b.dataset.v))));
+  $('#wingbox').style.display = S.shape === 'L' ? 'block' : 'none';
+  $('#species').value = S.species; $('#state').value = S.state || ''; for (const id of LOTK) { const v = (S.lot || {})[id]; if (v != null && document.activeElement !== $('#' + id)) $('#' + id).value = v; } $('#soil').value = String(S.soil); $('#frost').value = String(S.frost); $('#snow').value = String(S.snow || 40);
+}
+function set(k, v) { S[k] = v; try { localStorage.setItem('deckwright', JSON.stringify(S)); } catch (e) {} run(); }
+
+function run() {
+  syncControls();
+  let r; try { r = Deck.design(S); } catch (e) { r = { ok: false, reason: 'Could not size this deck. Try other dimensions.' }; }
+  $('#title').firstChild.textContent = deckName();
+  if (!r.ok) { $('#err').style.display = 'block'; $('#err').textContent = r.reason; return; }
+  $('#err').style.display = 'none';
+  D = r;
+  const warn = { FL: 'Florida requires deck plans sealed by a licensed engineer or architect, with wind-load design. This set is not engineered, so we don\'t sell it for Florida permits. Preview it free; engineer-sealed Florida plans are on the way.', CA: 'California guards are 42" in some cities, such as San Diego. Check your city\'s amendments.', WA: 'Some Washington cities, such as Seattle, use a 60 psf deck live load. Check your city\'s amendments.' }[S.state];
+  $('#warn').style.display = warn ? 'block' : 'none'; $('#warn').textContent = warn || '';
+  const pass = r.checks.filter((c) => c.ok).length;
+  const fl = r.footings.length;
+  $('#res').innerHTML = [
+    [`${r.joist.size.replace('x', '×')} @ ${r.spacing}"`, `Joists, ${Deck.ftin(r.joist.J)} span`],
+    [r.beams.length > 1 ? `${r.beams.length} beams` : `(${r.beam.plies}) ${r.beam.size.replace('x', '×')}`, r.beams.length > 1 ? Object.entries(r.beams.reduce((m, b) => { const k = `(${b.spec.plies}) ${b.spec.size.replace('x', '×')}`; m[k] = (m[k] || 0) + 1; return m; }, {})).map(([k, n]) => n > 1 ? `${n} × ${k}` : k).join(', ') : `Beam on ${r.beam.n} posts`],
+    [`${fl} × ${r.footings[0].dia}"`, `Footings, ${r.footings[0].depth}" deep`],
+    [`$${Math.round(r.total).toLocaleString()}`, `Materials, ${r.mats.length} items`],
+    [`${pass}/${r.checks.length}`, 'Code checks pass']
+  ].map(([b, s], i) => `<div class="${i === 4 ? 'ok' : ''}"><b>${b}</b><span>${s}</span></div>`).join('');
+  sheetList = Sheets.sheets(r, meta());
+  paintOrder();
+  renderTabs();
+  build3d(r);
+}
+function meta(forPdf) {
+  const o = order();
+  return { project: deckName(), date: new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }), preview: !o, owner: o && o.name, address: o && o.addr };
+}
+function deckName() { return S.shape === 'L' ? `L-shaped deck, ${S.width + S.wingW}' wide` : `${S.width}' × ${S.depth}' deck`; }
+function designKey() { return ['shape', 'wingSide', 'wingW', 'wingD', 'width', 'depth', 'height', 'attach', 'decking', 'stairs', 'species', 'soil', 'frost', 'snow'].map((k) => S[k]).join('|'); }
+function order() { try { const o = JSON.parse(localStorage.getItem('deckwright-order') || 'null'); return o || window.__order || null; } catch (e) { return window.__order || null; } }
+function paintOrder() {
+  const o = order();
+  $('#paid').style.display = o ? 'block' : 'none';
+  $('header .price').textContent = o ? 'Paid' : S.state === 'FL' ? 'Free preview' : '$79 plan set';
+  $('#paid').textContent = o ? `Paid. Order ${o.id}. Your set is unlocked: no watermark, your name and address on every sheet.` : '';
+  $('#pdf').textContent = o ? 'Download plan set PDF' : 'Download preview PDF';
+  $('#pdfmsg').textContent = o ? '10 sheets, 11×17, ready to print or attach to a permit application.' : 'Free preview carries a watermark.';
+  const fl = !o && S.state === 'FL';
+  $('#buybox').innerHTML = o ? '<div class="big">Paid</div><button class="btn red" id="pay2" style="margin-top:10px;width:100%">Download plan set PDF</button>' : fl ? '<div class="big">Not in Florida</div><p style="margin:8px 0 0;font-size:14px;line-height:1.4">Florida needs engineer-sealed deck plans. This set isn\'t, so it isn\'t for sale there. The preview stays free.</p>' : '<div class="big">$79</div><button class="btn red" id="pay" style="margin-top:10px;width:100%">Buy plan set</button>';
+  if (o) $('#pay2').onclick = downloadPdf; else if (!fl) $('#pay').onclick = openCheckout;
+}
+const Payments = {
+  mode: 'test',
+  async checkout(o) {
+    await new Promise((r) => setTimeout(r, 1400));
+    return { ok: true, id: 'DW-' + Math.random().toString(36).slice(2, 8).toUpperCase() };
+  }
+};
+function openCheckout() {
+  if (S.state === 'FL') return;
+  if (!D) return;
+  $('#sum').innerHTML = [[`${deckName()}, ${S.height}" high`, ''], ['10 plan sheets, 11×17 PDF', ''], ['Materials and cut list', ''], ['Free redraw if the city asks for changes', ''], ['Total', '<b>$79.00</b>']].map(([a, b]) => `<span>${a}</span><span>${b}</span>`).join('');
+  $('#coerr').textContent = '';
+  $('#modal').classList.add('on');
+  $('#c-name').focus();
+}
+async function submitCheckout(e) {
+  e.preventDefault();
+  const name = $('#c-name').value.trim(), addr = $('#c-addr').value.trim(), email = $('#c-email').value.trim();
+  if (!name || !addr || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { $('#coerr').textContent = 'Add your name, the site address and a valid email.'; return; }
+  $('#paynow').disabled = true; $('#paynow').textContent = 'Processing…';
+  const res = await Payments.checkout({ amount: 7900, currency: 'usd', email, design: designKey() });
+  $('#paynow').disabled = false; $('#paynow').textContent = 'Pay $79';
+  if (!res.ok) { $('#coerr').textContent = 'Payment did not go through. Nothing was charged.'; return; }
+  const o = { id: res.id, name, addr, email, key: designKey() };
+  window.__order = o;
+  try { localStorage.setItem('deckwright-order', JSON.stringify(o)); } catch (err) {}
+  $('#modal').classList.remove('on');
+  run();
+  $('#plans').scrollIntoView({ behavior: 'smooth' });
+}
+const loadScript = (src) => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
+async function makePdf() {
+  if (!window.jspdf) await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+  if (!window.svg2pdf) await loadScript('https://cdn.jsdelivr.net/npm/svg2pdf.js@2.2.4/dist/svg2pdf.umd.min.js');
+  if (!window.PDF_FONTS) await loadScript('pdffont.js');
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ orientation: 'landscape', unit: 'pt', format: 'tabloid', compress: true });
+  doc.addFileToVFS('LS-R.ttf', PDF_FONTS.regular); doc.addFont('LS-R.ttf', 'LS', 'normal');
+  doc.addFileToVFS('LS-B.ttf', PDF_FONTS.bold); doc.addFont('LS-B.ttf', 'LS', 'bold');
+  const list = Sheets.sheets(D, meta(true));
+  const host = document.createElement('div'); host.style.cssText = 'position:fixed;left:-9999px;top:0;width:1700px'; document.body.appendChild(host);
+  for (let i = 0; i < list.length; i++) {
+    if (i) doc.addPage('tabloid', 'landscape');
+    host.innerHTML = list[i].svg.replace(/font-family="[^"]*"/g, 'font-family="LS"').replace(/font-weight="800"/g, 'font-weight="bold"').replace(/font-weight="700"/g, 'font-weight="bold"');
+    await doc.svg(host.firstElementChild, { x: 0, y: 0, width: 1224, height: 792 });
+  }
+  host.remove();
+  const o = order();
+  doc.setProperties({ title: `Deck plan set, ${S.width} x ${S.depth}`, creator: 'Deckwright', subject: o ? o.addr : 'Preview' });
+  return doc.output('blob');
+}
+async function downloadPdf() {
+  const b = $('#pdf'), msg = $('#pdfmsg');
+  const prev = msg.textContent; msg.textContent = 'Drawing PDF…';
+  try {
+    const blob = await makePdf();
+    window.__lastPdf = blob;
+    const name = `deck-plans-${S.width}x${S.depth}${order() ? '' : '-preview'}.pdf`;
+    const dl = window.claude && window.claude.use ? await window.claude.use('downloads') : null;
+    if (dl) { await dl.save({ filename: name, data: blob }); msg.textContent = 'Saved.'; }
+    else { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); msg.textContent = 'Downloaded.'; }
+  } catch (err) { msg.textContent = err && err.code === 'declined' ? prev : 'Could not save the PDF here. Open the page in a browser to download.'; }
+}
+function renderTabs() {
+  const names = { A0: 'Site', A1: 'Plan', A2: 'Elevations', S1: 'Framing', S2: 'Footings', S3: 'Section', D1: 'Details', D2: 'Schedules', M1: 'Materials', C1: 'Code' };
+  $('#tabs').innerHTML = sheetList.map((s) => `<button role="tab" data-id="${s.id}" aria-selected="${s.id === tab}">${s.id} ${names[s.id]}</button>`).join('');
+  $('#tabs').querySelectorAll('button').forEach((b) => b.onclick = () => { tab = b.dataset.id; renderTabs(); });
+  $('#sheetwrap').innerHTML = sheetList.find((s) => s.id === tab).svg;
+}
+
+let renderer, scene, camera, group, yaw = -0.75, pitch = 0.42, dist = 0, target = new THREE.Vector3(), auto = true, meshesByStep = [], stepShown = 6, anim = [];
+function init3d() {
+  const el = $('#view');
+  renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+  renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  el.insertBefore(renderer.domElement, el.firstChild);
+  scene = new THREE.Scene();
+  camera = new THREE.PerspectiveCamera(38, 1, 0.1, 500);
+  scene.add(new THREE.HemisphereLight(0xeaf4ff, 0x6b7a4a, 0.75));
+  const sun = new THREE.DirectionalLight(0xfff4e0, 0.95);
+  sun.position.set(-18, 30, 22); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+  Object.assign(sun.shadow.camera, { left: -40, right: 40, top: 40, bottom: -40, far: 120 });
+  scene.add(sun);
+  scene.fog = new THREE.Fog(0xdde9f0, 60, 160);
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), new THREE.MeshLambertMaterial({ color: 0x6f8f4c }));
+  ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+  const ro = new ResizeObserver(resize); ro.observe(el);
+  let drag = null, pinch = null;
+  el.addEventListener('pointerdown', (e) => { if (e.target.closest('#hud')) return; drag = { x: e.clientX, y: e.clientY }; auto = false; el.setPointerCapture(e.pointerId); });
+  el.addEventListener('pointermove', (e) => { if (!drag) return; yaw -= (e.clientX - drag.x) * 0.008; pitch = Math.min(1.35, Math.max(0.08, pitch + (e.clientY - drag.y) * 0.006)); drag = { x: e.clientX, y: e.clientY }; });
+  el.addEventListener('pointerup', () => drag = null);
+  el.addEventListener('wheel', (e) => { e.preventDefault(); dist = Math.min(120, Math.max(8, dist * (1 + e.deltaY * 0.001))); }, { passive: false });
+  el.addEventListener('touchmove', (e) => { if (e.touches.length === 2) { const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); if (pinch) dist = Math.min(120, Math.max(8, dist * pinch / d)); pinch = d; drag = null; } }, { passive: true });
+  el.addEventListener('touchend', () => pinch = null);
+  window.deck3d = { setView: (y, p, d) => { yaw = y; pitch = p; if (d) dist = d; auto = false; }, auto: (v) => auto = v };
+  loop();
+}
+function resize() { const el = $('#view'); const w = el.clientWidth, h = el.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+const MAT = {};
+function mat(c) { return MAT[c] ||= new THREE.MeshLambertMaterial({ color: c }); }
+function box(step, x0, y0, z0, x1, y1, z1, color) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry((x1 - x0) / 12, (z1 - z0) / 12, (y1 - y0) / 12), mat(color));
+  m.position.set((x0 + x1) / 24, (z0 + z1) / 24, (y0 + y1) / 24);
+  m.castShadow = true; m.receiveShadow = true; m.userData.z = m.position.y;
+  (meshesByStep[step] ||= []).push(m); group.add(m); return m;
+}
+function build3d(d) {
+  if (group) scene.remove(group);
+  group = new THREE.Group(); meshesByStep = [];
+  const { DEPTH } = Deck;
+  const W = d.W, Dp = d.D, H = d.H, jd = DEPTH[d.joist.size], bd = DEPTH[d.beam.size], t = d.dk.t;
+  const lum = 0xc9b07e, lumDk = 0xb39a68, deckC = d.inp.decking === 'composite' ? 0x7a6450 : 0xc4a874, conc = 0xb8b8b8;
+  const hw = W + 240, hh = Math.max(H + 110, 150);
+  const house = new THREE.Mesh(new THREE.BoxGeometry(hw / 12, hh / 12, 20 / 12), mat(0xe8e2d6));
+  house.position.set(W / 24, hh / 24, -10 / 12 - 0.01); house.receiveShadow = true; group.add(house);
+  const door = new THREE.Mesh(new THREE.BoxGeometry(72 / 12, 82 / 12, 0.1), mat(0x4a5a66));
+  door.position.set(W / 24, (H + 41) / 12, 0.01); group.add(door);
+  for (let i = 0; i < 2; i++) { const win = new THREE.Mesh(new THREE.BoxGeometry(40 / 12, 50 / 12, 0.1), mat(0x6f8796)); win.position.set((W / 2 + (i ? 1 : -1) * (W / 2 + 60)) / 12, (H + 60) / 12, 0.01); group.add(win); }
+  for (const f of d.footings) {
+    const c = new THREE.Mesh(new THREE.CylinderGeometry(5 / 12, 5 / 12, 3 / 12, 28), mat(conc));
+    c.position.set(f.x / 12, 1 / 12, f.y / 12); c.castShadow = c.receiveShadow = true; c.userData.z = 0;
+    (meshesByStep[0] ||= []).push(c); group.add(c);
+    const ring = new THREE.Mesh(new THREE.CylinderGeometry(f.dia / 24, f.dia / 24, 0.4 / 12, 36), mat(0x7d6e58));
+    ring.position.set(f.x / 12, 0.02, f.y / 12); (meshesByStep[0]).push(ring); ring.userData.z = 0; group.add(ring);
+  }
+  const ps = d.post.size === '6x6' ? 5.5 : 3.5;
+  const bBot = H - t - jd - bd;
+  for (const p of d.posts) { const bm = d.beams.find((q) => q.y === p.y); box(1, p.x - ps / 2, p.y - ps / 2, 2, p.x + ps / 2, p.y + ps / 2, H - t - (bm.spec.flush ? 0 : jd) - DEPTH[bm.spec.size], lumDk); }
+  for (const bm of d.beams) { const bdd = DEPTH[bm.spec.size], bb = H - t - (bm.spec.flush ? 0 : jd) - bdd; for (let i = 0; i < bm.spec.plies; i++) { const y0 = bm.y - bm.spec.plies * 0.75 + i * 1.5; box(2, bm.x0 ?? 0, y0, bb, bm.x1 ?? W, y0 + 1.5, bb + bdd, i % 2 ? lum : lumDk); } }
+  const jBot = H - t - jd, y0 = d.attached ? 1.5 : 0;
+  const bw = 5.5;
+  for (const z of d.zones || [d]) {
+    const ox = z.ox || 0, zW = z.W, zD = z.D, zjd = DEPTH[z.joist.size], zjb = H - t - zjd;
+    if (d.attached) box(3, ox, 0, zjb - 0.75, ox + zW, 1.5, H - t, lumDk);
+    for (const x of z.joistXs) box(3, ox + x - 0.75, y0, zjb, ox + x + 0.75, zD - 1.5, H - t, lum);
+    box(3, ox, zD - 1.5, zjb, ox + zW, zD, H - t, lumDk);
+    for (let r = 0; r < z.rows; r++) {
+      const yy = r * z.pitch, y1 = Math.min(yy + bw, zD + 1);
+      const br = [-1, ...z.breaksPerRow[r].map((b) => b - 1), zW + 1];
+      for (let i = 0; i < br.length - 1; i++) box(4, ox + Math.max(br[i] + (i ? 0.06 : 0), d.zones && d.zones.length > 1 && ox > 0 && i === 0 ? 0 : -1), yy, H - t, ox + Math.min(br[i + 1] - 0.06, d.zones && d.zones.length > 1 && ox === 0 && i === br.length - 2 ? zW : zW + 1), y1, H, r % 5 === 2 ? deckC - 0x060606 : deckC);
+    }
+  }
+  const rail = 0xf1efe9;
+  if (d.guardReq) for (const g of d.guards) {
+    const [ax, ay] = g.a, [bx, by] = g.b;
+    const L = Math.hypot(bx - ax, by - ay), nb = Math.max(1, Math.ceil(L / 72));
+    const along = (s) => [ax + (bx - ax) * s, ay + (by - ay) * s];
+    const inX = ax === bx;
+    const off = (v, o) => inX ? [v[0] + (ax === 0 ? o : -o), v[1]] : [v[0], v[1] + (ay === 0 ? o : -o)];
+    for (let i = 0; i <= nb; i++) { const [px, py] = off(along(i / nb), 1.75); box(5, px - 1.75, py - 1.75, jBot, px + 1.75, py + 1.75, H + 36, rail); }
+    const [p0x, p0y] = off(g.a, 2), [p1x, p1y] = off(g.b, 2);
+    const mnx = Math.min(p0x, p1x), mxx = Math.max(p0x, p1x), mny = Math.min(p0y, p1y), mxy = Math.max(p0y, p1y);
+    if (inX) { box(5, mnx - 2.75, mny, H + 36, mnx + 2.75, mxy, H + 37.5, rail); box(5, mnx - 0.75, mny, H + 32, mnx + 0.75, mxy, H + 35.5, rail); box(5, mnx - 0.75, mny, H + 2, mnx + 0.75, mxy, H + 5.5, rail); }
+    else { box(5, mnx, mny - 2.75, H + 36, mxx, mny + 2.75, H + 37.5, rail); box(5, mnx, mny - 0.75, H + 32, mxx, mny + 0.75, H + 35.5, rail); box(5, mnx, mny - 0.75, H + 2, mxx, mny + 0.75, H + 5.5, rail); }
+    const nbal = Math.floor(L / 5.375);
+    for (let i = 1; i < nbal; i++) { const [px, py] = off(along(i / nbal), 2); box(5, px - 0.75, py - 0.75, H + 5.5, px + 0.75, py + 0.75, H + 32, rail); }
+  }
+  const st = d.stairs;
+  if (st) {
+    const n = st.risers;
+    for (let i = 1; i < n; i++) {
+      const top = H - i * st.riser, a = (i - 1) * st.run, b = a + st.run + 1;
+      if (st.side === 'front') box(6, st.x0, (st.fy ?? Dp) + a, top - 1, st.x0 + st.width, (st.fy ?? Dp) + b, top, deckC);
+      else if (st.side === 'left') box(6, -b, st.x0, top - 1, -a, st.x0 + st.width, top, deckC);
+      else box(6, W + a, st.x0, top - 1, W + b, st.x0 + st.width, top, deckC);
+    }
+    const run = st.totalRun;
+    for (let k = 0; k < st.stringers; k++) {
+      const o = 1 + k * (st.width - 3) / (st.stringers - 1);
+      const geo = new THREE.BoxGeometry(1.5 / 12, 9 / 12, Math.hypot(run + st.run, H) / 12);
+      const m = new THREE.Mesh(geo, mat(lumDk));
+      const ang = Math.atan2(H, run + st.run);
+      if (st.side === 'front') { m.position.set((st.x0 + o) / 12, (H / 2 - st.riser - 5) / 12, ((st.fy ?? Dp) + (run + st.run) / 2) / 12); m.rotation.x = ang; }
+      else if (st.side === 'left') { m.position.set(-(run + st.run) / 24, (H / 2 - st.riser - 5) / 12, (st.x0 + o) / 12); m.rotation.y = Math.PI / 2; m.rotation.x = ang; }
+      else { m.position.set((W + (run + st.run) / 2) / 12, (H / 2 - st.riser - 5) / 12, (st.x0 + o) / 12); m.rotation.y = -Math.PI / 2; m.rotation.x = ang; }
+      m.castShadow = true; m.userData.z = H / 24; (meshesByStep[6] ||= []).push(m); group.add(m);
+    }
+    if (st.handrail) for (const e of [0, st.width]) {
+      const R2 = run + st.run;
+      const hr = new THREE.Mesh(new THREE.BoxGeometry(2 / 12, 2 / 12, Math.hypot(R2, H) / 12), mat(rail));
+      const ang = Math.atan2(H, R2);
+      if (st.side === 'front') { hr.position.set((st.x0 + e) / 12, (H / 2 + 36) / 12, (Dp + R2 / 2) / 12); hr.rotation.x = ang; }
+      else if (st.side === 'left') { hr.position.set(-R2 / 24, (H / 2 + 36) / 12, (st.x0 + e) / 12); hr.rotation.y = Math.PI / 2; hr.rotation.x = ang; }
+      else { hr.position.set((W + R2 / 2) / 12, (H / 2 + 36) / 12, (st.x0 + e) / 12); hr.rotation.y = -Math.PI / 2; hr.rotation.x = ang; }
+      const pe = R2 - 8;
+      if (st.side === 'front') box(6, st.x0 + e - 1.75, Dp + pe - 1.75, 0, st.x0 + e + 1.75, Dp + pe + 1.75, 40, rail);
+      else if (st.side === 'left') box(6, -pe - 1.75, st.x0 + e - 1.75, 0, -pe + 1.75, st.x0 + e + 1.75, 40, rail);
+      else box(6, W + pe - 1.75, st.x0 + e - 1.75, 0, W + pe + 1.75, st.x0 + e + 1.75, 40, rail);
+      hr.castShadow = true; hr.userData.z = H / 12; (meshesByStep[6]).push(hr); group.add(hr);
+    }
+  }
+  scene.add(group);
+  const x0 = st && st.side === 'left' ? -st.totalRun - 12 : 0, x1 = W + (st && st.side === 'right' ? st.totalRun + 12 : 0), z1 = Math.max(Dp, st && st.side === 'front' ? (st.fy ?? Dp) + st.totalRun + 12 : 0);
+  target.set((x0 + x1) / 24, H / 30, z1 / 24);
+  const r = Math.hypot(x1 - x0, z1, H + 40) / 24;
+  const vf = camera.fov * Math.PI / 360, hf = Math.atan(Math.tan(vf) * camera.aspect);
+  const want = r / Math.sin(Math.min(vf, hf)) * 1.3;
+  if (!dist || Math.abs(dist - want) > want * 0.35) dist = want;
+  scene.fog.near = dist * 1.1; scene.fog.far = dist * 3;
+  showStep(stepShown, false);
+}
+function showStep(s, animate) {
+  const prev = stepShown; stepShown = s;
+  $('#step').value = s;
+  $('#stepname').textContent = `${s + 1}. ${STEPS[s]}${s === 6 ? ' (finished)' : ''}`;
+  meshesByStep.forEach((ms, i) => (ms || []).forEach((m) => {
+    m.visible = i <= s;
+    if (animate && i === s && s > prev) { m.position.y = m.userData.z + 3; anim.push({ m, z: m.userData.z, t0: performance.now() + Math.random() * 300 }); }
+  }));
+}
+function loop(t) {
+  requestAnimationFrame(loop);
+  if (auto) yaw += 0.0025;
+  const now = performance.now();
+  anim = anim.filter((a) => { const k = Math.min(1, Math.max(0, (now - a.t0) / 450)); a.m.position.y = a.z + 3 * (1 - k) ** 3; return k < 1; });
+  camera.position.set(target.x + dist * Math.cos(pitch) * Math.sin(yaw), target.y + dist * Math.sin(pitch), target.z + dist * Math.cos(pitch) * Math.cos(yaw));
+  camera.lookAt(target);
+  renderer.render(scene, camera);
+}
+
+bindControls();
+fetch('irc.json').then((r) => r.json()).then((j) => { window.IRC = j; init3d(); run(); window.Deckwright = { prefill: (o) => { prefill(o); run(); } }; window.deckApp = { S, set, showStep, tab: (t) => { tab = t; renderTabs(); } }; });
+}
+</script>
+</body>
+</html>

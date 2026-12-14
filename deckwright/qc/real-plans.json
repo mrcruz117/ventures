@@ -1,0 +1,2431 @@
+{
+ "generated": "2026-12-14T03:53:14.434Z",
+ "engine": "/home/user/deck/app/engine.js (2021 IRC R507 tables; irc.json)",
+ "method": "Each real plan was re-run through Deck.design with its own size/height/attachment/species/decking and local snow/frost/soil. Same member size+spacing+span (within 6\") = match. Otherwise members are compared by simple mechanics proxies with the same species: joists by spacing*J^2/S (bending) and spacing*J^4/I (deflection); beams by w*max(s^2/8,e^2/2)/(plies*S) and w*s^4/(plies*I) with w=(J+c)^2/(2J); footings by tributary area / bearing area at the most-loaded footing; ledgers by joist span*spacing/fastener capacity. Engine value <= real (3% tolerance) on every proxy = engine more conservative; else engine under (engine member is smaller or spans further than the approved plan).",
+ "totals": {
+  "compared": 47,
+  "match": 7,
+  "cons": 23,
+  "under": 17
+ },
+ "unders": [
+  {
+   "example": "apex-nc-sample",
+   "member": "beam",
+   "real": "(2) 2x10 girder, post spacing 60\", overhang 0\", 4 posts",
+   "engine": "2-2x12, post spacing 132\", overhang 24\", 2 posts (2021 allow 134.81375\")",
+   "why": "Engine chose 2 posts at 11' with 2-2x12 (2021 R507.5 allow 134.8\") where the sample uses 4 posts at 5' with 2-2x10. Code-compliant layout choice; per-member stress is higher than the sample but within the 2021 table. Not an engine error.",
+   "inputs": {
+    "width": 15,
+    "depth": 11,
+    "height": 36,
+    "attach": "ledger",
+    "species": "southernPine",
+    "decking": "wood54",
+    "soil": 2000,
+    "frost": 12,
+    "stairs": "none",
+    "snow": 40
+   }
+  },
+  {
+   "example": "bonney-lake-wa-example",
+   "member": "joist",
+   "real": "2x10 @ 16\" o.c., span 141\", cantilever 0\"",
+   "engine": "2x8 @ 16\" o.c., span 130.5\", cantilever 12\" (2021 allow 133\")",
+   "why": "Engine uses 2x8 @16 spanning 10'-11\" + 12\" cantilever (2021 R507.6 allows 11'-1\" for DF/HF/SPF). The example simply picked 2x10 spanning the full 12'. Code-compliant smaller choice, not an engine error.",
+   "inputs": {
+    "width": 10,
+    "depth": 12,
+    "height": 48,
+    "attach": "ledger",
+    "species": "douglasFirLarch_hemFir_sprucePineFir",
+    "decking": "composite",
+    "soil": 1500,
+    "frost": 12,
+    "stairs": "none",
+    "snow": 40
+   }
+  },
+  {
+   "example": "bonney-lake-wa-example",
+   "member": "beam",
+   "real": "6x10 solid sawn, post spacing 48\", overhang 12\", 3 posts",
+   "engine": "2-2x8, post spacing 79.5\", overhang 19.88\", 2 posts (2021 allow 83.74\")",
+   "why": "Example uses a solid 6x10 on posts 4' apart (heavily over-designed); engine uses 2-2x8 at 6'-7.5\" which 2021 R507.5 allows (allow 83.7\"). Not an engine error.",
+   "inputs": {
+    "width": 10,
+    "depth": 12,
+    "height": 48,
+    "attach": "ledger",
+    "species": "douglasFirLarch_hemFir_sprucePineFir",
+    "decking": "composite",
+    "soil": 1500,
+    "frost": 12,
+    "stairs": "none",
+    "snow": 40
+   }
+  },
+  {
+   "example": "bonney-lake-wa-example",
+   "member": "footing (bearing, most-loaded)",
+   "real": "Square 18\" x 18\" x 12\" thick",
+   "engine": "16\" dia (or 14\" sq) x 6\" thick, 12\" deep, trib 31.99 sf",
+   "why": "Bonney Lake handout Table 5 gives 18x18x12 for the example; engine 16\" round x 6\" from 2021 R507.3.1 (40 psf, 1500 soil) for a 32 sf tributary. Local table is more conservative than the 2021 IRC table; footing thickness 12\" is a local requirement (IRC minimum 6\").",
+   "inputs": {
+    "width": 10,
+    "depth": 12,
+    "height": 48,
+    "attach": "ledger",
+    "species": "douglasFirLarch_hemFir_sprucePineFir",
+    "decking": "composite",
+    "soil": 1500,
+    "frost": 12,
+    "stairs": "none",
+    "snow": 40
+   }
+  },
+  {
+   "example": "bonney-lake-wa-example",
+   "member": "footing thickness",
+   "real": "12\"",
+   "engine": "6\"",
+   "why": "Bonney Lake requires 12\" thick footings in its handout; 2021 IRC R507.3.1 gives 6\" for this footing size. Local amendment/handout policy.",
+   "inputs": {
+    "width": 10,
+    "depth": 12,
+    "height": 48,
+    "attach": "ledger",
+    "species": "douglasFirLarch_hemFir_sprucePineFir",
+    "decking": "composite",
+    "soil": 1500,
+    "frost": 12,
+    "stairs": "none",
+    "snow": 40
+   }
+  },
+  {
+   "example": "maple-grove-mn-illustration",
+   "member": "joist",
+   "real": "2x10 @ 16\" o.c., span 126\", cantilever 18\"",
+   "engine": "2x8 @ 16\" o.c., span 130.5\", cantilever 12\" (2021 allow 132\")",
+   "why": "Engine 2x8 @16 spanning 10'-11\" (+12\" cantilever) vs illustration 2x10 spanning 10'-6\". 2021 R507.6 at 50 psf snow allows 11'-0\" for SP 2x8 @16. Illustration is not a minimum design; code-compliant.",
+   "inputs": {
+    "width": 18,
+    "depth": 12,
+    "height": 48,
+    "attach": "ledger",
+    "species": "southernPine",
+    "decking": "wood54",
+    "soil": 2000,
+    "frost": 42,
+    "stairs": "none",
+    "snow": 50
+   }
+  },
+  {
+   "example": "maple-grove-mn-illustration",
+   "member": "beam",
+   "real": "2-2x12 #2 SYP, post spacing 96\", overhang 12\", 3 posts",
+   "engine": "2-2x8, post spacing 86.39\", overhang 21.6\", 3 posts (2021 allow 86.74\")",
+   "why": "Engine 2-2x8 at 7'-2\" with 3 posts vs illustration 2-2x12 at 8'. 2021 R507.5 (50 psf) allow 86.7\" for engine geometry. Illustration over-sized; not an engine error.",
+   "inputs": {
+    "width": 18,
+    "depth": 12,
+    "height": 48,
+    "attach": "ledger",
+    "species": "southernPine",
+    "decking": "wood54",
+    "soil": 2000,
+    "frost": 42,
+    "stairs": "none",
+    "snow": 50
+   }
+  },
+  {
+   "example": "portland-me-27-copley-woods",
+   "member": "joist",
+   "real": "2x10 @ 12\" o.c., span 163.75\", cantilever 4.75\"",
+   "engine": "2x10 @ 16\" o.c., span 148.5\", cantilever 18\" (2021 allow 153\")",
+   "why": "PE used 2x10 @12\" spanning 13'-7-3/4\"; engine 2x10 @16\" spanning 12'-4.5\" + 18\" cantilever. 2021 R507.6 at 60 psf snow allows 12'-9\" for SP 2x10 @16. Engine member stress proxy is higher than the PE design but within the 2021 table - engineer chose extra margin.",
+   "inputs": {
+    "width": 10,
+    "depth": 14,
+    "height": 36,
+    "attach": "ledger",
+    "decking": "wood54",
+    "stairs": "front",
+    "soil": 2000,
+    "frost": 48,
+    "snow": 60,
+    "species": "southernPine"
+   }
+  },
+  {
+   "example": "portland-me-27-copley-woods",
+   "member": "footing (bearing, most-loaded)",
+   "real": "10\" sonotube on 16\" sq x 10\" thick footing (or 18\" Bigfoot), 4'-0\" below grade",
+   "engine": "16\" dia (or 14\" sq) x 8\" thick, 48\" deep, trib 38.2 sf",
+   "why": "PE used a 16\"x16\"x10\" spread footing (256 sq in) for ~34 sf; engine 16\" round (201 sq in) x 8\" for 38 sf from 2021 R507.3.1 (60 psf snow, 2000 psf soil). Table minimum vs engineer margin; not an engine error.",
+   "inputs": {
+    "width": 10,
+    "depth": 14,
+    "height": 36,
+    "attach": "ledger",
+    "decking": "wood54",
+    "stairs": "front",
+    "soil": 2000,
+    "frost": 48,
+    "snow": 60,
+    "species": "southernPine"
+   }
+  },
+  {
+   "example": "portland-me-27-copley-woods",
+   "member": "footing thickness",
+   "real": "10\"",
+   "engine": "8\"",
+   "why": "PE specified 16\" sq x 10\" thick spread footings; 2021 R507.3.1 table gives 8\" for the engine's 16\" round. Engineering judgement vs table minimum.",
+   "inputs": {
+    "width": 10,
+    "depth": 14,
+    "height": 36,
+    "attach": "ledger",
+    "decking": "wood54",
+    "stairs": "front",
+    "soil": 2000,
+    "frost": 48,
+    "snow": 60,
+    "species": "southernPine"
+   }
+  },
+  {
+   "example": "portland-me-44-westminster",
+   "member": "joist",
+   "real": "2x10 @ 16\" o.c., span 120\", cantilever 8\"",
+   "engine": "2x12 @ 16\" o.c., span 178.5\", cantilever 36\" (2021 allow 180\")",
+   "why": "Real plan uses two beams (max joist span 10'); engine uses one beam with 2x12 spanning 14'-10.5\" + 36\" cantilever, allowed by 2021 R507.6 (allow 15'-0\" at 60 psf snow). Layout choice; not an engine error.",
+   "inputs": {
+    "width": 17.5,
+    "depth": 18,
+    "height": 42,
+    "attach": "ledger",
+    "decking": "wood54",
+    "stairs": "front",
+    "soil": 2000,
+    "frost": 48,
+    "snow": 60,
+    "species": "southernPine"
+   }
+  },
+  {
+   "example": "portland-me-25-havertys-way",
+   "member": "beam",
+   "real": "(3) 2x10x16 beam, galvanized post caps, post spacing 64\", overhang 0\", 4 posts",
+   "engine": "2-2x10, post spacing 76.78\", overhang 19.2\", 3 posts (2021 allow 84.85\")",
+   "why": "Real: 3-2x10 on 4 posts at ~5'-4\"; engine: 2-2x10 on 3 posts at 6'-5\" (2021 R507.5 allow 84.9\" at 60 psf snow). Plan over-designed beam; engine at code.",
+   "inputs": {
+    "width": 16,
+    "depth": 16,
+    "height": 43,
+    "attach": "ledger",
+    "decking": "wood54",
+    "stairs": "right",
+    "soil": 2000,
+    "frost": 48,
+    "snow": 60,
+    "species": "southernPine"
+   }
+  },
+  {
+   "example": "portland-me-278-allen-ave",
+   "member": "ledger fastening",
+   "real": "2x8 ledger, 1/2\" threaded rod through ledger and existing foundation @16\"",
+   "engine": "1/2\" lag screws @ 10\" o.c. staggered (for 144.9\" joists)",
+   "why": "Real plan through-bolts the ledger to the concrete foundation wall with 1/2\" threaded rod @16\" (outside the R507.9.1.3 band-joist table; the 2.0x capacity factor used in the proxy is an assumption). Engine assumes 1/2\" lags into a band joist @10\" per the 2021 table at 60 psf. Not like-for-like; engine is code-compliant.",
+   "inputs": {
+    "width": 22.58,
+    "depth": 12.2,
+    "height": 40,
+    "attach": "ledger",
+    "decking": "wood54",
+    "stairs": "left",
+    "soil": 2000,
+    "frost": 48,
+    "snow": 60,
+    "species": "southernPine"
+   }
+  },
+  {
+   "example": "portland-me-decks-com-1LJ2016",
+   "member": "beam",
+   "real": "2-2x10 SYP drop beam, notched 6x6 posts w/ (2) 1/2\" bolts, post spacing 78.2\", overhang 3\", 4 posts",
+   "engine": "2-2x12, post spacing 96\", overhang 24\", 3 posts (2021 allow 99.58125\")",
+   "why": "Mixed proxies: engine bending 0.93x but deflection 1.15x (2-2x12 spanning 8' vs 2-2x10 spanning 6'-6\"). Engine sits at the 2021 R507.5 60-psf-snow limit (allow 99.6\"); the real 2-2x10 at 78\" exceeds that same table (73\" in the 14' joist column), i.e. the stock plan predates the 2021 snow tables. Not an engine error.",
+   "inputs": {
+    "width": 20,
+    "depth": 16,
+    "height": 98,
+    "attach": "ledger",
+    "species": "southernPine",
+    "decking": "wood54",
+    "soil": 1500,
+    "frost": 48,
+    "stairs": "front",
+    "snow": 60
+   }
+  },
+  {
+   "example": "portland-me-decks-com-1LJ2016",
+   "member": "ledger fastening",
+   "real": "2x10 ledger, (2) 1/2\" bolts every 16\" o.c. (= one bolt per 8\")",
+   "engine": "1/2\" lag screws @ 9\" o.c. staggered (for 178.5\" joists)",
+   "why": "Plan uses two 1/2\" through-bolts per 16\" (one per 8\"), far stronger than the 2021 R507.9.1.3 minimum for bolts (20\" @ 14' at 60 psf). Engine uses the 1/2\" lag column at its own longer joist span (9\"). Code-compliant; plan over-designed.",
+   "inputs": {
+    "width": 20,
+    "depth": 16,
+    "height": 98,
+    "attach": "ledger",
+    "species": "southernPine",
+    "decking": "wood54",
+    "soil": 1500,
+    "frost": 48,
+    "stairs": "front",
+    "snow": 60
+   }
+  },
+  {
+   "example": "portland-me-15-chesley-ave",
+   "member": "beam",
+   "real": "2-2x6 SP No.1 (beam on top of post), post spacing 57.25\", overhang 0\", 3 posts",
+   "engine": "2-2x8, post spacing 79.5\", overhang 19.88\", 2 posts (2021 allow 94\")",
+   "why": "Real: 2-2x6 SP No.1 (higher grade than #2) on 3 posts at 4'-9\"; engine: 2-2x8 #2 on 2 posts at 6'-7.5\" (2021 R507.5 allow 94\"). Engine at the 2021 table; real used a higher grade and closer posts. Not an engine error.",
+   "inputs": {
+    "width": 10,
+    "depth": 8,
+    "height": 28,
+    "attach": "ledger",
+    "decking": "wood54",
+    "stairs": "front",
+    "soil": 2000,
+    "frost": 48,
+    "snow": 60,
+    "species": "southernPine"
+   }
+  },
+  {
+   "example": "portland-me-704-allen-ave",
+   "member": "joist (size only; span not stated)",
+   "real": "2x10",
+   "engine": "2x8",
+   "why": "Engine picks 2x8 @16 spanning 9'-10.5\" + 24\" cantilever (allowed by 2021 R507.6) where the homeowner used 2x10 throughout. Code-compliant smaller choice.",
+   "inputs": {
+    "width": 20,
+    "depth": 12,
+    "height": 30,
+    "attach": "ledger",
+    "decking": "composite",
+    "stairs": "left",
+    "soil": 2000,
+    "frost": 48,
+    "snow": 60,
+    "species": "southernPine"
+   }
+  }
+ ],
+ "observations": {
+  "real_engine_problems": "None found that makes the engine unsafe. Every 'under' is the engine choosing a smaller member or fewer posts that the 2021 IRC R507 tables (with the local snow row) still allow, against a real plan that was over-designed, engineered with extra margin, or built to a local handout that is stricter than the IRC.",
+  "gaps_seen": [
+   "Engine can't place two beams. 44 Westminster used two girders and 2x10s; the engine needs 2x12 joists with a 36\" cantilever to reach 18'. A two-beam option would match common practice on deep decks.",
+   "Engine can't do L-shaped or wrap-around decks with two ledgers. 123 Edwards St could not be compared.",
+   "Engine never uses 12\" joist spacing or 3-ply beams with closer posts, so it can't reproduce engineer or stock-plan choices. It always minimises the size first and then spaces posts out to the table limit. Plans approved by building departments were usually heavier.",
+   "Engine always uses 6x6 posts. 6 of the 10 compared plans used 4x4 posts, which older codes allowed. This is conservative.",
+   "Engine footings come from the 2021 R507.3.1 table. Pier-only footings in the real plans (8-12\" sonotubes with no spread footing, common in Portland ME) are far smaller than the engine's, so the engine is conservative there. Local handouts (Bonney Lake 18x18x12, a PE's 16x16x10) are bigger and thicker than the 2021 table.",
+   "The ledger model is 1/2\" lags into a band joist only. Real plans also through-bolted the ledger to the concrete foundation (278 Allen), used proprietary LedgerLOK screws (Westminster), or used doubled 1/2\" through-bolts (decks.com). The engine has no through-bolt column even though irc.json has bolt rows.",
+   "Possible materials-list overcount (not checked against the drawings): engine.js line 316 orders Math.ceil(W/ledgerSpacing)*2 lag screws. The R507.9.1.3 spacing is per fastener, staggered across two rows, so this may buy twice as many lags as needed."
+  ],
+  "sheet_comparison": "Every real set had a plan/framing view. Nearly all had a plot/site plan (Apex and Bonney Lake require one separately). About half had a section or post/footing detail, and fewer had a rail or stair detail. None of the 10 real sets had a footing schedule, connector/lumber schedules or a code-check sheet; ours has all of these. Items in real sets that ours may lack: a 3D perspective (decks.com plan, 704 Allen; the app has a 3D view, so check whether it is in the PDF), a SKU-level material order list (Pro Deck Design, decks.com), squaring diagonals on the footing layout (Westminster, decks.com; sheets.js mentions diagonals), and a PE general-notes block with design loads (Copley; sheets.js has GENERAL NOTES and Design loads).",
+  "sources_not_used": "The Prince George's County MD free-standing deck guide (16x16 sample) and the Isanti County MN worked beam example returned HTTP 403 to automated fetch and were skipped. Middletown DE, St. Michael MN, Frederick MD and Johnson County IA handouts have no filled-in example with member sizes.",
+  "where_to_get_more": "The Portland ME parcels archive (https://parcelsfolder.portlandmaine.gov/Files/<chart>/<CBL>/...) is an open directory listing, with no login, of real permit folders. Each has 'Original Plans' and 'Final Approved Plans' zips stamped by the city. Searching it for decks finds dozens more approved deck sets, all for the same jurisdiction (IRC 2009, 60 psf snow, 4 ft frost)."
+ },
+ "examples": [
+  {
+   "id": "apex-nc-sample",
+   "title": "Town of Apex NC \"Sample Deck Plan\" (Deck Plan Checklist p.2)",
+   "jurisdiction": "Apex, NC",
+   "code": "2018 NC Residential Code, Appendix M (wood decks)",
+   "status": "Official town sample: \"an example of a deck plan that would be acceptable for plan review\"",
+   "source_urls": [
+    "https://apexnc.org/DocumentCenter/View/71/Deck-Plan-Checklist-PDF"
+   ],
+   "assumptions": "Height not stated (assumed 36\"). Girder drawn at outer edge with footings at both ends and 5'-0\" o.c. => 4 posts, no beam overhang, no joist cantilever; joist span taken 11'-0\" minus ~6\" = 126\". NC frost 12\", soil 2000 psf, snow < 40 so engine 40 row.",
+   "extracted": {
+    "size": "15' wide x 11' deep, attached (ledger per App. M)",
+    "height": "not stated",
+    "species": "#2 SP",
+    "decking": "not stated",
+    "joist": {
+     "size": "2x8",
+     "spacing": 16,
+     "J": 126,
+     "c": 0
+    },
+    "beam": {
+     "plies": 2,
+     "size": "2x10",
+     "s": 60,
+     "e": 0,
+     "n": 4,
+     "label": "(2) 2x10 girder"
+    },
+    "post": null,
+    "footing": {
+     "label": "12\" x 12\" x 6\" concrete, 12\" min below grade",
+     "sq": 12,
+     "thick": 6,
+     "depth": 12
+    },
+    "ledger": {
+     "label": "\"Deck attached to structure per Appendix M\" (no spacing given)"
+    },
+    "guard": "not shown",
+    "stairs": "none",
+    "bracing": "Deck bracing per NCRC App. M",
+    "sheets": [
+     "single-sheet plan view (dimensions, joist size/spacing/species, girder, footing size/spacing, receptacle)",
+     "common construction details (not required): cantilever limit, girder/post/footing section, ledger flashing + 5/8\" thru-bolts, optional girder bolted to post"
+    ]
+   },
+   "engine_inputs": {
+    "width": 15,
+    "depth": 11,
+    "height": 36,
+    "attach": "ledger",
+    "species": "southernPine",
+    "decking": "wood54",
+    "soil": 2000,
+    "frost": 12,
+    "stairs": "none",
+    "snow": 40
+   },
+   "engine": {
+    "joist": {
+     "size": "2x8",
+     "spacing": 16,
+     "J": 130.5,
+     "c": 0,
+     "nSpan": 1,
+     "allow": 142
+    },
+    "beams": [
+     {
+      "id": "B1",
+      "kind": "front",
+      "spec": "2-2x12",
+      "plies": 2,
+      "size": "2x12",
+      "s": 132,
+      "e": 24,
+      "n": 2,
+      "allow": 134.81375,
+      "Jeff": 7.18
+     }
+    ],
+    "post": {
+     "size": "6x6",
+     "h": 14.5,
+     "allow": 168
+    },
+    "footings": [
+     {
+      "id": "F1",
+      "dia": 17,
+      "sq": 15,
+      "thick": 6,
+      "depth": 12,
+      "trib_sqft": 40.78
+     },
+     {
+      "id": "F2",
+      "dia": 17,
+      "sq": 15,
+      "thick": 6,
+      "depth": 12,
+      "trib_sqft": 40.78
+     }
+    ],
+    "ledgerSpacing": 15,
+    "failedChecks": []
+   },
+   "comparisons": [
+    {
+     "member": "joist",
+     "real": "2x8 @ 16\" o.c., span 126\", cantilever 0\"",
+     "engine": "2x8 @ 16\" o.c., span 130.5\", cantilever 0\" (2021 allow 142\")",
+     "verdict": "match",
+     "why": "",
+     "proxy": {
+      "bending_ratio_engine_over_real": 1.07,
+      "deflection_ratio_engine_over_real": 1.15
+     }
+    },
+    {
+     "member": "beam",
+     "real": "(2) 2x10 girder, post spacing 60\", overhang 0\", 4 posts",
+     "engine": "2-2x12, post spacing 132\", overhang 24\", 2 posts (2021 allow 134.81375\")",
+     "verdict": "engine under",
+     "why": "Engine chose 2 posts at 11' with 2-2x12 (2021 R507.5 allow 134.8\") where the sample uses 4 posts at 5' with 2-2x10. Code-compliant layout choice; per-member stress is higher than the sample but within the 2021 table. Not an engine error.",
+     "proxy": {
+      "bending_ratio_engine_over_real": 3.39,
+      "deflection_ratio_engine_over_real": 13.48,
+      "real_line_load_in": 63,
+      "engine_line_load_in": 65.25
+     }
+    },
+    {
+     "member": "footing (bearing, most-loaded)",
+     "real": "12\" x 12\" x 6\" concrete, 12\" min below grade",
+     "engine": "17\" dia (or 15\" sq) x 6\" thick, 12\" deep, trib 40.78 sf",
+     "verdict": "engine more conservative",
+     "why": "",
+     "proxy": {
+      "real_trib_sqft": 26.25,
+      "engine_trib_sqft": 40.78,
+      "real_area_in2": 144,
+      "engine_area_in2": 226.98,
+      "pressure_ratio_engine_over_real": 0.99
+     }
+    },
+    {
+     "member": "footing thickness",
+     "real": "6\"",
+     "engine": "6\"",
+     "verdict": "match",
+     "why": "",
+     "proxy": null
+    }
+   ],
+   "sheets": {
+    "real": [
+     "single-sheet plan view (dimensions, joist size/spacing/species, girder, footing size/spacing, receptacle)",
+     "common construction details (not required): cantilever limit, girder/post/footing section, ledger flashing + 5/8\" thru-bolts, optional girder bolted to post"
+    ],
+    "ours": [
+     "site plan",
+     "deck plan",
+     "elevations",
+     "framing plan",
+     "foundation plan + footing schedule",
+     "typical section",
+     "details (ledger, guard post, joist-to-beam, footing, lateral load, stair)",
+     "schedules (connectors, lumber, decking)",
+     "materials/cut list",
+     "code check"
+    ],
+    "real_has_we_lack": [],
+    "we_have_they_lack": [
+     "site plan (Apex requires a separate plot plan)",
+     "elevations",
+     "typical section",
+     "schedules",
+     "materials list",
+     "code check"
+    ]
+   },
+   "oneLine": "Joists match; engine uses 2 posts with a 2-2x12 where the sample uses 4 posts with a 2-2x10 (beam under by stress proxy, within the 2021 table); footing bearing slightly more conservative."
+  },
+  {
+   "id": "bonney-lake-wa-example",
+   "title": "City of Bonney Lake WA Deck Handout, filled-in \"Example\" column",
+   "jurisdiction": "Bonney Lake, WA",
+   "code": "2018 IRC as adopted by WA (handout tables)",
+   "status": "Official city worked example (one column of the permit worksheet)",
+   "source_urls": [
+    "https://www.bonneylake.gov/DocumentCenter/View/933/Deck-Handout-PDF"
+   ],
+   "assumptions": "Example lists \"16\" O.C. or 24\" O.C.\"; 16\" taken. Joist length 12' with beam at end (span ~141\", no cantilever stated). Post spacing 48\" c-c; 10' wide => 3 posts with ~12\" overhangs. Species: WA PT is typically hem-fir/DF => engine DF/HF/SPF. Decking \"Cedar or Trex\" => composite. Snow 25 psf => 40 row. Frost 12\", soil 1500.",
+   "extracted": {
+    "size": "10' wide x 12' long",
+    "height": "48\" at highest point",
+    "species": "not stated (PT)",
+    "decking": "Cedar or Trex, 2x6 / 5/4x4 / 2x4",
+    "joist": {
+     "size": "2x10",
+     "spacing": 16,
+     "J": 141,
+     "c": 0
+    },
+    "beam": {
+     "plies": 1,
+     "size": "6x10",
+     "s": 48,
+     "e": 12,
+     "n": 3,
+     "label": "6x10 solid sawn"
+    },
+    "post": "6x6",
+    "footing": {
+     "label": "Square 18\" x 18\" x 12\" thick",
+     "sq": 18,
+     "thick": 12,
+     "depth": 12
+    },
+    "ledger": {
+     "label": "2x10 ledger, connection per Table 1 (spacing left blank in example)"
+    },
+    "guard": "not in example",
+    "stairs": "not in example",
+    "sheets": [
+     "worksheet only (inputs/outputs table); handout also requires site plan, framing plan, foundation plan, elevation/section"
+    ]
+   },
+   "engine_inputs": {
+    "width": 10,
+    "depth": 12,
+    "height": 48,
+    "attach": "ledger",
+    "species": "douglasFirLarch_hemFir_sprucePineFir",
+    "decking": "composite",
+    "soil": 1500,
+    "frost": 12,
+    "stairs": "none",
+    "snow": 40
+   },
+   "engine": {
+    "joist": {
+     "size": "2x8",
+     "spacing": 16,
+     "J": 130.5,
+     "c": 12,
+     "nSpan": 1,
+     "allow": 133
+    },
+    "beams": [
+     {
+      "id": "B1",
+      "kind": "front",
+      "spec": "2-2x8",
+      "plies": 2,
+      "size": "2x8",
+      "s": 79.5,
+      "e": 19.88,
+      "n": 2,
+      "allow": 83.74,
+      "Jeff": 8.28
+     }
+    ],
+    "post": {
+     "size": "6x6",
+     "h": 30.560000000000002,
+     "allow": 168
+    },
+    "footings": [
+     {
+      "id": "F1",
+      "dia": 16,
+      "sq": 14,
+      "thick": 6,
+      "depth": 12,
+      "trib_sqft": 31.99
+     },
+     {
+      "id": "F2",
+      "dia": 16,
+      "sq": 14,
+      "thick": 6,
+      "depth": 12,
+      "trib_sqft": 31.99
+     }
+    ],
+    "ledgerSpacing": 15,
+    "failedChecks": []
+   },
+   "comparisons": [
+    {
+     "member": "joist",
+     "real": "2x10 @ 16\" o.c., span 141\", cantilever 0\"",
+     "engine": "2x8 @ 16\" o.c., span 130.5\", cantilever 12\" (2021 allow 133\")",
+     "verdict": "engine under",
+     "why": "Engine uses 2x8 @16 spanning 10'-11\" + 12\" cantilever (2021 R507.6 allows 11'-1\" for DF/HF/SPF). The example simply picked 2x10 spanning the full 12'. Code-compliant smaller choice, not an engine error.",
+     "proxy": {
+      "bending_ratio_engine_over_real": 1.39,
+      "deflection_ratio_engine_over_real": 1.52
+     }
+    },
+    {
+     "member": "beam",
+     "real": "6x10 solid sawn, post spacing 48\", overhang 12\", 3 posts",
+     "engine": "2-2x8, post spacing 79.5\", overhang 19.88\", 2 posts (2021 allow 83.74\")",
+     "verdict": "engine under",
+     "why": "Example uses a solid 6x10 on posts 4' apart (heavily over-designed); engine uses 2-2x8 at 6'-7.5\" which 2021 R507.5 allows (allow 83.7\"). Not an engine error.",
+     "proxy": {
+      "bending_ratio_engine_over_real": 9.53,
+      "deflection_ratio_engine_over_real": 34.27,
+      "real_line_load_in": 70.5,
+      "engine_line_load_in": 77.8
+     }
+    },
+    {
+     "member": "post",
+     "real": "6x6",
+     "engine": "6x6 (h 30.56\", allow 168\")",
+     "verdict": "match",
+     "why": "",
+     "proxy": null
+    },
+    {
+     "member": "footing (bearing, most-loaded)",
+     "real": "Square 18\" x 18\" x 12\" thick",
+     "engine": "16\" dia (or 14\" sq) x 6\" thick, 12\" deep, trib 31.99 sf",
+     "verdict": "engine under",
+     "why": "Bonney Lake handout Table 5 gives 18x18x12 for the example; engine 16\" round x 6\" from 2021 R507.3.1 (40 psf, 1500 soil) for a 32 sf tributary. Local table is more conservative than the 2021 IRC table; footing thickness 12\" is a local requirement (IRC minimum 6\").",
+     "proxy": {
+      "real_trib_sqft": 23.5,
+      "engine_trib_sqft": 31.99,
+      "real_area_in2": 324,
+      "engine_area_in2": 201.06,
+      "pressure_ratio_engine_over_real": 2.19
+     }
+    },
+    {
+     "member": "footing thickness",
+     "real": "12\"",
+     "engine": "6\"",
+     "verdict": "engine under",
+     "why": "Bonney Lake requires 12\" thick footings in its handout; 2021 IRC R507.3.1 gives 6\" for this footing size. Local amendment/handout policy.",
+     "proxy": null
+    }
+   ],
+   "sheets": {
+    "real": [
+     "worksheet only (inputs/outputs table); handout also requires site plan, framing plan, foundation plan, elevation/section"
+    ],
+    "ours": [
+     "site plan",
+     "deck plan",
+     "elevations",
+     "framing plan",
+     "foundation plan + footing schedule",
+     "typical section",
+     "details (ledger, guard post, joist-to-beam, footing, lateral load, stair)",
+     "schedules (connectors, lumber, decking)",
+     "materials/cut list",
+     "code check"
+    ],
+    "real_has_we_lack": [],
+    "we_have_they_lack": [
+     "all drawings (example is a worksheet, not drawings)"
+    ]
+   },
+   "oneLine": "Example is a worksheet over-designed vs the 2021 IRC (6x10 beam at 4' posts, 18x18x12 pads); engine is smaller but at code."
+  },
+  {
+   "id": "maple-grove-mn-illustration",
+   "title": "City of Maple Grove MN \"Deck Plans\" handout: typical framing plan + typical section illustrations",
+   "jurisdiction": "Maple Grove, MN",
+   "code": "2020 Minnesota Residential Code (2018 IRC base)",
+   "status": "Official city sample drawings, explicitly marked \"ILLUSTRATION ONLY ... NOT intended to show compliance\"",
+   "source_urls": [
+    "https://www.maplegrovemn.gov/DocumentCenter/View/134/Deck-plans-PDF"
+   ],
+   "assumptions": "Framing plan: 18' wide x 12' deep, 2x10 @16 SYP spanning 10'-6\" + 18\" cantilever, 2-2x12 SYP beam, 3 posts at 8' with 1' overhangs. Post 6x6 and 8\" pier belled to 12\" at 42\" min depth, and 1/2\"x4-1/2\" lags @16\", taken from the companion typical section (which itself shows 2x8 @16 spanning 9'-8\" on a 2-2x10 beam). Height not dimensioned (assumed 48\"). MN ground snow 50 psf.",
+   "extracted": {
+    "size": "18' wide x 12' deep, attached",
+    "height": "not dimensioned",
+    "species": "#2 SYP",
+    "decking": "5/4 radius edge treated",
+    "joist": {
+     "size": "2x10",
+     "spacing": 16,
+     "J": 126,
+     "c": 18
+    },
+    "beam": {
+     "plies": 2,
+     "size": "2x12",
+     "s": 96,
+     "e": 12,
+     "n": 3,
+     "label": "2-2x12 #2 SYP"
+    },
+    "post": "6x6",
+    "footing": {
+     "label": "8\" pier belled to 12\" at base, 42\" min below grade",
+     "dia": 12,
+     "depth": 42
+    },
+    "ledger": {
+     "type": "lag12",
+     "spacing": 16,
+     "J": 116,
+     "label": "1/2\" x 4-1/2\" lag bolts @16\" o.c. (shown on section with 9'-8\" joists)"
+    },
+    "guard": "36\" high, 2x2 verticals <4\"",
+    "stairs": "7-3/4\" max rise, 2x12 stringers (stair detail)",
+    "sheets": [
+     "survey/site plan sample",
+     "typical deck cross section",
+     "typical floor framing plan with beam location and footing layout",
+     "stair detail",
+     "reviewer-comment example of a rejected sketch"
+    ]
+   },
+   "engine_inputs": {
+    "width": 18,
+    "depth": 12,
+    "height": 48,
+    "attach": "ledger",
+    "species": "southernPine",
+    "decking": "wood54",
+    "soil": 2000,
+    "frost": 42,
+    "stairs": "none",
+    "snow": 50
+   },
+   "engine": {
+    "joist": {
+     "size": "2x8",
+     "spacing": 16,
+     "J": 130.5,
+     "c": 12,
+     "nSpan": 1,
+     "allow": 132
+    },
+    "beams": [
+     {
+      "id": "B1",
+      "kind": "front",
+      "spec": "2-2x8",
+      "plies": 2,
+      "size": "2x8",
+      "s": 86.39,
+      "e": 21.6,
+      "n": 3,
+      "allow": 86.74,
+      "Jeff": 8.28
+     }
+    ],
+    "post": {
+     "size": "6x6",
+     "h": 30.5,
+     "allow": 168
+    },
+    "footings": [
+     {
+      "id": "F1",
+      "dia": 15,
+      "sq": 13,
+      "thick": 6,
+      "depth": 42,
+      "trib_sqft": 34.76
+     },
+     {
+      "id": "F2",
+      "dia": 18,
+      "sq": 16,
+      "thick": 6,
+      "depth": 42,
+      "trib_sqft": 46.34
+     },
+     {
+      "id": "F3",
+      "dia": 15,
+      "sq": 13,
+      "thick": 6,
+      "depth": 42,
+      "trib_sqft": 34.76
+     }
+    ],
+    "ledgerSpacing": 14,
+    "failedChecks": []
+   },
+   "comparisons": [
+    {
+     "member": "joist",
+     "real": "2x10 @ 16\" o.c., span 126\", cantilever 18\"",
+     "engine": "2x8 @ 16\" o.c., span 130.5\", cantilever 12\" (2021 allow 132\")",
+     "verdict": "engine under",
+     "why": "Engine 2x8 @16 spanning 10'-11\" (+12\" cantilever) vs illustration 2x10 spanning 10'-6\". 2021 R507.6 at 50 psf snow allows 11'-0\" for SP 2x8 @16. Illustration is not a minimum design; code-compliant.",
+     "proxy": {
+      "bending_ratio_engine_over_real": 1.75,
+      "deflection_ratio_engine_over_real": 2.39
+     }
+    },
+    {
+     "member": "beam",
+     "real": "2-2x12 #2 SYP, post spacing 96\", overhang 12\", 3 posts",
+     "engine": "2-2x8, post spacing 86.39\", overhang 21.6\", 3 posts (2021 allow 86.74\")",
+     "verdict": "engine under",
+     "why": "Engine 2-2x8 at 7'-2\" with 3 posts vs illustration 2-2x12 at 8'. 2021 R507.5 (50 psf) allow 86.7\" for engine geometry. Illustration over-sized; not an engine error.",
+     "proxy": {
+      "bending_ratio_engine_over_real": 1.84,
+      "deflection_ratio_engine_over_real": 2.32,
+      "real_line_load_in": 82.29,
+      "engine_line_load_in": 77.8
+     }
+    },
+    {
+     "member": "post",
+     "real": "6x6",
+     "engine": "6x6 (h 30.5\", allow 168\")",
+     "verdict": "match",
+     "why": "",
+     "proxy": null
+    },
+    {
+     "member": "footing (bearing, most-loaded)",
+     "real": "8\" pier belled to 12\" at base, 42\" min below grade",
+     "engine": "18\" dia (or 16\" sq) x 6\" thick, 42\" deep, trib 46.34 sf",
+     "verdict": "engine more conservative",
+     "why": "",
+     "proxy": {
+      "real_trib_sqft": 54.86,
+      "engine_trib_sqft": 46.34,
+      "real_area_in2": 113.1,
+      "engine_area_in2": 254.47,
+      "pressure_ratio_engine_over_real": 0.38
+     }
+    },
+    {
+     "member": "ledger fastening",
+     "real": "1/2\" x 4-1/2\" lag bolts @16\" o.c. (shown on section with 9'-8\" joists)",
+     "engine": "1/2\" lag screws @ 14\" o.c. staggered (for 130.5\" joists)",
+     "verdict": "engine more conservative",
+     "why": "",
+     "proxy": {
+      "load_per_fastener_ratio_engine_over_real": 0.98,
+      "assumed_real_fastener_capacity_vs_half_inch_lag": 1
+     }
+    }
+   ],
+   "sheets": {
+    "real": [
+     "survey/site plan sample",
+     "typical deck cross section",
+     "typical floor framing plan with beam location and footing layout",
+     "stair detail",
+     "reviewer-comment example of a rejected sketch"
+    ],
+    "ours": [
+     "site plan",
+     "deck plan",
+     "elevations",
+     "framing plan",
+     "foundation plan + footing schedule",
+     "typical section",
+     "details (ledger, guard post, joist-to-beam, footing, lateral load, stair)",
+     "schedules (connectors, lumber, decking)",
+     "materials/cut list",
+     "code check"
+    ],
+    "real_has_we_lack": [
+     "reviewer markup example"
+    ],
+    "we_have_they_lack": [
+     "elevations",
+     "foundation plan with footing schedule",
+     "connector/lumber schedules",
+     "materials list",
+     "code check"
+    ]
+   },
+   "oneLine": "City illustration (not a compliance example) is bigger than needed; engine members smaller but within 2021 IRC; engine footings/posts/ledger conservative."
+  },
+  {
+   "id": "portland-me-27-copley-woods",
+   "title": "Portland ME permit 2016-00693, 27 Copley Woods Circle - PE-stamped S1 sheet (approved)",
+   "jurisdiction": "Portland, ME",
+   "code": "IRC 2009 (stated on sheet), ground snow 60 psf, soil 2000 psf presumptive, footings 4'-0\" below grade",
+   "status": "Approved permit set (Final Approved Plans zip), stamped by a Maine-licensed PE",
+   "source_urls": [
+    "https://parcelsfolder.portlandmaine.gov/Files/413/413%20%20b006/Building%20Permits/2016-00693%20Additions%20-%20Single%20Family/1.%20%20Original%20Plans/S1%20General%20Notes,%20Deck%20Framing,%20Sections,%20&%20Details.pdf",
+    "https://parcelsfolder.portlandmaine.gov/Files/413/413%20%20b006/Building%20Permits/2016-00693%20Additions%20-%20Single%20Family/5.%20Final%20Approved%20Plans%20and%20Documents/Approved%20Final%20Plans_3051912.zip"
+   ],
+   "assumptions": "Deck 10'-0\" along house x 14'-0\" to beam/post line (+4-3/4\"). Joist span 13'-7-3/4\" = 163.75\". Height not dimensioned (assumed 36\"). Beam posts 9'-5-1/2\" apart (2 posts).",
+   "extracted": {
+    "size": "10' wide x 14' deep, attached",
+    "height": "not dimensioned",
+    "species": "SYP PT (timber note), #2",
+    "decking": "5/4 PT or composite",
+    "joist": {
+     "size": "2x10",
+     "spacing": 12,
+     "J": 163.75,
+     "c": 4.75
+    },
+    "beam": {
+     "plies": 2,
+     "size": "2x12",
+     "s": 113.5,
+     "e": 0,
+     "n": 2,
+     "label": "(2) 2x12 P.T. cont. beam"
+    },
+    "post": "4x4",
+    "footing": {
+     "label": "10\" sonotube on 16\" sq x 10\" thick footing (or 18\" Bigfoot), 4'-0\" below grade",
+     "sq": 16,
+     "thick": 10,
+     "depth": 48
+    },
+    "ledger": {
+     "type": "lag38",
+     "spacing": 8,
+     "label": "2x10 PT ledger, 2 rows 3/8\"x5\" HDG lag bolts @8\" o.c. staggered, Simpson LUS210 hangers"
+    },
+    "guard": "by others, 36\" min; 4x4 guard posts @4' max, thru-bolted (2) 1/2\"",
+    "stairs": "2x12 notched stringers, LS50 angles",
+    "bracing": "2x8 diagonal knee braces 7' long (4 places)",
+    "sheets": [
+     "S1: general/design/foundation/concrete/timber notes",
+     "exterior deck framing plan",
+     "Section 1 (ledger)",
+     "Detail A (post/beam/guard/footing)",
+     "site plan"
+    ]
+   },
+   "engine_inputs": {
+    "width": 10,
+    "depth": 14,
+    "height": 36,
+    "attach": "ledger",
+    "decking": "wood54",
+    "stairs": "front",
+    "soil": 2000,
+    "frost": 48,
+    "snow": 60,
+    "species": "southernPine"
+   },
+   "engine": {
+    "joist": {
+     "size": "2x10",
+     "spacing": 16,
+     "J": 148.5,
+     "c": 18,
+     "nSpan": 1,
+     "allow": 153
+    },
+    "beams": [
+     {
+      "id": "B1",
+      "kind": "front",
+      "spec": "2-2x10",
+      "plies": 2,
+      "size": "2x10",
+      "s": 79.5,
+      "e": 19.88,
+      "n": 2,
+      "allow": 85.72,
+      "Jeff": 10.32
+     }
+    ],
+    "post": {
+     "size": "6x6",
+     "h": 14.5,
+     "allow": 168
+    },
+    "footings": [
+     {
+      "id": "F1",
+      "dia": 16,
+      "sq": 14,
+      "thick": 8,
+      "depth": 48,
+      "trib_sqft": 38.2
+     },
+     {
+      "id": "F2",
+      "dia": 16,
+      "sq": 14,
+      "thick": 8,
+      "depth": 48,
+      "trib_sqft": 38.2
+     }
+    ],
+    "ledgerSpacing": 10,
+    "failedChecks": []
+   },
+   "comparisons": [
+    {
+     "member": "joist",
+     "real": "2x10 @ 12\" o.c., span 163.75\", cantilever 4.75\"",
+     "engine": "2x10 @ 16\" o.c., span 148.5\", cantilever 18\" (2021 allow 153\")",
+     "verdict": "engine under",
+     "why": "PE used 2x10 @12\" spanning 13'-7-3/4\"; engine 2x10 @16\" spanning 12'-4.5\" + 18\" cantilever. 2021 R507.6 at 60 psf snow allows 12'-9\" for SP 2x10 @16. Engine member stress proxy is higher than the PE design but within the 2021 table - engineer chose extra margin.",
+     "proxy": {
+      "bending_ratio_engine_over_real": 1.1,
+      "deflection_ratio_engine_over_real": 0.9
+     }
+    },
+    {
+     "member": "beam",
+     "real": "(2) 2x12 P.T. cont. beam, post spacing 113.5\", overhang 0\", 2 posts",
+     "engine": "2-2x10, post spacing 79.5\", overhang 19.88\", 2 posts (2021 allow 85.72\")",
+     "verdict": "engine more conservative",
+     "why": "",
+     "proxy": {
+      "bending_ratio_engine_over_real": 0.78,
+      "deflection_ratio_engine_over_real": 0.47,
+      "real_line_load_in": 86.69,
+      "engine_line_load_in": 93.34
+     }
+    },
+    {
+     "member": "post",
+     "real": "4x4",
+     "engine": "6x6 (h 14.5\", allow 168\")",
+     "verdict": "engine more conservative",
+     "why": "",
+     "proxy": null
+    },
+    {
+     "member": "footing (bearing, most-loaded)",
+     "real": "10\" sonotube on 16\" sq x 10\" thick footing (or 18\" Bigfoot), 4'-0\" below grade",
+     "engine": "16\" dia (or 14\" sq) x 8\" thick, 48\" deep, trib 38.2 sf",
+     "verdict": "engine under",
+     "why": "PE used a 16\"x16\"x10\" spread footing (256 sq in) for ~34 sf; engine 16\" round (201 sq in) x 8\" for 38 sf from 2021 R507.3.1 (60 psf snow, 2000 psf soil). Table minimum vs engineer margin; not an engine error.",
+     "proxy": {
+      "real_trib_sqft": 34.17,
+      "engine_trib_sqft": 38.2,
+      "real_area_in2": 256,
+      "engine_area_in2": 201.06,
+      "pressure_ratio_engine_over_real": 1.42
+     }
+    },
+    {
+     "member": "footing thickness",
+     "real": "10\"",
+     "engine": "8\"",
+     "verdict": "engine under",
+     "why": "PE specified 16\" sq x 10\" thick spread footings; 2021 R507.3.1 table gives 8\" for the engine's 16\" round. Engineering judgement vs table minimum.",
+     "proxy": null
+    },
+    {
+     "member": "ledger fastening",
+     "real": "2x10 PT ledger, 2 rows 3/8\"x5\" HDG lag bolts @8\" o.c. staggered, Simpson LUS210 hangers",
+     "engine": "1/2\" lag screws @ 10\" o.c. staggered (for 148.5\" joists)",
+     "verdict": "engine more conservative",
+     "why": "",
+     "proxy": {
+      "load_per_fastener_ratio_engine_over_real": 0.63,
+      "assumed_real_fastener_capacity_vs_half_inch_lag": 0.56
+     }
+    }
+   ],
+   "sheets": {
+    "real": [
+     "S1: general/design/foundation/concrete/timber notes",
+     "exterior deck framing plan",
+     "Section 1 (ledger)",
+     "Detail A (post/beam/guard/footing)",
+     "site plan"
+    ],
+    "ours": [
+     "site plan",
+     "deck plan",
+     "elevations",
+     "framing plan",
+     "foundation plan + footing schedule",
+     "typical section",
+     "details (ledger, guard post, joist-to-beam, footing, lateral load, stair)",
+     "schedules (connectors, lumber, decking)",
+     "materials/cut list",
+     "code check"
+    ],
+    "real_has_we_lack": [
+     "general/structural notes block",
+     "knee-brace detail"
+    ],
+    "we_have_they_lack": [
+     "elevations",
+     "separate foundation plan + schedule",
+     "stair detail",
+     "schedules",
+     "materials list",
+     "code check"
+    ]
+   },
+   "oneLine": "PE-stamped set: engine beam, post and ledger more conservative; joists at 16\" vs the PE 12\" and smaller/thinner footings than the PE spread footings (all within the 2021 tables)."
+  },
+  {
+   "id": "portland-me-44-westminster",
+   "title": "Portland ME permit 2014-01924, 44 Westminster Ave - 4-sheet homeowner CAD set (approved 08/26/14)",
+   "jurisdiction": "Portland, ME",
+   "code": "City of Portland ME, Maine Uniform Building and Energy Code = IRC 2009 at time of permit (2013-2017); Portland ground snow 60 psf, 4 ft frost",
+   "status": "Approved permit set (stamped \"Reviewed for Code Compliance\")",
+   "source_urls": [
+    "https://parcelsfolder.portlandmaine.gov/Files/181/181%20%20A001/Building%20Permits/2014-01924%20Building%20Additions%20-%20Single%20Family/1.%20Original%20Plans/Framing%20Plan.pdf",
+    "https://parcelsfolder.portlandmaine.gov/Files/181/181%20%20A001/Building%20Permits/2014-01924%20Building%20Additions%20-%20Single%20Family/1.%20Original%20Plans/Foundation%20Plan.pdf",
+    "https://parcelsfolder.portlandmaine.gov/Files/181/181%20%20A001/Building%20Permits/2014-01924%20Building%20Additions%20-%20Single%20Family/5.%20Final%20Approved%20Plans%20and%20Documents/Approved%20Final%20Plans_85917.zip"
+   ],
+   "assumptions": "Deck 17'-6\" along house x 18'-0\" out (ledger on 13'-6\" of wall). Two dropped girders at 10'-0\" and 17'-4\" from house; joists continuous over both (spans 10'-0\" and 7'-4\", 8\" cantilever). Compared real inner girder (trib ~(120+88)/2 = 104\") against engine single beam. Height 3'-6\".",
+   "extracted": {
+    "size": "17'-6\" x 18'-0\", attached",
+    "height": "~42\"",
+    "species": "SYP PT",
+    "decking": "5/4x6 SYP PT",
+    "joist": {
+     "size": "2x10",
+     "spacing": 16,
+     "J": 120,
+     "c": 8
+    },
+    "beam": {
+     "plies": 2,
+     "size": "2x10",
+     "s": 91,
+     "e": 14,
+     "n": 3,
+     "w": 104,
+     "label": "2 girders, each double 2x10 SYP"
+    },
+    "post": "4x4",
+    "footing": {
+     "label": "8\" dia concrete pier, 4+ ft below grade (no spread footing)",
+     "dia": 8,
+     "depth": 48
+    },
+    "ledger": {
+     "type": "ledgerlok12",
+     "spacing": 16,
+     "J": 120,
+     "label": "1/2\" LedgerLOK screws @16\" c-c, AmeriMax flashing, LUS210 hangers"
+    },
+    "guard": "36\" rail, posts ~4'-4\" o.c.",
+    "stairs": "2x12 stringers, 7-3/4\" rise, 11-1/4\" tread",
+    "sheets": [
+     "Plot Plan (sheet 1)",
+     "Foundation Plan with post base detail (sheet 2)",
+     "Framing Plan: plan view, Section A:A, ledger detail C, post base detail B, stair framing profile (sheet 3)",
+     "Posts & Railing Plan with section D:D (sheet 4)",
+     "lumber supplier specs"
+    ]
+   },
+   "engine_inputs": {
+    "width": 17.5,
+    "depth": 18,
+    "height": 42,
+    "attach": "ledger",
+    "decking": "wood54",
+    "stairs": "front",
+    "soil": 2000,
+    "frost": 48,
+    "snow": 60,
+    "species": "southernPine"
+   },
+   "engine": {
+    "joist": {
+     "size": "2x12",
+     "spacing": 16,
+     "J": 178.5,
+     "c": 36,
+     "nSpan": 1,
+     "allow": 180
+    },
+    "beams": [
+     {
+      "id": "B1",
+      "kind": "front",
+      "spec": "2-2x12",
+      "plies": 2,
+      "size": "2x12",
+      "s": 83.99,
+      "e": 21,
+      "n": 3,
+      "allow": 85.96875,
+      "Jeff": 14.01
+     }
+    ],
+    "post": {
+     "size": "6x6",
+     "h": 16.5,
+     "allow": 168
+    },
+    "footings": [
+     {
+      "id": "F1",
+      "dia": 20,
+      "sq": 17,
+      "thick": 6,
+      "depth": 48,
+      "trib_sqft": 54.79
+     },
+     {
+      "id": "F2",
+      "dia": 23,
+      "sq": 20,
+      "thick": 7,
+      "depth": 48,
+      "trib_sqft": 73.05
+     },
+     {
+      "id": "F3",
+      "dia": 20,
+      "sq": 17,
+      "thick": 6,
+      "depth": 48,
+      "trib_sqft": 54.79
+     }
+    ],
+    "ledgerSpacing": 9,
+    "failedChecks": []
+   },
+   "comparisons": [
+    {
+     "member": "joist",
+     "real": "2x10 @ 16\" o.c., span 120\", cantilever 8\"",
+     "engine": "2x12 @ 16\" o.c., span 178.5\", cantilever 36\" (2021 allow 180\")",
+     "verdict": "engine under",
+     "why": "Real plan uses two beams (max joist span 10'); engine uses one beam with 2x12 spanning 14'-10.5\" + 36\" cantilever, allowed by 2021 R507.6 (allow 15'-0\" at 60 psf snow). Layout choice; not an engine error.",
+     "proxy": {
+      "bending_ratio_engine_over_real": 1.5,
+      "deflection_ratio_engine_over_real": 2.72
+     }
+    },
+    {
+     "member": "beam",
+     "real": "2 girders, each double 2x10 SYP, post spacing 91\", overhang 14\", 3 posts",
+     "engine": "2-2x12, post spacing 83.99\", overhang 21\", 3 posts (2021 allow 85.96875\")",
+     "verdict": "engine more conservative",
+     "why": "",
+     "proxy": {
+      "bending_ratio_engine_over_real": 0.71,
+      "deflection_ratio_engine_over_real": 0.5,
+      "real_line_load_in": 104,
+      "engine_line_load_in": 128.88
+     }
+    },
+    {
+     "member": "post",
+     "real": "4x4",
+     "engine": "6x6 (h 16.5\", allow 168\")",
+     "verdict": "engine more conservative",
+     "why": "",
+     "proxy": null
+    },
+    {
+     "member": "footing (bearing, most-loaded)",
+     "real": "8\" dia concrete pier, 4+ ft below grade (no spread footing)",
+     "engine": "23\" dia (or 20\" sq) x 7\" thick, 48\" deep, trib 73.05 sf",
+     "verdict": "engine more conservative",
+     "why": "",
+     "proxy": {
+      "real_trib_sqft": 65.72,
+      "engine_trib_sqft": 73.05,
+      "real_area_in2": 50.27,
+      "engine_area_in2": 415.48,
+      "pressure_ratio_engine_over_real": 0.13
+     }
+    },
+    {
+     "member": "ledger fastening",
+     "real": "1/2\" LedgerLOK screws @16\" c-c, AmeriMax flashing, LUS210 hangers",
+     "engine": "1/2\" lag screws @ 9\" o.c. staggered (for 178.5\" joists)",
+     "verdict": "engine more conservative",
+     "why": "",
+     "proxy": {
+      "load_per_fastener_ratio_engine_over_real": 0.84,
+      "assumed_real_fastener_capacity_vs_half_inch_lag": 1
+     }
+    }
+   ],
+   "sheets": {
+    "real": [
+     "Plot Plan (sheet 1)",
+     "Foundation Plan with post base detail (sheet 2)",
+     "Framing Plan: plan view, Section A:A, ledger detail C, post base detail B, stair framing profile (sheet 3)",
+     "Posts & Railing Plan with section D:D (sheet 4)",
+     "lumber supplier specs"
+    ],
+    "ours": [
+     "site plan",
+     "deck plan",
+     "elevations",
+     "framing plan",
+     "foundation plan + footing schedule",
+     "typical section",
+     "details (ledger, guard post, joist-to-beam, footing, lateral load, stair)",
+     "schedules (connectors, lumber, decking)",
+     "materials/cut list",
+     "code check"
+    ],
+    "real_has_we_lack": [
+     "diagonal squaring dimension on foundation plan"
+    ],
+    "we_have_they_lack": [
+     "elevations",
+     "footing schedule",
+     "connector/lumber schedules",
+     "materials list",
+     "code check"
+    ]
+   },
+   "oneLine": "Two-beam deck on 4x4 posts and 8\" piers; engine one-beam solution with bigger joists, 6x6 posts and 20-23\" footings, all at or above the plan except joist span (layout choice)."
+  },
+  {
+   "id": "portland-me-25-havertys-way",
+   "title": "Portland ME permit 2016-00996, 25 Haverty's Way (Grabarz deck) - approved 05/06/16",
+   "jurisdiction": "Portland, ME",
+   "code": "City of Portland ME, Maine Uniform Building and Energy Code = IRC 2009 at time of permit (2013-2017); Portland ground snow 60 psf, 4 ft frost; plan cites AWC DCA6",
+   "status": "Approved permit set",
+   "source_urls": [
+    "https://parcelsfolder.portlandmaine.gov/Files/384/384%20%20A046/Building/2016-00996%20Additions%20-%20Single%20Family/1.%20Original%20Plans/Plans.pdf",
+    "https://parcelsfolder.portlandmaine.gov/Files/384/384%20%20A046/Building/2016-00996%20Additions%20-%20Single%20Family/2.%20Documents/Project%20Info.pdf",
+    "https://parcelsfolder.portlandmaine.gov/Files/384/384%20%20A046/Building/2016-00996%20Additions%20-%20Single%20Family/5.%20Final%20Approved%20Plans%20and%20Documents/Approved%20Final%20Plans_4721110.zip"
+   ],
+   "assumptions": "Beam 14' from house with 2' cantilever; 4 6x6 posts along 16' => ~64\" spacing (narrative says \"spans <4'-0\"\" / \"3' centered\"). Joists 2x10 @14\".",
+   "extracted": {
+    "size": "16' x 16', attached, max height 43\"",
+    "height": "43\"",
+    "species": "#2 PT",
+    "decking": "5/4 x 6 x 16",
+    "joist": {
+     "size": "2x10",
+     "spacing": 14,
+     "J": 168,
+     "c": 24
+    },
+    "beam": {
+     "plies": 3,
+     "size": "2x10",
+     "s": 64,
+     "e": 0,
+     "n": 4,
+     "label": "(3) 2x10x16 beam, galvanized post caps"
+    },
+    "post": "6x6",
+    "footing": {
+     "label": "12\" dia Sakrete form tube, 4'-0\" below grade (no spread footing)",
+     "dia": 12,
+     "depth": 48
+    },
+    "ledger": {
+     "type": "lag_unspec_3in",
+     "spacing": 10,
+     "label": "2x10 ledger, 3\" galvanized lag screws @10\" o.c."
+    },
+    "guard": ">=36\", balusters <4\", posts 4'",
+    "stairs": "4' wide, 7\" rise / 10\" run, 3-4 stringers, 4x4 landing",
+    "sheets": [
+     "plot plan",
+     "one-page plan sketch (framing plan, beam elevation, rail/stair elevation)",
+     "written project info (foundation, columns, framing, rails, stairs)"
+    ]
+   },
+   "engine_inputs": {
+    "width": 16,
+    "depth": 16,
+    "height": 43,
+    "attach": "ledger",
+    "decking": "wood54",
+    "stairs": "right",
+    "soil": 2000,
+    "frost": 48,
+    "snow": 60,
+    "species": "southernPine"
+   },
+   "engine": {
+    "joist": {
+     "size": "2x12",
+     "spacing": 16,
+     "J": 178.5,
+     "c": 12,
+     "nSpan": 1,
+     "allow": 180
+    },
+    "beams": [
+     {
+      "id": "B1",
+      "kind": "front",
+      "spec": "2-2x10",
+      "plies": 2,
+      "size": "2x10",
+      "s": 76.78,
+      "e": 19.2,
+      "n": 3,
+      "allow": 84.85,
+      "Jeff": 10.54
+     }
+    ],
+    "post": {
+     "size": "6x6",
+     "h": 19.5,
+     "allow": 168
+    },
+    "footings": [
+     {
+      "id": "F1",
+      "dia": 20,
+      "sq": 17,
+      "thick": 6,
+      "depth": 48,
+      "trib_sqft": 40.49
+     },
+     {
+      "id": "F2",
+      "dia": 20,
+      "sq": 17,
+      "thick": 6,
+      "depth": 48,
+      "trib_sqft": 53.99
+     },
+     {
+      "id": "F3",
+      "dia": 20,
+      "sq": 17,
+      "thick": 6,
+      "depth": 48,
+      "trib_sqft": 40.49
+     }
+    ],
+    "ledgerSpacing": 9,
+    "failedChecks": []
+   },
+   "comparisons": [
+    {
+     "member": "joist",
+     "real": "2x10 @ 14\" o.c., span 168\", cantilever 24\"",
+     "engine": "2x12 @ 16\" o.c., span 178.5\", cantilever 12\" (2021 allow 180\")",
+     "verdict": "engine more conservative",
+     "why": "",
+     "proxy": {
+      "bending_ratio_engine_over_real": 0.87,
+      "deflection_ratio_engine_over_real": 0.81
+     }
+    },
+    {
+     "member": "beam",
+     "real": "(3) 2x10x16 beam, galvanized post caps, post spacing 64\", overhang 0\", 4 posts",
+     "engine": "2-2x10, post spacing 76.78\", overhang 19.2\", 3 posts (2021 allow 84.85\")",
+     "verdict": "engine under",
+     "why": "Real: 3-2x10 on 4 posts at ~5'-4\"; engine: 2-2x10 on 3 posts at 6'-5\" (2021 R507.5 allow 84.9\" at 60 psf snow). Plan over-designed beam; engine at code.",
+     "proxy": {
+      "bending_ratio_engine_over_real": 2,
+      "deflection_ratio_engine_over_real": 2.88,
+      "real_line_load_in": 109.71,
+      "engine_line_load_in": 101.65
+     }
+    },
+    {
+     "member": "post",
+     "real": "6x6",
+     "engine": "6x6 (h 19.5\", allow 168\")",
+     "verdict": "match",
+     "why": "",
+     "proxy": null
+    },
+    {
+     "member": "footing (bearing, most-loaded)",
+     "real": "12\" dia Sakrete form tube, 4'-0\" below grade (no spread footing)",
+     "engine": "20\" dia (or 17\" sq) x 6\" thick, 48\" deep, trib 53.99 sf",
+     "verdict": "engine more conservative",
+     "why": "",
+     "proxy": {
+      "real_trib_sqft": 48.76,
+      "engine_trib_sqft": 53.99,
+      "real_area_in2": 113.1,
+      "engine_area_in2": 314.16,
+      "pressure_ratio_engine_over_real": 0.4
+     }
+    },
+    {
+     "member": "ledger fastening",
+     "real": "2x10 ledger, 3\" galvanized lag screws @10\" o.c.",
+     "engine": "1/2\" lag screws @ 9\" o.c. staggered (for 178.5\" joists)",
+     "verdict": "engine more conservative",
+     "why": "",
+     "proxy": {
+      "load_per_fastener_ratio_engine_over_real": 0.48,
+      "assumed_real_fastener_capacity_vs_half_inch_lag": 0.5
+     }
+    }
+   ],
+   "sheets": {
+    "real": [
+     "plot plan",
+     "one-page plan sketch (framing plan, beam elevation, rail/stair elevation)",
+     "written project info (foundation, columns, framing, rails, stairs)"
+    ],
+    "ours": [
+     "site plan",
+     "deck plan",
+     "elevations",
+     "framing plan",
+     "foundation plan + footing schedule",
+     "typical section",
+     "details (ledger, guard post, joist-to-beam, footing, lateral load, stair)",
+     "schedules (connectors, lumber, decking)",
+     "materials/cut list",
+     "code check"
+    ],
+    "real_has_we_lack": [],
+    "we_have_they_lack": [
+     "dimensioned framing/foundation plans",
+     "elevations",
+     "typical section",
+     "details",
+     "schedules",
+     "materials list",
+     "code check"
+    ]
+   },
+   "oneLine": "Sketch-level approved set; engine is more conservative on joists, posts, footings and ledger, lighter (but code-compliant) on the beam."
+  },
+  {
+   "id": "portland-me-278-allen-ave",
+   "title": "Portland ME permit 2013-01098, 278 Allen Ave (Doucette deck) - approved with conditions 06/13/13",
+   "jurisdiction": "Portland, ME",
+   "code": "City of Portland ME, Maine Uniform Building and Energy Code = IRC 2009 at time of permit (2013-2017); Portland ground snow 60 psf, 4 ft frost",
+   "status": "Approved with conditions (city stamp on every sheet)",
+   "source_urls": [
+    "https://parcelsfolder.portlandmaine.gov/Files/344/344%20%20E002/Building%20Permits/2013-01098%20Additions%20-%20Single%20Family/1.%20Original%20Plans/Framing%20Plan.pdf",
+    "https://parcelsfolder.portlandmaine.gov/Files/344/344%20%20E002/Building%20Permits/2013-01098%20Additions%20-%20Single%20Family/1.%20Original%20Plans/Post-Pier%20Detail%20Plan.pdf",
+    "https://parcelsfolder.portlandmaine.gov/Files/344/344%20%20E002/Building%20Permits/2013-01098%20Additions%20-%20Single%20Family/5.%20Final%20Approved%20Plans%20and%20Documents/Approved%20Final%20Plans_4844117.zip"
+   ],
+   "assumptions": "Deck 22'-7\" x 12'-2-1/2\". Joists hung with hangers from an outside 2x8 frame (flush) carried on 4x4 posts at 7'-6\"; outside \"beam\" read as single 2x8 as drawn. Joist span ~142\". Height ~40\" (32\" post + framing).",
+   "extracted": {
+    "size": "22'-7\" x 12'-2-1/2\", attached",
+    "height": "~40\"",
+    "species": "PT (not stated)",
+    "decking": "5/4 x 6",
+    "joist": {
+     "size": "2x8",
+     "spacing": 16,
+     "J": 142,
+     "c": 0
+    },
+    "beam": {
+     "plies": 1,
+     "size": "2x8",
+     "s": 90,
+     "e": 0,
+     "n": 4,
+     "label": "2x8 outside frame (flush, joists in hangers), carriage-bolted to 4x4 posts"
+    },
+    "post": "4x4",
+    "footing": {
+     "label": "10\" dia Sonotube, 5' deep hole, 8\" gravel base, ZMAX standoff post base",
+     "dia": 10,
+     "depth": 52
+    },
+    "ledger": {
+     "type": "rod12_thru_foundation",
+     "spacing": 16,
+     "label": "2x8 ledger, 1/2\" threaded rod through ledger and existing foundation @16\""
+    },
+    "guard": "41\" to cap, 1-1/4\" balusters 4\" o.c.",
+    "stairs": "5' wide, 4 risers 7-1/2\" / 13-1/2\" run, 2x12 stringers",
+    "sheets": [
+     "plot plan (p1)",
+     "framing plan (p2)",
+     "elevation (p3)",
+     "post/pier detail (p4)",
+     "railing detail (p5)"
+    ]
+   },
+   "engine_inputs": {
+    "width": 22.58,
+    "depth": 12.2,
+    "height": 40,
+    "attach": "ledger",
+    "decking": "wood54",
+    "stairs": "left",
+    "soil": 2000,
+    "frost": 48,
+    "snow": 60,
+    "species": "southernPine"
+   },
+   "engine": {
+    "joist": {
+     "size": "2x10",
+     "spacing": 16,
+     "J": 144.9,
+     "c": 0,
+     "nSpan": 1,
+     "allow": 153
+    },
+    "beams": [
+     {
+      "id": "B1",
+      "kind": "front",
+      "spec": "2-2x12",
+      "plies": 2,
+      "size": "2x12",
+      "s": 111.48,
+      "e": 24,
+      "n": 3,
+      "allow": 114.2745,
+      "Jeff": 7.97
+     }
+    ],
+    "post": {
+     "size": "6x6",
+     "h": 16.5,
+     "allow": 168
+    },
+    "footings": [
+     {
+      "id": "F1",
+      "dia": 20,
+      "sq": 17,
+      "thick": 6,
+      "depth": 48,
+      "trib_sqft": 40.12
+     },
+     {
+      "id": "F2",
+      "dia": 20,
+      "sq": 17,
+      "thick": 6,
+      "depth": 48,
+      "trib_sqft": 56.09
+     },
+     {
+      "id": "F3",
+      "dia": 20,
+      "sq": 17,
+      "thick": 6,
+      "depth": 48,
+      "trib_sqft": 40.12
+     }
+    ],
+    "ledgerSpacing": 10,
+    "failedChecks": []
+   },
+   "comparisons": [
+    {
+     "member": "joist",
+     "real": "2x8 @ 16\" o.c., span 142\", cantilever 0\"",
+     "engine": "2x10 @ 16\" o.c., span 144.9\", cantilever 0\" (2021 allow 153\")",
+     "verdict": "engine more conservative",
+     "why": "",
+     "proxy": {
+      "bending_ratio_engine_over_real": 0.64,
+      "deflection_ratio_engine_over_real": 0.52
+     }
+    },
+    {
+     "member": "beam",
+     "real": "2x8 outside frame (flush, joists in hangers), carriage-bolted to 4x4 posts, post spacing 90\", overhang 0\", 4 posts",
+     "engine": "2-2x12, post spacing 111.48\", overhang 24\", 3 posts (2021 allow 114.2745\")",
+     "verdict": "engine more conservative",
+     "why": "",
+     "proxy": {
+      "bending_ratio_engine_over_real": 0.33,
+      "deflection_ratio_engine_over_real": 0.32,
+      "real_line_load_in": 71,
+      "engine_line_load_in": 72.45
+     }
+    },
+    {
+     "member": "post",
+     "real": "4x4",
+     "engine": "6x6 (h 16.5\", allow 168\")",
+     "verdict": "engine more conservative",
+     "why": "",
+     "proxy": null
+    },
+    {
+     "member": "footing (bearing, most-loaded)",
+     "real": "10\" dia Sonotube, 5' deep hole, 8\" gravel base, ZMAX standoff post base",
+     "engine": "20\" dia (or 17\" sq) x 6\" thick, 48\" deep, trib 56.09 sf",
+     "verdict": "engine more conservative",
+     "why": "",
+     "proxy": {
+      "real_trib_sqft": 44.38,
+      "engine_trib_sqft": 56.09,
+      "real_area_in2": 78.54,
+      "engine_area_in2": 314.16,
+      "pressure_ratio_engine_over_real": 0.32
+     }
+    },
+    {
+     "member": "ledger fastening",
+     "real": "2x8 ledger, 1/2\" threaded rod through ledger and existing foundation @16\"",
+     "engine": "1/2\" lag screws @ 10\" o.c. staggered (for 144.9\" joists)",
+     "verdict": "engine under",
+     "why": "Real plan through-bolts the ledger to the concrete foundation wall with 1/2\" threaded rod @16\" (outside the R507.9.1.3 band-joist table; the 2.0x capacity factor used in the proxy is an assumption). Engine assumes 1/2\" lags into a band joist @10\" per the 2021 table at 60 psf. Not like-for-like; engine is code-compliant.",
+     "proxy": {
+      "load_per_fastener_ratio_engine_over_real": 1.28,
+      "assumed_real_fastener_capacity_vs_half_inch_lag": 2
+     }
+    }
+   ],
+   "sheets": {
+    "real": [
+     "plot plan (p1)",
+     "framing plan (p2)",
+     "elevation (p3)",
+     "post/pier detail (p4)",
+     "railing detail (p5)"
+    ],
+    "ours": [
+     "site plan",
+     "deck plan",
+     "elevations",
+     "framing plan",
+     "foundation plan + footing schedule",
+     "typical section",
+     "details (ledger, guard post, joist-to-beam, footing, lateral load, stair)",
+     "schedules (connectors, lumber, decking)",
+     "materials/cut list",
+     "code check"
+    ],
+    "real_has_we_lack": [],
+    "we_have_they_lack": [
+     "foundation plan + footing schedule",
+     "typical section",
+     "ledger/lateral/joist-to-beam details",
+     "schedules",
+     "materials list",
+     "code check"
+    ]
+   },
+   "oneLine": "Approved 2013 deck is well under the 2021 IRC (2x8 joists at 12', single 2x8 beam on 4x4s); engine more conservative on joist, beam, post and footing; ledger not like-for-like (plan thru-bolts to concrete)."
+  },
+  {
+   "id": "portland-me-decks-com-1LJ2016",
+   "title": "Portland ME permit 2015-02227 (CBL 277 F004) - decks.com free plan 1LJ2016 submitted and approved 09/29/15",
+   "jurisdiction": "Portland, ME",
+   "code": "City of Portland ME, Maine Uniform Building and Energy Code = IRC 2009 at time of permit (2013-2017); Portland ground snow 60 psf, 4 ft frost; plan \"based on the IRC\", footings for 55 psf on 1500 psf soil",
+   "status": "Approved permit set (city stamp on each sheet); third-party stock plan",
+   "source_urls": [
+    "https://parcelsfolder.portlandmaine.gov/Files/277/277%20%20F004/Building%20Permits/2015-02227%20Building%20Additions%20-%20Single%20Family/1.%20%20Original%20Plans/deck%20plans.pdf",
+    "https://parcelsfolder.portlandmaine.gov/Files/277/277%20%20F004/Building%20Permits/2015-02227%20Building%20Additions%20-%20Single%20Family/1.%20%20Original%20Plans/deck%20side%20elevation.pdf",
+    "https://parcelsfolder.portlandmaine.gov/Files/277/277%20%20F004/Building%20Permits/2015-02227%20Building%20Additions%20-%20Single%20Family/5.%20Final%20Approved%20Plans%20and%20Documents/Approved%20Final%20Plans_3630578.zip"
+   ],
+   "assumptions": "Main deck 20' x 16' (stair cut-out ignored). Drop beam centerline 13'-9-1/4\" from house => J ~164\", cantilever ~27\". 4 posts at 6'-6-3/16\". Height 8'-2\". Soil 1500 per plan.",
+   "extracted": {
+    "size": "20' x 16' (+4' stair bay, 377 sf), attached",
+    "height": "8'-2\"",
+    "species": "#2 SYP PT",
+    "decking": "blank on plan",
+    "joist": {
+     "size": "2x10",
+     "spacing": 16,
+     "J": 164,
+     "c": 27
+    },
+    "beam": {
+     "plies": 2,
+     "size": "2x10",
+     "s": 78.2,
+     "e": 3,
+     "n": 4,
+     "label": "2-2x10 SYP drop beam, notched 6x6 posts w/ (2) 1/2\" bolts"
+    },
+    "post": "6x6",
+    "footing": {
+     "label": "22\" dia interior / 16\" dia end footings (12\" at stair), depth per local; Simpson ABE66Z",
+     "dia": 22,
+     "depth": 48
+    },
+    "ledger": {
+     "type": "bolt12",
+     "spacing": 8,
+     "J": 164,
+     "label": "2x10 ledger, (2) 1/2\" bolts every 16\" o.c. (= one bolt per 8\")"
+    },
+    "guard": "36\", <4\" openings",
+    "stairs": "7-3/4\" max rise, 10\" min run",
+    "sheets": [
+     "perspective",
+     "plan view (framing)",
+     "footing layout with squaring diagonals",
+     "side elevation",
+     "front elevation",
+     "plan specifications",
+     "code spec / deck construction guide (11 pp)",
+     "material order list / material breakdown",
+     "city lot layout + sketch"
+    ]
+   },
+   "engine_inputs": {
+    "width": 20,
+    "depth": 16,
+    "height": 98,
+    "attach": "ledger",
+    "species": "southernPine",
+    "decking": "wood54",
+    "soil": 1500,
+    "frost": 48,
+    "stairs": "front",
+    "snow": 60
+   },
+   "engine": {
+    "joist": {
+     "size": "2x12",
+     "spacing": 16,
+     "J": 178.5,
+     "c": 12,
+     "nSpan": 1,
+     "allow": 180
+    },
+    "beams": [
+     {
+      "id": "B1",
+      "kind": "front",
+      "spec": "2-2x12",
+      "plies": 2,
+      "size": "2x12",
+      "s": 96,
+      "e": 24,
+      "n": 3,
+      "allow": 99.58125,
+      "Jeff": 10.54
+     }
+    ],
+    "post": {
+     "size": "6x6",
+     "h": 72.5,
+     "allow": 168
+    },
+    "footings": [
+     {
+      "id": "F1",
+      "dia": 23,
+      "sq": 20,
+      "thick": 7,
+      "depth": 48,
+      "trib_sqft": 50.63
+     },
+     {
+      "id": "F2",
+      "dia": 26,
+      "sq": 23,
+      "thick": 9,
+      "depth": 48,
+      "trib_sqft": 67.5
+     },
+     {
+      "id": "F3",
+      "dia": 23,
+      "sq": 20,
+      "thick": 7,
+      "depth": 48,
+      "trib_sqft": 50.63
+     }
+    ],
+    "ledgerSpacing": 9,
+    "failedChecks": []
+   },
+   "comparisons": [
+    {
+     "member": "joist",
+     "real": "2x10 @ 16\" o.c., span 164\", cantilever 27\"",
+     "engine": "2x12 @ 16\" o.c., span 178.5\", cantilever 12\" (2021 allow 180\")",
+     "verdict": "engine more conservative",
+     "why": "",
+     "proxy": {
+      "bending_ratio_engine_over_real": 0.8,
+      "deflection_ratio_engine_over_real": 0.78
+     }
+    },
+    {
+     "member": "beam",
+     "real": "2-2x10 SYP drop beam, notched 6x6 posts w/ (2) 1/2\" bolts, post spacing 78.2\", overhang 3\", 4 posts",
+     "engine": "2-2x12, post spacing 96\", overhang 24\", 3 posts (2021 allow 99.58125\")",
+     "verdict": "engine under",
+     "why": "Mixed proxies: engine bending 0.93x but deflection 1.15x (2-2x12 spanning 8' vs 2-2x10 spanning 6'-6\"). Engine sits at the 2021 R507.5 60-psf-snow limit (allow 99.6\"); the real 2-2x10 at 78\" exceeds that same table (73\" in the 14' joist column), i.e. the stock plan predates the 2021 snow tables. Not an engine error.",
+     "proxy": {
+      "bending_ratio_engine_over_real": 0.93,
+      "deflection_ratio_engine_over_real": 1.15,
+      "real_line_load_in": 111.22,
+      "engine_line_load_in": 101.65
+     }
+    },
+    {
+     "member": "post",
+     "real": "6x6",
+     "engine": "6x6 (h 72.5\", allow 168\")",
+     "verdict": "match",
+     "why": "",
+     "proxy": null
+    },
+    {
+     "member": "footing (bearing, most-loaded)",
+     "real": "22\" dia interior / 16\" dia end footings (12\" at stair), depth per local; Simpson ABE66Z",
+     "engine": "26\" dia (or 23\" sq) x 9\" thick, 48\" deep, trib 67.5 sf",
+     "verdict": "engine more conservative",
+     "why": "",
+     "proxy": {
+      "real_trib_sqft": 60.4,
+      "engine_trib_sqft": 67.5,
+      "real_area_in2": 380.13,
+      "engine_area_in2": 530.93,
+      "pressure_ratio_engine_over_real": 0.8
+     }
+    },
+    {
+     "member": "ledger fastening",
+     "real": "2x10 ledger, (2) 1/2\" bolts every 16\" o.c. (= one bolt per 8\")",
+     "engine": "1/2\" lag screws @ 9\" o.c. staggered (for 178.5\" joists)",
+     "verdict": "engine under",
+     "why": "Plan uses two 1/2\" through-bolts per 16\" (one per 8\"), far stronger than the 2021 R507.9.1.3 minimum for bolts (20\" @ 14' at 60 psf). Engine uses the 1/2\" lag column at its own longer joist span (9\"). Code-compliant; plan over-designed.",
+     "proxy": {
+      "load_per_fastener_ratio_engine_over_real": 2.45,
+      "assumed_real_fastener_capacity_vs_half_inch_lag": 2
+     }
+    }
+   ],
+   "sheets": {
+    "real": [
+     "perspective",
+     "plan view (framing)",
+     "footing layout with squaring diagonals",
+     "side elevation",
+     "front elevation",
+     "plan specifications",
+     "code spec / deck construction guide (11 pp)",
+     "material order list / material breakdown",
+     "city lot layout + sketch"
+    ],
+    "ours": [
+     "site plan",
+     "deck plan",
+     "elevations",
+     "framing plan",
+     "foundation plan + footing schedule",
+     "typical section",
+     "details (ledger, guard post, joist-to-beam, footing, lateral load, stair)",
+     "schedules (connectors, lumber, decking)",
+     "materials/cut list",
+     "code check"
+    ],
+    "real_has_we_lack": [
+     "3D perspective",
+     "squaring diagonals on footing layout",
+     "material order list with SKUs"
+    ],
+    "we_have_they_lack": [
+     "site plan (owner had to add a lot sketch)",
+     "typical section",
+     "details sheet",
+     "connector schedule",
+     "code check"
+    ]
+   },
+   "oneLine": "Stock plan approved at 8'-2\" high: engine joists and footings more conservative; beam mixed (the plan beam exceeds the 2021 60-psf table itself); ledger lighter than the plan's doubled bolts but at code."
+  },
+  {
+   "id": "portland-me-15-chesley-ave",
+   "title": "Portland ME permit 2013-00783, 15 Chesley Ave - Pro Deck Design (retail software) output, approved",
+   "jurisdiction": "Portland, ME",
+   "code": "City of Portland ME, Maine Uniform Building and Energy Code = IRC 2009 at time of permit (2013-2017); Portland ground snow 60 psf, 4 ft frost; software designed for 60 psf live load, L/360",
+   "status": "Approved permit set (Final Approved Plans zip)",
+   "source_urls": [
+    "https://parcelsfolder.portlandmaine.gov/Files/439/439%20%20D015/2013-00783-Deck/2.%20Documents/2013-00783-Deck%20info.pdf",
+    "https://parcelsfolder.portlandmaine.gov/Files/439/439%20%20D015/2013-00783-Deck/1.%20Original%20Plans/2013-00783-foundation%20plan1.pdf",
+    "https://parcelsfolder.portlandmaine.gov/Files/439/439%20%20D015/2013-00783-Deck/5.%20Final%20Approved%20Plans%20and%20Documents/Approved%20Final%20Plans_4534192.zip"
+   ],
+   "assumptions": "Deck 10' along house x 8' out (plot plan + joist layout 7'-9\"). Beam spacing 96\" from ledger, no overhangs. 3 posts at 57-1/4\". Beam read as 2-ply 2x6 SP No.1 from SKU list.",
+   "extracted": {
+    "size": "10' x 8', attached, 28\" high",
+    "height": "28\"",
+    "species": "Treated SP No.1 (joists/beams), No.2 posts/decking",
+    "decking": "5/4x6 treated SP",
+    "joist": {
+     "size": "2x6",
+     "spacing": 16,
+     "J": 93,
+     "c": 0
+    },
+    "beam": {
+     "plies": 2,
+     "size": "2x6",
+     "s": 57.25,
+     "e": 0,
+     "n": 3,
+     "label": "2-2x6 SP No.1 (beam on top of post)"
+    },
+    "post": "4x4",
+    "footing": {
+     "label": "10\" x 48\" Builders Tube pier, in-ground (no spread footing)",
+     "dia": 10,
+     "depth": 48
+    },
+    "ledger": {
+     "label": "2x6x10 ledger (fastening not stated)"
+    },
+    "guard": "36\", balusters 3-3/4\"",
+    "stairs": "36\" wide, 7\" rise, 11\" run, 2x12 stringers",
+    "sheets": [
+     "deck info (design criteria)",
+     "joist layout view",
+     "SKU usage list",
+     "stair info",
+     "hand-drawn plot plan"
+    ]
+   },
+   "engine_inputs": {
+    "width": 10,
+    "depth": 8,
+    "height": 28,
+    "attach": "ledger",
+    "decking": "wood54",
+    "stairs": "front",
+    "soil": 2000,
+    "frost": 48,
+    "snow": 60,
+    "species": "southernPine"
+   },
+   "engine": {
+    "joist": {
+     "size": "2x6",
+     "spacing": 16,
+     "J": 88.5,
+     "c": 6,
+     "nSpan": 1,
+     "allow": 94
+    },
+    "beams": [
+     {
+      "id": "B1",
+      "kind": "front",
+      "spec": "2-2x8",
+      "plies": 2,
+      "size": "2x8",
+      "s": 79.5,
+      "e": 19.88,
+      "n": 2,
+      "allow": 94,
+      "Jeff": 5.23
+     }
+    ],
+    "post": {
+     "size": "6x6",
+     "h": 12.25,
+     "allow": 168
+    },
+    "footings": [
+     {
+      "id": "F1",
+      "dia": 16,
+      "sq": 14,
+      "thick": 8,
+      "depth": 48,
+      "trib_sqft": 20.81
+     },
+     {
+      "id": "F2",
+      "dia": 16,
+      "sq": 14,
+      "thick": 8,
+      "depth": 48,
+      "trib_sqft": 20.81
+     }
+    ],
+    "ledgerSpacing": 18,
+    "failedChecks": []
+   },
+   "comparisons": [
+    {
+     "member": "joist",
+     "real": "2x6 @ 16\" o.c., span 93\", cantilever 0\"",
+     "engine": "2x6 @ 16\" o.c., span 88.5\", cantilever 6\" (2021 allow 94\")",
+     "verdict": "match",
+     "why": "",
+     "proxy": {
+      "bending_ratio_engine_over_real": 0.91,
+      "deflection_ratio_engine_over_real": 0.82
+     }
+    },
+    {
+     "member": "beam",
+     "real": "2-2x6 SP No.1 (beam on top of post), post spacing 57.25\", overhang 0\", 3 posts",
+     "engine": "2-2x8, post spacing 79.5\", overhang 19.88\", 2 posts (2021 allow 94\")",
+     "verdict": "engine under",
+     "why": "Real: 2-2x6 SP No.1 (higher grade than #2) on 3 posts at 4'-9\"; engine: 2-2x8 #2 on 2 posts at 6'-7.5\" (2021 R507.5 allow 94\"). Engine at the 2021 table; real used a higher grade and closer posts. Not an engine error.",
+     "proxy": {
+      "bending_ratio_engine_over_real": 1.2,
+      "deflection_ratio_engine_over_real": 1.76,
+      "real_line_load_in": 46.5,
+      "engine_line_load_in": 50.45
+     }
+    },
+    {
+     "member": "post",
+     "real": "4x4",
+     "engine": "6x6 (h 12.25\", allow 168\")",
+     "verdict": "engine more conservative",
+     "why": "",
+     "proxy": null
+    },
+    {
+     "member": "footing (bearing, most-loaded)",
+     "real": "10\" x 48\" Builders Tube pier, in-ground (no spread footing)",
+     "engine": "16\" dia (or 14\" sq) x 8\" thick, 48\" deep, trib 20.81 sf",
+     "verdict": "engine more conservative",
+     "why": "",
+     "proxy": {
+      "real_trib_sqft": 18.49,
+      "engine_trib_sqft": 20.81,
+      "real_area_in2": 78.54,
+      "engine_area_in2": 201.06,
+      "pressure_ratio_engine_over_real": 0.44
+     }
+    }
+   ],
+   "sheets": {
+    "real": [
+     "deck info (design criteria)",
+     "joist layout view",
+     "SKU usage list",
+     "stair info",
+     "hand-drawn plot plan"
+    ],
+    "ours": [
+     "site plan",
+     "deck plan",
+     "elevations",
+     "framing plan",
+     "foundation plan + footing schedule",
+     "typical section",
+     "details (ledger, guard post, joist-to-beam, footing, lateral load, stair)",
+     "schedules (connectors, lumber, decking)",
+     "materials/cut list",
+     "code check"
+    ],
+    "real_has_we_lack": [],
+    "we_have_they_lack": [
+     "elevations",
+     "foundation plan",
+     "typical section",
+     "details",
+     "code check"
+    ]
+   },
+   "oneLine": "Small retail-software deck: joists match; engine more conservative on post and footing; beam is 2-2x8 on 2 posts vs 2-2x6 No.1 on 3 posts (under by proxy, at the 2021 table)."
+  },
+  {
+   "id": "portland-me-704-allen-ave",
+   "title": "Portland ME permit 2017-00240, 704 Allen Ave - homeowner hand sketch, approved 03/10/17",
+   "jurisdiction": "Portland, ME",
+   "code": "City of Portland ME, Maine Uniform Building and Energy Code = IRC 2009 at time of permit (2013-2017); Portland ground snow 60 psf, 4 ft frost",
+   "status": "Approved permit set (sketch-level)",
+   "source_urls": [
+    "https://parcelsfolder.portlandmaine.gov/Files/398/398%20%20A036/Building%20Permits/2017-00240%20Additions%20-%20Single%20Family/2.%20Documents/Required%20Deck%20information%20for%20a%20%20City%20of%20Portland%20Building%20Permit3.pdf",
+    "https://parcelsfolder.portlandmaine.gov/Files/398/398%20%20A036/Building%20Permits/2017-00240%20Additions%20-%20Single%20Family/1.%20Original%20Plans/704%20Allen%20Avenue%20Deck%20Frame%20%20layout.pdf",
+    "https://parcelsfolder.portlandmaine.gov/Files/398/398%20%20A036/Building%20Permits/2017-00240%20Additions%20-%20Single%20Family/5.%20Final%20Approved%20Plans%20and%20Documents/Approved%20Final%20Plans_1436175.zip"
+   ],
+   "assumptions": "20' along house x 12' deep composite deck, 20-30\" high. Framing sketch does not give spans or beam size; only joist lumber size, post size and pier diameter are compared.",
+   "extracted": {
+    "size": "12' x 20', attached, 20\" at house / 30\" at stair",
+    "height": "20-30\"",
+    "species": "PT pine",
+    "decking": "Duralife composite 0.9\" x 5.5\"",
+    "joist": {
+     "size": "2x10"
+    },
+    "post": "4x4",
+    "footing": {
+     "label": "8\" dia concrete tubes, 4' below grade (3 of 4 existing)",
+     "dia": 8,
+     "depth": 48
+    },
+    "ledger": {
+     "label": "2x10 ledger, 5-1/2\" drive lags (spacing not stated)"
+    },
+    "guard": "36\" composite rail, 5x5 sleeves over 4x4",
+    "stairs": "48\" wide, 7-3/4\" rise, 10\" run",
+    "sheets": [
+     "hand-drawn frame layout",
+     "3D sketch views (top/bottom)",
+     "cross-section sketch with stair data",
+     "plot plan",
+     "written deck information sheet"
+    ]
+   },
+   "engine_inputs": {
+    "width": 20,
+    "depth": 12,
+    "height": 30,
+    "attach": "ledger",
+    "decking": "composite",
+    "stairs": "left",
+    "soil": 2000,
+    "frost": 48,
+    "snow": 60,
+    "species": "southernPine"
+   },
+   "engine": {
+    "joist": {
+     "size": "2x8",
+     "spacing": 16,
+     "J": 118.5,
+     "c": 24,
+     "nSpan": 1,
+     "allow": 124
+    },
+    "beams": [
+     {
+      "id": "B1",
+      "kind": "front",
+      "spec": "2-2x12",
+      "plies": 2,
+      "size": "2x12",
+      "s": 96,
+      "e": 24,
+      "n": 3,
+      "allow": 106.125,
+      "Jeff": 9.31
+     }
+    ],
+    "post": {
+     "size": "6x6",
+     "h": 8.559999999999999,
+     "allow": 168
+    },
+    "footings": [
+     {
+      "id": "F1",
+      "dia": 20,
+      "sq": 17,
+      "thick": 6,
+      "depth": 48,
+      "trib_sqft": 41.63
+     },
+     {
+      "id": "F2",
+      "dia": 20,
+      "sq": 17,
+      "thick": 6,
+      "depth": 48,
+      "trib_sqft": 55.5
+     },
+     {
+      "id": "F3",
+      "dia": 20,
+      "sq": 17,
+      "thick": 6,
+      "depth": 48,
+      "trib_sqft": 41.63
+     }
+    ],
+    "ledgerSpacing": 15,
+    "failedChecks": []
+   },
+   "comparisons": [
+    {
+     "member": "joist (size only; span not stated)",
+     "real": "2x10",
+     "engine": "2x8",
+     "verdict": "engine under",
+     "why": "Engine picks 2x8 @16 spanning 9'-10.5\" + 24\" cantilever (allowed by 2021 R507.6) where the homeowner used 2x10 throughout. Code-compliant smaller choice.",
+     "proxy": null
+    },
+    {
+     "member": "post",
+     "real": "4x4",
+     "engine": "6x6 (h 8.56\", allow 168\")",
+     "verdict": "engine more conservative",
+     "why": "",
+     "proxy": null
+    },
+    {
+     "member": "footing (bearing, most-loaded)",
+     "real": "8\" dia concrete tubes, 4' below grade (3 of 4 existing)",
+     "engine": "20\" dia (or 17\" sq) x 6\" thick, 48\" deep, trib 55.5 sf",
+     "verdict": "engine more conservative",
+     "why": "",
+     "proxy": {
+      "real_area_in2": 50.27,
+      "engine_area_in2": 314.16
+     }
+    }
+   ],
+   "sheets": {
+    "real": [
+     "hand-drawn frame layout",
+     "3D sketch views (top/bottom)",
+     "cross-section sketch with stair data",
+     "plot plan",
+     "written deck information sheet"
+    ],
+    "ours": [
+     "site plan",
+     "deck plan",
+     "elevations",
+     "framing plan",
+     "foundation plan + footing schedule",
+     "typical section",
+     "details (ledger, guard post, joist-to-beam, footing, lateral load, stair)",
+     "schedules (connectors, lumber, decking)",
+     "materials/cut list",
+     "code check"
+    ],
+    "real_has_we_lack": [
+     "3D sketch views"
+    ],
+    "we_have_they_lack": [
+     "dimensioned framing and foundation plans",
+     "typical section",
+     "details",
+     "schedules",
+     "code check"
+    ]
+   },
+   "oneLine": "Sketch-level approval with 4x4 posts on 8\" tubes; engine posts/footings far heavier; engine joist one size smaller than the homeowner chose."
+  },
+  {
+   "id": "portland-me-123-edwards-st",
+   "title": "Portland ME permit 2017-00507, 123 Edwards St - wrap-around deck, approved 04/19/17",
+   "jurisdiction": "Portland, ME",
+   "code": "City of Portland ME, Maine Uniform Building and Energy Code = IRC 2009 at time of permit (2013-2017); Portland ground snow 60 psf, 4 ft frost",
+   "status": "Approved permit set",
+   "source_urls": [
+    "https://parcelsfolder.portlandmaine.gov/Files/120/120%20%20D007/Building%20Permit/2017-00507%20Additions%20-%20Single%20Family/2.%20Documents/Deck%20Construction%20Guide%20123%20Edwards%20Street.pdf",
+    "https://parcelsfolder.portlandmaine.gov/Files/120/120%20%20D007/Building%20Permit/2017-00507%20Additions%20-%20Single%20Family/5.%20Final%20Approved%20Plans%20and%20Documents/Approved%20Final%20Plans_5525524.zip"
+   ],
+   "assumptions": "L-shaped wrap-around (two ledgers 13.5' and 12', 23'-6\" x 28' overall, 494 sf, 2'-4\" high). Engine only does rectangles here (shape:\"rect\"), so it was not run; values recorded for future L-shape testing.",
+   "extracted": {
+    "size": "L-shaped, 23'-6\" x 28' overall, 494 sf, 28\" high",
+    "joist": {
+     "size": "2x10",
+     "spacing": 16,
+     "note": "spanning up to 16', sistered over girder"
+    },
+    "beam": {
+     "label": "double 2x10 girder 23'-6\" long on piers @47\" (4'-9\" at corners)"
+    },
+    "post": "6x6",
+    "footing": {
+     "label": "precast footing 24\" base / 12\" pier, 48\" below grade"
+    },
+    "ledger": {
+     "label": "2x10 PT hem-fir ledgers on 10\" brick foundation, 3/4\" x 4-1/4\" expansion bolts @13\", lateral load connectors at end joists"
+    },
+    "guard": "36\", 4\" balusters, handrail 34\"",
+    "stairs": "3 stairs, 6.5\" rise / 11\" tread",
+    "sheets": [
+     "A1-A4 software drawings",
+     "plot plan",
+     "deck construction guide narrative"
+    ]
+   },
+   "engine_inputs": null,
+   "engine": null,
+   "comparisons": [],
+   "oneLine": "Not compared: L-shaped wrap-around deck (engine run is rect-only); recorded for future shape testing.",
+   "sheets": {
+    "real": [
+     "A1-A4 software drawings",
+     "plot plan",
+     "deck construction guide narrative"
+    ],
+    "ours": [
+     "site plan",
+     "deck plan",
+     "elevations",
+     "framing plan",
+     "foundation plan + footing schedule",
+     "typical section",
+     "details (ledger, guard post, joist-to-beam, footing, lateral load, stair)",
+     "schedules (connectors, lumber, decking)",
+     "materials/cut list",
+     "code check"
+    ]
+   }
+  }
+ ]
+}
