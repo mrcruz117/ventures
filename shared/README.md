@@ -1,7 +1,8 @@
 # shared
 
-Code used by more than one product. Products copy from here at build time; nothing here is published on its own.
+Code used by more than one product.
 
-- `vendor/jspdf-2.5.1.umd.min.js`: jsPDF 2.5.1 (MIT), the PDF writer behind Deckwright, the shed plans, Loadsheet and Basis. Loadsheet bundles this copy into its build; the others still load the same version from cdnjs.
-
-Move code here when a second product starts using it, and point both products' builds at it.
+- `build.ts`: esbuild bundling for product pages (`bundle`, `bundleText`, `inlineScript`, `emptyDir`).
+- `dom.ts`: typed DOM helpers (`byId`, `esc`, `closestEl`, `loadScript`).
+- `claude.ts`: types and helpers for the artifact runtime (`window.claude` downloads).
+- `jspdf-cdn.ts`: loads jsPDF 2.5.1 from cdnjs on first use, typed from the npm package.

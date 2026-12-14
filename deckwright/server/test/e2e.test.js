@@ -37,7 +37,7 @@ before(async () => {
   fake = await start({ webhookUrl: base + '/api/stripe/webhook', webhookSecret: process.env.STRIPE_WEBHOOK_SECRET });
   process.env.STRIPE_API_BASE = `http://localhost:${fake.port}`;
   const { create } = require('../src/server');
-  app = create({ db: open(dataDir) });
+  app = await create({ db: open(dataDir) });
   await new Promise((r) => app.server.listen(port, r));
 });
 after(() => { app.server.close(); fake.server.close(); });
@@ -209,9 +209,10 @@ test('site pages get the real domain and legal links; apps are wired to the serv
   assert.match(home, /href="\/terms"/);
   const appHtml = await (await fetch(base + '/app/index.html')).text();
   assert.match(appHtml, /<script src="shop.js"><\/script>/);
-  assert.match(appHtml, /window\.DeckwrightPayments \|\|/);
-  assert.ok(!/<footer>Prototype/.test(appHtml));
-  assert.match(await (await fetch(base + '/app/sheds-app.js')).text(), /window\.DeckwrightPayments \|\|/);
+  assert.ok(!/Prototype/.test(appHtml));
+  assert.match(await (await fetch(base + '/app/sheds.html')).text(), /<script src="shop.js"><\/script>/);
+  assert.match(await (await fetch(base + '/app/main.js')).text(), /DeckwrightPayments/);
+  assert.match(await (await fetch(base + '/app/sheds.js')).text(), /DeckwrightPayments/);
   for (const p of ['/terms', '/refunds', '/plan-disclaimer', '/privacy']) assert.equal((await fetch(base + p)).status, 200);
   assert.equal((await fetch(base + '/../package.json')).status, 404);
 });

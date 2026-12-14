@@ -32,20 +32,17 @@ function clean(raw, def, num, en, lotk) {
 const cleanDesign = (kind, raw) => kind === 'shed' ? clean(raw, SHED_DEFAULT, SHED_NUM, SHED_ENUM, SHED_LOT) : clean(raw, DECK_DEFAULT, DECK_NUM, DECK_ENUM, DECK_LOT);
 
 let engines = null;
-function load(srcDir) {
-  const app = path.join(srcDir, 'app');
-  const read = (f) => fs.readFileSync(path.join(app, f), 'utf8');
-  const deck = vm.createContext({ console });
-  deck.globalThis = deck;
-  deck.IRC = JSON.parse(read('irc.json'));
-  for (const f of ['engine.js', 'sheets.js']) vm.runInContext(read(f), deck, { filename: f });
-  const shed = vm.createContext({ console });
-  shed.globalThis = shed;
-  shed.SHED_IRC = JSON.parse(read('shed-irc.json'));
-  for (const f of ['shed-engine.js', 'shed-core.js', 'shed-sheets-b.js', 'shed-sheets-a.js']) vm.runInContext(read(f), shed, { filename: f });
+async function load(srcDir) {
+  const { pathToFileURL } = require('url');
+  const imp = (f) => import(pathToFileURL(path.join(srcDir, f)).href);
+  const [deckEngine, deckSheets, shedEngine, shedSheets] = await Promise.all([imp('app/engine.ts'), imp('app/sheets.ts'), imp('sheds/app/shed-engine.ts'), imp('sheds/app/shed-sheets-a.ts')]);
   const fctx = { window: {} };
-  vm.runInNewContext(read('pdffont.js'), fctx);
-  engines = { deck, shed, fonts: { regular: Buffer.from(fctx.window.PDF_FONTS.regular, 'base64'), bold: Buffer.from(fctx.window.PDF_FONTS.bold, 'base64') } };
+  vm.runInNewContext(fs.readFileSync(path.join(srcDir, 'app/pdffont.js'), 'utf8'), fctx);
+  engines = {
+    deck: { Deck: { design: deckEngine.design }, Sheets: { sheets: deckSheets.sheets } },
+    shed: { Shed: { design: shedEngine.design }, ShedSheets: { sheets: shedSheets.sheets } },
+    fonts: { regular: Buffer.from(fctx.window.PDF_FONTS.regular, 'base64'), bold: Buffer.from(fctx.window.PDF_FONTS.bold, 'base64') },
+  };
   return engines;
 }
 

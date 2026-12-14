@@ -1,8 +1,0 @@
-module.exports = (kind) => {
-  const css = `*{box-sizing:border-box}.c{margin:0;height:844px;background:#111;color:#fff;font-family:Archivo,Arial,sans-serif;display:flex;flex-direction:column;justify-content:center;padding:0 28px;box-sizing:border-box;border-top:14px solid #e4002b}
-  h1{font:800 54px/1 Archivo;font-stretch:112%;margin:0 0 18px}p{font-size:22px;line-height:1.35;color:#ddd;margin:0 0 26px}
-  .big{font:800 92px/1 Archivo;font-stretch:112%;color:#e4002b}.row{border-top:2px solid #444;padding:16px 0}.k{font-size:15px;color:#aaa;font-weight:700}.v{font-size:22px;font-weight:700;line-height:1.3}`;
-  const head = `<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet"><style>${css}</style>`;
-  if (kind === 'intro') return `${head}<div class="c"><h1>Deckwright</h1><p>Custom, permit-ready deck plans. Sized to code, drawn in minutes.</p><div class="row"><div class="k">A drafter charges</div><div class="v">$200 to $600, weeks</div></div><div class="row"><div class="k">Deckwright</div><div class="big">$79</div><div class="v">about 3 minutes</div></div></div>`;
-  return `${head}<div class="c"><h1>Who pays</h1><div class="row"><div class="k">Buyer</div><div class="v">Homeowners and DIY builders. $79 per set, by card.</div></div><div class="row"><div class="k">How they find it</div><div class="v">Searching "deck plans" and "deck permit drawings". Shared plan PDFs carry the name.</div></div><div class="row"><div class="k">Next on the same engine</div><div class="v">Pergolas, porches, sheds.</div></div></div>`;
-};

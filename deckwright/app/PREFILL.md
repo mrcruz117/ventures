@@ -15,4 +15,4 @@ Keys
   `state` ('' = IRC default | FL = sealed plans required, warns | CA | WA | other)
 - Lot (site plan): `lot.lotW`, `lot.lotD`, `lot.houseW`, `lot.houseD`, `lot.houseL`, `lot.front`, `lot.deckX`, `lot.rearReq`, `lot.sideReq` (ft), `lot.street` (text)
 
-Files in this folder: index.html (app), engine.js (sizing), sheets.js (drawings), irc.json (2021 IRC R507 tables incl. snow loads), pdffont.js (PDF font).
+Files in this folder: index.html (page), main.ts (UI), engine.ts (sizing), sheets.ts + draw.ts (drawings), irc.json (2021 IRC R507 tables incl. snow loads), pdffont.js (PDF font, generated data). `node deckwright/app/build.ts` bundles them into `dist/`.

@@ -7,7 +7,7 @@ module.exports = {
   publicUrl: (env.PUBLIC_URL || `http://localhost:${env.PORT || 8080}`).replace(/\/$/, ''),
   dataDir: env.DATA_DIR || path.join(root, 'data'),
   publicDir: env.PUBLIC_DIR || path.join(root, 'public'),
-  srcDir: env.DECKWRIGHT_SRC || env.PUBLIC_DIR || path.join(root, 'public'),
+  srcDir: env.DECKWRIGHT_SRC || path.join(root, '..'),
   stripeKey: env.STRIPE_SECRET_KEY || '',
   stripeWebhookSecret: env.STRIPE_WEBHOOK_SECRET || '',
   stripeApiBase: env.STRIPE_API_BASE || '',

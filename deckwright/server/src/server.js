@@ -26,8 +26,8 @@ function makeStripe() {
   return new Stripe(config.stripeKey, opts);
 }
 
-function create({ db, stripe = makeStripe() } = {}) {
-  render.load(config.srcDir);
+async function create({ db, stripe = makeStripe() } = {}) {
+  await render.load(config.srcDir);
 
   const send = (res, code, body, headers = {}) => {
     res.writeHead(code, { 'Cache-Control': 'no-store', ...headers });
@@ -468,12 +468,13 @@ module.exports = { create };
 if (require.main === module) {
   const { open } = require('./db');
   const db = open(config.dataDir);
-  const { server, stripe } = create({ db });
-  if (process.env.PERMIT_CHECKS !== '0') {
-    const permits = require('../scripts/permit-check');
-    const tick = () => permits.run(db).then((n) => n && console.log(`[permits] checked ${n} orders`)).catch((e) => console.error('[permits]', e.message));
-    setTimeout(tick, 60000).unref();
-    setInterval(tick, 86400000).unref();
-  }
-  server.listen(config.port, () => console.log(`Deckwright on ${config.publicUrl} (port ${config.port}); stripe ${stripe ? 'on' : 'off'}; mail ${config.resendKey ? 'resend' : 'outbox'}`));
+  create({ db }).then(({ server, stripe }) => {
+    if (process.env.PERMIT_CHECKS !== '0') {
+      const permits = require('../scripts/permit-check');
+      const tick = () => permits.run(db).then((n) => n && console.log(`[permits] checked ${n} orders`)).catch((e) => console.error('[permits]', e.message));
+      setTimeout(tick, 60000).unref();
+      setInterval(tick, 86400000).unref();
+    }
+    server.listen(config.port, () => console.log(`Deckwright on ${config.publicUrl} (port ${config.port}); stripe ${stripe ? 'on' : 'off'}; mail ${config.resendKey ? 'resend' : 'outbox'}`));
+  });
 }
