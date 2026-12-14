@@ -1,0 +1,30 @@
+Patient,Payer,Auth #,Visits Appr,Used (as of Fri),Start,End,Status,Requested,Clinic,Notes
+Dwayne Mosley,Atlas Choice HMO,ATL-844031,8,2,11/18/2026,12/18/26,Expired?,11/16/2026,Wharf St,
+Kevin Lindqvist,Atlas Choice HMO,ATL-478427,8,1,10/7/26,11/06/2026,Expired?,10/02/2026,Wharf St,pt came 3x after exp - DENIED
+Imani Wardell,State Medicaid,STA-853789,12,12,9/22/26,11/21/26,Approved,09/21/2026,Wharf St,first 12 no auth needed - this is for 13+
+Imani Wardell,State Medicaid,STA-642491,12,3,11/22/26,2027-01-21,Active,11/17/2026,Wharf St,
+Rafael Ocampo,Meridian Mutual,MER-158104,6,1,10/05/2026,12/04/2026,Pending ext.,10/03/2026,Eastgate,need PN from therapist
+"Vance, Nora",State Medicaid,STA-987025,12,0,11/22/26,01/21/2027,Pending ext.,2026-11-20,Eastgate,first 12 no auth needed - this is for 13+
+Arjun Mehta,Meridian Mutual,MER-276827,6,6,09/22/2026,2026-11-21,Approved,2026-09-17,Eastgate,
+"Mehta, Arjun",Meridian Mutual,MER-185168,12,1,11/22/26,01/21/2027,Expired?,11/20/26,Eastgate,
+Desmond Rourke,Meridian Mutual,MER-773088,6,6,2026-10-15,12/14/26,Exhausted,10/12/26,Eastgate,
+Walter Danforth,State Medicaid,STA-535810,12,12,9/28/26,11/27/2026,Approved,2026-09-25,Millbrook,first 12 no auth needed - this is for 13+
+Walter Danforth,State Medicaid,STA-488539,12,2,11/28/2026,1/27/27,Active,11/27/2026,Millbrook,
+Brett Sayer,Atlas Choice HMO,ATL-502810,8,2,10/15/2026,11/14/2026,Approved,2026-10-10,Millbrook,
+Cecilia Morrow,State Medicaid,STA-639728,12,12,10/12/26,12/11/2026,Approved,10/11/26,Millbrook,first 12 no auth needed - this is for 13+
+"Morrow, Cecilia",State Medicaid,STA-151021,12,3,2026-12-12,2027-02-10,Approved,12/08/2026,Millbrook,
+Omar Haddad,Atlas Choice HMO,ATL-862847,8,0,11/10/2026,12/10/26,Approved,11/9/26,Millbrook,
+Pauline Ellery,Atlas Choice HMO,ATL-572230,8,2,10/22/26,2026-11-21,Approved,10/17/2026,Millbrook,
+Grant Kessler,Meridian Mutual,MER-933510,6,6,10/25/2026,12/24/2026,Approved,10/23/26,Millbrook,
+Grant Kessler,Meridian Mutual,pending,12,5,12/25/26,2/23/27,Approved,12/23/26,Millbrook,
+Marco Ferrante,Atlas Choice HMO,ATL-512042,8,0,10/22/2026,11/21/26,Pending ext.,10/19/26,Millbrook,need PN from therapist
+Victor Ostrowski,Meridian Mutual,MER-486251,12,0,11/12/26,1/11/27,Active,2026-11-09,Cedar Pt,
+Della Pembroke,Atlas Choice HMO,ATL-920934,8,2,10/12/2026,2026-11-11,approved,10/11/26,Cedar Pt,
+Russell Yates,WC Granite,WOR-133104,12,1,11/14/2026,01/13/2027,Expired?,11/10/2026,Cedar Pt,adjuster wants PN q2wk
+Keiko Takeda,WC Granite,WOR-741181,12,1,2026-11-01,2026-12-31,Active,2026-10-31,Cedar Pt,adjuster wants PN q2wk
+Elijah Bramwell,Atlas Choice HMO,ATL-794395,8,8,11/10/2026,12/10/26,Approved,11/05/2026,Millbrook,
+Elijah Bramwell,Atlas Choice HMO,ATL-358494,8,1,12/11/2026,01/10/2027,Pending ext.,2026-12-09,Millbrook,need PN from therapist
+Harriet Lockridge,Meridian Mutual,MER-934042,12,0,10/20/26,2026-12-19,approved,10/15/26,Cedar Pt,
+Pauline Ellery,Atlas,,,,,,Requested,11/19/2026,Millbrook,ext request - faxed twice no response
+Pauline Ellery,Atlas,,,,,,Requested,11/19/2026,Millbrook,ext request - faxed twice no response
+Pauline Ellery,Meridian,MER-551201,6,0,10/1/26,11/30/26,Denied,9/28/26,Millbrook,pt switched to Atlas 10/2026 - IGNORE this row

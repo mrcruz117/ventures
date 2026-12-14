@@ -1,0 +1,683 @@
+{
+  "business": {
+    "name": "Linden Family Dental",
+    "type": "General family dental practice",
+    "locations": [
+      "Orlando, FL (one office, 5 operatories)"
+    ],
+    "size": "1 office, 5 ops, 6 staff: owner dentist, associate dentist, 2 hygienists, office manager, front desk",
+    "summary": "Linden Family Dental is a one-office family practice in Orlando, owned by Dr. Priya Raman since 2019, with five operatories: two restorative, three hygiene. The schedule and patient records live in a 2011 desktop practice program that only exports CSV. Lab cases are tracked in a paper binder and on a whiteboard, preauthorizations in Excel, recall calls on sticky notes, and insurance is checked on each carrier's portal. This has caused a double-booked op and a 1-star review, crown seats booked before the crown came back, a $1,240 crown denial, and nobody knowing how much accepted treatment was never scheduled (the owner guesses $80k+). We will build one system for the schedule, recall, treatment plans with insurance estimates and preauths, and lab cases, with role-based access, printed documents and dashboards."
+  },
+  "people": [
+    {
+      "role": "Owner",
+      "count": 1,
+      "does": "Owner dentist; treats patients in Op 1\u20132; runs the practice (Dr. Priya Raman)",
+      "can_see": [
+        "everything",
+        "production by provider"
+      ],
+      "cannot_see": [],
+      "can_approve": [
+        "fee schedule changes",
+        "write-offs and refund exceptions"
+      ]
+    },
+    {
+      "role": "Dentist",
+      "count": 1,
+      "does": "Associate dentist; restorative work in Op 1\u20132, hygiene exams; presents treatment plans (Dr. Marcus Bell)",
+      "can_see": [
+        "schedule",
+        "clinical notes and medical alerts",
+        "treatment plans and estimates",
+        "lab cases"
+      ],
+      "cannot_see": [
+        "production by provider"
+      ],
+      "can_approve": [
+        "treatment plans",
+        "premed confirmation before seating"
+      ]
+    },
+    {
+      "role": "Hygienist",
+      "count": 2,
+      "does": "Cleanings and perio maintenance in Op 3\u20135 (Tasha Greene, senior, 14 years; Luis Ortega)",
+      "can_see": [
+        "schedule",
+        "clinical notes and medical alerts",
+        "recall status"
+      ],
+      "cannot_see": [
+        "balances",
+        "fees",
+        "production"
+      ],
+      "can_approve": [
+        "premed confirmation before seating"
+      ]
+    },
+    {
+      "role": "Office manager",
+      "count": 1,
+      "does": "Insurance, estimates, preauths, billing, collections, lab follow-up (Carmen Diaz)",
+      "can_see": [
+        "schedule",
+        "patients and contacts",
+        "insurance plans and remaining max",
+        "fees",
+        "balances and deposits",
+        "treatment plans",
+        "preauths",
+        "lab cases"
+      ],
+      "cannot_see": [
+        "production by provider"
+      ],
+      "can_approve": [
+        "patient sign-off to proceed without preauth (records the signed waiver)"
+      ]
+    },
+    {
+      "role": "Front desk",
+      "count": 1,
+      "does": "Phones, scheduling, confirmations, recall calls, check-in (Jordan Lee)",
+      "can_see": [
+        "schedule",
+        "patient contacts",
+        "insurance",
+        "balances",
+        "recall list",
+        "no-show flags"
+      ],
+      "cannot_see": [
+        "clinical notes",
+        "production"
+      ],
+      "can_approve": []
+    }
+  ],
+  "things": [
+    {
+      "name": "Patient",
+      "plural": "Patients",
+      "description": "A person treated at the practice",
+      "fields": [
+        "name",
+        "date of birth",
+        "phone",
+        "email",
+        "address",
+        "insurance plan",
+        "perio patient (yes/no)",
+        "medical alerts: premed, allergies, blood thinners",
+        "last hygiene visit",
+        "recall due",
+        "no-shows in last 12 months",
+        "balance",
+        "clinical notes"
+      ],
+      "today_lives_in": "Old practice software"
+    },
+    {
+      "name": "Appointment",
+      "plural": "Appointments",
+      "description": "A booked visit in one op with one provider",
+      "fields": [
+        "patient",
+        "op",
+        "provider",
+        "type",
+        "date",
+        "start",
+        "length",
+        "status: booked / confirmed / checked in / completed / no-show / cancelled",
+        "treatment plan line (if any)",
+        "lab case (if a seat)",
+        "premed confirmed (who, when)"
+      ],
+      "today_lives_in": "Old practice software"
+    },
+    {
+      "name": "Operatory",
+      "plural": "Ops",
+      "description": "A chair. Op 1\u20132 restorative, Op 3\u20135 hygiene",
+      "fields": [
+        "number",
+        "kind: restorative / hygiene",
+        "open days"
+      ],
+      "today_lives_in": "Nowhere (known by staff)"
+    },
+    {
+      "name": "Insurance plan",
+      "plural": "Insurance plans",
+      "description": "A patient's coverage with one carrier",
+      "fields": [
+        "carrier",
+        "plan name",
+        "preventive %",
+        "basic %",
+        "major %",
+        "annual max",
+        "used this year",
+        "remaining max",
+        "year type: calendar / plan year",
+        "reset date",
+        "cleanings per year"
+      ],
+      "today_lives_in": "Old practice software + carrier portals"
+    },
+    {
+      "name": "Fee schedule",
+      "plural": "Fees",
+      "description": "The practice fee per procedure code",
+      "fields": [
+        "code (e.g. D2740)",
+        "description",
+        "category: preventive / basic / major",
+        "fee"
+      ],
+      "today_lives_in": "Old practice software"
+    },
+    {
+      "name": "Treatment plan",
+      "plural": "Treatment plans",
+      "description": "Proposed procedures with fees and an insurance estimate, signed to accept",
+      "fields": [
+        "patient",
+        "presented by",
+        "lines: code, tooth, fee, insurance estimate, patient portion",
+        "totals",
+        "status: presented / accepted / scheduled / completed / declined",
+        "signed (when)",
+        "preauth needed",
+        "proceed-without-preauth waiver signed",
+        "deposit due (50% of patient portion on major)",
+        "deposit paid"
+      ],
+      "today_lives_in": "Old practice software + paper"
+    },
+    {
+      "name": "Preauthorization",
+      "plural": "Preauths",
+      "description": "A request to the carrier before major work",
+      "fields": [
+        "treatment plan",
+        "carrier",
+        "submitted date",
+        "status: submitted / approved / denied",
+        "answer date",
+        "approved amount",
+        "expires (approval + 180 days)",
+        "follow-up task"
+      ],
+      "today_lives_in": "Excel + carrier portals"
+    },
+    {
+      "name": "Lab case",
+      "plural": "Lab cases",
+      "description": "A crown or other work sent out to a lab",
+      "fields": [
+        "patient",
+        "lab",
+        "item",
+        "sent date",
+        "due back (sent + turnaround)",
+        "received date",
+        "seat appointment",
+        "status: sent / received / seated"
+      ],
+      "today_lives_in": "Paper binder + whiteboard"
+    },
+    {
+      "name": "Lab",
+      "plural": "Labs",
+      "description": "An outside dental lab",
+      "fields": [
+        "name",
+        "turnaround days",
+        "phone"
+      ],
+      "today_lives_in": "Binder"
+    },
+    {
+      "name": "Recall attempt",
+      "plural": "Recall attempts",
+      "description": "One logged call or letter to bring a patient back",
+      "fields": [
+        "patient",
+        "date",
+        "by",
+        "method: call / letter",
+        "outcome: booked / no answer / left message / declined"
+      ],
+      "today_lives_in": "Sticky notes"
+    }
+  ],
+  "workflows": [
+    {
+      "name": "Appointment",
+      "for": "Appointment",
+      "steps": [
+        "Booked in an op of the right kind, at the standard length",
+        "Confirmed (front desk calls tomorrow's unconfirmed each morning)",
+        "Checked in (seat: only if the lab case is received)",
+        "Seated (premed patients: clinician confirms premed taken)",
+        "Completed (or no-show / cancelled)"
+      ],
+      "exceptions": [
+        "Overlap with another appointment in the same op or for the same provider: refused",
+        "Third cleaning in a calendar year: warning, patient pays",
+        "Patient with 2 no-shows in 12 months: warning when booking (last slot, confirm by phone)"
+      ]
+    },
+    {
+      "name": "Treatment plan",
+      "for": "Treatment plan",
+      "steps": [
+        "Dentist presents the plan",
+        "Office manager prints the estimate (fee, insurance estimate, patient portion per line)",
+        "Patient signs to accept",
+        "Preauth if required, or signed waiver",
+        "50% of patient portion collected on major work",
+        "Procedures scheduled",
+        "Completed"
+      ],
+      "exceptions": [
+        "Accepted but not scheduled: counts toward the owner's unscheduled $",
+        "Declined: kept for the record"
+      ]
+    },
+    {
+      "name": "Preauthorization",
+      "for": "Preauthorization",
+      "steps": [
+        "Submitted on the carrier portal (logged here)",
+        "No answer in 14 days: call task for the office manager",
+        "Approved (good 180 days) or denied",
+        "Plan can be scheduled"
+      ],
+      "exceptions": [
+        "Patient signs to proceed without it, accepting the full estimate as self-pay risk",
+        "Approval older than 180 days: resubmit before scheduling"
+      ]
+    },
+    {
+      "name": "Lab case",
+      "for": "Lab case",
+      "steps": [
+        "Crown prep done, case sent to the lab (sent date logged)",
+        "Due back = sent + lab turnaround",
+        "Seat booked no earlier than due back",
+        "Case marked received",
+        "Seat checked in and completed"
+      ],
+      "exceptions": [
+        "Due back less than 2 days before the seat: warning, office manager calls the lab",
+        "Case not received on seat day: check-in blocked"
+      ]
+    },
+    {
+      "name": "Recall",
+      "for": "Patient",
+      "steps": [
+        "Recall due = last hygiene visit + 6 months (3 for perio patients)",
+        "Patient appears on the recall list when due within 30 days or overdue with nothing booked",
+        "Front desk calls and logs each attempt",
+        "Booked: off the list",
+        "After 3 logged attempts with no booking: recall letter sent, calling stops"
+      ],
+      "exceptions": [
+        "Patient already has a hygiene appointment booked: not on the list"
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "id": "R1",
+      "rule": "One appointment per op at a time. Appointments in the same op can never overlap; back to back is fine.",
+      "numbers": [],
+      "said_by": "Dr. Priya Raman (owner)",
+      "quote": "A crown seat and an emergency in the same slot, two people typing into the old software at once.",
+      "confidence": "high"
+    },
+    {
+      "id": "R2",
+      "rule": "A provider cannot be booked in two overlapping appointments.",
+      "numbers": [],
+      "said_by": "Dr. Priya Raman (owner)",
+      "quote": "he can't be booked in two procedures at the same time. Neither can I.",
+      "confidence": "high"
+    },
+    {
+      "id": "R3",
+      "rule": "Hygiene appointments (cleaning, perio maintenance) go in Op 3\u20135. Restorative work (filling, crown prep, crown seat) goes in Op 1\u20132. New patient exams and emergencies can go in any op.",
+      "numbers": [
+        "Op 1\u20132",
+        "Op 3\u20135"
+      ],
+      "said_by": "Dr. Priya Raman (owner)",
+      "quote": "Fillings, crown preps and seats in 1 and 2. Cleanings and perio maintenance in 3 to 5.",
+      "confidence": "high"
+    },
+    {
+      "id": "R4",
+      "rule": "Standard appointment lengths: cleaning 60 min, perio maintenance 60, new patient 90, filling 60, crown prep 90, crown seat 30, emergency 30.",
+      "numbers": [
+        "60",
+        "60",
+        "90",
+        "60",
+        "90",
+        "30",
+        "30"
+      ],
+      "said_by": "Dr. Priya Raman (owner)",
+      "quote": "Cleaning 60, perio maintenance 60, new patient 90, filling 60, crown prep 90, crown seat 30, emergency 30.",
+      "confidence": "high"
+    },
+    {
+      "id": "R5",
+      "rule": "Recall due = last hygiene visit + 6 months, or + 3 months for perio patients. The owner's 'every 6 months, everyone' was corrected.",
+      "numbers": [
+        "6 months",
+        "3 months",
+        "about 40 perio patients"
+      ],
+      "said_by": "Tasha Greene (hygienist)",
+      "quote": "Perio patients are every 3 months for perio maintenance.",
+      "confidence": "high"
+    },
+    {
+      "id": "R6",
+      "rule": "The front desk recall list shows patients due within 30 days or overdue with nothing booked. Every call is logged; after 3 logged attempts with no booking, calling stops and a letter is sent.",
+      "numbers": [
+        "30 days",
+        "3 attempts"
+      ],
+      "said_by": "Carmen Diaz (office manager)",
+      "quote": "Three tries, then we mail a letter.",
+      "confidence": "high"
+    },
+    {
+      "id": "R7",
+      "rule": "Most plans cover 2 cleanings per calendar year. Booking a 3rd in the same calendar year shows a warning, not a block: the patient pays the cleaning fee.",
+      "numbers": [
+        "2 per calendar year"
+      ],
+      "said_by": "Carmen Diaz (office manager)",
+      "quote": "Don't block it, though. Some people want a third and will pay. Just warn us.",
+      "confidence": "high"
+    },
+    {
+      "id": "R8",
+      "rule": "Insurance estimate per line = fee \u00d7 the plan's coverage for the category (typically preventive 100%, basic 80%, major 50%), and insurance pays at most the patient's remaining annual max; the patient pays the rest. The annual max resets Jan 1 on calendar-year plans.",
+      "numbers": [
+        "100%",
+        "80%",
+        "50%",
+        "Jan 1",
+        "$1,535 fee \u2192 $400 insurance, $1,135 patient (worked example)"
+      ],
+      "said_by": "Carmen Diaz (office manager)",
+      "quote": "Exactly. And the front desk always forgets the max.",
+      "confidence": "high"
+    },
+    {
+      "id": "R9",
+      "rule": "An insured patient's treatment plan needs an approved preauth before it is scheduled if it has any major procedure (crowns, bridges, implants) or totals over $1,000. Every crown, every carrier, Keystone included. Exception: the patient signs to go ahead without it, accepting the full estimate as self-pay risk. Self-pay patients never need one.",
+      "numbers": [
+        "$1,000",
+        "$1,240 denial, Aug 2026"
+      ],
+      "said_by": "Carmen Diaz (office manager)",
+      "quote": "Since then we preauth all crowns, every carrier.",
+      "confidence": "high"
+    },
+    {
+      "id": "R10",
+      "rule": "A submitted preauth with no answer in 14 days creates a task for the office manager to call the carrier. Approved preauths are good for 180 days.",
+      "numbers": [
+        "14 days",
+        "180 days"
+      ],
+      "said_by": "Carmen Diaz (office manager)",
+      "quote": "If I hear nothing in 14 days I call the carrier, when I remember. An approval is good for 180 days.",
+      "confidence": "high"
+    },
+    {
+      "id": "R11",
+      "rule": "On major work, 50% of the patient portion is collected before the crown prep or start of work.",
+      "numbers": [
+        "50%",
+        "$567.50 on the worked example"
+      ],
+      "said_by": "Carmen Diaz (office manager)",
+      "quote": "When it's approved we collect half their portion and book the prep.",
+      "confidence": "high"
+    },
+    {
+      "id": "R12",
+      "rule": "A crown seat can't be booked sooner than the lab's turnaround after the case was sent (Bayshore Dental Lab 10 days, Precision Ceramics 14). The seat can't be checked in until the case is marked received. Warn when the due-back date is less than 2 days before the seat.",
+      "numbers": [
+        "10 days",
+        "14 days",
+        "2 days"
+      ],
+      "said_by": "Dr. Marcus Bell (associate dentist)",
+      "quote": "If it's due back less than 2 days before the seat, flag it so Carmen calls the lab.",
+      "confidence": "high"
+    },
+    {
+      "id": "R13",
+      "rule": "Front desk sees schedule, contacts, insurance and balances, not clinical notes. Hygienists see clinical info and the schedule, not balances, fees or production. Only the owner sees production by provider.",
+      "numbers": [],
+      "said_by": "Dr. Priya Raman (owner)",
+      "quote": "And production by provider is mine only. Not Marcus, not Carmen.",
+      "confidence": "high"
+    },
+    {
+      "id": "R14",
+      "rule": "Medical alerts (premed, allergies, blood thinners) show on every appointment for clinical staff. For premed patients, the hygienist or dentist confirms premed was taken before seating.",
+      "numbers": [],
+      "said_by": "Tasha Greene (hygienist)",
+      "quote": "I confirm they took it before they sit down.",
+      "confidence": "high"
+    },
+    {
+      "id": "R15",
+      "rule": "Each morning the front desk sees tomorrow's unconfirmed appointments. Text confirmations 2 days before are wanted but not built now (no texting vendor yet).",
+      "numbers": [
+        "1 day",
+        "2 days"
+      ],
+      "said_by": "Carmen Diaz (office manager)",
+      "quote": "every morning she calls everyone for tomorrow who hasn't confirmed.",
+      "confidence": "medium"
+    },
+    {
+      "id": "R16",
+      "rule": "Two no-shows in 12 months flags the patient; the front desk sees a warning when booking them (last slot of the day, confirm by phone).",
+      "numbers": [
+        "2 no-shows",
+        "12 months"
+      ],
+      "said_by": "Carmen Diaz (office manager)",
+      "quote": "Two no-shows in a year and Jordan should know before she books them: last slot of the day, confirm by phone.",
+      "confidence": "high"
+    },
+    {
+      "id": "R17",
+      "rule": "Treatment plans are presented with a printed estimate (fee, insurance estimate and patient portion per line) that the patient signs to accept.",
+      "numbers": [],
+      "said_by": "Carmen Diaz (office manager)",
+      "quote": "Doctor presents the plan, I print an estimate, patient signs it.",
+      "confidence": "high"
+    },
+    {
+      "id": "R18",
+      "rule": "Accepted but unscheduled treatment, in dollars, is front and center for the owner.",
+      "numbers": [
+        "owner's guess: $80k+"
+      ],
+      "said_by": "Dr. Priya Raman (owner)",
+      "quote": "Money we already sold and never delivered.",
+      "confidence": "high"
+    }
+  ],
+  "documents": [
+    {
+      "name": "Treatment estimate",
+      "when": "Treatment plan presented",
+      "to": "Patient (printed, signed in the office)",
+      "contains": [
+        "patient and plan",
+        "each line: code, tooth, fee, insurance estimate, patient portion",
+        "totals",
+        "remaining annual max used",
+        "50% deposit due before prep (major work)",
+        "preauth status",
+        "signature and date",
+        "optional: proceed-without-preauth waiver (patient accepts the full estimate as self-pay risk)"
+      ]
+    },
+    {
+      "name": "Preauth summary",
+      "when": "Preauth submitted on the carrier portal",
+      "to": "Office manager's file (and carrier, attached on the portal)",
+      "contains": [
+        "patient, date of birth, carrier, member ID",
+        "planned procedures with codes, teeth and fees",
+        "treating dentist",
+        "submitted date",
+        "follow-up date (submitted + 14 days)"
+      ]
+    },
+    {
+      "name": "Recall letter",
+      "when": "3 logged recall attempts with no booking",
+      "to": "Patient (mailed)",
+      "contains": [
+        "patient name and address",
+        "due date of the cleaning or perio maintenance",
+        "practice phone",
+        "date sent"
+      ]
+    }
+  ],
+  "dashboards": [
+    {
+      "for": "Owner",
+      "wants": [
+        "accepted but unscheduled treatment in $, at the top",
+        "production by provider",
+        "preauths waiting, and past 14 days",
+        "overdue recall count",
+        "today's schedule by op"
+      ]
+    },
+    {
+      "for": "Office manager",
+      "wants": [
+        "preauths past 14 days with no answer",
+        "lab cases due back this week, late ones flagged",
+        "deposits owed before upcoming preps",
+        "accepted but unscheduled treatment to call about"
+      ]
+    },
+    {
+      "for": "Front desk",
+      "wants": [
+        "today's schedule by op",
+        "tomorrow's unconfirmed appointments",
+        "recall list (due within 30 days or overdue, nothing booked) with attempt counts",
+        "no-show flags on upcoming appointments"
+      ]
+    },
+    {
+      "for": "Hygienist",
+      "wants": [
+        "own schedule with medical alerts",
+        "premed patients today",
+        "own patients' recall status"
+      ]
+    },
+    {
+      "for": "Dentist",
+      "wants": [
+        "own schedule with medical alerts",
+        "today's seats and whether the lab case is received"
+      ]
+    }
+  ],
+  "integrations": [
+    {
+      "system": "Old practice software (2011 desktop install)",
+      "direction": "in",
+      "notes": "CSV export only. One-time import of patients, insurance plans, fee schedule and future appointments; no live sync."
+    },
+    {
+      "system": "Lab binder and whiteboard",
+      "direction": "in",
+      "notes": "One-time hand-entered import of open lab cases."
+    },
+    {
+      "system": "Preauth Excel",
+      "direction": "in",
+      "notes": "One-time import of open preauths."
+    },
+    {
+      "system": "Insurance carrier portals",
+      "direction": "both",
+      "notes": "Manual. Staff check eligibility and submit preauths on each portal and log the result here. No connection built."
+    },
+    {
+      "system": "Texting vendor",
+      "direction": "out",
+      "notes": "Not chosen. For confirmation texts 2 days before. Open question; not built now."
+    }
+  ],
+  "pains": [
+    {
+      "pain": "Accepted treatment never gets scheduled and nobody can see how much",
+      "cost": "Owner guesses $80k+"
+    },
+    {
+      "pain": "Op 2 double-booked in October 2026 (crown seat + emergency)",
+      "cost": "Patient waited 50 minutes and left; a 1-star review still on top"
+    },
+    {
+      "pain": "Crown denied after it was seated (Keystone, August 2026)",
+      "cost": "$1,240"
+    },
+    {
+      "pain": "Crown seats booked before the crown came back from the lab",
+      "cost": "Twice this fall; patients took off work for nothing"
+    },
+    {
+      "pain": "Preauth follow-up lives in Excel and memory",
+      "cost": "Preauths sit unanswered past 14 days"
+    },
+    {
+      "pain": "Recall calls tracked on sticky notes",
+      "cost": "Nobody knows how many attempts were made; perio patients slip"
+    },
+    {
+      "pain": "Front desk quotes insurance without the remaining max",
+      "cost": "Worked example: told $767.50 when insurance pays $400"
+    },
+    {
+      "pain": "Six places for one office: old software, binder, whiteboard, Excel, sticky notes, portals",
+      "cost": "Retyping and things lost between them"
+    }
+  ],
+  "open_questions": [
+    "Does Atlas Dental Premier run one employer group on a plan year instead of the calendar year? If so, which reset date applies to its annual max and cleaning count (R7, R8)? Carmen to check.",
+    "Which texting vendor sends confirmation texts 2 days before (R15)? Not chosen; not built now.",
+    "Is Op 5 staffed every day, or only Tuesday and Thursday as before? Built as always open for now (R3).",
+    "Online booking for patients: wanted later, not now. Which appointment types would be bookable?"
+  ]
+}

@@ -1,0 +1,1141 @@
+[
+ {
+  "slug": "king-george-county-va",
+  "name": "King George County",
+  "state": "VA",
+  "stateName": "Virginia",
+  "region": "Northern Neck",
+  "code": "2021 Virginia Residential Code",
+  "permit": {
+   "need": "yes",
+   "text": "Yes. The county requires footing, framing and final inspections for decks. The guide lists no exemptions.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 18,
+   "src": "h",
+   "text": "Footings on solid ground 18 in. below grade, deeper if solid ground is not found."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the handout."
+  },
+  "guard": {
+   "in": 36,
+   "src": "h"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Single-level decks can be built from the county's typical details. If the ledger can't follow them, the county wants a full plan submission or a freestanding deck, and the set is that plan submission.",
+  "asks": [
+   [
+    "Plans for any deck that deviates from the typical details",
+    "set",
+    "A1 to D2"
+   ],
+   [
+    "Ledger attachment certification form",
+    "you",
+    "County form"
+   ]
+  ],
+  "notes": [
+   "Decks built to the details are not approved for hot tubs, privacy screens or built-in seating. A ledger certification form goes to the inspector at the footing inspection."
+  ],
+  "apply": {
+   "t": "King George County typical deck details",
+   "url": "https://www.kinggeorgecountyva.gov/1033/Deck-Requirements-PDF"
+  },
+  "sources": {
+   "h": [
+    "King George County Typical Deck Details (2021 VRC)",
+    "https://www.kinggeorgecountyva.gov/1033/Deck-Requirements-PDF"
+   ]
+  }
+ },
+ {
+  "slug": "spotsylvania-county-va",
+  "name": "Spotsylvania County",
+  "state": "VA",
+  "stateName": "Virginia",
+  "region": "Fredericksburg area",
+  "code": "2021 Virginia Residential Code",
+  "permit": {
+   "need": "yes",
+   "text": "Yes. The county requires footing, framing and final inspections for decks. The guide lists no exemptions.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 18,
+   "src": "h",
+   "text": "Footings on solid ground 18 in. below grade, deeper if solid ground is not found."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the handout."
+  },
+  "guard": {
+   "in": 36,
+   "src": "h"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Simple single-level decks can be built straight from the county's typical details. A deck that deviates from them needs its own plans and approval, which is what the set is.",
+  "asks": [
+   [
+    "Plans for any deck that deviates from the typical details",
+    "set",
+    "A1 to D2"
+   ]
+  ],
+  "notes": [
+   "Decks built to the details are not approved for hot tubs, privacy screens or built-in seating. Footings deeper than 5 ft need a third-party inspection."
+  ],
+  "apply": {
+   "t": "Spotsylvania County typical deck details",
+   "url": "https://www.spotsylvania.va.us/DocumentCenter/View/32524/Typical-Deck-Details-2021"
+  },
+  "sources": {
+   "h": [
+    "Spotsylvania County Typical Deck Details 2021",
+    "https://www.spotsylvania.va.us/DocumentCenter/View/32524/Typical-Deck-Details-2021"
+   ]
+  }
+ },
+ {
+  "slug": "newport-news-va",
+  "name": "Newport News",
+  "state": "VA",
+  "stateName": "Virginia",
+  "region": "Hampton Roads",
+  "code": "2021 Virginia Residential Code",
+  "permit": {
+   "need": "yes",
+   "text": "Yes. The city requires footing, framing and final inspections for decks. The guide lists no exemptions.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 24,
+   "src": "h",
+   "text": "Footings on solid ground 24 in. below grade, deeper if solid ground is not found."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the handout."
+  },
+  "guard": {
+   "in": 36,
+   "src": "h"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Simple single-level decks can be built straight from the city's typical details. A deck that deviates from them needs its own plans and approval, which is what the set is.",
+  "asks": [
+   [
+    "Plans for any deck that deviates from the typical details",
+    "set",
+    "A1 to D2"
+   ],
+   [
+    "Complete My Deck worksheet and sketch",
+    "set",
+    "C1, A1"
+   ],
+   [
+    "Approved plat",
+    "you",
+    "Your plat"
+   ]
+  ],
+  "notes": [
+   "Decks built to the details are not approved for hot tubs, privacy screens or built-in seating. The approved plat and plans must be on site at each inspection."
+  ],
+  "apply": {
+   "t": "Newport News deck construction guide",
+   "url": "https://www.nnva.gov/DocumentCenter/View/523/Residential-Wood-Deck-Construction-Guide-PDF"
+  },
+  "sources": {
+   "h": [
+    "Newport News Typical Deck Details (2021 VRC)",
+    "https://www.nnva.gov/DocumentCenter/View/523/Residential-Wood-Deck-Construction-Guide-PDF"
+   ]
+  }
+ },
+ {
+  "slug": "roanoke-county-va",
+  "name": "Roanoke County",
+  "state": "VA",
+  "stateName": "Virginia",
+  "region": "Roanoke Valley",
+  "code": "2021 Virginia Residential Code",
+  "permit": {
+   "need": "yes",
+   "text": "Yes. The county requires footing, framing and final inspections for decks. The guide lists no exemptions.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 24,
+   "src": "h",
+   "text": "Footings on solid ground 24 in. below grade, deeper if solid ground is not found."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the handout."
+  },
+  "guard": {
+   "in": 36,
+   "src": "h"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Simple single-level decks can be built straight from the county's typical details. A deck that deviates from them needs its own plans and approval, which is what the set is.",
+  "asks": [
+   [
+    "Plans for any deck that deviates from the typical details",
+    "set",
+    "A1 to D2"
+   ],
+   [
+    "Complete My Deck worksheet and sketch",
+    "set",
+    "C1, A1"
+   ],
+   [
+    "Approved plat",
+    "you",
+    "Your plat"
+   ]
+  ],
+  "notes": [
+   "Decks built to the details are not approved for hot tubs, privacy screens, built-in seating or surface-mounted guard posts."
+  ],
+  "apply": {
+   "t": "Roanoke County typical deck guide",
+   "url": "https://roanokecountyva.gov/DocumentCenter/View/6555"
+  },
+  "sources": {
+   "h": [
+    "Roanoke County Typical Deck Details (2021 VRC)",
+    "https://roanokecountyva.gov/DocumentCenter/View/6555"
+   ]
+  }
+ },
+ {
+  "slug": "powhatan-county-va",
+  "name": "Powhatan County",
+  "state": "VA",
+  "stateName": "Virginia",
+  "region": "Richmond area",
+  "code": "2021 Virginia Residential Code",
+  "permit": {
+   "need": "yes",
+   "text": "Yes. A deck on a new house or added to an existing house needs plans and footing and final inspections.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 18,
+   "src": "h",
+   "text": "Footings on undisturbed soil 18 to 20 in. below finished grade."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "No county value is published. The guide's porch roof tables assume 20 psf ground snow."
+  },
+  "guard": {
+   "in": 36,
+   "src": "irc"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Powhatan asks for a plan view with footing locations, a plat with distances to the property lines, and a section view through both ends of the deck. The set draws all three.",
+  "asks": [
+   [
+    "Plan view with footing locations",
+    "set",
+    "S1, S2"
+   ],
+   [
+    "Section view at the house end and the far end",
+    "set",
+    "S3, D1"
+   ],
+   [
+    "Plat with exact location and distances to property lines",
+    "set",
+    "A0"
+   ],
+   [
+    "Specification sheets from the guide, 2 copies",
+    "set",
+    "C1"
+   ]
+  ],
+  "notes": [
+   "The county does not allow on-grade deck blocks. Hot tubs and other special loads need a registered design professional."
+  ],
+  "apply": {
+   "t": "Powhatan County deck guide",
+   "url": "https://powhatanva.gov/DocumentCenter/View/8714/2021-Code-Deck-Stair-and-Ramp-Details"
+  },
+  "sources": {
+   "h": [
+    "Powhatan County Decks, Porches, Stairs and Ramps Guide (2021 code)",
+    "https://powhatanva.gov/DocumentCenter/View/8714/2021-Code-Deck-Stair-and-Ramp-Details"
+   ]
+  }
+ },
+ {
+  "slug": "loudoun-county-va",
+  "name": "Loudoun County",
+  "state": "VA",
+  "stateName": "Virginia",
+  "region": "Northern Virginia",
+  "code": "Virginia Uniform Statewide Building Code (2021 Virginia Residential Code)",
+  "permit": {
+   "need": "yes",
+   "text": "Yes. The detail sheet is tied to a building permit, and any change to it needs a separate permit.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 24,
+   "src": "h",
+   "text": "Bottom of footing at least 24 in. below grade, to solid ground."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the handout."
+  },
+  "guard": {
+   "in": 36,
+   "src": "h"
+  },
+  "fit": "ready",
+  "fitText": "Yes. An attached deck with no roof can use the county's one-page typical detail in place of plan review. Decks with hot tubs, roofs or gazebos, or detached decks, can't use it and need their own plans, which is what the set is.",
+  "asks": [
+   [
+    "Plans for decks outside the typical detail",
+    "set",
+    "A1 to D2"
+   ],
+   [
+    "Signed typical detail sheet, if you use it",
+    "you",
+    "County form"
+   ]
+  ],
+  "notes": [
+   "The typical detail can't be used for hot tubs, roofs, gazebos or detached decks."
+  ],
+  "apply": {
+   "t": "Loudoun County typical deck detail",
+   "url": "https://www.loudoun.gov/DocumentCenter/View/878/Typical-Residential-Deck-Detail"
+  },
+  "sources": {
+   "h": [
+    "Loudoun County Typical Residential Deck Detail",
+    "https://www.loudoun.gov/DocumentCenter/View/878/Typical-Residential-Deck-Detail"
+   ]
+  }
+ },
+ {
+  "slug": "middletown-de",
+  "name": "Middletown",
+  "state": "DE",
+  "stateName": "Delaware",
+  "region": "New Castle County",
+  "code": "2024 International Residential Code and Town of Middletown Zoning Code",
+  "permit": {
+   "need": "yes",
+   "text": "Yes. The town reviews plans and requires at least three inspections for all decks.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 12,
+   "src": "h",
+   "text": "Footings at least 12 in. below the undisturbed ground surface, per the town's pack."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the handout."
+  },
+  "guard": {
+   "in": 36,
+   "src": "irc"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Middletown wants three copies of a site plot plan and three sets of construction drawings. The site plan can be drawn by the homeowner and does not need a seal. The set covers both.",
+  "asks": [
+   [
+    "Site plot plan to scale with setbacks, 3 copies",
+    "set",
+    "A0"
+   ],
+   [
+    "Construction drawings, 3 sets",
+    "set",
+    "A1 to D2"
+   ],
+   [
+    "Fill-in deck worksheet from the pack",
+    "set",
+    "C1"
+   ],
+   [
+    "HOA approval, if any",
+    "you",
+    "Your HOA"
+   ]
+  ],
+  "notes": [
+   "Contractors must hold a town license. Permits are $150 for a single-story deck."
+  ],
+  "apply": {
+   "t": "Middletown deck information pack",
+   "url": "https://evogov.s3.us-west-2.amazonaws.com/126/media/275230.pdf"
+  },
+  "sources": {
+   "h": [
+    "Town of Middletown Deck Submittal and Information Pack (06/2025)",
+    "https://evogov.s3.us-west-2.amazonaws.com/126/media/275230.pdf"
+   ]
+  }
+ },
+ {
+  "slug": "milford-de",
+  "name": "Milford",
+  "state": "DE",
+  "stateName": "Delaware",
+  "region": "Kent and Sussex Counties",
+  "code": "Not stated in the guidelines",
+  "permit": {
+   "need": "yes",
+   "text": "Yes. Incomplete applications are rejected. Work in Sussex County may also need a county permit.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 24,
+   "src": "h",
+   "text": "Bottom of footers 24 in. below existing grade or to solid bearing, whichever is deeper."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the handout."
+  },
+  "guard": {
+   "in": 36,
+   "src": "h"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Milford wants construction plans with a side elevation and a top view showing footers, ledger, joists, beams, posts, decking, rails and stairs. The set covers each item. A home store drawing with a materials list is not accepted on its own.",
+  "asks": [
+   [
+    "Side elevation with height above grade",
+    "set",
+    "A2, S3"
+   ],
+   [
+    "Top view: footers, posts, beams, joists",
+    "set",
+    "S1, S2"
+   ],
+   [
+    "Ledger size and attachment",
+    "set",
+    "D1"
+   ],
+   [
+    "Decking material",
+    "set",
+    "M1"
+   ],
+   [
+    "Rail height, baluster spacing, stairs",
+    "set",
+    "D1"
+   ],
+   [
+    "Survey or plot plan with distances to property lines",
+    "set",
+    "A0"
+   ],
+   [
+    "HOA approval letter, if any",
+    "you",
+    "Your HOA"
+   ]
+  ],
+  "notes": [
+   "Permit reviews typically take 1 to 2 weeks."
+  ],
+  "apply": {
+   "t": "Milford deck guidelines",
+   "url": "https://www.cityofmilford.com/DocumentCenter/View/4554"
+  },
+  "sources": {
+   "h": [
+    "City of Milford Deck/Stairs Guidelines (rev. 5/5/2026)",
+    "https://www.cityofmilford.com/DocumentCenter/View/4554"
+   ]
+  }
+ },
+ {
+  "slug": "kent-county-de",
+  "name": "Kent County",
+  "state": "DE",
+  "stateName": "Delaware",
+  "region": "Dover area",
+  "code": "Not stated in the handout",
+  "permit": {
+   "need": "yes",
+   "text": "Yes. The county lists what to upload for a deck permit. Inside a town, the town's zoning approval is also needed.",
+   "src": "h"
+  },
+  "frost": {
+   "in": null,
+   "src": null,
+   "text": "Not published in the handout. It points to the AWC prescriptive deck guide."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the handout."
+  },
+  "guard": {
+   "in": 36,
+   "src": "irc"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Kent County wants a plot plan, a plan view with every member labeled and every span dimensioned, and a cross section showing the load path down to the footings. The set draws all three.",
+  "asks": [
+   [
+    "Plot plan",
+    "set",
+    "A0"
+   ],
+   [
+    "Plan view: joists, ledger, beams, posts, footings, stringers",
+    "set",
+    "S1, S2"
+   ],
+   [
+    "Cross section from joists to footings",
+    "set",
+    "S3"
+   ],
+   [
+    "Owner's permission letter, if you don't own the land",
+    "you",
+    "Landowner"
+   ]
+  ],
+  "notes": [
+   "Decks at manufactured homes must be freestanding. Applications go through My Government Online."
+  ],
+  "apply": {
+   "t": "Kent County deck permit requirements",
+   "url": "https://kentcountyde.gov/files/sharedassets/public/v/1/website-pdfs_web/i-amp-e-pdfs/kent-county-permitting-requirements-decks-ramps-patios.pdf"
+  },
+  "sources": {
+   "h": [
+    "Kent County Permitting Requirements: Decks, Ramps and Patios",
+    "https://kentcountyde.gov/files/sharedassets/public/v/1/website-pdfs_web/i-amp-e-pdfs/kent-county-permitting-requirements-decks-ramps-patios.pdf"
+   ]
+  }
+ },
+ {
+  "slug": "flemington-nj",
+  "name": "Flemington",
+  "state": "NJ",
+  "stateName": "New Jersey",
+  "region": "Hunterdon County",
+  "code": "2009 IRC, New Jersey Edition",
+  "permit": {
+   "need": "yes",
+   "text": "Yes. A zoning permit comes first, then a construction permit.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 36,
+   "src": "h",
+   "text": "Pier footings at least 36 in. deep and 12 in. across."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the handout."
+  },
+  "guard": {
+   "in": 36,
+   "src": "h"
+  },
+  "fit": "with",
+  "fitText": "Mostly. Flemington wants scaled drawings of footings, posts, girders, joists, ledger, flashing, guards, stairs, bracing and connectors, and the set has them. Plans must be drawn by the owner-occupant or by an NJ licensed architect or engineer, so ask the office whether it will take the set under your signature.",
+  "asks": [
+   [
+    "Plot plan with deck location",
+    "you",
+    "Your survey"
+   ],
+   [
+    "Scaled drawings, 2 sets: footings, columns, girders, joists, ledger",
+    "set",
+    "S1, S2, D1"
+   ],
+   [
+    "Flashing, decking, guards, handrails, stairs, bracing, connectors",
+    "set",
+    "D1, D2, M1"
+   ],
+   [
+    "Threshold to deck height",
+    "set",
+    "A2"
+   ],
+   [
+    "Composite maker's install instructions, 2 copies",
+    "you",
+    "From the maker"
+   ]
+  ],
+  "notes": [
+   "The handout cites the 2009 code edition. Ask which edition applies now."
+  ],
+  "apply": {
+   "t": "Flemington wood deck guide",
+   "url": "https://historicflemington.com/forms-and-documents/forms/department-documents/construction/539-wood-deck-permit/file"
+  },
+  "sources": {
+   "h": [
+    "Borough of Flemington Sample Guide for Residential Wood Decks",
+    "https://historicflemington.com/forms-and-documents/forms/department-documents/construction/539-wood-deck-permit/file"
+   ]
+  }
+ },
+ {
+  "slug": "lawrence-township-nj",
+  "name": "Lawrence Township",
+  "state": "NJ",
+  "stateName": "New Jersey",
+  "region": "Mercer County",
+  "code": "2009 IRC, New Jersey Edition",
+  "permit": {
+   "need": "yes",
+   "text": "Yes. The township reviews deck plans and sets the fee from your contract or cost estimate.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 36,
+   "src": "h",
+   "text": "Footings at least 36 in. below grade."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the handout."
+  },
+  "guard": {
+   "in": 36,
+   "src": "h"
+  },
+  "fit": "with",
+  "fitText": "Mostly. Lawrence lists 24 items for the plans, from footing size and ledger attachment to stairs, guards and connectors, and the set covers them. Homeowners sign their own plans, but the township can require sealed drawings if plans lack information, and always does for hot tubs.",
+  "asks": [
+   [
+    "Footing size and depth",
+    "set",
+    "S2, S3"
+   ],
+   [
+    "Ledger size, attachment and flashing",
+    "set",
+    "D1"
+   ],
+   [
+    "Lumber, fastener and connector specs",
+    "set",
+    "M1, D2"
+   ],
+   [
+    "Stairs, handrails, guards and openings",
+    "set",
+    "D1"
+   ],
+   [
+    "Uplift and post connectors",
+    "set",
+    "D2"
+   ],
+   [
+    "Copy of contractor's contract or cost estimate",
+    "you",
+    "Your builder"
+   ],
+   [
+    "Signed 'personally prepared by' note, if you drew the plans",
+    "you",
+    "Your signature"
+   ]
+  ],
+  "notes": [
+   "Decks reached from inside the home need a receptacle outlet. Submit at least 3 sets of plans."
+  ],
+  "apply": {
+   "t": "Lawrence Township deck instructions",
+   "url": "https://lawrencetwp.com/media/Departments/Construction/InstructionsDecksAndPatios_Updated_0930_2010.pdf"
+  },
+  "sources": {
+   "h": [
+    "Lawrence Township Instructions: Deck/Patio",
+    "https://lawrencetwp.com/media/Departments/Construction/InstructionsDecksAndPatios_Updated_0930_2010.pdf"
+   ]
+  }
+ },
+ {
+  "slug": "ocean-township-nj",
+  "name": "Ocean Township",
+  "state": "NJ",
+  "stateName": "New Jersey",
+  "region": "Monmouth County",
+  "code": "NJ Uniform Construction Code (the handout cites the 2000 IRC)",
+  "permit": {
+   "need": "yes",
+   "text": "Yes. The state code requires a construction permit for a wood or plastic deck, after zoning approval.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 36,
+   "src": "h",
+   "text": "Typical footings 36 in. deep and 12 in. across, larger for heavier decks."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the handout."
+  },
+  "guard": {
+   "in": 36,
+   "src": "h"
+  },
+  "fit": "with",
+  "fitText": "Mostly. Ocean wants a plan view, an elevation, a footing cross section and member sizes and spans, which the set has. Plans must be drawn by an architect or the homeowner, who signs each page, so ask the office whether it will take the set under your signature.",
+  "asks": [
+   [
+    "Plan view: footings, beams, girders, joists, stairs",
+    "set",
+    "S1, S2"
+   ],
+   [
+    "Footing cross section with depth",
+    "set",
+    "S3"
+   ],
+   [
+    "Elevation: guards, balusters, stair guard, handrail",
+    "set",
+    "A2, D1"
+   ],
+   [
+    "Member sizes, spans and cantilevers",
+    "set",
+    "S1"
+   ],
+   [
+    "Property survey with the deck drawn in",
+    "you",
+    "From a surveyor"
+   ],
+   [
+    "Application jacket, signed",
+    "you",
+    "Township form"
+   ]
+  ],
+  "notes": [
+   "The handout dates from 2009. Ask which code edition applies now."
+  ],
+  "apply": {
+   "t": "Ocean Township deck requirements",
+   "url": "https://oceantwp.qscend.com/filestorage/5927/78/144/146/Deck_Requirements_2.09.doc.pdf"
+  },
+  "sources": {
+   "h": [
+    "Township of Ocean Deck Requirements",
+    "https://oceantwp.qscend.com/filestorage/5927/78/144/146/Deck_Requirements_2.09.doc.pdf"
+   ]
+  }
+ },
+ {
+  "slug": "washington-township-morris-nj",
+  "name": "Washington Township",
+  "state": "NJ",
+  "stateName": "New Jersey",
+  "region": "Morris County",
+  "code": "Not stated in the instructions",
+  "permit": {
+   "need": "yes",
+   "text": "Yes. Survey and zoning approval come before the building application.",
+   "src": "h"
+  },
+  "frost": {
+   "in": null,
+   "src": null,
+   "text": "The plans must show a footing detail. No depth is stated."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the handout."
+  },
+  "guard": {
+   "in": 36,
+   "src": "irc"
+  },
+  "fit": "with",
+  "fitText": "Mostly. The township wants three sets of plans with post sizes, footings, girders, joists, ledger and flashing, decking, railings and stairs, which the set covers. Plans must be drawn by the owner-occupant or sealed by an NJ architect or engineer, so ask the office whether it will take the set under your signature.",
+  "asks": [
+   [
+    "Survey and zoning approval",
+    "you",
+    "Zoning office"
+   ],
+   [
+    "Post sizes, footing detail and attachments",
+    "set",
+    "S2, D2"
+   ],
+   [
+    "Girder dimensions, joist size and spacing",
+    "set",
+    "S1"
+   ],
+   [
+    "Ledger attachment and flashing",
+    "set",
+    "D1"
+   ],
+   [
+    "Decking material",
+    "set",
+    "M1"
+   ],
+   [
+    "Railing height, guard spacing, stairs",
+    "set",
+    "D1"
+   ],
+   [
+    "Building subcode forms and folder",
+    "you",
+    "Township forms"
+   ]
+  ],
+  "notes": [],
+  "apply": {
+   "t": "Washington Township deck instructions",
+   "url": "https://wtmorris.org/media/attachments/2025/07/09/permit-instructions-for-decks.pdf"
+  },
+  "sources": {
+   "h": [
+    "Washington Township (Morris County) Permit Instructions for Decks",
+    "https://wtmorris.org/media/attachments/2025/07/09/permit-instructions-for-decks.pdf"
+   ]
+  }
+ },
+ {
+  "slug": "littleton-ma",
+  "name": "Littleton",
+  "state": "MA",
+  "stateName": "Massachusetts",
+  "region": "Middlesex County",
+  "code": "Massachusetts State Building Code, 9th Edition (one and two family)",
+  "permit": {
+   "need": "yes",
+   "text": "Yes. A building permit is required for all decks used with a one or two family home.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 48,
+   "src": "h",
+   "text": "Footings at least 48 in. deep, or as deep as the house footing within 5 ft of the foundation."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the handout."
+  },
+  "guard": {
+   "in": 36,
+   "src": "irc"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Littleton takes plans of sufficient detail, or its signed deck package for simple single-level decks. A deck that deviates needs its own plans, which is what the set is. You add a certified site plan.",
+  "asks": [
+   [
+    "Deck plans, or the signed town package",
+    "set",
+    "A1 to D2"
+   ],
+   [
+    "Certified site plan: lot lines, house, septic, deck",
+    "you",
+    "From a surveyor"
+   ],
+   [
+    "Residential building permit application",
+    "you",
+    "Town form"
+   ]
+  ],
+  "notes": [
+   "Footing, framing and final inspections are required."
+  ],
+  "apply": {
+   "t": "Littleton typical deck details",
+   "url": "https://www.littletonma.org/DocumentCenter/View/298/Typical-Deck-Details-PDF"
+  },
+  "sources": {
+   "h": [
+    "Town of Littleton Typical Deck Details Package",
+    "https://www.littletonma.org/DocumentCenter/View/298/Typical-Deck-Details-PDF"
+   ]
+  }
+ },
+ {
+  "slug": "truro-ma",
+  "name": "Truro",
+  "state": "MA",
+  "stateName": "Massachusetts",
+  "region": "Cape Cod",
+  "code": "Not stated on the page",
+  "permit": {
+   "need": "yes",
+   "text": "Yes. A building permit must be submitted for a deck.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 48,
+   "src": "h",
+   "text": "Footings 4 ft deep."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published on the page."
+  },
+  "guard": {
+   "in": 36,
+   "src": "irc"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Truro's page lists no drawing checklist. The set gives full deck drawings for the permit application.",
+  "asks": [],
+  "notes": [
+   "Railings are required when a deck is 30 in. off the ground."
+  ],
+  "apply": {
+   "t": "Truro building department FAQ",
+   "url": "https://truro-ma.gov/m/faq?cat=17"
+  },
+  "sources": {
+   "h": [
+    "Town of Truro Building Department FAQ",
+    "https://truro-ma.gov/m/faq?cat=17"
+   ]
+  }
+ },
+ {
+  "slug": "tyngsborough-ma",
+  "name": "Tyngsborough",
+  "state": "MA",
+  "stateName": "Massachusetts",
+  "region": "Middlesex County",
+  "code": "Not stated on the page",
+  "permit": {
+   "need": "yes",
+   "text": "Yes. A building permit is required to build or install a deck.",
+   "src": "h"
+  },
+  "frost": {
+   "in": null,
+   "src": null,
+   "text": "No minimum is stated. The page's example shows piers 48 in. below grade."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published on the page."
+  },
+  "guard": {
+   "in": 36,
+   "src": "irc"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Tyngsborough wants two sets of plans with materials, framing sizes and spans, supports, guard and handrail heights, stairs and the house connection. The set covers each. You add a plot plan stamped by a land surveyor.",
+  "asks": [
+   [
+    "Plans, 2 sets: materials, member sizes and spans",
+    "set",
+    "S1, M1"
+   ],
+   [
+    "Footings and supports",
+    "set",
+    "S2, S3"
+   ],
+   [
+    "Guards, handrails, stair rise and run",
+    "set",
+    "D1"
+   ],
+   [
+    "Lag bolts to house and joist hangers",
+    "set",
+    "D1, D2"
+   ],
+   [
+    "Plot plan stamped by a registered land surveyor",
+    "you",
+    "From a surveyor"
+   ],
+   [
+    "Application and homeowner affidavit",
+    "you",
+    "Town forms"
+   ]
+  ],
+  "notes": [
+   "Review usually takes 7 to 14 days. Excavation and final inspections are required."
+  ],
+  "apply": {
+   "t": "Tyngsborough deck permit info",
+   "url": "https://tyngsboroughma.gov/186/Building-Department"
+  },
+  "sources": {
+   "h": [
+    "Town of Tyngsborough Building Department: Decks",
+    "https://tyngsboroughma.gov/186/Building-Department"
+   ]
+  }
+ },
+ {
+  "slug": "jefferson-county-wv",
+  "name": "Jefferson County",
+  "state": "WV",
+  "stateName": "West Virginia",
+  "region": "Eastern Panhandle",
+  "code": "Not stated in the instructions",
+  "permit": {
+   "need": "yes",
+   "text": "Yes in unincorporated Jefferson County. Charles Town, Ranson, Harpers Ferry, Bolivar and Shepherdstown run their own rules.",
+   "src": "h"
+  },
+  "frost": {
+   "in": null,
+   "src": null,
+   "text": "Not published in the instructions."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the handout."
+  },
+  "guard": {
+   "in": 36,
+   "src": "irc"
+  },
+  "fit": "ready",
+  "fitText": "Yes. The county wants construction drawings with materials labeled on the plan, not a materials list, and a sketch with distances to the lot lines. The set covers both.",
+  "asks": [
+   [
+    "Construction drawings with materials labeled",
+    "set",
+    "A1 to D2, M1"
+   ],
+   [
+    "Sketch with distance to property lines",
+    "set",
+    "A0"
+   ],
+   [
+    "Permit application form",
+    "you",
+    "County form"
+   ]
+  ],
+  "notes": [
+   "Footing and final inspections are required. The county points to the AWC DCA 6 deck guide."
+  ],
+  "apply": {
+   "t": "Jefferson County permit instructions",
+   "url": "https://www.jeffersoncountywv.org/home/showpublisheddocument/25562/638505829194300000"
+  },
+  "sources": {
+   "h": [
+    "Jefferson County Building Permit Instructions: Deck (rev. 03-18-2024)",
+    "https://www.jeffersoncountywv.org/home/showpublisheddocument/25562/638505829194300000"
+   ]
+  }
+ },
+ {
+  "slug": "norwich-ct",
+  "name": "Norwich",
+  "state": "CT",
+  "stateName": "Connecticut",
+  "region": "New London County",
+  "code": "2021 IRC portion of the 2022 Connecticut State Building Code",
+  "permit": {
+   "need": "yes",
+   "text": "Yes for a deck that serves a required exit door, attaches to a frost-protected structure, is over 200 sq ft, or is more than 30 in. above grade.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 42,
+   "src": "h",
+   "text": "Frost-protected footings 42 in. deep, or pinned to ledge, for attached decks or decks over 200 sq ft."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the handout."
+  },
+  "guard": {
+   "in": 36,
+   "src": "h"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Norwich reviews a plan and a section before issuing the permit. The set has both, sized from the same R507 tables the handout cites.",
+  "asks": [
+   [
+    "Deck plan",
+    "set",
+    "S1, S2"
+   ],
+   [
+    "Deck section",
+    "set",
+    "S3"
+   ],
+   [
+    "Zoning approval",
+    "you",
+    "Land use office"
+   ]
+  ],
+  "notes": [
+   "Without a soil test, Norwich takes soil as holding 1,500 psf, so footings must be sized for it. Footing, framing and final inspections are required."
+  ],
+  "apply": {
+   "t": "Norwich decks handout",
+   "url": "https://www.norwichct.gov/DocumentCenter/View/8203"
+  },
+  "sources": {
+   "h": [
+    "City of Norwich Decks Handout (2023)",
+    "https://www.norwichct.gov/DocumentCenter/View/8203"
+   ]
+  }
+ }
+]

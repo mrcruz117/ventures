@@ -1,0 +1,680 @@
+[
+ {
+  "role": "ai",
+  "who": "Studio",
+  "text": "Hi Marisol, I'm Studio. One question at a time, about 30 minutes. At the end you get a plain-English spec to check before anything gets built. First: what is Keelhaven, in two sentences?"
+ },
+ {
+  "role": "client",
+  "who": "Marisol · owner",
+  "text": "Family boat yard on the Miami River, since 2009. We've got a 50-ton travelift and room for about 30 boats on stands, plus two mobile crews that go work on boats where they sit: Coconut Grove, Miami Beach Marina, Key Biscayne. Not Lauderdale, too far.",
+  "captured": [
+   {
+    "kind": "thing",
+    "label": "Boat yard",
+    "detail": "Miami River since 2009, 50-ton lift, ~30 boats on stands"
+   },
+   {
+    "kind": "thing",
+    "label": "Mobile crews",
+    "detail": "Two crews; Grove, Miami Beach, Key Biscayne. Not Fort Lauderdale"
+   }
+  ]
+ },
+ {
+  "role": "ai",
+  "who": "Studio",
+  "text": "Who are the customers, and who do you actually talk to day to day?"
+ },
+ {
+  "role": "client",
+  "who": "Marisol · owner",
+  "text": "Private owners, boats 28 to 80 feet. On the bigger ones there's a hired captain, and honestly the captain is who we deal with. The owner shows up twice a year and pays the bill.",
+  "captured": [
+   {
+    "kind": "thing",
+    "label": "Vessels",
+    "detail": "28-80 ft, private owners"
+   },
+   {
+    "kind": "role",
+    "label": "Customer captain",
+    "detail": "Real day-to-day contact on bigger boats"
+   }
+  ]
+ },
+ {
+  "role": "ai",
+  "who": "Studio",
+  "text": "How do you keep track of the work today?"
+ },
+ {
+  "role": "client",
+  "who": "Marisol · owner",
+  "text": "Whiteboard in the office and a Google Sheet. Luis types estimates in QuickBooks. Approvals are texts with the captains, \"ok go ahead\", and we screenshot them. Parts are in an Excel nobody trusts. Service reminders are in Luis's head and a paper calendar.",
+  "captured": [
+   {
+    "kind": "pain",
+    "label": "Work is scattered",
+    "detail": "Whiteboard, Sheet, QuickBooks, texts, Excel, paper calendar"
+   },
+   {
+    "kind": "integration",
+    "label": "QuickBooks",
+    "detail": "Estimates and invoices today"
+   }
+  ]
+ },
+ {
+  "role": "ai",
+  "who": "Studio",
+  "text": "Let's take one real job, start to finish. Is there a recent one that went badly?"
+ },
+ {
+  "role": "client",
+  "who": "Marisol · owner",
+  "text": "August. Second Wind, the Hatteras 64, Peter Lindqvist's boat, Capt. Rick Hale runs her. Crew went over for a service, found the port shaft seal leaking, Luis texted Rick, and they did it with a short haul. $3,800. Then Rick says he never approved that, he approved \"checking it\". We ate it. Lindqvist stayed, barely, but his buddy with the Bertram moved to another yard after he heard the story.",
+  "captured": [
+   {
+    "kind": "workflow",
+    "label": "Disputed August job",
+    "detail": "Service, found leak, text, done, disputed"
+   },
+   {
+    "kind": "pain",
+    "label": "Shaft-seal dispute",
+    "detail": "$3,800 written off and a customer lost, August"
+   }
+  ]
+ },
+ {
+  "role": "ai",
+  "who": "Studio",
+  "text": "Walk me through how that job should have gone. Where does a job start?"
+ },
+ {
+  "role": "client",
+  "who": "Luis · service",
+  "text": "Luis here, Marisol says I tell it better. It starts with a call or a text from the captain. I write an estimate, send it, he says yes, I put it on a crew and a date. Crew does it. If they're waiting on parts it sits. Then it's done, Gwen invoices, they pay, and if it's in the yard the boat goes back in the water.",
+  "captured": [
+   {
+    "kind": "workflow",
+    "label": "Work order lifecycle",
+    "detail": "Estimate to sent to approved to scheduled to in progress to parts to done to invoiced to paid to released"
+   },
+   {
+    "kind": "role",
+    "label": "Service manager",
+    "detail": "Estimates, crews, captains"
+   }
+  ]
+ },
+ {
+  "role": "ai",
+  "who": "Studio",
+  "text": "So: estimate → sent → approved → scheduled → in progress → waiting on parts → done → invoiced → paid → released, plus declined and cancelled. Who approves, and can any work start before they do?"
+ },
+ {
+  "role": "client",
+  "who": "Luis · service",
+  "text": "The captain or the owner, by text today. Nothing starts without it. Well, plan customers. If you're on a service plan we can do up to $500 without calling.",
+  "captured": [
+   {
+    "kind": "rule",
+    "label": "Approval by captain or owner",
+    "detail": "Today by text"
+   },
+   {
+    "kind": "rule",
+    "label": "Plan pre-auth $500",
+    "detail": "Luis's number"
+   }
+  ]
+ },
+ {
+  "role": "client",
+  "who": "Marisol · owner",
+  "text": "It's $750, Luis. The new plan contracts this year say $750. The old ones said 500, and everybody re-signed in January.",
+  "captured": [
+   {
+    "kind": "fix",
+    "label": "Pre-auth is $750",
+    "detail": "New 2026 plan contracts, all members re-signed"
+   }
+  ]
+ },
+ {
+  "role": "ai",
+  "who": "Studio",
+  "text": "$750 for every plan member, per job. Now back to August: the crew is in there for one job and finds another. What should happen?"
+ },
+ {
+  "role": "client",
+  "who": "Marisol · owner",
+  "text": "It goes on the work order as a proposed line, the captain sees it on his phone and says yes or no. Crew doesn't touch it until he says yes. No surprise bills, ever again.",
+  "captured": [
+   {
+    "kind": "rule",
+    "label": "Discovered work needs approval",
+    "detail": "Proposed line, captain approves first"
+   }
+  ]
+ },
+ {
+  "role": "ai",
+  "who": "Studio",
+  "text": "Even for a plan member, if the extra work is under $750?"
+ },
+ {
+  "role": "client",
+  "who": "Marisol · owner",
+  "text": "Hm. The $750 is for the job they asked for. Something new the crew finds, you ask. That's exactly what bit us.",
+  "captured": [
+   {
+    "kind": "rule",
+    "label": "Pre-auth never covers discovered work",
+    "detail": "Only the job that was asked for"
+   }
+  ]
+ },
+ {
+  "role": "client",
+  "who": "Luis · service",
+  "text": "We've got one right now. Second Wind again, believe it or not. Tito's there today doing the 100-hour service at the slip and the starboard seal is weeping. I put it in at $1,420, seven hours labor at $145 plus the seal kit, which costs us $300. Waiting on Rick.",
+  "captured": [
+   {
+    "kind": "thing",
+    "label": "Proposed line",
+    "detail": "$1,420 seal on Second Wind, waiting on Capt. Hale"
+   },
+   {
+    "kind": "rule",
+    "label": "Labor $145/hr",
+    "detail": "Shop rate"
+   }
+  ]
+ },
+ {
+  "role": "ai",
+  "who": "Studio",
+  "text": "Let me check the $1,420. 7 × $145 = $1,015 labor. Kit at cost plus 35%: $300 × 1.35 = $405. $1,015 + $405 = $1,420. Then 7% tax on the part only, $28.35, so Rick sees $1,448.35. Right?"
+ },
+ {
+  "role": "client",
+  "who": "Luis · service",
+  "text": "That's it. Except half the time I leave the tax off the text, and then the invoice doesn't match what he approved.",
+  "captured": [
+   {
+    "kind": "rule",
+    "label": "Parts at cost + 35%",
+    "detail": "$300 kit sells at $405"
+   },
+   {
+    "kind": "pain",
+    "label": "Approved amount and invoice don't match",
+    "detail": "Tax left off the text"
+   }
+  ]
+ },
+ {
+  "role": "ai",
+  "who": "Studio",
+  "text": "Tax on parts only, labor not taxed. Is that confirmed?"
+ },
+ {
+  "role": "client",
+  "who": "Marisol · owner",
+  "text": "Parts only, labor's not taxed. That's how we've always done it.",
+  "captured": [
+   {
+    "kind": "rule",
+    "label": "7% tax on parts only",
+    "detail": "Labor not taxed"
+   }
+  ]
+ },
+ {
+  "role": "client",
+  "who": "Gwen · parts",
+  "text": "Sorry, Gwen here, parts and office. I'm honestly not 100% on that. Some repair labor is taxable, it depends on the job. I'd ask our accountant.",
+  "captured": [
+   {
+    "kind": "rule",
+    "label": "Tax on labor to confirm",
+    "detail": "Gwen to ask the accountant"
+   },
+   {
+    "kind": "role",
+    "label": "Parts & office",
+    "detail": "Parts, invoices, collections"
+   }
+  ]
+ },
+ {
+  "role": "ai",
+  "who": "Studio",
+  "text": "I'll mark tax on labor \"to confirm with accountant\" and keep parts-only until then. Luis, is there a trip charge on Tito's visit?"
+ },
+ {
+  "role": "client",
+  "who": "Luis · service",
+  "text": "$95 trip charge, mobile jobs, per visit. He's already there for the service, so the seal doesn't get another one. If he has to come back another day, that's another $95.",
+  "captured": [
+   {
+    "kind": "rule",
+    "label": "$95 trip charge",
+    "detail": "Mobile jobs, once per visit"
+   },
+   {
+    "kind": "rule",
+    "label": "Discovered work on the same visit",
+    "detail": "No second trip charge"
+   }
+  ]
+ },
+ {
+  "role": "ai",
+  "who": "Studio",
+  "text": "Gwen, since you're here: parts. Same 35% on everything?"
+ },
+ {
+  "role": "client",
+  "who": "Gwen · parts",
+  "text": "Regular stock, 35. Special orders were 40 for a while, because of the freight and the hassle.",
+  "captured": [
+   {
+    "kind": "rule",
+    "label": "Special orders at 40%?",
+    "detail": "Gwen's number"
+   }
+  ]
+ },
+ {
+  "role": "client",
+  "who": "Marisol · owner",
+  "text": "No. 35 across the board, I changed that last year. If there's freight it goes on as its own line.",
+  "captured": [
+   {
+    "kind": "fix",
+    "label": "Markup is 35% everywhere",
+    "detail": "Special orders too; freight is its own line"
+   }
+  ]
+ },
+ {
+  "role": "ai",
+  "who": "Studio",
+  "text": "35% on everything, freight separate. Who gets to see cost?"
+ },
+ {
+  "role": "client",
+  "who": "Marisol · owner",
+  "text": "Me and Gwen. Luis works with the sell price, the system can do the 35 for him. Crews never see cost or price, they see the job. Captains see the price, never our cost.",
+  "captured": [
+   {
+    "kind": "role",
+    "label": "Owner",
+    "detail": "Everything, including margin"
+   },
+   {
+    "kind": "role",
+    "label": "Crew lead",
+    "detail": "Jobs only, no prices or costs"
+   },
+   {
+    "kind": "rule",
+    "label": "Captains see sell price only",
+    "detail": "Never cost"
+   }
+  ]
+ },
+ {
+  "role": "ai",
+  "who": "Studio",
+  "text": "Big special orders. Anything you collect up front?"
+ },
+ {
+  "role": "client",
+  "who": "Gwen · parts",
+  "text": "Over $1,000, half down before I order. I got stuck with a $2,400 windlass last year when the guy sold his boat.",
+  "captured": [
+   {
+    "kind": "rule",
+    "label": "Special orders over $1,000",
+    "detail": "50% deposit before ordering"
+   },
+   {
+    "kind": "pain",
+    "label": "Stuck with special-order parts",
+    "detail": "$2,400 windlass"
+   }
+  ]
+ },
+ {
+  "role": "ai",
+  "who": "Studio",
+  "text": "How does a part get used on a job today?"
+ },
+ {
+  "role": "client",
+  "who": "Gwen · parts",
+  "text": "Tito grabs it off the shelf and maybe writes it on the job sheet, maybe not. By Friday my count is wrong. We bought impellers twice last month because the Excel said zero and there were six in bin C-4. It should come out of stock the minute it goes on the job, and tell me when I'm under the reorder point. Tito adds it from his phone, part and quantity, no price.",
+  "captured": [
+   {
+    "kind": "pain",
+    "label": "Parts counts wrong",
+    "detail": "Double-ordered impellers, six sitting in C-4"
+   },
+   {
+    "kind": "rule",
+    "label": "Using a part takes it out of stock",
+    "detail": "Flag to Gwen below reorder point"
+   }
+  ]
+ },
+ {
+  "role": "ai",
+  "who": "Studio",
+  "text": "Crews. What does Tito see when he starts his day?"
+ },
+ {
+  "role": "client",
+  "who": "Luis · service",
+  "text": "Today? Nothing. He calls me at 7 and asks what's next, and so does Andre. Crew A is mechanical, Tito leads it. Crew B is hull and detail, that's Andre. Each one should see his own crew's jobs and nothing else: boat, marina and slip, what to do, the parts. No prices.",
+  "captured": [
+   {
+    "kind": "thing",
+    "label": "Crews",
+    "detail": "A Mechanical (Tito), B Hull & detail (Andre)"
+   },
+   {
+    "kind": "pain",
+    "label": "Crews call the office for what's next",
+    "detail": "Every morning"
+   },
+   {
+    "kind": "role",
+    "label": "Crew lead",
+    "detail": "Own crew's jobs only"
+   }
+  ]
+ },
+ {
+  "role": "ai",
+  "who": "Studio",
+  "text": "Service plans. How do the reminders work today?"
+ },
+ {
+  "role": "client",
+  "who": "Luis · service",
+  "text": "My head and the paper calendar. Engines every 100 hours or 12 months, whatever comes first. Plan boats get a wash every month and the bottom cleaned every quarter. And I forget. Salt Ledger's monthly wash is due this week and I only know because Dion texted me.",
+  "captured": [
+   {
+    "kind": "rule",
+    "label": "Engine service interval",
+    "detail": "100 hours or 12 months, first wins"
+   },
+   {
+    "kind": "rule",
+    "label": "Plan visits",
+    "detail": "Monthly wash, quarterly bottom clean"
+   },
+   {
+    "kind": "pain",
+    "label": "Plan services slip",
+    "detail": "Salt Ledger wash nearly missed"
+   }
+  ]
+ },
+ {
+  "role": "ai",
+  "who": "Studio",
+  "text": "How far ahead should the system open the next plan work order, so you can put it on a crew?"
+ },
+ {
+  "role": "client",
+  "who": "Luis · service",
+  "text": "Two weeks. 14 days. And Tito reads the engine hours every visit, that's the number to go by.",
+  "captured": [
+   {
+    "kind": "rule",
+    "label": "Open plan work orders 14 days ahead",
+    "detail": "Before due"
+   },
+   {
+    "kind": "thing",
+    "label": "Engine hours",
+    "detail": "Read by the crew every visit"
+   }
+  ]
+ },
+ {
+  "role": "ai",
+  "who": "Studio",
+  "text": "Now the yard. How do you price a haul and a bottom job?"
+ },
+ {
+  "role": "client",
+  "who": "Marisol · owner",
+  "text": "Per foot. Haul and block $24 a foot, bottom paint $38, wash and wax $14, monthly wash $4. The 100-hour engine service is $650 an engine, flat.",
+  "captured": [
+   {
+    "kind": "rule",
+    "label": "Service menu",
+    "detail": "Per foot of LOA, engine service flat per engine"
+   }
+  ]
+ },
+ {
+  "role": "ai",
+  "who": "Studio",
+  "text": "Mojito Hour is a 32-foot Whaler. Haul and block: 32 × $24 = $768. Bottom paint: 32 × $38 = $1,216. That's $1,984. Her balance says $2,960?"
+ },
+ {
+  "role": "client",
+  "who": "Marisol · owner",
+  "text": "Plus zincs and a raw-water pump Tito did while she was out. Yesenia approved those. $2,960, she hasn't paid, and she wants to launch Friday. She's not going in until she pays. Nothing leaves my yard owing money.",
+  "captured": [
+   {
+    "kind": "rule",
+    "label": "No release while owing",
+    "detail": "Boat stays on the stands"
+   }
+  ]
+ },
+ {
+  "role": "ai",
+  "who": "Studio",
+  "text": "Ever any exceptions?"
+ },
+ {
+  "role": "client",
+  "who": "Marisol · owner",
+  "text": "Only if I say so, and I want the reason written down. I chased $11,000 this year from two boats that left unpaid. Never again.",
+  "captured": [
+   {
+    "kind": "rule",
+    "label": "Owner override with reason",
+    "detail": "Only Marisol"
+   },
+   {
+    "kind": "pain",
+    "label": "Boats left unpaid",
+    "detail": "Two in 2026, $11,000 chased"
+   }
+  ]
+ },
+ {
+  "role": "ai",
+  "who": "Studio",
+  "text": "And storage while a boat sits waiting?"
+ },
+ {
+  "role": "client",
+  "who": "Marisol · owner",
+  "text": "Seven free days after the job's done, then $2.10 a foot per day till she's out.",
+  "captured": [
+   {
+    "kind": "rule",
+    "label": "Yard storage",
+    "detail": "7 free days, then $2.10/ft/day"
+   }
+  ]
+ },
+ {
+  "role": "ai",
+  "who": "Studio",
+  "text": "Her paint was done December 4, so she's free through the 11th. If she launches Friday the 18th, that's 7 days at 32 × $2.10 = $67.20 a day, so $470.40 more. Right?"
+ },
+ {
+  "role": "client",
+  "who": "Marisol · owner",
+  "text": "Right. And Gwen, we never actually bill that. That's money on the ground.",
+  "captured": [
+   {
+    "kind": "fix",
+    "label": "Storage $470.40 on Mojito Hour",
+    "detail": "Counted Dec 12-18"
+   },
+   {
+    "kind": "pain",
+    "label": "Storage not billed",
+    "detail": "Nobody tracks the days"
+   }
+  ]
+ },
+ {
+  "role": "ai",
+  "who": "Studio",
+  "text": "What if a boat comes back after a repair?"
+ },
+ {
+  "role": "client",
+  "who": "Marisol · owner",
+  "text": "Same boat, same system, inside 30 days, it's ours. No charge on the labor. And I want to know about it, every time.",
+  "captured": [
+   {
+    "kind": "rule",
+    "label": "Comeback within 30 days",
+    "detail": "Warranty, no-charge labor, owner told"
+   }
+  ]
+ },
+ {
+  "role": "ai",
+  "who": "Studio",
+  "text": "Anything you want that isn't decided yet?"
+ },
+ {
+  "role": "client",
+  "who": "Marisol · owner",
+  "text": "Hurricane season. When a storm's coming everybody wants hauled at once. I want plan members first. But I haven't worked out the rules, how many days out, who goes first among them.",
+  "captured": [
+   {
+    "kind": "rule",
+    "label": "Hurricane haul-out priority",
+    "detail": "Plan members first, rules not set"
+   }
+  ]
+ },
+ {
+  "role": "ai",
+  "who": "Studio",
+  "text": "I'll write that down as wanted, not decided. Gwen, QuickBooks: replace it or keep it?"
+ },
+ {
+  "role": "client",
+  "who": "Gwen · parts",
+  "text": "Keep it for the accounting, our accountant lives in it. Invoices can go over every night. That can come later.",
+  "captured": [
+   {
+    "kind": "integration",
+    "label": "QuickBooks",
+    "detail": "Keep for accounting; nightly invoice export, later"
+   }
+  ]
+ },
+ {
+  "role": "ai",
+  "who": "Studio",
+  "text": "What goes out the door on paper or a screen?"
+ },
+ {
+  "role": "client",
+  "who": "Luis · service",
+  "text": "The estimate to the captain, the approval request when we find something, the crew's job card, and Gwen's invoice.",
+  "captured": [
+   {
+    "kind": "document",
+    "label": "Estimate",
+    "detail": "To captain or owner"
+   },
+   {
+    "kind": "document",
+    "label": "Approval request",
+    "detail": "Discovered work"
+   },
+   {
+    "kind": "document",
+    "label": "Job card",
+    "detail": "Crew"
+   },
+   {
+    "kind": "document",
+    "label": "Invoice",
+    "detail": "After the job"
+   }
+  ]
+ },
+ {
+  "role": "ai",
+  "who": "Studio",
+  "text": "Monday morning, one screen. Marisol, what's on it?"
+ },
+ {
+  "role": "client",
+  "who": "Marisol · owner",
+  "text": "Who owes me and how much. Boats in the yard, what they owe, who wants to launch. Comebacks. Jobs waiting on a captain's yes. Margin by job if you can do it.",
+  "captured": [
+   {
+    "kind": "dashboard",
+    "label": "Owner Monday screen",
+    "detail": "Money owed, yard boats, launches, comebacks, approvals, margin"
+   }
+  ]
+ },
+ {
+  "role": "client",
+  "who": "Luis · service",
+  "text": "And mine: what each crew has this week, what's waiting on approval, which plan boats are coming due.",
+  "captured": [
+   {
+    "kind": "dashboard",
+    "label": "Service board",
+    "detail": "Crew week, approvals, plan boats due"
+   }
+  ]
+ },
+ {
+  "role": "ai",
+  "who": "Studio",
+  "text": "Recap: labor $145, $95 trip per visit, parts cost plus 35% everywhere, 7% tax on parts only until the accountant says otherwise. No work without approval; plan members pre-authorize $750, discovered work always asks. Special orders over $1,000 take 50% down. No launch owing money unless you override with a reason. 7 free storage days then $2.10 a foot. Comebacks inside 30 days are on you. Anything wrong?"
+ },
+ {
+  "role": "client",
+  "who": "Marisol · owner",
+  "text": "Close. Comebacks come to me, but Luis decides if it's really the same system. He knows the boats.",
+  "captured": [
+   {
+    "kind": "fix",
+    "label": "Luis confirms comebacks",
+    "detail": "Owner is still told"
+   }
+  ]
+ },
+ {
+  "role": "ai",
+  "who": "Studio",
+  "text": "Updated. You'll get the spec to review: 14 rules and 5 open questions, starting with tax on labor. Nothing gets built until you sign off."
+ }
+]

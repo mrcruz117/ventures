@@ -1,0 +1,101 @@
+{
+ "passed": 19,
+ "failed": 0,
+ "results": [
+  {
+   "name": "R1 R3 R7: 100-hour service at the slip, labor, parts at cost+35%, tax on parts only, $95 trip",
+   "ok": true,
+   "steps": 14
+  },
+  {
+   "name": "R3: per-foot menu prices from the boat length (32 ft bottom paint $1,216)",
+   "ok": true,
+   "steps": 9
+  },
+  {
+   "name": "R2: crews never see cost or price; captains never see cost",
+   "ok": true,
+   "steps": 16
+  },
+  {
+   "name": "R4: no work starts without the customer's approval",
+   "ok": true,
+   "steps": 14
+  },
+  {
+   "name": "R4: plan members are pre-approved up to $750, not above",
+   "ok": true,
+   "steps": 14
+  },
+  {
+   "name": "R5: discovered work waits for the captain's OK, then the crew goes ahead",
+   "ok": true,
+   "steps": 24
+  },
+  {
+   "name": "R5: declined added work never reaches the bill",
+   "ok": true,
+   "steps": 17
+  },
+  {
+   "name": "R6: special-order parts over $1,000 need 50% down before ordering",
+   "ok": true,
+   "steps": 15
+  },
+  {
+   "name": "R8: no launch while the boat owes money, unless the owner overrides",
+   "ok": true,
+   "steps": 18
+  },
+  {
+   "name": "R8: paid in full, boat can launch",
+   "ok": true,
+   "steps": 16
+  },
+  {
+   "name": "R9: plan visit opens 14 days before it is due, priced from the menu",
+   "ok": true,
+   "steps": 10
+  },
+  {
+   "name": "R9: 100-hour service comes due by engine hours before 12 months",
+   "ok": true,
+   "steps": 15
+  },
+  {
+   "name": "R10: yard storage after 7 free days at $2.10/ft/day",
+   "ok": true,
+   "steps": 15
+  },
+  {
+   "name": "R11: approved parts come out of stock and flag a reorder",
+   "ok": true,
+   "steps": 12
+  },
+  {
+   "name": "R12: comeback within 30 days, same system, is no-charge labor and the owner is told",
+   "ok": true,
+   "steps": 20
+  },
+  {
+   "name": "R14: one trip charge per visit, another for a return trip",
+   "ok": true,
+   "steps": 8
+  },
+  {
+   "name": "Captains only see their own boats",
+   "ok": true,
+   "steps": 10
+  },
+  {
+   "name": "Crews only see their own crew's open jobs",
+   "ok": true,
+   "steps": 11
+  },
+  {
+   "name": "Estimate document shows sell prices and the approval rule",
+   "ok": true,
+   "steps": 8
+  }
+ ]
+}

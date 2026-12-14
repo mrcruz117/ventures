@@ -1,0 +1,83 @@
+SKU,Description,Category,Vendor,Our Cost,List,UOM,Stock/NS,Notes
+BRG-6203-2RS,Ball Brg 6203 2RS 17x40x12,Bearings,Norland Bearing Co,$3.12,$6.45,EA,Y,
+BRG-6204-2RS,Ball Brg 6204 2RS 20x47x14,Bearings,Norland Bearing Co,3.88,7.95,EA,S,pack qty 10
+BRG-6205-2RS,Ball Brg 6205 2RS 25x52x15,Brg,Norland Bearing Co,$ 4.21,$8.75,EA,S,pack qty 10
+BRG-6206-2RS,Ball Brg 6206 2RS 30x62x16,Brg,Norland,5.6,11.40,EA,Stock,
+BRG-6305-ZZ,Ball Brg 6305 ZZ 25x62x17,Bearings,Norland Bearing Co,6.15,12.60,EA,Stock,
+BRG-6308-2RS-C3,Ball Brg 6308 2RS C3 40x90x23,Bearings,Norland Bearing Co,$ 14.80,29.5,EA,S,
+BRG-22215-EK-C3,Sph Roller Brg 22215 EK C3 tapered bore,Bearings,Norland Bearing Co,$ 148.00,$289.00,EA,S,StockMaster shows as BRG-22215-EK
+BRG-22218-EK-C3,Sph Roller Brg 22218 EK C3 tapered bore,Bearings,Norland Bearing Co,$ 212.50,415.00,EA,S,StockMaster shows as BRG-22218-EK
+BRG-6308-2RS-C3,BALL BRG 6308 2RS C3,Bearings,Norland Bearing Co,13.95,$27.90,EA,S,OLD PRICE?? use other row
+BRG-32210,Tapered Roller Brg 32210 cone+cup,Bearings,Norland Bearing Co,22.40,$44.95,EA,S,
+BRG-30206,Tapered Roller Brg 30206 cone+cup,Brg,Norland Bearing Co,$ 11.90,23.80,EA,Stock,
+BRG-UCP205-16,Pillow Block UCP205-16 1in bore,BEARINGS,Norland Bearing Co,$13.75,27.9,EA,Y,
+BRG-UCP207-20,Pillow Block UCP207-20 1-1/4in bore,BEARINGS,Norland Bearing Co,19.60,$39.50,EA,Stock,
+BRG-UCF206-18,4-Bolt Flange UCF206-18 1-1/8in,Brg,Norland,$ 17.20,34.8,EA,S,
+BRG-SAF-22520,Split Pillow Block SAF 22520 housing,Brg,Norland Bearing Co,$386.00,745.00,EA,N,NON STOCK - not returnable
+BRG-NU2212-ECP,Cyl Roller Brg NU2212 ECP,Brg,Norland Bearing Co,61.30,$119.00,EA,Stock,
+BRG-SS-6204-2RS,Stainless Ball Brg 6204 2RS food grade,BEARINGS,Norland Bearing Co,18.40,36.50,EA,S,
+BRG-SS-UCP205,Stainless Pillow Block UCP205 washdown,Bearings,Norland Bearing Co,$ 58.90,114,EA,Y,
+BRG-LINER-H315,Adapter Sleeve H315,BEARINGS,Norland Bearing Co,$21.75,42,EA,,
+BRG-GREASE-14OZ,Bearing grease EP2 14oz tube,Brg,Norland Bearing Co,$ 4.10,7.99,EA,S,
+BRG-SEAL-CR-1250,Oil seal CR 12.5x1.75x.375,Bearings,Calder Seal & Gasket,$2.35,5.10,EA,Y,
+PT-BELT-A42,V-Belt A42 classical,Power Trans,Ardent Drives,$ 7.85,15.20,EA,Y,
+PT-BELT-B55,V-Belt B55 classical,Power Transmission,Ardent Drives,$11.40,$22.10,EA,Stock,
+PT-BELT-B68,V-Belt B68 classical,Power Transmission,ARDENT,13.2,25.60,EA,Stock,
+PT-BELT-3VX500,Cogged Belt 3VX500,PT,Ardent Drives,$ 9.95,$19.80,EA,Stock,
+PT-BELT-5VX800,Cogged Belt 5VX800,Power Trans,Ardent Drives,21.3,$41.50,EA,Y,
+PT-SYNC-8M-1200-30,Sync Belt 8M 1200 30mm wide,Power Trans,Ardent Drives,38.60,$76.00,EA,Stock,
+PT-SHV-2B56-SK,Sheave 2B56 SK bushing,PT,Ardent Drives,46.20,92,EA,Stock,
+PT-SHV-3B70-SF,Sheave 3B70 SF bushing,PT,Ardent Drives,88.50,$172.00,EA,Y,
+PT-BUSH-SK-1-3/8,QD Bushing SK 1-3/8 bore,Power Transmission,Ardent Drives,$ 14.30,$28.40,EA,Stock,
+PT-BUSH-SF-1-7/16,QD Bushing SF 1-7/16 bore,Power Transmission,Ardent Drives,19.8,38.9,EA,Y,
+PT-CHN-40-10FT,Roller Chain #40 riveted 10ft,Power Trans,Ardent Drives,24.60,49,BOX,Y,
+PT-CHN-60-10FT,Roller Chain #60 riveted 10ft,Power Transmission,Ardent Drives,41.90,$82.50,BOX,Y,
+PT-CHN-80-10FT,Roller Chain #80 riveted 10ft,Power Trans,Ardent Drives,$72.40,141.00,BOX,S,
+PT-CL-40,Connecting Link #40,Power Transmission,ARDENT,$ 0.62,1.45,EA,S,
+PT-CL-60,Connecting Link #60,PT,Ardent Drives,1.10,$2.40,EA,Y,
+PT-SPR-40B18-1,Sprocket 40B18 1in bore,Power Transmission,Ardent Drives,$18.70,$36.90,EA,Y,
+PT-SPR-60BS24-1-7/16,Sprocket 60BS24 1-7/16 bore,PT,Ardent Drives,52.1,101,EA,Y,StockMaster: PT-SPR-60BS24
+PT-CPL-L100-ELEM,Jaw Coupling L100 spider NBR,PT,Ardent Drives,6.30,$12.90,EA,S,
+PT-CPL-L100-1,Jaw Coupling hub L100 1in,Power Transmission,Ardent Drives,$11.85,23.5,EA,Stock,
+PT-CPL-GRID-1050T,Grid Coupling 1050T complete,Power Transmission,Ardent Drives,318.00,$615.00,EA,N,
+PT-GBX-WR-60-1,Worm Gear Reducer 60:1 size 30,PT,Ardent Drives,$ 412.00,,EA,N,call Ardent for current list
+PT-GBX-WR-20-1,Worm Gear Reducer 20:1 size 26,Power Trans,Ardent Drives,$ 289.00,$560.00,EA,Non-stock,
+HYD-HOSE-R2-08,Hyd Hose 2-wire R2 1/2in,HYDRAULICS,Hydroflux Components,$ 2.85,$5.40,FT,Stock,10 day quote
+HYD-HOSE-R2-12,Hyd Hose 2-wire R2 3/4in,Hydraulics,Hydroflux Components,4.70,$8.95,FT,S,price volatile
+HYD-HOSE-R1-06,Hyd Hose 1-wire R1 3/8in,Hyd,Hydroflux Components,1.65,$3.20,FT,S,price volatile
+HYD-HOSE-R12-16,Hyd Hose 4-spiral R12 1in,Hydraulics,Hydroflux Components,11.2,$21.50,FT,S,
+HYD-FIT-08MJ-08,Crimp Fitting 1/2 hose x 1/2 male JIC,HYDRAULICS,Hydroflux Components,3.40,7.1,EA,S,10 day quote
+HYD-FIT-08FJX-08,Crimp Fitting 1/2 hose x 1/2 fem JIC swivel,Hydraulics,Hydroflux Components,$ 4.15,8.60,EA,S,price volatile
+HYD-FIT-12MP-12,Crimp Fitting 3/4 hose x 3/4 male NPT,HYDRAULICS,Hydroflux Components,5.90,12.2,EA,Y,10 day quote
+HYD-FIT-06MJ-06,Crimp Fitting 3/8 hose x 3/8 male JIC,Hydraulics,Hydroflux Components,$2.70,5.60,EA,Y,price volatile
+HYD-ADP-6400-08-08,Adapter male JIC x male NPT 1/2,HYDRAULICS,Hydroflux Components,2.10,$4.45,EA,S,10 day quote
+HYD-ADP-6801-12-12,Adapter male JIC x male ORB 3/4,Hydraulics,Hydroflux Components,3.60,7.4,EA,Stock,
+HYD-QD-08-SET,Quick Disconnect set 1/2 ISO-A,Hydraulics,Hydroflux Components,24.80,49.50,SET,,
+HYD-CYL-2X8-TR,Tie-Rod Cylinder 2in bore x 8 stroke,Hydraulics,Hydroflux Components,142.00,279.00,EA,Stock,
+HYD-CYL-3X24-WD,Welded Cylinder 3in bore x 24 stroke,Hydraulics,Hydroflux Components,$ 326.00,$635.00,EA,NS,
+HYD-PUMP-GR-11CC,Gear Pump 11cc SAE A 2-bolt,Hydraulics,Hydroflux Components,$188.00,365,EA,N,price volatile
+HYD-FLT-RET-10M,Return Filter element 10 micron,Hydraulics,Hydroflux Components,$ 19.40,38.50,EA,Stock,price volatile
+HYD-OIL-AW46-5G,Hydraulic Oil AW46 5 gal pail,Hydraulics,Hydroflux Components,48.00,$84.00,PAIL,Y,10 day quote
+HYD-SEAL-KIT-2TR,Seal Kit for 2in tie-rod cyl,HYDRAULICS,Calder Seal & Gasket,$ 16.20,33.00,EA,S,
+HYD-ASSY-CUSTOM,Hose assembly - custom (in-house crimp),Hyd,In-house,N/A,N/A,EA,NS,price per build sheet - see Tess
+FST-HCS-G5-38-16x1,Hex Cap Screw G5 3/8-16 x 1 ZP,Fasteners,Bolt and Thread,9.80,13.50,BX100,Y,
+FST-HCS-G5-12-13x2,Hex Cap Screw G5 1/2-13 x 2 ZP,Fasteners,Bolt & Thread Supply,28.40,38.9,BX50,S,
+FST-HCS-G8-12-13x3,Hex Cap Screw G8 1/2-13 x 3 YZ,Fasteners,Bolt & Thread Supply,$41.60,57.2,BX25,Y,steel surcharge +4% Oct - list not updated
+FST-HCS-G8-58-11x4,Hex Cap Screw G8 5/8-11 x 4 YZ,Fasteners,Bolt & Thread Supply,$ 52.30,$71.80,BX25,Stock,steel surcharge +4% Oct - list not updated
+FST-NUT-G5-38-16,Hex Nut G5 3/8-16 ZP,Fasteners,Bolt & Thread Supply,4.9,6.70,BX100,Y,
+FST-NUT-G8-12-13,Hex Nut G8 1/2-13 YZ,Fasteners,Bolt and Thread,11.20,$15.40,BX100,Y,
+FST-NYL-38-16,Nylon Insert Lock Nut 3/8-16 ZP,Fasteners,Bolt & Thread Supply,$7.60,10.40,BX100,Stock,
+FST-FW-38-SAE,Flat Washer SAE 3/8 ZP,Fasteners,Bolt & Thread Supply,2.95,$4.10,BX100,Stock,
+FST-LW-38,Split Lock Washer 3/8 ZP,Fasteners,Bolt & Thread Supply,2.40,3.3,BX100,Y,
+FST-SHCS-M8x25,Socket Head Cap Screw M8x1.25x25 blk,FASTENERS,Bolt & Thread Supply,12.70,17.6,BX100,Y,
+FST-SHCS-M10x40,Socket Head Cap Screw M10x1.5x40 blk,Fasteners,Bolt and Thread,19.90,$27.40,BX50,S,
+FST-SS-HCS-38x1,SS 18-8 Hex Cap Screw 3/8-16 x 1,Fasteners,Bolt & Thread Supply,21.40,$29.80,BX100,Y,
+FST-SS-NUT-38,SS 18-8 Hex Nut 3/8-16,Fasteners,Bolt & Thread Supply,9.1,$12.60,BX100,S,
+FST-ANCH-WDG-12x4,Wedge Anchor 1/2 x 4-1/4 ZP,Fasteners,Bolt & Thread Supply,36.50,$50.20,BX25,S,
+FST-TR-12-13x36,Threaded Rod 1/2-13 x 36 ZP,Fasteners,Bolt & Thread Supply,$3.10,4.35,EA,Stock,
+FST-SET-KIT-SAE,Setscrew assortment SAE 240pc,FASTENERS,Bolt and Thread,18.8,$32.00,KIT,Y,
+FST-KEY-14x12,Keystock 1/4 x 12in C1018,Fasteners,Bolt & Thread Supply,$1.20,2.95,EA,S,
+FST-KEY-38x12,Keystock 3/8 x 12in C1018,Fasteners,Bolt & Thread Supply,2.05,4.60,EA,S,
+FST-ROLLPIN-ASST,Roll pin assortment 315pc,Fasteners,Bolt & Thread Supply,$14.60,26.00,KIT,Stock,
+PT-BELT-B55,V Belt B55,PT,Ardent Drives,$11.40,22.1,EA,S,dup - Fulton added
+6205 2RS,bearing 6205 sealed,,,4.21,,EA,,

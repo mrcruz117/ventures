@@ -1,0 +1,123 @@
+{
+ "stats": {
+  "cases": 66528,
+  "designs": 61830,
+  "refusals": 4698,
+  "throws": 0,
+  "casesWithViolations": 0,
+  "violationsByCode": {},
+  "warningsByCode": {},
+  "refusalReasons": {
+   "At 18\" high there is no room for a beam under the joists, and a deck this deep needs one. Try 24\" or higher, or a depth of 12' or less.": 4680,
+   "At 24\" high there is no room for a beam under the joists, and a deck this deep needs one. Try 24\" or higher, or a depth of 12' or less.": 18
+  },
+  "throwMsgs": {},
+  "seconds": 212.488
+ },
+ "worst": {},
+ "violationExamples": {},
+ "warningExamples": {},
+ "throwExamples": [],
+ "outOfTable": [
+  {
+   "label": "snow 71 psf",
+   "inp": {
+    "snow": 71
+   },
+   "result": "refused: Ground snow load over 70 psf is outside the prescriptive deck tables. This deck needs an engineer.",
+   "pass": true
+  },
+  {
+   "label": "snow 80 psf",
+   "inp": {
+    "snow": 80
+   },
+   "result": "refused: Ground snow load over 70 psf is outside the prescriptive deck tables. This deck needs an engineer.",
+   "pass": true
+  },
+  {
+   "label": "snow 100 psf",
+   "inp": {
+    "snow": 100
+   },
+   "result": "refused: Ground snow load over 70 psf is outside the prescriptive deck tables. This deck needs an engineer.",
+   "pass": true
+  },
+  {
+   "label": "snow 150 psf",
+   "inp": {
+    "snow": 150
+   },
+   "result": "refused: Ground snow load over 70 psf is outside the prescriptive deck tables. This deck needs an engineer.",
+   "pass": true
+  },
+  {
+   "label": "soil 2500 psf (uses 2000 column, conservative)",
+   "inp": {
+    "soil": 2500
+   },
+   "result": "design",
+   "pass": true
+  },
+  {
+   "label": "soil 1000 psf (below table)",
+   "inp": {
+    "soil": 1000
+   },
+   "result": "refused: Soil bearing under 1,500 psf is outside the prescriptive footing tables. This site needs a soils report and an engineer.",
+   "pass": true
+  },
+  {
+   "label": "deck 40x32 ft at 144 in, redwood, 70 psf (legit: many posts)",
+   "inp": {
+    "width": 40,
+    "depth": 32,
+    "height": 144,
+    "species": "redwood_westernCedars_ponderosaPine_redPine",
+    "snow": 70
+   },
+   "result": "design",
+   "pass": true
+  },
+  {
+   "label": "height 200 in (posts beyond 14 ft)",
+   "inp": {
+    "height": 200
+   },
+   "result": "refused: No prescriptive design fits this size, height and load. Try a lower deck, a lighter load or southern pine.",
+   "pass": true
+  },
+  {
+   "label": "height 240 in",
+   "inp": {
+    "height": 240
+   },
+   "result": "refused: No prescriptive design fits this size, height and load. Try a lower deck, a lighter load or southern pine.",
+   "pass": true
+  },
+  {
+   "label": "depth 60 ft",
+   "inp": {
+    "depth": 60
+   },
+   "result": "refused: No prescriptive design fits this size, height and load. Try a lower deck, a lighter load or southern pine.",
+   "pass": true
+  },
+  {
+   "label": "width 60 ft (legit: many posts)",
+   "inp": {
+    "width": 60
+   },
+   "result": "design",
+   "pass": true
+  },
+  {
+   "label": "height 12 in (framing deeper than height)",
+   "inp": {
+    "height": 12
+   },
+   "result": "refused: At 12\" high there is no room for a beam under the joists, and a deck this deep needs one. Try 24\" or higher, or a depth of 12' or less.",
+   "pass": true
+  }
+ ]
+}

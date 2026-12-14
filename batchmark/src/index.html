@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Batchmark labels</title>
+<meta name="claude:search" content="Batchmark is a tool that turns a handmade soap or skincare recipe into an FDA-compliant product label, one question per screen. You pick the product, its claims, recipe, container and business details, and it sorts ingredients by the federal rules, sizes the net weight, flags drug claims and required warnings, and draws the front and back label. It looks like a deep green app with a white printed label.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1714);--ink:light-dark(#14201b,#eef3f0);--mut:light-dark(#56645e,#a7b5af);--g:#1f4d3f;--g2:light-dark(#e7f0ec,#18261f);--co:#ff6b4a;--line:light-dark(#d6e0db,#2b3a33);--ok:light-dark(#11734a,#5fd39d);--warn:light-dark(#985a00,#ffb547);--bad:light-dark(#c0331b,#ff8a70)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column}
+h1,h2{font-family:Outfit,Inter,sans-serif;line-height:1.08;margin:0}
+.top{background:var(--g);color:#fff;padding:14px max(16px,4vw) 18px}
+.bar{display:flex;align-items:center;gap:10px;font:700 19px Outfit,sans-serif;max-width:760px;margin:0 auto}
+.bar small{margin-left:auto;font:500 14px Inter,sans-serif;opacity:.8}
+.prog{display:flex;gap:5px;max-width:760px;margin:14px auto 0}
+.prog i{flex:1;height:5px;border-radius:3px;background:#ffffff38}
+.prog i.on{background:#fff}
+main{flex:1;padding:22px max(16px,4vw) 120px}
+.in{max-width:760px;margin:0 auto}
+.q{font-size:clamp(28px,6vw,40px);font-weight:700;margin-bottom:8px}
+.sub{color:var(--mut);margin:0 0 18px;max-width:56ch}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.card{border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:14px;padding:14px;text-align:left;font:600 17px Outfit,sans-serif;cursor:pointer;min-height:92px;display:flex;flex-direction:column;justify-content:space-between;gap:8px}
+.card span{font:400 14px Inter,sans-serif;color:var(--mut)}
+.card[aria-pressed=true]{border-color:var(--g);background:var(--g2);box-shadow:inset 0 0 0 1px var(--g)}
+:root[data-theme=dark] .card[aria-pressed=true]{border-color:#5fd39d}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:22px;padding:0 16px;font:500 15px Inter,sans-serif;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+label{display:block;font-size:14px;color:var(--mut);margin:14px 0 5px}
+input,select{width:100%;font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;min-height:46px}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--co);outline-offset:2px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.ing{display:grid;grid-template-columns:minmax(0,1fr) 84px 40px;gap:8px;align-items:center;margin-bottom:8px}
+.ing input[type=number]{text-align:right}
+.del{width:40px;height:44px;border:0;background:none;color:var(--mut);font-size:22px;cursor:pointer;border-radius:8px}
+.tot{display:flex;justify-content:space-between;font-weight:600;padding:8px 2px;border-top:1px solid var(--line);margin-top:4px}
+.add{min-height:44px;border:1.5px dashed var(--line);background:none;color:var(--ink);border-radius:10px;width:100%;font:600 15px Inter,sans-serif;cursor:pointer;margin-top:6px}
+.flag{border-radius:12px;padding:12px 14px;margin-top:14px;font-size:15px;border:1.5px solid}
+.flag b{display:block;font-family:Outfit,sans-serif;font-size:17px}
+.flag.bad{border-color:var(--bad);color:var(--ink)}.flag.bad b{color:var(--bad)}
+.flag.warn{border-color:var(--warn)}.flag.warn b{color:var(--warn)}
+.flag.ok{border-color:var(--ok)}.flag.ok b{color:var(--ok)}
+.nav{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:12px max(16px,4vw) max(12px,env(safe-area-inset-bottom))}
+.nav .in{display:flex;gap:10px}
+.btn{min-height:50px;border-radius:12px;font:600 17px Outfit,sans-serif;cursor:pointer;padding:0 20px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+.btn.go{flex:1;background:var(--co);border-color:var(--co);color:#1a0d08}
+.peek{margin-top:26px;padding-top:16px;border-top:1px solid var(--line)}
+.peek h2{font-size:15px;color:var(--mut);font-weight:500;font-family:Inter,sans-serif;margin-bottom:10px}
+/* label: printed object, white in both themes */
+.labels{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:520px){.labels{grid-template-columns:minmax(0,1fr)}}
+.lab{background:#fff;color:#1b1b1b;border-radius:6px;box-shadow:0 1px 0 #0002,0 10px 30px #0000002a;padding:16px;font-size:13px;line-height:1.4;position:relative;display:flex;flex-direction:column}
+.lab .tag{position:absolute;top:-10px;left:12px;background:var(--g);color:#fff;font:600 12px Inter,sans-serif;padding:2px 8px;border-radius:10px}
+.front{aspect-ratio:var(--ar,1);min-height:220px;width:min(100%,calc(300px * var(--ar,1)));justify-self:center;text-align:center;justify-content:space-between;background:#f6efe4}
+.brand{font:15px 'DM Serif Display',Georgia,serif;letter-spacing:.02em;color:#1f4d3f}
+.pname{font:30px/1.05 'DM Serif Display',Georgia,serif;margin:8px 0 4px}
+.ident{font:600 13px Inter,sans-serif}
+.net{border-top:1px dashed #c9b9a0;padding-top:8px;font-weight:600;position:relative}
+.net small{display:block;font-weight:400;color:#7a6c58;font-size:12px}
+.back p{margin:0 0 8px}
+.back b{font-weight:700}
+.caution{border:1.5px solid #1b1b1b;padding:6px 8px;border-radius:4px}
+.checks{margin-top:22px}
+.ck{display:grid;grid-template-columns:18px minmax(0,1fr);gap:10px;padding:11px 0;border-top:1px solid var(--line)}
+.dot{width:12px;height:12px;border-radius:50%;margin-top:6px}
+.ck.ok .dot{background:var(--ok)}.ck.warn .dot{background:var(--warn)}.ck.bad .dot{background:var(--bad)}
+.ck b{display:block}.ck p{margin:2px 0 0;font-size:15px;color:var(--mut)}
+.fix{margin-top:8px;min-height:40px;border-radius:10px;border:1.5px solid var(--bad);background:none;color:var(--bad);font:600 15px Inter,sans-serif;padding:0 14px;cursor:pointer}
+.verdict{font:700 22px Outfit,sans-serif;margin:22px 0 4px}
+.pay{background:var(--g);color:#fff;border-radius:16px;padding:20px;margin-top:22px}
+.pay h2{font-size:26px;margin-bottom:6px}
+.pay ul{padding-left:18px;margin:8px 0 16px}
+.pay .btn{width:100%;background:var(--co);border-color:var(--co);color:#1a0d08}
+.small{font-size:13px;color:var(--mut)}
+dialog{border:0;border-radius:16px;padding:22px;max-width:340px;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:#0009}
+@media(prefers-reduced-motion:no-preference){main .in{animation:f .25s ease-out}@keyframes f{from{opacity:0;transform:translateY(8px)}}}
+</style>
+</head>
+<body>
+<div class="top"><div class="bar"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect x="3" y="6" width="20" height="16" rx="3" fill="none" stroke="#fff" stroke-width="2.2"/><path d="M8 6V3h10v3M8 13h10M8 17h6" stroke="#fff" stroke-width="2.2" fill="none"/></svg>Batchmark<small id="stepn">Step 1 of 6</small></div><div class="prog" id="prog"></div></div>
+<main><div class="in" id="view"></div></main>
+<div class="nav"><div class="in"><button class="btn" id="back" type="button">Back</button><button class="btn go" id="next" type="button">Next</button></div></div>
+<dialog id="dlg"><h2>Checkout opens soon</h2><p>Card payments aren't open yet. Your answers stay saved on this device, so your label will be here when they are.</p><button class="btn go" id="dlgx" type="button" style="width:100%">Close</button></dialog>
+
+<script src="main.js"></script>
+</body>
+</html>

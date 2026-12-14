@@ -1,0 +1,12 @@
+[
+ {"id":"intro","text":"This is Studio, an AI-powered software contractor. We build and run custom software for local businesses, in days, not months."},
+ {"id":"who","text":"Who pays? Owner-run businesses in Miami that have outgrown spreadsheets. Clinics, distributors, law firms. A setup fee, then a monthly retainer for upkeep and changes."},
+ {"id":"talk","text":"It starts with an intake call. We sit down with the owner and their team, and our tool captures each rule as they talk. Even corrections, like sixty days becoming ninety."},
+ {"id":"blueprint","text":"We turn that into a build plan the owner can read. The patient journey, the numbers that run the business, and who can see what. The owner approves it."},
+ {"id":"build","text":"Then our agent team builds it. Data, workflows, rules, letters, their old spreadsheets, and the tests."},
+ {"id":"app","text":"It goes live. The owner's Monday screen shows targets, and work queues instead of reports."},
+ {"id":"patient","text":"Open a Medicare patient. A progress note is due every tenth visit, so booking visit ten is locked. Switch to the assistant, and the note is locked too. Only a physical therapist can write it."},
+ {"id":"sign","text":"Back as the owner, sign the note, and visit ten unlocks."},
+ {"id":"change","text":"When they need a change, they just ask. Our team updates the plan, builds it, and tests it. The client sees a preview, and approves it. Undo is one tap."},
+ {"id":"end","text":"We own the client. Agents do the building. Next: build it for real. Three systems, in one week."}
+]

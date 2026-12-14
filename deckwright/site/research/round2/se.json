@@ -1,0 +1,891 @@
+[
+ {
+  "slug": "south-fulton-ga",
+  "name": "South Fulton",
+  "state": "GA",
+  "stateName": "Georgia",
+  "region": "Metro Atlanta",
+  "code": "2018 IRC, chapter R507",
+  "permit": {
+   "need": "yes",
+   "text": "Yes for new and replacement decks and some repairs. Ask the permit office about repairs.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 12,
+   "src": "h",
+   "text": "Piers dug at least 12 in. into undisturbed soil, bearing on firm soil."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the handout."
+  },
+  "guard": {
+   "in": 36,
+   "src": "irc"
+  },
+  "fit": "ready",
+  "fitText": "Yes. South Fulton asks for a site plan approved by Planning and builds to IRC chapter R507, the deck tables the set is drawn to. Sheet A0 is the site plan.",
+  "asks": [
+   [
+    "Site plan, approved by the Planning Department",
+    "set",
+    "A0"
+   ],
+   [
+    "Proof of ownership, lease or owner's notarized authorization",
+    "you",
+    "Your records"
+   ],
+   [
+    "Contractor's state license",
+    "you",
+    "If using a builder"
+   ]
+  ],
+  "notes": [
+   "Piers may not rest on fill unless designed by a Georgia registered engineer."
+  ],
+  "apply": {
+   "t": "South Fulton deck permit sheet",
+   "url": "https://www.cityofsouthfultonga.gov/DocumentCenter/View/2831/Deck-Permit-Process"
+  },
+  "sources": {
+   "h": [
+    "City of South Fulton Deck Construction and Inspections",
+    "https://www.cityofsouthfultonga.gov/DocumentCenter/View/2831/Deck-Permit-Process"
+   ]
+  }
+ },
+ {
+  "slug": "west-point-ga",
+  "name": "West Point",
+  "state": "GA",
+  "stateName": "Georgia",
+  "region": "West Georgia",
+  "code": "International Residential Code, Section 507",
+  "permit": {
+   "need": "yes",
+   "text": "Yes for new and replacement decks and some repairs. Ask the permit office about repairs.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 12,
+   "src": "h",
+   "text": "Piers dug at least 12 in. into undisturbed soil, bearing on firm soil."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the handout."
+  },
+  "guard": {
+   "in": 36,
+   "src": "irc"
+  },
+  "fit": "ready",
+  "fitText": "Yes. West Point asks for a site plan approved by Planning and builds to IRC Section 507, the deck tables the set is drawn to. Sheet A0 is the site plan.",
+  "asks": [
+   [
+    "Site plan, approved by the Planning Department",
+    "set",
+    "A0"
+   ],
+   [
+    "Proof of ownership, lease or owner's notarized authorization",
+    "you",
+    "Your records"
+   ],
+   [
+    "Contractor's state license",
+    "you",
+    "If using a builder"
+   ]
+  ],
+  "notes": [
+   "Piers may not rest on fill unless designed by a Georgia registered engineer."
+  ],
+  "apply": {
+   "t": "West Point deck permit sheet",
+   "url": "https://cityofwestpointga.com/wp-content/uploads/West-Point-Deck-Permit-Process.pdf"
+  },
+  "sources": {
+   "h": [
+    "City of West Point Deck Construction and Inspections",
+    "https://cityofwestpointga.com/wp-content/uploads/West-Point-Deck-Permit-Process.pdf"
+   ]
+  }
+ },
+ {
+  "slug": "newnan-ga",
+  "name": "Newnan",
+  "state": "GA",
+  "stateName": "Georgia",
+  "region": "Metro Atlanta",
+  "code": "Construction codes adopted by the State of Georgia DCA",
+  "permit": {
+   "need": "unknown",
+   "text": "The application doesn't say which decks are exempt. Ask the building department.",
+   "src": "h"
+  },
+  "frost": {
+   "in": null,
+   "src": null,
+   "text": "Not published in the application. It asks you to show footing depth."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the handout."
+  },
+  "guard": {
+   "in": 36,
+   "src": "irc"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Newnan's checklist asks for deck size and height, beam, joist, ledger, post and footing sizes, decking, guard and picket spacing, and stairs. The set draws each item.",
+  "asks": [
+   [
+    "Site plan signed by Planning and Zoning",
+    "set",
+    "A0, plus their signature"
+   ],
+   [
+    "Deck size and height from grade",
+    "set",
+    "A1, A2"
+   ],
+   [
+    "Beam, joist and post sizes and spacing",
+    "set",
+    "S1"
+   ],
+   [
+    "Footing size, depth and connection",
+    "set",
+    "S2, S3"
+   ],
+   [
+    "Ledger size with flashing and through bolts",
+    "set",
+    "D1"
+   ],
+   [
+    "Joist hangers",
+    "set",
+    "D2"
+   ],
+   [
+    "Guard posts, pickets and guard height",
+    "set",
+    "D1"
+   ],
+   [
+    "Stair location and pad",
+    "set",
+    "A1, D1"
+   ]
+  ],
+  "notes": [
+   "Georgia's state prescriptive deck details say footings should be at least 12 in. below grade."
+  ],
+  "apply": {
+   "t": "Newnan deck permit application",
+   "url": "https://newnanga.gov/DocumentCenter/View/578/Deck-Permit-Application-PDF"
+  },
+  "sources": {
+   "h": [
+    "City of Newnan Deck Permit Application",
+    "https://newnanga.gov/DocumentCenter/View/578/Deck-Permit-Application-PDF"
+   ],
+   "ga": [
+    "Georgia Amendments, Prescriptive Deck Details (Georgia DCA)",
+    "https://dca.georgia.gov/document/publications/2014ircprescriptivedeckspdf/download"
+   ]
+  }
+ },
+ {
+  "slug": "douglas-ga",
+  "name": "Douglas",
+  "state": "GA",
+  "stateName": "Georgia",
+  "region": "South Georgia",
+  "code": "Not stated in the application",
+  "permit": {
+   "need": "unknown",
+   "text": "The application doesn't say which decks are exempt. Ask the building division.",
+   "src": "h"
+  },
+  "frost": {
+   "in": null,
+   "src": null,
+   "text": "Not published in the application. It asks you to show footing depth."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the handout."
+  },
+  "guard": {
+   "in": 36,
+   "src": "irc"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Douglas's checklist asks for deck size and height, beam, joist, ledger, post and footing sizes, decking, guard and picket spacing, and stairs. The set draws each item.",
+  "asks": [
+   [
+    "Site plan signed by Planning and Zoning, with house location plat",
+    "set",
+    "A0, plus their signature"
+   ],
+   [
+    "Deck size and height from grade",
+    "set",
+    "A1, A2"
+   ],
+   [
+    "Beam, joist and post sizes and spacing",
+    "set",
+    "S1"
+   ],
+   [
+    "Footing size, depth and connection",
+    "set",
+    "S2, S3"
+   ],
+   [
+    "Ledger size with flashing",
+    "set",
+    "D1"
+   ],
+   [
+    "Guard posts, pickets and guard height",
+    "set",
+    "D1"
+   ],
+   [
+    "Stair location and pad",
+    "set",
+    "A1, D1"
+   ]
+  ],
+  "notes": [
+   "Georgia's state prescriptive deck details say footings should be at least 12 in. below grade."
+  ],
+  "apply": {
+   "t": "Douglas deck permit application",
+   "url": "https://cityofdouglasga.gov/DocumentCenter/View/12242/APPLICATION---Deck-Permit-07-03-2025"
+  },
+  "sources": {
+   "h": [
+    "City of Douglas Application - Deck Permit",
+    "https://cityofdouglasga.gov/DocumentCenter/View/12242/APPLICATION---Deck-Permit-07-03-2025"
+   ],
+   "ga": [
+    "Georgia Amendments, Prescriptive Deck Details (Georgia DCA)",
+    "https://dca.georgia.gov/document/publications/2014ircprescriptivedeckspdf/download"
+   ]
+  }
+ },
+ {
+  "slug": "gwinnett-county-ga",
+  "name": "Gwinnett County",
+  "state": "GA",
+  "stateName": "Georgia",
+  "region": "Metro Atlanta",
+  "code": "Not stated in the handout",
+  "permit": {
+   "need": "yes",
+   "text": "Yes for a deck added to a one- or two-family home.",
+   "src": "h"
+  },
+  "frost": {
+   "in": null,
+   "src": null,
+   "text": "Not published in the handout."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the handout."
+  },
+  "guard": {
+   "in": 36,
+   "src": "irc"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Gwinnett asks for a Deck Addition Location Plan drawn to scale with lot lines, the house, driveway, easements and the deck. Sheet A0 is that plan.",
+  "asks": [
+   [
+    "Deck Addition Location Plan to scale (1 in. = 10 ft or 20 ft)",
+    "set",
+    "A0"
+   ],
+   [
+    "Environmental Health approval if on septic",
+    "you",
+    "Gwinnett Environmental Health"
+   ],
+   [
+    "Permit application and erosion control affidavit",
+    "you",
+    "County forms"
+   ]
+  ],
+  "notes": [
+   "The location plan is reviewed by Development Review and Stormwater before the permit. Georgia's state prescriptive deck details say footings should be at least 12 in. below grade."
+  ],
+  "apply": {
+   "t": "Gwinnett County deck permit requirements",
+   "url": "https://www.gwinnettcounty.com/static/departments/planning/pdf/BNS-09_deck_additions_building_permit_requirements.pdf"
+  },
+  "sources": {
+   "h": [
+    "Gwinnett County Deck Additions to a Home - Building Permit Requirements",
+    "https://www.gwinnettcounty.com/static/departments/planning/pdf/BNS-09_deck_additions_building_permit_requirements.pdf"
+   ],
+   "ga": [
+    "Georgia Amendments, Prescriptive Deck Details (Georgia DCA)",
+    "https://dca.georgia.gov/document/publications/2014ircprescriptivedeckspdf/download"
+   ]
+  }
+ },
+ {
+  "slug": "peachtree-corners-ga",
+  "name": "Peachtree Corners",
+  "state": "GA",
+  "stateName": "Georgia",
+  "region": "Metro Atlanta",
+  "code": "Not stated in the guide",
+  "permit": {
+   "need": "yes",
+   "text": "Yes. The guide says permits are required by city ordinance and lists no exemptions.",
+   "src": "h"
+  },
+  "frost": {
+   "in": null,
+   "src": null,
+   "text": "Not published in the guide."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the handout."
+  },
+  "guard": {
+   "in": 36,
+   "src": "irc"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Peachtree Corners asks for a site plan and a deck plan with a cross section showing footing and column sizes, attachment details and spans. The set has each.",
+  "asks": [
+   [
+    "Site plan with setbacks, easements and distances to lot lines",
+    "set",
+    "A0"
+   ],
+   [
+    "Cross section: footing and column dimensions",
+    "set",
+    "S3"
+   ],
+   [
+    "Attachment details",
+    "set",
+    "D1"
+   ],
+   [
+    "Joist, beam and decking spans",
+    "set",
+    "S1"
+   ],
+   [
+    "Survey from a registered surveyor, in protected areas",
+    "you",
+    "From a surveyor"
+   ],
+   [
+    "Health department approval if on septic",
+    "you",
+    "County health"
+   ]
+  ],
+  "notes": [
+   "An as-built survey is needed if the deck is within 12 in. of a minimum setback. Georgia's state prescriptive deck details say footings should be at least 12 in. below grade."
+  ],
+  "apply": {
+   "t": "Peachtree Corners deck guide",
+   "url": "https://peachtreecornersga.gov/DocumentCenter/View/191/Decks-Building-Guide-PDF"
+  },
+  "sources": {
+   "h": [
+    "City of Peachtree Corners Uncovered Decks and Porches guide",
+    "https://peachtreecornersga.gov/DocumentCenter/View/191/Decks-Building-Guide-PDF"
+   ],
+   "ga": [
+    "Georgia Amendments, Prescriptive Deck Details (Georgia DCA)",
+    "https://dca.georgia.gov/document/publications/2014ircprescriptivedeckspdf/download"
+   ]
+  }
+ },
+ {
+  "slug": "forest-acres-sc",
+  "name": "Forest Acres",
+  "state": "SC",
+  "stateName": "South Carolina",
+  "region": "Columbia area",
+  "code": "South Carolina Residential Building Code, Section 507",
+  "permit": {
+   "need": "unknown",
+   "text": "The guide covers decks that need a permit but doesn't say which ones. Ask the building division.",
+   "src": "h"
+  },
+  "frost": {
+   "in": null,
+   "src": null,
+   "text": "Not published in the guide."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the handout."
+  },
+  "guard": {
+   "in": 36,
+   "src": "irc"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Forest Acres takes prescriptive plans under Section 507: a site plan and structural plans at 1/4 in. = 1 ft with elevations, foundation plan, framing, guard and connection details. The set covers each.",
+  "asks": [
+   [
+    "Site plan with north arrow, lot lines, distances and grades",
+    "set",
+    "A0"
+   ],
+   [
+    "Deck elevations",
+    "set",
+    "A2"
+   ],
+   [
+    "Foundation plan: footing and post size and location",
+    "set",
+    "S2"
+   ],
+   [
+    "Framing: lumber size, spacing and span",
+    "set",
+    "S1"
+   ],
+   [
+    "Guard detail and attachment",
+    "set",
+    "D1"
+   ],
+   [
+    "Connections to the house",
+    "set",
+    "D1"
+   ],
+   [
+    "Building permit and plan review application forms",
+    "you",
+    "City forms"
+   ]
+  ],
+  "notes": [
+   "Plans go in two copies."
+  ],
+  "apply": {
+   "t": "Forest Acres deck submittal guide",
+   "url": "https://www.forestacres.net/sites/default/files/uploads/fa-deck-submittal-guide.pdf"
+  },
+  "sources": {
+   "h": [
+    "City of Forest Acres Deck Submittal Guide",
+    "https://www.forestacres.net/sites/default/files/uploads/fa-deck-submittal-guide.pdf"
+   ]
+  }
+ },
+ {
+  "slug": "goose-creek-sc",
+  "name": "Goose Creek",
+  "state": "SC",
+  "stateName": "South Carolina",
+  "region": "Charleston area",
+  "code": "South Carolina Residential Code",
+  "permit": {
+   "need": "yes",
+   "text": "Yes, unless the deck is 200 sq ft or less, no more than 30 in. above grade, not attached to the house and not serving the required exit door.",
+   "src": "h"
+  },
+  "frost": {
+   "in": null,
+   "src": null,
+   "text": "Not published in the policy."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the handout."
+  },
+  "guard": {
+   "in": 36,
+   "src": "irc"
+  },
+  "fit": "with",
+  "fitText": "Mostly. An attached deck needs drawings showing compliance with Section R507, which the set is drawn to. The city says drawings may need a stamp in some cases, which we don't provide.",
+  "asks": [
+   [
+    "Plot plan",
+    "set",
+    "A0"
+   ],
+   [
+    "Construction drawings showing R507 compliance",
+    "set",
+    "S1 to D2"
+   ],
+   [
+    "Permit application",
+    "you",
+    "City form"
+   ],
+   [
+    "HOA letter of compliance, if any",
+    "you",
+    "Your HOA"
+   ]
+  ],
+  "notes": [
+   "Exempt decks still need zoning approval for setbacks."
+  ],
+  "apply": {
+   "t": "Goose Creek deck policy",
+   "url": "https://www.cityofgoosecreek.com/sites/default/files/Building%20Docs/RESIDENTIAL%20WOOD%20DECK%20POLICY_0.pdf"
+  },
+  "sources": {
+   "h": [
+    "City of Goose Creek Residential Wood Deck Policy",
+    "https://www.cityofgoosecreek.com/sites/default/files/Building%20Docs/RESIDENTIAL%20WOOD%20DECK%20POLICY_0.pdf"
+   ]
+  }
+ },
+ {
+  "slug": "charleston-sc",
+  "name": "Charleston",
+  "state": "SC",
+  "stateName": "South Carolina",
+  "region": "Lowcountry",
+  "code": "2018 South Carolina Residential Building Code",
+  "permit": {
+   "need": "unknown",
+   "text": "The deck package is used with permit applications but doesn't say which decks are exempt.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 12,
+   "src": "h",
+   "text": "Footings bear on solid ground at least 12 in. deep, deeper if solid ground isn't found."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the handout."
+  },
+  "guard": {
+   "in": 36,
+   "src": "h"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Charleston's package asks for a framing plan showing joists, beams, ledger, bracing or hold-downs, posts and footings, plus a site plan. The set draws both.",
+  "asks": [
+   [
+    "Framing plan: joists, beams, ledger, posts, footings, fasteners",
+    "set",
+    "S1, S2"
+   ],
+   [
+    "Lateral support method",
+    "set",
+    "D1"
+   ],
+   [
+    "Site plan",
+    "set",
+    "A0"
+   ]
+  ],
+  "notes": [
+   "The package covers single-level, single-span decks outside Flood Zone V. Changes from the details need approval from the Building Inspections Division."
+  ],
+  "apply": {
+   "t": "Charleston typical deck details",
+   "url": "https://www.charleston-sc.gov/DocumentCenter/View/29175/Deck-Detail-Package---Residential-Ready-for-Publication"
+  },
+  "sources": {
+   "h": [
+    "City of Charleston Typical Deck Details (2019)",
+    "https://www.charleston-sc.gov/DocumentCenter/View/29175/Deck-Detail-Package---Residential-Ready-for-Publication"
+   ]
+  }
+ },
+ {
+  "slug": "hohenwald-tn",
+  "name": "Hohenwald",
+  "state": "TN",
+  "stateName": "Tennessee",
+  "region": "Middle Tennessee",
+  "code": "Not stated in the checklist",
+  "permit": {
+   "need": "yes",
+   "text": "Yes, except a deck detached from the house, under 200 sq ft and under 30 in. high.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 12,
+   "src": "h",
+   "text": "Footings at least 12 in. deep, sized from Table R507.3.1."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the handout."
+  },
+  "guard": {
+   "in": 36,
+   "src": "irc"
+  },
+  "fit": "with",
+  "fitText": "Mostly. Hohenwald sizes footings, posts, beams and joists from the IRC R507 tables, the tables the set uses. A deck carrying a hot tub needs an engineered drawing, which we don't make.",
+  "asks": [],
+  "notes": [
+   "Precast footings that sit on top of the ground can't support a deck."
+  ],
+  "apply": {
+   "t": "Hohenwald deck inspection checklist",
+   "url": "https://www.hohenwald.com/uploads/building_codes_5_1244419094.pdf"
+  },
+  "sources": {
+   "h": [
+    "City of Hohenwald Residential Inspection Checklist, Decks",
+    "https://www.hohenwald.com/uploads/building_codes_5_1244419094.pdf"
+   ]
+  }
+ },
+ {
+  "slug": "crossville-tn",
+  "name": "Crossville",
+  "state": "TN",
+  "stateName": "Tennessee",
+  "region": "Cumberland Plateau",
+  "code": "2018 IRC",
+  "permit": {
+   "need": "unknown",
+   "text": "The guide doesn't say which decks need a permit. Ask the codes office.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 12,
+   "src": "h",
+   "text": "Footings 12 in. below undisturbed soil, sized from Table R507.3.1."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the handout."
+  },
+  "guard": {
+   "in": 36,
+   "src": "irc"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Crossville's guide follows the 2018 IRC deck section R507, the tables the set is drawn to.",
+  "asks": [],
+  "notes": [],
+  "apply": {
+   "t": "Crossville 2018 IRC deck guide",
+   "url": "https://crossvilletn.gov/wp-content/uploads/2023/03/2018-IRC-Deck-Construction.pdf"
+  },
+  "sources": {
+   "h": [
+    "City of Crossville 2018 IRC Deck Construction",
+    "https://crossvilletn.gov/wp-content/uploads/2023/03/2018-IRC-Deck-Construction.pdf"
+   ]
+  }
+ },
+ {
+  "slug": "loudon-county-tn",
+  "name": "Loudon County",
+  "state": "TN",
+  "stateName": "Tennessee",
+  "region": "East Tennessee",
+  "code": "2012 IRC",
+  "permit": {
+   "need": "unknown",
+   "text": "The handout doesn't say which decks need a permit. Ask Planning and Codes.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 12,
+   "src": "h",
+   "text": "Bottom of footings at least 12 in. below final grade."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the handout."
+  },
+  "guard": {
+   "in": 36,
+   "src": "irc"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Loudon County's handout sizes joists, girders and ledger bolts from the IRC deck tables, the same kind of tables the set is drawn to.",
+  "asks": [],
+  "notes": [],
+  "apply": {
+   "t": "Loudon County deck handout",
+   "url": "https://planningandcodes.loudoncounty-tn.gov/documents/constructionExamples/constructionExamples_2012IRCDeckConstructionDetail.pdf"
+  },
+  "sources": {
+   "h": [
+    "Loudon County Planning and Codes Residential Deck Handout",
+    "https://planningandcodes.loudoncounty-tn.gov/documents/constructionExamples/constructionExamples_2012IRCDeckConstructionDetail.pdf"
+   ]
+  }
+ },
+ {
+  "slug": "auburn-al",
+  "name": "Auburn",
+  "state": "AL",
+  "stateName": "Alabama",
+  "region": "East Alabama",
+  "code": "2021 International Residential Code",
+  "permit": {
+   "need": "unknown",
+   "text": "The bulletin doesn't say which decks need a permit. Permit details are at auburnalabama.org.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 24,
+   "src": "h",
+   "text": "Footings bear on solid ground 24 in. below grade, deeper if solid ground isn't found."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the handout."
+  },
+  "guard": {
+   "in": 36,
+   "src": "h"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Auburn's details size joists, beams, posts and footings from span tables for a 40 psf live load. The set is drawn to the same IRC tables.",
+  "asks": [],
+  "notes": [
+   "Multi-level decks can't use these details. Changes from the details need staff approval before building."
+  ],
+  "apply": {
+   "t": "Auburn typical deck details",
+   "url": "https://static.auburnalabama.org/media/apps/www/inspection-services/information-bulletins/Decks-auburn-final-2021.pdf"
+  },
+  "sources": {
+   "h": [
+    "City of Auburn Typical Deck Details (2021)",
+    "https://static.auburnalabama.org/media/apps/www/inspection-services/information-bulletins/Decks-auburn-final-2021.pdf"
+   ]
+  }
+ },
+ {
+  "slug": "kenton-county-ky",
+  "name": "Kenton County",
+  "state": "KY",
+  "stateName": "Kentucky",
+  "region": "Northern Kentucky",
+  "code": "Kentucky Residential Code",
+  "permit": {
+   "need": "yes",
+   "text": "Yes, unless the deck is under 200 sq ft, under 30 in. above grade, not attached to the house and not serving the required exit.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 30,
+   "src": "h",
+   "text": "Frost line is 30 in.; show footing size and depth below grade."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the handout."
+  },
+  "guard": {
+   "in": 36,
+   "src": "h"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Kenton County asks for deck size, footing size and depth, decking, joist and beam spans, member sizes, house attachment anchors and guards, plus a site plan. The set covers each.",
+  "asks": [
+   [
+    "Deck size",
+    "set",
+    "A1"
+   ],
+   [
+    "Footing size and depth",
+    "set",
+    "S2, S3"
+   ],
+   [
+    "Joist, beam and post sizes and spans",
+    "set",
+    "S1"
+   ],
+   [
+    "Anchors attaching the deck to the house",
+    "set",
+    "D1"
+   ],
+   [
+    "Guards and stairs",
+    "set",
+    "D1"
+   ],
+   [
+    "Lumber size, type and grade",
+    "set",
+    "M1"
+   ],
+   [
+    "Site plan with lot lines, easements, drainage and contours",
+    "set",
+    "A0"
+   ],
+   [
+    "Zoning/Building permit application and fee",
+    "you",
+    "PDS form"
+   ],
+   [
+    "Contractor affidavit, license and insurance",
+    "you",
+    "If using a builder"
+   ]
+  ],
+  "notes": [
+   "Apply through Planning and Development Services of Kenton County in Covington."
+  ],
+  "apply": {
+   "t": "Kenton County deck checklist",
+   "url": "https://www.pdskc.org/Portals/pdskc/Documents/applications_forms/checklists/Checklist-Decks-2-2025_doc.pdf"
+  },
+  "sources": {
+   "h": [
+    "PDS of Kenton County Decks checklist (2/2025)",
+    "https://www.pdskc.org/Portals/pdskc/Documents/applications_forms/checklists/Checklist-Decks-2-2025_doc.pdf"
+   ]
+  }
+ }
+]

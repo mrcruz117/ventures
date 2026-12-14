@@ -1,0 +1,43 @@
+<!DOCTYPE html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;700;800&display=swap">
+<style>
+*{box-sizing:border-box}
+body{margin:0;width:540px;height:960px;overflow:hidden;background:#fff;font-family:Figtree,sans-serif;color:#0e1116;position:relative}
+.top{position:absolute;left:0;right:0;top:0;height:208px;padding:26px 30px 0}
+.step{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px;color:#6b7480}
+.step i{width:16px;height:16px;border-radius:50%;border:4px solid var(--c);}
+.dots{display:flex;gap:6px;margin-left:auto}.dots b{width:28px;height:6px;border-radius:3px;background:#eceef1}.dots b.on{background:var(--c)}
+.cap{font-size:27px;font-weight:800;line-height:1.18;margin-top:16px;min-height:96px;transition:opacity .25s}
+.cap.fade{opacity:0}
+.ph{position:absolute;left:50%;top:216px;width:390px;height:844px;transform:translateX(-50%) scale(.865);transform-origin:top center;border-radius:44px;overflow:hidden;box-shadow:0 0 0 9px #0e1116,0 24px 60px rgba(0,0,0,.25)}
+iframe{border:0;width:390px;height:844px;display:block}
+.card{position:absolute;inset:0;background:#0e1116;color:#fff;display:flex;flex-direction:column;justify-content:center;padding:0 40px;transition:opacity .5s;z-index:5}
+.card.off{opacity:0;pointer-events:none}
+.card .logo{display:flex;align-items:center;gap:12px;font-weight:800;font-size:30px;margin-bottom:40px}
+.card .logo i{width:30px;height:30px;border-radius:50%;border:7px solid #fff}
+.card h1{font-size:46px;line-height:1.05;margin:0;font-weight:800}
+.card h1 span{color:var(--c,#ffb400)}
+.card p{font-size:22px;color:#9aa4b2;margin:22px 0 0;line-height:1.35}
+.metro{display:flex;align-items:center;margin-top:56px}
+.metro i{width:30px;height:30px;border-radius:50%;border:6px solid #5d6672;background:#0e1116;flex:none;position:relative;z-index:1;transition:background .4s}
+.metro i.on{background:#fff;border-color:#fff}
+.metro em{flex:1;height:9px;margin:0 -3px;background:var(--c)}
+.ml{display:flex;justify-content:space-between;font-size:15px;font-weight:700;color:#9aa4b2;margin-top:10px}
+.pill{display:inline-flex;gap:10px;flex-wrap:wrap;margin-top:30px}.pill span{border:2px solid #39414d;border-radius:999px;padding:8px 16px;font-size:18px;font-weight:700;opacity:0;transform:translateY(10px);transition:.4s}
+.pill.show span{opacity:1;transform:none}
+.tap{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:rgba(10,92,255,.35);border:3px solid rgba(10,92,255,.9);z-index:9;pointer-events:none;animation:tp .6s ease-out forwards}
+@keyframes tp{0%{transform:scale(.4);opacity:1}100%{transform:scale(1.4);opacity:0}}
+</style></head><body>
+<div class="top" id="top"><div class="step" id="step"></div><div class="cap" id="cap"></div></div>
+<div class="ph"><iframe id="f" src="about:blank"></iframe><iframe id="g" src="about:blank" style="position:absolute;inset:0;opacity:0;transition:opacity .4s"></iframe></div>
+<div id="bc" style="position:absolute;left:50%;top:228px;transform:translateX(-50%);z-index:4;background:#0e1116;color:#fff;font-weight:800;font-size:15px;padding:8px 16px;border-radius:999px;opacity:0;transition:opacity .4s">Our side · client never sees this</div><div class="card" id="card"></div>
+<script>
+const C={talk:'#e6261f',plan:'#6b7480',app:'#12355b'};
+const NAMES=[['talk','They talk'],['plan','Behind the curtain'],['app','They get software']];
+window.setStep=(k)=>{const i=NAMES.findIndex(n=>n[0]===k);document.getElementById('top').style.setProperty('--c',C[k]);
+ document.getElementById('step').innerHTML=`<i></i>${i+1} · ${NAMES[i][1]}<span class="dots">${NAMES.map((n,j)=>`<b class="${j<=i?'on':''}"></b>`).join('')}</span>`;};
+window.caption=(sentences)=>{const el=document.getElementById('cap');let t=0;sentences.forEach(([txt,ms])=>{setTimeout(()=>{el.classList.add('fade');setTimeout(()=>{el.textContent=txt;el.classList.remove('fade')},200)},t);t+=ms;});};
+window.card=(html,c)=>{const el=document.getElementById('card');el.style.setProperty('--c',c||'#ffb400');el.innerHTML=html;el.classList.remove('off');};
+window.hideCard=()=>document.getElementById('card').classList.add('off');
+window.tapAt=(x,y)=>{const d=document.createElement('div');d.className='tap';d.style.left=x+'px';d.style.top=y+'px';document.body.appendChild(d);setTimeout(()=>d.remove(),700);};
+window.bc=(on)=>{document.getElementById('bc').style.opacity=on?1:0};window.showG=()=>{document.getElementById('g').style.opacity=1};</script></body></html>

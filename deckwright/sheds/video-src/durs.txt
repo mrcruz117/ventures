@@ -1,0 +1,9 @@
+want 3.889
+city 8.371
+cost 2.705
+enter 7.187
+math 6.931
+sheets 9.067
+pay 4.331
+pdf 5.422
+end 3.030

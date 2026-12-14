@@ -1,3 +1,15 @@
 node_modules/
 .DS_Store
 *.log
+dist/
+!studio/dist/
+demo/out/
+qc/sweep-results.json
+loadsheet/src/test/cases.json
+__pycache__/
+*.mp4
+*.wav
+.env
+.env.*
+qa-fix-*/
+*.tgz

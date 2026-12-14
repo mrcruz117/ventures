@@ -1,0 +1,804 @@
+{
+  "business": {
+    "name": "Marea",
+    "type": "Restaurant group (Cuban-Peruvian) with catering and private events",
+    "locations": [
+      "Little Havana, Miami (since 2014)",
+      "Coral Gables, Miami (since 2020)"
+    ],
+    "size": "2 restaurants, about 45 staff; catering and private events are almost a third of revenue",
+    "summary": "Marea is a Cuban-Peruvian restaurant group in Miami with two restaurants and a fast-growing catering and private-events business. The restaurants run fine on Toast. Catering does not: inquiries arrive by Instagram DM, website form email and phone; they're tracked in a Google Sheet, quoted by calculator, and BEOs are typed in Word. Costing is a 2022 Excel and ordering is done by text from Sunday paper counts. This has caused a double-booked patio, a shellfish allergy that nearly reached a guest, and nobody knowing the real margin on catering. We will build one system for catering and events, menu costing, purchasing and inventory, with role-based access, generated documents and dashboards."
+  },
+  "people": [
+    {
+      "role": "Owner",
+      "count": 1,
+      "does": "Runs the group; watches margin; approves 80+ guest events for Little Havana and its off-site jobs (Elena Varela)",
+      "can_see": [
+        "everything at both locations"
+      ],
+      "cannot_see": [],
+      "can_approve": [
+        "events over 80 guests (Little Havana / off-site)",
+        "refund exceptions",
+        "price and package changes"
+      ]
+    },
+    {
+      "role": "General manager",
+      "count": 1,
+      "does": "Runs Coral Gables; approves big events there (Andrés Pino)",
+      "can_see": [
+        "own location: events, clients, catering revenue, food cost, inventory"
+      ],
+      "cannot_see": [
+        "the other location"
+      ],
+      "can_approve": [
+        "events over 80 guests at their location"
+      ]
+    },
+    {
+      "role": "Chef / kitchen manager",
+      "count": 1,
+      "does": "Recipes, costing, ordering and both kitchens (Tomás Quispe)",
+      "can_see": [
+        "recipe costs",
+        "food cost %",
+        "inventory and pars",
+        "vendors and orders",
+        "transfers",
+        "BEOs and prep sheets"
+      ],
+      "cannot_see": [
+        "catering revenue by client",
+        "event invoices"
+      ],
+      "can_approve": [
+        "headcount increases after lock",
+        "BEO allergy acknowledgement"
+      ]
+    },
+    {
+      "role": "Sous chef",
+      "count": 2,
+      "does": "Runs one kitchen; does the Sunday count; signs BEOs (Daniela at Little Havana, Rafa at Coral Gables)",
+      "can_see": [
+        "own location: inventory, prep sheets, BEOs"
+      ],
+      "cannot_see": [
+        "recipe costs",
+        "catering revenue",
+        "the other location"
+      ],
+      "can_approve": [
+        "BEO allergy acknowledgement for their location"
+      ]
+    },
+    {
+      "role": "Catering coordinator",
+      "count": 1,
+      "does": "Answers inquiries, quotes, books and follows up on events (Yami Rojas)",
+      "can_see": [
+        "inquiries",
+        "events",
+        "clients",
+        "package and menu prices",
+        "deposits and invoices"
+      ],
+      "cannot_see": [
+        "food cost",
+        "recipe cost",
+        "event margin"
+      ],
+      "can_approve": []
+    },
+    {
+      "role": "Line staff",
+      "count": 38,
+      "does": "Cooks and floor staff",
+      "can_see": [
+        "prep sheets and BEOs for their location"
+      ],
+      "cannot_see": [
+        "prices",
+        "costs",
+        "clients",
+        "revenue"
+      ],
+      "can_approve": []
+    }
+  ],
+  "things": [
+    {
+      "name": "Event",
+      "plural": "Events",
+      "description": "A catering job or private event, from first inquiry to final payment",
+      "fields": [
+        "client",
+        "event date",
+        "start / end time",
+        "location",
+        "space (or off-site address)",
+        "type: drop-off / private",
+        "guest count",
+        "locked headcount",
+        "package",
+        "add-ons",
+        "allergies (or none)",
+        "status",
+        "quote sent date",
+        "subtotal",
+        "service charge",
+        "tax",
+        "total",
+        "deposit due",
+        "deposit paid",
+        "balance",
+        "approval (who, when)",
+        "source: Instagram / form / phone / repeat"
+      ],
+      "today_lives_in": "Google Sheet + Instagram DMs + email + Yami's phone"
+    },
+    {
+      "name": "Client",
+      "plural": "Clients",
+      "description": "Person or company booking catering",
+      "fields": [
+        "name",
+        "company",
+        "phone",
+        "email",
+        "past events",
+        "notes"
+      ],
+      "today_lives_in": "Google Sheet + phone contacts"
+    },
+    {
+      "name": "Space",
+      "plural": "Spaces",
+      "description": "A bookable area at a location",
+      "fields": [
+        "location",
+        "name",
+        "capacity"
+      ],
+      "today_lives_in": "Elena's head"
+    },
+    {
+      "name": "Package",
+      "plural": "Packages",
+      "description": "Per-head catering tier",
+      "fields": [
+        "name",
+        "price per head",
+        "included courses"
+      ],
+      "today_lives_in": "Website + Word template"
+    },
+    {
+      "name": "Add-on",
+      "plural": "Add-ons",
+      "description": "Extras priced on top of a package",
+      "fields": [
+        "name",
+        "price",
+        "per head or flat"
+      ],
+      "today_lives_in": "Yami's memory"
+    },
+    {
+      "name": "Dish",
+      "plural": "Dishes",
+      "description": "A menu item with its recipe cost",
+      "fields": [
+        "name",
+        "category",
+        "locations",
+        "menu price per location",
+        "recipe cost",
+        "cost last updated",
+        "food cost %",
+        "catering portion cost"
+      ],
+      "today_lives_in": "Excel (2022, about half stale)"
+    },
+    {
+      "name": "Inventory item",
+      "plural": "Inventory items",
+      "description": "Something the kitchens stock and order",
+      "fields": [
+        "name",
+        "category",
+        "unit",
+        "vendor",
+        "par per location",
+        "on hand per location",
+        "last counted"
+      ],
+      "today_lives_in": "Paper count sheets on a clipboard"
+    },
+    {
+      "name": "Vendor",
+      "plural": "Vendors",
+      "description": "A supplier",
+      "fields": [
+        "name",
+        "category",
+        "contact",
+        "phone",
+        "order days",
+        "delivery days",
+        "minimum order",
+        "how to order"
+      ],
+      "today_lives_in": "Tomás's phone + vendors list"
+    },
+    {
+      "name": "Transfer",
+      "plural": "Transfers",
+      "description": "Stock moved between the two locations",
+      "fields": [
+        "date",
+        "from",
+        "to",
+        "item",
+        "quantity",
+        "who"
+      ],
+      "today_lives_in": "Not recorded"
+    }
+  ],
+  "workflows": [
+    {
+      "name": "Catering event lifecycle",
+      "for": "Event",
+      "steps": [
+        "Inquiry (Instagram, form, phone)",
+        "Quoted (proposal sent, valid 10 days)",
+        "Deposit paid (50%)",
+        "Confirmed (after deposit, and approval if over 80)",
+        "Headcount locked (7 days before)",
+        "Executed (kitchen has signed the BEO)",
+        "Invoiced",
+        "Paid"
+      ],
+      "exceptions": [
+        "Lost: quote expired or client declined",
+        "Cancelled: inside 14 days the deposit is forfeited, 14+ days it is refunded in full",
+        "Headcount above 80 after approval goes back for approval",
+        "Headcount after lock: up only with kitchen OK"
+      ]
+    },
+    {
+      "name": "Weekly count and order",
+      "for": "Inventory item",
+      "steps": [
+        "Sunday night: each location counts on hand",
+        "System suggests par minus on hand per item",
+        "Chef reviews and adjusts",
+        "Orders grouped by vendor, checked against order days and minimums",
+        "Orders sent to vendors (text today)"
+      ],
+      "exceptions": [
+        "Order below vendor minimum: warn, suggest topping up or waiting for next order day"
+      ]
+    },
+    {
+      "name": "Transfer between locations",
+      "for": "Transfer",
+      "steps": [
+        "Staff logs item, quantity, from, to",
+        "On-hand adjusted at both locations",
+        "Chef sees it in the transfer log"
+      ],
+      "exceptions": []
+    },
+    {
+      "name": "Recipe cost update",
+      "for": "Dish",
+      "steps": [
+        "Chef updates recipe cost",
+        "Food cost % recalculated",
+        "Dishes over 32% flagged to owner"
+      ],
+      "exceptions": [
+        "Cost older than 12 months shown as stale"
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "id": "R1",
+      "rule": "No event is confirmed until the deposit is paid. No exceptions, regulars included.",
+      "numbers": [],
+      "said_by": "Elena Varela (owner)",
+      "quote": "Deposit first, always, regulars too.",
+      "confidence": "high"
+    },
+    {
+      "id": "R2",
+      "rule": "The deposit to confirm an event is 50% of the quote total (tax and service charge included). The old 30% on the website and contract template is wrong.",
+      "numbers": [
+        "50%"
+      ],
+      "said_by": "Yami Rojas (catering coordinator)",
+      "quote": "It's 50% now. We changed it in March after the Brickell no-show.",
+      "confidence": "high"
+    },
+    {
+      "id": "R3",
+      "rule": "A quote expires 10 days after it is sent. An expired quote with no deposit becomes Lost.",
+      "numbers": [
+        "10 days"
+      ],
+      "said_by": "Yami Rojas (catering coordinator)",
+      "quote": "10 days. After that prices move, seafood especially.",
+      "confidence": "high"
+    },
+    {
+      "id": "R4",
+      "rule": "The catering coordinator is reminded on day 7 of an open quote, before it expires.",
+      "numbers": [
+        "day 7"
+      ],
+      "said_by": "Yami Rojas (catering coordinator)",
+      "quote": "Honestly half the time I forget to follow up, they go cold, and I mark them lost.",
+      "confidence": "medium"
+    },
+    {
+      "id": "R5",
+      "rule": "Catering is priced per head on one of three packages: Classic $38, Signature $52, Chef's Table $75.",
+      "numbers": [
+        "$38",
+        "$52",
+        "$75"
+      ],
+      "said_by": "Yami Rojas (catering coordinator)",
+      "quote": "Classic $38, Signature $52, Chef's Table $75.",
+      "confidence": "high"
+    },
+    {
+      "id": "R6",
+      "rule": "Add-ons are priced on top of the package: ceviche station $12 per head, whole lechón $650. Bar is quoted separately.",
+      "numbers": [
+        "$12/head",
+        "$650"
+      ],
+      "said_by": "Yami Rojas (catering coordinator)",
+      "quote": "Add-ons on top: ceviche station $12 a head, whole lechón $650. Bar is quoted separately.",
+      "confidence": "high"
+    },
+    {
+      "id": "R7",
+      "rule": "Drop-off delivery catering has a $1,500 minimum before tax. Smaller orders are offered restaurant pickup trays instead.",
+      "numbers": [
+        "$1,500"
+      ],
+      "said_by": "Yami Rojas (catering coordinator)",
+      "quote": "Drop-off delivery is $1,500 minimum, before tax.",
+      "confidence": "high"
+    },
+    {
+      "id": "R8",
+      "rule": "Private (staffed) events carry a 20% service charge. Drop-off catering does not.",
+      "numbers": [
+        "20%"
+      ],
+      "said_by": "Yami Rojas (catering coordinator)",
+      "quote": "Private staffed events get 20% service charge, drop-off doesn't.",
+      "confidence": "high"
+    },
+    {
+      "id": "R9",
+      "rule": "7% sales tax is added to every catering order.",
+      "numbers": [
+        "7%"
+      ],
+      "said_by": "Yami Rojas (catering coordinator)",
+      "quote": "Then 7% tax",
+      "confidence": "high"
+    },
+    {
+      "id": "R10",
+      "rule": "Sales tax is charged on the service charge too (subtotal + service charge, then 7%). To confirm with the accountant.",
+      "numbers": [
+        "7%",
+        "20%"
+      ],
+      "said_by": "Yami Rojas (catering coordinator)",
+      "quote": "on the service charge too I think. I have to check with our accountant.",
+      "confidence": "low"
+    },
+    {
+      "id": "R11",
+      "rule": "The final headcount is due, and locks, 7 days before the event.",
+      "numbers": [
+        "7 days"
+      ],
+      "said_by": "Yami Rojas (catering coordinator)",
+      "quote": "7 days before.",
+      "confidence": "high"
+    },
+    {
+      "id": "R12",
+      "rule": "After the lock, the headcount can go up only with kitchen approval and can never go down. The client is billed on the locked count or higher.",
+      "numbers": [],
+      "said_by": "Yami Rojas (catering coordinator)",
+      "quote": "After that it can go up if Tomás says OK, never down. They pay for the number they gave us.",
+      "confidence": "high"
+    },
+    {
+      "id": "R13",
+      "rule": "If a client cancels within 14 days of the event, the deposit is forfeited.",
+      "numbers": [
+        "14 days"
+      ],
+      "said_by": "Elena Varela (owner)",
+      "quote": "Inside 14 days they lose the deposit.",
+      "confidence": "high"
+    },
+    {
+      "id": "R14",
+      "rule": "If a client cancels 14 or more days before the event, the deposit is refunded in full.",
+      "numbers": [
+        "14 days"
+      ],
+      "said_by": "Elena Varela (owner)",
+      "quote": "no, full refund. We're nice.",
+      "confidence": "high"
+    },
+    {
+      "id": "R15",
+      "rule": "An event quoted at more than 80 guests needs approval before it can be confirmed: the Coral Gables GM for Gables events, the owner for Little Havana and its off-site jobs.",
+      "numbers": [
+        "80 guests"
+      ],
+      "said_by": "Elena Varela (owner)",
+      "quote": "Andrés approves Gables. Big off-site jobs run out of Little Havana come to me, there's no GM there.",
+      "confidence": "high"
+    },
+    {
+      "id": "R16",
+      "rule": "If an approved event's headcount later rises past 80, it needs approval again.",
+      "numbers": [
+        "80"
+      ],
+      "said_by": "Elena Varela (owner)",
+      "quote": "And if it grows past 80 later, Andrés looks again.",
+      "confidence": "high"
+    },
+    {
+      "id": "R17",
+      "rule": "A space can hold only one confirmed (or deposit-pending) event per time slot. A second booking on the same space and slot is blocked.",
+      "numbers": [],
+      "said_by": "Elena Varela (owner)",
+      "quote": "Two private events, same Saturday, both on the Gables patio.",
+      "confidence": "high"
+    },
+    {
+      "id": "R18",
+      "rule": "Space capacity is a hard limit: Coral Gables patio 120, Coral Gables private room 40, Little Havana back room 50. Off-site has no space limit, only staffing.",
+      "numbers": [
+        "120",
+        "40",
+        "50"
+      ],
+      "said_by": "Elena Varela (owner)",
+      "quote": "Gables: patio up to 120, private room 40. Little Havana: back room 50.",
+      "confidence": "high"
+    },
+    {
+      "id": "R19",
+      "rule": "Every event records allergies, or an explicit 'none', before its BEO goes to the kitchen. Allergies print prominently on the BEO.",
+      "numbers": [],
+      "said_by": "Tomás Quispe (chef / kitchen manager)",
+      "quote": "Allergies on the BEO, big and red",
+      "confidence": "high"
+    },
+    {
+      "id": "R20",
+      "rule": "An event cannot be marked executed until the chef or that location's sous chef has signed the current BEO version.",
+      "numbers": [],
+      "said_by": "Tomás Quispe (chef / kitchen manager)",
+      "quote": "No signature, the event doesn't go out.",
+      "confidence": "high"
+    },
+    {
+      "id": "R21",
+      "rule": "Any change to headcount, menu or allergies creates a new BEO version. An allergy change clears the kitchen signature and needs a new one.",
+      "numbers": [],
+      "said_by": "Tomás Quispe (chef / kitchen manager)",
+      "quote": "And if allergies change after we sign, we sign again.",
+      "confidence": "high"
+    },
+    {
+      "id": "R22",
+      "rule": "Target food cost is 30% of menu price for every dish.",
+      "numbers": [
+        "30%"
+      ],
+      "said_by": "Elena Varela (owner)",
+      "quote": "30%. Over 32% I want to know.",
+      "confidence": "high"
+    },
+    {
+      "id": "R23",
+      "rule": "Any dish whose food cost is over 32% is flagged to the owner.",
+      "numbers": [
+        "32%"
+      ],
+      "said_by": "Elena Varela (owner)",
+      "quote": "Over 32% I want to know.",
+      "confidence": "high"
+    },
+    {
+      "id": "R24",
+      "rule": "A recipe cost not updated in more than 12 months is marked stale, and its food cost % is shown as unreliable.",
+      "numbers": [
+        "12 months"
+      ],
+      "said_by": "Tomás Quispe (chef / kitchen manager)",
+      "quote": "And yes, flag the old ones.",
+      "confidence": "medium"
+    },
+    {
+      "id": "R25",
+      "rule": "A catering portion costs 70% of the plated recipe cost.",
+      "numbers": [
+        "70%"
+      ],
+      "said_by": "Tomás Quispe (chef / kitchen manager)",
+      "quote": "A catering portion is about 70% of a plate.",
+      "confidence": "medium"
+    },
+    {
+      "id": "R26",
+      "rule": "Inventory is counted every Sunday night, separately at each location.",
+      "numbers": [
+        "Sunday"
+      ],
+      "said_by": "Tomás Quispe (chef / kitchen manager)",
+      "quote": "Sunday night we count both kitchens on paper.",
+      "confidence": "high"
+    },
+    {
+      "id": "R27",
+      "rule": "Suggested order per item and location = par minus on hand, never below zero.",
+      "numbers": [],
+      "said_by": "Tomás Quispe (chef / kitchen manager)",
+      "quote": "Order is par minus on hand, pars per location.",
+      "confidence": "high"
+    },
+    {
+      "id": "R28",
+      "rule": "Orders are grouped by vendor and must respect that vendor's order days and minimum (e.g. seafood Mon/Thu $250, meat Tue/Fri $400, produce Mon–Sat $150).",
+      "numbers": [
+        "$250",
+        "$400",
+        "$150"
+      ],
+      "said_by": "Tomás Quispe (chef / kitchen manager)",
+      "quote": "seafood Mon/Thu $250 min, meat Tue/Fri $400, produce daily but Sunday $150.",
+      "confidence": "high"
+    },
+    {
+      "id": "R29",
+      "rule": "Every transfer between locations is logged (from, to, item, quantity, who) and adjusts on-hand at both. No approval needed; the chef sees all transfers.",
+      "numbers": [],
+      "said_by": "Tomás Quispe (chef / kitchen manager)",
+      "quote": "Doesn't need approval, just needs to be written down.",
+      "confidence": "high"
+    },
+    {
+      "id": "R30",
+      "rule": "The owner sees everything, at both locations.",
+      "numbers": [],
+      "said_by": "Elena Varela (owner)",
+      "quote": "Everything.",
+      "confidence": "high"
+    },
+    {
+      "id": "R31",
+      "rule": "A GM sees only their own location, including food costs and that location's catering clients and revenue.",
+      "numbers": [],
+      "said_by": "Elena Varela (owner)",
+      "quote": "And Andrés sees Gables catering, clients and revenue. Not Little Havana.",
+      "confidence": "high"
+    },
+    {
+      "id": "R32",
+      "rule": "The chef sees recipe costs and inventory at both locations, but not catering revenue by client.",
+      "numbers": [],
+      "said_by": "Elena Varela (owner)",
+      "quote": "Tomás sees costs and inventory, not what each client paid.",
+      "confidence": "high"
+    },
+    {
+      "id": "R33",
+      "rule": "The catering coordinator sees events, clients and prices, but never food cost or event margin.",
+      "numbers": [],
+      "said_by": "Elena Varela (owner)",
+      "quote": "She sees prices, not costs.",
+      "confidence": "high"
+    },
+    {
+      "id": "R34",
+      "rule": "Line staff see only prep sheets and BEOs for their own location.",
+      "numbers": [],
+      "said_by": "Elena Varela (owner)",
+      "quote": "Line staff: prep sheets and BEOs for their kitchen, that's it.",
+      "confidence": "high"
+    }
+  ],
+  "documents": [
+    {
+      "name": "Catering proposal / quote",
+      "when": "Event moves to Quoted",
+      "to": "Client (PDF by email or text)",
+      "contains": [
+        "client and event details",
+        "package and per-head price",
+        "add-ons",
+        "subtotal",
+        "20% service charge (private events only)",
+        "7% tax",
+        "total",
+        "50% deposit amount",
+        "expiry date (10 days)",
+        "headcount and cancellation terms"
+      ]
+    },
+    {
+      "name": "BEO (banquet event order)",
+      "when": "Event confirmed; new version on every change",
+      "to": "Kitchen and floor at the event's location",
+      "contains": [
+        "version number",
+        "date, time, location, space",
+        "locked or current headcount",
+        "package and menu items with quantities (catering portions)",
+        "ALLERGIES (or 'none'), prominent",
+        "setup and timeline",
+        "staff",
+        "kitchen signature and timestamp"
+      ]
+    },
+    {
+      "name": "Invoice",
+      "when": "Event executed",
+      "to": "Client",
+      "contains": [
+        "final headcount",
+        "line items",
+        "service charge",
+        "tax",
+        "deposit received",
+        "balance due"
+      ]
+    },
+    {
+      "name": "Prep sheet",
+      "when": "Daily per location, and per event",
+      "to": "Line staff",
+      "contains": [
+        "items to prep with quantities",
+        "event it is for",
+        "allergy flags"
+      ]
+    }
+  ],
+  "dashboards": [
+    {
+      "for": "Owner",
+      "wants": [
+        "catering pipeline in $ by status (quoted, confirmed)",
+        "events in the next 14 days",
+        "deposits outstanding",
+        "food cost % by dish, over 32% in red",
+        "margin per event",
+        "items below par per location"
+      ]
+    },
+    {
+      "for": "General manager",
+      "wants": [
+        "own-location events in the next 14 days",
+        "pending approvals (over 80 guests)",
+        "own-location food cost % by dish",
+        "own-location items below par"
+      ]
+    },
+    {
+      "for": "Chef / kitchen manager",
+      "wants": [
+        "items below par per location",
+        "suggested orders by vendor",
+        "food cost % by dish with stale costs marked",
+        "BEOs waiting for signature",
+        "recent transfers"
+      ]
+    },
+    {
+      "for": "Catering coordinator",
+      "wants": [
+        "pipeline by status",
+        "quotes expiring soon",
+        "deposits outstanding",
+        "headcounts due in the next 7 days"
+      ]
+    }
+  ],
+  "integrations": [
+    {
+      "system": "Toast POS",
+      "direction": "in",
+      "notes": "Restaurants only. Out of scope for now; later for sales mix and actual food cost."
+    },
+    {
+      "system": "Google Sheet (catering tracker)",
+      "direction": "in",
+      "notes": "One-time import of past and open events; clean statuses, amounts and duplicates."
+    },
+    {
+      "system": "Costing Excel",
+      "direction": "in",
+      "notes": "One-time import of dishes and recipe costs; mark stale costs."
+    },
+    {
+      "system": "Vendor list and count sheets",
+      "direction": "in",
+      "notes": "One-time import of vendors, items, units and pars."
+    },
+    {
+      "system": "Email / SMS",
+      "direction": "out",
+      "notes": "Send proposals and invoices to clients; quote reminders to the coordinator. Vendor orders stay by text for now."
+    }
+  ],
+  "pains": [
+    {
+      "pain": "Double-booked the Gables patio on July 18 because one event was only in Instagram DMs",
+      "cost": "About $600 in comps plus an angry client"
+    },
+    {
+      "pain": "Shellfish allergy in an email never made it to the BEO (September corporate lunch)",
+      "cost": "Near miss on a guest's safety; caught by a server"
+    },
+    {
+      "pain": "Nobody knows real catering margin",
+      "cost": "Owner guesses 25%, could be 10%"
+    },
+    {
+      "pain": "Quotes calculated by hand and retyped into Word",
+      "cost": "About 20 minutes per quote"
+    },
+    {
+      "pain": "Quotes not followed up",
+      "cost": "Lost events"
+    },
+    {
+      "pain": "Recipe costs from 2022, about half stale",
+      "cost": "Ceviche mixto really 39% and lomo saltado 35.5%, both shown as about 29%"
+    },
+    {
+      "pain": "BEO quantities wrong after headcount changes",
+      "cost": "Over- or under-prep"
+    },
+    {
+      "pain": "Transfers between locations not recorded",
+      "cost": "Sunday counts and orders wrong at both kitchens"
+    },
+    {
+      "pain": "Website and contract still say 30% deposit",
+      "cost": "Clients expect the old terms"
+    }
+  ],
+  "open_questions": [
+    "Does the 7% sales tax apply to the 20% service charge? Yami to confirm with the accountant (R10).",
+    "When is the balance due after the invoice (on receipt, or within N days)? Not covered in the interview.",
+    "Does the bar count toward the $1,500 drop-off minimum, and how are bar packages priced?",
+    "How long is a time slot for double-booking checks (whole day, or event time plus setup and breakdown)? Can the patio host a lunch and a dinner event on the same day?",
+    "Who covers day-to-day GM tasks at Little Havana (only event approvals go to Elena)? Is there a floor manager who needs a role?"
+  ]
+}

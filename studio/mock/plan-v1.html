@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Studio plan and mock</title>
+<meta name="claude:search" content="A one-screen product plan and a clickable phone mock for Studio, a service that turns a conversation with a business owner into a working custom system the same day. Tap through the interview, the readable spec, the live system and a change request with preview and rollback. Styled like a transit map with a coloured line linking each stage.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#0e1116,#f2f4f7);--mut:light-dark(#5b6470,#9aa4b2);--line:light-dark(#e6e8ec,#262c35);--card:light-dark(#f5f6f8,#161b22);--red:#e6261f;--blue:#0a5cff;--amber:#ffb400;--green:#00a05a;--phone:light-dark(#fff,#0b0e12)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+h1,h2,h3{font-weight:800;line-height:1.05;margin:0}
+header{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
+.logo{font-weight:800;font-size:20px;display:flex;align-items:center;gap:8px}
+.logo i{width:22px;height:22px;border-radius:50%;border:5px solid var(--ink);display:inline-block}
+.tabs{margin-left:auto;display:flex;gap:4px;background:var(--card);border-radius:999px;padding:4px}
+.tabs a{padding:8px 16px;border-radius:999px;text-decoration:none;color:var(--ink);font-weight:600;font-size:15px;min-height:40px;display:flex;align-items:center}
+.tabs a.on{background:var(--ink);color:var(--bg)}
+main{max-width:1240px;margin:0 auto;padding:0 16px 48px}
+.view{display:none}.view.on{display:block}
+
+/* plan */
+.hero{padding:28px 0 8px}
+.hero h1{font-size:clamp(32px,6vw,52px);max-width:16ch}
+.hero p{font-size:17px;color:var(--mut);max-width:60ch;margin:12px 0 0}
+.metro{margin:28px 0 8px;position:relative}
+.metro svg{width:100%;height:auto;display:block}
+.stations{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:-4px}
+.st b{display:block;font-size:17px}
+.st span{color:var(--mut);font-size:14px;line-height:1.35;display:block}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:32px}
+.blk h2{font-size:22px;margin-bottom:10px;display:flex;align-items:center;gap:10px}
+.blk h2::before{content:"";width:14px;height:14px;border-radius:50%;border:4px solid var(--c,var(--ink));background:var(--bg)}
+.blk ul{margin:0;padding-left:18px}.blk li{margin:4px 0}
+.big{font-size:40px;font-weight:800;line-height:1}
+.days{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.days li{display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px;align-items:start}
+.days li b{background:var(--ink);color:var(--bg);border-radius:6px;text-align:center;font-size:13px;padding:3px 0}
+.days li.done b{background:var(--green)}
+.cta{display:inline-flex;align-items:center;gap:8px;margin-top:28px;background:var(--blue);color:#fff;text-decoration:none;font-weight:800;padding:14px 22px;border-radius:999px;min-height:48px}
+.note{font-size:13px;color:var(--mut)}
+
+/* mock */
+.mockwrap{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:40px;align-items:start;padding-top:24px}
+.side h2{font-size:clamp(28px,4vw,40px)}
+.side p{color:var(--mut)}
+.steps{list-style:none;padding:0;margin:20px 0;display:grid;gap:4px;position:relative}
+.steps::before{content:"";position:absolute;left:13px;top:14px;bottom:14px;width:6px;background:linear-gradient(var(--red) 0 25%,var(--blue) 25% 50%,var(--amber) 50% 75%,var(--green) 75%);border-radius:3px}
+.steps a{display:flex;gap:14px;align-items:center;text-decoration:none;color:var(--ink);padding:8px 0;min-height:44px;position:relative}
+.steps a i{width:32px;height:32px;border-radius:50%;background:var(--bg);border:6px solid var(--c);flex:none}
+.steps a.on i{background:var(--c)}
+.steps a b{font-size:18px}.steps a span{display:block;color:var(--mut);font-size:14px}
+.phone{border:10px solid var(--ink);border-radius:40px;background:var(--phone);height:820px;max-height:calc(100vh - 110px);min-height:640px;display:flex;flex-direction:column;overflow:hidden;position:sticky;top:76px}
+.scr{flex:1;overflow-y:auto;overflow-x:hidden;padding:14px 14px 20px;display:none}
+.scr.on{display:block}
+.ptop{display:flex;align-items:center;gap:8px;padding:12px 14px 10px;border-bottom:1px solid var(--line)}
+.ptop .dot{width:12px;height:12px;border-radius:50%;background:var(--c)}
+.ptop b{font-size:16px}.ptop small{margin-left:auto;color:var(--mut);font-size:13px}
+nav.pt{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line)}
+nav.pt a{text-decoration:none;color:var(--mut);font-size:13px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 0 10px;min-height:56px}
+nav.pt a i{width:20px;height:6px;border-radius:3px;background:var(--line)}
+nav.pt a.on{color:var(--ink)}nav.pt a.on i{background:var(--c)}
+
+.msg{max-width:86%;padding:9px 12px;border-radius:16px;margin:8px 0;font-size:15px;line-height:1.4}
+.msg small{display:block;font-weight:700;font-size:13px;margin-bottom:2px}
+.msg.s{background:var(--card);border-top-left-radius:4px}
+.msg.o{background:var(--ink);color:var(--bg);margin-left:auto;border-top-right-radius:4px}
+.cap{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 10px}
+.chip{font-size:13px;padding:4px 9px;border-radius:999px;border:2px solid var(--c);font-weight:600;animation:pop .35s ease}
+@keyframes pop{from{transform:scale(.7);opacity:0}}
+.tray{position:sticky;bottom:-20px;background:var(--phone);padding:10px 0 4px;border-top:1px solid var(--line);margin-top:10px}
+.tray p{margin:0 0 8px;font-size:13px;color:var(--mut)}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:46px;border:0;border-radius:12px;background:var(--ink);color:var(--bg);font-weight:800;font-size:16px;text-decoration:none}
+.btn.c{background:var(--c);color:#fff}.btn.g{background:var(--card);color:var(--ink)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+
+.sec{margin:14px 0 6px;font-size:13px;font-weight:700;color:var(--mut)}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:4px 0;margin:6px 0}
+.flow span{font-size:13px;font-weight:600;padding:5px 8px;border-radius:8px;background:var(--card)}
+.flow em{width:14px;height:3px;background:var(--c);display:inline-block}
+.flow span.end{background:var(--c);color:#fff}
+.rule{background:var(--card);border-radius:12px;padding:10px 12px;margin:8px 0;font-size:15px}
+.rule q{display:block;font-size:13px;color:var(--mut);margin-top:4px}
+.rule .fx{display:flex;gap:8px;margin-top:8px}
+.rule .fx button{border:0;background:var(--bg);border-radius:8px;padding:6px 10px;font-size:13px;font-weight:700;min-height:36px}
+.rule.fixed{outline:2px solid var(--green)}
+.fixedtag{color:var(--green);font-weight:700;font-size:13px}
+table.m{width:100%;border-collapse:collapse;font-size:13px}
+table.m th,table.m td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:center}
+table.m th:first-child,table.m td:first-child{text-align:left}
+.y{color:var(--green);font-weight:800}.n{color:var(--mut)}.p{color:var(--amber);font-weight:800}
+
+.who{display:flex;gap:6px;overflow-x:auto;margin:0 -14px 10px;padding:0 14px}
+.who button{flex:none;border:2px solid var(--line);background:none;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700;min-height:38px}
+.who button.on{border-color:var(--c);background:var(--c);color:#111}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.kpi{background:var(--card);border-radius:12px;padding:10px}
+.kpi b{font-size:22px;display:block;line-height:1.1}
+.kpi span{font-size:12px;color:var(--mut);display:block;line-height:1.25}
+.kpi .bar{height:5px;border-radius:3px;background:var(--line);margin-top:6px;overflow:hidden}
+.kpi .bar i{display:block;height:100%;background:var(--c)}
+.kpi.warn .bar i{background:var(--red)}
+.q{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);width:100%;background:none;border-left:0;border-right:0;border-top:0;text-align:left;min-height:52px}
+.q .n2{font-weight:800;font-size:18px;width:32px;height:32px;border-radius:8px;display:grid;place-items:center;background:var(--card);flex:none}
+.q.hot .n2{background:var(--red);color:#fff}
+.q div{flex:1}.q small{display:block;color:var(--mut);font-size:13px}
+.q::after{content:"›";font-size:22px;color:var(--mut)}
+.rec h3{font-size:22px}.rec .sub{color:var(--mut);font-size:14px}
+.wf{display:flex;gap:3px;margin:10px 0}
+.wf span{flex:1;height:6px;border-radius:3px;background:var(--line)}
+.wf span.d{background:var(--c)}
+.alert{background:light-dark(#fff1f0,#2a1514);border-left:4px solid var(--red);padding:8px 10px;border-radius:8px;font-size:14px;margin:8px 0}
+.alert.a{background:light-dark(#fff8e5,#2a2310);border-color:var(--amber)}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;font-size:14px;margin:10px 0}
+.kv dt{color:var(--mut)}.kv dd{margin:0;font-weight:600}
+.act{display:grid;gap:6px;margin-top:10px}
+.act button{display:flex;flex-direction:column;align-items:flex-start;border:2px solid var(--line);background:none;border-radius:12px;padding:8px 12px;min-height:48px;text-align:left}
+.act button b{font-size:15px}.act button small{color:var(--red);font-size:13px}
+.act button.ok{border-color:var(--c)}
+.lock{background:var(--card);border-radius:10px;padding:10px;font-size:14px;color:var(--mut);margin-top:10px}
+.back{border:0;background:none;padding:0 0 8px;font-weight:700;color:var(--mut);min-height:36px}
+
+.ask{display:flex;gap:6px}
+.ask input{flex:1;font:inherit;font-size:16px;border:2px solid var(--line);border-radius:12px;padding:10px;background:var(--bg);color:var(--ink);min-height:46px}
+.sugg{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.sugg button{border:1px solid var(--line);background:var(--card);border-radius:999px;font-size:13px;padding:6px 10px;min-height:36px;text-align:left}
+.diff{font:13px/1.45 ui-monospace,Menlo,monospace;background:var(--card);border-radius:10px;padding:8px 10px;overflow-x:auto;white-space:pre}
+.diff .a{color:var(--green)}.diff .r{color:var(--red)}
+.checks{list-style:none;padding:0;margin:6px 0;display:grid;gap:4px;font-size:14px}
+.checks li{display:flex;gap:8px;align-items:center}
+.checks li::before{content:"";width:16px;height:16px;border-radius:50%;background:var(--green);flex:none}
+.checks li.w::before{background:var(--amber)}
+.ver{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.ver i{width:14px;height:14px;border-radius:50%;border:3px solid var(--mut);flex:none}
+.ver.live i{border-color:var(--green);background:var(--green)}
+.ver.rb{opacity:.55}
+.ver div{flex:1}.ver small{display:block;color:var(--mut)}
+.ver button{border:0;background:var(--card);border-radius:8px;padding:6px 10px;font-size:13px;font-weight:700;min-height:36px}
+.typing{display:inline-flex;gap:4px;padding:12px}.typing i{width:6px;height:6px;border-radius:50%;background:var(--mut);animation:b 1s infinite}.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes b{50%{opacity:.2}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+
+@media(max-width:900px){
+ .grid{grid-template-columns:minmax(0,1fr)}
+ .mockwrap{grid-template-columns:minmax(0,1fr);gap:0;padding-top:0}
+ .side{display:none}
+ .phone{border:0;border-radius:0;height:calc(100dvh - 65px);max-height:none;min-height:0;margin:0 -16px;top:65px}
+}
+@media(max-width:600px){
+ .stations{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:16px}
+ .tabs a{padding:8px 12px}
+ main{padding-bottom:0}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><i></i>Studio</div>
+  <nav class="tabs"><a href="#plan" id="t-plan">Plan</a><a href="#interview" id="t-mock">Mock</a></nav>
+</header>
+<main>
+<section class="view" id="v-plan">
+  <div class="hero">
+    <h1>Talk to us at 9. Run your business on your own system by 5.</h1>
+    <p>Studio turns one conversation with an owner into a working custom system the same day, then changes it whenever they ask. Every change is checked, previewed and reversible. We sell the outcome, not a builder tool.</p>
+  </div>
+  <div class="metro">
+    <svg viewBox="0 0 1000 90" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M20 60 H230 L260 30 H480 L510 60 H730 L760 30 H980" fill="none" stroke="var(--ink)" stroke-width="14" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M20 60 H230" stroke="var(--red)" stroke-width="8" stroke-linecap="round" fill="none"/>
+      <path d="M260 30 H480" stroke="var(--blue)" stroke-width="8" stroke-linecap="round" fill="none"/>
+      <path d="M510 60 H730" stroke="var(--amber)" stroke-width="8" stroke-linecap="round" fill="none"/>
+      <path d="M760 30 H980" stroke="var(--green)" stroke-width="8" stroke-linecap="round" fill="none"/>
+      <g fill="var(--bg)" stroke="var(--ink)" stroke-width="7"><circle cx="40" cy="60" r="14"/><circle cx="300" cy="30" r="14"/><circle cx="550" cy="60" r="14"/><circle cx="800" cy="30" r="14"/></g>
+    </svg>
+    <div class="stations">
+      <div class="st"><b>1 · Interview</b><span>45-min talk with owner + staff. Captures how work really flows.</span></div>
+      <div class="st"><b>2 · Spec</b><span>Plain-English rules, flows, roles. Owner corrects it on a phone.</span></div>
+      <div class="st"><b>3 · Live system</b><span>Data, workflows, rules, roles, letters, dashboards, their spreadsheets imported.</span></div>
+      <div class="st"><b>4 · Changes</b><span>"Add approval over $10k" → preview, tests, one-tap apply, one-tap undo.</span></div>
+    </div>
+  </div>
+  <div class="grid">
+    <div class="blk" style="--c:var(--red)">
+      <h2>Who pays</h2>
+      <ul>
+        <li>Owner-run businesses, 10–150 staff, with rules generic SaaS can't hold: clinics, distributors, law offices, contractors.</li>
+        <li>Today: bend to off-the-shelf tools plus spreadsheets, or $150k+ and 6 months with an agency.</li>
+      </ul>
+      <p style="margin:14px 0 0"><span class="big">$2k</span>/mo starting price to test, setup included. Changes unlimited within reason.</p>
+      <p class="note">Price is a guess to test, not research.</p>
+    </div>
+    <div class="blk" style="--c:var(--blue)">
+      <h2>v1 scope</h2>
+      <ul>
+        <li>Spec format: entities, workflows, rules, roles, documents, dashboards, imports, tests.</li>
+        <li>Engine runs any spec: one app, Node + SQLite per customer, phone-first UI.</li>
+        <li>AI writes spec and change patches. Engine checks them: unknown fields, dead states, failing tests block the change.</li>
+        <li>Messy spreadsheet import with a row-by-row report.</li>
+        <li>Change log: preview diff, affected records, apply, roll back.</li>
+      </ul>
+    </div>
+    <div class="blk" style="--c:var(--green)">
+      <h2>Week 1</h2>
+      <ol class="days">
+        <li class="done"><b>Day 1</b><span>3 interview transcripts + messy data (PT clinic, parts distributor, immigration law). Engine core started.</span></li>
+        <li><b>Day 2</b><span>Engine done: rules, workflows, roles, docs, dashboards, import, test runner.</span></li>
+        <li><b>Day 3</b><span>UI that renders any spec. First business live.</span></li>
+        <li><b>Day 4</b><span>Change pipeline: diff, migrate, preview, rollback.</span></li>
+        <li><b>Day 5</b><span>All 3 businesses live, 3+ changes each, honest break list.</span></li>
+        <li><b>Day 6–7</b><span>Phone demo of the real thing. Hardening.</span></li>
+      </ol>
+    </div>
+  </div>
+  <a class="cta" href="#interview">Open the clickable mock →</a>
+  <p class="note">Mock uses a made-up 4-clinic PT practice and invented data.</p>
+</section>
+
+<section class="view" id="v-mock">
+  <div class="mockwrap">
+    <div class="side">
+      <h2>One clinic, start to finish</h2>
+      <p>Harborline PT: 4 clinics, 12 clinicians, run on spreadsheets and an EMR today. Tap through on the phone, or jump to a stop.</p>
+      <ul class="steps" id="steps"></ul>
+      <p class="note">Made-up business and data. Screens are a mock of the product we'd build.</p>
+    </div>
+    <div class="phone" id="phone">
+      <div class="ptop"><span class="dot"></span><b id="ptitle">Interview</b><small id="psub"></small></div>
+
+      <div class="scr" id="s-interview">
+        <div id="chat"></div>
+        <div class="tray">
+          <p id="capcount">Tap Next to play the interview.</p>
+          <div class="row2"><button class="btn g" id="restart">Restart</button><button class="btn c" id="next">Next</button></div>
+        </div>
+      </div>
+
+      <div class="scr" id="s-spec">
+        <p class="sec">How work flows</p>
+        <div id="flows"></div>
+        <p class="sec">Rules we heard · tap Fix if wrong</p>
+        <div id="rules"></div>
+        <p class="sec">Who sees what</p>
+        <table class="m"><thead><tr><th></th><th>Owner</th><th>Director</th><th>PT</th><th>PTA</th><th>Desk</th></tr></thead>
+        <tbody id="matrix"></tbody></table>
+        <p class="note">● all &nbsp; ◐ own clinic or caseload &nbsp; – none</p>
+        <a class="btn c" href="#system" style="margin-top:14px">Looks right. Go live →</a>
+      </div>
+
+      <div class="scr" id="s-system"></div>
+
+      <div class="scr" id="s-changes">
+        <p class="sec">Ask for a change</p>
+        <div class="ask"><input id="ask" value="Hard-stop Atlas bookings past 8 visits in 30 days" aria-label="Change request"><button class="btn c" style="width:auto;padding:0 14px" id="go">Go</button></div>
+        <div class="sugg" id="sugg"></div>
+        <div id="cr"></div>
+        <p class="sec">Versions</p>
+        <div id="vers"></div>
+      </div>
+
+      <nav class="pt" id="ptnav"></nav>
+    </div>
+  </div>
+</section>
+</main>
+
+<script>
+{
+const $ = (s) => document.querySelector(s);
+const C = { interview: 'var(--red)', spec: 'var(--blue)', system: 'var(--amber)', changes: 'var(--green)' };
+const STOPS = [
+  ['interview', 'Interview', 'Owner talks, Studio captures'],
+  ['spec', 'Spec', 'Read it, fix it'],
+  ['system', 'System', 'Their own app, live'],
+  ['changes', 'Changes', 'Ask, preview, apply, undo'],
+];
+
+/* ---------- interview ---------- */
+const CONVO = [
+  ['s', 'Studio', 'Walk me through a brand-new patient. Day zero.'],
+  ['o', 'Rosa · front desk', 'Most come in as a fax. Whoever is on the desk prints it and types it into the referral log. A Google Sheet, one tab per clinic.', [['Entity', 'Referral'], ['Entity', 'Clinic ×4'], ['Pain', 'Re-typed 3 times']]],
+  ['s', 'Studio', 'And if you can\'t reach the patient?'],
+  ['o', 'Rosa · front desk', 'Three calls, a letter, then we fax the doctor and mark it unable to reach.', [['Flow', 'Received → Contacted → Scheduled'], ['Rule', '3 calls + letter → unable to reach']]],
+  ['s', 'Studio', 'Who can do evaluations?'],
+  ['o', 'Dana · owner', 'PTs only. PTAs treat under a PT\'s plan. For Medicare they can\'t write the progress note either. Due every 10th visit.', [['Role', 'PT vs PTA'], ['Rule', 'Medicare note every 10th visit, PT only']]],
+  ['o', 'Dana · owner', 'Plan of care recert is every 60 days.'],
+  ['o', 'Rosa · front desk', 'Ninety. Medicare cert is up to 90.', [['Rule', 'Recert at 90 days'], ['Fixed', 'Dana said 60, Rosa: 90']]],
+  ['s', 'Studio', 'What does Atlas do with authorizations?'],
+  ['o', 'Rosa · front desk', '8 visits per 30 days. I update the counts on Fridays, so by Thursday nobody knows.', [['Entity', 'Authorization'], ['Rule', 'Atlas: 8 visits / 30 days'], ['Pain', 'Counts a week stale']]],
+  ['o', 'Dana · owner', 'Monday morning I want one screen: visits per therapist, arrivals, auths running out, unsigned plans.', [['Dashboard', 'Monday screen'], ['Queue', 'Auths expiring']]],
+];
+const KC = { Entity: 'var(--blue)', Rule: 'var(--red)', Flow: 'var(--blue)', Role: 'var(--amber)', Pain: 'var(--mut)', Fixed: 'var(--green)', Dashboard: 'var(--green)', Queue: 'var(--green)' };
+let step = 0;
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function drawChat() {
+  const shown = CONVO.slice(0, step);
+  let caps = 0;
+  $('#chat').innerHTML = shown.map(([w, who, t, chips]) => {
+    caps += chips ? chips.length : 0;
+    return `<div class="msg ${w}"><small>${esc(who)}</small>${esc(t)}</div>` + (chips ? `<div class="cap">${chips.map(([k, v]) => `<span class="chip" style="--c:${KC[k]}">${esc(k)}: ${esc(v)}</span>`).join('')}</div>` : '');
+  }).join('') + (step === 0 ? '<div class="msg s"><small>Studio</small>Recording. I\'ll ask "and then what happens" a lot.</div>' : '');
+  const done = step >= CONVO.length;
+  $('#capcount').textContent = done ? `${caps} things captured from 11 turns. The full interview runs 45 min, ~140 items.` : step ? `${caps} things captured so far` : 'Tap Next to play the interview.';
+  $('#next').textContent = done ? 'Build my spec →' : 'Next';
+  const s = $('#s-interview'); s.scrollTop = s.scrollHeight;
+}
+$('#next').onclick = () => { if (step >= CONVO.length) { location.hash = 'spec'; return; } step++; drawChat(); };
+$('#restart').onclick = () => { step = 0; drawChat(); };
+
+/* ---------- spec ---------- */
+const FLOWS = [
+  ['Referral', ['Received', 'Contacted', 'Verified', 'Scheduled'], 'or Unable to reach'],
+  ['Plan of care', ['Drafted', 'Sent to MD', 'Signed', 'Recert due'], 'fax at day 14, call at 21'],
+  ['Authorization', ['Requested', 'Approved', 'Running low', 'Extended'], 'or Denied'],
+];
+const RULES = [
+  { t: 'Medicare progress note due every 10th visit. Only a PT can write it. Later visits can\'t be billed until it\'s done.', q: 'Dana: "For Medicare they can\'t write the progress note either."' },
+  { t: 'Plan of care recertified every 60 days.', q: 'Dana: "recert is every 60 days"', fix: 'Plan of care recertified every 90 days (Medicare max).', fq: 'Rosa: "Ninety. Medicare cert is up to 90."' },
+  { t: 'Atlas: 8 visits per 30 days. Warn when booking past it.', q: 'Rosa: "8 visits per 30 days."' },
+  { t: '2nd no-show: letter + $50 fee. Medicaid: no fee. Only director or owner can waive.', q: 'Rosa, no-show policy' },
+  { t: 'Extension request goes in at 2 visits left or 7 days before expiry.', q: 'Rosa, auth tracker' },
+];
+const MATRIX = [['Patients', '●', '◐', '◐', '◐', '●'], ['Clinical notes', '●', '◐', '◐', '◐', '–'], ['Auths', '●', '◐', '◐', '–', '●'], ['Billing', '●', '◐', '–', '–', '◐'], ['Pay / visit stats', '●', '◐', '–', '–', '–']];
+function drawSpec() {
+  $('#flows').innerHTML = FLOWS.map(([n, s, x]) => `<div style="margin:6px 0 10px"><b style="font-size:15px">${n}</b><div class="flow">${s.map((v, i) => `<span class="${i === s.length - 1 ? 'end' : ''}">${v}</span>${i < s.length - 1 ? '<em></em>' : ''}`).join('')}</div><span class="note">${x}</span></div>`).join('');
+  $('#rules').innerHTML = RULES.map((r, i) => `<div class="rule ${r.fixed ? 'fixed' : ''}">${esc(r.fixed ? r.fix : r.t)}<q>${esc(r.fixed ? r.fq : r.q)}</q>${r.fixed ? '<span class="fixedtag">Fixed. Recert reminders now at day 80.</span>' : `<div class="fx"><button data-ok="${i}">Right</button><button data-fix="${i}">Fix</button></div>`}</div>`).join('');
+  $('#matrix').innerHTML = MATRIX.map((r) => `<tr>${r.map((c, i) => i ? `<td class="${c === '●' ? 'y' : c === '◐' ? 'p' : 'n'}">${c}</td>` : `<td>${c}</td>`).join('')}</tr>`).join('');
+}
+$('#rules').onclick = (e) => {
+  const f = e.target.dataset.fix, ok = e.target.dataset.ok;
+  if (f !== undefined) { const r = RULES[f]; if (r.fix) r.fixed = true; else { r.fix = r.t; r.fq = 'Marked for review with you'; r.fixed = true; } drawSpec(); }
+  if (ok !== undefined) { e.target.closest('.fx').innerHTML = '<span class="fixedtag">Confirmed</span>'; }
+};
+
+/* ---------- live system ---------- */
+const USERS = [['dana', 'Dana · owner'], ['rosa', 'Rosa · front desk'], ['ben', 'Ben · PTA']];
+let who = 'dana', open = null;
+const QUEUES = {
+  dana: [['6', 'Auths running out', 'Atlas ×4, Tidewater ×2', true, 'auth'], ['3', 'Plans of care unsigned > 14 days', 'Bayview Ortho ×2', true, 'poc'], ['5', 'Medicare near 10th visit', 'Progress note due', false, 'gomez'], ['9', 'Active, no visit in 30 days', 'Discharge as did-not-return?', false, 'stale']],
+  rosa: [['6', 'Auths running out', 'Send extension with progress note', true, 'auth'], ['11', 'Referrals to call today', '2 on third attempt', true, 'ref'], ['2', 'No-show fees to send', 'Medicaid excluded', false, 'ns'], ['4', 'Balances over $150', 'Booking on hold', false, 'bal']],
+  ben: [['7', 'My patients today', 'Wharf St', false, 'today'], ['1', 'Supervisory visit due', 'Gomez: 6th visit', true, 'gomez'], ['2', 'Notes not signed', 'Lock at end of day', true, 'notes']],
+};
+function kpis() {
+  if (who === 'ben') return [['38', 'my visits this wk', 63, 'Target 60'], ['94%', 'arrival rate', 100, 'Goal 90%'], ['2', 'unsigned notes', 30, '', 1]];
+  if (who === 'rosa') return [['11', 'referrals waiting', 45, ''], ['84%', 'arrival, Millbrook', 84, 'Goal 90%', 1], ['$4.1k', 'balances > $150', 40, '']];
+  return [['412', 'visits this wk', 90, 'Target 455'], ['88%', 'arrival rate', 88, 'Goal 90%', 1], ['$97', 'paid per visit', 97, 'Goal $100']];
+}
+function drawSystem() {
+  const s = $('#s-system');
+  const tabs = `<div class="who">${USERS.map(([id, n]) => `<button data-who="${id}" class="${who === id ? 'on' : ''}">${n}</button>`).join('')}</div>`;
+  if (open === 'gomez') { s.innerHTML = tabs + record(); return; }
+  s.innerHTML = tabs + `<p class="sec">${who === 'ben' ? 'My day · Mon Dec 14' : 'Monday screen · Dec 14'}</p>
+   <div class="kpis">${kpis().map(([v, l, p, t, w]) => `<div class="kpi ${w ? 'warn' : ''}"><b>${v}</b><span>${l}</span><div class="bar"><i style="width:${p}%"></i></div>${t ? `<span>${t}</span>` : ''}</div>`).join('')}</div>
+   <p class="sec">Work queues · tap to work</p>
+   ${QUEUES[who].map(([n, t, sub, hot, k]) => `<button class="q ${hot ? 'hot' : ''}" data-open="${k}"><span class="n2">${n}</span><div>${t}<small>${sub}</small></div></button>`).join('')}
+   ${who === 'rosa' ? '<div class="lock">Clinical notes hidden for front desk.</div>' : ''}
+   <p class="note" style="margin-top:12px">Try Medicare near 10th visit, then switch to Ben.</p>`;
+}
+function record() {
+  const desk = who === 'rosa', pta = who === 'ben';
+  return `<button class="back" data-open="">‹ Back</button>
+  <div class="rec"><h3>Luis Gomez</h3><div class="sub">Medicare · Wharf St · PT of record: Priya Shah</div></div>
+  <div class="wf">${[1, 1, 1, 1, 0].map((d) => `<span class="${d ? 'd' : ''}"></span>`).join('')}</div>
+  <div class="note">Referral › Eval › Plan signed › <b>Active, visit 9</b> › Discharge</div>
+  <div class="alert">Progress note due before visit 10 (Medicare).</div>
+  ${pta ? '<div class="alert a">Supervisory PT visit due: 6th visit since last PT visit.</div>' : ''}
+  <dl class="kv"><dt>Plan of care</dt><dd>Signed Nov 4 · recert by Feb 2</dd><dt>Visits</dt><dd>9 of 10 before note</dd><dt>Next appt</dt><dd>Wed Dec 16, 8:30 with ${pta ? 'you' : 'Ben (PTA)'}</dd>${desk ? '<dt>Balance</dt><dd>$0.00</dd>' : '<dt>Last note</dt><dd>Gait improved; stairs w/ rail</dd>'}</dl>
+  <div class="act">
+   ${desk ? '' : `<button class="${pta ? '' : 'ok'}"><b>Write progress note</b>${pta ? '<small>PTAs can\'t write Medicare progress notes</small>' : ''}</button>`}
+   <button><b>Book visit 10</b><small>Blocked until the progress note is signed</small></button>
+   <button class="ok"><b>Letter: plan of care to physician</b></button>
+  </div>
+  ${desk ? '<div class="lock">Clinical notes are hidden for front desk.</div>' : ''}`;
+}
+$('#s-system').onclick = (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.who) { who = b.dataset.who; drawSystem(); }
+  else if (b.dataset.open !== undefined) { open = b.dataset.open === 'gomez' ? 'gomez' : null; drawSystem(); $('#s-system').scrollTop = 0; }
+};
+
+/* ---------- changes ---------- */
+const SUGG = ['Raise no-show fee to $60', 'Text reminder 24h before every visit', 'Add pelvic health intake form at Millbrook'];
+let crState = 'idle';
+const VERS = [
+  { v: 'v14', t: 'Hard-stop Atlas bookings past 8 visits in 30 days', by: 'Rosa', when: 'just now', pending: true },
+  { v: 'v13', t: 'Recert reminder at day 80, not 50', by: 'Dana', when: 'Dec 11' },
+  { v: 'v12', t: 'Front desk can see balances, not notes', by: 'Dana', when: 'Dec 10' },
+  { v: 'v1', t: 'Go live from interview', by: 'Studio', when: 'Dec 8' },
+];
+let live = 'v13';
+function drawCR() {
+  const el = $('#cr');
+  if (crState === 'idle') { el.innerHTML = ''; }
+  else if (crState === 'thinking') el.innerHTML = '<div class="msg s"><div class="typing"><i></i><i></i><i></i></div></div>';
+  else if (crState === 'preview') el.innerHTML = `
+    <p class="sec">Preview · nothing changed yet</p>
+    <div class="rule">When booking a visit for an Atlas patient, count visits in the last 30 days. At 8, block the booking. Owner and directors can override with a reason.</div>
+    <div class="diff"><span class="r">- severity: warning</span>
+<span class="a">+ severity: block</span>
+<span class="a">+ override: [owner, director]</span>
+<span class="a">+ override needs reason</span></div>
+    <p class="sec">Impact</p>
+    <ul class="checks"><li class="w">4 booked visits would now be blocked. Directors get the list.</li><li>29 existing tests pass</li><li>3 new tests: blocks 9th, allows 8th, override logs reason</li><li>Rollback: one tap, no data lost</li></ul>
+    <div class="row2" style="margin-top:10px"><button class="btn g" id="discard">Discard</button><button class="btn c" id="apply">Apply</button></div>`;
+  else if (crState === 'applied') el.innerHTML = '<div class="rule fixed">Live as v14. Rosa and the directors were told. 4 affected visits sent to the directors\' queue.</div>';
+  $('#vers').innerHTML = VERS.filter((x) => !x.pending || crState === 'applied' || live === 'v14' || x.rolled).map((x) => `<div class="ver ${x.v === live ? 'live' : ''} ${x.rolled ? 'rb' : ''}"><i></i><div><b>${x.v}</b> ${esc(x.t)}<small>${x.by} · ${x.when}${x.v === live ? ' · live' : ''}${x.rolled ? ' · rolled back' : ''}</small></div>${x.v === live && x.v !== 'v1' ? '<button data-rb="' + x.v + '">Roll back</button>' : ''}</div>`).join('');
+}
+$('#sugg').innerHTML = SUGG.map((s) => `<button>${s}</button>`).join('');
+$('#sugg').onclick = (e) => { if (e.target.tagName === 'BUTTON') { $('#ask').value = e.target.textContent; } };
+$('#go').onclick = () => { crState = 'thinking'; drawCR(); setTimeout(() => { crState = 'preview'; drawCR(); }, 900); };
+$('#s-changes').addEventListener('click', (e) => {
+  if (e.target.id === 'apply') { crState = 'applied'; live = 'v14'; VERS[0].rolled = false; drawCR(); }
+  if (e.target.id === 'discard') { crState = 'idle'; drawCR(); }
+  const rb = e.target.dataset.rb;
+  if (rb) { const i = VERS.findIndex((x) => x.v === rb); VERS[i].rolled = true; live = VERS[i + 1].v; crState = 'idle'; drawCR(); }
+});
+
+/* ---------- routing ---------- */
+$('#steps').innerHTML = STOPS.map(([id, n, s]) => `<li><a href="#${id}" data-s="${id}" style="--c:${C[id]}"><i></i><div><b>${n}</b><span>${s}</span></div></a></li>`).join('');
+$('#ptnav').innerHTML = STOPS.map(([id, n]) => `<a href="#${id}" data-s="${id}" style="--c:${C[id]}"><i></i>${n}</a>`).join('');
+const SUB = { interview: 'Harborline PT', spec: 'v1 draft · 31 rules', system: 'Harborline OS', changes: 'v13 live' };
+function route() {
+  const h = location.hash.slice(1) || 'plan';
+  const mock = C[h] ? h : null;
+  $('#v-plan').classList.toggle('on', !mock);
+  $('#v-mock').classList.toggle('on', !!mock);
+  $('#t-plan').classList.toggle('on', !mock);
+  $('#t-mock').classList.toggle('on', !!mock);
+  if (!mock) return;
+  document.querySelectorAll('.scr').forEach((s) => s.classList.toggle('on', s.id === 's-' + mock));
+  document.querySelectorAll('[data-s]').forEach((a) => a.classList.toggle('on', a.dataset.s === mock));
+  $('#phone').style.setProperty('--c', C[mock]);
+  $('#ptitle').textContent = STOPS.find((s) => s[0] === mock)[1];
+  $('#psub').textContent = mock === 'changes' ? (live + ' live') : SUB[mock];
+  if (mock === 'system') drawSystem();
+}
+addEventListener('hashchange', route);
+drawChat(); drawSpec(); drawCR(); route();
+}
+</script>
+</body>
+</html>

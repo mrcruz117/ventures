@@ -1,0 +1,54 @@
+{
+  "note": "Rehearsal world: made-up rates to exercise the autopilot. Not measurements.",
+  "ads": {
+    "permit-tonight": {
+      "cpc": 1.4,
+      "steps": [
+        0.45,
+        0.65,
+        0.2,
+        0.65
+      ]
+    },
+    "see-it-3d": {
+      "cpc": 0.9,
+      "steps": [
+        0.55,
+        0.7,
+        0.09,
+        0.55
+      ]
+    },
+    "rejected-twice": {
+      "cpc": 1.7,
+      "steps": [
+        0.35,
+        0.55,
+        0.1,
+        0.5
+      ]
+    }
+  },
+  "organic": [
+    {
+      "src": "google",
+      "perDay": 6,
+      "steps": [
+        0.5,
+        0.65,
+        0.16,
+        0.6
+      ]
+    },
+    {
+      "src": "direct",
+      "perDay": 2,
+      "steps": [
+        0.4,
+        0.5,
+        0.1,
+        0.5
+      ]
+    }
+  ]
+}

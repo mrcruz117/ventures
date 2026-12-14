@@ -1,0 +1,372 @@
+[
+ {
+  "slug": "san-antonio-tx",
+  "name": "San Antonio",
+  "state": "TX",
+  "stateName": "Texas",
+  "region": "San Antonio",
+  "code": "2024 International Residential Code, Section R507",
+  "permit": {
+   "need": "yes",
+   "text": "Yes when the deck or its roof is over 300 sq ft, or the deck is more than 30 in. above grade at any point.",
+   "src": "h"
+  },
+  "frost": {
+   "in": null,
+   "src": null,
+   "text": "Not published in the bulletin."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the bulletin."
+  },
+  "guard": {
+   "in": 36,
+   "src": "irc"
+  },
+  "fit": "with",
+  "fitText": "Mostly. For decks up to 1,000 sq ft and one story, the city asks for a site plan and details of footings, connections, ledger attachment, guards, stairs and beam sizes, drawn to IRC R507 and AWC DCA 6. The set covers those. Larger or two-story decks, and decks 48 in. or more above grade, need sealed work we don't sell.",
+  "asks": [
+   [
+    "Detailed site plan with easements and lot size",
+    "set",
+    "A0"
+   ],
+   [
+    "Footing dimensions and foundation specs",
+    "set",
+    "S2, S3"
+   ],
+   [
+    "Elevations",
+    "set",
+    "A2"
+   ],
+   [
+    "Connections, beam anchorage, vertical and lateral attachment",
+    "set",
+    "D1, D2"
+   ],
+   [
+    "Guardrail details and stair design",
+    "set",
+    "D1"
+   ],
+   [
+    "Beam sizes",
+    "set",
+    "S1"
+   ],
+   [
+    "Decking material types",
+    "set",
+    "M1"
+   ]
+  ],
+  "notes": [
+   "Decks 48 in. or more above grade need an engineer or architect letter to clear foundation and framing inspections.",
+   "Small-deck applications are normally approved in one to two days."
+  ],
+  "apply": {
+   "t": "San Antonio Information Bulletin 151",
+   "url": "https://docsonline.sanantonio.gov/FileUploads/dsd/IB151.pdf"
+  },
+  "sources": {
+   "h": [
+    "City of San Antonio Information Bulletin 151, Residential Deck Permits (rev. May 2025)",
+    "https://docsonline.sanantonio.gov/FileUploads/dsd/IB151.pdf"
+   ]
+  }
+ },
+ {
+  "slug": "college-station-tx",
+  "name": "College Station",
+  "state": "TX",
+  "stateName": "Texas",
+  "region": "Brazos Valley",
+  "code": "International Residential Code (edition not stated)",
+  "permit": {
+   "need": "yes",
+   "text": "Yes for decks over 30 in. in height.",
+   "src": "h"
+  },
+  "frost": {
+   "in": null,
+   "src": null,
+   "text": "Not published on the city's deck page."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published on the city's deck page."
+  },
+  "guard": {
+   "in": 36,
+   "src": "h"
+  },
+  "fit": "ready",
+  "fitText": "Yes. College Station asks for a site plan with the deck located, a dimensioned plan showing how it is built and anchored with materials and framing spacing, and a guard plan. The set covers all three.",
+  "asks": [
+   [
+    "Site plan or survey showing the deck location",
+    "set",
+    "A0"
+   ],
+   [
+    "Dimensioned plan: construction, anchoring, materials, framing spacing",
+    "set",
+    "S1, S2, D1, M1"
+   ],
+   [
+    "Guardrail plan, 36 in. minimum, 4 in. sphere rule",
+    "set",
+    "D1"
+   ]
+  ],
+  "notes": [
+   "A homeowner can pull the permit for their own homestead; contractors must be registered with the city."
+  ],
+  "apply": {
+   "t": "College Station deck page",
+   "url": "https://www.cstx.gov/living-here/building-and-renovating/building-permits/decks/"
+  },
+  "sources": {
+   "h": [
+    "City of College Station, Decks",
+    "https://www.cstx.gov/living-here/building-and-renovating/building-permits/decks/"
+   ]
+  }
+ },
+ {
+  "slug": "grand-prairie-tx",
+  "name": "Grand Prairie",
+  "state": "TX",
+  "stateName": "Texas",
+  "region": "Dallas-Fort Worth",
+  "code": "Grand Prairie Ordinance article 6.6.2.1 (code edition not stated)",
+  "permit": {
+   "need": "yes",
+   "text": "Yes. Every residential deck, patio or porch needs a permit, whatever its size.",
+   "src": "h"
+  },
+  "frost": {
+   "in": null,
+   "src": null,
+   "text": "Not published on the city's deck page."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published on the city's deck page."
+  },
+  "guard": {
+   "in": 36,
+   "src": "irc"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Grand Prairie asks for a site plan with property lines, easements, location, dimensions and setbacks, plus specs for materials, height, length and width. The set covers these.",
+  "asks": [
+   [
+    "Site plan: property lines, easements, location, dimensions, setbacks",
+    "set",
+    "A0"
+   ],
+   [
+    "Specifications: materials, height, length, width",
+    "set",
+    "A1, A2, M1"
+   ],
+   [
+    "Address, legal description, owner and contractor info, valuation",
+    "you",
+    "Application"
+   ]
+  ],
+  "notes": [
+   "Permits are processed in about 5 to 10 business days."
+  ],
+  "apply": {
+   "t": "Grand Prairie deck, patio and porch permit",
+   "url": "https://www.gptx.org/Departments/Building-Inspections/Residential-Information/Residential-Deck-Patio-Porch"
+  },
+  "sources": {
+   "h": [
+    "City of Grand Prairie, Residential Deck / Patio / Porch Permit",
+    "https://www.gptx.org/Departments/Building-Inspections/Residential-Information/Residential-Deck-Patio-Porch"
+   ]
+  }
+ },
+ {
+  "slug": "the-colony-tx",
+  "name": "The Colony",
+  "state": "TX",
+  "stateName": "Texas",
+  "region": "Dallas-Fort Worth",
+  "code": "Not stated in the handout",
+  "permit": {
+   "need": "yes",
+   "text": "Yes for decks more than 30 in. above ground or 120 sq ft or larger.",
+   "src": "h"
+  },
+  "frost": {
+   "in": null,
+   "src": null,
+   "text": "Not published in the handout."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the handout."
+  },
+  "guard": {
+   "in": 36,
+   "src": "irc"
+  },
+  "fit": "with",
+  "fitText": "Mostly. The Colony asks for a site plan and a scaled, dimensioned drawing, which the set covers. Any deck attached to the house, or 400 sq ft or larger, must have engineered plans, which we don't sell.",
+  "asks": [
+   [
+    "Site plan: location, distances to property lines and structures, easements, utilities",
+    "set",
+    "A0"
+   ],
+   [
+    "Scaled, dimensioned drawing of the structure",
+    "set",
+    "A1, A2, S1"
+   ],
+   [
+    "Completed application, PDF",
+    "you",
+    "Email to the city"
+   ],
+   [
+    "HOA approval letter, if in an HOA",
+    "you",
+    "From your HOA"
+   ],
+   [
+    "$50 application fee",
+    "you",
+    "At submittal"
+   ]
+  ],
+  "notes": [
+   "Decks must sit at least 3 ft from any property line and stay out of the front yard setback."
+  ],
+  "apply": {
+   "t": "The Colony patio and deck requirements",
+   "url": "https://www.thecolonytx.gov/DocumentCenter/View/13721/Patio-Deck-and-Patio-Cover-Requirements-2026"
+  },
+  "sources": {
+   "h": [
+    "City of The Colony, Patio/Deck and Patio Cover Requirements (rev. 03/26)",
+    "https://www.thecolonytx.gov/DocumentCenter/View/13721/Patio-Deck-and-Patio-Cover-Requirements-2026"
+   ]
+  }
+ },
+ {
+  "slug": "austin-tx",
+  "name": "Austin",
+  "state": "TX",
+  "stateName": "Texas",
+  "region": "Austin",
+  "code": "Not stated on the page",
+  "permit": {
+   "need": "yes",
+   "text": "Yes, except a deck no more than 200 sq ft, no more than 30 in. above grade, not attached to the house, not an exit path, and not in a flood hazard area.",
+   "src": "h"
+  },
+  "frost": {
+   "in": null,
+   "src": null,
+   "text": "Not published on the city's exemptions page."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published on the city's exemptions page."
+  },
+  "guard": {
+   "in": 36,
+   "src": "irc"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Austin's exemptions page lists no drawing checklist. The set gives the reviewer full dimensioned plans, but the reviewer decides.",
+  "asks": [],
+  "notes": [
+   "An exempt deck must still meet the code; a property in a floodplain may need a permit anyway."
+  ],
+  "apply": {
+   "t": "Austin work exempt from building permits",
+   "url": "https://www.austintexas.gov/page/work-exempt-building-permits"
+  },
+  "sources": {
+   "h": [
+    "City of Austin, Work Exempt from Building Permits",
+    "https://www.austintexas.gov/page/work-exempt-building-permits"
+   ]
+  }
+ },
+ {
+  "slug": "round-rock-tx",
+  "name": "Round Rock",
+  "state": "TX",
+  "stateName": "Texas",
+  "region": "Austin suburbs",
+  "code": "Not stated on the page",
+  "permit": {
+   "need": "unknown",
+   "text": "Round Rock issues residential deck and covered patio permits; the page does not list exemptions.",
+   "src": "h"
+  },
+  "frost": {
+   "in": null,
+   "src": null,
+   "text": "Not published on the city's permit page."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published on the city's permit page."
+  },
+  "guard": {
+   "in": 36,
+   "src": "irc"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Round Rock asks for legible construction plans with dimensions and materials, and a survey or plot plan showing the deck and its distance to each property line. The set covers the plans.",
+  "asks": [
+   [
+    "Construction plans with dimensions and materials",
+    "set",
+    "A1, S1, D1, M1"
+   ],
+   [
+    "Survey or plot plan with the deck and distances to property lines",
+    "set",
+    "A0"
+   ],
+   [
+    "Electrical or plumbing plans, if any",
+    "pro",
+    "Separate trades"
+   ]
+  ],
+  "notes": [
+   "Plan review takes about 30 business days; expedited review is not offered.",
+   "All subcontractors must be on the permit before it is issued."
+  ],
+  "apply": {
+   "t": "Round Rock building permits",
+   "url": "https://www.roundrocktexas.gov/?p=644556"
+  },
+  "sources": {
+   "h": [
+    "City of Round Rock, Other Building Permits",
+    "https://www.roundrocktexas.gov/?p=644556"
+   ]
+  }
+ }
+]

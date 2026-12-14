@@ -1,0 +1,45 @@
+Pt Name,DOB,Phone,Location,Primary Ins,Member ID / Claim #,Referring MD,Dx Code,Dx,Eval Date,PT of record,Status,Copay,Notes
+Margaret Pruitt,1946-04-08,(555) 632-1520,Wharf St,Medicare,1EG4-TE5-32241,Dr. Alan Brisco (Bayview Ortho),M76.61,achilles tendinitis L,10/24/26,Marcus Delgado,ACTIVE,0,POC not signed yet
+Luis Gomez,09/20/1945,(555) 659-5557,Wharf St,Medicare,1EG4-TE5-96356,Dr. Alan Brisco (Bayview Ortho),M17.11,R knee OA,9/18/26,Marcus Delgado,active,0,also seen at Eastgate Tuesdays
+"Gomez, Luis",,(555) 659-5557,Eastgate,MCR,1EG4-TE5-96356,Dr. Brisco,M17.11,R knee OA,,Marcus Delgado,Active,,dup? see Wharf tab
+Evelyn Hartwell,7/11/60,(555) 589-2584,Wharf St,Medicare,1EG4-TE5-21114,Dr. Victor Ames - Coastline Sports Med,M51.26,lumbar disc displacement,10/5/26,Marcus Delgado,DC'd,0,POC not signed yet
+Dwayne Mosley,1/24/73,(555) 500-6925,Wharf St,Atlas,ATL47196,Dr. Joanne Pell,S83.511A,L ACL tear,11/18/2026,Marcus Delgado,Active,40,
+Carla Benedetti,22/01/1948,(555) 589-5554,Millbrook,Tidewater Health Plan,TWH77561,Dr. Helen Marsh (Bayview Ortho),N39.3,stress incont.,25/10/2026,Maya Castellano,Active,$30,20 visit/yr cap - had chiro in spring?
+Tomasz Nowak,03/12/1986,(555) 823-3803,Eastgate,Self pay,,Dr. Helen Marsh (Bayview Ortho),H81.10,BPPV,10/07/2026,Priya Raman,ACTIVE,110/visit,
+Annette Fairbanks,8/13/60,(555) 232-6168,Wharf St,Tidewater,TWH97012,Dr. Victor Ames - Coastline Sports Med,M54.2,cervicalgia,10/21/2026,Marcus Delgado,Active,$30,20 visit/yr cap - had chiro in spring?
+Kevin Lindqvist,4/19/48,(555) 346-5339,Wharf St,Atlas,ATL92960,Dr. Joanne Pell,M25.511,R shoulder pain,10/7/26,Hannah Okafor,On hold,40,
+Rosalind Abernathy,12/19/1973,(555) 721-9085,Wharf St,Tidewater Health Plan,TWH91167,Dr. Victor Ames - Coastline Sports Med,Z96.652,s/p L TKA,11/19/2026,Hannah Okafor,Active,$30,20 visit/yr cap - had chiro in spring?
+Roz Abernathy,1973-12-19,(555) 721-9085,Wharf St,Tidewater Health Plan,TWH91167,Dr. Victor Ames - Coastline Sports Med,Z96.652,s/p L TKA,2026-11-19,Hannah Okafor,Active,,
+Theo Quinlan,11/6/42,(555) 679-9669,Wharf St,Medicare,N/A,Dr. Joanne Pell,Z96.651,s/p R TKA,11/20/2026,Marcus Delgado,Active,0,POC not signed yet
+Imani Wardell,11/24/1941,(555) 645-3591,Wharf St,Medicaid,N/A,Dr. Victor Ames - Coastline Sports Med,M75.101,R RTC tear,09/22/2026,Hannah Okafor,Active,N/A,
+Gerald Stroud,03/17/1954,(555) 356-7126,Eastgate,Medicare,1EG4-TE5-40784,Dr. Alan Brisco (Bayview Ortho),H81.10,BPPV,09/28/2026,Priya Raman,ACTIVE,0,
+Wendy Kimura,6/16/57,(555) 446-2290,Eastgate,Medicare,1EG4-TE5-98184,Dr. Rachel Tan (Eastgate Internal Med),M51.26,lumbar disc displacement,09/04/2026,Ben Sorensen,Active,0,POC not signed yet
+Rafael Ocampo,9/25/48,(555) 740-7932,Eastgate,Meridian Mutual,N/A,SELF / direct access,Z96.651,s/p R TKA,2026-10-05,Ben Sorensen,Active,$25,direct access - need MD sign by day 30
+Nora Vance,12/10/1965,(555) 323-5061,Eastgate,State Medicaid,N/A,Dr. M. Farouk (Millbrook Family Practice),M54.50,low back pain,11/22/26,Ben Sorensen,Active,N/A,
+Curtis Holloway,10/18/1938,(555) 846-1964,Eastgate,Medicare,1EG4-TE5-36100,Dr. Alan Brisco (Bayview Ortho),M54.50,low back pain,10/19/26,Priya Raman,Active,0,
+Bethany Ashby,02/17/1948,(555) 784-8744,Eastgate,Medicare,1EG4-TE5-29313,Dr. K. Lindgren - Harbor Family Med,M54.50,low back pain,10/09/2026,Ben Sorensen,On hold,0,POC not signed yet
+Arjun Mehta,1992-04-04,(555) 678-1887,Eastgate,Meridian Mutual,MMU13201,Dr. Victor Ames - Coastline Sports Med,M54.50,low back pain,09/22/2026,Ben Sorensen,On hold,$25,
+Lorraine Calloway,01/13/1952,(555) 396-4116,Eastgate,Self pay,,Dr. K. Lindgren - Harbor Family Med,M76.61,achilles tendinitis L,10/26/2026,Priya Raman,Active,110/visit,
+Desmond Rourke,07/06/1957,(555) 763-2604,Eastgate,Meridian Mutual,MMU16057,Dr. Helen Marsh (Bayview Ortho),M54.2,cervicalgia,10/15/2026,Priya Raman,Active,$25,
+Fiona Tennant,02/25/1941,,Eastgate,Self pay,,Dr. M. Farouk (Millbrook Family Practice),M17.11,R knee OA,10/06/2026,Ben Sorensen,ACTIVE,110/visit,
+Hector Ibarra,01/13/1950,(555) 769-8973,Eastgate,MCR,1EG4-TE5-42092,Dr. Rachel Tan (Eastgate Internal Med),M25.511,R shoulder pain,2026-10-26,Ben Sorensen,active,0,
+Janelle Whitlock,04/02/1977,(555) 798-8811,Eastgate,Tidewater Health Plan,TWH72277,Dr. Victor Ames - Coastline Sports Med,Z96.652,s/p L TKA,11/24/2026,Priya Raman,ACTIVE,$30,20 visit/yr cap - had chiro in spring?
+Walter Danforth,17/01/1960,(555) 891-4853,Millbrook,State Medicaid,MCD90120,Dr. Helen Marsh (Bayview Ortho),M54.2,cervicalgia,28/09/2026,Kendra Voss,Active,N/A,
+Sunita Raghavan,02/10/1956,(555) 409-6147,Millbrook,Medicare,1EG4-TE5-19545,Dr. Alan Brisco (Bayview Ortho),M25.511,R shoulder pain,03/11/2026,Maya Castellano,Active,0,
+Brett Sayer,22/03/1990,(555) 836-2638,Millbrook,Atlas Choice HMO,ATL69692,Dr. Helen Marsh (Bayview Ortho),M54.50,low back pain,15/10/2026,Maya Castellano,Active,40,
+Cecilia Morrow,09/09/1967,(555) 361-8179,Millbrook,State Medicaid,MCD64321,Dr. K. Lindgren - Harbor Family Med,Z96.651,s/p R TKA,12/10/2026,Kendra Voss,Active,N/A,
+Omar Haddad,27/11/1941,(555) 309-3546,Millbrook,Atlas,ATL92544,Dr. Samuel Oduya,M54.2,cervicalgia,10/11/2026,Kendra Voss,ACTIVE,40,
+Pauline Ellery,11/12/1966,(555) 252-2512,Millbrook,Atlas Choice HMO,ATL85454,Dr. Alan Brisco (Bayview Ortho),M75.101,R RTC tear,22/10/2026,Maya Castellano,Active,40,
+Grant Kessler,01/01/1975,(555) 652-8007,Millbrook,Meridian Mutual,N/A,Dr. Rachel Tan (Eastgate Internal Med),M76.61,achilles tendinitis L,25/10/2026,Kendra Voss,On hold,$25,
+Ingrid Bjornstad,05/12/1940,(555) 330-1685,Millbrook,Medicare,1EG4-TE5-60328,Dr. Alan Brisco (Bayview Ortho),M54.2,cervicalgia,02/11/2026,Maya Castellano,Active,0,
+Marco Ferrante,07/06/1945,,Millbrook,Atlas Choice HMO,ATL74799,Dr. Victor Ames - Coastline Sports Med,M75.101,R RTC tear,22/10/2026,Kendra Voss,Active,40,
+Tamsin Gilchrist,1/6/51,(555) 310-7267,Cedar Pt,MCR,1EG4-TE5-62383,Dr. K. Lindgren - Harbor Family Med,M54.50,low back pain,10/26/2026,Dana Whitcombe,active,0,
+Victor Ostrowski,4/27/68,(555) 875-4164,Cedar Pt,Meridian Mutual,MMU41979,Dr. K. Lindgren - Harbor Family Med,M17.11,R knee OA,11/12/2026,Owen Tully,Active,$25,
+Della Pembroke,02/25/1975,(555) 318-5279,Cedar Pt,Atlas Choice HMO,ATL29342,Dr. Alan Brisco (Bayview Ortho),M25.511,R shoulder pain,10/12/2026,Dana Whitcombe,Active,40,
+Russell Yates,1973-01-04,(555) 723-2894,Cedar Pt,Workers Comp - Granite Casualty,Claim# GC-26-95990,Dr. Victor Ames - Coastline Sports Med,Z96.652,s/p L TKA,11/14/2026,Owen Tully,Active,0,adjuster: T. Whelan 555-310-4477
+Keiko Takeda,5/2/64,(555) 880-6409,Cedar Pt,Workers Comp - Granite Casualty,Claim# GC-26-10726,Dr. Victor Ames - Coastline Sports Med,M25.511,R shoulder pain,11/01/2026,Dana Whitcombe,ACTIVE,0,adjuster: T. Whelan 555-310-4477
+Elijah Bramwell,10/12/1955,(555) 502-3085,Millbrook,Atlas Choice HMO,ATL23970,Dr. Victor Ames - Coastline Sports Med,N39.3,stress incont.,10/11/2026,Maya Castellano,ACTIVE,40,
+Harriet Lockridge,11/24/1988,(555) 200-5978,Cedar Pt,Meridian,MMU65724,Dr. Joanne Pell,M54.50,low back pain,10/20/2026,Owen Tully,Active,$25,
+Nadia Sabri,10/20/1995,(555) 723-8752,Cedar Pt,Tidewater Health Plan,TWH38683,Dr. M. Farouk (Millbrook Family Practice),M75.101,R RTC tear,10/15/2026,Owen Tully,On hold,$30,20 visit/yr cap - had chiro in spring?
+Stanley Pruitt,04/12/1951,(555) 402-1188,Wharf St,Medicare,1EG4-TE5-77120,Dr. Samuel Oduya,M17.11,R knee OA,03/2024,Greg Hollis,Active,0,never came back after 4/2024??
+Deborah Kline,,,Eastgate,,,Dr. Rachel Tan (Eastgate Internal Med),,,,,Active,,from 2024 - still active in ChartPoint
