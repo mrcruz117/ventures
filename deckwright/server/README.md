@@ -27,7 +27,9 @@ npm test             # 18 end-to-end and unit tests against a Stripe stand-in
 scripts/demo.sh      # full local demo at http://localhost:8095 with a fake Stripe page
 npm start            # real server; settings in .env.example
 ```
-Deploy: `render.yaml` at the repo root (Docker, 1 GB disk at /data). Any Docker host works: `docker build -f server/Dockerfile deckwright/`.
+Deploy, two halves:
+- **Cloudflare** (`wrangler.toml`, `worker/index.js`): Workers Builds runs `npm run build:static` and serves `static/` (site, city pages, tools) from the edge; the Worker forwards `/api/*`, `/order/*`, `/pro*`, the legal pages and `/healthz` to `ORIGIN`. Domain lives in `deploy/site.json` and `wrangler.toml`.
+- **Droplet** (`deploy/compose.yaml`): the server plus `cloudflared`, in `/srv/deckwright`, no open ports, separate from Scout. `deploy/env.sh` writes the secrets once; `deploy/ship.sh` sends the source, builds on the droplet, restarts and checks `/healthz`.
 
 ## Files
 - `src/server.js` routes, checkout, webhook, orders, builder plan

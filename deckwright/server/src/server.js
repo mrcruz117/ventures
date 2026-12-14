@@ -52,7 +52,7 @@ function create({ db, stripe = makeStripe() } = {}) {
   const sameOrigin = (req) => {
     const o = req.headers.origin || req.headers.referer;
     if (!o) return true;
-    try { const u = new URL(o); return u.host === req.headers.host || u.origin === config.publicUrl; } catch { return false; }
+    try { const u = new URL(o); return u.host === req.headers.host || u.host === req.headers['x-forwarded-host'] || u.origin === config.publicUrl; } catch { return false; }
   };
   const cookies = (req) => Object.fromEntries((req.headers.cookie || '').split(/;\s*/).filter(Boolean).map((c) => { const i = c.indexOf('='); return [c.slice(0, i), decodeURIComponent(c.slice(i + 1))]; }));
   const secure = config.publicUrl.startsWith('https:');

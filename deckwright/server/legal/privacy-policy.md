@@ -21,7 +21,7 @@ Last updated: [date of launch]
 
 ## Who we share it with
 
-Only the services that run the site for us: Stripe (payments), [Resend] (email), [Render] (hosting). They may use it only to provide their service to us. We don't sell or rent personal information, and we don't share it for advertising. We'll disclose information if the law requires it.
+Only the services that run the site for us: Stripe (payments), Resend (email), Cloudflare and DigitalOcean (hosting). They may use it only to provide their service to us. We don't sell or rent personal information, and we don't share it for advertising. We'll disclose information if the law requires it.
 
 ## How long we keep it
 

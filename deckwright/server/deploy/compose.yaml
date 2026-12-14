@@ -1,0 +1,24 @@
+# Deckwright's server on the droplet, in /srv/deckwright, beside Scout but separate from it.
+# No ports are opened: the Cloudflare Tunnel connects out, so Scout's Caddy and firewall are untouched.
+name: deckwright
+services:
+  app:
+    build: { context: ./src, dockerfile: server/Dockerfile }
+    image: deckwright:latest
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATA_DIR: /data
+      PORT: "8080"
+    volumes:
+      - ./data:/data
+    mem_limit: 512m
+    cpus: 1
+    logging: { driver: json-file, options: { max-size: 10m, max-file: "3" } }
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:?set CLOUDFLARE_TUNNEL_TOKEN in /srv/deckwright/.env}
+    depends_on: [app]

@@ -1,48 +1,37 @@
-# Deckwright go-live: what only you can do
+# Deckwright go-live: only what needs your hands
 
-Everything else is built and tested. Each step below needs your name, card or signature. About 2 hours plus waiting on the lawyer.
+Setup: Cloudflare serves the site, the city pages and the tools. The existing droplet runs only checkout, order pages and the builder plan, and it connects to Cloudflare through a tunnel. That means no ports, no certificates and no changes to Scout. Agents do the rest: they set the domain in config, deploy, and run the test purchase.
 
-## 1. Company (before money moves)
-- [ ] Form the LLC; get the EIN; open a business bank account.
-- [ ] Insurance quote: general liability + tech E&O / professional. Ask the broker the exact question: "does it cover a software product that draws deck plans from code tables, or is that excluded as engineering?"
+## 1. Company
+- [ ] Form **Squire Labs LLC** in Florida (Sunbiz), get an EIN, and open a business bank account.
+- [ ] Register **Deckwright** as a Florida fictitious name for the LLC (Sunbiz, about $50).
+- [ ] Get an insurance quote for general liability plus tech E&O. Ask the broker: "does it cover software that draws deck plans from code tables, or is that excluded as engineering?"
 
-## 2. Lawyer (send them 4 files + the research)
-- [ ] `server/legal/terms-of-sale.md`, `refund-and-redraw-policy.md`, `plan-disclaimer.md`, `privacy-policy.md`, and `deckwright/legal-risk/license-and-liability-research.md` (its section 8 is the question list).
-- [ ] Open items marked `[Lawyer: …]` in the drafts: excluded states beyond Florida, liability cap, arbitration, auto-renewal rules for the $149 plan, the permit-records clause.
-- [ ] When approved: set `LEGAL_FINAL=1` (removes the "Draft" banner).
+## 2. Lawyer
+- [ ] Send them the 4 drafts in `server/legal/` and `deckwright/legal-risk/license-and-liability-research.md`. Section 8 of that file has the questions. Each `[Lawyer: …]` mark in the drafts is an open item.
+- [ ] When they approve, tell an agent. It removes the "Draft" banner.
 
-## 3. Domain
-- [ ] Buy the domain. You'll point it at Render in step 5.
+## 3. Cloudflare (about 10 minutes, all in the dashboard)
+- [ ] **Domain:** Domain Registration → Register → buy it. Tell an agent the name.
+- [ ] **Tunnel:** Zero Trust → Networks → Tunnels → Create → Cloudflared → name it `deckwright` → copy the token. On the next screen add public hostname `origin` + your domain, service `http://app:8080` → Save.
+- [ ] **Site:** Workers & Pages → Create → Import a repository → `ventures` → root directory `deckwright/server`, build command `npm ci && npm run build:static` → Deploy. (Agents put the domain and routes in `wrangler.toml` first, so it serves on your domain.)
 
-## 4. Stripe (≈20 min)
-- [ ] Create the account under the LLC, finish identity and bank verification.
-- [ ] Settings → Public details: business name "Deckwright", support email, your domain. Statement descriptor: `DECKWRIGHT`.
+## 4. Stripe (about 20 minutes)
+- [ ] Create the account as Squire Labs LLC, doing business as Deckwright. Finish identity and bank verification.
+- [ ] Settings → Public details: name "Deckwright", support email, your domain. Statement descriptor `DECKWRIGHT`.
 - [ ] Settings → Billing → Customer portal: turn on "Cancel subscription" and "Update payment method".
-- [ ] Developers → Webhooks → Add endpoint `https://YOUR-DOMAIN/api/stripe/webhook`, events: `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `customer.subscription.updated`, `customer.subscription.deleted`, `charge.refunded`. Copy the signing secret.
-- [ ] Copy the **test** secret key first (`sk_test_…`). Switch to live keys after step 7.
-- [ ] Sales tax on digital goods: ask your accountant. If needed, turn on Stripe Tax; tell me and I'll switch checkout to collect it (one line).
+- [ ] Developers → Webhooks → Add endpoint `https://YOUR-DOMAIN/api/stripe/webhook`. Pick the events `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `customer.subscription.updated`, `customer.subscription.deleted` and `charge.refunded`. Copy the signing secret.
+- [ ] Copy the **test** secret key (`sk_test_…`).
+- [ ] Ask your accountant about sales tax on digital goods. If it applies, tell an agent and checkout will collect it through Stripe Tax.
 
-## 5. Hosting: Render (≈15 min, about $7–8/month)
-- [ ] Sign up at render.com with GitHub, give it access to `mrcruz117/ventures`.
-- [ ] New → Blueprint → pick the repo. It reads `render.yaml` and creates the `deckwright` service with a 1 GB disk.
-- [ ] Fill the env vars it asks for (see `server/.env.example`): `PUBLIC_URL`, the two Stripe values, `SUPPORT_EMAIL`, `OWNER_EMAIL`, business name/state/mailing address.
-- [ ] Settings → Custom domain → add yours, then add the DNS record Render shows at your registrar.
-- [ ] The Blueprint deploys from the branch you choose. Pick the repo's main branch once this PR is merged.
+## 5. Email: Resend (about 10 minutes, free up to 3,000 a month)
+- [ ] Sign up and add your domain. Resend can add its DNS records to Cloudflare for you with one click. Copy an API key.
 
-## 6. Email: Resend (≈10 min, free up to 3,000/month)
-- [ ] Sign up, add your domain, add the 3 DNS records it shows, wait for "verified".
-- [ ] API key → Render env `RESEND_API_KEY`; set `MAIL_FROM` to `Deckwright <plans@YOUR-DOMAIN>`.
-- [ ] Until this is set, emails are saved on the server, not sent. Buyers still get their plans on the order page.
+## 6. Paste the secrets onto the droplet (about 3 minutes)
+- [ ] From your Mac, in the ventures folder: `SSH="sh ../scout/deploy/ssh.sh" sh deckwright/server/deploy/env.sh` (or ask an agent to start it). Paste each value when it asks: the Stripe key and webhook secret, the tunnel token, the Resend key and your emails. They are stored only on the droplet.
 
-## 7. One test purchase in test mode (≈10 min)
-- [ ] On your phone: design a deck → Buy → card `4242 4242 4242 4242`, any future date, any CVC.
-- [ ] You land on the order page; Download works; the email arrives; you get the new-order notice.
-- [ ] Try ZIP `33139`: it must refuse (Florida).
-- [ ] Builder plan: subscribe with the test card, make one client set, open Billing and cancel.
-- [ ] Stripe → refund the test payment; the order page should say refunded.
+## 7. Test and launch
+- [ ] An agent deploys and makes a test purchase with card `4242 4242 4242 4242`. Then you try one on your phone and check that ZIP `33139` is refused.
+- [ ] Go live: run `env.sh` again with `sk_live_…`, add the same webhook in live mode, and use its secret. Then buy one real set with your own card and refund it.
 
-## 8. Go live
-- [ ] Swap `STRIPE_SECRET_KEY` to `sk_live_…`, add a **live** webhook endpoint (same URL and events) and use its secret.
-- [ ] Buy one real set with your own card and refund it.
-
-That's it. Redraw requests and new orders go to `OWNER_EMAIL`.
+New orders and redraw requests come to the email you gave in step 6.

@@ -17,7 +17,7 @@ module.exports = {
   ownerEmail: env.OWNER_EMAIL || '',
   sessionSecret: env.SESSION_SECRET || 'dev-only-secret',
   legalFinal: env.LEGAL_FINAL === '1',
-  business: { name: env.BUSINESS_NAME || '[Company name, LLC]', state: env.BUSINESS_STATE || '[State]', address: env.BUSINESS_ADDRESS || '[Mailing address]' },
+  business: { name: env.BUSINESS_NAME || '[Squire Labs LLC]', state: env.BUSINESS_STATE || 'Florida', address: env.BUSINESS_ADDRESS || '[Mailing address]' },
   prices: { deck: 7900, shed: 4900, pro: 14900 },
   editDays: 30,
 };

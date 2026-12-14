@@ -3,7 +3,7 @@
 
 Last updated: [date of launch]
 
-These terms are an agreement between you and {{COMPANY}}, a {{STATE}} company ("Deckwright", "we", "us"), for plan sets you buy or make on {{SITE}}. By paying, subscribing or downloading a plan set, you agree to them. If you don't agree, don't buy.
+These terms are an agreement between you and {{COMPANY}} ("Deckwright", "we", "us"), a {{STATE}} limited liability company that sells plan sets under the registered fictitious name Deckwright, [Lawyer/owner: confirm the final LLC name and the Florida fictitious-name registration number], for plan sets you buy or make on {{SITE}}. By paying, subscribing or downloading a plan set, you agree to them. If you don't agree, don't buy.
 
 ## 1. What you are buying
 
