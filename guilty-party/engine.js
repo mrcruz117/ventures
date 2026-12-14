@@ -191,7 +191,10 @@ function build(theme, names, seed) {
   const r = rng(seed);
   for (let i = 0; i < 500; i++) {
     const g = attempt(r, theme, names);
-    if (g) return dress(g, r, seed);
+    if (!g) continue;
+    const d = dress(g, r, seed);
+    solution(d);
+    if (!d.weak) return d;
   }
   return null;
 }
@@ -261,18 +264,15 @@ function solution(g) {
   const cleared = [];
   for (let p = 0; p < n; p++) {
     if (p === k) continue;
-    const res = check(n, T.rooms.length, g.stmts, g.R, p);
+    const w = g.stmts.find(s => s.by !== k && s.by !== p && ((s.k === 'saw' && s.x === p) || (s.k === 'only' && s.S.includes(p))));
+    const gd = g.stmts.find(s => s.k === 'guard' && s.by !== p && !s.S.includes(p));
     let why;
-    if (res.type === 'loc' && res.s) {
-      if (res.s.k === 'guard') why = `${N(res.s.by)} never saw them go into ${g.room}`;
-      else if (res.s.by !== k) why = `${N(res.s.by)} places them in ${T.rooms[g.loc[p]]}`;
-    }
-    if (!why && res.type === 'key') why = `never had ${g.item.key}`;
-    if (!why) {
-      const w = g.stmts.find(s => s.by !== k && s.by !== p && ((s.k === 'saw' && s.x === p) || (s.k === 'only' && s.S.includes(p))));
-      why = w ? `${N(w.by)} places them in ${T.rooms[g.loc[p]]}` : `their story holds up`;
-    }
-    cleared.push({ name: N(p), why });
+    if (w) why = `${N(w.by)} places them in ${T.rooms[g.loc[p]]}`;
+    else if (!g.holders.includes(p)) why = `never had ${g.item.key}`;
+    else if (gd) why = `${N(gd.by)} never saw them go into ${g.room}`;
+    else why = null;
+    cleared.push({ name: N(p), why: why || 'their story holds up' });
+    if (!why) g.weak = true;
   }
   return { killer: N(k), title: g.cast[k].title, how: g.item.how, room: g.room, motive: g.cast[k].motive, steps, cleared };
 }

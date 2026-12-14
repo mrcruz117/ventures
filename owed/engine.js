@@ -23,7 +23,7 @@ const EU_REASON={
   atc:['longshot','Air traffic control limits and airport closures usually excuse the airline.','Regulation 261/2004, recital 14'],
   other:['longshot','Bird strikes, medical and security events usually excuse the airline.','CJEU C-315/15 Pešková'],
   none:['likely','The airline has to prove the cause was outside its control. Silence doesn’t do that.','Regulation 261/2004, art. 5(3)']};
-const UK_CASE={tech:'Jet2.com v Huzar [2014] EWCA Civ 791',crew:'Lipton v BA City Flyer [2021] EWCA Civ 454',strike:'Krüsemann (C-195/17), retained case law'};
+const UK_CASE={knock:'UK 261, art. 5(3)',none:'UK 261, art. 5(3)',tech:'Jet2.com v Huzar [2014] EWCA Civ 791',crew:'Lipton v BA City Flyer [2021] EWCA Civ 454',strike:'Krüsemann (C-195/17), retained case law'};
 const CA_REASON={
   tech:['likely','Mechanical problems are within the airline’s control, though airlines sometimes call them a safety issue.'],
   crew:['strong','Crew shortages are within the airline’s control.'],
@@ -44,28 +44,29 @@ function evalEUUK(s,reg){
   const r={reg,cur:reg==='EU'?'€':'£',band:full,dist:d,why:[],cites:[],care:true};
   const h=s.delay?.h;
   if(s.what==='bumped'){
-    if(s.volunteer){r.level='none';r.amt=0;r.why.push('You gave up your seat by choice, so you get whatever you agreed with the airline instead.');return r}
+    if(s.vol){r.level='none';r.amt=0;r.why.push('You gave up your seat by choice, so you get whatever you agreed with the airline instead.');return r}
     r.level='strong';r.amt=(h!=null&&h<=thr)?full/2:full;
     r.why.push('You were refused boarding against your will. That pays out whatever the reason.');
-    if(r.amt<full)r.why.push(`They got you there within ${thr} hours of plan, so the law lets them halve it.`);
+    if(r.amt<full)r.why.push(`Their replacement got you there within ${thr} hours of plan, so the law lets them halve it.`);
     r.cites.push(reg==='EU'?'Regulation (EC) 261/2004, art. 4 and 7':'UK Regulation 261/2004 (as retained), art. 4 and 7');return r}
   const [lv,txt,cite]=EU_REASON[s.reason];
   let amt=full,base;
   if(s.what==='delayed'){
-    if(h==null){r.level='none';r.amt=0;r.refund=true;r.why.push('You didn’t fly. After a delay of 5 hours or more you’re owed a full refund instead.');r.cites.push('Art. 6(1)(iii)');return r}
+    if(h==null){r.level='none';r.amt=0;r.refund=true;r.why.push('You gave up after a delay of 5 hours or more, so you’re owed a full refund of your ticket instead of cash compensation.');r.cites.push((reg==='EU'?'Regulation (EC) 261/2004':'UK 261')+', art. 6(1)(iii)');return r}
     if(h<3){r.level='none';r.amt=0;r.why.push('Cash is owed from 3 hours late at your final stop. Check the time the doors opened: a few minutes can change it.');r.cites.push('CJEU C-452/13 Germanwings');return r}
     if(h<4&&full===T[2])amt=full/2;
-    base='You reached your final stop 3 hours or more late, which counts like a cancellation.';r.cites.push('CJEU C-402/07 Sturgeon; C-11/11 Folkerts');
+    base='You reached your final stop 3 hours or more late, which counts like a cancellation.';r.cites.push((reg==='EU'?'Regulation (EC) 261/2004':'UK 261')+', art. 6 and 7','CJEU C-402/07 Sturgeon; C-11/11 Folkerts');
   }else{
     if(s.notice==='14'){r.level='none';r.amt=0;r.why.push('They told you 14 days or more ahead, so no cash is owed. You can still pick a refund or another flight.');return r}
     const early=s.early||0;
     const ok7=s.notice==='7'?(early<=2&&h!=null&&h<4):(early<=1&&h!=null&&h<2);
     if(ok7){r.level='none';r.amt=0;r.why.push('Their new flight got you there close enough to the original times, so no cash is owed.');r.cites.push('Art. 5(1)(c)');return r}
     if(h!=null&&h<=thr)amt=full/2;
+    if(h==null)r.refundToo=true;
     base='Your flight was cancelled less than 14 days out, without a close enough replacement.';r.cites.push('Regulation 261/2004, art. 5 and 7');
   }
   r.level=lv;r.amt=amt;r.why.push(base);
-  if(amt<full)r.why.push('The law lets them halve it when you arrived only a little late on a long trip.');
+  if(amt<full)r.why.push(s.what==='delayed'?'On trips over 3,500 km, arriving 3 to 4 hours late pays half.':`Their replacement got you there within ${thr} hours of plan, so the law lets them halve it.`);
   r.why.push(txt);
   r.cites.push(reg==='UK'&&UK_CASE[s.reason]?UK_CASE[s.reason]:cite);
   return r}
@@ -73,7 +74,7 @@ function evalEUUK(s,reg){
 function evalCA(s){
   const small=s.air?.small;const r={reg:'CA',cur:'CA$',why:[],cites:['Air Passenger Protection Regulations, SOR/2019-150'],care:true};const h=s.delay?.h;
   if(s.what==='bumped'){
-    if(s.volunteer){r.level='none';r.amt=0;r.why.push('You gave up your seat by choice.');return r}
+    if(s.vol){r.level='none';r.amt=0;r.why.push('You gave up your seat by choice.');return r}
     r.level='strong';r.amt=h==null||h>=9?2400:h>=6?1800:900;r.atLeast=h==null;
     r.why.push('You were refused boarding for reasons within the airline’s control.');r.cites.push('APPR s. 20');return r}
   const [lv,txt]=CA_REASON[s.reason];
@@ -87,11 +88,12 @@ function evalCA(s){
 
 function evalUS(s){
   const r={reg:'US',cur:'$',why:[],cites:[]};const h=s.delay?.h;const dom=isUS(s.from.c)&&isUS(s.to.c);
-  if(s.what==='bumped'&&!s.volunteer){
+  if(s.what==='bumped'&&s.vol){r.level='none';r.amt=0;r.why.push('You gave up your seat by choice, so you get whatever you agreed with the airline.');return r}
+  if(s.what==='bumped'){
     const pct=h==null?4:dom?(h<1?0:h<2?2:4):(h<1?0:h<4?2:4);
     if(!pct){r.level='none';r.amt=0;r.why.push('They got you there within an hour of plan, so nothing is owed.');return r}
     const cap=pct===2?1075:2150;r.amt=s.fare?Math.min(cap,Math.round(pct*s.fare)):cap;r.capOnly=!s.fare;
-    r.level='strong';r.why.push(`You were bumped and arrived ${pct===2?'late':'very late'}, so you’re owed ${pct*100}% of your one-way fare, up to $${cap.toLocaleString()}.`,'They must pay this the same day, in cash or by check if you ask.');
+    r.level='strong';r.why.push(`You were bumped and ${h==null?'never got there':pct===2?'arrived late':'arrived very late'}, so you’re owed ${pct*100}% of your one-way fare, up to $${cap.toLocaleString()}.`,'They must pay this the same day, in cash or by check if you ask.');
     r.cites.push('14 CFR 250.5');return r}
   const big=s.what==='cancelled'||(h==null)||(dom?h>=3:h>=6);
   if(big&&h==null){r.level='strong';r.amt=0;r.refund=true;r.why.push('Your flight was cancelled or badly changed and you didn’t fly, so you’re owed a full cash refund, even on a non-refundable ticket.');r.cites.push('14 CFR 260.6');return r}
@@ -100,16 +102,16 @@ function evalUS(s){
 function evaluate(s){
   const leg=s.legs[s.bad||0],out=[];s.dist=Math.round(km(s.from,s.to));
   const z=s.air?.zone;
-  const eu=isEU(s.from.c)||isEU(leg.a.c)||(isEU(leg.b.c)&&z==='EU');
-  const uk=isUK(s.from.c)||isUK(leg.a.c)||(isUK(leg.b.c)&&(z==='UK'||z==='EU'));
-  if(isUK(s.from.c)||isUK(leg.a.c))out.push(evalEUUK(s,'UK'));
-  if(eu)out.push(evalEUUK(s,'EU'));
-  else if(uk&&!out.length)out.push(evalEUUK(s,'UK'));
+  const euS=isEU(s.from.c)||(z==='EU'&&(isEU(leg.b.c)||isEU(s.to.c))),euW=!euS&&isEU(leg.a.c);
+  const ukS=isUK(s.from.c)||((z==='UK'||z==='EU')&&(isUK(leg.b.c)||isUK(s.to.c))),ukW=!ukS&&isUK(leg.a.c);
+  const weak=r=>{if(r.level!=='none'){r.level='longshot';r.why.push('Your trip started outside '+(r.reg==='EU'?'Europe':'the UK')+' on an airline from elsewhere, so the airline may argue these rules don’t cover it.')}return r};
+  if(ukS)out.push(evalEUUK(s,'UK'));else if(ukW)out.push(weak(evalEUUK(s,'UK')));
+  if(euS)out.push(evalEUUK(s,'EU'));else if(euW)out.push(weak(evalEUUK(s,'EU')));
   if([s.from,s.to,leg.a,leg.b].some(p=>isCA(p.c)))out.push(evalCA(s));
   if(isUS(leg.a.c))out.push(evalUS(s));
   out.forEach(r=>{r.total=(r.amt||0)*s.pax});
   const usd={EU:1.1,UK:1.3,CA:.73,US:1};
-  out.sort((a,b)=>RANK[b.level]-RANK[a.level]||b.total*usd[b.reg]-a.total*usd[a.reg]||(b.refund?1:0)-(a.refund?1:0));
+  out.sort((a,b)=>(b.total>0)-(a.total>0)||RANK[b.level]-RANK[a.level]||b.total*usd[b.reg]-a.total*usd[a.reg]||(b.refund?1:0)-(a.refund?1:0));
   return out}
 
 if(typeof module!=='undefined')module.exports={evaluate,km,AIRLINES,DELAYS,REASONS};

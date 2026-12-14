@@ -103,6 +103,15 @@ function stack(items, x0, minY, obst) {
   }
   return o;
 }
+function fitLines(v) {
+  v = String(v);
+  if (v.length <= 30) return [[v, 16, 24]];
+  let cut = -1;
+  for (let i = 1; i < v.length - 1; i++) if (v[i] === ' ' && (cut < 0 || Math.abs(i - v.length / 2) < Math.abs(cut - v.length / 2))) cut = i;
+  const a = cut < 0 ? v.slice(0, Math.ceil(v.length / 2)) : v.slice(0, cut), b = cut < 0 ? v.slice(a.length) : v.slice(cut + 1);
+  const n = Math.max(a.length, b.length), sz = n <= 38 ? 13 : Math.max(9, Math.floor(13 * 38 / n));
+  return [[a, sz, 18], [b, sz, 18 + sz + 2]];
+}
 function frame(d, num, title, scale, body, meta) {
   const date = meta.date;
   const rows = [
@@ -110,12 +119,12 @@ function frame(d, num, title, scale, body, meta) {
     ['DESIGN BASIS', '2021 IRC, prescriptive'], ['ROOF LOAD', d.load === 'LL20' ? '20 psf roof live load' : `${d.load.slice(1)} psf ground snow`], ['WIND / SEISMIC', `${d.V} mph, Exp ${d.exp}, SDC ${d.sdc}`], ['LUMBER', `No. 2 ${root.Shed.SPECIES[d.species]}`],
     ['DATE', date], ['SCALE', scale || 'As noted']
   ];
-  if (meta.owner) rows[2][1] = meta.owner.slice(0, 30);
-  if (meta.address) rows[1][1] = meta.address.slice(0, 30);
+  if (meta.owner) rows[2][1] = meta.owner;
+  if (meta.address) rows[1][1] = meta.address;
   let tb = R(TB, 20, SW - TB - 20, SH - 40, { w: 2.4 });
   tb += `<rect x="${TB}" y="20" width="${SW - TB - 20}" height="96" fill="#111"/>`;
   tb += T(TB + 20, 64, 'DECKWRIGHT', { s: 30, w: 800, f: '#fff' }) + T(TB + 20, 94, 'Shed plan set', { s: 15, f: '#fff' });
-  rows.forEach(([k, v], i) => { const y = 146 + i * 60; tb += T(TB + 20, y, k, { s: 12, f: '#666', w: 700 }) + T(TB + 20, y + 24, v, { s: 16 }) + L(TB, y + 40, SW - 20, y + 40, { w: 0.6 }); });
+  rows.forEach(([k, v], i) => { const y = 146 + i * 60; tb += T(TB + 20, y, k, { s: 12, f: '#666', w: 700 }) + fitLines(v).map(([t, sz, dy]) => T(TB + 20, y + dy, t, { s: sz })).join('') + L(TB, y + 40, SW - 20, y + 40, { w: 0.6 }); });
   ['Prescriptive design per 2021 IRC', 'from owner-supplied inputs.', 'Not engineered. Not sealed.'].forEach((t, i) => { tb += T(TB + 20, 792 + i * 17, t, { s: 13, f: '#111', w: i === 2 ? 700 : 400 }); });
   tb += T(TB + 20, 720, 'SHEET', { s: 12, f: '#666', w: 700 }) + T(TB + 20, 750, title, { s: 20, w: 700 });
   tb += `<rect x="${TB}" y="${SH - 250}" width="${SW - TB - 20}" height="230" fill="#e4002b"/>`;

@@ -6,6 +6,20 @@ const AV = ['#8a2a3c', '#2f5d62', '#a0522d', '#4b3b8f', '#1f6f50', '#9b3d74', '#
 let st = { view: 'home', theme: null, names: [], seed: 0, tab: 'guests', revealed: false, sheet: null, open: false };
 try { const s = JSON.parse(localStorage.getItem('gp') || 'null'); if (s && s.names) st = { ...st, ...s, sheet: null, open: false }; } catch (e) {}
 let game = null;
+const BASE = 'https://claude.ai/artifact/LNuo9tcgefPSiYqBE49pwF';
+const hex = s => Array.from(new TextEncoder().encode(s)).map(b => b.toString(16).padStart(2, '0')).join('');
+const unhex = h => new TextDecoder().decode(new Uint8Array((h.match(/../g) || []).map(x => parseInt(x, 16))));
+const code = i => `card-${st.theme}-${st.seed.toString(36)}-${i}-${st.names.map(hex).join('z')}`;
+let solo = null;
+{
+  const m = /^#card-(owl|pines|star)-([0-9a-z]+)-(\d+)-([0-9a-fz]+)$/.exec(location.hash);
+  if (m) {
+    const names = m[4].split('z').map(unhex);
+    const g = names.length >= 6 && names.length <= 12 ? build(m[1], names, parseInt(m[2], 36)) : null;
+    if (g && +m[3] < names.length) solo = { g, i: +m[3] };
+  }
+}
+let toast = '';
 const save = () => { try { localStorage.setItem('gp', JSON.stringify({ view: st.view === 'build' ? 'party' : st.view, theme: st.theme, names: st.names, seed: st.seed, tab: st.tab, revealed: st.revealed })); } catch (e) {} };
 
 const ART = {
@@ -71,8 +85,8 @@ function party() {
   const tabs = [['guests', 'Guests'], ['night', 'The night'], ['reveal', 'Reveal']];
   let body = '';
   if (st.tab === 'guests') {
-    body = `<p class="note">Each guest gets a private card. Send it before the party so they can plan an outfit. Tap a guest to see what they get.</p>
-    ${g.names.map((x, i) => `<button class="guest" data-card="${i}">${av(x, i)}<span><b>${esc(x)}</b><span>${esc(g.cast[i].title)}</span></span><em>Card</em></button>`).join('')}
+    body = `<p class="note">Tap Send to copy a guest's private link, then paste it in a message to them. Only their own card opens.</p>
+    ${g.names.map((x, i) => `<div class="grow"><button class="guest" data-card="${i}">${av(x, i)}<span><b>${esc(x)}</b><span>${esc(g.cast[i].title)}</span></span></button><button class="send" data-send="${i}">${toast === i ? 'Copied' : 'Send'}</button></div>`).join('')}
     <div class="row"><button class="ghost" data-go="guests">Edit guests</button><button class="ghost" id="reroll">New mystery</button></div>`;
   } else if (st.tab === 'night') {
     const c = g.counts;
@@ -83,7 +97,7 @@ function party() {
       ${steps(T, g).map(s => `<div class="step"><span class="dot"></span><h3>${s.h}</h3><p>${s.p}</p>${s.read ? `<div class="read"><small>Read aloud</small>${s.read}</div>` : ''}</div>`).join('')}`;
   } else {
     if (!st.revealed) {
-      body = `<div class="vault">${VAULT}<h3>The answer is sealed</h3><p>Open this only after everyone has named a suspect. Not even you know who did it yet.</p><button class="btn" id="reveal">Reveal the killer</button></div>`;
+      body = `<div class="vault">${VAULT}<h3>The answer is sealed</h3><p>Open this only after everyone has named a suspect.</p><button class="btn" id="reveal">Reveal the killer</button></div>`;
     } else {
       const s = solution(g);
       body = `<div class="killer"><div class="kicker">The killer</div><h2>${esc(s.killer)}, ${esc(s.title.replace(/^The /,'the '))}</h2><p>In ${esc(s.room)}, at ${esc(T.time)}: ${esc(s.how)}.</p><p>From ${esc(s.killer)}'s card: “${esc(s.motive)}”</p></div>
@@ -109,17 +123,18 @@ function steps(T, g) {
   ];
 }
 
-function sheet() {
-  const i = st.sheet;
-  const c = guestCard(game, i);
-  if (!st.open) {
+function sheet(g0, i0) {
+  const g = g0 || game;
+  const i = g0 ? i0 : st.sheet;
+  const c = guestCard(g, i);
+  if (!g0 && !st.open) {
     return `<div class="sheet"><div class="wrap">${`<div class="top"><button class="back" id="close">← Back</button><span></span></div>`}
     <div class="gate">${av(c.name, i).replace('class="av"', 'class="av" style="width:76px;height:76px;font-size:36px;margin:0 auto;background:' + AV[i % AV.length] + '"')}
-    <h2>For ${esc(c.name)} only</h2><p>This card says whether ${esc(c.name)} is the killer. In the real kit it arrives as a private link on their phone.</p>
+    <h2>For ${esc(c.name)} only</h2><p>This card says whether ${esc(c.name)} is the killer. Only ${esc(c.name)} should open it.</p>
     <button class="btn" id="open">I'm ${esc(c.name)}, open it</button></div></div></div>`;
   }
-  const T = THEMES[game.theme];
-  return `<div class="sheet"><div class="wrap"><div class="top"><button class="back" id="close">← Back</button><span class="logo" style="color:var(--ink)">Guilty <i>Party</i></span></div>
+  const T = THEMES[g.theme];
+  return `<div class="sheet"><div class="wrap"><div class="top">${g0 ? '<span></span>' : '<button class="back" id="close">← Back</button>'}<span class="logo" style="color:var(--ink)">Guilty <i>Party</i></span></div>
   <div class="card-top">${av(c.name, i)}<h2>${esc(c.name)}</h2><div class="role">${esc(c.title)}</div></div>
   <div class="brief ${c.killer ? 'k' : ''}">${esc(c.brief)}</div>
   <div class="meta"><span><b>Party:</b> ${esc(T.name)}</span><span><b>Wear:</b> ${esc(c.costume)}</span></div>
@@ -128,9 +143,10 @@ function sheet() {
 }
 
 function render() {
+  if (solo) { $('#app').innerHTML = sheet(solo.g, solo.i); document.title = 'Your Guilty Party card'; return; }
   const v = { home, theme: themes, guests, build: building, party }[st.view] || home;
   if (st.view === 'party' && !game) game = build(st.theme, st.names, st.seed);
-  $('#app').innerHTML = v() + (st.sheet !== null && game ? sheet() : '');
+  $('#app').innerHTML = v() + (st.sheet !== null && game ? sheet() : '') + (st.link ? `<div class="sheet"><div class="wrap"><div class="top"><button class="back" id="linkx">← Back</button><span></span></div><h2>Copy this invite</h2><p style="margin:12px 0">Select it all, copy, and paste it in a message to your guest.</p><textarea id="lk" readonly rows="7">${esc(st.link)}</textarea></div></div>` : '');
   save();
 }
 
@@ -178,6 +194,14 @@ document.addEventListener('click', e => {
   if (t.dataset.del) { st.names.splice(+t.dataset.del, 1); game = null; return render(); }
   if (t.dataset.tab) { st.tab = t.dataset.tab; return render(); }
   if (t.dataset.card) { st.sheet = +t.dataset.card; st.open = false; render(); return; }
+  if (t.dataset.send) {
+    const i = +t.dataset.send;
+    const msg = `${game.names[i]}, you're invited to ${THEMES[st.theme].name}, a murder mystery party. Your secret character card (don't show anyone): ${BASE}#${code(i)}`;
+    const done = () => { toast = i; render(); setTimeout(() => { if (toast === i) { toast = ''; render(); } }, 2500); };
+    try { navigator.clipboard.writeText(msg).then(done, () => { st.link = msg; render(); }); } catch (err) { st.link = msg; render(); }
+    return;
+  }
+  if (t.id === 'linkx') { st.link = null; return render(); }
   if (t.id === 'sample') { st.names = SAMPLE.slice(); game = null; return render(); }
   if (t.id === 'go') return startBuild();
   if (t.id === 'reroll') return startBuild();
