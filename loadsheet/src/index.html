@@ -2,226 +2,107 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Loadsheet EV load calc</title>
-<meta name="claude:search" content="Loadsheet is an NEC existing-dwelling load calculator for adding an EV charger or heat pump to an existing house. Enter the service size, square footage and appliances; it shows whether the panel can take the new load, the largest charger that fits, breaker and wire size, a ruled worksheet and a permit PDF, and refuses jobs outside the methods. Looks like an electrical panel schedule with a capacity gauge.">
+<meta name="claude:search" content="Loadsheet checks whether a home's electrical panel can take an EV charger or heat pump. Homeowners and electricians answer one tap-to-answer question at a time; it gives a verdict with a capacity gauge, the largest charger that fits, breaker and wire size, and for electricians an NEC 220.83 or 120.83 worksheet and permit PDF.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#d9dcd6,#151716);--panel:light-dark(#fff,#1f2220);--ink:light-dark(#111312,#eceee9);--mute:light-dark(#555a55,#a3a8a2);--rule:light-dark(#c4c8c1,#353935);--acc:#ff5a14;--ok:light-dark(#111312,#eceee9);--load:light-dark(#3a3f3b,#8d948d);--ev:#ff5a14}
+:root{color-scheme:light dark;--bg:light-dark(#d9dcd6,#151716);--panel:light-dark(#fff,#202321);--ink:light-dark(#111312,#eceee9);--mute:light-dark(#555a55,#a3a8a2);--rule:light-dark(#c4c8c1,#3a3e3a);--acc:#ff5a14;--load:light-dark(#3a3f3b,#8d948d);--soft:light-dark(#fff3ec,#2a1c14)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 [hidden]{display:none!important}
-body{background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3,.num{font-family:"Barlow Semi Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;margin:0}
-.band{padding:clamp(20px,4vw,48px) max(5vw,16px)}
-.wrap{max-width:1240px;margin:0 auto}
-header.band{padding-bottom:12px}
-.brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:15px}
-.brand svg{flex:none}
-h1{font-size:clamp(32px,5vw,50px);margin:18px 0 6px;max-width:16ch}
-.sub{color:var(--mute);margin:0;max-width:60ch}
-.grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:24px;align-items:start}
-@media(min-width:861px){.grid>section:first-child{position:sticky;top:16px}}
-@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
-.card{background:var(--panel);border-radius:6px;padding:clamp(16px,3vw,28px)}
-.verdict{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline}
-.big{font-size:clamp(52px,9vw,88px)}
-.big small{font-size:.38em;color:var(--mute);font-weight:600}
-.chip{display:inline-block;font:700 15px/1 "Barlow Semi Condensed",sans-serif;padding:9px 12px;border-radius:4px;background:var(--ok);color:var(--panel)}
-.chip.over{background:var(--acc);color:#111}
-.gauge{position:relative;height:56px;margin:22px 0 8px;background:repeating-linear-gradient(90deg,var(--rule) 0 1px,transparent 1px 10%);border:2px solid var(--ink);border-radius:3px;overflow:hidden}
-.gauge div{position:absolute;top:0;bottom:0}
-.g-base{background:var(--load);left:0}
-.g-ev{background:var(--ev)}
-.g-over{background:repeating-linear-gradient(135deg,var(--acc) 0 6px,#111 6px 12px)}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3,.num,.tile b{font-family:"Barlow Semi Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;margin:0}
+button{font:inherit;color:inherit}
+.top{display:flex;align-items:center;gap:12px;padding:14px max(16px,env(safe-area-inset-left,0px)) 10px;max-width:640px;margin:0 auto}
+.brand{display:flex;align-items:center;gap:8px;font-weight:600;font-size:15px;flex:1}
+.back{height:44px;padding:0 14px;border:0;background:transparent;font-weight:600;cursor:pointer;border-radius:4px}
+.prog{height:4px;background:var(--rule);max-width:608px;margin:0 auto;border-radius:2px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--acc);transition:width .3s}
+main{max-width:640px;margin:0 auto;padding:18px max(16px,env(safe-area-inset-left,0px)) 150px}
+.q{font-size:clamp(30px,7vw,42px);margin:6px 0 8px}
+.help{color:var(--mute);margin:0 0 20px;max-width:52ch}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tiles.one{grid-template-columns:minmax(0,1fr)}
+.tiles.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.tile{min-height:68px;padding:12px 14px;border:2px solid transparent;border-radius:8px;background:var(--panel);text-align:left;cursor:pointer;display:flex;flex-direction:column;justify-content:center;gap:3px}
+.tile b{font-size:22px}
+.tile span{font-size:14px;color:var(--mute);line-height:1.3}
+.tile[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.tile.multi[aria-pressed=true]{background:var(--ink);color:var(--panel)}.tile.multi[aria-pressed=true] span{color:inherit;opacity:.85}
+.tile:focus-visible,.go:focus-visible,.back:focus-visible,input:focus-visible,.step button:focus-visible,.chips button:focus-visible,.edit button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.field{background:var(--panel);border-radius:8px;padding:14px;margin-bottom:10px}
+.field label{display:block;font-size:15px;font-weight:600;margin-bottom:8px}
+.step{display:flex;align-items:center;gap:8px}
+.step button{flex:none;width:52px;height:52px;border-radius:6px;border:2px solid var(--ink);background:transparent;font-size:26px;cursor:pointer;line-height:1}
+.step input,.field input{flex:1;height:52px;font:600 22px "Barlow Semi Condensed",sans-serif;text-align:center;border:1.5px solid var(--rule);border-radius:6px;background:var(--panel);color:var(--ink);width:100%}
+.field input.txt{font:16px Barlow,sans-serif;text-align:left;padding:0 12px;height:46px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chips button{height:40px;padding:0 12px;border-radius:20px;border:1.5px solid var(--rule);background:transparent;cursor:pointer;font-size:15px}
+.va{display:flex;align-items:center;gap:8px;margin-top:8px}.va input{height:40px;font:600 18px "Barlow Semi Condensed",sans-serif;text-align:right;padding:0 8px;border-radius:5px;border:0;width:100%;background:var(--panel);color:var(--ink)}
+.refuse{margin-top:16px;padding:14px 16px;border-left:4px solid var(--acc);background:var(--soft)}
+.refuse b{display:block;margin-bottom:4px}
+.dock{position:fixed;left:0;right:0;bottom:0;background:linear-gradient(transparent,var(--bg) 22%);padding:22px max(16px,env(safe-area-inset-left,0px)) calc(14px + env(safe-area-inset-bottom,0px))}
+.dock>div{max-width:608px;margin:0 auto}
+.live{font-size:14px;color:var(--mute);margin:0 0 8px;text-align:center}
+.live:empty{display:none}
+.live b{color:var(--ink)}
+.go{width:100%;height:56px;border-radius:8px;border:0;background:var(--ink);color:var(--panel);font:700 20px "Barlow Semi Condensed",sans-serif;cursor:pointer}
+.go:disabled{opacity:.35;cursor:default}
+.go.pri{background:var(--acc);color:#111}
+.go.ghost{background:transparent;color:var(--ink);border:2px solid var(--ink)}
+.hero{display:grid;gap:16px}
+.hero svg{width:100%;height:auto;max-height:40vh}
+.hero h1{font-size:clamp(36px,9vw,52px)}
+.hero p{margin:0;color:var(--mute);font-size:17px}
+.card{background:var(--panel);border-radius:8px;padding:18px;margin-bottom:12px}
+.verdict{font-size:clamp(30px,7.5vw,40px);margin:0 0 6px}
+.big{font-size:64px}.big small{font-size:22px;color:var(--mute);font-weight:600}
+.gauge{position:relative;height:52px;margin:16px 0 6px;border:2px solid var(--ink);border-radius:3px;overflow:hidden;background:repeating-linear-gradient(90deg,var(--rule) 0 1px,transparent 1px 10%)}
+.gauge div,.gauge i{position:absolute;top:0;bottom:0}
+.g-base{background:var(--load);left:0}.g-ev{background:var(--acc)}.g-over{background:repeating-linear-gradient(135deg,var(--acc) 0 6px,#111 6px 12px)}.gauge i{width:2px;background:var(--ink)}
 .glab{display:flex;justify-content:space-between;font-size:14px;color:var(--mute)}
-.legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px;font-size:15px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:8px;font-size:15px}
 .legend span::before{content:"";display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px;background:var(--c);border-radius:2px}
-.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--rule);margin-top:20px;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
-.facts div{background:var(--panel);padding:12px 10px 12px 0}
-.facts .num{font-size:clamp(26px,4vw,34px)}
-.facts p{margin:2px 0 0;font-size:14px;color:var(--mute)}
-.fix{margin-top:18px;padding:14px 16px;border-left:4px solid var(--acc);background:light-dark(#fff3ec,#2a1c14);font-size:15px}
-.fix b{display:block;font-size:16px}
-.fix ul{margin:6px 0 0;padding-left:18px}
-fieldset{border:0;padding:0;margin:0 0 22px}
-legend{font:700 20px/1.1 "Barlow Semi Condensed",sans-serif;margin-bottom:10px;padding:0}
-label{display:block;font-size:14px;color:var(--mute);font-weight:500}
-.row{display:grid;align-items:end;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
-input,select{font:16px Barlow,sans-serif;width:100%;height:44px;padding:0 10px;margin-top:4px;border:1.5px solid var(--rule);border-radius:4px;background:var(--panel);color:var(--ink)}
-input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
-.seg{display:flex;gap:0;margin-top:4px;flex-wrap:wrap}
-.seg button{flex:1 1 auto;min-width:0;height:44px;padding:0 12px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);font:600 15px Barlow,sans-serif;cursor:pointer;margin-left:-1.5px}
-.seg button:first-child{margin-left:0;border-radius:4px 0 0 4px}.seg button:last-child{border-radius:0 4px 4px 0}
-.seg.ev{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.seg.ev button{margin:0 0 -1.5px -1.5px;border-radius:0}.seg.ev button:nth-child(4n+1){margin-left:0}
-.seg button[aria-pressed=true]{background:var(--ink);color:var(--panel)}
-.apps{display:grid;gap:0;border-top:1px solid var(--rule)}
-.row.wide{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
-.bar{display:none}
-@media(max-width:860px){.bar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:5;align-items:center;justify-content:space-between;gap:12px;padding:10px max(16px,env(safe-area-inset-left,0px)) calc(10px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--panel);border:0;font:inherit;text-align:left;cursor:pointer}.bar b{font:700 24px 'Barlow Semi Condensed',sans-serif}body{padding-bottom:72px}}
-.app{display:grid;grid-template-columns:44px minmax(0,1fr) 104px;align-items:center;border-bottom:1px solid var(--rule);min-height:52px}
-.app input[type=checkbox]{width:22px;height:22px;margin:0;accent-color:var(--acc)}
-.app input[type=number]{margin:0;height:40px;text-align:right}
-.app span{font-size:16px}
-.app .va{font-size:13px;color:var(--mute);display:block}
-.chk{display:flex;gap:10px;align-items:center;min-height:44px;color:var(--ink);font-size:16px}
-.chk input{width:22px;height:22px;margin:0;accent-color:var(--acc);flex:none}
-.note{font-size:14px;color:var(--mute);margin:8px 0 0}
-.sheet{background:var(--panel);border-radius:6px;padding:clamp(16px,3vw,36px)}
-.sheethead{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:end;border-bottom:3px solid var(--ink);padding-bottom:12px}
-.sheethead h2{font-size:clamp(28px,4vw,40px)}
-.btns{display:flex;gap:10px;flex-wrap:wrap}
-.btn{height:46px;padding:0 18px;border-radius:4px;border:2px solid var(--ink);background:transparent;color:var(--ink);font:700 16px "Barlow Semi Condensed",sans-serif;cursor:pointer}
-.btn.pri{background:var(--acc);border-color:var(--acc);color:#111}
-table{width:100%;border-collapse:collapse;margin-top:6px;font-size:15px}
-th{text-align:left;font-weight:600;color:var(--mute);font-size:13px;padding:10px 8px 6px 0;border-bottom:1px solid var(--ink)}
-td{padding:9px 8px 9px 0;border-bottom:1px solid var(--rule);vertical-align:top}
-td.r,th.r{text-align:right;padding-right:0;font-variant-numeric:tabular-nums;white-space:nowrap}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--rule);margin-top:16px;border-block:1px solid var(--rule)}
+.facts div{background:var(--panel);padding:10px 8px 10px 0}
+.facts .num{font-size:28px}.facts p{margin:2px 0 0;font-size:13px;color:var(--mute);line-height:1.3}
+.fix{margin-top:14px;padding:12px 14px;border-left:4px solid var(--acc);background:var(--soft)}
+.fix ul{margin:6px 0 0;padding-left:18px}.fix li{margin-bottom:4px}
+.note{font-size:14px;color:var(--mute);margin:10px 0 0}
+.edit{list-style:none;margin:0;padding:0}
+.edit li button{display:flex;justify-content:space-between;gap:12px;width:100%;min-height:50px;padding:8px 0;border:0;border-bottom:1px solid var(--rule);background:transparent;text-align:left;cursor:pointer;font-size:15px}
+.edit li button span:last-child{font-weight:600;text-align:right;flex:none;max-width:45%}
+h2{font-size:24px;margin:0 0 8px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{padding:8px 6px 8px 0;border-bottom:1px solid var(--rule);vertical-align:top;text-align:left}
+th{font-size:13px;color:var(--mute);font-weight:600;border-bottom:1px solid var(--ink)}
+td.r,th.r{text-align:right;padding-right:0;white-space:nowrap;font-variant-numeric:tabular-nums}
+td:nth-child(2){color:var(--mute);font-size:13px}
+tr.sec td{font:700 15px "Barlow Semi Condensed",sans-serif;color:var(--ink);padding-top:14px;border-bottom:1px solid var(--ink)}
 tr.sub td{font-weight:600;border-bottom:1.5px solid var(--ink)}
-tr.tot td{font:700 20px "Barlow Semi Condensed",sans-serif;border-bottom:3px solid var(--ink)}
-.sec td{font:700 15px "Barlow Semi Condensed",sans-serif;padding-top:18px;color:var(--ink);border-bottom:1px solid var(--ink)}
-.sign{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:28px}
-.sign div{border-top:1.5px solid var(--ink);padding-top:6px;font-size:13px;color:var(--mute)}
-@media(max-width:600px){.sign{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}td:nth-child(2){font-size:13px;color:var(--mute)}}
-footer{font-size:14px;color:var(--mute)}
-footer p{max-width:75ch;margin:0 0 8px}
-.dlg{position:fixed;inset:0;background:rgb(0 0 0/.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
-.dlg.on{display:flex}
-.dlg .card{max-width:420px}
-.dlg h3{font-size:28px;margin-bottom:8px}
-.plans{display:grid;gap:10px;margin:14px 0}
-.plans div{border:1.5px solid var(--rule);border-radius:4px;padding:12px}
-.plans .num{font-size:26px}
-@media(prefers-reduced-motion:no-preference){.gauge div{transition:width .35s,left .35s}}
-.gauge i{position:absolute;top:0;bottom:0;width:2px;background:var(--ink)}
-.reasons{padding-left:20px;margin:0 0 12px;font-size:17px}.reasons li{margin-bottom:8px}
+tr.tot td{font:700 19px "Barlow Semi Condensed",sans-serif;color:var(--ink);border-bottom:3px solid var(--ink)}
 .new{color:var(--acc);font-weight:700}
+.btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.sheet{position:fixed;inset:0;background:rgb(0 0 0/.55);display:flex;align-items:flex-end;justify-content:center;z-index:9}
+.sheet>div{background:var(--bg);width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:12px 12px 0 0;padding:18px max(16px,env(safe-area-inset-left,0px)) calc(18px + env(safe-area-inset-bottom,0px))}
+footer{font-size:13px;color:var(--mute);margin-top:22px}
+footer p{margin:0 0 8px}
+@media(prefers-reduced-motion:reduce){.prog i{transition:none}}
 </style>
 </head>
 <body>
-<header class="band"><div class="wrap">
-  <div class="brand"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="1" y="1" width="28" height="28" rx="3" fill="none" stroke="currentColor" stroke-width="2.5"/><rect x="7" y="6" width="6" height="4" fill="currentColor"/><rect x="17" y="6" width="6" height="4" fill="currentColor"/><rect x="7" y="13" width="6" height="4" fill="currentColor"/><rect x="17" y="13" width="6" height="4" fill="#ff5a14"/><rect x="7" y="20" width="6" height="4" fill="currentColor"/><rect x="17" y="20" width="6" height="4" fill="currentColor"/></svg>Loadsheet</div>
-  <h1>Will the panel take the charger?</h1>
-  <p class="sub">NEC existing-dwelling load calc for EV chargers and heat pumps. An answer in a minute, a permit PDF in two.</p>
-</div></header>
+<div class="top">
+  <div class="brand"><svg width="28" height="28" viewBox="0 0 30 30" aria-hidden="true"><rect x="1" y="1" width="28" height="28" rx="3" fill="none" stroke="currentColor" stroke-width="2.5"/><rect x="7" y="6" width="6" height="4" fill="currentColor"/><rect x="17" y="6" width="6" height="4" fill="currentColor"/><rect x="7" y="13" width="6" height="4" fill="currentColor"/><rect x="17" y="13" width="6" height="4" fill="#ff5a14"/><rect x="7" y="20" width="6" height="4" fill="currentColor"/><rect x="17" y="20" width="6" height="4" fill="currentColor"/></svg>Loadsheet</div>
+  <button class="back" id="back" type="button">Back</button>
+</div>
+<div class="prog" id="prog"><i id="progi"></i></div>
+<main id="main"></main>
+<div class="dock" id="dock"><div><p class="live" id="live"></p><button class="go" id="go" type="button">Next</button></div></div>
+<div class="sheet" id="sheet" hidden><div id="sheetin" role="dialog" aria-modal="true" aria-label="Job details"></div></div>
 
-<main class="band" style="padding-top:8px"><div class="wrap grid">
-  <section class="card" aria-live="polite" id="res">
-    <div id="okview">
-      <div class="verdict"><div class="big num" id="amps">0</div><span class="chip" id="chip">Fits</span></div>
-      <div class="gauge" id="gauge" role="img" aria-label="Calculated load against service rating"><div class="g-base" id="gb"></div><div class="g-ev" id="ge"></div><div class="g-over" id="go"></div><i id="gline"></i></div>
-      <div class="glab"><span>0 A</span><span id="glmax">100 A service</span></div>
-      <div class="legend"><span style="--c:var(--load)">House as is</span><span style="--c:var(--ev)" id="lgnew">New load</span></div>
-      <div class="facts">
-        <div><div class="num" id="fmax">32 A</div><p>Largest charger that fits</p></div>
-        <div><div class="num" id="fbrk">60 A</div><p id="fbrkl">Charger breaker</p></div>
-        <div><div class="num" id="fwire">6 AWG</div><p id="fwirel">Copper THHN</p></div>
-      </div>
-      <div class="fix" id="fix" hidden></div>
-      <p class="note" id="method"></p>
-    </div>
-    <div id="noview" hidden>
-      <div class="chip over">Outside these methods</div>
-      <h2 style="font-size:30px;margin:16px 0 8px">Loadsheet won't calculate this job</h2>
-      <ul id="reasons" class="reasons"></ul>
-      <p class="note">This is deliberate: these cases need a different NEC method, and a wrong worksheet costs more than none.</p>
-    </div>
-  </section>
-
-  <section class="card">
-    <form id="f" onsubmit="return false">
-    <fieldset><legend>House</legend>
-      <div class="row wide">
-        <div><label for="bldg">Building</label><select id="bldg"><option value="existing">Existing house, one unit</option><option value="new">New construction</option><option value="multi">Two or more units</option></select></div>
-        <div><label for="sys">Service</label><select id="sys"><option value="240">120/240 V single-phase</option><option value="208">208Y/120 V three-wire</option><option value="three">Three-phase</option></select></div>
-      </div>
-      <div class="row" style="margin-top:12px">
-        <div><label for="svc">Main breaker</label><select id="svc"></select></div>
-        <div><label for="nec">NEC edition enforced</label><select id="nec"><option>2017</option><option>2020</option><option>2023</option><option>2026</option></select></div>
-      </div>
-      <label style="margin-top:14px">Method</label>
-      <div class="seg" id="meth"><button type="button" data-v="83">220.83 calculated</button><button type="button" data-v="87">220.87 measured</button></div>
-    </fieldset>
-
-    <fieldset id="f87"><legend>Measured demand</legend>
-      <div class="seg" id="src"><button type="button" data-v="12mo">12 months utility data</button><button type="button" data-v="30day">30-day recording</button></div>
-      <div class="row" style="margin-top:12px">
-        <div><label for="kw">Highest 15-min demand, kW</label><input id="kw" type="number" inputmode="decimal" min="0" step="0.1"></div>
-        <div id="daysw"><label for="days">Recording length, days</label><input id="days" type="number" inputmode="numeric" min="1" step="1"></div>
-        <div id="hvaddw"><label for="hvadd">Heat or AC not captured, VA</label><input id="hvadd" type="number" inputmode="numeric" min="0" step="100"></div>
-      </div>
-      <label class="chk" style="margin-top:8px"><input type="checkbox" id="solar">Service has solar, wind or peak shaving</label>
-    </fieldset>
-
-    <fieldset id="exist"><legend>What's already there</legend>
-      <div class="row" style="margin-bottom:12px">
-        <div><label for="sqft">Living area, sq ft</label><input id="sqft" type="number" inputmode="numeric" min="0" step="50"></div>
-        <div><label for="sac">Small-appliance circuits</label><input id="sac" type="number" min="0" step="1"></div>
-        <div><label for="lau">Laundry circuits</label><input id="lau" type="number" min="0" step="1"></div>
-      </div>
-      <div class="apps" id="apps"></div>
-      <div class="row" id="hunitsw" style="margin-top:12px"><div><label for="hunits">Separately controlled heating units</label><input id="hunits" type="number" min="0" step="1"></div></div>
-    </fieldset>
-
-    <fieldset><legend>New work</legend>
-      <label>EV charger</label>
-      <div class="seg ev" id="evseg"></div>
-      <label style="margin-top:14px">Charger limit</label>
-      <div class="seg" id="lim"><button type="button" data-v="none">Full rating</button><button type="button" data-v="setting">Dialed down</button><button type="button" data-v="ems">Load manager</button></div>
-      <div id="limw" class="row" style="margin-top:12px"><div><label for="lima" id="limal">Setting, A</label><input id="lima" type="number" min="6" step="1"></div></div>
-      <div class="row" style="margin-top:12px">
-        <div><label for="nheat">New heat (heat pump + strips), VA</label><input id="nheat" type="number" inputmode="numeric" min="0" step="100"></div>
-        <div><label for="ncool">New cooling, VA</label><input id="ncool" type="number" inputmode="numeric" min="0" step="100"></div>
-        <div><label for="nother">Other new load, VA</label><input id="nother" type="number" inputmode="numeric" min="0" step="100"></div>
-      </div>
-    </fieldset>
-
-    <fieldset><legend>Your inspector's rule</legend>
-      <label>EV charger counted</label>
-      <div class="seg" id="ahj"><button type="button" data-v="pool">In other loads</button><button type="button" data-v="100">At 100%</button><button type="button" data-v="125">At 125%</button></div>
-      <label class="chk" style="margin-top:8px"><input type="checkbox" id="hv100">Existing heat or AC at 100%</label>
-      <p class="note">Code text puts the charger and existing AC in "all other loads". Some inspectors want them outside the 40% factor. Pick theirs; the PDF notes it.</p>
-    </fieldset>
-
-    <fieldset style="margin:0"><legend>Job</legend>
-      <div class="row">
-        <div><label for="j_address">Site address</label><input id="j_address" autocomplete="off"></div>
-        <div><label for="j_customer">Owner</label><input id="j_customer" autocomplete="off"></div>
-      </div>
-      <div class="row" style="margin-top:12px">
-        <div><label for="j_jurisdiction">Jurisdiction</label><input id="j_jurisdiction" autocomplete="off"></div>
-        <div><label for="j_permit">Permit no.</label><input id="j_permit" autocomplete="off"></div>
-      </div>
-      <div class="row" style="margin-top:12px">
-        <div><label for="j_preparer">Preparer</label><input id="j_preparer" autocomplete="off"></div>
-        <div><label for="j_company">Company</label><input id="j_company" autocomplete="off"></div>
-        <div><label for="j_license">License no.</label><input id="j_license" autocomplete="off"></div>
-      </div>
-      <p class="note">Sample job, made up: 100 A house, 1,850 sq ft, electric range, dryer and water heater, central AC; owner wants a 48 A charger.</p>
-      <button class="btn" id="reset" type="button" style="margin-top:10px">Start a new job</button>
-    </fieldset>
-    </form>
-  </section>
-</div></main>
-
-<section class="band" style="padding-top:0" id="sheetband"><div class="wrap sheet">
-  <div class="sheethead">
-    <div><h2>Load calculation worksheet</h2><p class="note" id="shsub" style="margin-top:4px"></p></div>
-    <div class="btns"><button class="btn" id="copy" type="button">Copy text</button><button class="btn pri" id="pdf" type="button">Permit PDF</button></div>
-  </div>
-  <p class="note" id="pdfmsg" hidden></p>
-  <div class="scroll"><table id="tbl"><thead><tr><th>Load</th><th>Basis</th><th class="r">VA</th></tr></thead><tbody></tbody></table></div>
-</div></section>
-
-<footer class="band" style="padding-top:0"><div class="wrap">
-  <p>Covers NEC 2017, 2020 and 2023: 220.83 (existing dwelling) and 220.87 (measured demand), 220.57 (charger load), 220.60, 220.70 and 625.42 (load management), 625.41 and 210.19 (125% continuous), 240.4, Table 310.16. Refuses the 2026 edition, new construction, multifamily, three-phase and the other cases those sections don't cover.</p>
-  <p>The electrician who prepares the sheet signs it and is responsible for the inputs; the inspector decides whether it's accepted. Residential load calcs normally need no engineer's seal. Checked by 636,000 automated checks and against published worked examples. Not yet reviewed by a licensed electrician.</p>
-  <p>Pricing: $12 per permit PDF, or $39 a month for unlimited jobs with your logo. Checkout is not live in this prototype.</p>
-</div></footer>
-
-<button class="bar" id="bar" type="button" aria-label="Back to result"><b id="barA"></b><span class="chip" id="barC"></span></button>
 <script src="engine.js"></script>
 <script src="jspdf.umd.min.js"></script>
 <script src="pdf.js"></script>
@@ -229,121 +110,275 @@ footer p{max-width:75ch;margin:0 0 8px}
 {
 const $=id=>document.getElementById(id);
 const E=window.Loadsheet;
-const SVC=[60,100,125,150,200,225,320,400,600];
-const APPS=[['range','Electric range',12000],['cook','Cooktop',7000],['oven','Wall oven',4000],['dry','Electric dryer',5000],['wh','Water heater',4500],['tank','Tankless water heater',18000],['dw','Dishwasher',1200],['disp','Disposal',900],['mw','Built-in microwave',1500],['tub','Hot tub',7200],['pool','Pool pump',1800],['well','Well pump',1500],['heat','Existing electric heat',10000],['cool','Existing AC or heat pump',5760]];
-const ON={range:1,dry:1,wh:1,dw:1,disp:1,cool:1};
-const JOBF=['address','customer','jurisdiction','permit','preparer','company','license'];
-const SAMPLE_JOB={address:'1418 Alder Street',customer:'R. Okafor',jurisdiction:'City building department',permit:'',preparer:'',company:'',license:''};
-const fresh=()=>({bldg:'existing',sys:'240',svc:100,nec:'2023',meth:'83',src:'12mo',kw:7.2,days:30,hvadd:0,solar:false,sqft:1850,sac:2,lau:1,hunits:1,
-  apps:Object.fromEntries(APPS.map(([k,,v])=>[k,[ON[k]?1:0,v]])),ev:48,lim:'none',lima:32,nheat:0,ncool:0,nother:0,ahj:'pool',hv100:false,job:{...SAMPLE_JOB}});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const fmt=E.fmt0;
+
+const HO_HAVE=[['range','Stove or oven',12000],['dry','Clothes dryer',5000],['wh','Water heater, tank',4500],['tank','Water heater, tankless',24000],['heat','Electric furnace or baseboard heat',10000],['cool','Central AC or heat pump',4500],['tub','Hot tub',7200],['pool','Pool pump',1800],['well','Well pump',1500]];
+const PRO_HAVE=[['range','Electric range',12000],['cook','Cooktop',7000],['oven','Wall oven',4000],['dry','Electric dryer',5000],['wh','Water heater',4500],['tank','Tankless water heater',18000],['dw','Dishwasher',1200],['disp','Disposal',900],['mw','Built-in microwave',1500],['tub','Hot tub',7200],['pool','Pool pump',1800],['well','Well pump',1500],['heat','Existing electric heat',10000],['cool','Existing AC or heat pump',5760]];
+const HO2PRO={range:'range',dry:'dry',wh:'wh',tank:'tank',tub:'tub',pool:'pool',well:'well',heat:'heat',cool:'cool'};
+const SIZES=[['<1000','Under 1,000',800],['1000','1,000–1,500',1250],['1500','1,500–2,000',1750],['2000','2,000–2,500',2250],['2500','2,500–3,500',3000],['3500','Over 3,500',4000]];
+
+const fresh=()=>({role:null,i:0,
+  ho:{add:null,ev:null,tons:null,strips:null,replace:null,svc:null,size:null,have:{range:1,dry:1,wh:1,cool:1}},
+  pro:{nec:null,bldg:null,sys:null,svc:null,meth:null,src:null,kw:7.2,days:30,hvadd:0,solar:null,sqft:1850,sac:2,lau:1,hunits:1,
+    have:{range:12000,dry:5000,wh:4500,dw:1200,disp:900,cool:5760},ev:null,lim:null,lima:32,hp:0,res:0,cool:0,other:0,ahj:null,hv100:false},
+  job:{address:'',customer:'',jurisdiction:'',permit:'',preparer:'',company:'',license:''}});
 let S;
-try{const s=JSON.parse(localStorage.getItem('loadsheet2')||'null');S=s&&s.apps?Object.assign(fresh(),s):fresh()}catch(e){S=fresh()}
-const save=()=>{try{localStorage.setItem('loadsheet2',JSON.stringify(S))}catch(e){}};
-const fmt=E.fmt0,esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+try{const s=JSON.parse(localStorage.getItem('loadsheet3')||'null');S=s&&s.ho&&s.pro&&s.job?s:fresh()}catch(e){S=fresh()}
+const save=()=>{try{localStorage.setItem('loadsheet3',JSON.stringify(S))}catch(e){}};
 
-$('svc').innerHTML=SVC.map(v=>`<option value="${v}">${v} A</option>`).join('');
-$('evseg').innerHTML=[0,...E.EV_SIZES].map(v=>`<button type="button" data-v="${v}">${v?v+' A':'None'}</button>`).join('');
-$('apps').innerHTML=APPS.map(([k,n])=>`<label class="app"><input type="checkbox" id="c_${k}"><span>${n}<span class="va">nameplate VA</span></span><input type="number" id="v_${k}" inputmode="numeric" min="0" step="100" aria-label="${n} VA"></label>`).join('');
+function hoInput(){
+  const h=S.ho,has=k=>!!h.have[k],va=k=>HO_HAVE.find(x=>x[0]===k)[2];
+  const sq=(SIZES.find(x=>x[0]===h.size)||SIZES[2])[2];
+  const evA=h.add==='hp'?0:(h.ev==='unsure'||!h.ev?48:+h.ev);
+  const tons=h.add==='ev'||!h.add?0:(h.tons==='unsure'||!h.tons?3:+h.tons);
+  const strips=h.add==='ev'||!h.add?0:(h.strips==='unsure'?10000:+(h.strips||0));
+  const replaceAC=h.add&&h.add!=='ev'&&h.replace==='yes';
+  return {nec:'2023',method:'83',volts:240,phase:'single',service:h.svc==='unsure'||!h.svc?100:+h.svc,existing:true,units:1,
+    sqft:sq,sac:2,laundry:1,
+    appliances:[...HO_HAVE.filter(([k])=>k!=='heat'&&k!=='cool'&&has(k)).map(([k,n,v])=>({name:n,va:v,k})),{name:'Dishwasher',va:1200,k:'dw'},{name:'Disposal',va:900,k:'disp'}],
+    existHeat:has('heat')?va('heat'):0,existCool:has('cool')&&!replaceAC?va('cool'):0,existHeatUnits:1,
+    newHP:tons*1500,newRes:strips,newCool:0,newOther:[],
+    ev:{amps:evA,mode:'none',limitA:0},rules:{ev:'pool',hvac100:false},p87:{source:'12mo',kw:0,days:365,solar:false}};
+}
+function proInput(){
+  const p=S.pro;
+  return {nec:p.nec||'2023',method:p.meth||'83',volts:p.sys==='208'?208:240,phase:p.sys==='three'?'three':'single',service:+p.svc||0,
+    existing:p.bldg!=='new',units:p.bldg==='multi'?2:1,sqft:p.sqft,sac:p.sac,laundry:p.lau,
+    appliances:PRO_HAVE.filter(([k])=>k!=='heat'&&k!=='cool'&&p.have[k]!==undefined).map(([k,n])=>({name:n,va:p.have[k]})),
+    existHeat:p.have.heat||0,existCool:p.have.cool||0,existHeatUnits:p.have.heat?p.hunits:0,
+    newHP:p.hp,newRes:p.res,newCool:p.cool,newHeatUnits:p.res?1:0,newOther:p.other?[{name:'Other new load',va:p.other}]:[],
+    ev:{amps:+p.ev||0,mode:+p.ev?(p.lim||'none'):'none',limitA:p.lima},rules:{ev:p.ahj||'pool',hvac100:p.hv100},
+    p87:{source:p.src||'12mo',kw:p.kw,days:p.src==='30day'?p.days:365,solar:p.solar==='yes',hvacAdd:p.src==='30day'?p.hvadd:0}};
+}
+const cur=()=>E.calc(S.role==='ho'?hoInput():proInput());
 
-function input(){
-  const s=S,a=k=>s.apps[k][0]?s.apps[k][1]:0;
-  return {nec:s.nec,method:s.meth,volts:s.sys==='208'?208:240,phase:s.sys==='three'?'three':'single',service:s.svc,existing:s.bldg!=='new',units:s.bldg==='multi'?2:1,
-    sqft:s.sqft,sac:s.sac,laundry:s.lau,
-    appliances:APPS.filter(([k])=>k!=='heat'&&k!=='cool'&&s.apps[k][0]).map(([k,n])=>({name:n,va:s.apps[k][1]})),
-    existHeat:a('heat'),existCool:a('cool'),existHeatUnits:a('heat')?s.hunits:0,newHeat:s.nheat,newCool:s.ncool,newHeatUnits:s.nheat?1:0,
-    newOther:s.nother?[{name:'Other new load',va:s.nother}]:[],
-    ev:{amps:s.ev,mode:s.ev?s.lim:'none',limitA:s.lima},rules:{ev:s.ahj,hvac100:s.hv100},
-    p87:{source:s.src,kw:s.kw,days:s.src==='30day'?s.days:365,solar:s.solar,hvacAdd:s.src==='30day'?s.hvadd:0}};
+const T=(v,b,s)=>({v,b,s});
+const HO=[
+ {id:'add',q:'What are you adding?',key:'add',cls:'one',tiles:[T('ev','EV charger','Level 2, 240 V'),T('hp','Heat pump','Heating and cooling'),T('both','Both')]},
+ {id:'ev',show:h=>h.add!=='hp',q:'Which charger?',help:'It says on the box or spec sheet. Most wall chargers are 48 A.',key:'ev',
+  tiles:[T('24','24 A','Small or portable'),T('32','32 A','Common plug-in'),T('40','40 A','Wall or plug-in'),T('48','48 A','Most wall chargers'),T('unsure','Not sure','We\'ll assume 48 A')]},
+ {id:'tons',show:h=>h.add!=='ev',q:'How big is the heat pump?',help:'Your installer\'s quote gives the size in tons.',key:'tons',
+  tiles:[T('2','2 ton','Up to ~1,200 sq ft'),T('3','3 ton','~1,200–1,800 sq ft'),T('4','4 ton','~1,800–2,400 sq ft'),T('5','5 ton','Larger homes'),T('unsure','Not sure','We\'ll assume 3 ton')]},
+ {id:'strips',show:h=>h.add!=='ev',q:'Backup electric heat?',help:'Heat strips help in cold snaps and draw a lot of power.',key:'strips',
+  tiles:[T('0','None'),T('5000','5 kW'),T('10000','10 kW'),T('15000','15 kW'),T('unsure','Not sure','We\'ll assume 10 kW')]},
+ {id:'replace',show:h=>h.add!=='ev',q:'Is it replacing your central AC?',key:'replace',tiles:[T('yes','Yes'),T('no','No')]},
+ {id:'svc',q:'What number is on your main breaker?',help:'The big breaker at the top of your electrical panel. It usually says 100, 150 or 200.',key:'svc',cls:'three',
+  tiles:[T('60','60'),T('100','100'),T('125','125'),T('150','150'),T('200','200'),T('unsure','Not sure','We\'ll use 100')]},
+ {id:'size',q:'How big is your home?',help:'Living area in square feet.',key:'size',tiles:SIZES.map(([v,b])=>T(v,b))},
+ {id:'have',q:'What runs on electricity now?',help:'Tap all that apply. Skip anything that runs on gas.',multi:HO_HAVE.map(([v,b])=>T(v,b))},
+];
+const PRO=[
+ {id:'nec',q:'Which NEC does your inspector enforce?',key:'nec',tiles:[T('2017','2017'),T('2020','2020'),T('2023','2023'),T('2026','2026','Article 120')]},
+ {id:'bldg',q:'What kind of building?',key:'bldg',cls:'one',tiles:[T('existing','Existing house, one unit'),T('new','New construction'),T('multi','Two or more units')]},
+ {id:'sys',q:'Which service?',key:'sys',cls:'one',tiles:[T('240','120/240 V single-phase'),T('208','208Y/120 V three-wire'),T('three','Three-phase')]},
+ {id:'svc',q:'Main breaker rating?',key:'svc',cls:'three',tiles:[60,100,125,150,200,225,320,400,600].map(v=>T(String(v),v+' A'))},
+ {id:'meth',q:'How will you size the existing load?',key:'meth',cls:'one',tiles:[T('83','Calculate it',p=>p.nec==='2026'?'120.83':'220.83'),T('87','Measured demand',p=>p.nec==='2026'?'120.87':'220.87, utility or recorder data')]},
+ {id:'src',show:p=>p.meth==='87',q:'Where is the demand data from?',key:'src',cls:'one',tiles:[T('12mo','12 months of utility data'),T('30day','A 30-day recording')]},
+ {id:'kw',show:p=>p.meth==='87',q:'Highest 15-minute demand?',form:'kw'},
+ {id:'solar',show:p=>p.meth==='87',q:'Solar, wind or peak shaving on this service?',key:'solar',tiles:[T('no','No'),T('yes','Yes')]},
+ {id:'size',show:p=>p.meth!=='87',q:'Living area and circuits',form:'size'},
+ {id:'have',show:p=>p.meth!=='87',q:'What\'s already there?',help:'Tap to add. Change the VA to match the nameplate.',multi:PRO_HAVE.map(([v,b])=>T(v,b)),va:1},
+ {id:'ev',q:'Which EV charger?',key:'ev',cls:'three',tiles:[T('0','None'),...E.EV_SIZES.map(v=>T(String(v),v+' A'))]},
+ {id:'lim',show:p=>+p.ev>0,q:'Will the charger run at full rating?',key:'lim',cls:'one',form:'lim',tiles:[T('none','Full rating'),T('setting','Dialed down','Restricted-access setting, 625.42'),T('ems','Load manager','Energy management system')]},
+ {id:'hvac',q:'Any other new load?',help:'Heat pump, heat strips or AC being added. Leave at 0 if none.',form:'hvac'},
+ {id:'ahj',show:p=>p.meth!=='87'&&p.nec!=='2026'&&+p.ev>0,q:'How does your inspector count the charger?',help:'Code text puts it in "all other loads". Some inspectors want it outside the 40% factor.',key:'ahj',cls:'one',form:'ahj',tiles:[T('pool','In other loads','Code text'),T('100','At 100%'),T('125','At 125%')]},
+];
+const steps=()=>S.role==='ho'?HO:PRO;
+const ans=()=>S.role==='ho'?S.ho:S.pro;
+const live=()=>steps().filter(s=>!s.show||s.show(ans()));
+const has=(a,k)=>a[k]!==null&&a[k]!==undefined;
+
+const REF={nec:/2026 measured/,bldg:/New construction|dwelling unit/,sys:/Three-phase/,svc:/400 A|service rating/,meth:/120\.87|2026 measured/,solar:/solar/,kw:/demand in kW|30 days/,size:/small-appliance|living area/,have:/Four or more/,lim:/setting or load manager/,hvac:/Four or more/};
+function blockers(id){
+  if(S.role!=='pro')return null;
+  const r=cur();if(r.ok||!REF[id])return null;
+  const hit=r.refusals.filter(x=>REF[id].test(x));return hit.length?hit:null;
+}
+function stepper(k,label,v,step){return `<label for="n_${k}">${label}</label><div class="step"><button type="button" data-inc="${k}" data-d="-${step}" aria-label="Less">−</button><input id="n_${k}" type="number" inputmode="decimal" data-num="${k}" value="${v}"><button type="button" data-inc="${k}" data-d="${step}" aria-label="More">+</button></div>`}
+function liveLine(){
+  if(S.role!=='pro'||!S.pro.svc)return '';
+  const r=cur();return r.ok?`Right now: <b>${Math.round(r.amps)} A of ${S.pro.svc} A</b> · ${r.pass?'fits':'over'}`:'';
 }
 
 function render(){
-  const s=S;
-  for(const [id,v] of [['bldg',s.bldg],['sys',s.sys],['svc',s.svc],['nec',s.nec],['kw',s.kw],['days',s.days],['hvadd',s.hvadd],['sqft',s.sqft],['sac',s.sac],['lau',s.lau],['hunits',s.hunits],['lima',s.lima],['nheat',s.nheat],['ncool',s.ncool],['nother',s.nother]])if(document.activeElement!==$(id))$(id).value=v;
-  $('solar').checked=s.solar;$('hv100').checked=s.hv100;
-  JOBF.forEach(k=>{if(document.activeElement!==$('j_'+k))$('j_'+k).value=s.job[k]||''});
-  APPS.forEach(([k])=>{$('c_'+k).checked=!!s.apps[k][0];if(document.activeElement!==$('v_'+k))$('v_'+k).value=s.apps[k][1]});
-  for(const [id,v] of [['meth',s.meth],['evseg',String(s.ev)],['ahj',s.ahj],['src',s.src],['lim',s.lim]])$(id).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));
-  $('f87').hidden=s.meth!=='87';$('exist').hidden=s.meth==='87';$('daysw').hidden=$('hvaddw').hidden=s.src!=='30day';
-  $('hunitsw').hidden=!s.apps.heat[0];$('limw').hidden=!s.ev||s.lim==='none';$('lim').parentElement;
-  $('limal').textContent=s.lim==='ems'?'Load manager limit, A':'Restricted-access setting, A';
-  $('hv100').closest('label').hidden=s.meth==='87';
-
-  const inp=input(),r=E.calc(inp);
-  $('okview').hidden=!r.ok;$('noview').hidden=r.ok;$('sheetband').hidden=!r.ok;
-  $('barA').textContent=r.ok?`${Math.round(r.amps)} A of ${s.svc} A`:'Outside these methods';$('barC').textContent=r.ok?(r.pass?'Fits':'Over'):'Refused';$('barC').className='chip'+(r.ok&&r.pass?'':' over');$('barC').style.background=r.ok&&r.pass?'var(--panel)':'';$('barC').style.color=r.ok&&r.pass?'var(--ink)':'';
-  if(!r.ok){$('reasons').innerHTML=r.refusals.map(x=>`<li>${esc(x)}</li>`).join('');save();return}
-  const cap=s.svc,over=!r.pass;
-  const scale=Math.max(cap,r.amps)*1.08,bA=r.before/r.V,tA=r.amps,pc=v=>v/scale*100+'%';
-  $('amps').innerHTML=`${Math.round(r.amps)} <small>A of ${cap} A</small>`;
-  $('chip').textContent=over?`Over by ${Math.ceil(-r.spare)} A`:`Fits, ${Math.floor(r.spare)} A spare`;
-  $('chip').className='chip'+(over?' over':'');
-  $('gb').style.width=pc(Math.min(bA,cap));
-  $('ge').style.left=pc(Math.min(bA,cap));$('ge').style.width=pc(Math.max(Math.min(tA,cap)-Math.min(bA,cap),0));
-  $('go').style.left=pc(cap);$('go').style.width=over?pc(tA-cap):'0%';
-  $('gline').style.left=`calc(${pc(cap)} - 1px)`;
-  $('glmax').textContent=`${cap} A service`;$('glmax').style.marginRight=(100-cap/scale*100)+'%';
-  $('fmax').textContent=r.maxCharger?r.maxCharger+' A':'None';
-  const b=r.branch;
-  if(b){$('fbrk').textContent=b.ocpd+' A';$('fbrkl').textContent=`Breaker for ${b.amps} A charger`;
-    $('fwire').textContent=b.thhn?b.thhn.awg+' AWG':'—';$('fwirel').textContent=`Cu THHN${b.nm?', or '+b.nm.awg+' NM-B':''}`;}
-  else{$('fbrk').textContent='—';$('fbrkl').textContent='Charger breaker';$('fwire').textContent='—';$('fwirel').textContent='Wire size'}
-  const fx=$('fix');
-  if(over){
-    const o=[];
-    if(s.ev&&r.maxCharger&&r.maxCharger<s.ev)o.push(`Drop to a ${r.maxCharger} A charger on a ${E.breakerFor(r.maxCharger)} A breaker.`);
-    if(r.emsMax&&r.emsMax>=6)o.push(`Keep the ${s.ev} A charger with a load manager limited to ${r.emsMax} A (625.42).`);
-    if(s.meth==='83'&&!s.solar)o.push('Try 220.87 if the utility has 12 months of demand data.');
-    o.push(r.upgradeTo?`Or upgrade the service; this load needs at least ${r.upgradeTo} A (size it with 220.82).`:'Or upgrade the service.');
-    fx.innerHTML=`<b>Ways to make it pass</b><ul>${o.map(x=>`<li>${x}</li>`).join('')}</ul>`;fx.hidden=false;
-  }else fx.hidden=true;
-  $('method').textContent=`NEC ${s.nec} ${r.section}. ${s.meth==='87'?'Measured demand.':s.ahj==='pool'?'Charger in other loads.':'Charger at '+s.ahj+'% per inspector.'}`;
-  $('lgnew').textContent=s.ev?`New load (${s.ev} A charger${s.nheat||s.ncool?' + HVAC':''})`:'New load';
-
-  const rows=r.L.map(x=>{
-    if(x.t==='sec')return `<tr class="sec"><td colspan="3">${esc(x.label)}</td></tr>`;
-    if(x.t==='sub')return `<tr class="sub"><td>${esc(x.label)}</td><td></td><td class="r">${fmt(x.va)}</td></tr>`;
-    return `<tr><td>${esc(x.label)}${x.isNew?' <b class="new">new</b>':''}</td><td>${esc(x.basis||'')}</td><td class="r">${fmt(x.va)}</td></tr>`;
-  });
-  rows.push(`<tr class="tot"><td>Calculated load</td><td>${fmt(r.total)} VA ÷ ${r.V} V</td><td class="r">${E.fmt1(r.amps)} A</td></tr>`);
-  rows.push(`<tr><td>Service rating</td><td>${over?'exceeded':'within rating'}</td><td class="r">${cap} A</td></tr>`);
-  if(b)rows.push(`<tr><td>EV branch circuit</td><td>${b.amps} A continuous × 125% (625.41)</td><td class="r">${b.ocpd} A</td></tr>`);
-  $('tbl').tBodies[0].innerHTML=rows.join('');
-  $('shsub').textContent=`NEC ${s.nec} · ${r.section} · ${r.V===208?'208Y/120 V three-wire':'120/240 V single-phase'}`;
-  save();
+  if(!S.role){renderStart();save();return}
+  const list=live();
+  if(S.i>=list.length){S.i=list.length;renderResult();save();return}
+  const st=list[S.i],a=ans();
+  $('back').hidden=false;$('prog').hidden=false;$('progi').style.width=(S.i/list.length*100)+'%';
+  const sub=t=>typeof t.s==='function'?t.s(a):t.s;
+  let h=`<h1 class="q">${st.q}</h1>${st.help?`<p class="help">${st.help}</p>`:'<div style="height:12px"></div>'}`;
+  if(st.tiles)h+=`<div class="tiles ${st.cls||''}" role="group" aria-label="${esc(st.q)}">${st.tiles.map(t=>`<button class="tile" type="button" data-v="${t.v}" aria-pressed="${String(a[st.key])===t.v}"><b>${t.b}</b>${sub(t)?`<span>${sub(t)}</span>`:''}</button>`).join('')}</div>`;
+  if(st.multi){
+    const on=k=>S.role==='ho'?!!a.have[k]:a.have[k]!==undefined;
+    h+=`<div class="tiles" role="group" aria-label="${esc(st.q)}">${st.multi.map(t=>`<div class="tile multi" role="button" tabindex="0" data-m="${t.v}" aria-pressed="${on(t.v)}"><b style="font-size:19px">${t.b}</b>${st.va&&on(t.v)?`<span class="va"><input type="number" inputmode="numeric" data-va="${t.v}" value="${a.have[t.v]}" aria-label="${esc(t.b)} VA"><small>VA</small></span>`:''}</div>`).join('')}</div>`;
+    if(S.role==='pro'&&a.have.heat!==undefined)h+=`<div class="field" style="margin-top:12px">${stepper('hunits','Separately controlled heating units',a.hunits,1)}</div>`;
+  }
+  if(st.form==='kw'){h+=`<div class="field">${stepper('kw','Kilowatts',a.kw,0.1)}</div>`;
+    if(a.src==='30day')h+=`<div class="field">${stepper('days','Recording length, days',a.days,1)}</div><div class="field">${stepper('hvadd','Heating or AC not running during the recording, VA',a.hvadd,500)}</div>`}
+  if(st.form==='size')h+=`<div class="field">${stepper('sqft','Living area, sq ft',a.sqft,50)}<div class="chips">${[1000,1500,2000,2500,3000].map(v=>`<button type="button" data-set="sqft" data-val="${v}">${fmt(v)}</button>`).join('')}</div></div><div class="field">${stepper('sac','Small-appliance circuits',a.sac,1)}</div><div class="field">${stepper('lau','Laundry circuits',a.lau,1)}</div>`;
+  if(st.form==='lim'&&a.lim&&a.lim!=='none')h+=`<div class="field" style="margin-top:12px">${stepper('lima',a.lim==='ems'?'Load manager limit, A':'Charger setting, A',a.lima,1)}</div>`;
+  if(st.form==='hvac')h+=[['hp','Heat pump, VA'],['res','Electric resistance heat, VA'],['cool','Air conditioning only, VA'],['other','Anything else, VA']].map(([k,l])=>`<div class="field">${stepper(k,l,a[k],500)}</div>`).join('');
+  if(st.form==='ahj')h+=`<button class="tile multi" type="button" id="hv100" aria-pressed="${a.hv100}" style="width:100%;margin-top:10px"><b style="font-size:19px">Existing heat or AC at 100% too</b></button>`;
+  const bl=blockers(st.id);
+  if(bl)h+=`<div class="refuse" role="alert"><b>Loadsheet won't calculate this</b>${bl.map(esc).join('<br>')}</div>`;
+  $('main').innerHTML=h;
+  const answered=!st.key||has(a,st.key);
+  const autoTiles=st.tiles&&!st.form;
+  $('dock').hidden=false;$('go').className='go';$('go').textContent=S.i===list.length-1?'See result':'Next';
+  $('go').disabled=!!bl||!answered;
+  $('go').hidden=autoTiles&&!answered;
+  $('live').innerHTML=liveLine();
 }
 
-const num=(id,k)=>$(id).addEventListener('input',e=>{const v=parseFloat(e.target.value);S[k]=isNaN(v)?0:v;render()});
-['kw','days','hvadd','sqft','sac','lau','hunits','lima','nheat','ncool','nother'].forEach(k=>num(k,k));
-$('svc').addEventListener('change',e=>{S.svc=+e.target.value;render()});
-['bldg','sys','nec'].forEach(k=>$(k).addEventListener('change',e=>{S[k]=e.target.value;render()}));
-$('solar').addEventListener('change',e=>{S.solar=e.target.checked;render()});
-$('hv100').addEventListener('change',e=>{S.hv100=e.target.checked;render()});
-const seg=(id,k,cv=v=>v)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S[k]=cv(b.dataset.v);render()});
-seg('meth','meth');seg('ahj','ahj');seg('src','src');seg('lim','lim');seg('evseg','ev',v=>+v);
-APPS.forEach(([k])=>{
-  $('c_'+k).addEventListener('change',e=>{S.apps[k][0]=e.target.checked?1:0;render()});
-  $('v_'+k).addEventListener('input',e=>{S.apps[k][1]=parseFloat(e.target.value)||0;render()});
+function renderStart(){
+  $('back').hidden=true;$('prog').hidden=true;$('dock').hidden=true;
+  $('main').innerHTML=`<div class="hero">
+  <svg viewBox="0 0 360 250" role="img" aria-label="An electrical panel with a new orange breaker feeding an EV charger">
+    <rect x="70" y="8" width="220" height="234" rx="10" fill="var(--load)"/><rect x="84" y="22" width="192" height="206" rx="5" fill="var(--panel)"/>
+    <rect x="148" y="32" width="64" height="30" rx="4" fill="var(--ink)"/><text x="180" y="53" text-anchor="middle" font-family="Barlow Semi Condensed,sans-serif" font-weight="700" font-size="17" fill="var(--panel)">100</text>
+    <rect x="176" y="70" width="8" height="148" fill="var(--rule)"/>
+    ${[0,1,2,3,4].map(i=>`<rect x="104" y="${76+i*28}" width="64" height="20" rx="3" fill="var(--ink)"/><rect x="192" y="${76+i*28}" width="64" height="20" rx="3" fill="${i===3?'#ff5a14':'var(--ink)'}"/>`).join('')}
+    <text x="224" y="175" text-anchor="middle" font-family="Barlow Semi Condensed,sans-serif" font-weight="700" font-size="13" fill="#111">EV 60</text>
+    <path d="M256 170 C300 170 300 120 330 120" fill="none" stroke="#ff5a14" stroke-width="4" stroke-linecap="round"/><circle cx="334" cy="120" r="9" fill="#ff5a14"/>
+  </svg>
+  <h1>Will the panel take the charger?</h1>
+  <p>EV chargers and heat pumps. A few taps, no forms.</p>
+  <div class="tiles one">
+    <button class="tile" type="button" data-role="ho"><b>I'm the homeowner</b><span>A quick estimate before you call an electrician</span></button>
+    <button class="tile" type="button" data-role="pro"><b>I'm an electrician</b><span>NEC worksheet and permit PDF</span></button>
+  </div></div>`;
+}
+
+const verdictFor=r=>r.pass?(r.spare<r.service*0.1?'Likely fits, but it\'s tight':'Your panel can likely handle it'):'Likely needs a fix first';
+function gauge(r){
+  const cap=r.service,scale=Math.max(cap,r.amps)*1.08,bA=Math.min(r.before/r.V,cap),tA=r.amps,pc=v=>v/scale*100+'%';
+  return `<div class="gauge" role="img" aria-label="${Math.round(tA)} amps of ${cap}"><div class="g-base" style="width:${pc(bA)}"></div><div class="g-ev" style="left:${pc(bA)};width:${pc(Math.max(Math.min(tA,cap)-bA,0))}"></div><div class="g-over" style="left:${pc(cap)};width:${r.pass?'0%':pc(tA-cap)}"></div><i style="left:calc(${pc(cap)} - 1px)"></i></div>
+  <div class="glab"><span>0 A</span><span style="margin-right:${100-cap/scale*100}%">${cap} A</span></div>`;
+}
+function renderResult(){
+  $('back').hidden=false;$('prog').hidden=false;$('progi').style.width='100%';$('dock').hidden=true;
+  const inp=S.role==='ho'?hoInput():proInput(),r=E.calc(inp);
+  if(!r.ok){$('main').innerHTML=`<h1 class="q">Loadsheet won't calculate this job</h1><div class="refuse">${r.refusals.map(esc).join('<br>')}</div><div style="height:12px"></div>${editList()}`;return}
+  const evA=inp.ev.amps,b=r.branch,ho=S.role==='ho',fixes=[];
+  if(!r.pass){
+    if(evA&&r.maxCharger&&r.maxCharger<evA)fixes.push(ho?`A ${r.maxCharger} A charger would fit, and still charges most EVs overnight.`:`Drop to a ${r.maxCharger} A charger on a ${E.breakerFor(r.maxCharger)} A breaker.`);
+    if(ho&&inp.newRes>0){const r2=E.calc(Object.assign({},inp,{newRes:0,newHeat:undefined,__n:0}));if(r2.ok&&r2.pass)fixes.push(`Skip the backup heat strips, or pick a cold-climate heat pump that doesn't need them. That alone brings it to about ${Math.round(r2.amps)} A.`)}
+    if(r.emsMax>=6)fixes.push(ho?`Keep the ${evA} A charger and add a load manager, which slows charging when the house is busy. Usually far cheaper than a new panel.`:`Keep the ${evA} A charger with a load manager limited to ${r.emsMax} A (625.42).`);
+    if(!ho&&inp.method==='83'&&inp.nec!=='2026')fixes.push('Try 220.87 if the utility has 12 months of demand data.');
+    fixes.push(ho?'Or upgrade the electrical service. An electrician can quote it.':(r.upgradeTo?`Or upgrade the service; this load needs at least ${r.upgradeTo} A.`:'Or upgrade the service.'));
+  }
+  const fixBox=fixes.length?`<div class="fix"><b>${ho?'Ways to make it work':'Ways to make it pass'}</b><ul>${fixes.map(x=>`<li>${x}</li>`).join('')}</ul></div>`:'';
+  let h;
+  if(ho){
+    const assumed=[S.ho.svc==='unsure'&&'a 100 A main breaker',S.ho.ev==='unsure'&&S.ho.add!=='hp'&&'a 48 A charger',S.ho.tons==='unsure'&&S.ho.add!=='ev'&&'a 3 ton heat pump',S.ho.strips==='unsure'&&S.ho.add!=='ev'&&'10 kW of backup heat'].filter(Boolean);
+    h=`<div class="card"><h1 class="verdict">${verdictFor(r)}</h1>
+      <div class="big num">${Math.round(r.amps)} <small>A of ${r.service} A</small></div>${gauge(r)}
+      <div class="legend"><span style="--c:var(--load)">Your home today</span><span style="--c:var(--acc)">${S.ho.add==='hp'?'Heat pump':S.ho.add==='both'?'Charger and heat pump':'Charger'}</span></div>
+      ${fixBox}
+      <p class="note">An estimate from typical appliance ratings and the 2023 electrical code. An electrician confirms it with your actual nameplates and local code.${assumed.length?` We assumed ${assumed.join(', ')}.`:''}</p></div>
+      <div class="btns"><button class="go ghost" type="button" id="copyho">Copy summary</button><button class="go" type="button" id="topro">Electrician view</button></div>
+      <div style="height:12px"></div>${editList()}`;
+  }else{
+    h=`<div class="card"><h1 class="verdict">${r.pass?'Within the service rating':'Exceeds the service rating'}</h1>
+      <div class="big num">${E.fmt1(r.amps)} <small>A of ${r.service} A</small></div>${gauge(r)}
+      <div class="legend"><span style="--c:var(--load)">Existing</span><span style="--c:var(--acc)">New load</span></div>
+      <div class="facts"><div><div class="num">${r.maxCharger?r.maxCharger+' A':'None'}</div><p>Largest charger that fits</p></div>
+      <div><div class="num">${b?b.ocpd+' A':'—'}</div><p>${b?`Breaker for ${b.amps} A charger`:'Charger breaker'}</p></div>
+      <div><div class="num">${b&&b.thhn?b.thhn.awg+' AWG':'—'}</div><p>${b?`Cu THHN${b.nm?', or '+b.nm.awg+' NM-B':''}`:'Wire'}</p></div></div>
+      ${fixBox}
+      <p class="note">NEC ${inp.nec} ${r.section}.${inp.nec==='2026'?' The 2026 factors come from published summaries of Table 120.83; check them against your code book.':''}</p></div>
+      <div class="btns"><button class="go pri" type="button" id="pdf">Permit PDF</button><button class="go ghost" type="button" id="copy">Copy worksheet</button></div>
+      <div class="card" style="margin-top:12px"><h2>Worksheet</h2><table><thead><tr><th>Load</th><th>Basis</th><th class="r">VA</th></tr></thead><tbody>${rows(r)}</tbody></table></div>
+      ${editList()}
+      <footer><p>The electrician who prepares the sheet signs it and is responsible for the inputs; the inspector decides whether it's accepted. Refuses new construction, multifamily, three-phase, 220.87 with solar, and 2026 measured demand. Not yet reviewed by a licensed electrician.</p><p>$12 per permit PDF, or $39 a month unlimited with your logo. Checkout isn't live in this prototype.</p></footer>`;
+  }
+  $('main').innerHTML=h;
+}
+function rows(r){
+  const out=r.L.map(x=>x.t==='sec'?`<tr class="sec"><td colspan="3">${esc(x.label)}</td></tr>`:x.t==='sub'?`<tr class="sub"><td>${esc(x.label)}</td><td></td><td class="r">${fmt(x.va)}</td></tr>`:`<tr><td>${esc(x.label)}${x.isNew?' <span class="new">new</span>':''}</td><td>${esc(x.basis||'')}</td><td class="r">${fmt(x.va)}</td></tr>`);
+  out.push(`<tr class="tot"><td>Calculated load</td><td>${fmt(r.total)} VA ÷ ${r.V} V</td><td class="r">${E.fmt1(r.amps)} A</td></tr>`);
+  if(r.branch)out.push(`<tr><td>EV branch circuit</td><td>${r.branch.amps} A × 125% (625.41)</td><td class="r">${r.branch.ocpd} A</td></tr>`);
+  return out.join('');
+}
+function editList(){
+  const a=ans(),list=live();
+  const val=st=>{
+    if(st.key){const t=(st.tiles||[]).find(t=>t.v===String(a[st.key]));return t?t.b:'—'}
+    if(st.multi){const n=Object.keys(a.have).filter(k=>S.role==='ho'?a.have[k]:true).length;return n?n+' selected':'None'}
+    if(st.form==='size')return `${fmt(a.sqft)} sq ft`;
+    if(st.form==='kw')return `${a.kw} kW`;
+    if(st.form==='hvac'){const t=a.hp+a.res+a.cool+a.other;return t?fmt(t)+' VA':'None'}
+    return '';
+  };
+  return `<div class="card"><h2>Your answers</h2><ul class="edit">${list.map((st,i)=>`<li><button type="button" data-jump="${i}"><span>${st.q}</span><span>${esc(val(st))}</span></button></li>`).join('')}</ul>
+  <button class="go ghost" type="button" id="restart" style="margin-top:14px">Start over</button></div>`;
+}
+
+function go(i){S.i=i;render();scrollTo(0,0)}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button,[data-m]');if(!t||e.target.closest('.va'))return;
+  const a=S.role?ans():null;
+  if(t.dataset.role){S.role=t.dataset.role;go(0);return}
+  if(t.id==='back'){if(S.i>0)go(Math.min(S.i,live().length)-1);else{S.role=null;render()}return}
+  if(t.id==='go'){go(S.i+1);return}
+  if(t.id==='restart'){const role=S.role;S=fresh();S.role=role;go(0);return}
+  if(t.id==='topro'){const h=hoInput();
+    const have={};h.appliances.forEach(x=>{if(x.k)have[HO2PRO[x.k]||x.k]=x.va});if(h.existHeat)have.heat=h.existHeat;if(h.existCool)have.cool=h.existCool;
+    S.role='pro';Object.assign(S.pro,{nec:'2023',bldg:'existing',sys:'240',svc:String(h.service),meth:'83',sqft:h.sqft,sac:2,lau:1,ev:String(h.ev.amps),lim:'none',hp:h.newHP,res:h.newRes,cool:0,other:0,ahj:'pool',hv100:false,have});
+    go(live().length);return}
+  if(t.dataset.jump!==undefined){go(+t.dataset.jump);return}
+  if(t.id==='hv100'){a.hv100=!a.hv100;render();return}
+  if(t.dataset.set){a[t.dataset.set]=+t.dataset.val;render();return}
+  if(t.dataset.inc){const k=t.dataset.inc;a[k]=Math.max(0,Math.round((+a[k]+ +t.dataset.d)*10)/10);render();return}
+  if(t.dataset.m){const k=t.dataset.m;
+    if(S.role==='ho')a.have[k]=a.have[k]?0:1;else if(a.have[k]!==undefined)delete a.have[k];else a.have[k]=PRO_HAVE.find(x=>x[0]===k)[2];
+    render();return}
+  if(t.classList.contains('tile')&&t.dataset.v!==undefined){
+    const st=live()[S.i];a[st.key]=t.dataset.v;render();
+    if(!st.form&&!blockers(st.id))setTimeout(()=>go(S.i+1),180);
+    return}
+  if(t.id==='copyho'||t.id==='copy'){
+    const inp=S.role==='ho'?hoInput():proInput(),r=E.calc(inp);
+    const txt=S.role==='ho'?`Loadsheet estimate: ${verdictFor(r)}. About ${Math.round(r.amps)} A of a ${r.service} A service after adding ${S.ho.add==='hp'?'a heat pump':S.ho.add==='both'?'a '+inp.ev.amps+' A EV charger and a heat pump':'a '+inp.ev.amps+' A EV charger'}.`
+      :[...document.querySelectorAll('table tr')].map(r=>[...r.cells].map(c=>c.textContent).join('\t')).join('\n');
+    const lbl=t.textContent;navigator.clipboard.writeText(txt).then(()=>{t.textContent='Copied'},()=>{t.textContent='Copy blocked'});setTimeout(()=>{t.textContent=lbl},1600);return}
+  if(t.id==='pdf'){openJob();return}
+  if(t.id==='mkpdf'){makeAndSave();return}
+  if(t.id==='closejob'){$('sheet').hidden=true;return}
 });
-JOBF.forEach(k=>$('j_'+k).addEventListener('input',e=>{S.job[k]=e.target.value;save()}));
-$('bar').addEventListener('click',()=>$('res').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}));
-$('reset').addEventListener('click',()=>{S=fresh();S.job={};render()});
-$('copy').addEventListener('click',async()=>{
-  const t=[...$('tbl').rows].map(r=>[...r.cells].map(c=>c.textContent).join('\t')).join('\n');
-  try{await navigator.clipboard.writeText('Load calculation worksheet\n'+$('shsub').textContent+'\n\n'+t);$('copy').textContent='Copied'}catch(e){$('copy').textContent='Copy blocked'}
-  setTimeout(()=>$('copy').textContent='Copy text',1600);
+$('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')$('sheet').hidden=true});
+document.addEventListener('keydown',e=>{
+  if((e.key==='Enter'||e.key===' ')&&e.target.dataset&&e.target.dataset.m){e.preventDefault();e.target.click()}
+  if(e.key==='Escape')$('sheet').hidden=true;
 });
-const today=()=>{const d=new Date();return `${d.getMonth()+1}/${d.getDate()}/${d.getFullYear()}`};
-window.makePDF=()=>{const inp=input(),r=E.calc(inp);if(!r.ok)return null;return window.buildPDF(window.jspdf.jsPDF,inp,r,{...S.job,date:today()})};
+document.addEventListener('input',e=>{
+  const el=e.target,a=S.role?ans():null;
+  if(el.dataset.num){a[el.dataset.num]=parseFloat(el.value)||0;$('live').innerHTML=liveLine();save()}
+  if(el.dataset.va){a.have[el.dataset.va]=parseFloat(el.value)||0;$('live').innerHTML=liveLine();save()}
+  if(el.dataset.job){S.job[el.dataset.job]=el.value;save()}
+});
+document.addEventListener('change',e=>{if(e.target.dataset.num)render()});
+
 let dl=null;
 if(window.claude&&window.claude.use)window.claude.use('downloads').then(d=>{dl=d}).catch(()=>{});
-$('pdf').addEventListener('click',async()=>{
-  const m=$('pdfmsg');m.hidden=false;
-  const doc=window.makePDF();if(!doc)return;
+const JOB=[['address','Site address'],['customer','Owner'],['jurisdiction','Jurisdiction'],['permit','Permit no.'],['preparer','Preparer'],['company','Company'],['license','License no.']];
+function openJob(){
+  $('sheetin').innerHTML=`<h2>Job details for the PDF</h2><p class="note" style="margin:0 0 12px">All optional. Blanks print as lines to fill by hand.</p>
+  ${JOB.map(([k,l])=>`<div class="field"><label for="j_${k}">${l}</label><input class="txt" id="j_${k}" data-job="${k}" value="${esc(S.job[k]||'')}" autocomplete="off"></div>`).join('')}
+  <div class="btns"><button class="go ghost" type="button" id="closejob">Cancel</button><button class="go pri" type="button" id="mkpdf">Make PDF</button></div><p class="note" id="jobmsg"></p>`;
+  $('sheet').hidden=false;
+}
+const today=()=>{const d=new Date();return `${d.getMonth()+1}/${d.getDate()}/${d.getFullYear()}`};
+window.makePDF=()=>{const inp=S.role==='ho'?hoInput():proInput(),r=E.calc(inp);if(!r.ok)return null;return window.buildPDF(window.jspdf.jsPDF,inp,r,{...S.job,date:today()})};
+async function makeAndSave(){
+  const m=$('jobmsg'),doc=window.makePDF();if(!doc)return;
   const name=`load-calc-${(S.job.address||'job').replace(/[^a-z0-9]+/gi,'-').toLowerCase()}.pdf`;
-  if(!dl){m.textContent='Downloads aren\'t available in this view. Open the page in the Claude app or browser to save the PDF.';return}
+  if(!dl){m.textContent='Saving files isn\'t available in this view. Open the page in a browser to save the PDF.';return}
   try{const res=await dl.save({filename:name,data:doc.output('blob')});m.textContent=res&&res.status==='delivered'?'PDF sent.':'PDF saved.'}
   catch(e){const c=e&&e.code;m.textContent=c==='declined'?'Not saved.':c==='rate_limited'?'One moment, then try again.':c==='host_unavailable'?'This app can\'t save files. Open the page in a browser to save the PDF.':'The PDF couldn\'t be saved here.'}
-});
+}
 render();
 }
 </script>

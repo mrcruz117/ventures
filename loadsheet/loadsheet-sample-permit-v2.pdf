@@ -1,0 +1,1116 @@
+%PDF-1.3
+%ºß¬à
+3 0 obj
+<</Type /Page
+/Parent 1 0 R
+/Resources 2 0 R
+/MediaBox [0 0 612. 792.]
+/Contents 4 0 R
+>>
+endobj
+4 0 obj
+<<
+/Length 9020
+>>
+stream
+0.200025 w
+0 G
+BT
+/F2 9 Tf
+10.3499999999999996 TL
+0.373 0.392 0.373 rg
+48. 744. Td
+(RESIDENTIAL LOAD CALCULATION · EXISTING DWELLING) Tj
+ET
+BT
+/F1 9 Tf
+10.3499999999999996 TL
+0.373 0.392 0.373 rg
+481.1100000000000136 744. Td
+(NEC 2023 220.83\(A\)) Tj
+ET
+0.07 0.07 0.07 RG
+1.3999999999999999 w
+48. 736. m
+564. 736. l
+S
+BT
+/F2 22 Tf
+25.2999999999999972 TL
+0.067 0.075 0.071 rg
+48. 714. Td
+(1418 Alder Street) Tj
+ET
+BT
+/F1 8.5 Tf
+9.7749999999999986 TL
+0.373 0.392 0.373 rg
+48. 674. Td
+(Service) Tj
+ET
+BT
+/F2 10.5 Tf
+12.0749999999999993 TL
+0.067 0.075 0.071 rg
+48. 661. Td
+(100 A, 120/240 V single-phase) Tj
+ET
+BT
+/F1 8.5 Tf
+9.7749999999999986 TL
+0.373 0.392 0.373 rg
+306. 674. Td
+(Method) Tj
+ET
+BT
+/F2 10.5 Tf
+12.0749999999999993 TL
+0.067 0.075 0.071 rg
+306. 661. Td
+(220.83\(A\) existing dwelling \(optional\)) Tj
+ET
+BT
+/F1 8.5 Tf
+9.7749999999999986 TL
+0.373 0.392 0.373 rg
+48. 640. Td
+(Code edition) Tj
+ET
+BT
+/F2 10.5 Tf
+12.0749999999999993 TL
+0.067 0.075 0.071 rg
+48. 627. Td
+(NFPA 70 \(NEC\) 2023) Tj
+ET
+BT
+/F1 8.5 Tf
+9.7749999999999986 TL
+0.373 0.392 0.373 rg
+306. 640. Td
+(Scope of work) Tj
+ET
+BT
+/F2 10.5 Tf
+12.0749999999999993 TL
+0.067 0.075 0.071 rg
+306. 627. Td
+(Add 48 A EV charger on 60 A circuit) Tj
+ET
+0.9 0.31 0.08 rg
+48. 604. 516. -64. re
+f
+BT
+/F2 30 Tf
+34.5 TL
+1. g
+64. 566. Td
+(102.3 A) Tj
+ET
+BT
+/F1 9.5 Tf
+10.9249999999999989 TL
+1. g
+64. 551. Td
+(calculated load on a 100 A service) Tj
+ET
+BT
+/F2 15 Tf
+17.25 TL
+1. g
+345.6499999999999773 571. Td
+(EXCEEDS SERVICE RATING) Tj
+ET
+BT
+/F1 9.5 Tf
+10.9249999999999989 TL
+1. g
+492.3299999999999841 554. Td
+(over by 2.3 A) Tj
+ET
+BT
+/F2 8.5 Tf
+9.7749999999999986 TL
+0.373 0.392 0.373 rg
+48. 518. Td
+(Load) Tj
+ET
+BT
+/F2 8.5 Tf
+9.7749999999999986 TL
+0.373 0.392 0.373 rg
+228. 518. Td
+(Basis) Tj
+ET
+BT
+/F2 8.5 Tf
+9.7749999999999986 TL
+0.373 0.392 0.373 rg
+452. 518. Td
+(Code) Tj
+ET
+BT
+/F2 8.5 Tf
+9.7749999999999986 TL
+0.373 0.392 0.373 rg
+552.2699999999999818 518. Td
+(VA) Tj
+ET
+0.07 0.07 0.07 RG
+1. w
+48. 513. m
+564. 513. l
+S
+BT
+/F2 10.5 Tf
+12.0749999999999993 TL
+0.067 0.075 0.071 rg
+48. 494. Td
+(220.83\(A\): no heating or air conditioning added) Tj
+ET
+0.07 0.07 0.07 RG
+0.8 w
+48. 489. m
+564. 489. l
+S
+BT
+/F1 10 Tf
+11.5 TL
+0.067 0.075 0.071 rg
+48. 476. Td
+(General lighting and receptacles) Tj
+ET
+BT
+/F1 9 Tf
+10.3499999999999996 TL
+0.373 0.392 0.373 rg
+228. 476. Td
+(1,750 sq ft × 3 VA) Tj
+ET
+BT
+/F1 9 Tf
+10.3499999999999996 TL
+0.373 0.392 0.373 rg
+452. 476. Td
+(220.83) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.067 0.075 0.071 rg
+539.2000000000000455 476. Td
+(5,250) Tj
+ET
+0.78 0.8 0.78 RG
+0.6 w
+48. 469. m
+564. 469. l
+S
+BT
+/F1 10 Tf
+11.5 TL
+0.067 0.075 0.071 rg
+48. 457. Td
+(Small-appliance circuits) Tj
+ET
+BT
+/F1 9 Tf
+10.3499999999999996 TL
+0.373 0.392 0.373 rg
+228. 457. Td
+(2 × 1,500 VA) Tj
+ET
+BT
+/F1 9 Tf
+10.3499999999999996 TL
+0.373 0.392 0.373 rg
+452. 457. Td
+(220.83) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.067 0.075 0.071 rg
+539.2000000000000455 457. Td
+(3,000) Tj
+ET
+0.78 0.8 0.78 RG
+0.6 w
+48. 450. m
+564. 450. l
+S
+BT
+/F1 10 Tf
+11.5 TL
+0.067 0.075 0.071 rg
+48. 438. Td
+(Laundry circuit) Tj
+ET
+BT
+/F1 9 Tf
+10.3499999999999996 TL
+0.373 0.392 0.373 rg
+228. 438. Td
+(1 × 1,500 VA) Tj
+ET
+BT
+/F1 9 Tf
+10.3499999999999996 TL
+0.373 0.392 0.373 rg
+452. 438. Td
+(220.83) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.067 0.075 0.071 rg
+539.2000000000000455 438. Td
+(1,500) Tj
+ET
+0.78 0.8 0.78 RG
+0.6 w
+48. 431. m
+564. 431. l
+S
+BT
+/F1 10 Tf
+11.5 TL
+0.067 0.075 0.071 rg
+48. 419. Td
+(Electric range) Tj
+ET
+BT
+/F1 9 Tf
+10.3499999999999996 TL
+0.373 0.392 0.373 rg
+228. 419. Td
+(nameplate) Tj
+ET
+BT
+/F1 9 Tf
+10.3499999999999996 TL
+0.373 0.392 0.373 rg
+452. 419. Td
+(220.83) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.067 0.075 0.071 rg
+533.7000000000000455 419. Td
+(12,000) Tj
+ET
+0.78 0.8 0.78 RG
+0.6 w
+48. 412. m
+564. 412. l
+S
+BT
+/F1 10 Tf
+11.5 TL
+0.067 0.075 0.071 rg
+48. 400. Td
+(Electric dryer) Tj
+ET
+BT
+/F1 9 Tf
+10.3499999999999996 TL
+0.373 0.392 0.373 rg
+228. 400. Td
+(nameplate) Tj
+ET
+BT
+/F1 9 Tf
+10.3499999999999996 TL
+0.373 0.392 0.373 rg
+452. 400. Td
+(220.83) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.067 0.075 0.071 rg
+539.2000000000000455 400. Td
+(5,000) Tj
+ET
+0.78 0.8 0.78 RG
+0.6 w
+48. 393. m
+564. 393. l
+S
+BT
+/F1 10 Tf
+11.5 TL
+0.067 0.075 0.071 rg
+48. 381. Td
+(Water heater) Tj
+ET
+BT
+/F1 9 Tf
+10.3499999999999996 TL
+0.373 0.392 0.373 rg
+228. 381. Td
+(nameplate) Tj
+ET
+BT
+/F1 9 Tf
+10.3499999999999996 TL
+0.373 0.392 0.373 rg
+452. 381. Td
+(220.83) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.067 0.075 0.071 rg
+539.2000000000000455 381. Td
+(4,500) Tj
+ET
+0.78 0.8 0.78 RG
+0.6 w
+48. 374. m
+564. 374. l
+S
+BT
+/F1 10 Tf
+11.5 TL
+0.067 0.075 0.071 rg
+48. 362. Td
+(Dishwasher) Tj
+ET
+BT
+/F1 9 Tf
+10.3499999999999996 TL
+0.373 0.392 0.373 rg
+228. 362. Td
+(nameplate) Tj
+ET
+BT
+/F1 9 Tf
+10.3499999999999996 TL
+0.373 0.392 0.373 rg
+452. 362. Td
+(220.83) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.067 0.075 0.071 rg
+539.2000000000000455 362. Td
+(1,200) Tj
+ET
+0.78 0.8 0.78 RG
+0.6 w
+48. 355. m
+564. 355. l
+S
+BT
+/F1 10 Tf
+11.5 TL
+0.067 0.075 0.071 rg
+48. 343. Td
+(Disposal) Tj
+ET
+BT
+/F1 9 Tf
+10.3499999999999996 TL
+0.373 0.392 0.373 rg
+228. 343. Td
+(nameplate) Tj
+ET
+BT
+/F1 9 Tf
+10.3499999999999996 TL
+0.373 0.392 0.373 rg
+452. 343. Td
+(220.83) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.067 0.075 0.071 rg
+547.5 343. Td
+(900) Tj
+ET
+0.78 0.8 0.78 RG
+0.6 w
+48. 336. m
+564. 336. l
+S
+BT
+/F1 10 Tf
+11.5 TL
+0.067 0.075 0.071 rg
+48. 324. Td
+(Existing air conditioning) Tj
+ET
+BT
+/F1 9 Tf
+10.3499999999999996 TL
+0.373 0.392 0.373 rg
+228. 324. Td
+(nameplate, larger of heating or cooling \(220.60\)) Tj
+ET
+BT
+/F1 9 Tf
+10.3499999999999996 TL
+0.373 0.392 0.373 rg
+452. 324. Td
+(220.83\(A\)) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.067 0.075 0.071 rg
+539.2000000000000455 324. Td
+(4,500) Tj
+ET
+0.78 0.8 0.78 RG
+0.6 w
+48. 317. m
+564. 317. l
+S
+BT
+/F1 10 Tf
+11.5 TL
+0.067 0.075 0.071 rg
+48. 305. Td
+(EV charger  \(new\)) Tj
+ET
+BT
+/F1 9 Tf
+10.3499999999999996 TL
+0.373 0.392 0.373 rg
+228. 305. Td
+(48 A × 240 V) Tj
+ET
+BT
+/F1 9 Tf
+10.3499999999999996 TL
+0.373 0.392 0.373 rg
+452. 305. Td
+(220.57) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.067 0.075 0.071 rg
+533.7000000000000455 305. Td
+(11,520) Tj
+ET
+0.78 0.8 0.78 RG
+0.6 w
+48. 298. m
+564. 298. l
+S
+BT
+/F2 10 Tf
+11.5 TL
+0.067 0.075 0.071 rg
+48. 286. Td
+(All other loads) Tj
+ET
+BT
+/F2 10 Tf
+11.5 TL
+0.067 0.075 0.071 rg
+533.7000000000000455 286. Td
+(49,370) Tj
+ET
+0.07 0.07 0.07 RG
+1. w
+48. 281. m
+564. 281. l
+S
+BT
+/F1 10 Tf
+11.5 TL
+0.067 0.075 0.071 rg
+48. 268. Td
+(First 8,000 VA) Tj
+ET
+BT
+/F1 9 Tf
+10.3499999999999996 TL
+0.373 0.392 0.373 rg
+228. 268. Td
+(at 100%) Tj
+ET
+BT
+/F1 9 Tf
+10.3499999999999996 TL
+0.373 0.392 0.373 rg
+452. 268. Td
+(220.83\(A\)) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.067 0.075 0.071 rg
+539.2000000000000455 268. Td
+(8,000) Tj
+ET
+0.78 0.8 0.78 RG
+0.6 w
+48. 261. m
+564. 261. l
+S
+BT
+/F1 10 Tf
+11.5 TL
+0.067 0.075 0.071 rg
+48. 249. Td
+(Remainder) Tj
+ET
+BT
+/F1 9 Tf
+10.3499999999999996 TL
+0.373 0.392 0.373 rg
+228. 249. Td
+(41,370 VA × 40%) Tj
+ET
+BT
+/F1 9 Tf
+10.3499999999999996 TL
+0.373 0.392 0.373 rg
+452. 249. Td
+(220.83\(A\)) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.067 0.075 0.071 rg
+533.7000000000000455 249. Td
+(16,548) Tj
+ET
+0.78 0.8 0.78 RG
+0.6 w
+48. 242. m
+564. 242. l
+S
+BT
+/F2 12 Tf
+13.7999999999999989 TL
+0.067 0.075 0.071 rg
+48. 228. Td
+(Calculated load) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.373 0.392 0.373 rg
+228. 228. Td
+(24,548 VA ÷ 240 V) Tj
+ET
+BT
+/F2 12 Tf
+13.7999999999999989 TL
+0.067 0.075 0.071 rg
+522.2400000000000091 228. Td
+(102.3 A) Tj
+ET
+0.07 0.07 0.07 RG
+1.6000000000000001 w
+48. 222. m
+564. 222. l
+S
+BT
+/F1 10 Tf
+11.5 TL
+0.067 0.075 0.071 rg
+48. 207. Td
+(Service rating) Tj
+ET
+BT
+/F1 9 Tf
+10.3499999999999996 TL
+0.373 0.392 0.373 rg
+228. 207. Td
+(220.83\(A\): load vs. rating) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.067 0.075 0.071 rg
+538.1000000000000227 207. Td
+(100 A) Tj
+ET
+BT
+/F2 12 Tf
+13.7999999999999989 TL
+0.067 0.075 0.071 rg
+48. 183. Td
+(EV branch circuit) Tj
+ET
+0.07 0.07 0.07 RG
+1. w
+48. 177. m
+564. 177. l
+S
+BT
+/F1 9 Tf
+10.3499999999999996 TL
+0.373 0.392 0.373 rg
+48. 162. Td
+(Charger current) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.067 0.075 0.071 rg
+198. 162. Td
+(48 A continuous) Tj
+ET
+BT
+/F1 9 Tf
+10.3499999999999996 TL
+0.373 0.392 0.373 rg
+48. 144. Td
+(Overcurrent protection) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.067 0.075 0.071 rg
+198. 144. Td
+(60 A, 2-pole · not less than 125% of 48 A \(625.41\)) Tj
+ET
+BT
+/F1 9 Tf
+10.3499999999999996 TL
+0.373 0.392 0.373 rg
+48. 126. Td
+(Conductors) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.067 0.075 0.071 rg
+198. 126. Td
+(6 AWG Cu THHN/THWN-2 \(75 °C column\), or 4 AWG Cu NM-B \(60 °C column\) ·) Tj
+T* (210.19\(A\), Table 310.16) Tj
+ET
+BT
+/F1 9 Tf
+10.3499999999999996 TL
+0.373 0.392 0.373 rg
+48. 96. Td
+(Assumptions) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.067 0.075 0.071 rg
+198. 96. Td
+(Copper, 75 °C terminations, ambient 30 °C or less, no more than three) Tj
+T* (current-carrying conductors; adjust for other conditions) Tj
+ET
+0.78 0.8 0.78 RG
+0.6 w
+48. 40. m
+564. 40. l
+S
+BT
+/F1 8 Tf
+9.1999999999999993 TL
+0.373 0.392 0.373 rg
+48. 28. Td
+(Prepared with Loadsheet, a calculation aid. Inputs and signature are the preparer's.) Tj
+ET
+BT
+/F1 8 Tf
+9.1999999999999993 TL
+0.373 0.392 0.373 rg
+523.3600000000000136 28. Td
+(Page 1 of 2) Tj
+ET
+endstream
+endobj
+5 0 obj
+<</Type /Page
+/Parent 1 0 R
+/Resources 2 0 R
+/MediaBox [0 0 612. 792.]
+/Contents 6 0 R
+>>
+endobj
+6 0 obj
+<<
+/Length 2380
+>>
+stream
+1. w
+0.07 0.07 0.07 RG
+BT
+/F2 9 Tf
+10.3499999999999996 TL
+0.373 0.392 0.373 rg
+48. 744. Td
+(RESIDENTIAL LOAD CALCULATION · EXISTING DWELLING) Tj
+ET
+BT
+/F1 9 Tf
+10.3499999999999996 TL
+0.373 0.392 0.373 rg
+481.1100000000000136 744. Td
+(NEC 2023 220.83\(A\)) Tj
+ET
+0.07 0.07 0.07 RG
+1.3999999999999999 w
+48. 736. m
+564. 736. l
+S
+BT
+/F2 12 Tf
+13.7999999999999989 TL
+0.067 0.075 0.071 rg
+48. 718. Td
+(Notes) Tj
+ET
+0.07 0.07 0.07 RG
+1. w
+48. 712. m
+564. 712. l
+S
+BT
+/F1 9.5 Tf
+10.9249999999999989 TL
+0.067 0.075 0.071 rg
+48. 697. Td
+(•) Tj
+ET
+BT
+/F1 9.5 Tf
+10.9249999999999989 TL
+0.067 0.075 0.071 rg
+60. 697. Td
+(EV charger included in "all other loads" per 220.83.) Tj
+ET
+BT
+/F1 9.5 Tf
+10.9249999999999989 TL
+0.067 0.075 0.071 rg
+48. 681. Td
+(•) Tj
+ET
+BT
+/F1 9.5 Tf
+10.9249999999999989 TL
+0.067 0.075 0.071 rg
+60. 681. Td
+(EV charger load taken as the larger of 7,200 VA or its rating \(220.57\).) Tj
+ET
+BT
+/F1 9.5 Tf
+10.9249999999999989 TL
+0.067 0.075 0.071 rg
+48. 665. Td
+(•) Tj
+ET
+BT
+/F1 9.5 Tf
+10.9249999999999989 TL
+0.067 0.075 0.071 rg
+60. 665. Td
+(Appliance values are nameplate ratings verified on site by the preparer.) Tj
+ET
+BT
+/F1 9.5 Tf
+10.9249999999999989 TL
+0.373 0.392 0.373 rg
+48. 641. Td
+(I prepared this calculation from loads I verified at the site. It shows the calculated load under the NEC section named) Tj
+T* (above. The authority having jurisdiction decides whether it is accepted.) Tj
+ET
+0.07 0.07 0.07 RG
+0.8 w
+48. 597. m
+210. 597. l
+S
+BT
+/F1 8.5 Tf
+9.7749999999999986 TL
+0.373 0.392 0.373 rg
+48. 586. Td
+(Preparer) Tj
+ET
+0.07 0.07 0.07 RG
+0.8 w
+225. 597. m
+387. 597. l
+S
+BT
+/F1 8.5 Tf
+9.7749999999999986 TL
+0.373 0.392 0.373 rg
+225. 586. Td
+(Company and license no.) Tj
+ET
+BT
+/F1 10.5 Tf
+12.0749999999999993 TL
+0.067 0.075 0.071 rg
+402. 603. Td
+(12/14/2026) Tj
+ET
+0.07 0.07 0.07 RG
+0.8 w
+402. 597. m
+564. 597. l
+S
+BT
+/F1 8.5 Tf
+9.7749999999999986 TL
+0.373 0.392 0.373 rg
+402. 586. Td
+(Date) Tj
+ET
+BT
+/F1 8.5 Tf
+9.7749999999999986 TL
+0.373 0.392 0.373 rg
+48. 557. Td
+(Signature) Tj
+ET
+0.07 0.07 0.07 RG
+0.8 w
+48. 568. m
+307.1999999999999886 568. l
+S
+0.78 0.8 0.78 RG
+0.6 w
+48. 40. m
+564. 40. l
+S
+BT
+/F1 8 Tf
+9.1999999999999993 TL
+0.373 0.392 0.373 rg
+48. 28. Td
+(Prepared with Loadsheet, a calculation aid. Inputs and signature are the preparer's.) Tj
+ET
+BT
+/F1 8 Tf
+9.1999999999999993 TL
+0.373 0.392 0.373 rg
+523.3600000000000136 28. Td
+(Page 2 of 2) Tj
+ET
+endstream
+endobj
+1 0 obj
+<</Type /Pages
+/Kids [3 0 R 5 0 R ]
+/Count 2
+>>
+endobj
+7 0 obj
+<<
+/Type /Font
+/BaseFont /Helvetica
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+8 0 obj
+<<
+/Type /Font
+/BaseFont /Helvetica-Bold
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+9 0 obj
+<<
+/Type /Font
+/BaseFont /Helvetica-Oblique
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+10 0 obj
+<<
+/Type /Font
+/BaseFont /Helvetica-BoldOblique
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+11 0 obj
+<<
+/Type /Font
+/BaseFont /Courier
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+12 0 obj
+<<
+/Type /Font
+/BaseFont /Courier-Bold
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+13 0 obj
+<<
+/Type /Font
+/BaseFont /Courier-Oblique
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+14 0 obj
+<<
+/Type /Font
+/BaseFont /Courier-BoldOblique
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+15 0 obj
+<<
+/Type /Font
+/BaseFont /Times-Roman
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+16 0 obj
+<<
+/Type /Font
+/BaseFont /Times-Bold
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+17 0 obj
+<<
+/Type /Font
+/BaseFont /Times-Italic
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+18 0 obj
+<<
+/Type /Font
+/BaseFont /Times-BoldItalic
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+19 0 obj
+<<
+/Type /Font
+/BaseFont /ZapfDingbats
+/Subtype /Type1
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+20 0 obj
+<<
+/Type /Font
+/BaseFont /Symbol
+/Subtype /Type1
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+2 0 obj
+<<
+/ProcSet [/PDF /Text /ImageB /ImageC /ImageI]
+/Font <<
+/F1 7 0 R
+/F2 8 0 R
+/F3 9 0 R
+/F4 10 0 R
+/F5 11 0 R
+/F6 12 0 R
+/F7 13 0 R
+/F8 14 0 R
+/F9 15 0 R
+/F10 16 0 R
+/F11 17 0 R
+/F12 18 0 R
+/F13 19 0 R
+/F14 20 0 R
+>>
+/XObject <<
+>>
+>>
+endobj
+21 0 obj
+<<
+/Producer (jsPDF 2.5.1)
+/CreationDate (D:20261214175942-00'00')
+>>
+endobj
+22 0 obj
+<<
+/Type /Catalog
+/Pages 1 0 R
+/OpenAction [3 0 R /FitH null]
+/PageLayout /OneColumn
+>>
+endobj
+xref
+0 23
+0000000000 65535 f 
+0000011729 00000 n 
+0000013554 00000 n 
+0000000015 00000 n 
+0000000120 00000 n 
+0000009192 00000 n 
+0000009297 00000 n 
+0000011792 00000 n 
+0000011917 00000 n 
+0000012047 00000 n 
+0000012180 00000 n 
+0000012318 00000 n 
+0000012442 00000 n 
+0000012571 00000 n 
+0000012703 00000 n 
+0000012839 00000 n 
+0000012967 00000 n 
+0000013094 00000 n 
+0000013223 00000 n 
+0000013356 00000 n 
+0000013458 00000 n 
+0000013804 00000 n 
+0000013890 00000 n 
+trailer
+<<
+/Size 23
+/Root 22 0 R
+/Info 21 0 R
+/ID [ <07811C378ACD96AAE1275202E30AEF07> <07811C378ACD96AAE1275202E30AEF07> ]
+>>
+startxref
+13994
+%%EOF

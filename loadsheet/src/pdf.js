@@ -1,7 +1,7 @@
 (function(root){
 'use strict';
 function buildPDF(jsPDF,inp,r,job){
-  const E=root.Loadsheet;
+  const E=root.Loadsheet;inp=E.norm(inp);
   const doc=new jsPDF({unit:'pt',format:'letter'});
   const W=612,H=792,M=48,CW=W-2*M;
   const ink=[17,19,18],mute=[95,100,95],rule=[200,203,198],acc=[230,80,20];
@@ -16,13 +16,13 @@ function buildPDF(jsPDF,inp,r,job){
     y+=8;line(M,y,W-M,y,1.4,ink);y+=cont?18:22;
   }
   header(false);
-  f(22,'bold');doc.text(job.address||'Site address',M,y);y+=18;
+  if(job.address){f(22,'bold');doc.text(job.address,M,y)}else{line(M,y+2,M+CW*0.6,y+2,0.8,ink);f(8.5,'normal',mute);doc.text('Site address',M,y+13);y+=6}y+=18;
   f(10.5,'normal',mute);doc.text([job.customer&&`Owner: ${job.customer}`,job.jurisdiction&&`Jurisdiction: ${job.jurisdiction}`,job.permit&&`Permit: ${job.permit}`].filter(Boolean).join('   ·   '),M,y);y+=22;
 
   // facts grid
   const facts=[
     ['Service',`${inp.service} A, ${inp.volts===208?'208Y/120 V three-wire':'120/240 V single-phase'}`],
-    ['Method',r.section==='220.87'?'220.87 measured demand':`${r.section} existing dwelling (optional)`],
+    ['Method',r.section==='220.87'?'220.87 measured demand':r.section==='120.83'?'120.83 existing dwelling':`${r.section} existing dwelling (optional)`],
     ['Code edition',`NFPA 70 (NEC) ${inp.nec}`],
     ['Scope of work',scope(inp,r)]
   ];
@@ -78,12 +78,13 @@ function buildPDF(jsPDF,inp,r,job){
   // notes
   const notes=[];
   if(inp.ev&&inp.ev.amps){
-    if(inp.method==='83')notes.push(inp.rules.ev==='pool'?'EV charger included in "all other loads" per 220.83.':`EV charger counted outside the demand factor at ${inp.rules.ev}% at the inspector's direction.`);
+    if(inp.nec==='2026')notes.push('New loads taken at the Table 120.83 factors; EV charger at its rating (120.57).');
+    else if(inp.method==='83')notes.push(inp.rules.ev==='pool'?'EV charger included in "all other loads" per 220.83.':`EV charger counted outside the demand factor at ${inp.rules.ev}% at the inspector's direction.`);
     else if(inp.rules.ev==='125')notes.push('EV charger counted at 125% at the inspector\'s direction.');
-    if(inp.nec!=='2017')notes.push('EV charger load taken as the larger of 7,200 VA or its rating (220.57).');
+    if(inp.nec==='2020'||inp.nec==='2023')notes.push('EV charger load taken as the larger of 7,200 VA or its rating (220.57).');
     if(inp.ev.mode==='ems'&&inp.ev.limitA<inp.ev.amps)notes.push(`An energy management system limits the charger to ${inp.ev.limitA} A; its setting is used as the load (${inp.nec==='2023'?'220.70, ':''}625.42(A)).`);
   }
-  if(inp.rules.hvac100&&inp.method==='83')notes.push('Existing heating or cooling counted at 100% at the inspector\'s direction.');
+  if(inp.rules.hvac100&&inp.method==='83'&&inp.nec!=='2026')notes.push('Existing heating or cooling counted at 100% at the inspector\'s direction.');
   if(inp.method==='87'){notes.push(inp.p87.source==='30day'?`Maximum demand from a ${inp.p87.days}-day recording on the highest-loaded phase (220.87 Exception).`:'Maximum demand from 12 months of utility data (220.87(1)).');
     notes.push('The service has no solar, wind or peak load shaving, and has overload protection per 230.90 (220.87(3)).');}
   notes.push('Appliance values are nameplate ratings verified on site by the preparer.');

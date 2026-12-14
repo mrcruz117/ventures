@@ -4,7 +4,7 @@ let n=0;const ok=(c,m)=>{n++;assert.ok(c,m)};
 const near=(a,b,m,t=0.01)=>ok(Math.abs(a-b)<=t,`${m}: got ${a}, want ${b}`);
 
 const base=(o={})=>Object.assign({nec:'2023',method:'83',volts:240,service:100,existing:true,units:1,phase:'single',
-  sqft:1800,sac:2,laundry:1,appliances:[],existHeat:0,existCool:0,existHeatUnits:0,newHeat:0,newCool:0,newHeatUnits:0,newOther:[],
+  sqft:1800,sac:2,laundry:1,appliances:[],existHeat:0,existCool:0,existHeatUnits:0,newCool:0,newHeatUnits:0,newOther:[],
   ev:{amps:0,mode:'none',limitA:0},rules:{ev:'pool',hvac100:false},p87:{source:'12mo',kw:0,days:365,solar:false,hvacAdd:0}},o);
 
 // Worked example: ChargeRight guide, Example 1 (EV and existing AC at 100% outside the 40% pool; no 220.57 floor)
@@ -33,9 +33,20 @@ for(const [cont,ocpd,thhn,nm] of [[16,20,12,12],[24,30,10,10],[32,40,8,8],[40,50
   const t=E.conductorFor(E.CU75,cont,b),m=E.conductorFor(E.CU60,cont,b);
   ok(t&&t.awg===thhn,`${cont} A THHN ${thhn}, got ${t&&t.awg}`);ok(m&&m.awg===nm,`${cont} A NM ${nm}, got ${m&&m.awg}`);
 }
+// 2026 Table 120.83: TrueLoad guide example (1,800 sq ft, new 7.2 kVA heat pump at 50%)
+{const ap=[{name:'Range',va:12000},{name:'Dryer',va:5000},{name:'Water heater',va:4500},{name:'Dishwasher',va:1200},{name:'Disposal',va:900}];
+ const r=E.calc(base({nec:'2026',appliances:ap,newHP:7200}));near(r.poolSum,31700,'TL 2026 existing');near(r.total,21080,'TL 2026 VA');near(r.amps,87.83,'TL 2026 A');ok(r.pass,'TL 2026 passes 100 A');
+// VoltageLab: existing calculated load 14,000 VA + 48 A charger at 80% = 23,216 VA, 96.7 A
+ const v=E.calc(base({nec:'2026',sqft:1000,sac:2,laundry:1,appliances:[{name:'x',va:23000-6500}],ev:{amps:48,mode:'none'}}));near(v.before,14000,'VL existing demand');near(v.total,23216,'VL VA');near(v.amps,96.73,'VL A');
+// Tsai Electro: same house, 10 kW resistance furnace vs 7.2 kVA charger differ by 2,240 VA (80% of each)
+ const a=E.calc(base({nec:'2026',appliances:ap,ev:{amps:30,mode:'none'}})),b=E.calc(base({nec:'2026',appliances:ap,newRes:10000}));near(b.total-a.total,2240,'TE furnace vs EVSE');
+// 2026 drops the 7,200 VA floor (120.57 nameplate)
+ near(E.calc(base({nec:'2026',ev:{amps:16,mode:'none'},appliances:ap})).ev.va,3840,'2026 16 A = 3,840 VA');
+// small house: new load fills the first 8 kVA at 100%
+ const t=E.calc(base({nec:'2026',sqft:500,sac:2,laundry:0,ev:{amps:32,mode:'none'}}));near(t.total,8000+(7680-4000)*0.8,'2026 first 8 kVA filled by new load');}
 // Refusals
 const R=o=>E.calc(base(o));
-ok(!R({nec:'2026'}).ok,'refuse 2026');ok(!R({existing:false}).ok,'refuse new construction');ok(!R({units:2}).ok,'refuse multifamily');
+ok(!R({nec:'2026',method:'87',p87:{source:'12mo',kw:5}}).ok,'refuse 2026 measured');ok(R({nec:'2026'}).ok,'2026 calculated runs');ok(!R({existing:false}).ok,'refuse new construction');ok(!R({units:2}).ok,'refuse multifamily');
 ok(!R({phase:'three'}).ok,'refuse 3-phase');ok(!R({service:600}).ok,'refuse >400 A');ok(!R({sac:1}).ok,'refuse <2 SA circuits');
 ok(!R({method:'87',p87:{source:'12mo',kw:5,solar:true}}).ok,'refuse 220.87 with solar');ok(!R({method:'87',p87:{source:'30day',kw:5,days:20}}).ok,'refuse short recording');
 ok(!R({newHeat:5000,existHeat:3000,existHeatUnits:3,newHeatUnits:1}).ok,'refuse 4+ heat units under (B)');ok(R({existHeat:3000,existHeatUnits:6}).ok,'6 units fine under (A)');
@@ -46,11 +57,11 @@ let seed=7;const rnd=()=>(seed=(seed*1103515245+12345)%2147483648)/2147483648;
 const pick=a=>a[Math.floor(rnd()*a.length)];
 const cases=[];
 for(let i=0;i<40000;i++){
-  const o=base({nec:pick(['2017','2020','2023']),method:rnd()<0.2?'87':'83',volts:pick([240,240,208]),service:pick([60,100,125,150,200,225,320,400]),
+  const o=base({nec:pick(['2017','2020','2023','2026']),method:rnd()<0.2?'87':'83',volts:pick([240,240,208]),service:pick([60,100,125,150,200,225,320,400]),
     sqft:Math.round(300+rnd()*6000),sac:2+Math.floor(rnd()*3),laundry:Math.floor(rnd()*2),
     appliances:Array.from({length:Math.floor(rnd()*7)},(_,k)=>({name:'a'+k,va:Math.round(rnd()*12000)})),
     existHeat:rnd()<0.3?Math.round(rnd()*15000):0,existCool:rnd()<0.6?Math.round(rnd()*7000):0,existHeatUnits:Math.floor(rnd()*3),
-    newHeat:rnd()<0.2?Math.round(rnd()*15000):0,newCool:rnd()<0.2?Math.round(rnd()*7000):0,newHeatUnits:rnd()<0.5?1:0,
+    newHP:rnd()<0.2?Math.round(rnd()*8000):0,newRes:rnd()<0.15?Math.round(rnd()*15000):0,newCool:rnd()<0.2?Math.round(rnd()*7000):0,newHeatUnits:rnd()<0.5?1:0,
     newOther:rnd()<0.2?[{name:'o',va:Math.round(rnd()*5000)}]:[],
     ev:{amps:rnd()<0.85?pick(E.EV_SIZES):0,mode:pick(['none','none','setting','ems']),limitA:pick([12,16,24,32,40])},
     rules:{ev:pick(['pool','100','125']),hvac100:rnd()<0.3},

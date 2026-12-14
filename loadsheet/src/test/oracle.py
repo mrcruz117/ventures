@@ -7,10 +7,27 @@ def ev_va(o, amps):
     if ev['mode'] == 'setting' and ev['limitA'] < amps: a = ev['limitA']
     if ev['mode'] == 'ems' and ev['limitA'] < amps: a, ems = ev['limitA'], True
     va = a * v
-    if o['nec'] != '2017' and not ems: va = max(va, 7200)   # 220.57
+    if o['nec'] in ('2020', '2023') and not ems: va = max(va, 7200)   # 220.57; 2026 120.57 uses nameplate
     return va
 
+def t2026(o, ev):
+    # Table 120.83: first 8 kVA of existing+new at 100%, existing remainder 40%, new EVSE / resistance heat 80%, other new 50%
+    E = 2 * o['sqft'] + 1500 * (o['sac'] + o['laundry']) + sum(a['va'] for a in o['appliances']) + max(o['existHeat'], o['existCool'])
+    heat = (0.5 * o.get('newHP', 0), 0.8 * o.get('newRes', 0))
+    new = [(ev, 0.8)]
+    if sum(heat) >= 0.5 * o['newCool']: new += [(o.get('newHP', 0), 0.5), (o.get('newRes', 0), 0.8)]
+    else: new += [(o['newCool'], 0.5)]
+    new += [(x['va'], 0.5) for x in o['newOther']]
+    room = max(8000 - E, 0)
+    t = min(E, 8000) + 0.4 * max(E - 8000, 0)
+    for va, f in sorted(new, key=lambda p: p[1]):
+        a = min(room, va); room -= a
+        t += a + (va - a) * f
+    return t
+
 def total(o):
+    o = dict(o); o.setdefault('newHeat', o.get('newHP', 0) + o.get('newRes', 0))
+    if o['nec'] == '2026': return t2026(o, ev_va(o, o['ev']['amps']))
     rule = o['rules']['ev']; f = 1.25 if rule == '125' else 1.0
     ev = ev_va(o, o['ev']['amps'])
     if o['method'] == '87':
