@@ -75,8 +75,8 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 #sum b{font-size:20px}
 #paid{display:none;background:var(--red);color:#fff;padding:10px max(4vw,16px);font-weight:700}
 #modal h3{margin:0 0 6px;font:800 24px Archivo;font-stretch:112%}
-details#lot{border:2px solid var(--line);padding:0 12px}details#lot summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer}details#lot[open]{padding-bottom:12px}
-details#lot input{font:16px Archivo;height:44px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:0 8px;width:100%}
+details#site{border:2px solid var(--line);padding:0 12px}details#site summary{min-height:48px;display:flex;align-items:center;font-weight:700;cursor:pointer}details#site[open]{padding-bottom:12px}details#site summary{list-style:none}details#site summary::-webkit-details-marker{display:none}details#site summary::after{content:"+";margin-left:auto;font:800 22px Archivo}details#site[open] summary::after{content:"−"}.sitebody{display:grid;gap:14px}.sitebody h3{margin:6px 0 0;font:800 16px Archivo}
+details#site input{font:16px Archivo;height:44px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:0 8px;width:100%}
 #warn{display:none;background:#111;color:#fff;padding:12px max(4vw,16px);border-left:8px solid var(--red)}
 #err{display:none;position:absolute;inset:auto 14px 70px 14px;background:var(--red);color:#fff;padding:10px 12px;font-weight:700}
 footer{padding:16px max(4vw,16px);font-size:13px;color:var(--mut);border-top:1px solid var(--line)}
@@ -86,12 +86,12 @@ footer{padding:16px max(4vw,16px);font-size:13px;color:var(--mut);border-top:1px
 </style>
 </head>
 <body>
-<header><b>Deckwright</b><span>Deck plans drawn to the IRC deck tables, sized to your yard, in about three minutes.</span><a class="price" href="#buy">$79 plan set</a></header>
+<header><b>Deckwright</b><a class="price" href="#buy" hidden>$79 plan set</a></header>
 <nav class="switch"><a href="index.html" aria-current="page">Decks</a><a href="sheds.html">Sheds</a></nav>
 <div id="paid" role="status"></div>
 <main>
   <section id="view" aria-label="3D model of your deck">
-    <div id="title">15' × 12' deck<small>Drag to orbit. Pinch to zoom.</small></div>
+    <div id="title">15' × 12' deck</div>
     <div id="err"></div>
     <div id="hud"><label for="step">Build</label><input id="step" type="range" min="0" max="6" step="1" value="6"><span id="stepname">Finished deck</span></div>
   </section>
@@ -110,14 +110,20 @@ footer{padding:16px max(4vw,16px);font-size:13px;color:var(--mut);border-top:1px
       </div>
     </div>
     <div class="f"><span>Height of deck surface above grade</span><div class="num" data-k="height" data-min="18" data-max="144" data-step="6" data-u="in"><button aria-label="Lower">−</button><output id="o-height"></output><button aria-label="Higher">+</button></div></div>
+    <div class="f"><span>Stairs</span><div class="seg" data-k="stairs"><button data-v="none">None</button><button data-v="front">Front</button><button data-v="left">Left</button><button data-v="right">Right</button></div></div>
+    <details id="site"><summary>Site details</summary><div class="sitebody">
     <div class="f"><span>Support at the house</span><div class="seg" data-k="attach"><button data-v="ledger">Ledger on house</button><button data-v="free">Freestanding</button></div></div>
     <div class="f"><span>Decking</span><div class="seg" data-k="decking"><button data-v="wood54">PT 5/4</button><button data-v="wood2x">PT 2×6</button><button data-v="composite">Composite</button></div></div>
-    <div class="f"><span>Stairs</span><div class="seg" data-k="stairs"><button data-v="none">None</button><button data-v="front">Front</button><button data-v="left">Left</button><button data-v="right">Right</button></div></div>
     <div class="two">
       <label class="f"><span>Lumber</span><select id="species"><option value="southernPine">Southern pine</option><option value="douglasFirLarch_hemFir_sprucePineFir">Fir / hem-fir / SPF</option><option value="redwood_westernCedars_ponderosaPine_redPine">Redwood / cedar</option></select></label>
       <label class="f"><span>Soil bearing</span><select id="soil"><option value="1500">1,500 psf (clay)</option><option value="2000">2,000 psf</option><option value="3000">3,000 psf (sand, gravel)</option></select></label>
     </div>
-    <details id="lot"><summary>Lot and site plan</summary>
+    <label class="f"><span>State</span><select id="state"><option value="">Most US states (IRC)</option><option value="FL">Florida</option><option value="CA">California</option><option value="WA">Washington</option><option value="other">Other / not sure</option></select></label>
+    <div class="two">
+      <label class="f"><span>Frost depth, inches</span><select id="frost"><option>12</option><option>18</option><option>24</option><option>30</option><option>36</option><option>42</option><option>48</option><option>54</option><option>60</option></select></label>
+      <label class="f"><span>Ground snow load</span><select id="snow"><option value="40">40 psf or less</option><option value="50">50 psf</option><option value="60">60 psf</option><option value="70">70 psf</option><option value="80">Over 70 psf</option></select></label>
+    </div>
+      <h3>Lot, for the site plan</h3>
       <div class="two">
         <label class="f"><span>Lot width, ft</span><input id="lotW" type="number" inputmode="numeric" value="60"></label>
         <label class="f"><span>Lot depth, ft</span><input id="lotD" type="number" inputmode="numeric" value="120"></label>
@@ -130,12 +136,7 @@ footer{padding:16px max(4vw,16px);font-size:13px;color:var(--mut);border-top:1px
         <label class="f"><span>Required rear setback, ft</span><input id="rearReq" type="number" inputmode="numeric" placeholder="ask zoning"></label>
         <label class="f"><span>Required side setback, ft</span><input id="sideReq" type="number" inputmode="numeric" placeholder="ask zoning"></label>
       </div>
-    </details>
-    <label class="f"><span>State</span><select id="state"><option value="">Most US states (IRC)</option><option value="FL">Florida</option><option value="CA">California</option><option value="WA">Washington</option><option value="other">Other / not sure</option></select></label>
-    <div class="two">
-      <label class="f"><span>Frost depth, inches</span><select id="frost"><option>12</option><option>18</option><option>24</option><option>30</option><option>36</option><option>42</option><option>48</option><option>54</option><option>60</option></select></label>
-      <label class="f"><span>Ground snow load</span><select id="snow"><option value="40">40 psf or less</option><option value="50">50 psf</option><option value="60">60 psf</option><option value="70">70 psf</option><option value="80">Over 70 psf</option></select></label>
-    </div>
+    </div></details>
   </aside>
 </main>
 <div id="warn" role="status"></div>
@@ -154,7 +155,7 @@ footer{padding:16px max(4vw,16px);font-size:13px;color:var(--mut);border-top:1px
   </div>
   <div id="buybox"><div class="big">$79</div><button class="btn red" id="pay" style="margin-top:10px;width:100%">Buy plan set</button></div>
 </section>
-<footer>Prototype. Prices on the materials sheet are sample figures. Plans are prescriptive-code designs for single-level residential decks; your building department has the final say.</footer>
+<footer>Plans are prescriptive-code designs for single-level residential decks; your building department has the final say.</footer>
 <div id="modal" role="dialog" aria-modal="true" aria-labelledby="mh"><form id="co" novalidate>
   <h3 id="mh">Your plan set</h3>
   <div id="sum"></div>
