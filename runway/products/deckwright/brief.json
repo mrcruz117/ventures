@@ -1,0 +1,119 @@
+{
+  "id": "deckwright",
+  "name": "Deckwright",
+  "url": "https://YOUR-DOMAIN.example",
+  "oneLiner": "Deck plans for your permit application, drawn from the IRC deck tables, $79.",
+  "interview": [
+    {
+      "q": "What does it do, in one sentence a customer would say?",
+      "a": "I type my deck's size and height and get the plan set my building department wants, tonight, for $79."
+    },
+    {
+      "q": "Who pays, and what are they doing the week they find you?",
+      "a": "A homeowner building their own deck who just learned the city needs drawings. Second: small deck builders who draw plans by hand."
+    },
+    {
+      "q": "What does it replace, and what does that cost them?",
+      "a": "Paying a drafter or engineer and waiting, or drawing it by hand and risking a bounce."
+    },
+    {
+      "q": "What's the one action that counts?",
+      "a": "Buying the $79 plan set."
+    },
+    {
+      "q": "What would stop them?",
+      "a": "Will my city accept it? Is it stamped? (It isn't.) Florida needs sealed plans, so not Florida."
+    },
+    {
+      "q": "Monthly ad cap?",
+      "a": "$600 a month to start. Yours to change."
+    }
+  ],
+  "price": 79,
+  "targetCpa": 40,
+  "monthlyCap": 600,
+  "campaign": "deckwright-launch",
+  "landing": "/plans.html",
+  "funnel": [
+    {
+      "event": "view",
+      "label": "Landed"
+    },
+    {
+      "event": "start",
+      "label": "Opened the designer"
+    },
+    {
+      "event": "design",
+      "label": "Designed a deck"
+    },
+    {
+      "event": "checkout",
+      "label": "Started checkout"
+    },
+    {
+      "event": "purchase",
+      "label": "Bought the plans"
+    }
+  ],
+  "hooks": [
+    {
+      "event": "start",
+      "selector": "a[href$='app/index.html']"
+    },
+    {
+      "event": "design",
+      "selector": "aside button"
+    },
+    {
+      "event": "design",
+      "on": "change",
+      "selector": "aside input, aside select"
+    },
+    {
+      "event": "checkout",
+      "selector": "#pay"
+    },
+    {
+      "event": "purchase",
+      "on": "appears",
+      "selector": "#pay2",
+      "value": 79
+    }
+  ],
+  "ads": [
+    {
+      "id": "permit-tonight",
+      "angle": "Speed and price against a drafter",
+      "primary": "Your city wants deck drawings before you can build. Skip the drafter and the wait: enter your deck's size and height and get the full permit set tonight. Framing, footings, ledger, section and details, sized from the 2021 IRC deck tables.",
+      "headline": "Deck permit plans tonight, $79",
+      "description": "Preview every sheet free",
+      "cta": "Learn more",
+      "image": "plan"
+    },
+    {
+      "id": "see-it-3d",
+      "angle": "Show the product working",
+      "primary": "Drag the sliders and watch your deck rebuild in 3D: joists, beam, posts and footings resized to code as you go. When it looks right, download 10 sheets for your permit.",
+      "headline": "Design your deck in 3D, free",
+      "description": "$79 for the permit set",
+      "cta": "Learn more",
+      "image": "hero"
+    },
+    {
+      "id": "rejected-twice",
+      "angle": "Fear of getting bounced",
+      "primary": "Plan reviewers check the same things every time: ledger attachment, footing depth, beam and joist spans, guard height. Ours are drawn from the code tables they use, and if your city asks for changes, the redraw is free.",
+      "headline": "Plans your reviewer can read",
+      "description": "Free redraw if your city asks",
+      "cta": "Learn more",
+      "image": "plan"
+    }
+  ],
+  "exclude": [
+    "Florida (sealed plans required)"
+  ],
+  "interviewBy": "",
+  "goalShort": "Sales",
+  "eachWord": "a sale"
+}
