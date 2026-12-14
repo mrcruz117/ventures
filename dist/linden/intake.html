@@ -1,0 +1,1285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Studio Intake</title>
+<meta name="claude:search" content="Studio Intake is a phone-first tool for interviewing a local business about how it runs. An AI interviewer asks one question at a time while captured roles, rules, workflows and pains pop in as coloured tiles with a coverage meter, then the answers become a plain-English spec the owner confirms and approves, and finally build tickets grouped by epic. Includes a replay of a finished sample restaurant intake. Like a requirements-gathering chat with a live spec builder.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#0e1116,#f2f4f7);--mut:light-dark(#5b6470,#97a1ae);--line:light-dark(#e5e7eb,#262c35);--card:light-dark(#f3f4f6,#171c23);--card2:light-dark(#e9ebee,#1e242c);--red:#e6261f;--blue:#0a5cff;--amber:#ffb400;--green:#00a05a;--night:#0e1116;--rt:light-dark(#cf1d16,#ff6a62);--bt:light-dark(#0a5cff,#6f9cff);--gt:light-dark(#007a44,#33c483);--at:light-dark(#8a5d00,#ffc94d);--amb:light-dark(#fff4d6,#2a2210);--grn:light-dark(#e3f6ec,#0f2a1d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+button:disabled{cursor:default;opacity:.45}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+svg{display:block;flex:none}
+h1,h2,h3{margin:0;line-height:1.08;font-weight:800}
+p{margin:0}
+[hidden]{display:none!important}
+.ico{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+
+#app{height:100%;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;gap:8px;padding:calc(6px + env(safe-area-inset-top,0px)) max(10px,env(safe-area-inset-right,0px)) 6px max(10px,env(safe-area-inset-left,0px));border-bottom:1px solid var(--line);background:var(--bg);min-height:58px;flex:none}
+.ib{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;flex:none}
+.ib:hover{background:var(--card)}
+.logo{width:44px;height:44px;display:grid;place-items:center;flex:none}
+.logo i{width:22px;height:22px;border-radius:50%;border:6px solid var(--ink);background:var(--red)}
+.tt{flex:1;display:flex;flex-direction:column;line-height:1.15;overflow:hidden}
+.tt b{font-size:18px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tt span{font-size:13px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sv{font-size:13px;font-weight:700;color:var(--mut);white-space:nowrap;display:flex;align-items:center;gap:6px;padding-right:4px}
+.sv i{width:8px;height:8px;border-radius:50%;background:var(--mut)}
+.sv.ok i{background:var(--green)}.sv.bad{color:var(--rt)}.sv.bad i{background:var(--red)}.sv.busy i{background:var(--amber)}
+.stages{display:flex;align-items:center;padding:0 max(12px,calc((100% - 720px)/2));border-bottom:1px solid var(--line);flex:none;background:var(--bg)}
+.stages button{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;font-size:14px;font-weight:700;color:var(--mut);position:relative}
+.stages button::before{content:"";width:14px;height:14px;border-radius:50%;border:4px solid currentColor;background:var(--bg);flex:none}
+.stages button.on{color:var(--ink)}
+.stages button.on::before{background:var(--red);border-color:var(--ink)}
+.stages button.done{color:var(--ink)}
+.stages button.done::before{background:var(--ink)}
+.stages hr{flex:0 0 18px;border:0;height:4px;background:var(--line);margin:0}
+
+main{flex:1;overflow-y:auto;overflow-x:hidden;position:relative;overscroll-behavior:contain}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border-radius:14px;font-weight:800;font-size:16px;background:var(--ink);color:var(--bg);text-decoration:none}
+.btn.red{background:var(--red);color:#fff}
+.btn.blue{background:var(--blue);color:#fff}
+.btn.green{background:var(--green);color:#fff}
+.btn.ghost{background:var(--card);color:var(--ink)}
+.btn.sm{min-height:44px;padding:0 14px;font-size:15px;border-radius:12px}
+.btn.wide{width:100%}
+.mut{color:var(--mut)}
+.scroll{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-block:10px}
+.scroll::-webkit-scrollbar{display:none}
+.scroll a,.scroll button{flex:none;min-height:40px;display:inline-flex;align-items:center;padding:0 14px;border-radius:999px;background:var(--card);font-weight:700;font-size:14px;text-decoration:none;color:var(--ink);white-space:nowrap}
+
+/* home */
+.home{padding-bottom:40px}
+.hh{padding-top:24px}
+.hh h1{font-size:clamp(36px,7vw,52px)}
+.hh p{font-size:17px;color:var(--mut);margin-top:8px;max-width:36em}
+.acts{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-top:20px}
+@media(min-width:760px){.acts{grid-template-columns:minmax(0,1fr) minmax(0,1.6fr)}}
+.act{border-radius:24px;padding:20px;text-align:left;display:flex;flex-direction:column;gap:6px;min-height:150px;position:relative;overflow:hidden}
+.act b{font-size:26px;font-weight:800;line-height:1.08}
+.act .d{font-size:15px;opacity:.9;max-width:30em}
+.act.smp b{padding-right:52px}
+.act.new{background:var(--red);color:#fff;justify-content:flex-end}
+.act.new .plus{position:absolute;top:18px;left:20px;width:44px;height:44px;border-radius:50%;background:#fff;color:var(--red);display:grid;place-items:center}
+.act.smp{background:var(--night);color:#fff}
+.act.smp .d{color:#b3bcc8;opacity:1}
+.metro{display:flex;align-items:flex-start;margin:18px 0 4px;position:relative}
+.metro div{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;position:relative;text-align:center}
+.metro div::before{content:"";position:absolute;top:9px;left:0;right:0;height:6px;background:var(--c,var(--red))}
+.metro div:first-child::before{left:50%}.metro div:last-child::before{right:50%}
+.metro i{width:24px;height:24px;border-radius:50%;background:#fff;border:6px solid #0e1116;position:relative;box-shadow:0 0 0 3px #fff}
+.metro em{font-style:normal;font-size:14px;font-weight:800;color:#fff}
+.metro small{font-size:13px;color:#b3bcc8;line-height:1.25;padding:0 4px}
+.play{position:absolute;top:18px;right:18px;width:44px;height:44px;border-radius:50%;background:#fff;color:var(--night);display:grid;place-items:center}
+.sh{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:32px 0 12px}
+.sh h2{font-size:24px}
+.sh span{font-size:14px;color:var(--mut)}
+.list{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+@media(min-width:760px){.list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.row{display:flex;align-items:stretch;background:var(--card);border-radius:18px;overflow:hidden}
+.row .open{flex:1;text-align:left;padding:14px 16px;display:flex;flex-direction:column;gap:4px;min-height:88px}
+.row b{font-size:20px;font-weight:800;line-height:1.15}
+.row .meta{font-size:14px;color:var(--mut)}
+.row .del{width:52px;display:grid;place-items:center;color:var(--mut)}
+.row .del:hover{color:var(--rt)}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:800;padding:3px 10px;border-radius:999px;align-self:flex-start;white-space:nowrap}
+.p-interview{background:var(--blue);color:#fff}.p-spec{background:var(--amber);color:#111}.p-approved{background:var(--green);color:#fff}.p-tickets{background:var(--ink);color:var(--bg)}
+.empty{border:2px dashed var(--line);border-radius:20px;padding:24px 20px;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.empty b{font-size:20px;font-weight:800}
+.empty p{color:var(--mut);max-width:34em}
+.skel{height:88px;border-radius:18px;background:linear-gradient(90deg,var(--card) 30%,var(--card2) 50%,var(--card) 70%);background-size:300% 100%;animation:sk 1.4s linear infinite}
+@keyframes sk{from{background-position:100% 0}to{background-position:0 0}}
+
+/* forms */
+.form{max-width:680px;padding-top:22px;padding-bottom:48px;display:flex;flex-direction:column;gap:20px}
+.form h1{font-size:clamp(34px,6vw,46px)}
+.fld{display:flex;flex-direction:column;gap:6px}
+.fld label,.fld .lb{font-weight:800;font-size:16px}
+.fld small{font-size:14px;color:var(--mut)}
+.in{width:100%;min-height:50px;border-radius:14px;border:2px solid var(--line);background:var(--bg);padding:12px 14px;font-size:16px}
+.in:focus{border-color:var(--ink);outline:none}
+textarea.in{resize:vertical;min-height:120px;line-height:1.45}
+.presets{display:flex;flex-wrap:wrap;gap:8px}
+.presets button{min-height:40px;padding:0 14px;border-radius:999px;background:var(--card);font-weight:700;font-size:14px}
+.presets button.on{background:var(--ink);color:var(--bg)}
+.drop{border:2px dashed var(--line);border-radius:16px;padding:16px;display:flex;align-items:center;gap:14px;cursor:pointer;min-height:76px}
+.drop.over{border-color:var(--blue);background:var(--card)}
+.drop b{font-weight:800}
+.drop input{position:absolute;width:1px;height:1px;opacity:0}
+.fcards{display:grid;gap:8px}
+.fcard{background:var(--card);border-radius:14px;padding:12px 8px 12px 14px;display:flex;gap:10px;align-items:flex-start}
+.fcard div{flex:1}
+.fcard b{display:block;font-weight:800;overflow-wrap:anywhere}
+.fcard span{font-size:14px;color:var(--mut)}
+.cols{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.cols em{font-style:normal;font-size:13px;background:var(--bg);border-radius:6px;padding:1px 7px}
+.err{color:var(--rt);font-weight:700;font-size:14px}
+.note{border-radius:16px;padding:14px 16px;background:var(--amb);display:flex;gap:12px;align-items:flex-start}
+.note b{display:block;font-weight:800}
+.note p{font-size:15px}
+
+/* interview */
+.iv{height:100%;display:grid;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.iv{grid-template-columns:minmax(0,1fr) 380px}}
+.ivm{display:flex;flex-direction:column;height:100%;overflow:hidden}
+.chat{flex:1;overflow-y:auto;padding:16px max(14px,env(safe-area-inset-left,0px)) 18px;display:flex;flex-direction:column;gap:14px;overscroll-behavior:contain}
+.chat>*{max-width:760px;width:100%;margin-inline:auto}
+.brief{background:var(--card);border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.brief b{font-size:22px;font-weight:800;line-height:1.1}
+.brief span{color:var(--mut);font-size:15px}
+.chips2{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.chips2 em{font-style:normal;font-size:13px;font-weight:700;background:var(--bg);border-radius:8px;padding:3px 9px}
+.msg{display:flex;flex-direction:column;gap:4px}
+.msg .who{font-size:13px;font-weight:700;color:var(--mut);display:flex;align-items:center;gap:6px}
+.msg.ai .who i{width:12px;height:12px;border-radius:50%;border:3px solid var(--ink);background:var(--red)}
+.bub{font-size:18px;line-height:1.38;padding:12px 15px;border-radius:20px;max-width:88%;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.ai .bub{background:var(--card);border-top-left-radius:6px;align-self:flex-start;font-weight:600}
+.msg.cl{align-items:flex-end}
+.msg.cl .bub{background:var(--ink);color:var(--bg);border-top-right-radius:6px}
+.bub.thinking{color:var(--mut);font-weight:600}
+.dots{display:inline-flex;gap:5px;padding:6px 2px}
+.dots i{width:8px;height:8px;border-radius:50%;background:var(--mut);animation:dt 1s infinite}
+.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+@keyframes dt{0%,60%,100%{opacity:.25;transform:none}30%{opacity:1;transform:translateY(-3px)}}
+.caps{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;max-width:92%}
+.chip{display:inline-flex;flex-direction:column;align-items:flex-start;border-radius:12px;padding:5px 11px 6px;font-weight:800;font-size:15px;line-height:1.15;animation:pop .5s cubic-bezier(.2,1.5,.4,1) both}
+.chip small{font-size:13px;font-weight:700;opacity:.8}
+@keyframes pop{from{transform:scale(.5) translateY(6px);opacity:0}}
+.k-rule{background:var(--red);color:#fff}
+.k-workflow{background:var(--blue);color:#fff}
+.k-thing{background:var(--amber);color:#14110a}
+.k-role{background:var(--green);color:#fff}
+.k-pain{background:var(--ink);color:var(--bg)}
+.k-document{background:var(--bg);color:var(--ink);box-shadow:inset 0 0 0 2.5px var(--ink)}
+.k-dashboard{background:var(--bg);color:var(--ink);box-shadow:inset 0 0 0 2.5px var(--blue)}
+.k-integration{background:var(--bg);color:var(--ink);box-shadow:inset 0 0 0 2.5px var(--amber)}
+.k-fix{background:var(--grn);color:var(--gt);box-shadow:inset 0 0 0 2.5px var(--green)}
+.capping{font-size:13px;font-weight:700;color:var(--mut);display:flex;align-items:center;gap:6px}
+.capping .dots i{width:6px;height:6px}
+.caperr{font-size:14px;color:var(--rt);font-weight:700;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.caperr button{min-height:36px;padding:0 12px;border-radius:10px;background:var(--card);color:var(--ink)}
+.endcard{background:var(--night);color:#fff;border-radius:22px;padding:20px;display:flex;flex-direction:column;gap:12px;animation:pop .5s both}
+.endcard b{font-size:26px;font-weight:800;line-height:1.1}
+.endcard span{color:#b3bcc8}
+.endcard .btn{background:#fff;color:var(--night)}
+.errbub{background:var(--amb);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.errbub b{font-weight:800}
+
+.tray{cursor:pointer;flex:none;border-top:1px solid var(--line);padding:10px max(14px,env(safe-area-inset-left,0px)) 10px;text-align:left;display:flex;flex-direction:column;gap:8px;background:var(--bg);width:100%}
+@media(min-width:900px){.tray{display:none}}
+.trow{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;font-weight:700}
+.trow span{color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.trow em{font-style:normal;white-space:nowrap;display:flex;align-items:center;gap:2px}
+.seg{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
+.seg i{height:8px;border-radius:4px;background:var(--line);overflow:hidden;display:block}
+.seg i b{display:block;height:100%;width:0;transition:width .5s}
+.c-r{background:var(--red)}.c-b{background:var(--blue)}.c-a{background:var(--amber)}.c-g{background:var(--green)}.c-k{background:var(--ink)}
+.latest{display:flex;gap:6px;overflow:hidden;mask-image:linear-gradient(90deg,#000 85%,transparent);-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);min-height:44px}
+.latest .chip{flex:none;white-space:nowrap;font-size:14px;padding:4px 10px 5px}
+.latest .none{font-size:14px;color:var(--mut);align-self:center}
+
+.side{border-left:1px solid var(--line);overflow-y:auto;padding:16px;display:none}
+@media(min-width:900px){.side{display:block}}
+.cp h2{font-size:22px;display:flex;justify-content:space-between;align-items:baseline}
+.cp h2 span{font-size:15px;color:var(--mut);font-weight:700}
+.meters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;margin:14px 0 18px}
+.meter{display:flex;flex-direction:column;gap:4px}
+.meter div{display:flex;justify-content:space-between;font-size:14px;font-weight:700}
+.meter div span{color:var(--mut);font-variant-numeric:tabular-nums}
+.meter.miss div b{color:var(--mut)}
+.meter i{height:8px;border-radius:4px;background:var(--line);display:block;overflow:hidden}
+.meter i b{display:block;height:100%;transition:width .5s}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.tile{border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:2px;min-height:78px;animation:pop .5s cubic-bezier(.2,1.5,.4,1) both;font-weight:800;line-height:1.15}
+.tile small{font-size:13px;opacity:.8;font-weight:700}
+.tile span{font-size:13px;font-weight:500;opacity:.9;line-height:1.3}
+.tile b{font-size:16px}
+
+.ctl{flex:none;border-top:1px solid var(--line);padding:10px max(12px,env(safe-area-inset-left,0px)) calc(10px + env(safe-area-inset-bottom,0px));background:var(--bg)}
+.ctl>*{max-width:760px;margin-inline:auto}
+.rpc{display:flex;align-items:center;gap:8px}
+.rpc .ib{background:var(--card)}
+.rpp{flex:1;display:flex;flex-direction:column;gap:5px}
+.rpp span{font-size:13px;color:var(--mut);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rpbar{height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.rpbar i{display:block;height:100%;background:var(--red);transition:width .4s}
+.cmp{display:flex;flex-direction:column;gap:8px}
+.cmpr{display:flex;align-items:flex-end;gap:8px}
+.cmpr textarea{flex:1;min-height:48px;max-height:160px;resize:none;border-radius:16px;border:2px solid var(--line);background:var(--bg);padding:11px 14px;font-size:16px;line-height:1.4}
+.cmpr textarea:focus{border-color:var(--ink);outline:none}
+.send{width:48px;height:48px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;flex:none}
+.mic{width:48px;height:48px;border-radius:50%;background:var(--card);display:grid;place-items:center;flex:none}
+.mic.on{background:var(--red);color:#fff;animation:pulse 1.2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 8px rgba(230,38,31,.18)}}
+.cmpt{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px}
+.cmpt select{min-height:40px;border-radius:10px;border:0;background:var(--card);padding:0 10px;font-weight:700;font-size:15px;max-width:60%}
+.cmpt .lnk{min-height:40px;padding:0 12px;border-radius:10px;font-weight:800;background:var(--card);display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.off{margin:auto;max-width:460px;text-align:left;display:flex;flex-direction:column;gap:12px;padding:24px 4px}
+.off .sig{width:56px;height:56px;border-radius:50%;border:10px solid var(--ink);background:var(--card2)}
+.off b{font-size:28px;font-weight:800;line-height:1.1}
+.off p{color:var(--mut);font-size:17px}
+.off .row2{display:flex;gap:8px;flex-wrap:wrap}
+
+/* sheet / toast */
+.scrim{position:fixed;inset:0;background:rgba(5,7,10,.5);z-index:20;display:flex;align-items:flex-end;justify-content:center;animation:fd .2s both}
+@keyframes fd{from{opacity:0}}
+.sheet{background:var(--bg);width:100%;max-width:560px;max-height:86%;border-radius:24px 24px 0 0;overflow-y:auto;padding:8px 16px calc(20px + env(safe-area-inset-bottom,0px));animation:su .25s cubic-bezier(.2,.9,.3,1) both}
+@media(min-width:700px){.scrim{align-items:center}.sheet{border-radius:24px}}
+@keyframes su{from{transform:translateY(40px);opacity:0}}
+.shd{display:flex;justify-content:space-between;align-items:center;position:sticky;top:-8px;background:var(--bg);padding:8px 0;z-index:1}
+.shd b{font-size:20px;font-weight:800}
+.sheet .q{font-size:17px;margin:4px 0 16px}
+.sheet .acts2{display:flex;gap:8px;flex-wrap:wrap}
+.sheet textarea{width:100%;min-height:260px;font:13px/1.4 ui-monospace,Menlo,monospace;border-radius:12px;border:2px solid var(--line);background:var(--card);padding:10px}
+.toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 12px 10px 18px;border-radius:14px;font-weight:700;z-index:30;display:flex;align-items:center;gap:12px;max-width:calc(100% - 32px);animation:su .25s both}
+.toast button{min-height:36px;padding:0 12px;border-radius:10px;background:var(--bg);color:var(--ink);font-weight:800}
+
+/* loading */
+.load{max-width:520px;margin:0 auto;padding:48px 20px;display:flex;flex-direction:column;gap:16px}
+.load b{font-size:30px;font-weight:800;line-height:1.1}
+.load p{color:var(--mut)}
+.lline{display:flex;flex-direction:column;gap:0;margin-top:8px}
+.lline div{display:flex;align-items:center;gap:14px;min-height:48px;position:relative;font-weight:700}
+.lline div::before{content:"";position:absolute;left:9px;top:0;bottom:0;width:6px;background:var(--line)}
+.lline div:first-child::before{top:50%}.lline div:last-child::before{bottom:50%}
+.lline i{width:24px;height:24px;border-radius:50%;border:5px solid var(--line);background:var(--bg);position:relative;flex:none}
+.lline .on i{border-color:var(--ink);background:var(--red);animation:pulse 1.2s infinite}
+.lline .done i{border-color:var(--ink);background:var(--ink)}
+.lline .done::before{background:var(--ink)}
+.lline span{color:var(--mut);font-weight:600;font-size:14px;margin-left:auto;font-variant-numeric:tabular-nums}
+
+/* spec */
+.spec{padding-bottom:40px}
+.shead{padding-top:22px}
+.kick{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px;font-weight:700;color:var(--mut)}
+.shead h1{font-size:clamp(40px,8vw,56px);margin-top:10px}
+.shead .type{font-size:18px;font-weight:600;margin-top:6px}
+.locs{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.locs em{font-style:normal;font-size:14px;font-weight:700;background:var(--card);border-radius:8px;padding:4px 10px}
+.sum{font-size:17px;margin-top:14px;max-width:44em;color:var(--ink)}
+.sum.clamp{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.morebtn{font-weight:800;color:var(--bt);min-height:40px;font-size:15px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:16px}
+.kpi{background:var(--card);border-radius:16px;padding:10px 10px 12px;text-align:left;display:flex;flex-direction:column;min-height:84px;text-decoration:none;color:var(--ink)}
+.kpi b{font-size:clamp(28px,7vw,40px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.kpi span{font-size:13px;font-weight:700;color:var(--mut);margin-top:auto;padding-top:6px}
+.kpi.oq{background:var(--amber);color:#14110a}.kpi.oq span{color:#14110a;opacity:.8}
+.secnav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);margin-top:14px}
+.sec{padding-top:26px;scroll-margin-top:64px}
+.sec>h2{font-size:clamp(26px,5vw,34px);display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.sec>h2 span{font-size:16px;color:var(--mut);font-weight:700}
+.sec>p.lead{color:var(--mut);margin-top:4px;font-size:15px}
+.oqb{background:var(--amb);border-radius:22px;padding:18px 18px 8px;margin-top:22px}
+.oqb h2{font-size:24px;display:flex;gap:10px;align-items:center}
+.oqb h2 i{width:30px;height:30px;border-radius:50%;background:var(--amber);color:#14110a;display:grid;place-items:center;font-style:normal;font-size:18px}
+.oqb ul{list-style:none;padding:0;margin:12px 0 0}
+.oqb li{padding:10px 0;border-top:1px solid light-dark(#f0deb0,#3b3118);font-size:16px;font-weight:600}
+.oqb li:first-child{border-top:0}
+.wfs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-top:14px}
+@media(min-width:760px){.wfs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.wf{background:var(--card);border-radius:22px;padding:16px 16px 12px}
+.wf h3{font-size:21px}
+.wf .for{font-size:14px;color:var(--mut);font-weight:700;margin-top:2px}
+.stns{margin-top:12px}
+.stn{display:flex;gap:14px;align-items:flex-start;position:relative;padding:5px 0 7px}
+.stn::before{content:"";position:absolute;left:9px;top:0;bottom:0;width:6px;background:var(--c)}
+.stn:first-child::before{top:14px}.stn:last-child::before{bottom:calc(100% - 14px)}
+.stn i{width:24px;height:24px;border-radius:50%;background:var(--bg);border:5px solid var(--ink);flex:none;position:relative}
+.stn:first-child i,.stn:last-child i{background:var(--ink)}
+.stn div{padding-top:1px}
+.stn b{font-size:17px;font-weight:800;line-height:1.2}
+.stn small{display:block;font-size:14px;color:var(--mut);line-height:1.3;margin-top:1px}
+.exc{margin-top:10px;border-top:2px dashed var(--line);padding-top:10px}
+.exc h4{margin:0 0 6px;font-size:14px;font-weight:800;color:var(--rt)}
+.exc p{font-size:15px;padding:4px 0 4px 18px;position:relative;line-height:1.35}
+.exc p::before{content:"";position:absolute;left:2px;top:11px;width:8px;height:8px;border-radius:50%;background:var(--red)}
+.rbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{min-height:40px;padding:0 14px;border-radius:999px;background:var(--card);font-weight:700;font-size:14px}
+.tabs button.on{background:var(--ink);color:var(--bg)}
+.rules{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-top:14px}
+@media(min-width:760px){.rules{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.rule{background:var(--card);border-radius:20px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;box-shadow:inset 0 0 0 2px transparent;transition:box-shadow .2s}
+.rule.ok{box-shadow:inset 0 0 0 2.5px var(--green)}
+.rtop{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;font-weight:700;color:var(--mut)}
+.rid{background:var(--red);color:#fff;border-radius:8px;padding:2px 8px;font-weight:800}
+.cf{display:inline-flex;align-items:center;gap:5px}
+.cf::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--green)}
+.cf.medium::before{background:var(--amber)}.cf.low::before{background:var(--red)}
+.edt{background:var(--blue);color:#fff;border-radius:8px;padding:2px 8px}
+.rnums{display:flex;flex-wrap:wrap;gap:6px 14px}
+.rnums b{font-size:28px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.rtext{font-size:17px;font-weight:600;line-height:1.38}
+.quote{margin:0;font-size:15px;color:var(--mut);border-left:4px solid var(--line);padding-left:10px;line-height:1.4}
+.quote cite{display:block;font-style:normal;font-weight:700;font-size:13px;margin-top:3px}
+.racts{display:flex;gap:8px;margin-top:auto}
+.racts button{min-height:44px;padding:0 14px;border-radius:12px;background:var(--bg);font-weight:800;font-size:15px;display:inline-flex;align-items:center;gap:6px}
+.racts .cfm{flex:1;justify-content:center}
+.racts .cfm.on{background:var(--green);color:#fff}
+.redit{display:flex;flex-direction:column;gap:8px}
+.redit textarea{min-height:96px}
+.roles{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-top:14px}
+@media(min-width:760px){.roles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:1100px){.roles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.role{background:var(--card);border-radius:20px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.role h3{font-size:20px;display:flex;align-items:center;gap:8px}
+.role h3 em{font-style:normal;font-size:13px;background:var(--green);color:#fff;border-radius:999px;padding:2px 9px}
+.role .does{font-size:15px;color:var(--mut);line-height:1.35}
+.gl{display:grid;grid-template-columns:5.6em minmax(0,1fr);gap:4px 10px;align-items:start}
+.gl dt{font-size:13px;font-weight:800;padding-top:4px}
+.gl dd{margin:0;display:flex;flex-wrap:wrap;gap:4px}
+.tg{font-size:14px;font-weight:600;border-radius:8px;padding:3px 9px;line-height:1.3}
+.tg.y{background:var(--grn);color:var(--gt)}
+.tg.n{background:light-dark(#fde5e4,#3a1413);color:var(--rt);}
+.tg.ap{background:light-dark(#e4ecff,#14213d);color:var(--bt)}
+.gl .no{font-size:14px;color:var(--mut);padding-top:3px}
+.things{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin-top:14px}
+@media(min-width:600px){.things{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:1000px){.things{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.thing{background:var(--card);border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.thing h3{font-size:19px}
+.thing p{font-size:15px;color:var(--mut);line-height:1.35}
+.lives{font-size:14px;font-weight:700;display:flex;gap:6px;align-items:baseline}
+.lives::before{content:"Today";background:var(--amber);color:#14110a;border-radius:6px;padding:1px 7px;font-size:13px;flex:none}
+details.fx summary{cursor:pointer;font-weight:800;font-size:14px;min-height:40px;display:flex;align-items:center;list-style:none;gap:6px;color:var(--bt)}
+details.fx summary::-webkit-details-marker{display:none}
+details.fx summary::before{content:"+";font-size:18px;width:14px}
+details.fx[open] summary::before{content:"−"}
+.flist{display:flex;flex-wrap:wrap;gap:4px;padding-bottom:6px}
+.flist em{font-style:normal;font-size:13px;background:var(--bg);border-radius:6px;padding:2px 8px}
+.rowsx{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin-top:14px}
+@media(min-width:760px){.rowsx{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.rx{background:var(--card);border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.rx h3{font-size:18px}
+.rx .sub{font-size:14px;color:var(--mut);font-weight:600}
+.rx ul{margin:2px 0 0;padding-left:18px;font-size:15px;line-height:1.4}
+.dir{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:800;border-radius:8px;padding:2px 8px;background:var(--bg);align-self:flex-start}
+.pain b{font-size:17px;line-height:1.3}
+.pain .cost{font-size:16px;font-weight:800;color:var(--rt)}
+.dock{position:sticky;bottom:0;z-index:6;background:var(--bg);border-top:1px solid var(--line);padding:10px 0 calc(10px + env(safe-area-inset-bottom,0px))}
+.dock .wrap{display:flex;align-items:center;gap:12px}
+.dprog{flex:1;display:flex;flex-direction:column;gap:5px}
+.dprog b{font-size:15px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dprog i{height:6px;border-radius:3px;background:var(--line);display:block;overflow:hidden}
+.dprog i b{display:block;height:100%;background:var(--green);transition:width .3s}
+.dock .btn{flex:none}
+.smpnote{font-size:13px;color:var(--mut);margin-top:10px}
+
+/* tickets */
+.tk{padding-top:22px;padding-bottom:48px}
+.tk h1{font-size:clamp(40px,8vw,56px)}
+.tk .sub{font-size:17px;color:var(--mut);margin-top:6px}
+.szbar{display:flex;height:40px;border-radius:12px;overflow:hidden;margin-top:16px;gap:3px}
+.szbar div{flex-shrink:0;min-width:max-content;display:flex;align-items:center;padding:0 10px;font-weight:800;font-size:14px;white-space:nowrap;overflow:hidden}
+.sz-S{background:var(--green);color:#fff}.sz-M{background:var(--blue);color:#fff}.sz-L{background:var(--red);color:#fff}
+.tkacts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.epic{padding-top:24px;scroll-margin-top:64px}
+.epic>h2{font-size:clamp(24px,5vw,30px);display:flex;align-items:center;gap:10px}
+.epic>h2 i{width:22px;height:22px;border-radius:50%;border:5px solid var(--ink);background:var(--c);flex:none}
+.epic>h2 span{font-size:16px;color:var(--mut);font-weight:700}
+.tgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin-top:12px;padding-left:9px;border-left:6px solid var(--c);margin-left:8px;padding-left:14px}
+@media(min-width:760px){.tgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tkt{background:var(--card);border-radius:18px;padding:14px 16px 6px;display:flex;flex-direction:column;gap:6px}
+.ttop{display:flex;align-items:center;gap:8px}
+.tid{font-weight:800;font-size:14px;color:var(--mut)}
+.sz{margin-left:auto;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px}
+.tkt h3{font-size:19px;line-height:1.2}
+.tkt .why{font-size:15px;color:var(--mut);line-height:1.38}
+.tkt .rr{display:flex;flex-wrap:wrap;gap:5px;margin-top:2px}
+.tkt .rr em{font-style:normal;font-size:13px;font-weight:800;background:var(--red);color:#fff;border-radius:7px;padding:2px 8px}
+.tkt details ul{margin:0 0 10px;padding-left:18px;font-size:15px;line-height:1.42;display:flex;flex-direction:column;gap:6px}
+.tkt details.rl p{font-size:14px;margin:0 0 6px;line-height:1.35}
+.tkt details.rl b{color:var(--rt)}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+<header class="top">
+  <button class="ib" id="back" aria-label="Back" hidden><svg class="ico" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <span class="logo" id="logo" aria-hidden="true"><i></i></span>
+  <div class="tt"><b id="tt1">Studio Intake</b><span id="tt2">Interview, spec, build tickets</span></div>
+  <span class="sv" id="sv" hidden><i></i><span></span></span>
+  <claude-share></claude-share>
+</header>
+<nav class="stages" id="stages" hidden aria-label="Stages">
+  <button data-st="interview">Interview</button><hr><button data-st="spec">Spec</button><hr><button data-st="tickets">Tickets</button>
+</nav>
+<main id="main"><p class="wrap" style="padding-top:24px">Loading Studio Intake…</p></main>
+</div>
+<script type="application/json" id="marea">{"replay":[{"role":"ai","who":"Studio","text":"Hi Dr. Raman, I'm Studio. One question at a time, about 30 minutes. At the end you get a plain-English spec to check before anything gets built. First: what is Linden Family Dental, in two sentences?"},{"role":"client","who":"Dr. Raman · owner","text":"General family dentistry, one office in Orlando, five chairs. I bought it in 2019; it's me, Dr. Bell as my associate, two hygienists, Carmen running the office and Jordan at the front desk.","captured":[{"kind":"thing","label":"One office, 5 ops","detail":"Orlando, owned since 2019"},{"kind":"role","label":"Team","detail":"2 dentists, 2 hygienists, office manager, front desk"}]},{"role":"ai","who":"Studio","text":"Six people, five ops. Where does it hurt most today?"},{"role":"client","who":"Dr. Raman · owner","text":"Everything lives in a 2011 desktop practice program that only exports CSV. Lab cases are in a paper binder and on a whiteboard, preauths in Excel, recall calls on sticky notes. Plus a different insurance portal for every carrier.","captured":[{"kind":"pain","label":"Six places, one office","detail":"Old software, binder, whiteboard, Excel, sticky notes, portals"},{"kind":"integration","label":"Old practice software","detail":"2011 desktop install, CSV export only"}]},{"role":"ai","who":"Studio","text":"If one thing got fixed first, what would it be?"},{"role":"client","who":"Dr. Raman · owner","text":"Money we already sold and never delivered. A patient says yes to a crown, then never gets scheduled. I'd guess $80k+ sitting in accepted, unscheduled treatment, and I can't even see the number.","captured":[{"kind":"pain","label":"Unscheduled treatment","detail":"Owner guesses $80k+, invisible today"},{"kind":"dashboard","label":"Unscheduled $","detail":"Accepted, not booked, front and center"}]},{"role":"ai","who":"Studio","text":"That goes at the top of your screen. Let's start with the schedule. Five ops: which does what?"},{"role":"client","who":"Dr. Raman · owner","text":"Op 1 and 2 are restorative, for Marcus and me. 3, 4 and 5 are hygiene. Five has really only been Tuesdays and Thursdays.","captured":[{"kind":"thing","label":"Ops","detail":"1–2 restorative, 3–5 hygiene"}]},{"role":"ai","who":"Studio","text":"Should the system treat Op 5 as open every day, or only Tuesday and Thursday?"},{"role":"client","who":"Dr. Raman · owner","text":"Every day. If nobody books it, nobody books it. Carmen can tell you if we'll staff it.","captured":[{"kind":"rule","label":"Op 5 always open","detail":"Staffing to confirm"}]},{"role":"ai","who":"Studio","text":"If Op 1 and 2 are full, can a crown prep go in a hygiene op?"},{"role":"client","who":"Dr. Raman · owner","text":"No. Fillings, crown preps and seats in 1 and 2. Cleanings and perio maintenance in 3 to 5. New patient exams and emergencies wherever there's room.","captured":[{"kind":"rule","label":"Ops by type","detail":"Restorative 1–2, hygiene 3–5, NP and emergency anywhere"}]},{"role":"ai","who":"Studio","text":"I heard there was a double booking in October."},{"role":"client","who":"Dr. Raman · owner","text":"Op 2. A crown seat and an emergency in the same slot, two people typing into the old software at once. The seat patient waited 50 minutes, walked out, and gave us one star. It's still the first review people see.","captured":[{"kind":"pain","label":"Op 2 double-booked","detail":"Oct 2026, 50-min wait, 1-star review"},{"kind":"rule","label":"One appointment per op","detail":"No overlaps"}]},{"role":"ai","who":"Studio","text":"So one appointment per op at a time. Same for people: can Dr. Bell be booked in Op 1 and Op 2 at once?"},{"role":"client","who":"Dr. Raman · owner","text":"He pops into hygiene for exams, but no, he can't be booked in two procedures at the same time. Neither can I.","captured":[{"kind":"rule","label":"Provider not double-booked","detail":"No overlapping appointments per provider"}]},{"role":"ai","who":"Studio","text":"Standard lengths?"},{"role":"client","who":"Dr. Raman · owner","text":"Cleaning 60, perio maintenance 60, new patient 90, filling 60, crown prep 90, crown seat 30, emergency 30.","captured":[{"kind":"rule","label":"Standard lengths","detail":"Cleaning 60, perio 60, NP 90, filling 60, prep 90, seat 30, emergency 30"}]},{"role":"ai","who":"Studio","text":"Check: a crown prep at 8:00 ends at 9:30, so a seat at 9:30 in Op 1 fits back to back. Back to back is fine, overlapping isn't?"},{"role":"client","who":"Dr. Raman · owner","text":"Exactly."},{"role":"ai","who":"Studio","text":"Recall. How often do patients come back for cleanings?"},{"role":"client","who":"Dr. Raman · owner","text":"Every 6 months, everyone.","captured":[{"kind":"rule","label":"Recall 6 months","detail":"Corrected next turn"}]},{"role":"client","who":"Tasha · hygienist","text":"Sorry, Tasha here, hygiene. Not everyone. Perio patients are every 3 months for perio maintenance. That's about 40 patients, and they're exactly the ones who slip.","captured":[{"kind":"fix","label":"Perio recall 3 months","detail":"About 40 patients"},{"kind":"role","label":"Hygienists","detail":"Tasha (14 yrs) and Luis"}]},{"role":"client","who":"Dr. Raman · owner","text":"She's right, 3 months for perio. I was thinking of regular cleanings."},{"role":"ai","who":"Studio","text":"So recall due = last hygiene visit + 6 months, or + 3 for perio patients. Who works the list today?"},{"role":"client","who":"Carmen · office manager","text":"Carmen, office manager. Jordan at the front desk, off sticky notes. Anyone due in the next 30 days, or overdue, with nothing booked.","captured":[{"kind":"workflow","label":"Recall calls","detail":"Front desk, sticky notes today"},{"kind":"rule","label":"Recall list","detail":"Due within 30 days or overdue, nothing booked"}]},{"role":"ai","who":"Studio","text":"How many times do you call before giving up?"},{"role":"client","who":"Carmen · office manager","text":"Three tries, then we mail a letter. Today nobody knows if it's the first call or the fourth, because the sticky note falls off.","captured":[{"kind":"rule","label":"3 calls, then a letter","detail":"Every attempt logged"},{"kind":"pain","label":"Lost call history","detail":"Sticky notes"},{"kind":"document","label":"Recall letter","detail":"After 3 attempts"}]},{"role":"ai","who":"Studio","text":"How many cleanings a year does insurance pay for?"},{"role":"client","who":"Tasha · hygienist","text":"Most plans, two a calendar year. Book a third and the patient gets a bill they didn't expect.","captured":[{"kind":"rule","label":"2 cleanings a year","detail":"Calendar year, most plans"}]},{"role":"client","who":"Carmen · office manager","text":"Don't block it, though. Some people want a third and will pay. Just warn us.","captured":[{"kind":"rule","label":"Third cleaning warns","detail":"Not a block; patient pays the fee"}]},{"role":"ai","who":"Studio","text":"A warning, not a block: the third cleaning in a calendar year says the patient pays the cleaning fee. Carmen, walk me through a crown, from yes to seat."},{"role":"client","who":"Carmen · office manager","text":"Doctor presents the plan, I print an estimate, patient signs it. For a crown I send the preauth. When it's approved we collect half their portion and book the prep. Impression goes to the lab, then the seat.","captured":[{"kind":"workflow","label":"Plan to seat","detail":"Estimate, sign, preauth, 50% down, prep, lab, seat"},{"kind":"document","label":"Treatment estimate","detail":"Printed, patient signs"}]},{"role":"ai","who":"Studio","text":"Which carriers?"},{"role":"client","who":"Carmen · office manager","text":"Sunbelt Dental PPO, Keystone Dental Basic, Atlas Dental Premier, Harborline Dental HMO, and self-pay.","captured":[{"kind":"thing","label":"Carriers","detail":"Sunbelt, Keystone, Atlas, Harborline + self-pay"}]},{"role":"ai","who":"Studio","text":"When does a plan need a preauth?"},{"role":"client","who":"Carmen · office manager","text":"Anything major: crowns, bridges, implants. Or a plan over $1,000.","captured":[{"kind":"rule","label":"Preauth: major or over $1,000","detail":"Before scheduling"}]},{"role":"client","who":"Dr. Bell · dentist","text":"Marcus here, sorry I'm late. For the record, Keystone never asks for preauth on crowns. We lose two weeks on those for nothing.","captured":[{"kind":"rule","label":"Keystone: no crown preauth","detail":"Contradicted next turn"}]},{"role":"client","who":"Carmen · office manager","text":"They don't require it. They also denied a $1,240 crown in August, after it was seated. Since then we preauth all crowns, every carrier.","captured":[{"kind":"fix","label":"Preauth every crown","detail":"Keystone included, since Aug 2026"},{"kind":"pain","label":"$1,240 denial","detail":"Aug 2026, crown already seated"}]},{"role":"ai","who":"Studio","text":"Two different things: what Keystone requires, and what Linden does. The rule is Linden's: every crown gets a preauth. Dr. Bell, OK?"},{"role":"client","who":"Dr. Bell · dentist","text":"Fine. As long as a patient who doesn't want to wait can go ahead."},{"role":"ai","who":"Studio","text":"Then they sign that they're going ahead without it, and the whole estimate is their risk if insurance says no?"},{"role":"client","who":"Carmen · office manager","text":"Yes. We have a paper form for that now.","captured":[{"kind":"rule","label":"Skip preauth by signature","detail":"Patient accepts self-pay risk"}]},{"role":"ai","who":"Studio","text":"How long do preauths take?"},{"role":"client","who":"Carmen · office manager","text":"A week or two. If I hear nothing in 14 days I call the carrier, when I remember. An approval is good for 180 days.","captured":[{"kind":"rule","label":"Chase at 14 days","detail":"Task for Carmen"},{"kind":"rule","label":"Approval good 180 days","detail":"Then it lapses"},{"kind":"pain","label":"Preauths in Excel","detail":"Follow-up depends on memory"}]},{"role":"ai","who":"Studio","text":"Let's do a real estimate. A patient on Sunbelt Dental PPO: preventive 100, basic 80, major 50, $1,500 annual max, $1,100 already used this year. Crown and buildup."},{"role":"client","who":"Carmen · office manager","text":"Crown D2740 is $1,250, buildup D2950 is $285.","captured":[{"kind":"thing","label":"Fee schedule","detail":"D2740 $1,250, D2950 $285"}]},{"role":"ai","who":"Studio","text":"Fee $1,250 + $285 = $1,535. Major at 50% is $767.50, but only $400 of the max is left, so insurance pays $400 and she pays $1,135. Half down before the prep is $567.50. Right?"},{"role":"client","who":"Carmen · office manager","text":"Exactly. And the front desk always forgets the max. They'd have told her insurance pays $767.50.","captured":[{"kind":"rule","label":"Estimate by category","detail":"Capped at remaining annual max"},{"kind":"fix","label":"Remaining max caps it","detail":"$400, not $767.50"},{"kind":"rule","label":"50% down on major","detail":"$567.50 before prep here"}]},{"role":"ai","who":"Studio","text":"Does the max reset on January 1 for everyone?"},{"role":"client","who":"Carmen · office manager","text":"Most. I think Atlas runs one employer group on a plan year. I'd have to check.","captured":[{"kind":"rule","label":"Max resets Jan 1","detail":"Calendar-year plans; Atlas to confirm"}]},{"role":"ai","who":"Studio","text":"Marked to confirm. Lab cases: where do they live?"},{"role":"client","who":"Dr. Bell · dentist","text":"The binder and the whiteboard by the lab. Bayshore Dental Lab is 10 days, Precision Ceramics is 14.","captured":[{"kind":"thing","label":"Lab cases","detail":"Binder + whiteboard"},{"kind":"thing","label":"Labs","detail":"Bayshore 10 days, Precision 14"}]},{"role":"ai","who":"Studio","text":"What goes wrong?"},{"role":"client","who":"Dr. Bell · dentist","text":"Someone books the seat a week out, the crown's still at Precision, and the patient took off work for nothing. Twice this fall.","captured":[{"kind":"pain","label":"Seat without a crown","detail":"Twice this fall"}]},{"role":"ai","who":"Studio","text":"So: no seat sooner than the lab's turnaround after the case is sent, and no check-in until the case is marked received. Warn when it's tight?"},{"role":"client","who":"Dr. Bell · dentist","text":"Yes. If it's due back less than 2 days before the seat, flag it so Carmen calls the lab.","captured":[{"kind":"rule","label":"Seat after turnaround","detail":"Bayshore 10, Precision 14"},{"kind":"rule","label":"No check-in without case","detail":"Marked received first"},{"kind":"rule","label":"Warn under 2 days","detail":"Due back vs seat date"}]},{"role":"ai","who":"Studio","text":"Check: sent to Precision Monday Dec 14, due back Dec 28. The earliest seat is Dec 28, and it gets the warning. Dec 30 doesn't."},{"role":"client","who":"Dr. Bell · dentist","text":"Right. Book the 30th and nobody sweats."},{"role":"ai","who":"Studio","text":"Medical alerts. What must clinical staff see?"},{"role":"client","who":"Tasha · hygienist","text":"Premed, allergies, blood thinners, on every appointment. Premed patients, mostly joint replacements, take antibiotics before. I confirm they took it before they sit down.","captured":[{"kind":"rule","label":"Alerts on every appointment","detail":"Premed, allergies, blood thinners"},{"kind":"rule","label":"Confirm premed","detail":"Before seating"}]},{"role":"ai","who":"Studio","text":"Who should see what? Carmen, the front desk first."},{"role":"client","who":"Carmen · office manager","text":"Jordan sees the schedule, contacts, insurance and balances. Not clinical notes.","captured":[{"kind":"role","label":"Front desk","detail":"Schedule, contacts, insurance, balances; no clinical notes"}]},{"role":"client","who":"Tasha · hygienist","text":"Hygienists need clinical and the schedule. We don't need balances or fees.","captured":[{"kind":"role","label":"Hygienist","detail":"Clinical + schedule; no balances, fees, production"}]},{"role":"client","who":"Dr. Raman · owner","text":"And production by provider is mine only. Not Marcus, not Carmen.","captured":[{"kind":"role","label":"Owner","detail":"Only one who sees production by provider"}]},{"role":"ai","who":"Studio","text":"Check: Carmen builds estimates, so she sees fees and balances, but not production by provider. Intended?"},{"role":"client","who":"Dr. Raman · owner","text":"Intended. Carmen sees what she needs to collect. Production is between me and my accountant.","captured":[{"kind":"role","label":"Office manager","detail":"Fees, insurance, balances; no production"}]},{"role":"ai","who":"Studio","text":"No-shows and confirmations?"},{"role":"client","who":"Carmen · office manager","text":"Two no-shows in a year and Jordan should know before she books them: last slot of the day, confirm by phone. And every morning she calls everyone for tomorrow who hasn't confirmed.","captured":[{"kind":"rule","label":"2 no-shows in 12 months","detail":"Flag, warning when booking"},{"kind":"rule","label":"Unconfirmed list","detail":"Tomorrow's, every morning"}]},{"role":"ai","who":"Studio","text":"Text confirmations?"},{"role":"client","who":"Carmen · office manager","text":"Two days before, yes. But we haven't picked a texting company.","captured":[{"kind":"integration","label":"Texting vendor","detail":"Not chosen; open question"}]},{"role":"ai","who":"Studio","text":"I'll park texting as a question; the morning list gets built now. Online booking?"},{"role":"client","who":"Dr. Raman · owner","text":"Later. Not now."},{"role":"ai","who":"Studio","text":"Monday morning, one screen. Dr. Raman, what's on it?"},{"role":"client","who":"Dr. Raman · owner","text":"Accepted but unscheduled treatment in dollars, at the top. Production by provider. Preauths waiting. Overdue recall.","captured":[{"kind":"dashboard","label":"Owner Monday screen","detail":"Unscheduled $, production, preauths, recall"}]},{"role":"client","who":"Carmen · office manager","text":"Mine: preauths past 14 days, lab cases due this week, and who still owes the 50% before a prep.","captured":[{"kind":"dashboard","label":"Office manager","detail":"Preauths 14+ days, labs due, deposits owed"}]},{"role":"ai","who":"Studio","text":"Recap: one appointment per op and per provider. Recall 6 months, 3 for perio. Three calls, then a letter. Preauth every crown and anything over $1,000, unless the patient signs. 50% down before prep. No seat without the case. Anything wrong?"},{"role":"client","who":"Dr. Raman · owner","text":"Close. Preauth is for insured patients. Self-pay don't need one for anything.","captured":[{"kind":"fix","label":"Preauth only if insured","detail":"Self-pay never"}]},{"role":"ai","who":"Studio","text":"Updated. You'll get the spec to review: 18 rules and 4 open questions, starting with Atlas's plan year. Nothing gets built until you sign off."}],"spec":{"business":{"name":"Linden Family Dental","type":"General family dental practice","locations":["Orlando, FL (one office, 5 operatories)"],"size":"1 office, 5 ops, 6 staff: owner dentist, associate dentist, 2 hygienists, office manager, front desk","summary":"Linden Family Dental is a one-office family practice in Orlando, owned by Dr. Priya Raman since 2019, with five operatories: two restorative, three hygiene. The schedule and patient records live in a 2011 desktop practice program that only exports CSV. Lab cases are tracked in a paper binder and on a whiteboard, preauthorizations in Excel, recall calls on sticky notes, and insurance is checked on each carrier's portal. This has caused a double-booked op and a 1-star review, crown seats booked before the crown came back, a $1,240 crown denial, and nobody knowing how much accepted treatment was never scheduled (the owner guesses $80k+). We will build one system for the schedule, recall, treatment plans with insurance estimates and preauths, and lab cases, with role-based access, printed documents and dashboards."},"people":[{"role":"Owner","count":1,"does":"Owner dentist; treats patients in Op 1–2; runs the practice (Dr. Priya Raman)","can_see":["everything","production by provider"],"cannot_see":[],"can_approve":["fee schedule changes","write-offs and refund exceptions"]},{"role":"Dentist","count":1,"does":"Associate dentist; restorative work in Op 1–2, hygiene exams; presents treatment plans (Dr. Marcus Bell)","can_see":["schedule","clinical notes and medical alerts","treatment plans and estimates","lab cases"],"cannot_see":["production by provider"],"can_approve":["treatment plans","premed confirmation before seating"]},{"role":"Hygienist","count":2,"does":"Cleanings and perio maintenance in Op 3–5 (Tasha Greene, senior, 14 years; Luis Ortega)","can_see":["schedule","clinical notes and medical alerts","recall status"],"cannot_see":["balances","fees","production"],"can_approve":["premed confirmation before seating"]},{"role":"Office manager","count":1,"does":"Insurance, estimates, preauths, billing, collections, lab follow-up (Carmen Diaz)","can_see":["schedule","patients and contacts","insurance plans and remaining max","fees","balances and deposits","treatment plans","preauths","lab cases"],"cannot_see":["production by provider"],"can_approve":["patient sign-off to proceed without preauth (records the signed waiver)"]},{"role":"Front desk","count":1,"does":"Phones, scheduling, confirmations, recall calls, check-in (Jordan Lee)","can_see":["schedule","patient contacts","insurance","balances","recall list","no-show flags"],"cannot_see":["clinical notes","production"],"can_approve":[]}],"things":[{"name":"Patient","plural":"Patients","description":"A person treated at the practice","fields":["name","date of birth","phone","email","address","insurance plan","perio patient (yes/no)","medical alerts: premed, allergies, blood thinners","last hygiene visit","recall due","no-shows in last 12 months","balance","clinical notes"],"today_lives_in":"Old practice software"},{"name":"Appointment","plural":"Appointments","description":"A booked visit in one op with one provider","fields":["patient","op","provider","type","date","start","length","status: booked / confirmed / checked in / completed / no-show / cancelled","treatment plan line (if any)","lab case (if a seat)","premed confirmed (who, when)"],"today_lives_in":"Old practice software"},{"name":"Operatory","plural":"Ops","description":"A chair. Op 1–2 restorative, Op 3–5 hygiene","fields":["number","kind: restorative / hygiene","open days"],"today_lives_in":"Nowhere (known by staff)"},{"name":"Insurance plan","plural":"Insurance plans","description":"A patient's coverage with one carrier","fields":["carrier","plan name","preventive %","basic %","major %","annual max","used this year","remaining max","year type: calendar / plan year","reset date","cleanings per year"],"today_lives_in":"Old practice software + carrier portals"},{"name":"Fee schedule","plural":"Fees","description":"The practice fee per procedure code","fields":["code (e.g. D2740)","description","category: preventive / basic / major","fee"],"today_lives_in":"Old practice software"},{"name":"Treatment plan","plural":"Treatment plans","description":"Proposed procedures with fees and an insurance estimate, signed to accept","fields":["patient","presented by","lines: code, tooth, fee, insurance estimate, patient portion","totals","status: presented / accepted / scheduled / completed / declined","signed (when)","preauth needed","proceed-without-preauth waiver signed","deposit due (50% of patient portion on major)","deposit paid"],"today_lives_in":"Old practice software + paper"},{"name":"Preauthorization","plural":"Preauths","description":"A request to the carrier before major work","fields":["treatment plan","carrier","submitted date","status: submitted / approved / denied","answer date","approved amount","expires (approval + 180 days)","follow-up task"],"today_lives_in":"Excel + carrier portals"},{"name":"Lab case","plural":"Lab cases","description":"A crown or other work sent out to a lab","fields":["patient","lab","item","sent date","due back (sent + turnaround)","received date","seat appointment","status: sent / received / seated"],"today_lives_in":"Paper binder + whiteboard"},{"name":"Lab","plural":"Labs","description":"An outside dental lab","fields":["name","turnaround days","phone"],"today_lives_in":"Binder"},{"name":"Recall attempt","plural":"Recall attempts","description":"One logged call or letter to bring a patient back","fields":["patient","date","by","method: call / letter","outcome: booked / no answer / left message / declined"],"today_lives_in":"Sticky notes"}],"workflows":[{"name":"Appointment","for":"Appointment","steps":["Booked in an op of the right kind, at the standard length","Confirmed (front desk calls tomorrow's unconfirmed each morning)","Checked in (seat: only if the lab case is received)","Seated (premed patients: clinician confirms premed taken)","Completed (or no-show / cancelled)"],"exceptions":["Overlap with another appointment in the same op or for the same provider: refused","Third cleaning in a calendar year: warning, patient pays","Patient with 2 no-shows in 12 months: warning when booking (last slot, confirm by phone)"]},{"name":"Treatment plan","for":"Treatment plan","steps":["Dentist presents the plan","Office manager prints the estimate (fee, insurance estimate, patient portion per line)","Patient signs to accept","Preauth if required, or signed waiver","50% of patient portion collected on major work","Procedures scheduled","Completed"],"exceptions":["Accepted but not scheduled: counts toward the owner's unscheduled $","Declined: kept for the record"]},{"name":"Preauthorization","for":"Preauthorization","steps":["Submitted on the carrier portal (logged here)","No answer in 14 days: call task for the office manager","Approved (good 180 days) or denied","Plan can be scheduled"],"exceptions":["Patient signs to proceed without it, accepting the full estimate as self-pay risk","Approval older than 180 days: resubmit before scheduling"]},{"name":"Lab case","for":"Lab case","steps":["Crown prep done, case sent to the lab (sent date logged)","Due back = sent + lab turnaround","Seat booked no earlier than due back","Case marked received","Seat checked in and completed"],"exceptions":["Due back less than 2 days before the seat: warning, office manager calls the lab","Case not received on seat day: check-in blocked"]},{"name":"Recall","for":"Patient","steps":["Recall due = last hygiene visit + 6 months (3 for perio patients)","Patient appears on the recall list when due within 30 days or overdue with nothing booked","Front desk calls and logs each attempt","Booked: off the list","After 3 logged attempts with no booking: recall letter sent, calling stops"],"exceptions":["Patient already has a hygiene appointment booked: not on the list"]}],"rules":[{"id":"R1","rule":"One appointment per op at a time. Appointments in the same op can never overlap; back to back is fine.","numbers":[],"said_by":"Dr. Priya Raman (owner)","quote":"A crown seat and an emergency in the same slot, two people typing into the old software at once.","confidence":"high"},{"id":"R2","rule":"A provider cannot be booked in two overlapping appointments.","numbers":[],"said_by":"Dr. Priya Raman (owner)","quote":"he can't be booked in two procedures at the same time. Neither can I.","confidence":"high"},{"id":"R3","rule":"Hygiene appointments (cleaning, perio maintenance) go in Op 3–5. Restorative work (filling, crown prep, crown seat) goes in Op 1–2. New patient exams and emergencies can go in any op.","numbers":["Op 1–2","Op 3–5"],"said_by":"Dr. Priya Raman (owner)","quote":"Fillings, crown preps and seats in 1 and 2. Cleanings and perio maintenance in 3 to 5.","confidence":"high"},{"id":"R4","rule":"Standard appointment lengths: cleaning 60 min, perio maintenance 60, new patient 90, filling 60, crown prep 90, crown seat 30, emergency 30.","numbers":["60","60","90","60","90","30","30"],"said_by":"Dr. Priya Raman (owner)","quote":"Cleaning 60, perio maintenance 60, new patient 90, filling 60, crown prep 90, crown seat 30, emergency 30.","confidence":"high"},{"id":"R5","rule":"Recall due = last hygiene visit + 6 months, or + 3 months for perio patients. The owner's 'every 6 months, everyone' was corrected.","numbers":["6 months","3 months","about 40 perio patients"],"said_by":"Tasha Greene (hygienist)","quote":"Perio patients are every 3 months for perio maintenance.","confidence":"high"},{"id":"R6","rule":"The front desk recall list shows patients due within 30 days or overdue with nothing booked. Every call is logged; after 3 logged attempts with no booking, calling stops and a letter is sent.","numbers":["30 days","3 attempts"],"said_by":"Carmen Diaz (office manager)","quote":"Three tries, then we mail a letter.","confidence":"high"},{"id":"R7","rule":"Most plans cover 2 cleanings per calendar year. Booking a 3rd in the same calendar year shows a warning, not a block: the patient pays the cleaning fee.","numbers":["2 per calendar year"],"said_by":"Carmen Diaz (office manager)","quote":"Don't block it, though. Some people want a third and will pay. Just warn us.","confidence":"high"},{"id":"R8","rule":"Insurance estimate per line = fee × the plan's coverage for the category (typically preventive 100%, basic 80%, major 50%), and insurance pays at most the patient's remaining annual max; the patient pays the rest. The annual max resets Jan 1 on calendar-year plans.","numbers":["100%","80%","50%","Jan 1","$1,535 fee → $400 insurance, $1,135 patient (worked example)"],"said_by":"Carmen Diaz (office manager)","quote":"Exactly. And the front desk always forgets the max.","confidence":"high"},{"id":"R9","rule":"An insured patient's treatment plan needs an approved preauth before it is scheduled if it has any major procedure (crowns, bridges, implants) or totals over $1,000. Every crown, every carrier, Keystone included. Exception: the patient signs to go ahead without it, accepting the full estimate as self-pay risk. Self-pay patients never need one.","numbers":["$1,000","$1,240 denial, Aug 2026"],"said_by":"Carmen Diaz (office manager)","quote":"Since then we preauth all crowns, every carrier.","confidence":"high"},{"id":"R10","rule":"A submitted preauth with no answer in 14 days creates a task for the office manager to call the carrier. Approved preauths are good for 180 days.","numbers":["14 days","180 days"],"said_by":"Carmen Diaz (office manager)","quote":"If I hear nothing in 14 days I call the carrier, when I remember. An approval is good for 180 days.","confidence":"high"},{"id":"R11","rule":"On major work, 50% of the patient portion is collected before the crown prep or start of work.","numbers":["50%","$567.50 on the worked example"],"said_by":"Carmen Diaz (office manager)","quote":"When it's approved we collect half their portion and book the prep.","confidence":"high"},{"id":"R12","rule":"A crown seat can't be booked sooner than the lab's turnaround after the case was sent (Bayshore Dental Lab 10 days, Precision Ceramics 14). The seat can't be checked in until the case is marked received. Warn when the due-back date is less than 2 days before the seat.","numbers":["10 days","14 days","2 days"],"said_by":"Dr. Marcus Bell (associate dentist)","quote":"If it's due back less than 2 days before the seat, flag it so Carmen calls the lab.","confidence":"high"},{"id":"R13","rule":"Front desk sees schedule, contacts, insurance and balances, not clinical notes. Hygienists see clinical info and the schedule, not balances, fees or production. Only the owner sees production by provider.","numbers":[],"said_by":"Dr. Priya Raman (owner)","quote":"And production by provider is mine only. Not Marcus, not Carmen.","confidence":"high"},{"id":"R14","rule":"Medical alerts (premed, allergies, blood thinners) show on every appointment for clinical staff. For premed patients, the hygienist or dentist confirms premed was taken before seating.","numbers":[],"said_by":"Tasha Greene (hygienist)","quote":"I confirm they took it before they sit down.","confidence":"high"},{"id":"R15","rule":"Each morning the front desk sees tomorrow's unconfirmed appointments. Text confirmations 2 days before are wanted but not built now (no texting vendor yet).","numbers":["1 day","2 days"],"said_by":"Carmen Diaz (office manager)","quote":"every morning she calls everyone for tomorrow who hasn't confirmed.","confidence":"medium"},{"id":"R16","rule":"Two no-shows in 12 months flags the patient; the front desk sees a warning when booking them (last slot of the day, confirm by phone).","numbers":["2 no-shows","12 months"],"said_by":"Carmen Diaz (office manager)","quote":"Two no-shows in a year and Jordan should know before she books them: last slot of the day, confirm by phone.","confidence":"high"},{"id":"R17","rule":"Treatment plans are presented with a printed estimate (fee, insurance estimate and patient portion per line) that the patient signs to accept.","numbers":[],"said_by":"Carmen Diaz (office manager)","quote":"Doctor presents the plan, I print an estimate, patient signs it.","confidence":"high"},{"id":"R18","rule":"Accepted but unscheduled treatment, in dollars, is front and center for the owner.","numbers":["owner's guess: $80k+"],"said_by":"Dr. Priya Raman (owner)","quote":"Money we already sold and never delivered.","confidence":"high"}],"documents":[{"name":"Treatment estimate","when":"Treatment plan presented","to":"Patient (printed, signed in the office)","contains":["patient and plan","each line: code, tooth, fee, insurance estimate, patient portion","totals","remaining annual max used","50% deposit due before prep (major work)","preauth status","signature and date","optional: proceed-without-preauth waiver (patient accepts the full estimate as self-pay risk)"]},{"name":"Preauth summary","when":"Preauth submitted on the carrier portal","to":"Office manager's file (and carrier, attached on the portal)","contains":["patient, date of birth, carrier, member ID","planned procedures with codes, teeth and fees","treating dentist","submitted date","follow-up date (submitted + 14 days)"]},{"name":"Recall letter","when":"3 logged recall attempts with no booking","to":"Patient (mailed)","contains":["patient name and address","due date of the cleaning or perio maintenance","practice phone","date sent"]}],"dashboards":[{"for":"Owner","wants":["accepted but unscheduled treatment in $, at the top","production by provider","preauths waiting, and past 14 days","overdue recall count","today's schedule by op"]},{"for":"Office manager","wants":["preauths past 14 days with no answer","lab cases due back this week, late ones flagged","deposits owed before upcoming preps","accepted but unscheduled treatment to call about"]},{"for":"Front desk","wants":["today's schedule by op","tomorrow's unconfirmed appointments","recall list (due within 30 days or overdue, nothing booked) with attempt counts","no-show flags on upcoming appointments"]},{"for":"Hygienist","wants":["own schedule with medical alerts","premed patients today","own patients' recall status"]},{"for":"Dentist","wants":["own schedule with medical alerts","today's seats and whether the lab case is received"]}],"integrations":[{"system":"Old practice software (2011 desktop install)","direction":"in","notes":"CSV export only. One-time import of patients, insurance plans, fee schedule and future appointments; no live sync."},{"system":"Lab binder and whiteboard","direction":"in","notes":"One-time hand-entered import of open lab cases."},{"system":"Preauth Excel","direction":"in","notes":"One-time import of open preauths."},{"system":"Insurance carrier portals","direction":"both","notes":"Manual. Staff check eligibility and submit preauths on each portal and log the result here. No connection built."},{"system":"Texting vendor","direction":"out","notes":"Not chosen. For confirmation texts 2 days before. Open question; not built now."}],"pains":[{"pain":"Accepted treatment never gets scheduled and nobody can see how much","cost":"Owner guesses $80k+"},{"pain":"Op 2 double-booked in October 2026 (crown seat + emergency)","cost":"Patient waited 50 minutes and left; a 1-star review still on top"},{"pain":"Crown denied after it was seated (Keystone, August 2026)","cost":"$1,240"},{"pain":"Crown seats booked before the crown came back from the lab","cost":"Twice this fall; patients took off work for nothing"},{"pain":"Preauth follow-up lives in Excel and memory","cost":"Preauths sit unanswered past 14 days"},{"pain":"Recall calls tracked on sticky notes","cost":"Nobody knows how many attempts were made; perio patients slip"},{"pain":"Front desk quotes insurance without the remaining max","cost":"Worked example: told $767.50 when insurance pays $400"},{"pain":"Six places for one office: old software, binder, whiteboard, Excel, sticky notes, portals","cost":"Retyping and things lost between them"}],"open_questions":["Does Atlas Dental Premier run one employer group on a plan year instead of the calendar year? If so, which reset date applies to its annual max and cleaning count (R7, R8)? Carmen to check.","Which texting vendor sends confirmation texts 2 days before (R15)? Not chosen; not built now.","Is Op 5 staffed every day, or only Tuesday and Thursday as before? Built as always open for now (R3).","Online booking for patients: wanted later, not now. Which appointment types would be bookable?"]},"tickets":[{"id":"T1","epic":"Schedule","title":"Op schedule with overlap checks","why":"Op 2 was double-booked in October 2026; the patient waited 50 minutes and left a 1-star review.","acceptance":["Given a crown seat in Op 2 on Tue Dec 15 at 10:00–10:30, when the front desk books an emergency in Op 2 at 10:15, then the booking is refused and names the conflicting appointment (R1).","Given a crown prep in Op 1 at 8:00–9:30, when a crown seat is booked in Op 1 at 9:30, then it is accepted: back to back is not an overlap (R1).","Given two people booking the same op and time at once, when both save, then only the first is saved and the second sees the conflict (R1)."],"rules":["R1"],"size":"M"},{"id":"T2","epic":"Schedule","title":"Provider double-booking check","why":"A dentist can't do two procedures at once.","acceptance":["Given Dr. Bell in a filling in Op 1 at 13:00–14:00, when he is booked for a crown prep in Op 2 at 13:30, then the booking is refused (R2).","Given Dr. Bell's filling ends at 14:00, when he is booked in Op 2 at 14:00, then it is accepted (R2)."],"rules":["R2"],"size":"S"},{"id":"T3","epic":"Schedule","title":"Appointment types, standard lengths and op kinds","why":"Every booking should land in the right chair for the right time without anyone remembering the rules.","acceptance":["Given a new appointment, when the type is chosen, then the length defaults to: cleaning 60, perio maintenance 60, new patient 90, filling 60, crown prep 90, crown seat 30, emergency 30 minutes (R4).","Given a crown prep, when it is booked in Op 3, 4 or 5, then it is refused: restorative work goes in Op 1–2 (R3).","Given a cleaning, when it is booked in Op 1 or 2, then it is refused: hygiene goes in Op 3–5 (R3).","Given a new patient exam or emergency, when it is booked in any of Op 1–5, then it is accepted, and Op 5 is bookable every weekday (R3)."],"rules":["R3","R4"],"size":"M"},{"id":"T4","epic":"Schedule","title":"Third-cleaning warning and no-show flag","why":"Patients get surprise bills for a 3rd cleaning; repeat no-shows waste prime slots.","acceptance":["Given a patient with 2 cleanings completed or booked in 2026, when a 3rd 2026 cleaning is booked, then a warning says the patient pays the cleaning fee, and the booking can still be saved (R7).","Given a patient's 3rd cleaning falls in January 2027, when it is booked, then no warning shows (R7).","Given a patient with 2 no-shows in the last 12 months, when the front desk books them, then a warning suggests the last slot of the day and a phone confirmation (R16).","Given a patient whose 2nd no-show was 13 months ago, when they are booked, then no warning shows (R16)."],"rules":["R7","R16"],"size":"S"},{"id":"T5","epic":"Schedule","title":"Morning unconfirmed list","why":"Jordan calls tomorrow's unconfirmed patients each morning from memory today.","acceptance":["Given Monday Dec 14, when the front desk opens the confirmations list, then it shows every appointment on Tue Dec 15 not yet marked confirmed, with phone numbers (R15).","Given an appointment marked confirmed, when the list is reloaded, then it is gone (R15).","Given text confirmations, when this ticket ships, then no texts are sent: the texting vendor is an open question (R15)."],"rules":["R15"],"size":"S"},{"id":"T6","epic":"Schedule","title":"Medical alerts and premed confirmation","why":"Premed, allergies and blood thinners must be seen before anyone is treated.","acceptance":["Given a patient with a premed alert, when a hygienist or dentist opens any of their appointments, then premed, allergies and blood thinners show at the top (R14).","Given a premed patient checked in, when the clinician tries to mark them seated without confirming premed taken, then it is refused; confirming records who and when (R14).","Given the front desk role, when it views the appointment, then it sees the alert flags but no clinical notes (R13, R14)."],"rules":["R14","R13"],"size":"M"},{"id":"T7","epic":"Recall","title":"Recall due dates and recall list","why":"Perio patients slip, and the list lives on sticky notes.","acceptance":["Given a regular patient whose last cleaning was Jun 20, 2026, when recall is computed, then it is due Dec 20, 2026 (R5).","Given a perio patient whose last perio maintenance was Oct 1, 2026, when recall is computed, then it is due Jan 1, 2027 (R5).","Given today is Dec 14, 2026, when the front desk opens the recall list, then it shows patients due by Jan 13, 2027 or overdue, and hides anyone with a hygiene appointment booked (R6)."],"rules":["R5","R6"],"size":"M"},{"id":"T8","epic":"Recall","title":"Logged recall attempts and letter after 3","why":"Nobody knows if it's the first call or the fourth.","acceptance":["Given a patient on the recall list, when the front desk logs a call, then the date, who called and the outcome are saved and the attempt count goes up (R6).","Given a 3rd logged attempt with no booking, when it is saved, then the patient leaves the call list and a recall letter is generated with their due date (R6).","Given a patient books after 2 attempts, when the appointment is saved, then they leave the list and no letter is sent (R6)."],"rules":["R6"],"size":"S"},{"id":"T9","epic":"Treatment & insurance","title":"Treatment plan with insurance estimate","why":"The front desk forgets the remaining max and misquotes patients.","acceptance":["Given a Sunbelt Dental PPO patient (preventive 100%, basic 80%, major 50%, $1,500 max, $1,100 used), when a plan with D2740 $1,250 and D2950 $285 is built, then it shows fee $1,535.00, insurance $400.00 (not $767.50) and patient portion $1,135.00 (R8).","Given the same patient on Jan 4, 2027 on a calendar-year plan, when the estimate is rebuilt, then the remaining max is $1,500 again (R8).","Given a self-pay patient, when a plan is built, then insurance is $0 and the patient portion is the full fee (R8)."],"rules":["R8"],"size":"M"},{"id":"T10","epic":"Treatment & insurance","title":"Printed estimate signed by the patient","why":"Plans are accepted on paper today and lost in the chart.","acceptance":["Given a presented plan, when Carmen prints it, then each line shows code, tooth, fee, insurance estimate and patient portion, with totals and a signature line (R17).","Given the patient signs, when the signature is recorded, then the plan moves to Accepted with the date (R17).","Given an accepted plan with no appointment booked, when the owner dashboard loads, then its patient portion plus insurance estimate counts in unscheduled $ (R18)."],"rules":["R17","R18"],"size":"M"},{"id":"T11","epic":"Treatment & insurance","title":"Preauth gate and waiver","why":"A $1,240 crown was denied in August 2026 after it was seated.","acceptance":["Given an insured patient's accepted plan with a crown (any carrier, Keystone included), when someone books the crown prep without an approved preauth, then booking is refused (R9).","Given an insured patient's plan of three fillings totalling $1,050, when it is scheduled, then a preauth is required (R9).","Given the patient signs the proceed-without-preauth waiver, when it is recorded, then scheduling is allowed and the estimate notes the full patient risk (R9).","Given a self-pay patient's crown, when it is scheduled, then no preauth is required (R9)."],"rules":["R9"],"size":"M"},{"id":"T12","epic":"Treatment & insurance","title":"Preauth tracking and 14-day follow-up","why":"Follow-up lives in Excel and Carmen's memory.","acceptance":["Given a preauth submitted Dec 1, 2026 with no answer, when Dec 15 arrives, then Carmen gets a task to call the carrier (R10).","Given a preauth approved Dec 1, 2026, when a prep is booked for Jun 1, 2027 (182 days later), then it is refused as expired and asks for a new preauth (R10).","Given a preauth approved Dec 1, 2026, when a prep is booked for May 30, 2027 (180 days), then it is accepted (R10)."],"rules":["R10"],"size":"M"},{"id":"T13","epic":"Treatment & insurance","title":"50% down before major work","why":"Preps get started without the patient's share collected.","acceptance":["Given the Sunbelt crown plan with patient portion $1,135.00, when the prep is booked, then a deposit of $567.50 is shown as due (R11).","Given that deposit is not recorded, when the prep is checked in, then check-in is refused (R11).","Given a plan with only fillings, when it is scheduled, then no deposit is required (R11)."],"rules":["R11"],"size":"S"},{"id":"T14","epic":"Lab cases","title":"Lab case tracking and seat rules","why":"Seats were booked before the crown came back, twice this fall.","acceptance":["Given a case sent to Precision Ceramics on Mon Dec 14, 2026, when the seat is booked for Dec 24, then it is refused: earliest is Dec 28 (14 days) (R12).","Given a case sent to Bayshore Dental Lab on Dec 14, when the seat is booked for Dec 24, then it is accepted (10 days) (R12).","Given the Precision case due back Dec 28, when the seat is booked for Dec 28, then a warning shows; for Dec 30 it does not (R12).","Given a seat appointment whose case is not marked received, when the front desk checks the patient in, then check-in is refused (R12)."],"rules":["R12"],"size":"M"},{"id":"T15","epic":"Roles & privacy","title":"Five roles with field-level visibility","why":"Production is the owner's only; hygienists don't need balances; the front desk doesn't need clinical notes.","acceptance":["Given the front desk role, when it opens a patient, then it sees contacts, insurance and balance but not clinical notes (R13).","Given a hygienist, when they open a patient or the schedule, then fees, balances and production are hidden (R13).","Given the dentist or office manager role, when they open any report, then production by provider is not available; the owner sees it (R13)."],"rules":["R13"],"size":"M"},{"id":"T16","epic":"Data import","title":"Import from the old practice software, binder and Excel","why":"Nothing should be retyped by hand.","acceptance":["Given the old practice software's CSV exports, when they are imported, then patients, insurance plans (with used-this-year), the fee schedule (D2740 $1,250, D2950 $285) and future appointments load, with a report of rows skipped and why.","Given the imported appointments, when any two overlap in an op or for a provider, then they are listed for Carmen to fix, not silently dropped (R1, R2).","Given each patient's last hygiene visit and perio flag, when import finishes, then recall due dates are computed (R5).","Given open lab cases from the binder and open preauths from Excel, when they are entered on the import screen, then they appear with due-back and 14-day follow-up dates (R10, R12)."],"rules":["R1","R2","R5","R10","R12"],"size":"L"},{"id":"T17","epic":"Dashboards","title":"Owner Monday screen","why":"She guesses $80k+ is sold and never delivered but can't see it.","acceptance":["Given accepted plans with no appointment booked, when the owner opens the dashboard, then their total in $ is the first number on the screen, with a list by patient (R18).","Given completed appointments this month, when the dashboard loads, then production by provider shows for the owner only (R13).","Given open preauths and recall, when the dashboard loads, then it shows preauths waiting (past 14 days highlighted) and the overdue recall count (R10, R5)."],"rules":["R18","R13","R10","R5"],"size":"M"},{"id":"T18","epic":"Dashboards","title":"Office manager and front desk screens","why":"Each person should start the day on what they own.","acceptance":["Given Carmen logs in, when her screen loads, then it shows preauths past 14 days, lab cases due back this week, and deposits owed for preps in the next 14 days (R10, R12, R11).","Given Jordan logs in, when her screen loads, then it shows today's schedule by op, tomorrow's unconfirmed list and the recall list with attempt counts (R15, R6)."],"rules":["R10","R11","R12","R15","R6"],"size":"S"}],"files":[{"name":"appointments.csv","rows":173,"cols":8},{"name":"lab_log.csv","rows":10,"cols":7},{"name":"patients.csv","rows":59,"cols":12},{"name":"preauth_tracker.csv","rows":16,"cols":8},{"name":"treatment_lines.csv","rows":78,"cols":4},{"name":"treatment_plans.csv","rows":32,"cols":5}],"room":["Dr. Raman · owner","Tasha · hygienist","Carmen · office manager","Dr. Bell · dentist"]}</script>
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const str=v=>v==null?'':typeof v==='string'?v:typeof v==='object'?JSON.stringify(v):String(v);
+const arr=v=>Array.isArray(v)?v:(v==null||v===''?[]:[v]);
+const clamp=(a,x,b)=>Math.max(a,Math.min(b,x));
+const M=JSON.parse($('#marea').textContent);
+const main=$('#main');
+const IC={
+ back:'<path d="M15 5l-7 7 7 7"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+ send:'<path d="M12 19V5M5 12l7-7 7 7"/>',pause:'<path d="M9 5v14M15 5v14"/>',play:'<path d="M7 5l12 7-12 7z" fill="currentColor"/>',
+ next:'<path d="M6 5l8 7-8 7M18 5v14"/>',copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',
+ check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+ x:'<path d="M6 6l12 12M18 6L6 18"/>',plus:'<path d="M12 5v14M5 12h14"/>',chev:'<path d="M9 5l7 7-7 7"/>',stop:'<rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor"/>',
+ file:'<path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4M9 13h6M9 17h6"/>'};
+const ic=(n,s)=>`<svg class="ico" viewBox="0 0 24 24"${s?` style="width:${s}px;height:${s}px"`:''}>${IC[n]}</svg>`;
+
+const SCHEMA=`{
+  "business": { "name": "", "type": "", "locations": [""], "size": "", "summary": "one paragraph" },
+  "people": [ { "role": "", "count": 0, "does": "", "can_see": [""], "cannot_see": [""], "can_approve": [""] } ],
+  "things": [ { "name": "", "plural": "", "description": "", "fields": [""], "today_lives_in": "spreadsheet / paper / app name" } ],
+  "workflows": [ { "name": "", "for": "thing name", "steps": [""], "exceptions": [""] } ],
+  "rules": [ { "id": "R1", "rule": "plain sentence", "numbers": [""], "said_by": "", "quote": "", "confidence": "high|medium|low" } ],
+  "documents": [ { "name": "", "when": "", "to": "", "contains": [""] } ],
+  "dashboards": [ { "for": "role", "wants": [""] } ],
+  "integrations": [ { "system": "", "direction": "in|out|both", "notes": "" } ],
+  "pains": [ { "pain": "", "cost": "" } ],
+  "open_questions": [ "" ]
+}`;
+const TSCHEMA=`{ "id": "T1", "epic": "", "title": "", "why": "", "acceptance": ["Given … when … then …"], "rules": ["R1"], "size": "S|M|L" }`;
+const AREAS=[
+ {k:'people',kind:'role',l:'People',c:'g',t:3},{k:'things',kind:'thing',l:'Things',c:'a',t:3},
+ {k:'workflows',kind:'workflow',l:'Workflows',c:'b',t:2},{k:'rules',kind:'rule',l:'Rules',c:'r',t:8},
+ {k:'documents',kind:'document',l:'Documents',c:'k',t:1},{k:'dashboards',kind:'dashboard',l:'Dashboards',c:'b',t:1},
+ {k:'integrations',kind:'integration',l:'Integrations',c:'a',t:1},{k:'pains',kind:'pain',l:'Pains',c:'k',t:2}];
+const KL={role:'Person',thing:'Thing',workflow:'Workflow',rule:'Rule',document:'Document',dashboard:'Dashboard',integration:'Integration',pain:'Pain',fix:'Corrected'};
+const STL={interview:'Interviewing',spec:'Spec to review',approved:'Approved',tickets:'Tickets ready'};
+const PRESETS=['Restaurant','Salon','Clinic','Gym','Retail shop','Trades','Agency'];
+const ECOL=['var(--red)','var(--blue)','var(--amber)','var(--green)'];
+
+/* ---------- capabilities ---------- */
+const cap={};
+const use=n=>{try{return window.claude&&typeof window.claude.use==='function'?Promise.resolve(window.claude.use(n)).catch(()=>null):Promise.resolve(null)}catch(e){return Promise.resolve(null)}};
+let aiOff=false;
+const aiState=()=>aiOff?null:cap.sample;
+for(const n of ['sample','db','dictation']) use(n).then(v=>{cap[n]=v||null;capChanged(n)});
+
+/* ---------- state ---------- */
+let view='', cur=null, sampleI=null, listSt='wait', list=[];
+const FATAL=['not_granted','sampling_disabled','not_declared','capability_disabled','capability_removed','unavailable_here'];
+const ERR={rate_limited:'Claude is busy for you right now. Wait a minute, then try again.',session_expired:'Your Claude session expired. Sign in again, then try again.',invalid_json:"Claude's answer wasn't usable, even after a second try.",invalid_shape:"Claude's answer was missing parts of the spec, even after a second try.",refused:'Claude declined this one. Try rewording the last answer.',prompt_too_large:'This intake is too long to send in one go.',empty_completion:'Claude sent back nothing. Try again.'};
+const errText=e=>ERR[e&&e.code]||'Something went wrong talking to Claude. Try again.';
+const isFatal=e=>e&&FATAL.includes(e.code);
+
+function blankSpec(name,type){return{business:{name:name||'',type:type||'',locations:[],size:'',summary:''},people:[],things:[],workflows:[],rules:[],documents:[],dashboards:[],integrations:[],pains:[],open_questions:[]}}
+function normSpec(s,it){
+ s=s&&typeof s==='object'&&!Array.isArray(s)?s:{};
+ const ob=k=>arr(s[k]).filter(x=>x&&typeof x==='object'&&!Array.isArray(x));
+ const b=s.business&&typeof s.business==='object'?s.business:{};
+ const out={business:{name:str(b.name)||(it&&it.name)||'',type:str(b.type)||(it&&it.type)||'',locations:arr(b.locations).map(str).filter(Boolean),size:str(b.size),summary:str(b.summary)},
+  people:ob('people').map(p=>({role:str(p.role)||'Role',count:Number(p.count)||0,does:str(p.does),can_see:arr(p.can_see).map(str).filter(Boolean),cannot_see:arr(p.cannot_see).map(str).filter(Boolean),can_approve:arr(p.can_approve).map(str).filter(Boolean)})),
+  things:ob('things').map(t=>({name:str(t.name)||'Thing',plural:str(t.plural),description:str(t.description),fields:arr(t.fields).map(str).filter(Boolean),today_lives_in:str(t.today_lives_in)})),
+  workflows:ob('workflows').map(w=>({name:str(w.name)||'Workflow',for:str(w.for),steps:arr(w.steps).map(str).filter(Boolean),exceptions:arr(w.exceptions).map(str).filter(Boolean)})),
+  rules:[],documents:ob('documents').map(d=>({name:str(d.name)||'Document',when:str(d.when),to:str(d.to),contains:arr(d.contains).map(str).filter(Boolean)})),
+  dashboards:ob('dashboards').map(d=>({for:str(d.for)||'Everyone',wants:arr(d.wants).map(str).filter(Boolean)})),
+  integrations:ob('integrations').map(i=>({system:str(i.system)||'System',direction:['in','out','both'].includes(i.direction)?i.direction:'both',notes:str(i.notes)})),
+  pains:ob('pains').map(p=>({pain:str(p.pain),cost:str(p.cost)})).filter(p=>p.pain),
+  open_questions:arr(s.open_questions).map(str).filter(Boolean)};
+ const seen=new Set();let n=0;
+ for(const r of ob('rules')){n++;let id=str(r.id).trim()||'R'+n;while(seen.has(id))id=id+'b';seen.add(id);
+  const c=String(r.confidence||'').toLowerCase();
+  out.rules.push({id,rule:str(r.rule),numbers:arr(r.numbers).map(str).filter(Boolean),said_by:str(r.said_by),quote:str(r.quote),confidence:['high','medium','low'].includes(c)?c:'medium',...(r.owner_edited?{owner_edited:true}:{})});}
+ return out;
+}
+function normCaps(c){return arr(c).filter(x=>x&&typeof x==='object'&&KL[x.kind]).slice(0,6).map(x=>({kind:x.kind,label:str(x.label).slice(0,60),detail:str(x.detail).slice(0,120)}))}
+function normTickets(v){
+ const a=Array.isArray(v)?v:(v&&Array.isArray(v.tickets)?v.tickets:null);if(!a)return null;
+ const t=a.filter(x=>x&&typeof x==='object'&&x.title).map((x,i)=>({id:str(x.id)||'T'+(i+1),epic:str(x.epic)||'General',title:str(x.title),why:str(x.why),acceptance:arr(x.acceptance).map(str).filter(Boolean),rules:arr(x.rules).map(str).filter(Boolean),size:['S','M','L'].includes(String(x.size).toUpperCase())?String(x.size).toUpperCase():'M'}));
+ return t.length?t:null;
+}
+
+/* ---------- generic UI ---------- */
+function sheet(title,html,onMount){
+ closeSheet();{const o=$('.toast');o&&o.remove()}
+ const s=document.createElement('div');s.className='scrim';s.id='scrim';
+ s.innerHTML=`<div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="shd"><b>${esc(title)}</b><button class="ib" data-x aria-label="Close">${ic('x')}</button></div>${html}</div>`;
+ s.addEventListener('click',e=>{if(e.target===s||e.target.closest('[data-x]'))closeSheet()});
+ document.body.appendChild(s);onMount&&onMount($('.sheet',s));
+ const f=$('button,textarea',$('.sheet',s));f&&f.focus({preventScroll:true});
+}
+function closeSheet(){const s=$('#scrim');s&&s.remove()}
+addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
+let toastT;
+function toast(msg,undo){
+ const o=$('.toast');o&&o.remove();clearTimeout(toastT);
+ const t=document.createElement('div');t.className='toast';t.setAttribute('role','status');
+ t.innerHTML=`<span>${esc(msg)}</span>${undo?'<button>Undo</button>':''}`;
+ if(undo)$('button',t).onclick=()=>{undo();t.remove()};
+ document.body.appendChild(t);toastT=setTimeout(()=>t.remove(),undo?6000:2600);
+}
+function fmtDate(ms){if(!ms)return'';const d=new Date(ms),n=new Date();const same=d.toDateString()===n.toDateString();
+ return same?'Today '+d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):d.toLocaleDateString([],{month:'short',day:'numeric',year:d.getFullYear()===n.getFullYear()?undefined:'numeric'})}
+
+/* ---------- top bar ---------- */
+function setTop(t1,t2,back,stage){
+ $('#tt1').textContent=t1||'Studio Intake';$('#tt2').textContent=t2||'';
+ $('#back').hidden=!back;$('#logo').hidden=!!back;$('#back').onclick=back||null;
+ const st=$('#stages');st.hidden=!stage;
+ if(stage&&cur){const reach={interview:true,spec:canSpec(cur),tickets:!!(cur.tickets&&cur.tickets.length)};
+  const order=['interview','spec','tickets'];const ci=order.indexOf(stage);
+  for(const b of $$('button',st)){const s=b.dataset.st,i=order.indexOf(s);b.className=s===stage?'on':(i<ci?'done':'');b.disabled=!reach[s];b.setAttribute('aria-current',s===stage?'step':'false')}}
+ svShow();
+}
+$('#stages').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled||!cur)return;goStage(b.dataset.st)});
+function canSpec(it){return it.sample?true:(it.status&&it.status!=='interview')}
+function goStage(s){
+ if(cur.sample){nav(s==='interview'?'sample':s==='spec'?'sample-spec':'sample-tickets');return}
+ if(s==='interview')showInterview();else if(s==='spec')showSpec();else showTickets();
+}
+
+/* ---------- saving ---------- */
+let svState='',saving=false,saveT;
+function svShow(){
+ const el=$('#sv');if(!cur){el.hidden=true;return}
+ el.hidden=false;const sp=$('span',el);
+ let cls='',txt='';
+ if(cur.sample){txt='Sample';}
+ else if(cap.db===null){txt='Not saved';cls='bad'}
+ else if(cap.db===undefined){txt='Connecting';cls='busy'}
+ else txt=svState==='saving'?'Saving':svState==='err'?'Not saved':svState==='ok'?'Saved':'';
+ if(svState==='saving')cls='busy';if(svState==='err')cls='bad';if(svState==='ok'&&!cur.sample&&cap.db)cls='ok';
+ el.className='sv '+cls;sp.textContent=txt;el.hidden=!txt;
+}
+const dirtySet=new Set();
+function save(it=cur){if(!it||it.sample)return;it.updated=Date.now();dirtySet.add(it);clearTimeout(saveT);saveT=setTimeout(flush,700)}
+async function flush(){
+ if(saving||!dirtySet.size)return;
+ const db=cap.db;if(!db){svShow();return}
+ const it=dirtySet.values().next().value;dirtySet.delete(it);
+ saving=true;svState='saving';svShow();
+ const body=toDoc(it);
+ try{await db.doc('intakes/'+it.id).set(body);svState='ok'}
+ catch(e){
+  if(e&&e.code==='unavailable'){await new Promise(r=>setTimeout(r,800+Math.random()*1200));try{await db.doc('intakes/'+it.id).set(toDoc(it));svState='ok'}catch(e2){svState='err';toast("Couldn't save. Your work stays on screen; we'll retry on the next change.")}}
+  else{svState='err';toast(e&&e.code==='quota_exceeded'?'Storage is full. Delete an old intake, then try again.':"Couldn't save this intake.")}
+ }
+ saving=false;svShow();if(dirtySet.size)flush();
+}
+function toDoc(it){
+ const sp=it.spec||blankSpec();
+ return JSON.parse(JSON.stringify({id:it.id,name:it.name,type:it.type,room:it.room||'',website:it.website||'',files:it.files||[],transcript:it.transcript,spec:sp,tickets:it.tickets||null,confirmed:it.confirmed||{},status:it.status,created:it.created,updated:it.updated||Date.now(),approved_at:it.approved_at||null,
+  counts:{rules:sp.rules.length,workflows:sp.workflows.length,people:sp.people.length,open:sp.open_questions.length,tickets:(it.tickets||[]).length,turns:it.transcript.length}}));
+}
+function fromDoc(d){
+ const it={...d};it.transcript=arr(d.transcript).filter(t=>t&&t.text).map(t=>({role:t.role==='ai'?'ai':'client',who:str(t.who),text:str(t.text),captured:normCaps(t.captured)}));
+ it.spec=normSpec(d.spec,it);it.tickets=normTickets(d.tickets);it.confirmed=d.confirmed&&typeof d.confirmed==='object'?{...d.confirmed}:{};
+ it.files=arr(d.files).filter(f=>f&&f.name);it.status=STL[d.status]?d.status:'interview';return it;
+}
+
+/* ---------- router ---------- */
+function nav(h){if(location.hash.slice(1)===h)route();else location.hash=h}
+addEventListener('hashchange',route);
+function leave(){rpStop();abortAll();closeSheet();stopDict()}
+function route(){
+ leave();
+ const h=location.hash.slice(1);
+ if(h==='sample')return startSample('replay');
+ if(h==='sample-spec')return startSample('spec');
+ if(h==='sample-tickets')return startSample('tickets');
+ if(h==='new')return showNew();
+ if(/^i-[A-Za-z0-9-]+$/.test(h))return openIntake(h.slice(2));
+ showHome();
+}
+function capChanged(n){
+ if(n==='db'){if(view==='home')loadList();if(pendingOpen&&location.hash.slice(1)==='i-'+pendingOpen)openIntake(pendingOpen);svShow();if(cap.db&&dirtySet.size)flush();}
+ if(n==='sample'){if(view==='new')newBanner();if(view==='interview'&&cur&&!cur.sample)ivLive();}
+ if(n==='dictation'){bindDict();if(view==='interview')micShow()}
+}
+
+/* ---------- home ---------- */
+function showHome(){
+ view='home';cur=null;setTop('Studio Intake','Interview, spec, build tickets');
+ main.innerHTML=`<div class="home"><div class="wrap">
+ <div class="hh"><h1>Intakes</h1><p>Interview a business, turn it into a spec they approve, then into build tickets.</p></div>
+ <div class="acts">
+  <button class="act new" id="h-new"><span class="plus">${ic('plus',26)}</span><b>New intake</b><span class="d">Start an interview with a business</span></button>
+  <button class="act smp" id="h-smp"><span class="play">${ic('play',20)}</span><b>See a finished sample</b><span class="d">Marea, a two-location restaurant group. 2-minute replay.</span>
+   <div class="metro">
+    <div style="--c:var(--red)"><i></i><em>Interview</em><small>One question at a time</small></div>
+    <div style="--c:var(--blue)"><i></i><em>Spec</em><small>Plain English</small></div>
+    <div style="--c:var(--green)"><i></i><em>Approve</em><small>Owner confirms rules</small></div>
+    <div style="--c:var(--amber)"><i></i><em>Tickets</em><small>What we build</small></div>
+   </div></button>
+ </div>
+ <div class="sh"><h2>Saved intakes</h2><span id="h-n"></span></div>
+ <div id="h-list"></div>
+ </div></div>`;
+ $('#h-new').onclick=()=>nav('new');$('#h-smp').onclick=()=>nav('sample');
+ loadList();
+}
+let listTimer,listReq=0;
+async function loadList(){
+ if(view!=='home')return;
+ const el=$('#h-list');if(!el)return;
+ if(cap.db===undefined){el.innerHTML=skel();clearTimeout(listTimer);listTimer=setTimeout(()=>{if(view==='home'&&cap.db===undefined)el.innerHTML=skel()+'<p class="mut" style="margin-top:10px">Still connecting to saved intakes…</p>'},10000);return}
+ if(cap.db===null){el.innerHTML=`<div class="empty"><b>Saving is off in this view</b><p>Open Studio Intake in Claude to save interviews and see them here. The Marea sample works anywhere.</p></div>`;return}
+ const my=++listReq;el.innerHTML=skel();
+ let done=false;clearTimeout(listTimer);
+ listTimer=setTimeout(()=>{if(!done&&my===listReq&&view==='home'){el.innerHTML=`<div class="empty"><b>Can't reach saved intakes yet</b><p>The connection is slow. Your intakes are safe.</p><button class="btn sm ghost" id="h-retry">Try again</button></div>`;$('#h-retry').onclick=loadList}},10000);
+ try{
+  const snap=await cap.db.collection('intakes').orderBy('updated','desc').limit(100).get();
+  done=true;clearTimeout(listTimer);if(my!==listReq||view!=='home')return;
+  list=snap.docs.filter(d=>d.exists).map(d=>({...d.data(),id:d.id}));renderList();
+ }catch(e){done=true;clearTimeout(listTimer);if(my!==listReq||view!=='home')return;
+  el.innerHTML=`<div class="empty"><b>Couldn't load saved intakes</b><p>Something went wrong reading them. Nothing was lost.</p><button class="btn sm ghost" id="h-retry">Try again</button></div>`;$('#h-retry').onclick=loadList}
+}
+const skel=()=>'<div class="list"><div class="skel"></div><div class="skel"></div></div>';
+function renderList(){
+ const el=$('#h-list');if(!el)return;$('#h-n').textContent=list.length?list.length+(list.length===1?' intake':' intakes'):'';
+ if(!list.length){el.innerHTML=`<div class="empty"><b>No intakes yet</b><p>Start one with a business owner in the room, or send them this page. Watch the sample first to see where it ends up.</p><button class="btn sm red" id="h-new2">${ic('plus',18)} New intake</button></div>`;$('#h-new2').onclick=()=>nav('new');return}
+ el.innerHTML='<div class="list">'+list.map(d=>{const c=d.counts||{};const st=STL[d.status]?d.status:'interview';
+  const bits=[str(d.type),c.rules?c.rules+' rules':'',c.tickets?c.tickets+' tickets':'',fmtDate(d.updated)].filter(Boolean).join(' · ');
+  return `<div class="row"><button class="open" data-id="${esc(d.id)}"><span class="pill p-${st==='interview'?'interview':st}">${esc(STL[st])}</span><b>${esc(d.name||'Untitled')}</b><span class="meta">${esc(bits)}</span></button><button class="del" data-del="${esc(d.id)}" aria-label="Delete ${esc(d.name||'intake')}">${ic('trash',20)}</button></div>`}).join('')+'</div>';
+ el.onclick=e=>{const o=e.target.closest('[data-id]'),d=e.target.closest('[data-del]');
+  if(o)nav('i-'+o.dataset.id);
+  if(d){const it=list.find(x=>x.id===d.dataset.del);sheet('Delete this intake?',`<p class="q">${esc(it&&it.name||'This intake')}, its transcript, spec and tickets will be gone for everyone.</p><div class="acts2"><button class="btn red" id="dl-y">Delete</button><button class="btn ghost" data-x>Keep it</button></div>`,s=>{$('#dl-y',s).onclick=async()=>{closeSheet();try{await cap.db.doc('intakes/'+d.dataset.del).delete();list=list.filter(x=>x.id!==d.dataset.del);renderList();toast('Intake deleted')}catch(e){toast("Couldn't delete it. Try again.")}}})}
+ };
+}
+
+/* ---------- new intake ---------- */
+let draft={name:'',type:'',room:'',website:'',files:[]};
+function showNew(){
+ view='new';cur=null;setTop('New intake','Set up the interview',()=>nav(''));
+ main.innerHTML=`<form class="wrap form" id="nf" novalidate>
+ <h1>Who are we talking to?</h1>
+ <div id="nf-ai"></div>
+ <div class="fld"><label for="f-name">Business name</label><input class="in" id="f-name" autocomplete="organization" placeholder="Marea" value="${esc(draft.name)}"><span class="err" id="f-name-e" hidden>Add the business name to start.</span></div>
+ <div class="fld"><label for="f-type">What kind of business</label><input class="in" id="f-type" placeholder="Restaurant group with catering" value="${esc(draft.type)}"><div class="presets" id="f-pre">${PRESETS.map(p=>`<button type="button" class="${draft.type===p?'on':''}">${p}</button>`).join('')}</div></div>
+ <div class="fld"><label for="f-room">Who's answering</label><input class="in" id="f-room" placeholder="Elena, owner; Yami, catering" value="${esc(draft.room)}"><small>Names and roles, separated by semicolons. You pick who is speaking as you go.</small></div>
+ <div class="fld"><label for="f-web">Their website text <span class="mut">(optional)</span></label><textarea class="in" id="f-web" placeholder="Paste the About, Menu or Services pages. The interviewer checks answers against it.">${esc(draft.website)}</textarea><small id="f-web-n"></small></div>
+ <div class="fld"><span class="lb">Their spreadsheets <span class="mut">(optional)</span></span>
+  <label class="drop" id="f-drop" for="f-csv">${ic('file',28)}<span><b>Add CSV files</b><br><span class="mut">Read on this device, summarised for the interviewer</span></span><input type="file" id="f-csv" accept=".csv,.tsv,text/csv,text/tab-separated-values" multiple></label>
+  <div class="fcards" id="f-files"></div></div>
+ <button class="btn red wide" id="f-go" type="submit" style="min-height:56px;font-size:18px">Start interview</button>
+ </form>`;
+ const f=$('#nf');
+ const sync=()=>{draft.name=$('#f-name').value;draft.type=$('#f-type').value;draft.room=$('#f-room').value;draft.website=$('#f-web').value;$('#f-web-n').textContent=draft.website?Math.round(draft.website.length/100)/10+'k characters':'';};
+ f.addEventListener('input',()=>{sync();$$('#f-pre button').forEach(b=>b.classList.toggle('on',b.textContent===draft.type))});sync();
+ $('#f-pre').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('#f-type').value=b.textContent;sync();$$('#f-pre button').forEach(x=>x.classList.toggle('on',x===b))};
+ $('#f-csv').onchange=e=>{addFiles(e.target.files);e.target.value=''};
+ const dr=$('#f-drop');dr.ondragover=e=>{e.preventDefault();dr.classList.add('over')};dr.ondragleave=()=>dr.classList.remove('over');
+ dr.ondrop=e=>{e.preventDefault();dr.classList.remove('over');addFiles(e.dataTransfer.files)};
+ renderFiles();newBanner();
+ f.onsubmit=e=>{e.preventDefault();sync();if(!draft.name.trim()){$('#f-name-e').hidden=false;$('#f-name').focus();return}createIntake()};
+}
+function newBanner(){
+ const el=$('#nf-ai');if(!el)return;const go=$('#f-go');
+ if(cap.sample===null){el.innerHTML=`<div class="note"><span>${ic('x',22)}</span><div><b>AI interviewer unavailable here</b><p>Open this page in Claude to run a live interview. You can still watch the sample.</p></div></div>`;go.disabled=true;go.textContent='Open in Claude to interview'}
+ else{el.innerHTML='';go.disabled=false;go.textContent='Start interview'}
+}
+function addFiles(fl){
+ for(const file of [...fl]){
+  if(file.size>5e6){toast(file.name+' is over 5 MB, skipped');continue}
+  const r=new FileReader();r.onload=()=>{try{const s=summarise(file.name,String(r.result));draft.files.push(s);renderFiles()}catch(e){toast("Couldn't read "+file.name)}};r.onerror=()=>toast("Couldn't read "+file.name);r.readAsText(file);
+ }
+}
+function renderFiles(){
+ const el=$('#f-files');if(!el)return;
+ el.innerHTML=draft.files.map((f,i)=>`<div class="fcard"><div><b>${esc(f.name)}</b><span>${f.rows} rows · ${f.cols.length} columns</span><div class="cols">${f.cols.slice(0,8).map(c=>`<em>${esc(c)}</em>`).join('')}${f.cols.length>8?`<em>+${f.cols.length-8} more</em>`:''}</div></div><button type="button" class="ib" data-rm="${i}" aria-label="Remove ${esc(f.name)}">${ic('x',20)}</button></div>`).join('');
+ el.onclick=e=>{const b=e.target.closest('[data-rm]');if(b){draft.files.splice(+b.dataset.rm,1);renderFiles()}};
+}
+function parseCSV(t){
+ const d=(t.split('\n')[0].match(/\t/g)||[]).length>(t.split('\n')[0].match(/,/g)||[]).length?'\t':',';
+ const rows=[];let row=[],f='',q=false;
+ for(let i=0;i<t.length;i++){const c=t[i];
+  if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+  else if(c==='"')q=true;else if(c===d){row.push(f);f=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(f);f='';if(row.some(x=>x.trim()))rows.push(row);row=[]}else f+=c}
+ row.push(f);if(row.some(x=>x.trim()))rows.push(row);return rows;
+}
+function summarise(name,text){
+ const rows=parseCSV(text.replace(/^﻿/,''));if(!rows.length)throw 0;
+ const head=rows[0].map((h,i)=>h.trim()||'Column '+(i+1)),body=rows.slice(1);
+ const lines=[`${body.length} rows. Columns:`];
+ head.forEach((h,i)=>{const v=body.map(r=>(r[i]||'').trim()).filter(Boolean);
+  const nums=v.map(x=>parseFloat(x.replace(/[$,%\s]/g,''))).filter(n=>!isNaN(n));
+  let d=`- ${h}: `;
+  if(!v.length)d+='empty';
+  else if(nums.length>=v.length*.8)d+=`numbers ${Math.min(...nums)} to ${Math.max(...nums)}${v.length<body.length?`, ${body.length-v.length} blank`:''}`;
+  else{const cnt={};v.forEach(x=>cnt[x]=(cnt[x]||0)+1);const u=Object.keys(cnt);
+   d+=u.length<=12?'values '+u.sort((a,b)=>cnt[b]-cnt[a]).map(x=>`"${x.slice(0,40)}" (${cnt[x]})`).join(', '):`${u.length} different values, e.g. ${u.slice(0,3).map(x=>'"'+x.slice(0,40)+'"').join(', ')}`;
+   if(v.length<body.length)d+=`, ${body.length-v.length} blank`}
+  lines.push(d)});
+ lines.push('First rows:');body.slice(0,3).forEach(r=>lines.push('  '+r.map(x=>x.trim()).join(' | ').slice(0,300)));
+ return{name,rows:body.length,cols:head,summary:lines.join('\n').slice(0,3500)};
+}
+function createIntake(){
+ const now=Date.now();
+ cur={id:now.toString(36)+Math.random().toString(36).slice(2,7),name:draft.name.trim(),type:draft.type.trim(),room:draft.room.trim(),website:draft.website.trim().slice(0,12000),files:draft.files.slice(),transcript:[],spec:null,tickets:null,confirmed:{},status:'interview',created:now,updated:now};
+ cur.spec=blankSpec(cur.name,cur.type);
+ draft={name:'',type:'',room:'',website:'',files:[]};
+ cached[cur.id]=cur;save(cur);nav('i-'+cur.id);
+}
+
+/* ---------- open saved ---------- */
+const cached={};let pendingOpen=null;
+async function openIntake(id){
+ if(cached[id]){cur=cached[id];pendingOpen=null;return showStage(cur)}
+ view='opening';cur=null;setTop('Opening intake','',()=>nav(''));
+ if(cap.db===undefined){pendingOpen=id;main.innerHTML='<div class="load"><b>Opening the intake…</b><p>Connecting to saved intakes.</p></div>';return}
+ pendingOpen=null;
+ if(cap.db===null){main.innerHTML=`<div class="off"><span class="sig"></span><b>Can't open saved intakes here</b><p>Open Studio Intake in Claude to see saved interviews.</p><div class="row2"><button class="btn" id="o-h">Back to intakes</button></div></div>`;$('#o-h').onclick=()=>nav('');return}
+ main.innerHTML='<div class="load"><b>Opening the intake…</b></div>';
+ try{const s=await cap.db.doc('intakes/'+id).get();if(location.hash.slice(1)!=='i-'+id)return;
+  if(!s.exists)throw{code:'missing'};cur=fromDoc({...s.data(),id});cached[id]=cur;showStage(cur);
+ }catch(e){main.innerHTML=`<div class="off"><span class="sig"></span><b>${e&&e.code==='missing'?'This intake is gone':"Couldn't open this intake"}</b><p>${e&&e.code==='missing'?'It may have been deleted.':'Something went wrong reading it.'}</p><div class="row2"><button class="btn" id="o-h">Back to intakes</button>${e&&e.code==='missing'?'':'<button class="btn ghost" id="o-r">Try again</button>'}</div></div>`;$('#o-h').onclick=()=>nav('');const r=$('#o-r');if(r)r.onclick=()=>openIntake(id)}
+}
+function showStage(it){if(it.status==='tickets'&&it.tickets)showTickets();else if(it.status!=='interview')showSpec();else showInterview()}
+
+/* ---------- sample ---------- */
+function makeSample(){
+ const sp=normSpec(M.spec);
+ return{id:'sample',sample:true,name:sp.business.name||'Marea',type:sp.business.type,room:M.room.join('; '),files:M.files,transcript:[],spec:sp,tickets:null,confirmed:{},status:'spec',created:0};
+}
+function startSample(stage){
+ if(stage==='replay'||!sampleI)sampleI=makeSample();
+ cur=sampleI;
+ if(stage!=='replay'&&cur.transcript.length<M.replay.length)cur.transcript=M.replay.map(t=>({role:t.role==='ai'?'ai':'client',who:t.who,text:t.text,captured:normCaps(t.captured)}));
+ if(stage==='replay')showInterview();else if(stage==='spec')showSpec();
+ else{if(!cur.tickets){cur.tickets=normTickets(M.tickets);if(cur.status!=='tickets')cur.status='tickets'}showTickets()}
+}
+
+/* ---------- coverage ---------- */
+function counts(it){
+ const c={};AREAS.forEach(a=>c[a.k]=0);
+ if(it.sample||!it.spec||!it.spec.rules){for(const t of it.transcript)for(const x of t.captured||[]){const a=AREAS.find(a=>a.kind===(x.kind==='fix'?'rule':x.kind));if(a&&x.kind!=='fix')c[a.k]++}}
+ else AREAS.forEach(a=>c[a.k]=arr(it.spec[a.k]).length);
+ return c;
+}
+function allCaps(it){const o=[];it.transcript.forEach(t=>(t.captured||[]).forEach(x=>o.push(x)));return o}
+function covHTML(it,full){
+ const c=counts(it),miss=AREAS.filter(a=>c[a.k]<a.t),caps=allCaps(it);
+ if(!full){
+  const latest=caps.slice(-4).reverse();
+  return `<div class="trow"><span>${miss.length?'Missing: '+miss.map(a=>a.l).join(', '):'Every area covered'}</span><em>${caps.length} captured ${ic('chev',16)}</em></div>
+  <div class="seg" aria-hidden="true">${AREAS.map(a=>`<i><b class="c-${a.c}" style="width:${Math.min(100,c[a.k]/a.t*100)}%"></b></i>`).join('')}</div>
+  <div class="latest">${latest.length?latest.map((x,i)=>chip(x,i===0)).join(''):'<span class="none">Captured roles, rules and workflows appear here as they answer.</span>'}</div>`}
+ return `<div class="cp"><h2>Captured <span>${caps.length} items</span></h2>
+ <div class="meters">${AREAS.map(a=>{const p=Math.min(100,c[a.k]/a.t*100);return `<div class="meter${c[a.k]<a.t?' miss':''}"><div><b>${a.l}</b><span>${c[a.k]}${c[a.k]<a.t?' of '+a.t:''}</span></div><i><b class="c-${a.c}" style="width:${p}%"></b></i></div>`}).join('')}</div>
+ <div class="tiles">${caps.slice().reverse().map((x,i)=>`<div class="tile k-${x.kind}"${i?' style="animation:none"':''}><small>${KL[x.kind]}</small><b>${esc(x.label)}</b>${x.detail?`<span>${esc(x.detail)}</span>`:''}</div>`).join('')||'<p class="mut">Nothing captured yet.</p>'}</div></div>`;
+}
+const chip=(x,anim,delay)=>`<span class="chip k-${x.kind}"${anim===false?' style="animation:none"':delay?` style="animation-delay:${delay}ms"`:''}><small>${KL[x.kind]}</small>${esc(x.label)}</span>`;
+function renderCaptured(){
+ if(view!=='interview'||!cur)return;
+ const t=$('#tray');if(t)t.innerHTML=covHTML(cur,false);
+ const s=$('#side');if(s)s.innerHTML=covHTML(cur,true);
+ const sh=$('#scrim .sheet .cp');if(sh)sh.outerHTML=covHTML(cur,true);
+}
+
+/* ---------- interview ---------- */
+let RP={};
+function showInterview(){
+ view='interview';
+ const it=cur;
+ setTop(it.name,it.sample?'Sample interview · replay':(it.type||'Interview'),()=>it.sample?nav(''):nav(''),'interview');
+ main.innerHTML=`<section class="iv"><div class="ivm"><div class="chat" id="chat" aria-live="polite"></div><div class="tray" id="tray" role="button" tabindex="0" aria-label="Show everything captured"></div><div class="ctl" id="ctl"></div></div><aside class="side" id="side" aria-label="Captured"></aside></section>`;
+ const chat=$('#chat');
+ const fl=arr(it.files);
+ chat.innerHTML=`<div class="brief"><b>${esc(it.name)}</b><span>${esc(it.type||'Business')}${it.room?' · '+esc(it.room.split(';').map(s=>s.trim()).filter(Boolean).join(', ')):''}</span>${fl.length||it.website?`<div class="chips2">${it.website?`<em>Website text · ${Math.max(1,Math.round(it.website.length/1024))} KB</em>`:''}${fl.map(f=>`<em>${esc(f.name)}${f.rows!=null?' · '+f.rows+' rows':f.kb?' · '+f.kb+' KB':''}</em>`).join('')}</div>`:''}</div>`;
+ const tr=$('#tray');tr.onclick=()=>sheet('',covHTML(cur,true));tr.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tr.click()}};
+ if(it.sample){
+  it.transcript=[];renderCaptured();
+  $('#ctl').innerHTML=`<div class="rpc"><button class="ib" id="rp-p" aria-label="Pause">${ic('pause')}</button><div class="rpp"><div class="rpbar"><i id="rp-bar" style="width:0"></i></div><span id="rp-n">Starting the replay…</span></div><button class="ib" id="rp-x" aria-label="Next turn">${ic('next')}</button><button class="btn sm" id="rp-s">Spec ${ic('chev',16)}</button></div>`;
+  $('#rp-p').onclick=rpToggle;$('#rp-x').onclick=rpSkip;$('#rp-s').onclick=()=>nav('sample-spec');
+  chat.addEventListener('click',e=>{if(!e.target.closest('button'))rpSkip()});
+  rpStart();
+ }else{
+  for(const t of it.transcript){const el=addBubble(t);if(t.role==='client')renderTurnCaps(el,t,false)}
+  renderCaptured();ivLive();
+ }
+}
+function addBubble(t,o={}){
+ const chat=$('#chat');if(!chat)return document.createElement('div');
+ const d=document.createElement('div');d.className='msg '+(t.role==='ai'?'ai':'cl');
+ d.innerHTML=`<div class="who">${t.role==='ai'?'<i></i>Studio':esc(t.who||'Client')}</div><div class="bub${o.thinking?' thinking':''}">${o.thinking?'<span class="dots" aria-label="Thinking"><i></i><i></i><i></i></span>':esc(t.text)}</div>${t.role==='client'?'<div class="caps"></div>':''}`;
+ const end=$('.endcard',chat);chat.insertBefore(d,end||null);scrollChat();return d;
+}
+function setBubble(el,text){const b=$('.bub',el);if(!b)return;b.classList.remove('thinking');b.textContent=text;scrollChat()}
+let scT;function scrollChat(){const c=$('#chat');if(!c)return;cancelAnimationFrame(scT);scT=requestAnimationFrame(()=>c.scrollTo({top:c.scrollHeight,behavior:'smooth'}))}
+function renderTurnCaps(el,t,anim){
+ const c=$('.caps',el);if(!c)return;
+ if(t.capping){c.innerHTML='<span class="capping"><span class="dots"><i></i><i></i><i></i></span>Capturing</span>';return}
+ if(t.capErr){c.innerHTML=`<span class="caperr">Couldn't capture this answer <button data-recap>Retry</button></span>`;$('[data-recap]',c).onclick=()=>queueExtract(cur,t,el);return}
+ c.innerHTML=(t.captured||[]).map((x,i)=>chip(x,anim,anim?220+i*140:0)).join('');
+ if(anim)scrollChat();
+}
+
+/* replay */
+function rpStart(){RP={i:0,t:0,iv:0,paused:false,ready:false,fin:null,on:true,done:false};rpTurn()}
+function rpClear(){clearTimeout(RP.t);clearInterval(RP.iv);RP.t=RP.iv=0}
+function rpStop(){if(RP.on){rpClear();RP.on=false}}
+function rpUpd(){const n=$('#rp-n'),b=$('#rp-bar');const L=M.replay.length;if(n)n.textContent=RP.done?'Interview done · tap Spec to continue':`Turn ${Math.min(RP.i+1,L)} of ${L} · tap the chat to skip`;if(b)b.style.width=Math.min(100,(RP.i+1)/L*100)+'%'}
+function rpTurn(){
+ if(!RP.on||view!=='interview')return;
+ const R=M.replay;if(RP.i>=R.length)return rpEnd();
+ const src=R[RP.i];rpUpd();
+ if(src.role==='ai'){
+  const full=src.text,el=addBubble({role:'ai',text:''},{thinking:true});let n=0;
+  RP.fin=()=>{rpClear();setBubble(el,full);cur.transcript.push({role:'ai',who:'Studio',text:full,captured:[]});RP.fin=null};
+  RP.t=setTimeout(()=>{const dur=Math.min(1100,full.length*13),step=Math.max(1,Math.ceil(full.length/Math.max(1,dur/30)));
+   RP.iv=setInterval(()=>{n+=step;if(n>=full.length){RP.fin();rpNext(450)}else setBubble(el,full.slice(0,n))},30)},430);
+ }else{
+  const t={role:'client',who:src.who,text:src.text,captured:normCaps(src.captured)};
+  const el=addBubble(t);cur.transcript.push(t);RP.fin=null;
+  RP.t=setTimeout(()=>{RP.fin=null;renderTurnCaps(el,t,true);renderCaptured();rpNext(clamp(1100,500+src.text.length*8,2100))},300);
+  RP.fin=()=>{rpClear();renderTurnCaps(el,t,true);renderCaptured();RP.fin=null};
+ }
+}
+function rpNext(ms){clearTimeout(RP.t);RP.t=setTimeout(()=>{RP.i++;if(RP.paused)RP.ready=true;else rpTurn()},ms)}
+function rpSkip(){if(!RP.on||RP.done)return;if(RP.fin)RP.fin();rpClear();RP.i++;RP.ready=false;rpTurn()}
+function rpToggle(){
+ RP.paused=!RP.paused;const b=$('#rp-p');if(b){b.innerHTML=ic(RP.paused?'play':'pause');b.setAttribute('aria-label',RP.paused?'Play':'Pause')}
+ if(!RP.paused){if(RP.done){}else if(RP.ready){RP.ready=false;rpTurn()}}
+}
+function rpEnd(){
+ RP.done=true;rpUpd();const c=$('#chat');if(!c)return;
+ const n=allCaps(cur).length;
+ const d=document.createElement('div');d.className='endcard';
+ d.innerHTML=`<b>Interview done</b><span>${M.replay.length} turns · ${n} things captured · ${cur.spec.rules.length} rules in the spec</span><button class="btn wide" id="rp-go">See the spec ${ic('chev',18)}</button>`;
+ c.appendChild(d);scrollChat();$('#rp-go').onclick=()=>nav('sample-spec');
+ RP.t=setTimeout(()=>{if(RP.on&&!RP.paused&&view==='interview')nav('sample-spec')},4000);
+}
+
+/* live interview */
+let busy=false,ctls=new Set(),extractQ=Promise.resolve(),pendingCaps=0;
+function abortAll(){stopAsk()}
+function newCtl(){const c=new AbortController();ctls.add(c);return c}
+function people(it){return(it.room||'').split(/;|\n/).map(s=>s.trim()).filter(Boolean).map(s=>s.replace(/\s*,\s*/,' · '))}
+function ivLive(){
+ if(view!=='interview'||!cur||cur.sample)return;
+ const ctl=$('#ctl'),s=aiState();
+ const off=$('#ivoff');off&&off.remove();
+ if(s===null){
+  ctl.innerHTML='';const chat=$('#chat');const d=document.createElement('div');d.className='off';d.id='ivoff';
+  d.innerHTML=`<span class="sig"></span><b>AI interviewer unavailable here</b><p>Open this page in Claude to run the interview live. ${cur.transcript.length?'Everything so far is kept.':'Your setup is kept.'}</p><div class="row2">${canSpec(cur)||cur.transcript.length>2?'<button class="btn" id="off-spec">See the spec</button>':''}<button class="btn ghost" id="off-smp">Watch the sample</button></div>`;
+  chat.appendChild(d);const a=$('#off-spec');a&&(a.onclick=()=>showSpec());$('#off-smp').onclick=()=>nav('sample');return;
+ }
+ if(!$('#cmp',ctl)){
+  const ppl=people(cur);
+  ctl.innerHTML=`<form class="cmp" id="cmp"><div class="cmpt">${ppl.length>1?`<select id="who" aria-label="Who is answering">${ppl.map(p=>`<option>${esc(p)}</option>`).join('')}</select>`:`<span class="mut">${esc(ppl[0]||'Client')} answering</span>`}<button type="button" class="lnk" id="to-spec">Review spec ${ic('chev',16)}</button></div>
+  <div class="cmpr"><textarea id="ans" rows="1" placeholder="Type their answer…" aria-label="Their answer"></textarea><button type="button" class="mic" id="mic" aria-label="Dictate" hidden>${ic('mic')}</button><button class="send" id="send" aria-label="Send">${ic('send')}</button></div></form>`;
+  const ta=$('#ans');
+  ta.addEventListener('input',()=>{ta.style.height='auto';ta.style.height=Math.min(160,ta.scrollHeight+4)+'px'});
+  ta.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&matchMedia('(hover:hover)').matches){e.preventDefault();sendAnswer()}});
+  $('#cmp').onsubmit=e=>{e.preventDefault();if(busy)stopAsk();else sendAnswer()};
+  $('#mic').onclick=micClick;$('#to-spec').onclick=()=>reviewSpec();
+  const lastWho=[...cur.transcript].reverse().find(t=>t.role==='client');const w=$('#who');if(w&&lastWho)w.value=lastWho.who;
+ }
+ micShow();setBusy(busy);
+ if(s===undefined){if(!cur.transcript.length&&!$('#ivwait')){const d=document.createElement('div');d.className='msg ai';d.id='ivwait';d.innerHTML='<div class="who"><i></i>Studio</div><div class="bub thinking">Connecting to Claude…</div>';$('#chat').appendChild(d)}return}
+ const w=$('#ivwait');w&&w.remove();
+ const last=cur.transcript[cur.transcript.length-1];
+ if((!last||last.role==='client')&&!busy)askNext();
+}
+function setBusy(b){busy=b;const s=$('#send');if(s){s.innerHTML=ic(b?'stop':'send');s.setAttribute('aria-label',b?'Stop':'Send')}}
+function stopAsk(){for(const c of ctls)if(c.ask)try{c.abort()}catch(e){}}
+async function askNext(){
+ const s=aiState();if(!s||busy||!cur||cur.sample)return;
+ const it=cur;setBusy(true);
+ const el=addBubble({role:'ai',text:''},{thinking:true});
+ const c=newCtl();c.ask=true;
+ try{
+  const r=await s(interviewerPrompt(it),{modelTier:'quick',cache:false,signal:c.signal,onText:({text})=>setBubble(el,cleanQ(text))});
+  const text=cleanQ(r.text);setBubble(el,text);it.transcript.push({role:'ai',who:'Studio',text,captured:[]});save(it);
+ }catch(e){
+  if(e&&e.code==='cancelled'){if(e.text&&cleanQ(e.text)){const t=cleanQ(e.text);setBubble(el,t);it.transcript.push({role:'ai',who:'Studio',text:t,captured:[]});save(it)}else el.remove()}
+  else{el.remove();if(isFatal(e)){aiOff=true;ivLive()}else errBubble(errText(e),()=>askNext())}
+ }finally{ctls.delete(c);setBusy(false);const ta=$('#ans');if(ta&&matchMedia('(hover:hover)').matches)ta.focus({preventScroll:true})}
+}
+function errBubble(msg,retry){
+ const chat=$('#chat');if(!chat)return;const d=document.createElement('div');d.className='errbub';
+ d.innerHTML=`<b>${esc(msg)}</b><button class="btn sm ghost">Try again</button>`;$('button',d).onclick=()=>{d.remove();retry()};chat.appendChild(d);scrollChat();
+}
+const cleanQ=t=>String(t||'').trim().replace(/^\**studio\**\s*:\s*/i,'').replace(/^"(.*)"$/s,'$1').trim();
+function sendAnswer(){
+ const ta=$('#ans');if(!ta||busy)return;
+ if(cap.dictation&&cap.dictation.active&&cap.dictation.active()){cap.dictation.stop().catch(()=>{})}
+ const text=ta.value.trim();if(!text)return;
+ $$('.errbub').forEach(e=>e.remove());
+ const w=$('#who');const who=w?w.value:(people(cur)[0]||'Client');
+ const t={role:'client',who,text,captured:[]};cur.transcript.push(t);
+ ta.value='';dictBase='';ta.style.height='';
+ const el=addBubble(t);save();queueExtract(cur,t,el);askNext();
+}
+function queueExtract(it,t,el){
+ t.capping=true;delete t.capErr;renderTurnCaps(el,t);pendingCaps++;
+ extractQ=extractQ.then(()=>extract(it,t,el)).catch(()=>{}).finally(()=>{pendingCaps--});
+}
+async function extract(it,t,el){
+ const idx=it.transcript.indexOf(t);if(idx<0){t.capping=false;return}
+ const c=newCtl();
+ try{
+  const out=await askJSON(extractPrompt(it,idx),v=>v&&typeof v==='object'&&!Array.isArray(v)&&v.spec&&typeof v.spec==='object'&&!Array.isArray(v.spec),{modelTier:'default',signal:c.signal});
+  it.spec=normSpec(out.spec,it);if(!it.spec.business.name)it.spec.business.name=it.name;
+  t.captured=normCaps(out.captured);t.capping=false;
+  if(cur===it){renderTurnCaps(el,t,true);renderCaptured()}save(it);
+ }catch(e){t.capping=false;if(e&&e.code==='cancelled'){t.capErr=true}else{t.capErr=true;if(isFatal(e)){aiOff=true;if(cur===it)ivLive()}}if(cur===it)renderTurnCaps(el,t)}
+ finally{ctls.delete(c)}
+}
+async function askJSON(prompt,valid,opts={},onProg){
+ const s=aiState();if(!s)throw{code:'unavailable_here'};
+ let last;
+ for(let a=0;a<2;a++){
+  const input=a?prompt+'\n\nIMPORTANT: your previous reply could not be used. Reply with only the JSON value, starting with { and ending with }, with every key of the schema present.':prompt;
+  const o={cache:false,...opts};if(onProg)o.onText=({text})=>onProg(text);
+  try{
+   let v;
+   if(typeof s.json==='function'){try{v=await s.json(input,o)}catch(e){if(e&&e.code==='capability_removed'){const r=await s(input,o);v=looseJSON(r.text)}else throw e}}
+   else{const r=await s(input,o);v=looseJSON(r.text)}
+   if(valid(v))return v;last={code:'invalid_shape'};
+  }catch(e){if(!e||(e.code!=='invalid_json'&&e.code!=='parse'))throw e;last=e.code==='parse'?{code:'invalid_json'}:e}
+ }
+ throw last||{code:'invalid_json'};
+}
+function looseJSON(t){t=String(t||'');const f=t.match(/```(?:json)?\s*([\s\S]*?)```/);if(f)t=f[1];const a=t.search(/[\[{]/),b=Math.max(t.lastIndexOf('}'),t.lastIndexOf(']'));try{return JSON.parse(t.slice(a,b+1))}catch(e){throw{code:'parse'}}}
+
+/* prompts */
+function ctxText(it,max=9000){
+ let s='';if(it.website)s+=`Their website text (may be out of date):\n${it.website.slice(0,Math.min(6000,max))}\n\n`;
+ for(const f of arr(it.files))if(f.summary)s+=`Their spreadsheet "${f.name}":\n${f.summary}\n\n`;
+ return(s||'Nothing.').slice(0,max);
+}
+function txt(it,upto){const lines=it.transcript.slice(0,upto).map(t=>`${t.role==='ai'?'Studio':(t.who||'Client')}: ${t.text}`);let s=lines.join('\n');if(s.length>40000)s='[earlier turns cut]\n'+s.slice(-40000);return s}
+function capSummary(it){
+ const c=counts(it),sp=it.spec;
+ let s=AREAS.map(a=>`${a.l}: ${c[a.k]}`).join(', ');
+ if(sp&&sp.rules.length)s+='\nRules so far: '+sp.rules.map(r=>`${r.id} ${r.rule}`).join(' | ').slice(0,3000);
+ if(sp&&sp.workflows.length)s+='\nWorkflows so far: '+sp.workflows.map(w=>`${w.name}: ${w.steps.join(' > ')}`).join(' | ').slice(0,1500);
+ if(sp&&sp.open_questions.length)s+='\nOpen questions: '+sp.open_questions.join(' | ').slice(0,1200);
+ return s;
+}
+function interviewerPrompt(it){
+ const c=counts(it),miss=AREAS.filter(a=>c[a.k]<a.t).sort((a,b)=>c[a.k]/a.t-c[b.k]/b.t).map(a=>a.l);
+ const first=!it.transcript.length,ppl=people(it),firstName=(ppl[0]||'').split(/[ ·,]/)[0];
+ const qs=it.transcript.filter(t=>t.role==='ai').length;
+ return `You are the interviewer for Studio, a software contractor that builds custom internal software for local businesses. You are interviewing ${it.name}${it.type?', a '+it.type:''}.${ppl.length?' Answering: '+ppl.join('; ')+'.':''}
+
+Goal: learn enough to write a build spec covering:
+- People: each role, how many, what they do, what they may and may not see, what they approve
+- Things they track: the records, their fields, and where each lives today (spreadsheet, paper, app)
+- Workflows: the steps in order, and the exceptions
+- Rules, with exact numbers: amounts, percentages, deadlines, thresholds, minimums
+- Documents they send or print
+- Dashboards: what each role wants to see at a glance
+- Integrations: other systems they use
+- Pains: what goes wrong and what it costs
+
+How you ask:
+- Exactly one question per message. At most two short sentences, under 35 words in total.
+- Plain spoken words. No lists, no markdown, no praise ("great", "perfect", "thanks for sharing").
+- If the last answer was vague ("some", "usually", "a while", "it depends"), ask for the concrete number, name or a real example before moving on.
+- Reflect the key fact back in a few words when it helps them confirm it, e.g. "So: 50% deposit to confirm."
+- If the last answer contradicts something said earlier, or their website or spreadsheets, name the conflict plainly and ask which is right.
+- Prefer real recent cases: "Walk me through the last one."
+- When the current topic is clear, move to the weakest area. Weakest now: ${miss.length?miss.join(', '):'none, all areas have something'}.
+- You have asked ${qs} questions. Once every area is covered and you have asked about 25, ask whether anything is missing; after that, tell them you have what you need and they can review the spec.
+
+What they gave us before the interview:
+${ctxText(it)}
+
+Captured so far:
+${capSummary(it)}
+
+${first?`The interview has not started. Write your opening message: greet ${firstName||'them'} in a few words, say you will ask one question at a time and they will get a plain-English spec to check before anything is built, then ask what ${it.name} is, in two sentences.`:`Transcript so far:\n${txt(it)}\n\nWrite Studio's next message only, with no name label.`}`;
+}
+function extractPrompt(it,idx){
+ const t=it.transcript[idx];
+ return `You keep the build spec for a Studio intake interview with ${it.name}${it.type?' ('+it.type+')':''}. Read the LATEST ANSWER and update the spec.
+
+Reply with only one JSON object, no prose before or after:
+{"spec": { ...the whole updated spec... }, "captured": [ {"kind": "rule", "label": "50% deposit", "detail": "Of the quote total, to confirm"} ]}
+
+The spec follows this schema exactly: same keys, arrays stay arrays, strings stay strings.
+${SCHEMA}
+
+How to update:
+- Keep everything already in the spec. Change an item only when the latest answer corrects it, and then change it in place.
+- rules: one plain sentence each. Keep existing ids; a new rule gets the next number (R1, R2, ...). "numbers" holds the exact figures as strings ("50%", "$1,500", "7 days"). "said_by" is the speaker exactly as shown in the transcript. "quote" is their own words, short, copied exactly. confidence: "high" if stated plainly, "medium" if implied, "low" if hedged ("I think") or contradicted.
+- workflows: steps in order as short phrases; exceptions as short phrases.
+- people: one entry per role.
+- Never invent facts, names or numbers. If something needed is unknown or unclear, add a short question to open_questions; remove a question once it is answered.
+- business: fill from what they said and their website. summary: two or three sentences.
+
+"captured" lists 0 to 4 things the LATEST ANSWER added or changed, nothing older. kind is one of: role, thing, workflow, rule, document, dashboard, integration, pain, fix ("fix" means it corrected something said earlier). label: 2 to 4 words. detail: under 10 words. Use [] if the answer added nothing.
+
+What they gave us before the interview:
+${ctxText(it,5000)}
+
+Current spec:
+${JSON.stringify(it.spec||blankSpec(it.name,it.type))}
+
+Transcript before the latest answer:
+${txt(it,idx)||'(none)'}
+
+LATEST ANSWER, from ${t.who||'Client'}:
+${t.text}`;
+}
+function finalPrompt(it){
+ return `You are finishing the build spec from a Studio intake interview with ${it.name}${it.type?' ('+it.type+')':''}. The business owner will read it, so write plain English.
+
+Reply with only one JSON object: {"spec": { ... }} where the spec follows this schema exactly:
+${SCHEMA}
+
+Do this:
+- Check every item against the transcript. Later corrections win over earlier statements; fix anything the transcript contradicts.
+- Add anything the transcript covers that the draft missed. Merge duplicates.
+- Keep rule ids where you can; renumber only to remove gaps, R1 upward.
+- Every rule has said_by and a short quote copied exactly from the transcript. Use confidence "low" where the speaker hedged or nobody confirmed.
+- business.summary: one short paragraph of three or four sentences: what the business is, what is broken today, what we will build.
+- open_questions: every number, rule or step we still need, as short questions, at most 8.
+- Never invent anything that was not said or shown in their files.
+
+What they gave us before the interview:
+${ctxText(it,6000)}
+
+Draft spec:
+${JSON.stringify(it.spec)}
+
+Transcript:
+${txt(it)}`;
+}
+function ticketPrompt(it){
+ const sp=JSON.parse(JSON.stringify(it.spec));sp.rules.forEach(r=>{if(it.confirmed[r.id])r.owner_confirmed=true});
+ return `You turn an approved build spec into build tickets for Studio's build agents. Studio builds and maintains custom internal software for ${it.name}${it.type?' ('+it.type+')':''}.
+
+Reply with only one JSON object: {"tickets": [ ... ]} where every ticket follows this shape exactly:
+${TSCHEMA}
+
+Rules for the tickets:
+- Group them into 4 to 8 epics named for areas of the business (for example "People & access", "Data import", "Documents", "Dashboards", plus the main workflows).
+- Order tickets in build order and number them T1, T2, ... Start with importing their existing spreadsheets and with people & access where the spec has them.
+- Every rule in the spec is covered by at least one ticket's "rules" (rule ids like "R4").
+- title: under 8 words. why: one sentence in the owner's terms.
+- acceptance: 2 to 4 criteria, each written "Given …, when …, then …", using the exact numbers from the rules.
+- size: "S" (under a day), "M" (one to three days), "L" (more).
+- No tickets for anything the spec marks as out of scope or later.
+- Rules with "owner_confirmed": true were confirmed by the owner; "owner_edited": true means the owner rewrote it, so use their wording.
+
+Approved spec:
+${JSON.stringify(sp)}`;
+}
+
+/* dictation */
+let dictBase='',dictBound=false;
+function bindDict(){
+ const d=cap.dictation;if(!d||dictBound)return;dictBound=true;
+ try{
+  d.onPartial(({text})=>{const ta=$('#ans');if(!ta)return;ta.value=dictBase+(text?(dictBase?' ':'')+text.trim():'');ta.dispatchEvent(new Event('input'))});
+  d.onFinal(({text})=>{const ta=$('#ans');if(!ta)return;dictBase=(dictBase+text).replace(/^\s+/,'');ta.value=dictBase;ta.dispatchEvent(new Event('input'))});
+  d.onState(({state,reason})=>{const m=$('#mic');if(m){m.classList.toggle('on',state!=='idle');m.setAttribute('aria-label',state==='idle'?'Dictate':'Stop dictating')}
+   if(state==='idle'&&reason==='unavailable'){cap.dictation=null;micShow()}
+   if(state==='idle'&&(reason==='rate_limited'||reason==='upstream_error'))toast('Dictation stopped. Try again in a moment.')});
+ }catch(e){}
+}
+function micShow(){const m=$('#mic');if(m)m.hidden=!cap.dictation}
+function micClick(){
+ const d=cap.dictation;if(!d)return;
+ if(d.active&&d.active()){d.stop().catch(()=>{});return}
+ const ta=$('#ans');dictBase=ta?ta.value.trim():'';
+ d.start().catch(e=>{if(e&&(e.code==='not_granted'||e.code==='unavailable')){cap.dictation=null;micShow();toast(e.code==='not_granted'?'Dictation is off. Type the answer instead.':'Dictation is not available here.')}else if(e&&e.code!=='stopped'&&e.code!=='dismissed')toast('Dictation could not start. Try again.')});
+}
+function stopDict(){const d=cap.dictation;try{if(d&&d.active&&d.active())d.stop().catch(()=>{})}catch(e){}}
+
+/* ---------- build spec (live) ---------- */
+function loader(title,steps,sub){
+ main.innerHTML=`<div class="load" id="ld"><b>${esc(title)}</b><p id="ld-sub">${esc(sub||'')}</p><div class="lline">${steps.map((s,i)=>`<div class="${i?'':'on'}"><i></i>${esc(s)}<span></span></div>`).join('')}</div><button class="btn ghost sm" id="ld-stop" style="align-self:flex-start">Stop</button></div>`;
+ const rows=$$('.lline div');
+ return{step(i,note){rows.forEach((r,j)=>{r.className=j<i?'done':j===i?'on':'';});if(note!=null&&rows[i])$('span',rows[i]).textContent=note},
+  sub(t){const e=$('#ld-sub');if(e)e.textContent=t}};
+}
+async function reviewSpec(){
+ if(!cur||cur.sample)return;
+ if(cur.transcript.filter(t=>t.role==='client').length<2){toast('Get a few answers first.');return}
+ stopAsk();stopDict();
+ const it=cur;view='building';setTop(it.name,'Writing the spec',()=>showInterview(),'spec');
+ const L=loader('Writing the spec',['Waiting for the last answers','Checking every rule against the transcript','Listing open questions'],'This usually takes under a minute.');
+ const c=newCtl();$('#ld-stop').onclick=()=>{c.abort();showInterview()};
+ const t0=Date.now();const tick=setInterval(()=>L.sub(Math.round((Date.now()-t0)/1000)+' s so far'),1000);
+ try{
+  if(pendingCaps)await extractQ;if(c.signal.aborted)return;
+  L.step(1);
+  const out=await askJSON(finalPrompt(it),v=>v&&typeof v==='object'&&v.spec&&typeof v.spec==='object'&&Array.isArray(v.spec.rules),{modelTier:'default',signal:c.signal},t=>L.step(t.length>4000?2:1,(t.length/1000).toFixed(1)+'k characters'));
+  it.spec=normSpec(out.spec,it);
+  for(const k of Object.keys(it.confirmed))if(!it.spec.rules.some(r=>r.id===k))delete it.confirmed[k];
+  it.status='spec';save(it);if(cur===it)showSpec();
+ }catch(e){
+  if(e&&e.code==='cancelled')return;
+  if(isFatal(e))aiOff=true;
+  main.innerHTML=`<div class="off"><span class="sig"></span><b>The spec didn't come together</b><p>${esc(isFatal(e)?'AI interviewer unavailable here. Open this page in Claude to finish the spec.':errText(e))} You can also review what was captured as is.</p><div class="row2">${isFatal(e)?'':'<button class="btn red" id="bs-r">Try again</button>'}<button class="btn ghost" id="bs-u">Use captured spec</button><button class="btn ghost" id="bs-b">Back to interview</button></div></div>`;
+  const r=$('#bs-r');r&&(r.onclick=reviewSpec);$('#bs-u').onclick=()=>{it.status='spec';save();showSpec()};$('#bs-b').onclick=()=>showInterview();
+ }finally{clearInterval(tick);ctls.delete(c)}
+}
+
+/* ---------- spec view ---------- */
+let ruleFilter='all';
+function showSpec(){
+ view='spec';const it=cur,sp=it.spec,b=sp.business;
+ setTop(it.name,it.sample?'Sample spec':'Spec for review',()=>it.sample?nav(''):showInterview(),'spec');
+ const nConf=sp.rules.filter(r=>it.confirmed[r.id]).length;
+ const secs=[['wf','Workflows',sp.workflows.length],['rules','Rules',sp.rules.length],['roles','Who sees what',sp.people.length],['things','Things they track',sp.things.length],['docs','Documents',sp.documents.length],['dash','Dashboards',sp.dashboards.length],['int','Integrations',sp.integrations.length],['pains','Pains',sp.pains.length]].filter(s=>s[2]);
+ const empty=!sp.rules.length&&!sp.workflows.length&&!sp.people.length;
+ main.innerHTML=`<div class="spec" id="spec">
+ <div class="wrap shead">
+  <div class="kick"><span class="pill p-${it.status==='interview'?'spec':it.status}" id="sp-st">${esc(it.status==='approved'||it.status==='tickets'?'Approved':'Draft for review')}</span><span>${it.transcript.length} turns${it.updated&&!it.sample?' · '+esc(fmtDate(it.updated)):''}</span></div>
+  <h1>${esc(b.name||it.name)}</h1>
+  ${b.type||it.type?`<p class="type">${esc(b.type||it.type)}</p>`:''}
+  ${b.locations.length?`<div class="locs">${b.locations.map(l=>`<em>${esc(l)}</em>`).join('')}</div>`:''}${b.size?`<p class="mut" style="margin-top:8px;font-size:15px">${esc(b.size)}</p>`:''}
+  ${b.summary?`<p class="sum clamp" id="sum">${esc(b.summary)}</p><button class="morebtn" id="more">Read all</button>`:''}
+  <div class="kpis">
+   <a class="kpi" href="#" data-go="rules"><b>${sp.rules.length}</b><span>Rules</span></a>
+   <a class="kpi" href="#" data-go="wf"><b>${sp.workflows.length}</b><span>Workflows</span></a>
+   <a class="kpi" href="#" data-go="roles"><b>${sp.people.length}</b><span>Roles</span></a>
+   <a class="kpi oq" href="#" data-go="oq"><b>${sp.open_questions.length}</b><span>Open questions</span></a>
+  </div>
+  ${it.sample?'<p class="smpnote">Sample data from a fictional restaurant. Confirming and editing here is not saved.</p>':''}
+ </div>
+ ${secs.length?`<nav class="secnav"><div class="wrap scroll">${secs.map(s=>`<a href="#" data-go="${s[0]}">${s[1]}</a>`).join('')}</div></nav>`:''}
+ <div class="wrap">
+ ${empty?`<div class="empty" style="margin-top:22px"><b>Nothing captured yet</b><p>Go back to the interview and get a few answers first.</p><button class="btn sm" id="sp-back">Back to interview</button></div>`:''}
+ ${sp.open_questions.length?`<section class="oqb sec" id="s-oq"><h2><i>?</i>Still to answer</h2><ul>${sp.open_questions.map(q=>`<li>${esc(q)}</li>`).join('')}</ul></section>`:''}
+ ${sp.workflows.length?`<section class="sec" id="s-wf"><h2>How work flows <span>${sp.workflows.length}</span></h2><div class="wfs">${sp.workflows.map((w,i)=>wfHTML(w,i)).join('')}</div></section>`:''}
+ ${sp.rules.length?`<section class="sec" id="s-rules"><h2>The rules <span id="r-n">${nConf} of ${sp.rules.length} confirmed</span></h2><p class="lead">Each rule comes from something someone said. Confirm it, or fix the wording.</p>
+  <div class="rbar"><div class="tabs" id="r-tabs">${[['all','All'],['todo','To confirm'],['ok','Confirmed'],['low','Unsure']].map(([k,l])=>`<button data-f="${k}" class="${ruleFilter===k?'on':''}">${l}</button>`).join('')}</div><button class="btn sm ghost" id="r-all">${ic('check',18)} Confirm all clear ones</button></div>
+  <div class="rules" id="rules">${sp.rules.map(r=>ruleHTML(r)).join('')}</div><p class="mut" id="r-none" hidden style="margin-top:12px">No rules in this view.</p></section>`:''}
+ ${sp.people.length?`<section class="sec" id="s-roles"><h2>Who sees what <span>${sp.people.length} roles</span></h2><div class="roles">${sp.people.map(roleHTML).join('')}</div></section>`:''}
+ ${sp.things.length?`<section class="sec" id="s-things"><h2>Things they track <span>${sp.things.length}</span></h2><div class="things">${sp.things.map(t=>`<div class="thing"><h3>${esc(t.plural||t.name)}</h3>${t.description?`<p>${esc(t.description)}</p>`:''}${t.today_lives_in?`<span class="lives">${esc(t.today_lives_in)}</span>`:''}${t.fields.length?`<details class="fx"><summary>${t.fields.length} fields</summary><div class="flist">${t.fields.map(f=>`<em>${esc(f)}</em>`).join('')}</div></details>`:''}</div>`).join('')}</div></section>`:''}
+ ${sp.documents.length?`<section class="sec" id="s-docs"><h2>Documents it makes <span>${sp.documents.length}</span></h2><div class="rowsx">${sp.documents.map(d=>`<div class="rx"><h3>${esc(d.name)}</h3><span class="sub">${esc([d.when,d.to&&('to '+d.to)].filter(Boolean).join(' · '))}</span>${d.contains.length?`<details class="fx"><summary>What's on it · ${d.contains.length}</summary><div class="flist">${d.contains.map(f=>`<em>${esc(f)}</em>`).join('')}</div></details>`:''}</div>`).join('')}</div></section>`:''}
+ ${sp.dashboards.length?`<section class="sec" id="s-dash"><h2>Dashboards <span>${sp.dashboards.length}</span></h2><div class="rowsx">${sp.dashboards.map(d=>`<div class="rx"><h3>For ${esc(d.for)}</h3><ul>${d.wants.map(w=>`<li>${esc(w)}</li>`).join('')}</ul></div>`).join('')}</div></section>`:''}
+ ${sp.integrations.length?`<section class="sec" id="s-int"><h2>Other systems <span>${sp.integrations.length}</span></h2><div class="rowsx">${sp.integrations.map(i=>`<div class="rx"><span class="dir">${i.direction==='in'?'Into Studio':i.direction==='out'?'Out from Studio':'Both ways'}</span><h3>${esc(i.system)}</h3>${i.notes?`<span class="sub">${esc(i.notes)}</span>`:''}</div>`).join('')}</div></section>`:''}
+ ${sp.pains.length?`<section class="sec" id="s-pains"><h2>What it costs them today <span>${sp.pains.length}</span></h2><div class="rowsx">${sp.pains.map(p=>`<div class="rx pain"><b>${esc(p.pain)}</b>${p.cost?`<span class="cost">${esc(p.cost)}</span>`:''}</div>`).join('')}</div></section>`:''}
+ </div></div>
+ <div class="dock" id="dock"></div>`;
+ main.scrollTop=0;
+ renderDock();applyFilter();
+ const sm=$('#more');sm&&(sm.onclick=()=>{const s=$('#sum');s.classList.toggle('clamp');sm.textContent=s.classList.contains('clamp')?'Read all':'Show less'});
+ const bk=$('#sp-back');bk&&(bk.onclick=()=>showInterview());
+ $('#spec').addEventListener('click',specClick);
+ const ra=$('#r-all');ra&&(ra.onclick=confirmAll);
+}
+function stepSplit(s){const m=String(s).match(/^(.*?)\s*\((.+)\)\s*$/);return m&&m[1]?[m[1],m[2]]:[s,'']}
+function wfHTML(w,i){
+ return `<div class="wf" style="--c:${ECOL[i%4]}"><h3>${esc(w.name)}</h3>${w.for?`<p class="for">For each ${esc(w.for)}</p>`:''}
+ <div class="stns">${w.steps.map(s=>{const[a,b]=stepSplit(s);return `<div class="stn"><i></i><div><b>${esc(a)}</b>${b?`<small>${esc(b)}</small>`:''}</div></div>`}).join('')}</div>
+ ${w.exceptions.length?`<div class="exc"><h4>Off the line</h4>${w.exceptions.map(e=>`<p>${esc(e)}</p>`).join('')}</div>`:''}</div>`;
+}
+function ruleHTML(r){
+ const ok=!!cur.confirmed[r.id];
+ return `<article class="rule${ok?' ok':''}" data-r="${esc(r.id)}" data-c="${esc(r.confidence)}">
+ <div class="rtop"><span class="rid">${esc(r.id)}</span><span class="cf ${esc(r.confidence)}">${r.confidence==='high'?'Clear':r.confidence==='medium'?'Implied':'Unsure'}</span>${r.owner_edited?'<span class="edt">Edited</span>':''}</div>
+ ${r.numbers.length?`<div class="rnums">${r.numbers.map(n=>`<b>${esc(n)}</b>`).join('')}</div>`:''}
+ <p class="rtext">${esc(r.rule)}</p>
+ ${r.quote?`<blockquote class="quote">“${esc(r.quote)}”${r.said_by?`<cite>${esc(r.said_by)}</cite>`:''}</blockquote>`:''}
+ <div class="racts"><button class="cfm${ok?' on':''}" data-act="cfm" aria-pressed="${ok}">${ic('check',18)}${ok?'Confirmed':'Confirm'}</button><button data-act="edit">${ic('edit',18)}Edit</button></div></article>`;
+}
+function roleHTML(p){
+ const tg=(a,c)=>a.length?a.map(x=>`<span class="tg ${c}">${esc(x)}</span>`).join(''):'<span class="no">Nothing listed</span>';
+ return `<div class="role"><h3>${esc(p.role)}${p.count?`<em>${p.count}</em>`:''}</h3>${p.does?`<p class="does">${esc(p.does)}</p>`:''}
+ <dl class="gl"><dt>Sees</dt><dd>${tg(p.can_see,'y')}</dd>${p.cannot_see.length?`<dt>Can't see</dt><dd>${tg(p.cannot_see,'n')}</dd>`:''}${p.can_approve.length?`<dt>Approves</dt><dd>${tg(p.can_approve,'ap')}</dd>`:''}</dl></div>`;
+}
+function specClick(e){
+ const g=e.target.closest('[data-go]');
+ if(g){e.preventDefault();const t=$('#s-'+g.dataset.go);t&&t.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});return}
+ const tb=e.target.closest('#r-tabs button');if(tb){ruleFilter=tb.dataset.f;$$('#r-tabs button').forEach(b=>b.classList.toggle('on',b===tb));applyFilter();return}
+ const a=e.target.closest('[data-act]');if(!a)return;
+ const card=a.closest('.rule'),id=card&&card.dataset.r,r=cur.spec.rules.find(x=>x.id===id);if(!r)return;
+ if(a.dataset.act==='cfm'){if(cur.confirmed[id])delete cur.confirmed[id];else cur.confirmed[id]=true;rerule(r);save();renderDock();applyFilter()}
+ if(a.dataset.act==='edit'){
+  card.innerHTML=`<div class="rtop"><span class="rid">${esc(r.id)}</span><span>Editing</span></div><div class="redit"><label class="lb" for="re-t">Rule</label><textarea class="in" id="re-t">${esc(r.rule)}</textarea><label class="lb" for="re-n">Numbers <span class="mut">(comma separated)</span></label><input class="in" id="re-n" value="${esc(r.numbers.join(', '))}"><div class="racts"><button class="cfm on" data-act="save">${ic('check',18)}Save and confirm</button><button data-act="cancel">Cancel</button></div></div>`;
+  $('#re-t',card).focus();
+ }
+ if(a.dataset.act==='cancel')rerule(r);
+ if(a.dataset.act==='save'){
+  const t=$('#re-t',card).value.trim();if(!t){$('#re-t',card).focus();return}
+  const nums=$('#re-n',card).value.split(',').map(s=>s.trim()).filter(Boolean);
+  if(t!==r.rule||nums.join('|')!==r.numbers.join('|')){r.rule=t;r.numbers=nums;r.owner_edited=true}
+  cur.confirmed[id]=true;rerule(r);save();renderDock();applyFilter();
+ }
+}
+function rerule(r){const c=$(`.rule[data-r="${CSS.escape(r.id)}"]`);if(c){const t=document.createElement('div');t.innerHTML=ruleHTML(r);c.replaceWith(t.firstElementChild)}}
+function applyFilter(){
+ let n=0;for(const c of $$('#rules .rule')){const ok=!!cur.confirmed[c.dataset.r];const show=ruleFilter==='all'||(ruleFilter==='ok'&&ok)||(ruleFilter==='todo'&&!ok)||(ruleFilter==='low'&&c.dataset.c!=='high');c.hidden=!show;if(show)n++}
+ const e=$('#r-none');if(e)e.hidden=!!n;
+ const rn=$('#r-n');if(rn)rn.textContent=`${cur.spec.rules.filter(r=>cur.confirmed[r.id]).length} of ${cur.spec.rules.length} confirmed`;
+}
+function confirmAll(){
+ const ids=cur.spec.rules.filter(r=>r.confidence==='high'&&!cur.confirmed[r.id]).map(r=>r.id);
+ if(!ids.length){toast('No clear rules left to confirm');return}
+ ids.forEach(id=>cur.confirmed[id]=true);ids.forEach(id=>rerule(cur.spec.rules.find(r=>r.id===id)));save();renderDock();applyFilter();
+ toast(`${ids.length} rules confirmed`,()=>{ids.forEach(id=>delete cur.confirmed[id]);ids.forEach(id=>rerule(cur.spec.rules.find(r=>r.id===id)));save();renderDock();applyFilter()});
+}
+function renderDock(){
+ const d=$('#dock');if(!d)return;const sp=cur.spec,n=sp.rules.filter(r=>cur.confirmed[r.id]).length,tot=sp.rules.length;
+ const appr=cur.status==='approved'||cur.status==='tickets';
+ d.innerHTML=`<div class="wrap"><div class="dprog"><b>${appr?'Spec approved':`${n} of ${tot} rules confirmed`}</b><i><b style="width:${appr?100:tot?n/tot*100:0}%"></b></i></div>${appr?`<button class="btn red" id="d-tk">${cur.tickets?'See tickets':'Generate build tickets'}</button>`:`<button class="btn green" id="d-ap"${tot?'':' disabled'}>Approve spec</button>`}</div>`;
+ const ap=$('#d-ap');ap&&(ap.onclick=approve);const tk=$('#d-tk');tk&&(tk.onclick=()=>cur.tickets?goStage('tickets'):genTickets());
+}
+function approve(){
+ const sp=cur.spec,left=sp.rules.filter(r=>!cur.confirmed[r.id]).length;
+ sheet('Approve this spec?',`<p class="q">${left?`<b>${left} rule${left>1?'s are':' is'} not confirmed yet.</b> They will be built as written. `:'Every rule is confirmed. '}${sp.open_questions.length?`${sp.open_questions.length} open question${sp.open_questions.length>1?'s':''} will go to the build team to chase.`:''}</p><div class="acts2"><button class="btn green" id="ap-y">Approve spec</button><button class="btn ghost" data-x>Keep reviewing</button></div>`,
+ s=>{$('#ap-y',s).onclick=()=>{closeSheet();cur.status='approved';cur.approved_at=Date.now();save();const p=$('#sp-st');if(p){p.className='pill p-approved';p.textContent='Approved'}renderDock();toast('Spec approved')}});
+}
+
+/* ---------- tickets ---------- */
+async function genTickets(){
+ const it=cur;view='building';setTop(it.name,'Writing build tickets',()=>showSpec(),'tickets');
+ if(it.sample){
+  const L=loader('Writing build tickets',['Reading the approved spec','Splitting it into epics','Writing acceptance criteria'],'Sample: tickets come from the finished intake.');
+  $('#ld-stop').hidden=true;
+  for(let i=1;i<3;i++){await new Promise(r=>setTimeout(r,550));if(cur!==it||view!=='building')return;L.step(i)}
+  await new Promise(r=>setTimeout(r,550));if(cur!==it||view!=='building')return;
+  it.tickets=normTickets(M.tickets);it.status='tickets';nav('sample-tickets');return;
+ }
+ const L=loader('Writing build tickets',['Reading the approved spec','Splitting it into epics','Writing acceptance criteria'],'Usually under two minutes.');
+ const c=newCtl();$('#ld-stop').onclick=()=>{c.abort();showSpec()};
+ const t0=Date.now();const tick=setInterval(()=>L.sub(Math.round((Date.now()-t0)/1000)+' s so far'),1000);
+ try{
+  const out=await askJSON(ticketPrompt(it),v=>!!normTickets(v),{modelTier:'default',signal:c.signal},t=>{const n=(t.match(/"title"/g)||[]).length;L.step(n?2:1,n?n+' tickets':(t.length/1000).toFixed(1)+'k characters')});
+  it.tickets=normTickets(out);it.status='tickets';save(it);if(cur===it)showTickets();
+ }catch(e){
+  if(e&&e.code==='cancelled')return;if(isFatal(e))aiOff=true;
+  main.innerHTML=`<div class="off"><span class="sig"></span><b>No tickets yet</b><p>${esc(isFatal(e)?'AI unavailable here. Open this page in Claude to generate tickets.':errText(e))}</p><div class="row2">${isFatal(e)?'':'<button class="btn red" id="tk-r">Try again</button>'}<button class="btn ghost" id="tk-b">Back to spec</button></div></div>`;
+  const r=$('#tk-r');r&&(r.onclick=genTickets);$('#tk-b').onclick=()=>showSpec();
+ }finally{clearInterval(tick);ctls.delete(c)}
+}
+function showTickets(){
+ view='tickets';const it=cur,T=it.tickets||[];
+ setTop(it.name,it.sample?'Sample build tickets':'Build tickets',()=>it.sample?nav('sample-spec'):showSpec(),'tickets');
+ const epics=[];for(const t of T){let e=epics.find(x=>x.n===t.epic);if(!e)epics.push(e={n:t.epic,t:[]});e.t.push(t)}
+ const sz={S:0,M:0,L:0};T.forEach(t=>sz[t.size]++);
+ const rmap={};it.spec.rules.forEach(r=>rmap[r.id]=r.rule);
+ main.innerHTML=`<div class="tk wrap">
+ <h1>${T.length} build tickets</h1><p class="sub">${epics.length} epics for ${esc(it.name)} · from the approved spec</p>
+ <div class="szbar" role="img" aria-label="${sz.S} small, ${sz.M} medium, ${sz.L} large">${['S','M','L'].filter(k=>sz[k]).map(k=>`<div class="sz-${k}" style="flex:${sz[k]}">${sz[k]} ${k==='S'?'small':k==='M'?'medium':'large'}</div>`).join('')}</div>
+ <div class="tkacts"><button class="btn" id="tk-copy">${ic('copy',18)} Copy as JSON</button>${it.sample?'':'<button class="btn ghost" id="tk-re">Regenerate</button>'}</div>
+ ${it.sample?'<p class="smpnote">Sample tickets from the finished intake.</p>':''}
+ <nav class="scroll" style="margin-top:8px">${epics.map((e,i)=>`<a href="#" data-ep="${i}">${esc(e.n)} · ${e.t.length}</a>`).join('')}</nav>
+ ${epics.map((e,i)=>`<section class="epic" id="ep-${i}" style="--c:${ECOL[i%4]}"><h2><i></i>${esc(e.n)} <span>${e.t.length}</span></h2><div class="tgrid">${e.t.map(t=>`<article class="tkt"><div class="ttop"><span class="tid">${esc(t.id)}</span><span class="sz sz-${t.size}" title="${t.size==='S'?'Small':t.size==='M'?'Medium':'Large'}">${t.size}</span></div><h3>${esc(t.title)}</h3>${t.why?`<p class="why">${esc(t.why)}</p>`:''}
+  ${t.rules.length?`<details class="fx rl"><summary>Follows ${t.rules.length} rule${t.rules.length>1?'s':''} · ${t.rules.map(esc).join(', ')}</summary>${t.rules.map(r=>`<p><b>${esc(r)}</b> ${esc(rmap[r]||'Not in the spec')}</p>`).join('')}</details>`:''}
+  ${t.acceptance.length?`<details class="fx"><summary>Acceptance criteria · ${t.acceptance.length}</summary><ul>${t.acceptance.map(a=>`<li>${esc(a)}</li>`).join('')}</ul></details>`:''}</article>`).join('')}</div></section>`).join('')}
+ </div>`;
+ main.scrollTop=0;
+ main.querySelector('.tk').addEventListener('click',e=>{const a=e.target.closest('[data-ep]');if(a){e.preventDefault();$('#ep-'+a.dataset.ep).scrollIntoView({behavior:'smooth',block:'start'})}});
+ $('#tk-copy').onclick=()=>{const j=JSON.stringify(T,null,2);
+  const fall=()=>sheet('Ticket JSON',`<p class="q">Copying is blocked here. Select all and copy.</p><textarea readonly id="tk-j">${esc(j)}</textarea>`,s=>{const t=$('#tk-j',s);t.focus();t.select()});
+  try{navigator.clipboard.writeText(j).then(()=>toast(T.length+' tickets copied as JSON'),fall)}catch(e){fall()}};
+ const re=$('#tk-re');re&&(re.onclick=()=>sheet('Regenerate tickets?',`<p class="q">This replaces all ${T.length} tickets with a fresh set from the spec.</p><div class="acts2"><button class="btn red" id="rg-y">Regenerate</button><button class="btn ghost" data-x>Keep these</button></div>`,s=>{$('#rg-y',s).onclick=()=>{closeSheet();genTickets()}}));
+}
+
+route();
+}
+</script>
+</body>
+</html>
