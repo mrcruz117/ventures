@@ -64,7 +64,8 @@ export class App {
     return m.get(parentId) || [];
   }
   memo(row) {
-    if (this._memoVersion !== this.store.version) { this._memo = new WeakMap(); this._memoVersion = this.store.version; }
+    const mv = this.store.version + '|' + this.today();
+    if (this._memoVersion !== mv) { this._memo = new WeakMap(); this._memoVersion = mv; }
     let m = this._memo.get(row); if (!m) { m = new Map(); this._memo.set(row, m); } return m;
   }
 
@@ -137,7 +138,7 @@ export class App {
     }
     if (f.formula) {
       const m = this.memo(row);
-      if (m.has(name)) return m.get(name);
+      if (m.has(name)) { const hv = m.get(name); return f.type === 'ref' && deref && hv != null ? this.store.get(f.ref, hv) : hv; }
       if (++this.depth > 60) { this.depth = 0; throw new StudioError('cycle', `Formula cycle at ${ent.id}.${name}`); }
       let v;
       try { v = this.eval(f.formula, ent, row, {}); } finally { this.depth--; }
@@ -300,6 +301,11 @@ export class App {
         if (!dates.isDate(s)) throw new StudioError('invalid', `${f.label} must be a date (YYYY-MM-DD)`, { field: f.id });
         return s;
       }
+      case 'time': {
+        const t = dates.parseTime(v);
+        if (!t) throw new StudioError('invalid', `${f.label} must be a time (like 9:30am)`, { field: f.id });
+        return t;
+      }
       case 'enum': {
         const opt = f.options.find((o) => o.id === v || o.label === v);
         if (!opt) throw new StudioError('invalid', `${f.label}: '${v}' is not one of ${f.options.map((o) => o.label).join(', ')}`, { field: f.id });
@@ -360,7 +366,7 @@ export class App {
     row.created_at = this.now(); row.created_by = u.id; row.updated_at = row.created_at;
     if (!system && !this.can(u, 'create', ent, row)) throw new StudioError('forbidden', `${u.name} cannot create this ${ent.label.toLowerCase()} (outside their access)`);
     const { errors, warnings } = this.validate(u, ent, row, 'create');
-    if (errors.length) throw new StudioError('validation', errors.map((e) => e.message).join('; '), { errors, warnings });
+    if (errors.length) throw new StudioError('validation', errors.map((e) => e.message.replace(/[.!?]?$/, (m) => m || '.')).join(' '), { errors, warnings });
     this.store.insert(ent.id, row);
     this.log(u, 'create', ent, row.id, null, row);
     if (!skipAutomations) {
@@ -392,7 +398,7 @@ export class App {
     row.updated_at = this.now(); row.updated_by = u.id;
     if (!system && !this.can(u, 'update', ent, row)) throw new StudioError('forbidden', `That change would move this ${ent.label.toLowerCase()} outside ${u.name}'s access`);
     const { errors, warnings } = this.validate(u, ent, row, 'update', old);
-    if (errors.length) throw new StudioError('validation', errors.map((e) => e.message).join('; '), { errors, warnings });
+    if (errors.length) throw new StudioError('validation', errors.map((e) => e.message.replace(/[.!?]?$/, (m) => m || '.')).join(' '), { errors, warnings });
     this.store.update(ent.id, id, row);
     this.log(u, 'update', ent, id, old, row);
     this.runAutomations(u, ent, row, 'update', old);
@@ -478,7 +484,7 @@ export class App {
     for (const [k, expr] of Object.entries(t.set || {})) row[k] = this.coerce(ent.fieldMap[k], this.eval(expr, ent, row, vars));
     for (const i of t.inputs || []) if (i.field && input[i.id] !== undefined) row[i.field] = this.coerce(ent.fieldMap[i.field], input[i.id]);
     const { errors, warnings } = this.validate(u, ent, row, 'update', old);
-    if (errors.length) throw new StudioError('validation', errors.map((e) => e.message).join('; '), { errors, warnings });
+    if (errors.length) throw new StudioError('validation', errors.map((e) => e.message.replace(/[.!?]?$/, (m) => m || '.')).join(' '), { errors, warnings });
     this.store.update(ent.id, id, row);
     this.log(u, action ? 'action' : 'transition', ent, id, old, row, { transition: t.id, label: t.label, from: cur, to: action ? cur : t.to, input });
     const after = this.store.get(ent.id, id);
@@ -597,7 +603,7 @@ export class App {
   widget(u, w) {
     const ent = this.entity(w.entity);
     if (!this.can(u, 'read', ent)) return { ...pick(w, ['id', 'type', 'label']), hidden: true };
-    const rows = this.rows(u, ent.id, { where: w.where });
+    const rows = w.type === 'schedule' ? [] : this.rows(u, ent.id, { where: w.where });
     const agg = (rs) => evaluate(w.value || 'count(rows)', { ...this.ctx(ent, null, { user: u, rows: rs }), get: (p) => (p[0] === 'rows' ? rs : this.resolve(ent, null, p, { user: u, rows: rs })), scope: (r) => this.ctx(this.entity(r._e), r, { user: u }) });
     const base = { id: w.id, type: w.type, label: w.label, format: w.format, entity: ent.id, help: w.help };
     if (w.type === 'metric') {
@@ -631,7 +637,34 @@ export class App {
       const columns = (w.columns || ent.list?.columns || []).filter((c) => !hidden.has(c));
       return { ...base, total, columns, rows: rs.map((r) => ({ ...this.view(u, ent.id, r), _actions: (w.actions || []).map((a) => this.transitionsFor(u, ent, r).find((t) => t.id === a)).filter(Boolean) })) };
     }
+    if (w.type === 'schedule') {
+      const day = w.day ? this.eval(w.day, ent, null, { user: u }) : this.today();
+      return { ...base, schedule: this.schedule(u, ent.id, day, { where: w.where, onlyUsedLanes: !!w.only_used_lanes }) };
+    }
     throw new StudioError('invalid', `Unknown widget type ${w.type}`);
+  }
+
+  // ---------- schedule (day grid by lane, e.g. appointments by chair) ----------
+  // entity.schedule: { date, start, end, lane, hours: ['07:00','18:00'], lane_order, tone_by }
+  schedule(u, entId, day, { where, onlyUsedLanes = false } = {}) {
+    u = this.user(u); const ent = this.entity(entId); const sc = ent.schedule;
+    if (!sc) throw new StudioError('invalid', `${ent.plural} have no schedule`);
+    day = day || this.today();
+    const rows = this.rows(u, ent.id, { where: `${sc.date} == '${day}'` + (where ? ` and (${where})` : ''), sort: sc.start });
+    const laneF = ent.fieldMap[sc.lane]; const laneEnt = laneF?.type === 'ref' ? this.entity(laneF.ref) : null;
+    let lanes = laneEnt ? this.store.all(laneEnt.id).map((r) => ({ id: r.id, title: this.title(laneEnt, r), sub: laneEnt.subtitle ? safe(() => this.eval(laneEnt.subtitle, laneEnt, r, { user: u })) : null, row: r }))
+      : (laneF?.options || []).map((o) => ({ id: o.id, title: o.label }));
+    if (sc.lane_order && laneEnt) lanes.sort((a, b) => (safe(() => this.eval(sc.lane_order, laneEnt, a.row, {})) ?? 0) - (safe(() => this.eval(sc.lane_order, laneEnt, b.row, {})) ?? 0));
+    const toneF = sc.tone_by ? ent.fieldMap[sc.tone_by] : null;
+    const items = rows.map((r) => {
+      const v = this.view(u, ent.id, r);
+      const st = ent.workflow?.stateMap[r[ent.workflow.field]];
+      const opt = toneF?.options?.find((o) => o.id === r[sc.tone_by]);
+      return { id: r.id, lane: r[sc.lane] ?? null, start: this.fieldValue(ent, r, sc.start), end: this.fieldValue(ent, r, sc.end), title: v._title, subtitle: v._subtitle, state: st ? { id: st.id, label: st.label, tone: st.tone || 'neutral' } : null, kind: opt ? { id: opt.id, label: opt.label, color: opt.color || null } : null, alerts: v._alerts };
+    }).filter((i) => i.start);
+    if (onlyUsedLanes) { const used = new Set(items.map((i) => i.lane)); lanes = lanes.filter((l) => used.has(l.id)); }
+    const [from, to] = sc.hours || ['07:00', '18:00'];
+    return { entity: ent.id, date: day, from, to, lanes: lanes.map(({ row, ...l }) => l), items, canCreate: this.can(u, 'create', ent), fields: { date: sc.date, start: sc.start, lane: sc.lane } };
   }
 
   // ---------- documents ----------

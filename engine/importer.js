@@ -1,5 +1,6 @@
 // Spreadsheet import: messy CSV in, clean records out, with a row-by-row report.
 import { StudioError } from './runtime.js';
+import { dates } from './expr.js';
 
 export function parseCSV(text) {
   const rows = []; let row = [], cell = '', q = false;
@@ -39,7 +40,7 @@ export function parseDate(v, { dmy = false, year = new Date().getFullYear() } = 
   if (BLANK.has(s.toLowerCase())) return null;
   let m;
   const pad = (n) => String(n).padStart(2, '0');
-  const mk = (y, mo, d) => { if (y < 100) y += 2000; if (mo < 1 || mo > 12 || d < 1 || d > 31) return undefined; return `${y}-${pad(mo)}-${pad(d)}`; };
+  const mk = (y, mo, d) => { if (y < 100) y += y + 2000 > year + 10 ? 1900 : 2000; if (mo < 1 || mo > 12 || d < 1 || d > 31) return undefined; return `${y}-${pad(mo)}-${pad(d)}`; };
   if ((m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/))) return mk(+m[1], +m[2], +m[3]);
   if ((m = s.match(/^(\d{1,2})[/.-](\d{1,2})(?:[/.-](\d{2,4}))?$/))) {
     let a = +m[1], b = +m[2]; const y = m[3] ? +m[3] : year;
@@ -59,7 +60,7 @@ export function parseBool(v) {
 }
 
 // import definition:
-// { id, label, entity, columns: { field: ['Header', 'Alt header'] | {from:[...], map:{raw:val}, default} }, key: [fields], dmy, year, skip_if: expr }
+// { id, label, entity, columns: { field: ['Header', 'Alt header'] | {from:[...], map:{raw:val}, default, person} }, key: [fields], dmy, year, skip_if: expr }
 export function runImport(app, user, def, csvText, { dryRun = false } = {}) {
   const ent = app.entity(def.entity);
   const { header, rows } = parseCSV(csvText);
@@ -83,6 +84,7 @@ export function runImport(app, user, def, csvText, { dryRun = false } = {}) {
       let v = raw[col];
       if (spec && !Array.isArray(spec) && spec.when && !new RegExp(spec.when, 'i').test(v || '')) continue;
       if (spec && !Array.isArray(spec) && spec.map) { const mk = Object.keys(spec.map).find((k) => norm(k) === norm(v)); if (mk !== undefined) v = spec.map[mk]; }
+      if (spec && !Array.isArray(spec) && spec.person && v) v = personName(v);
       const out = coerceLoose(app, f, v, def);
       if (out === undefined) { notes.push(`${f.label}: couldn't read "${v}"`); continue; }
       if (out !== null) vals[fid] = out;
@@ -115,6 +117,15 @@ export function runImport(app, user, def, csvText, { dryRun = false } = {}) {
   return report;
 }
 
+// 'TORRES, ANA' / 'TORRES, Ana' / 'torres, ana' -> 'Ana Torres'.
+export function personName(v) {
+  let s = String(v).trim().replace(/\s+/g, ' ');
+  const m = s.match(/^([^,]+),\s*(.+)$/); if (m) s = `${m[2]} ${m[1]}`;
+  const tc = (w) => w.toLowerCase().replace(/(^|['-])\p{L}/gu, (c) => c.toUpperCase());
+  if (s === s.toLowerCase()) s = s.split(' ').map(tc).join(' ');
+  else s = s.split(' ').map((w) => (w.length > 1 && w === w.toUpperCase() && /\p{L}/u.test(w) ? tc(w) : w)).join(' ');
+  return s;
+}
 function coerceLoose(app, f, v, def) {
   if (v == null) return null;
   const s = String(v).trim();
@@ -127,6 +138,7 @@ function coerceLoose(app, f, v, def) {
       return f.type === 'integer' ? Math.round(n) : n;
     }
     case 'date': return parseDate(s, def);
+    case 'time': return dates.parseTime(s);
     case 'bool': return parseBool(s);
     case 'enum': {
       const n = norm(s);

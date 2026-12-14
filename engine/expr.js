@@ -141,6 +141,19 @@ export const dates = {
   },
   weekday: (d) => new Date(toMs(d)).getUTCDay(),
   isDate,
+  // Times of day are 'HH:MM' strings, so plain string comparison orders them.
+  parseTime(v) {
+    if (v == null) return null; const s = String(v).trim().toLowerCase().replace(/\s+/g, '');
+    if (!s) return null;
+    const m = s.match(/^(\d{1,2})(?::?(\d{2}))?(a|p|am|pm)?$/); if (!m) return undefined;
+    let h = +m[1]; const mi = m[2] ? +m[2] : 0;
+    if (m[3]) { if (h < 1 || h > 12) return undefined; h = (h % 12) + (m[3][0] === 'p' ? 12 : 0); }
+    if (h > 23 || mi > 59) return undefined;
+    return String(h).padStart(2, '0') + ':' + String(mi).padStart(2, '0');
+  },
+  minutes: (t) => { const [h, m] = String(t).split(':'); return +h * 60 + +m; },
+  fromMinutes: (n) => { n = ((Math.round(n) % 1440) + 1440) % 1440; return String(Math.floor(n / 60)).padStart(2, '0') + ':' + String(n % 60).padStart(2, '0'); },
+  fmtTime(t) { if (!t) return ''; const n = dates.minutes(t); const h = Math.floor(n / 60), m = n % 60; return `${h % 12 || 12}${m ? ':' + String(m).padStart(2, '0') : ''}${h < 12 ? 'am' : 'pm'}`; },
 };
 
 // ---------- evaluation ----------
@@ -187,6 +200,9 @@ const FNS = {
   money: (ctx, v) => (v == null ? '' : '$' + num(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })),
   pct: (ctx, v, n = 0) => (v == null ? '' : (num(v) * 100).toFixed(num(n)) + '%'),
   fmt_date: (ctx, d) => { if (!d) return ''; const [y, m, dd] = String(d).slice(0, 10).split('-'); return `${+m}/${+dd}/${y}`; },
+  add_minutes: (ctx, t, n) => (t ? dates.fromMinutes(dates.minutes(t) + num(n)) : null),
+  minutes_between: (ctx, a, b) => (a && b ? dates.minutes(b) - dates.minutes(a) : null),
+  fmt_time: (ctx, t) => dates.fmtTime(t),
   label: (ctx, field) => ctx.label ? ctx.label(field) : field,
 };
 // Aggregates take (collection, perRowExpr?) where perRowExpr is evaluated in each row's scope.
@@ -227,7 +243,7 @@ function evalNode(n, ctx) {
         return args.length % 2 ? evalNode(args[args.length - 1], ctx) : null;
       }
       if (fn === 'coalesce') { for (const a of args) { const v = evalNode(a, ctx); if (v !== null && v !== undefined && v !== '') return v; } return null; }
-      if (AGG.has(fn) && args.length >= 1 && (args[0].k === 'ref' || args[0].k === 'call') && (fn !== 'min' && fn !== 'max' || args.length <= 2)) {
+      if (AGG.has(fn) && args.length >= 1 && (args[0].k === 'ref' || args[0].k === 'call') && (fn !== 'min' && fn !== 'max' || args.length <= 3)) {
         const coll = evalNode(args[0], ctx);
         if (Array.isArray(coll) && (args[0].k === 'ref' || coll.every((r) => r && typeof r === 'object'))) {
           return aggregate(fn, coll, args[1], args[2], ctx);

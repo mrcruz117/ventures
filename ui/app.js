@@ -35,6 +35,7 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const fdate = (d, long) => { if (!d) return ''; const [y, m, dd] = String(d).slice(0, 10).split('-'); const cy = BOOT.today.slice(0, 4); return `${MON[+m - 1]} ${+dd}${long || y !== cy ? ', ' + y : ''}`; };
 const money = (v, cents = false) => v == null ? '' : (v < 0 ? '−' : '') + '$' + Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: cents ? 2 : 0, maximumFractionDigits: cents ? 2 : 0 });
+const ftime = (t) => { if (!t) return ''; const [h, m] = String(t).split(':').map(Number); return `${h % 12 || 12}:${String(m).padStart(2, '0')}${h < 12 ? 'am' : 'pm'}`; };
 const short$ = (v) => v == null ? '' : Math.abs(v) >= 10000 ? '$' + (v / 1000).toFixed(v >= 100000 ? 0 : 1) + 'k' : money(v);
 const ini = (n) => String(n || '?').split(/\s+/).map((x) => x[0]).slice(0, 2).join('').toUpperCase();
 const AV = ['#0d5c63', '#e07a2f', '#5b5ea6', '#c2185b', '#2e7d32', '#8d6e63', '#00838f', '#6d4c41'];
@@ -45,6 +46,7 @@ function fmt(ent, f, v, { cents = false } = {}) {
     case 'money': return money(v, cents);
     case 'percent': return (v * 100).toFixed(1) + '%';
     case 'date': return fdate(v);
+    case 'time': return ftime(v);
     case 'bool': return v ? 'Yes' : 'No';
     case 'number': return Number.isInteger(v) ? String(v) : String(Math.round(v * 100) / 100);
     case 'enum': return f.options.find((o) => o.id === v)?.label || v;
@@ -66,6 +68,11 @@ const P = {
   doc: '<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>', search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
   back: '<path d="M15 5l-7 7 7 7"/>', x: '<path d="M6 6l12 12M18 6 6 18"/>', edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/>', chev: '<path d="M9 5l7 7-7 7"/>',
   upload: '<path d="M12 16V4M7 9l5-5 5 5M4 20h16"/>', moon: '<path d="M20 14A8 8 0 1 1 10 4a7 7 0 0 0 10 10z"/>', grid: '<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>',
+  tooth: '<path d="M7 3c-2.5 0-4 2-4 4.5 0 3 1.5 4.5 2 7.5.4 2.6 1 6 2.6 6 1.8 0 1.6-5 4.4-5s2.6 5 4.4 5c1.6 0 2.2-3.4 2.6-6 .5-3 2-4.5 2-7.5C21 5 19.5 3 17 3c-2 0-3 1-5 1S9 3 7 3z"/>',
+  shield: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
+  flask: '<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3"/><path d="M7.5 15h9"/>',
+  clipboard: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/>',
+  chair: '<path d="M7 4v9h10M5 13h14l-1 4H6zM8 17l-1 4M16 17l1 4"/>',
   history: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/>',
 };
 const ic = (k, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hidden="true">${P[k] || P.grid}</svg>`;
@@ -83,7 +90,7 @@ function closeSheet() { S.sheet = null; renderSheet(); }
 const me = () => app.user(S.user);
 function tabsFor() {
   const d = app.describeFor(S.user);
-  const order = ['event', 'dish', 'inventory_item', 'client', 'vendor', 'transfer'];
+  const order = app.spec.app.tabs || ['event', 'dish', 'inventory_item', 'client', 'vendor', 'transfer'];
   const nav = d.nav.slice().sort((a, b) => (order.indexOf(a.id) + 99) % 99 - (order.indexOf(b.id) + 99) % 99);
   return { main: nav.slice(0, 3), rest: nav.slice(3), dash: d.dashboards[0] };
 }
@@ -118,12 +125,12 @@ function greet() { const h = 9; return h < 12 ? 'Good morning' : h < 18 ? 'Good 
 function viewHome(T) {
   const u = me();
   const db = T.dash ? app.dashboard(u.id, T.dash.id) : { widgets: [] };
-  const first = u.name.split(' ')[0];
+  const nw = u.name.split(' '); const first = /\.$/.test(nw[0]) && nw.length > 1 ? `${nw[0]} ${nw[nw.length - 1]}` : nw[0];
   const metrics = db.widgets.filter((w) => w.type === 'metric');
   const rest = db.widgets.filter((w) => w.type !== 'metric');
-  return `<section class="hero"><p class="date">${fdate(BOOT.today, true)}</p><h1>${greet()}, ${esc(first)}</h1>${u.location ? `<p class="loc">${esc(fmt(null, { type: 'ref', ref: 'location' }, u.location))}</p>` : ''}</section>
+  return `<section class="hero"><p class="date">${fdate(BOOT.today, true)}</p><h1>${greet()}, ${esc(first)}</h1>${u.location && app.spec.entityMap.location ? `<p class="loc">${esc(fmt(null, { type: 'ref', ref: 'location' }, u.location))}</p>` : `<p class="loc">${esc(app.role(u).label)}</p>`}</section>
     ${metrics.length ? `<div class="metrics n${Math.min(metrics.length, 3)}">${metrics.map(wMetric).join('')}</div>` : ''}
-    ${rest.map((w) => w.type === 'bar' ? wBar(w) : wQueue(w)).join('')}`;
+    ${rest.map((w) => w.type === 'bar' ? wBar(w) : w.type === 'schedule' ? wSchedule(w) : wQueue(w)).join('')}`;
 }
 function wMetric(w) {
   const v = w.format === 'money' ? short$(w.value) : w.format === 'pct' ? (w.value * 100).toFixed(1) + '%' : w.value;
@@ -152,6 +159,7 @@ function wBar(w) {
 
 function viewList(v) {
   const ent = app.entity(v.e); const sch = app.schemaFor(S.user, ent.id);
+  if (ent.schedule && !v.asList && !v.where && !v.q) return viewSchedule(v, ent);
   const filters = sch.list.filters;
   const where = v.where || filters.find((f) => f.id === v.filter)?.where;
   const rows = app.list(S.user, ent.id, { where, search: v.q || '' });
@@ -164,11 +172,56 @@ function viewList(v) {
     ${filters.length ? `<div class="chips" role="tablist"><button class="${!v.filter && !v.where ? 'on' : ''}" data-filter="">All</button>${filters.map((f) => `<button class="${v.filter === f.id ? 'on' : ''}" data-filter="${f.id}">${esc(f.label)}</button>`).join('')}</div>` : ''}
     <div class="list">${rows.length ? rows.map((r) => {
       const sub = r._subtitle || detail.map((c) => fmt(ent, ent.fieldMap[c], r[c])).filter(Boolean).join(' · ');
-      const right = moneyCol && r[moneyCol] != null ? `<b class="num ${ent.fieldMap[moneyCol].type === 'percent' && r[moneyCol] > (app.spec.settings.food_cost_flag || 9) ? 'bad' : ''}">${esc(fmt(ent, ent.fieldMap[moneyCol], r[moneyCol]))}</b>` : '';
+      const right = moneyCol && r[moneyCol] != null ? `<b class="num ${ent.fieldMap[moneyCol].type === 'percent' && r[moneyCol] > (ent.fieldMap[moneyCol].flag_above ?? app.spec.settings.food_cost_flag ?? 9) ? 'bad' : ''}">${esc(fmt(ent, ent.fieldMap[moneyCol], r[moneyCol]))}</b>` : '';
       const al = r._alerts?.find((a) => a.tone === 'bad') || r._alerts?.[0];
       return `<div class="row" data-rec="${ent.id}" data-id="${esc(r.id)}" role="button" tabindex="0"><div class="rt"><b>${esc(r._title)}</b><small>${esc(sub)}</small>${al ? `<em class="al t-${al.tone}">${esc(al.message)}</em>` : ''}</div><div class="rr">${right}${ent.workflow ? pill(ent, r[ent.workflow.field]) : ''}</div></div>`;
     }).join('') : `<div class="empty"><b>Nothing here</b><p>${v.q ? 'No matches for “' + esc(v.q) + '”.' : 'Nothing matches this filter.'}</p></div>`}</div>
     ${sch.canCreate ? `<button class="fab" data-new="${ent.id}" aria-label="New ${esc(ent.label)}">${ic('plus')}</button>` : ''}`;
+}
+
+// ---------- schedule (day grid by lane) ----------
+const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const addDays = (d, n) => { const x = new Date(d + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
+const dow = (d) => DOW[new Date(d + 'T12:00:00Z').getUTCDay()];
+const mins = (t) => { const [h, m] = String(t).split(':').map(Number); return h * 60 + m; };
+function schedGrid(sc, { compact = false } = {}) {
+  if (!sc.lanes.length) return `<p class="none">${ic('check')}Nothing booked</p>`;
+  let from = mins(sc.from), to = mins(sc.to);
+  if (compact && sc.items.length) { from = Math.min(...sc.items.map((i) => mins(i.start))); to = Math.max(...sc.items.map((i) => mins(i.end || i.start) )); from = Math.floor(from / 60) * 60; to = Math.ceil(to / 60) * 60; }
+  const PX = 1.25; const H = (to - from) * PX;
+  const hours = []; for (let m = from; m <= to; m += 60) hours.push(m);
+  const now = sc.date === BOOT.today && app.spec.app.demo_now ? mins(app.spec.app.demo_now) : null;
+  const lanes = sc.lanes.map((l) => {
+    const its = sc.items.filter((i) => i.lane === l.id).map((i) => {
+      const top = (mins(i.start) - from) * PX, h = Math.max(18, (mins(i.end || i.start) - mins(i.start)) * PX - 2);
+      const st = i.state?.id || ''; const col = i.kind?.color || 'var(--brand)';
+      const bad = i.alerts?.find((a) => a.tone === 'bad'); const warn = i.alerts?.find((a) => a.tone === 'warn');
+      const nm = String(i.title).split(' '); const short = nm.length > 1 ? `${nm[0]} ${nm[nm.length - 1][0]}.` : i.title;
+      return `<div class="blk s-${st} ${h < 34 ? 'tiny' : ''}" style="top:${top}px;height:${h}px;--k:${col}" data-rec="${sc.entity}" data-id="${esc(i.id)}" role="button" tabindex="0" aria-label="${esc(i.title)} ${esc(i.start)}">
+        ${bad || warn ? `<i class="flag ${bad ? 'bad' : 'warn'}"></i>` : ''}<small>${esc(ftime(i.start))}</small><b>${esc(short)}</b>${h >= 50 ? `<span>${esc(i.kind?.label || '')}</span>` : ''}</div>`;
+    }).join('');
+    return `<div class="lane" ${sc.canCreate && !compact ? `data-slot="${esc(l.id)}" data-from="${from}" data-px="${PX}"` : ''} style="height:${H}px">${hours.map((m) => `<s style="top:${(m - from) * PX}px"></s>`).join('')}${its}</div>`;
+  }).join('');
+  return `<div class="sched" style="--n:${sc.lanes.length}"><div class="lh2"><span></span>${sc.lanes.map((l) => `<b>${esc(l.title)}</b>`).join('')}</div>
+    <div class="sg"><div class="gut" style="height:${H}px">${hours.map((m) => `<span style="top:${(m - from) * PX}px">${m / 60 > 12 ? m / 60 - 12 : m / 60}${m < 720 ? 'a' : 'p'}</span>`).join('')}</div>${lanes}
+    ${now != null && now >= from && now <= to ? `<div class="now" style="top:${(now - from) * PX}px"></div>` : ''}</div></div>`;
+}
+function wSchedule(w) {
+  if (w.hidden || !w.schedule) return '';
+  const sc = w.schedule; const left = sc.items.filter((i) => !['completed', 'cancelled', 'no_show'].includes(i.state?.id)).length;
+  return `<section class="card sc"><header><h2>${esc(w.label)}</h2><span class="count">${left} to go</span></header>${schedGrid(sc, { compact: true })}
+    <button class="more-link" data-open-list="${esc(sc.entity)}">Open full schedule</button></section>`;
+}
+function viewSchedule(v, ent) {
+  const day = v.day || BOOT.today;
+  const sc = app.schedule(S.user, ent.id, day);
+  const n = sc.items.filter((i) => !['cancelled'].includes(i.state?.id)).length;
+  return `<section class="lh"><h1>${esc(ent.plural)}</h1><p>${n} ${n === 1 ? 'visit' : 'visits'} · ${sc.lanes.length} chairs${sc.canCreate ? ' · tap an empty slot to book' : ''}</p></section>
+    <div class="daynav"><button data-day="${addDays(day, -1)}" aria-label="Previous day">${ic('back')}</button><b>${dow(day)}, ${fdate(day, true)}</b><button data-day="${addDays(day, 1)}" aria-label="Next day">${ic('chev')}</button>
+      ${day !== BOOT.today ? `<button class="today" data-day="${BOOT.today}">Today</button>` : ''}</div>
+    <div class="chips"><button class="on">Day</button><button data-aslist>List</button></div>
+    ${sc.items.length ? schedGrid(sc) : `<div class="empty"><b>Nothing booked</b><p>${['Sat', 'Sun'].includes(dow(day)) ? 'Office closed.' : 'Open day.'}</p></div>`}
+    ${sc.canCreate ? `<button class="fab" data-new="${ent.id}" aria-label="New ${esc(ent.label)}">${ic('plus')}</button>` : ''}`;
 }
 
 function viewRecord(v) {
@@ -182,7 +235,7 @@ function viewRecord(v) {
     const idx = main.findIndex((s) => s.id === cur);
     metro = `<div class="metro ${curS?.tone === 'bad' ? 'dead' : ''}">${main.map((s, i) => `<div class="st ${i < idx ? 'done' : i === idx ? 'cur' : ''}"><i></i><span>${esc(s.label)}</span></div>`).join('')}</div>`;
   }
-  const trs = pg.transitions;
+  const trs = pg.transitions.slice().sort((a, b) => (a.tone === 'danger') - (b.tone === 'danger'));
   const allowed = trs.filter((t) => t.allowed); const blocked = trs.filter((t) => !t.allowed);
   const sections = {};
   for (const f of sch.fields) { if (f.id === wf?.field) continue; const sec = f.section || 'Details'; (sections[sec] ||= []).push(f); }
@@ -216,7 +269,7 @@ function viewMore(T) {
   const u = me();
   return `<section class="lh"><h1>More</h1></section>
     <div class="list">${T.rest.map((n) => `<div class="row" data-open-list="${n.id}" role="button" tabindex="0"><span class="ib">${ic(app.entity(n.id).icon || 'grid')}</span><div class="rt"><b>${esc(n.label)}</b></div>${ic('chev', 'chev')}</div>`).join('')}
-      ${u.role === 'owner' || u.role === 'gm' ? `<div class="row" data-view="imports" role="button" tabindex="0"><span class="ib">${ic('upload')}</span><div class="rt"><b>Your spreadsheets</b><small>${importReports.reduce((a, r) => a + r.created + r.updated, 0)} rows brought in · ${importReports.reduce((a, r) => a + r.duplicates, 0)} duplicates merged</small></div>${ic('chev', 'chev')}</div>` : ''}
+      ${(app.spec.app.admin_roles || ['owner', 'gm']).includes(u.role) ? `<div class="row" data-view="imports" role="button" tabindex="0"><span class="ib">${ic('upload')}</span><div class="rt"><b>Your spreadsheets</b><small>${importReports.reduce((a, r) => a + r.created + r.updated, 0)} rows brought in · ${importReports.reduce((a, r) => a + r.duplicates, 0)} duplicates merged</small></div>${ic('chev', 'chev')}</div>` : ''}
       ${BOOT.trace && BACKSTAGE ? `<div class="row" data-view="trace" role="button" tabindex="0"><span class="ib">${ic('check')}</span><div class="rt"><b>How this was built</b><small>${BOOT.trace.rules.length} rules from your intake · ${BOOT.trace.tests.filter((t) => t.ok).length} tests passing</small></div>${ic('chev', 'chev')}</div>` : ''}
       <div class="row" data-view="activity" role="button" tabindex="0"><span class="ib">${ic('history')}</span><div class="rt"><b>Activity</b><small>Who did what</small></div>${ic('chev', 'chev')}</div>
       ${u.role === 'owner' && BACKSTAGE ? `<div class="row" data-nightly role="button" tabindex="0"><span class="ib">${ic('calendar')}</span><div class="rt"><b>Run tonight's checks now</b><small>Locks headcounts, expires quotes, sends reminders</small></div>${ic('chev', 'chev')}</div>` : ''}
@@ -258,7 +311,7 @@ function renderSheet() {
   el.className = 'sheet on';
   let body = '';
   if (s.k === 'who') {
-    body = `<h2>Switch person</h2><p class="lead">Everyone sees a different app. Same data.</p><div class="list">${app.spec.users.map((u) => `<div class="row ${u.id === S.user ? 'sel' : ''}" data-user="${u.id}" role="button" tabindex="0"><span class="av" style="background:${avc(u.name)}">${ini(u.name)}</span><div class="rt"><b>${esc(u.name)}</b><small>${esc(app.role(u).label)}${u.location ? ' · ' + esc(fmt(null, { type: 'ref', ref: 'location' }, u.location)) : ''}</small></div>${u.id === S.user ? ic('check', 'chev') : ''}</div>`).join('')}</div>`;
+    body = `<h2>Switch person</h2><p class="lead">Everyone sees a different app. Same data.</p><div class="list">${app.spec.users.map((u) => `<div class="row ${u.id === S.user ? 'sel' : ''}" data-user="${u.id}" role="button" tabindex="0"><span class="av" style="background:${avc(u.name)}">${ini(u.name)}</span><div class="rt"><b>${esc(u.name)}</b><small>${esc(app.role(u).label)}${u.location && app.spec.entityMap.location ? ' · ' + esc(fmt(null, { type: 'ref', ref: 'location' }, u.location)) : ''}</small></div>${u.id === S.user ? ic('check', 'chev') : ''}</div>`).join('')}</div>`;
   } else if (s.k === 'inbox') {
     const items = app.inbox(S.user);
     body = `<h2>Inbox</h2>${items.length ? `<div class="list">${items.map((n) => `<div class="row" data-note="${n.id}" role="button" tabindex="0"><span class="dot t-${n.tone}"></span><div class="rt"><b>${esc(n.message)}</b><small>${esc(n.title)}</small></div></div>`).join('')}</div>` : '<p class="none">' + ic('check') + 'Nothing waiting for you</p>'}`;
@@ -285,7 +338,7 @@ function inputFor(f, val, ent) {
   }
   if (f.type === 'longtext') return `<textarea id="${id}" name="${f.id}" rows="3">${esc(v)}</textarea>`;
   if (f.type === 'bool') return `<label class="tog"><input type="checkbox" id="${id}" name="${f.id}" ${v ? 'checked' : ''}><span></span></label>`;
-  const t = { money: 'number', number: 'number', integer: 'number', percent: 'number', date: 'date', email: 'email', phone: 'tel' }[f.type] || 'text';
+  const t = { money: 'number', number: 'number', integer: 'number', percent: 'number', date: 'date', time: 'time', email: 'email', phone: 'tel' }[f.type] || 'text';
   const step = f.type === 'money' ? '0.01' : f.type === 'integer' ? '1' : 'any';
   return `<input id="${id}" name="${f.id}" type="${t}" ${t === 'number' ? `step="${step}" inputmode="decimal"` : ''} value="${esc(v)}" ${req}>`;
 }
@@ -321,7 +374,8 @@ function doAct(eid, id, tid) {
   if (!t) return;
   if (!t.allowed) { toast(t.reasons.map((r) => r.message).join(' '), 'bad'); return; }
   if (t.inputs?.length) {
-    const sug = t.inputs[0].field === 'deposit_paid' ? app.fieldValue(ent, row, 'deposit_due') : t.inputs[0].field === 'final_paid' ? app.fieldValue(ent, row, 'balance') : null;
+    const sp = t.inputs.find((i) => i.suggest);
+    const sug = sp ? (() => { try { return app.eval(sp.suggest, ent, row, { user: me() }); } catch { return null; } })() : t.inputs[0].field === 'deposit_paid' ? app.fieldValue(ent, row, 'deposit_due') : t.inputs[0].field === 'final_paid' ? app.fieldValue(ent, row, 'balance') : null;
     openSheet({ k: 'form', mode: 'act', e: eid, id, t, suggest: sug != null ? Math.round(sug * 100) / 100 : null }); return;
   }
   run(() => app.transition(S.user, eid, id, tid), `${t.label} · done`);
@@ -337,7 +391,14 @@ document.addEventListener('click', (e) => {
   if ((el = q('.seg button'))) { const seg = el.closest('.seg'); seg.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b === el)); seg.querySelector('input').value = el.dataset.val; return; }
   if ((el = q('[data-act]'))) { e.stopPropagation(); doAct(el.dataset.e, el.dataset.id, el.dataset.act); return; }
   if ((el = q('[data-tab]'))) { const t = el.dataset.tab; closeSheet(); if (t === 'home') go({ v: 'home' }, false); else if (t === 'more') go({ v: 'more' }, false); else go({ v: 'list', e: t }, false); return; }
+  if ((el = q('[data-day]'))) { top().day = el.dataset.day; render(); return; }
+  if ((el = q('[data-aslist]'))) { go({ v: 'list', e: top().e, asList: true }); return; }
   if ((el = q('[data-rec]'))) { const sh = S.sheet; closeSheet(); if (sh?.k === 'doc') return; go({ v: 'rec', e: el.dataset.rec, id: el.dataset.id }); return; }
+  if ((el = q('[data-slot]'))) {
+    const r = el.getBoundingClientRect(); const m = +el.dataset.from + Math.floor((e.clientY - r.top) / +el.dataset.px / 15) * 15;
+    const ent = app.entity(top().e); const sc = ent.schedule; const hh = String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+    openSheet({ k: 'form', mode: 'new', e: ent.id, values: { [sc.date]: top().day || BOOT.today, [sc.start]: hh, [sc.lane]: el.dataset.slot } }); return;
+  }
   if ((el = q('[data-open-list]'))) {
     const v = { v: 'list', e: el.dataset.openList };
     if (el.dataset.whereW) { const T = tabsFor(); const w = app.spec.dashboards.find((d) => d.id === T.dash?.id)?.widgets.find((x) => x.id === el.dataset.whereW); if (w) { v.where = w.where; v.label = w.label; } }

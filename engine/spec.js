@@ -6,7 +6,7 @@
 
 import { refs, compile, KNOWN_FUNCTIONS } from './expr.js';
 
-const TYPES = new Set(['text', 'longtext', 'number', 'integer', 'money', 'percent', 'date', 'datetime', 'bool', 'enum', 'ref', 'email', 'phone', 'multi']);
+const TYPES = new Set(['text', 'longtext', 'number', 'integer', 'money', 'percent', 'date', 'time', 'datetime', 'bool', 'enum', 'ref', 'email', 'phone', 'multi']);
 const titleCase = (s) => s.replace(/_/g, ' ').replace(/^\w/, (c) => c.toUpperCase());
 
 export function normalizeSpec(input) {
@@ -259,6 +259,13 @@ export function validateSpec(input) {
       for (const c of wd.columns || []) if (!e.fieldMap[c]) P(w, `unknown column '${c}'`);
       for (const a of wd.actions || []) if (!e.workflow?.transitionMap[a] && !(e.actions || []).some((x) => x.id === a)) P(w, `unknown action '${a}'`);
     }
+  }
+  for (const e of spec.entities) if (e.schedule) {
+    const sc = e.schedule;
+    for (const k of ['date', 'start', 'end', 'lane']) if (!sc[k] || !e.fieldMap[sc[k]]) P(`${e.id} schedule`, `schedule.${k} must name a field`);
+    if (sc.date && e.fieldMap[sc.date] && e.fieldMap[sc.date].type !== 'date') P(`${e.id} schedule`, 'schedule.date must be a date field');
+    for (const k of ['start', 'end']) if (sc[k] && e.fieldMap[sc[k]] && e.fieldMap[sc[k]].type !== 'time') P(`${e.id} schedule`, `schedule.${k} must be a time field`);
+    if (sc.tone_by && !e.fieldMap[sc.tone_by]) P(`${e.id} schedule`, `unknown tone_by field '${sc.tone_by}'`);
   }
   for (const im of spec.imports) {
     const e = spec.entityMap[im.entity];
