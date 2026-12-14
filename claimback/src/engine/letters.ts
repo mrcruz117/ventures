@@ -7,7 +7,7 @@ export const KIND_NAMES: Record<ClaimKind, string> = {
   refund: 'Refunded, never returned',
   carrier: 'Broken on the way back',
   removal: 'Missing from a removal',
-  inbound: 'Short on a shipment in',
+  inbound: 'Shipment arrived short',
 };
 
 export const WHERE_TO_FILE: Record<ClaimKind, string[]> = {

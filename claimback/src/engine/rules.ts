@@ -11,7 +11,7 @@ export const WINDOWS: Record<ClaimKind, Window> = {
   damaged: { opensAfter: 0, closesAfter: 60, from: 'the day the ledger marked the units damaged' },
   refund: { opensAfter: 45, closesAfter: 105, from: 'the refund date' },
   carrier: { opensAfter: 0, closesAfter: 60, from: 'the day the return was received' },
-  removal: { opensAfter: 15, closesAfter: 135, from: 'the removal request date' },
+  removal: { opensAfter: 15, closesAfter: 75, from: 'the removal request date' },
   inbound: { opensAfter: 0, closesAfter: 270, from: 'the first day units from the shipment were received' },
 };
 

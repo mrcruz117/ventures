@@ -205,7 +205,7 @@ test('removals: completed orders with units unaccounted for', () => {
     [`${iso(TODAY - 5)}T00:00:00Z`, 'R4', 'Return', 'Completed', '', 'SKU-1', 'X001', 'Unsellable', 4, 0, 0, 2, 0, '1', 'USD'].join('\t'),
   ].join('\n');
   const s = run({ rm, m: reimb([{ day: TODAY - 1, reason: 'Removal_Order_Lost', qty: 2, order: 'R3' }]) });
-  assert.deepEqual(s.open.map((c) => [c.orderId, c.units, c.daysLeft]), [['R1', 2, 95]]);
+  assert.deepEqual(s.open.map((c) => [c.orderId, c.units, c.daysLeft]), [['R1', 2, 35]]);
   assert.deepEqual(s.early.map((c) => c.orderId), ['R4']);
 });
 
