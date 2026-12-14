@@ -27,6 +27,13 @@ export class App {
     this.depth = 0;
   }
 
+  seed() {
+    for (const [eid, rows] of Object.entries(this.spec.seed || {})) {
+      if (this.store.all(eid).length) continue;
+      for (const r of rows) this.create({ id: 'system', name: 'Setup', role: '__system' }, eid, r, { system: true, skipAutomations: true });
+    }
+    return this;
+  }
   // ---------- spec helpers ----------
   entity(id) {
     const e = this.spec.entityMap[id];
@@ -69,6 +76,7 @@ export class App {
       now: () => app.now(),
       holidays: app.spec.settings?.holidays || [],
       get(path) { return app.resolve(ent, row, path, vars); },
+      label(name) { const f = ent?.fieldMap[name]; const v = row?.[name]; if (!f) return v ?? ''; if (f.type === 'enum') return f.options.find((o) => o.id === v)?.label ?? v ?? ''; if (ent.workflow && name === ent.workflow.field) return ent.workflow.stateMap[v]?.label ?? v; return v ?? ''; },
       scope(r, extra = {}) {
         const e = r && r._e ? app.entity(r._e) : ent;
         return app.ctx(e, r, { ...vars, ...extra, parent: row, _parentEnt: ent });
@@ -89,7 +97,11 @@ export class App {
     } else if (head === 'settings') { val = this.spec.settings || {}; curEnt = null; }
     else if (head === 'user' && vars.user) { val = vars.user; curEnt = null; }
     else if (head === 'rows' && vars.rows) { val = vars.rows; curEnt = null; }
-    else val = this.fieldValue(ent, row, head, rest.length > 0);
+    else {
+      val = this.fieldValue(ent, row, head, rest.length > 0);
+      const hf = ent?.fieldMap[head];
+      curEnt = hf?.type === 'ref' ? this.entity(hf.ref) : ent?.collectionMap[head] ? this.entity(ent.collectionMap[head].entity) : ent;
+    }
     for (let i = 0; i < rest.length; i++) {
       if (val == null) return null;
       const seg = rest[i];
@@ -112,7 +124,12 @@ export class App {
     if (!row) return null;
     if (META.has(name)) return row[name] ?? null;
     const coll = ent.collectionMap[name];
-    if (coll) return this.children(coll.entity, coll.via, row.id).filter((r) => !coll.where || this.test(coll.where, this.entity(coll.entity), r, { parent: row, _parentEnt: ent }));
+    if (coll) {
+      const ce = this.entity(coll.entity);
+      const base = coll.via ? this.children(coll.entity, coll.via, row.id) : this.store.all(coll.entity).filter((r) => r.id !== row.id);
+      const cond = coll.where || coll.match;
+      return cond ? base.filter((r) => this.test(cond, ce, r, { parent: row, _parentEnt: ent })) : base;
+    }
     const f = ent.fieldMap[name];
     if (!f) {
       if (name in row) return row[name];
@@ -410,15 +427,19 @@ export class App {
 
   // ---------- workflow ----------
   transitionsFor(u, ent, row) {
-    if (!ent.workflow) return [];
+    const acts = (ent.actions || []).filter((a) => !a.when || safe(() => this.test(a.when, ent, row, { user: u }), false)).map((t) => {
+      const blocked = this.transitionBlocks(u, ent, row, t, {}, true);
+      return { id: t.id, label: t.label, to: null, tone: t.tone || null, inputs: t.inputs || [], allowed: blocked.length === 0, reasons: blocked, action: true };
+    }).filter((t) => !(t.reasons.length === 1 && t.reasons[0].kind === 'role'));
+    if (!ent.workflow) return acts;
     const cur = row[ent.workflow.field];
-    return ent.workflow.transitions.filter((t) => (!t.from || t.from.includes(cur) || t.from.includes('*')) && t.to !== cur || (t.from && t.from.includes(cur) && t.to === cur))
+    return [...ent.workflow.transitions.filter((t) => (!t.from || t.from.includes(cur) || t.from.includes('*')) && t.to !== cur || (t.from && t.from.includes(cur) && t.to === cur))
       .filter((t) => !t.hidden_when || !safe(() => this.test(t.hidden_when, ent, row, { user: u }), false))
       .map((t) => {
         const blocked = this.transitionBlocks(u, ent, row, t, {}, true);
         return { id: t.id, label: t.label, to: t.to, tone: t.tone || null, inputs: t.inputs || [], allowed: blocked.length === 0, reasons: blocked };
       })
-      .filter((t) => !(t.reasons.length === 1 && t.reasons[0].kind === 'role' && ent.workflow.hide_unpermitted !== false));
+      .filter((t) => !(t.reasons.length === 1 && t.reasons[0].kind === 'role' && ent.workflow.hide_unpermitted !== false)), ...acts];
   }
   transitionBlocks(u, ent, row, t, input, preview = false) {
     const out = [];
@@ -438,27 +459,32 @@ export class App {
   }
   transition(u, entId, id, tid, input = {}, { system = false } = {}) {
     u = this.user(u); const ent = this.entity(entId);
-    const wf = ent.workflow; if (!wf) throw new StudioError('invalid', `${ent.label} has no workflow`);
-    const t = wf.transitionMap[tid]; if (!t) throw new StudioError('invalid', `Unknown action '${tid}'`);
+    const wf = ent.workflow;
+    const action = (ent.actions || []).find((a) => a.id === tid);
+    const t = action || wf?.transitionMap[tid]; if (!t) throw new StudioError('invalid', `Unknown action '${tid}'`);
     const old = this.store.get(ent.id, id);
     if (!old) throw new StudioError('not_found', `${ent.label} ${id} not found`);
     if (!system && !this.can(u, 'read', ent, old)) throw new StudioError('forbidden', `${u.name} cannot see this ${ent.label.toLowerCase()}`);
-    const cur = old[wf.field];
-    if (t.from && !t.from.includes(cur) && !t.from.includes('*')) throw new StudioError('invalid', `Can't ${t.label.toLowerCase()} from ${wf.stateMap[cur]?.label || cur}`);
-    const blocks = system ? [] : this.transitionBlocks(u, ent, old, t, input);
+    const cur = wf ? old[wf.field] : null;
+    if (action && action.when && !this.test(action.when, ent, old, { user: u })) throw new StudioError('invalid', `${t.label} isn't available right now`);
+    if (!action && t.from && !t.from.includes(cur) && !t.from.includes('*')) throw new StudioError('invalid', `Can't ${t.label.toLowerCase()} from ${wf.stateMap[cur]?.label || cur}`);
+    const pre = { ...old };
+    for (const i of t.inputs || []) if (i.field && input[i.id] !== undefined && input[i.id] !== '') pre[i.field] = this.coerce(ent.fieldMap[i.field], input[i.id]);
+    const blocks = system ? [] : this.transitionBlocks(u, ent, pre, t, input);
     if (blocks.length) throw new StudioError('blocked', blocks.map((b) => b.message).join('; '), { reasons: blocks });
-    const row = { ...old, [wf.field]: t.to, updated_at: this.now(), updated_by: u.id };
+    const row = { ...old, updated_at: this.now(), updated_by: u.id };
+    if (!action) row[wf.field] = t.to;
     const vars = { user: u, old, input };
     for (const [k, expr] of Object.entries(t.set || {})) row[k] = this.coerce(ent.fieldMap[k], this.eval(expr, ent, row, vars));
     for (const i of t.inputs || []) if (i.field && input[i.id] !== undefined) row[i.field] = this.coerce(ent.fieldMap[i.field], input[i.id]);
     const { errors, warnings } = this.validate(u, ent, row, 'update', old);
     if (errors.length) throw new StudioError('validation', errors.map((e) => e.message).join('; '), { errors, warnings });
     this.store.update(ent.id, id, row);
-    this.log(u, 'transition', ent, id, old, row, { transition: t.id, from: cur, to: t.to, input });
+    this.log(u, action ? 'action' : 'transition', ent, id, old, row, { transition: t.id, label: t.label, from: cur, to: action ? cur : t.to, input });
     const after = this.store.get(ent.id, id);
     this.runActions(u, ent, after, t.effects || [], { old, input });
     this.runAutomations(u, ent, this.store.get(ent.id, id), `transition:${t.id}`, old, { input });
-    if (cur !== t.to) this.runAutomations(u, ent, this.store.get(ent.id, id), `enter:${t.to}`, old, { input });
+    if (!action && cur !== t.to) this.runAutomations(u, ent, this.store.get(ent.id, id), `enter:${t.to}`, old, { input });
     this.runAutomations(u, ent, this.store.get(ent.id, id), 'update', old);
     this.touchParents(u, ent, this.store.get(ent.id, id), old);
     return { record: this.view(u, ent.id, this.store.get(ent.id, id)), warnings };
@@ -502,7 +528,9 @@ export class App {
         this.create(sys, ce.id, vals, { system: true });
       }
       if (act.update_related) {
-        const target = this.resolve(ent, cur, act.update_related.path.split('.'), {});
+        const pth = act.update_related.path.split('.');
+        let target = this.resolve(ent, cur, pth, {});
+        if (typeof target === 'string') { const lf = ent.fieldMap[pth[0]]; if (pth.length === 1 && lf?.type === 'ref') target = this.store.get(lf.ref, target); }
         const list = Array.isArray(target) ? target : target ? [target] : [];
         for (const t of list) {
           const te = this.entity(t._e);
@@ -623,7 +651,7 @@ export class App {
   // ---------- meta for UI ----------
   describeFor(u) {
     u = this.user(u);
-    const nav = this.spec.entities.filter((e) => !e.hidden && this.can(u, 'read', e)).map((e) => ({ id: e.id, label: e.plural, group: e.group || null, canCreate: this.can(u, 'create', e) }));
+    const nav = this.spec.entities.filter((e) => !e.hidden && (!e.nav_roles || e.nav_roles.includes(u.role)) && this.can(u, 'read', e)).map((e) => ({ id: e.id, label: e.plural, group: e.group || null, canCreate: this.can(u, 'create', e) }));
     return { app: this.spec.app, user: u, role: this.role(u), nav, dashboards: this.dashboards(u), users: this.spec.users.map((x) => ({ id: x.id, name: x.name, role: x.role, roleLabel: this.spec.roleMap[x.role]?.label || x.role })), imports: this.spec.imports.filter((i) => !i.roles || i.roles.includes(u.role)).map((i) => ({ id: i.id, label: i.label, entity: i.entity })) };
   }
   schemaFor(u, entId) {

@@ -31,6 +31,8 @@ export function normalizeSpec(input) {
     e.rules ||= [];
     e.alerts ||= [];
     e.automations ||= [];
+    e.actions ||= [];
+    for (const a of e.actions) a.label ||= titleCase(a.id);
     e.access ||= {};
     for (const f of e.fields) {
       f.label ||= titleCase(f.id);
@@ -87,7 +89,7 @@ export function validateSpec(input) {
   const checkRoles = (where, list) => (list || []).forEach((r) => { if (!roleIds.has(r)) P(where, `unknown role '${r}'`); });
 
   // Expression checker: walks identifier paths against the schema.
-  const checkExpr = (where, src, ent, extraRoots = {}) => {
+  const checkExpr = (where, src, ent, extraRoots = {}, outerEnt = null) => {
     if (src === true || src === false || src == null || typeof src === 'number') return;
     let r;
     try { compile(src); r = refs(src); } catch (e) { P(where, `bad expression: ${e.message}`); return; }
@@ -99,7 +101,7 @@ export function validateSpec(input) {
         const ce = walk(ent, scoped, extraRoots);
         if (ce && ce.kind === 'coll') base = ce.entity; else if (ce && ce.kind === 'rows') base = ce.entity;
       }
-      const res = walk(base, path, extraRoots, ent);
+      const res = walk(base, path, extraRoots, scoped ? ent : outerEnt);
       if (res && res.error) P(where, `${res.error} in: ${src}`);
     }
   };
@@ -155,9 +157,10 @@ export function validateSpec(input) {
       const ce = spec.entityMap[c.entity];
       if (!ce) { P(`${e.id}.${c.id}`, `collection of unknown entity '${c.entity}'`); continue; }
       if (fids.has(c.id)) P(`${e.id}.${c.id}`, 'collection id clashes with a field');
-      const vf = ce.fieldMap[c.via];
-      if (!vf || vf.type !== 'ref' || vf.ref !== e.id) P(`${e.id}.${c.id}`, `via '${c.via}' must be a ref on ${c.entity} pointing to ${e.id}`);
-      if (c.where) checkExpr(`${e.id}.${c.id} where`, c.where, ce);
+      if (c.via) { const vf = ce.fieldMap[c.via]; if (!vf || vf.type !== 'ref' || vf.ref !== e.id) P(`${e.id}.${c.id}`, `via '${c.via}' must be a ref on ${c.entity} pointing to ${e.id}`); }
+      else if (!c.match) P(`${e.id}.${c.id}`, 'collection needs via or match');
+      if (c.where) checkExpr(`${e.id}.${c.id} where`, c.where, ce, {}, e);
+      if (c.match) checkExpr(`${e.id}.${c.id} match`, c.match, ce, {}, e);
     }
     if (e.title && !e.fieldMap[e.title]) checkExpr(`${e.id} title`, e.title, e);
     if (e.subtitle) checkExpr(`${e.id} subtitle`, e.subtitle, e);
@@ -190,6 +193,14 @@ export function validateSpec(input) {
       let grew = true;
       while (grew) { grew = false; for (const t of wf.transitions) if ((!t.from || t.from.includes('*') || t.from.some((f) => reach.has(f))) && !reach.has(t.to)) { reach.add(t.to); grew = true; } }
       for (const s of wf.states) if (!reach.has(s.id) && !s.legacy) P(`${e.id} workflow`, `state '${s.id}' can never be reached`);
+    }
+    for (const t of e.actions || []) {
+      const w = `${e.id} action ${t.id}`;
+      checkRoles(w, t.roles);
+      if (t.when) checkExpr(w, t.when, e);
+      for (const g of t.guards || []) checkExpr(w, g.check, e);
+      for (const [k, x] of Object.entries(t.set || {})) { if (!e.fieldMap[k]) P(w, `sets unknown field '${k}'`); checkExpr(w, x, e); }
+      for (const i of t.inputs || []) if (i.field && !e.fieldMap[i.field]) P(w, `input writes unknown field '${i.field}'`);
     }
     for (const a of e.automations) {
       const w = `${e.id} automation ${a.id}`;
@@ -246,7 +257,7 @@ export function validateSpec(input) {
       if (wd.group) checkExpr(w, wd.group, e);
       if (wd.value) checkExpr(w, wd.value, e, { __rowsEntity: e });
       for (const c of wd.columns || []) if (!e.fieldMap[c]) P(w, `unknown column '${c}'`);
-      for (const a of wd.actions || []) if (!e.workflow?.transitionMap[a]) P(w, `unknown action '${a}'`);
+      for (const a of wd.actions || []) if (!e.workflow?.transitionMap[a] && !(e.actions || []).some((x) => x.id === a)) P(w, `unknown action '${a}'`);
     }
   }
   for (const im of spec.imports) {

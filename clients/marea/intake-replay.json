@@ -1,0 +1,703 @@
+[
+ {
+  "role": "ai",
+  "who": "Studio",
+  "text": "Hi Elena, I'm Studio. One question at a time, about 30 minutes. At the end you get a plain-English spec to check before anything gets built. First: what is Marea, in two sentences?"
+ },
+ {
+  "role": "client",
+  "who": "Elena · owner",
+  "text": "Cuban-Peruvian. Two restaurants, Little Havana on Calle Ocho since 2014 and Coral Gables since 2020. And catering and private events, which went from a side hustle to almost a third of revenue.",
+  "captured": [
+   {
+    "kind": "thing",
+    "label": "Two locations",
+    "detail": "Little Havana (2014), Coral Gables (2020)"
+   },
+   {
+    "kind": "thing",
+    "label": "Catering events",
+    "detail": "Almost 1/3 of revenue"
+   }
+  ]
+ },
+ {
+  "role": "ai",
+  "who": "Studio",
+  "text": "A third of revenue from catering. Where does it hurt more, the restaurants or the catering?"
+ },
+ {
+  "role": "client",
+  "who": "Elena · owner",
+  "text": "Catering, 100%. The restaurants run on Toast, fine. Catering lives in a Google Sheet, Instagram DMs, the website form email and Yami's phone. BEOs are Word docs. Costing is an Excel from who knows when.",
+  "captured": [
+   {
+    "kind": "pain",
+    "label": "Catering is scattered",
+    "detail": "Sheet, IG DMs, form email, phone, Word"
+   },
+   {
+    "kind": "integration",
+    "label": "Toast POS",
+    "detail": "Restaurants only. Later, not now"
+   }
+  ]
+ },
+ {
+  "role": "ai",
+  "who": "Studio",
+  "text": "Parking Toast for later. Walk me through one real catering job, first message to last payment. Pick a recent one."
+ },
+ {
+  "role": "client",
+  "who": "Elena · owner",
+  "text": "A quince at Gables last month. The mom DMs us on Instagram, Yami sends a quote, they pay a deposit, we confirm, they give us the final number, we do the party, we invoice, they pay the rest.",
+  "captured": [
+   {
+    "kind": "workflow",
+    "label": "Catering lifecycle",
+    "detail": "Inquiry to quote to deposit to confirm to headcount to event to invoice to paid"
+   }
+  ]
+ },
+ {
+  "role": "ai",
+  "who": "Studio",
+  "text": "So: inquiry → quoted → deposit paid → confirmed → headcount locked → executed → invoiced → paid. Is 'confirmed' its own step, or the moment the deposit lands?"
+ },
+ {
+  "role": "client",
+  "who": "Elena · owner",
+  "text": "Deposit in, it's confirmed. Although for regulars Andrés sometimes confirms on a handshake and the deposit comes later.",
+  "captured": [
+   {
+    "kind": "rule",
+    "label": "Deposit confirms",
+    "detail": "Deposit received = confirmed, mostly"
+   }
+  ]
+ },
+ {
+  "role": "ai",
+  "who": "Studio",
+  "text": "Those two pull against each other. If a regular holds the patio on a handshake and a paying client wants the same Saturday, who gets it? Should the system ever confirm without a deposit?"
+ },
+ {
+  "role": "client",
+  "who": "Elena · owner",
+  "text": "...No. That's literally how we got burned in July. Deposit first, always, regulars too. I'll tell Andrés.",
+  "captured": [
+   {
+    "kind": "rule",
+    "label": "No deposit, no date",
+    "detail": "No exceptions, regulars included"
+   },
+   {
+    "kind": "fix",
+    "label": "No handshake confirms",
+    "detail": "Elena dropped the regulars exception"
+   }
+  ]
+ },
+ {
+  "role": "ai",
+  "who": "Studio",
+  "text": "Clear: nothing is confirmed until the deposit is paid. How big is the deposit?"
+ },
+ {
+  "role": "client",
+  "who": "Elena · owner",
+  "text": "30%.",
+  "captured": [
+   {
+    "kind": "rule",
+    "label": "Deposit 30%",
+    "detail": "Corrected next turn"
+   }
+  ]
+ },
+ {
+  "role": "client",
+  "who": "Yami · catering",
+  "text": "Sorry, jumping in, Yami here. It's 50% now. We changed it in March after the Brickell no-show. 30% is the old contract, and the website still says 30.",
+  "captured": [
+   {
+    "kind": "fix",
+    "label": "Deposit is 50%",
+    "detail": "Changed March 2026"
+   },
+   {
+    "kind": "pain",
+    "label": "Stale terms",
+    "detail": "Website and contract still say 30%"
+   }
+  ]
+ },
+ {
+  "role": "client",
+  "who": "Elena · owner",
+  "text": "She's right, 50. Fix the website too. See, this is why I need a system.",
+  "captured": [
+   {
+    "kind": "rule",
+    "label": "50% deposit",
+    "detail": "Of the quote total, to confirm"
+   }
+  ]
+ },
+ {
+  "role": "ai",
+  "who": "Studio",
+  "text": "50% everywhere, website included. Yami, since you're here: how do you price? Per head, per tray?"
+ },
+ {
+  "role": "client",
+  "who": "Yami · catering",
+  "text": "Per head, three packages. Classic $38, Signature $52, Chef's Table $75. Add-ons on top: ceviche station $12 a head, whole lechón $650. Bar is quoted separately.",
+  "captured": [
+   {
+    "kind": "rule",
+    "label": "Per-head tiers",
+    "detail": "Classic $38, Signature $52, Chef's Table $75"
+   },
+   {
+    "kind": "thing",
+    "label": "Add-ons",
+    "detail": "Ceviche station $12/head, lechón $650, bar"
+   }
+  ]
+ },
+ {
+  "role": "ai",
+  "who": "Studio",
+  "text": "Smallest job you'll take, and what goes on top of the per-head price?"
+ },
+ {
+  "role": "client",
+  "who": "Yami · catering",
+  "text": "Drop-off delivery is $1,500 minimum, before tax. Under that I send them to the restaurant for pickup trays. Private staffed events get 20% service charge, drop-off doesn't. Then 7% tax, on the service charge too I think. I have to check with our accountant.",
+  "captured": [
+   {
+    "kind": "rule",
+    "label": "$1,500 minimum",
+    "detail": "Drop-off delivery, before tax"
+   },
+   {
+    "kind": "rule",
+    "label": "20% service charge",
+    "detail": "Private events only, not drop-off"
+   },
+   {
+    "kind": "rule",
+    "label": "7% sales tax",
+    "detail": "On the order"
+   },
+   {
+    "kind": "rule",
+    "label": "Tax on service charge",
+    "detail": "Probably yes. Confirm with accountant"
+   }
+  ]
+ },
+ {
+  "role": "ai",
+  "who": "Studio",
+  "text": "I'll mark tax on the service charge 'to confirm'. Math check: 60 guests, Signature, private. 60 × $52 = $3,120, +20% = $3,744, +7% = $4,006.08. Deposit $2,003.04. Right?"
+ },
+ {
+  "role": "client",
+  "who": "Yami · catering",
+  "text": "Exactly how I do it on the calculator. Takes me 20 minutes a quote because the Sheet doesn't do math, and then I retype it all into Word.",
+  "captured": [
+   {
+    "kind": "pain",
+    "label": "Quotes by hand",
+    "detail": "About 20 min each, retyped into Word"
+   }
+  ]
+ },
+ {
+  "role": "ai",
+  "who": "Studio",
+  "text": "How long is a quote good for?"
+ },
+ {
+  "role": "client",
+  "who": "Yami · catering",
+  "text": "10 days. After that prices move, seafood especially. Honestly half the time I forget to follow up, they go cold, and I mark them lost.",
+  "captured": [
+   {
+    "kind": "rule",
+    "label": "Quotes expire 10 days",
+    "detail": "Then the event is lost"
+   },
+   {
+    "kind": "pain",
+    "label": "No follow-up",
+    "detail": "Quotes go cold"
+   }
+  ]
+ },
+ {
+  "role": "ai",
+  "who": "Studio",
+  "text": "So a nudge to you on day 7, and it expires on day 10. When does the final headcount lock?"
+ },
+ {
+  "role": "client",
+  "who": "Yami · catering",
+  "text": "7 days before. After that it can go up if Tomás says OK, never down. They pay for the number they gave us.",
+  "captured": [
+   {
+    "kind": "rule",
+    "label": "Headcount locks 7 days",
+    "detail": "Final count due 7 days out"
+   },
+   {
+    "kind": "rule",
+    "label": "Locked count only up",
+    "detail": "Up needs kitchen OK, billed on locked count"
+   }
+  ]
+ },
+ {
+  "role": "ai",
+  "who": "Studio",
+  "text": "And if they cancel?"
+ },
+ {
+  "role": "client",
+  "who": "Elena · owner",
+  "text": "Inside 14 days they lose the deposit. Outside 14 days we refund it minus a fee... no, full refund. We're nice.",
+  "captured": [
+   {
+    "kind": "rule",
+    "label": "Cancel inside 14 days",
+    "detail": "Deposit forfeited"
+   },
+   {
+    "kind": "rule",
+    "label": "Cancel 14+ days out",
+    "detail": "Full deposit refund"
+   }
+  ]
+ },
+ {
+  "role": "ai",
+  "who": "Studio",
+  "text": "14+ days out, full refund; inside 14, you keep the deposit. Does anything need sign-off before you say yes?"
+ },
+ {
+  "role": "client",
+  "who": "Elena · owner",
+  "text": "Anything over 80 guests, Andrés approves. Big events eat the whole Gables kitchen.",
+  "captured": [
+   {
+    "kind": "rule",
+    "label": "Over 80 needs GM",
+    "detail": "Andrés approves"
+   }
+  ]
+ },
+ {
+  "role": "ai",
+  "who": "Studio",
+  "text": "Over 80 on the quote, or on the final count? A 70-person quote can turn into 95."
+ },
+ {
+  "role": "client",
+  "who": "Elena · owner",
+  "text": "Hm. On the quote. And if it grows past 80 later, Andrés looks again.",
+  "captured": [
+   {
+    "kind": "rule",
+    "label": "Re-approve if it grows",
+    "detail": "Crosses 80 after approval, GM again"
+   }
+  ]
+ },
+ {
+  "role": "ai",
+  "who": "Studio",
+  "text": "Now July. I heard there was a double booking."
+ },
+ {
+  "role": "client",
+  "who": "Elena · owner",
+  "text": "July 18. Two private events, same Saturday, both on the Gables patio. One was in the Sheet, one only in Yami's DMs. We moved one inside and comped dessert. About $600 and a very angry mother of the bride.",
+  "captured": [
+   {
+    "kind": "pain",
+    "label": "Double booking",
+    "detail": "Jul 18, Gables patio, about $600 + reputation"
+   }
+  ]
+ },
+ {
+  "role": "ai",
+  "who": "Studio",
+  "text": "So each space holds one event per time slot. What spaces are there, and how many fit?"
+ },
+ {
+  "role": "client",
+  "who": "Elena · owner",
+  "text": "Gables: patio up to 120, private room 40. Little Havana: back room 50. Plus off-site, which is only limited by staff.",
+  "captured": [
+   {
+    "kind": "thing",
+    "label": "Event spaces",
+    "detail": "CG patio 120, CG private room 40, LH back room 50, off-site"
+   }
+  ]
+ },
+ {
+  "role": "ai",
+  "who": "Studio",
+  "text": "Wait: the patio fits 120, but over 80 needs Andrés. So 81 to 120 on the patio is fine with his approval?"
+ },
+ {
+  "role": "client",
+  "who": "Elena · owner",
+  "text": "Exactly. 80 is about the kitchen, 120 is the fire marshal. Tomás, tell them about September.",
+  "captured": [
+   {
+    "kind": "rule",
+    "label": "Capacity is a hard cap",
+    "detail": "80 = kitchen approval, capacity = never exceed"
+   }
+  ]
+ },
+ {
+  "role": "client",
+  "who": "Tomás · chef",
+  "text": "Corporate lunch, one guest with a shellfish allergy. It was in an email to Yami, never made the BEO. We caught it because the guest asked the server about the causa de camarón. Too close.",
+  "captured": [
+   {
+    "kind": "pain",
+    "label": "Missed allergy",
+    "detail": "Shellfish, Sept, not on the BEO"
+   }
+  ]
+ },
+ {
+  "role": "ai",
+  "who": "Studio",
+  "text": "What would have stopped it?"
+ },
+ {
+  "role": "client",
+  "who": "Tomás · chef",
+  "text": "Allergies on the BEO, big and red, and I sign that I read it. No signature, the event doesn't go out. And version numbers: half the time BEO quantities are wrong because the count changed and the Word doc didn't.",
+  "captured": [
+   {
+    "kind": "rule",
+    "label": "Kitchen signs allergies",
+    "detail": "No signature, no event"
+   },
+   {
+    "kind": "rule",
+    "label": "Versioned BEOs",
+    "detail": "New version on every change"
+   },
+   {
+    "kind": "pain",
+    "label": "Stale BEOs",
+    "detail": "Quantities wrong after changes"
+   }
+  ]
+ },
+ {
+  "role": "ai",
+  "who": "Studio",
+  "text": "So every event lists allergies, or an explicit 'none'; the BEO is versioned; and nothing is executed until the kitchen signs the current version. Only you can sign?"
+ },
+ {
+  "role": "client",
+  "who": "Tomás · chef",
+  "text": "Me, or the sous at that location: Daniela at Little Havana, Rafa at Gables. And if allergies change after we sign, we sign again.",
+  "captured": [
+   {
+    "kind": "role",
+    "label": "Sous chefs",
+    "detail": "One per location, can acknowledge BEOs"
+   },
+   {
+    "kind": "rule",
+    "label": "Re-sign on allergy change",
+    "detail": "New BEO version needs a new signature"
+   }
+  ]
+ },
+ {
+  "role": "ai",
+  "who": "Studio",
+  "text": "Costing. Elena, what food cost are you aiming for?"
+ },
+ {
+  "role": "client",
+  "who": "Elena · owner",
+  "text": "30%. Over 32% I want to know. I'm pretty sure ceviche mixto and lomo saltado are underwater.",
+  "captured": [
+   {
+    "kind": "rule",
+    "label": "Food cost target 30%",
+    "detail": "Per dish"
+   },
+   {
+    "kind": "rule",
+    "label": "Flag over 32%",
+    "detail": "Owner wants to know"
+   }
+  ]
+ },
+ {
+  "role": "ai",
+  "who": "Studio",
+  "text": "Your Excel says ceviche mixto $7.10 on $24 = 29.6%, lomo saltado $8.40 on $29 = 29.0%. Both look fine, but both costs are dated March 2022. Tomás, real numbers?"
+ },
+ {
+  "role": "client",
+  "who": "Tomás · chef",
+  "text": "That Excel is from 2022, maybe half updated. Shrimp was $7 a pound, now $11.50, octopus worse: ceviche is more like $9.40 a plate. Tenderloin's up about 25%, so lomo is around $10.30.",
+  "captured": [
+   {
+    "kind": "thing",
+    "label": "Recipes",
+    "detail": "Cost per plate, Excel, half stale"
+   },
+   {
+    "kind": "fix",
+    "label": "Ceviche mixto 39%",
+    "detail": "$9.40 on $24, not 29.6%"
+   },
+   {
+    "kind": "fix",
+    "label": "Lomo saltado 35.5%",
+    "detail": "$10.30 on $29, not 29.0%"
+   }
+  ]
+ },
+ {
+  "role": "ai",
+  "who": "Studio",
+  "text": "So 39% and 35.5%. Two flags, as Elena guessed. I'd mark any cost older than 12 months as stale. Do catering menus use the same recipes?"
+ },
+ {
+  "role": "client",
+  "who": "Tomás · chef",
+  "text": "Same recipes, smaller. A catering portion is about 70% of a plate. And yes, flag the old ones.",
+  "captured": [
+   {
+    "kind": "rule",
+    "label": "Catering portion 70%",
+    "detail": "Of the plated recipe cost"
+   },
+   {
+    "kind": "rule",
+    "label": "Stale after 12 months",
+    "detail": "Old recipe costs flagged"
+   }
+  ]
+ },
+ {
+  "role": "ai",
+  "who": "Studio",
+  "text": "Purchasing. How does ordering work today?"
+ },
+ {
+  "role": "client",
+  "who": "Tomás · chef",
+  "text": "Sunday night we count both kitchens on paper. Order is par minus on hand, pars per location. Monday I text vendors: seafood Mon/Thu $250 min, meat Tue/Fri $400, produce daily but Sunday $150.",
+  "captured": [
+   {
+    "kind": "workflow",
+    "label": "Weekly count + order",
+    "detail": "Sunday paper count, Monday texts"
+   },
+   {
+    "kind": "rule",
+    "label": "Suggested order",
+    "detail": "Par minus on hand, per location"
+   },
+   {
+    "kind": "thing",
+    "label": "Vendors",
+    "detail": "Order days + minimums"
+   }
+  ]
+ },
+ {
+  "role": "ai",
+  "who": "Studio",
+  "text": "And when Little Havana runs out of ají amarillo on a Friday?"
+ },
+ {
+  "role": "client",
+  "who": "Tomás · chef",
+  "text": "Someone drives a tub over from Gables. Nobody writes it down, so Sunday's count is wrong at both places. Doesn't need approval, just needs to be written down.",
+  "captured": [
+   {
+    "kind": "workflow",
+    "label": "Transfers",
+    "detail": "Between locations"
+   },
+   {
+    "kind": "pain",
+    "label": "Untracked transfers",
+    "detail": "Counts wrong at both"
+   },
+   {
+    "kind": "rule",
+    "label": "Log every transfer",
+    "detail": "No approval needed"
+   }
+  ]
+ },
+ {
+  "role": "ai",
+  "who": "Studio",
+  "text": "Access. Elena, you see everything?"
+ },
+ {
+  "role": "client",
+  "who": "Elena · owner",
+  "text": "Everything. Andrés sees Coral Gables, costs included. Tomás sees costs and inventory, not what each client paid. Yami sees events and clients, not food cost. Line staff: prep sheets and BEOs for their kitchen, that's it.",
+  "captured": [
+   {
+    "kind": "role",
+    "label": "Owner",
+    "detail": "Sees everything"
+   },
+   {
+    "kind": "role",
+    "label": "GM",
+    "detail": "Own location incl. costs"
+   },
+   {
+    "kind": "role",
+    "label": "Chef",
+    "detail": "Costs + inventory, not client revenue"
+   },
+   {
+    "kind": "role",
+    "label": "Catering coordinator",
+    "detail": "Events + clients, no food cost"
+   },
+   {
+    "kind": "role",
+    "label": "Line staff",
+    "detail": "Prep sheets + BEOs, own kitchen"
+   }
+  ]
+ },
+ {
+  "role": "ai",
+  "who": "Studio",
+  "text": "Check: Yami builds the quotes. If she can't see food cost, she can't see margin on her own events. Intended?"
+ },
+ {
+  "role": "client",
+  "who": "Elena · owner",
+  "text": "Intended. She sells, I watch margin. She sees prices, not costs. And Andrés sees Gables catering, clients and revenue. Not Little Havana.",
+  "captured": [
+   {
+    "kind": "rule",
+    "label": "Coordinator sees no cost",
+    "detail": "Prices yes, cost and margin no"
+   },
+   {
+    "kind": "rule",
+    "label": "GM scoped to location",
+    "detail": "Gables events, clients, revenue"
+   }
+  ]
+ },
+ {
+  "role": "ai",
+  "who": "Studio",
+  "text": "Documents. What goes out the door?"
+ },
+ {
+  "role": "client",
+  "who": "Yami · catering",
+  "text": "The proposal to the client, the invoice after, the BEO to kitchen and floor, and Tomás's prep sheets for the line.",
+  "captured": [
+   {
+    "kind": "document",
+    "label": "Proposal",
+    "detail": "To client"
+   },
+   {
+    "kind": "document",
+    "label": "Invoice",
+    "detail": "After the event"
+   },
+   {
+    "kind": "document",
+    "label": "BEO",
+    "detail": "Kitchen + floor"
+   },
+   {
+    "kind": "document",
+    "label": "Prep sheet",
+    "detail": "Line staff"
+   }
+  ]
+ },
+ {
+  "role": "ai",
+  "who": "Studio",
+  "text": "Monday morning, one screen. Elena, what's on it?"
+ },
+ {
+  "role": "client",
+  "who": "Elena · owner",
+  "text": "Catering pipeline in dollars. Events in the next two weeks. Deposits we're waiting on. Food cost by dish, bad ones in red. And real margin per event: I think catering runs 25%. Could be 10. No idea.",
+  "captured": [
+   {
+    "kind": "dashboard",
+    "label": "Owner Monday screen",
+    "detail": "Pipeline $, next 14 days, deposits due, food cost"
+   },
+   {
+    "kind": "pain",
+    "label": "Unknown margin",
+    "detail": "Guess 25%, could be 10%"
+   }
+  ]
+ },
+ {
+  "role": "client",
+  "who": "Tomás · chef",
+  "text": "And what's below par, per location. From the counts you already have.",
+  "captured": [
+   {
+    "kind": "dashboard",
+    "label": "Below par",
+    "detail": "Per location"
+   }
+  ]
+ },
+ {
+  "role": "ai",
+  "who": "Studio",
+  "text": "Recap: deposit 50%, nothing confirmed without it. Quotes expire day 10. Headcount locks 7 days out, only up. Cancel inside 14 days keeps the deposit. Over 80 needs Andrés. Allergies need a kitchen signature. Anything wrong?"
+ },
+ {
+  "role": "client",
+  "who": "Elena · owner",
+  "text": "Close. Andrés approves Gables. Big off-site jobs run out of Little Havana come to me, there's no GM there.",
+  "captured": [
+   {
+    "kind": "fix",
+    "label": "LH approvals go to owner",
+    "detail": "No GM at Little Havana"
+   }
+  ]
+ },
+ {
+  "role": "ai",
+  "who": "Studio",
+  "text": "Updated. You'll get the spec to review: 34 rules and 5 open questions, starting with tax on the service charge. Nothing gets built until you sign off."
+ }
+]

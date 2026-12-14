@@ -1,0 +1,3535 @@
+{
+ "app": {
+  "name": "Marea",
+  "tagline": "Catering, costing and kitchen ops",
+  "brand": "#0d5c63",
+  "accent": "#e07a2f",
+  "client": "Marea Restaurant Group"
+ },
+ "settings": {
+  "deposit_rate": 0.5,
+  "service_rate": 0.2,
+  "tax_rate": 0.07,
+  "dropoff_minimum": 1500,
+  "approval_guests": 80,
+  "quote_days": 10,
+  "lock_days": 7,
+  "cancel_days": 14,
+  "food_cost_target": 0.3,
+  "food_cost_flag": 0.32,
+  "catering_portion": 0.7,
+  "stale_days": 365,
+  "test_today": "2026-12-14"
+ },
+ "roles": [
+  {
+   "id": "owner",
+   "label": "Owner",
+   "default": "all"
+  },
+  {
+   "id": "gm",
+   "label": "General manager"
+  },
+  {
+   "id": "chef",
+   "label": "Chef"
+  },
+  {
+   "id": "sous",
+   "label": "Sous chef"
+  },
+  {
+   "id": "coordinator",
+   "label": "Catering coordinator"
+  },
+  {
+   "id": "line",
+   "label": "Line staff"
+  }
+ ],
+ "users": [
+  {
+   "id": "elena",
+   "name": "Elena Varela",
+   "role": "owner",
+   "location": "LOC-LH"
+  },
+  {
+   "id": "andres",
+   "name": "Andrés Pino",
+   "role": "gm",
+   "location": "LOC-CG"
+  },
+  {
+   "id": "tomas",
+   "name": "Tomás Quispe",
+   "role": "chef",
+   "location": "LOC-CG"
+  },
+  {
+   "id": "daniela",
+   "name": "Daniela Ortiz",
+   "role": "sous",
+   "location": "LOC-LH"
+  },
+  {
+   "id": "yami",
+   "name": "Yami Rojas",
+   "role": "coordinator",
+   "location": "LOC-CG"
+  },
+  {
+   "id": "kevin",
+   "name": "Kevin Duarte",
+   "role": "line",
+   "location": "LOC-CG"
+  }
+ ],
+ "entities": [
+  {
+   "id": "location",
+   "label": "Location",
+   "prefix": "LOC",
+   "title": "name",
+   "group": "Setup",
+   "hidden": true,
+   "fields": [
+    {
+     "id": "name",
+     "required": true
+    },
+    {
+     "id": "code"
+    }
+   ],
+   "access": {
+    "gm": "read",
+    "chef": "read",
+    "sous": "read",
+    "coordinator": "read",
+    "line": "read"
+   },
+   "match": [
+    "code"
+   ]
+  },
+  {
+   "id": "space",
+   "label": "Space",
+   "prefix": "SPC",
+   "title": "name",
+   "group": "Setup",
+   "match": [
+    "name"
+   ],
+   "fields": [
+    {
+     "id": "name",
+     "required": true
+    },
+    {
+     "id": "location",
+     "type": "ref",
+     "ref": "location",
+     "required": true
+    },
+    {
+     "id": "capacity",
+     "type": "integer",
+     "help": "Hard limit. Blank for off-site."
+    }
+   ],
+   "list": {
+    "columns": [
+     "name",
+     "location",
+     "capacity"
+    ]
+   },
+   "access": {
+    "gm": "read",
+    "chef": "read",
+    "sous": "read",
+    "coordinator": "read",
+    "line": "read"
+   },
+   "nav_roles": [
+    "owner"
+   ]
+  },
+  {
+   "id": "package",
+   "label": "Package",
+   "prefix": "PKG",
+   "title": "name",
+   "group": "Setup",
+   "fields": [
+    {
+     "id": "name",
+     "required": true
+    },
+    {
+     "id": "price_per_head",
+     "label": "Price per head",
+     "type": "money",
+     "required": true
+    },
+    {
+     "id": "includes",
+     "type": "longtext"
+    }
+   ],
+   "list": {
+    "columns": [
+     "name",
+     "price_per_head"
+    ]
+   },
+   "access": {
+    "gm": "read",
+    "chef": "read",
+    "sous": "read",
+    "coordinator": "read",
+    "line": "read"
+   },
+   "nav_roles": [
+    "owner"
+   ]
+  },
+  {
+   "id": "client",
+   "label": "Client",
+   "prefix": "CLI",
+   "title": "name",
+   "group": "Catering",
+   "icon": "user",
+   "fields": [
+    {
+     "id": "name",
+     "required": true,
+     "unique": true
+    },
+    {
+     "id": "contact",
+     "label": "Phone / email / handle"
+    },
+    {
+     "id": "source",
+     "type": "enum",
+     "options": [
+      {
+       "id": "instagram",
+       "label": "Instagram",
+       "aliases": [
+        "ig",
+        "insta"
+       ]
+      },
+      {
+       "id": "website",
+       "label": "Website form",
+       "aliases": [
+        "web",
+        "website form",
+        "form"
+       ]
+      },
+      {
+       "id": "phone",
+       "label": "Phone",
+       "aliases": [
+        "call",
+        "walk-in",
+        "walk in"
+       ]
+      },
+      {
+       "id": "email",
+       "label": "Email"
+      },
+      {
+       "id": "referral",
+       "label": "Referral",
+       "aliases": [
+        "word of mouth",
+        "repeat",
+        "regular"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "notes",
+     "type": "longtext"
+    }
+   ],
+   "collections": [
+    {
+     "id": "events",
+     "entity": "event",
+     "via": "client",
+     "label": "Events",
+     "columns": [
+      "event_date",
+      "status",
+      "guests",
+      "total"
+     ]
+    }
+   ],
+   "list": {
+    "columns": [
+     "name",
+     "source",
+     "contact"
+    ],
+    "sort": "name"
+   },
+   "access": {
+    "gm": {
+     "read": true,
+     "create": true,
+     "update": true,
+     "delete": false
+    },
+    "coordinator": {
+     "read": true,
+     "create": true,
+     "update": true,
+     "delete": false
+    }
+   }
+  },
+  {
+   "id": "event",
+   "label": "Event",
+   "plural": "Events",
+   "prefix": "EV",
+   "group": "Catering",
+   "icon": "calendar",
+   "title": "client.name",
+   "subtitle": "concat(fmt_date(event_date), ' · ', guests, ' guests', if(space, concat(' · ', space.name), ''))",
+   "fields": [
+    {
+     "id": "client",
+     "type": "ref",
+     "ref": "client",
+     "required": true,
+     "section": "Event"
+    },
+    {
+     "id": "event_date",
+     "label": "Event date",
+     "type": "date",
+     "required": true,
+     "section": "Event"
+    },
+    {
+     "id": "slot",
+     "type": "enum",
+     "options": [
+      {
+       "id": "lunch",
+       "label": "Lunch",
+       "aliases": [
+        "am",
+        "brunch",
+        "breakfast"
+       ]
+      },
+      {
+       "id": "dinner",
+       "label": "Dinner",
+       "aliases": [
+        "pm",
+        "evening",
+        "night"
+       ]
+      }
+     ],
+     "default": "dinner",
+     "section": "Event"
+    },
+    {
+     "id": "type",
+     "type": "enum",
+     "options": [
+      {
+       "id": "private",
+       "label": "Private event",
+       "aliases": [
+        "private",
+        "staffed",
+        "full service"
+       ]
+      },
+      {
+       "id": "drop_off",
+       "label": "Drop-off catering",
+       "aliases": [
+        "drop off",
+        "dropoff",
+        "delivery",
+        "drop"
+       ]
+      }
+     ],
+     "required": "status != 'inquiry'",
+     "section": "Event"
+    },
+    {
+     "id": "location",
+     "type": "ref",
+     "ref": "location",
+     "required": "status != 'inquiry'",
+     "section": "Event",
+     "help": "Kitchen that produces it"
+    },
+    {
+     "id": "space",
+     "type": "ref",
+     "ref": "space",
+     "section": "Event"
+    },
+    {
+     "id": "guests",
+     "type": "integer",
+     "required": true,
+     "min": 1,
+     "section": "Event"
+    },
+    {
+     "id": "package",
+     "type": "ref",
+     "ref": "package",
+     "section": "Menu"
+    },
+    {
+     "id": "allergies",
+     "type": "longtext",
+     "section": "Menu",
+     "help": "Write 'none' if none"
+    },
+    {
+     "id": "notes",
+     "type": "longtext",
+     "section": "Event"
+    },
+    {
+     "id": "package_total",
+     "label": "Package",
+     "type": "money",
+     "formula": "guests * package.price_per_head",
+     "section": "Money"
+    },
+    {
+     "id": "addons_total",
+     "label": "Add-ons",
+     "type": "money",
+     "formula": "sum(lines, qty * unit_price)",
+     "section": "Money"
+    },
+    {
+     "id": "subtotal",
+     "type": "money",
+     "formula": "package_total + addons_total",
+     "section": "Money"
+    },
+    {
+     "id": "service_charge",
+     "label": "Service charge",
+     "type": "money",
+     "formula": "if(type == 'private', subtotal * settings.service_rate, 0)",
+     "section": "Money"
+    },
+    {
+     "id": "tax",
+     "label": "Sales tax",
+     "type": "money",
+     "formula": "(subtotal + service_charge) * settings.tax_rate",
+     "section": "Money"
+    },
+    {
+     "id": "total",
+     "type": "money",
+     "formula": "subtotal + service_charge + tax",
+     "section": "Money"
+    },
+    {
+     "id": "deposit_due",
+     "label": "Deposit due",
+     "type": "money",
+     "formula": "round(total * settings.deposit_rate, 2)",
+     "section": "Money"
+    },
+    {
+     "id": "deposit_paid",
+     "label": "Deposit paid",
+     "type": "money",
+     "section": "Money"
+    },
+    {
+     "id": "final_paid",
+     "label": "Final payment",
+     "type": "money",
+     "section": "Money"
+    },
+    {
+     "id": "balance",
+     "type": "money",
+     "formula": "total - coalesce(deposit_paid, 0) - coalesce(final_paid, 0)",
+     "section": "Money"
+    },
+    {
+     "id": "food_cost",
+     "label": "Food cost (est.)",
+     "type": "money",
+     "formula": "package_total * settings.food_cost_target + addons_total * settings.food_cost_target",
+     "section": "Money"
+    },
+    {
+     "id": "margin",
+     "label": "Event margin",
+     "type": "money",
+     "formula": "subtotal - food_cost",
+     "section": "Money"
+    },
+    {
+     "id": "quote_sent_on",
+     "label": "Quote sent",
+     "type": "date",
+     "readonly": true,
+     "section": "Dates"
+    },
+    {
+     "id": "quote_expires",
+     "label": "Quote expires",
+     "type": "date",
+     "formula": "if(quote_sent_on, quote_sent_on + settings.quote_days, null)",
+     "section": "Dates"
+    },
+    {
+     "id": "headcount_lock",
+     "label": "Headcount locks",
+     "type": "date",
+     "formula": "event_date - settings.lock_days",
+     "section": "Dates"
+    },
+    {
+     "id": "days_out",
+     "label": "Days out",
+     "type": "integer",
+     "formula": "days_until(event_date)",
+     "section": "Dates"
+    },
+    {
+     "id": "approved_guests",
+     "label": "Approved for (guests)",
+     "type": "integer",
+     "editable_by": [
+      "owner",
+      "gm"
+     ],
+     "section": "Approval",
+     "help": "Over 80 guests needs approval: Coral Gables GM for Gables, owner for Little Havana"
+    },
+    {
+     "id": "approved_by",
+     "label": "Approved by",
+     "type": "text",
+     "readonly": true,
+     "section": "Approval"
+    },
+    {
+     "id": "beo_version",
+     "label": "BEO version",
+     "type": "integer",
+     "default": "1",
+     "readonly": true,
+     "section": "Kitchen"
+    },
+    {
+     "id": "beo_signed_version",
+     "label": "Kitchen signed version",
+     "type": "integer",
+     "readonly": true,
+     "section": "Kitchen"
+    },
+    {
+     "id": "beo_signed_by",
+     "label": "Signed by",
+     "type": "text",
+     "readonly": true,
+     "section": "Kitchen"
+    },
+    {
+     "id": "deposit_refund",
+     "label": "Deposit refund",
+     "type": "money",
+     "readonly": true,
+     "section": "Money"
+    },
+    {
+     "id": "lost_reason",
+     "label": "Reason",
+     "type": "text",
+     "readonly": true,
+     "section": "Event"
+    }
+   ],
+   "collections": [
+    {
+     "id": "lines",
+     "entity": "event_line",
+     "via": "event",
+     "label": "Add-ons",
+     "columns": [
+      "item",
+      "qty",
+      "unit_price",
+      "line_total"
+     ]
+    },
+    {
+     "id": "clashes",
+     "entity": "event",
+     "label": "Same space and slot",
+     "match": "space == parent.space and event_date == parent.event_date and slot == parent.slot and status in ['quoted', 'confirmed', 'locked'] and parent.space.capacity != null and client != parent.client",
+     "columns": [
+      "client",
+      "status",
+      "guests"
+     ]
+    }
+   ],
+   "workflow": {
+    "field": "status",
+    "states": [
+     {
+      "id": "inquiry",
+      "label": "Inquiry",
+      "tone": "neutral"
+     },
+     {
+      "id": "quoted",
+      "label": "Quoted",
+      "tone": "info"
+     },
+     {
+      "id": "confirmed",
+      "label": "Confirmed",
+      "tone": "good"
+     },
+     {
+      "id": "locked",
+      "label": "Headcount locked",
+      "tone": "good"
+     },
+     {
+      "id": "executed",
+      "label": "Executed",
+      "tone": "good"
+     },
+     {
+      "id": "invoiced",
+      "label": "Invoiced",
+      "tone": "info"
+     },
+     {
+      "id": "paid",
+      "label": "Paid",
+      "tone": "done"
+     },
+     {
+      "id": "lost",
+      "label": "Lost",
+      "tone": "bad"
+     },
+     {
+      "id": "cancelled",
+      "label": "Cancelled",
+      "tone": "bad"
+     }
+    ],
+    "initial": "inquiry",
+    "transitions": [
+     {
+      "id": "send_quote",
+      "label": "Send quote",
+      "from": [
+       "inquiry"
+      ],
+      "to": "quoted",
+      "roles": [
+       "owner",
+       "gm",
+       "coordinator"
+      ],
+      "require": [
+       "package",
+       "guests",
+       "event_date"
+      ],
+      "guards": [
+       {
+        "check": "type != 'drop_off' or subtotal >= settings.dropoff_minimum",
+        "message": "Drop-off catering minimum is $1,500 before tax. Offer pickup trays instead."
+       },
+       {
+        "check": "space == null or space.capacity == null or guests <= space.capacity",
+        "message": "{{space.name}} holds {{space.capacity}}. {{guests}} guests won't fit."
+       }
+      ],
+      "set": {
+       "quote_sent_on": "today()"
+      }
+     },
+     {
+      "id": "confirm",
+      "label": "Record deposit + confirm",
+      "from": [
+       "quoted"
+      ],
+      "to": "confirmed",
+      "roles": [
+       "owner",
+       "gm",
+       "coordinator"
+      ],
+      "inputs": [
+       {
+        "id": "amount",
+        "label": "Deposit received",
+        "type": "money",
+        "field": "deposit_paid",
+        "required": true
+       }
+      ],
+      "guards": [
+       {
+        "check": "coalesce(deposit_paid, 0) >= deposit_due",
+        "message": "Deposit is 50%: {{money(deposit_due)}} needed to confirm."
+       },
+       {
+        "check": "guests <= settings.approval_guests or coalesce(approved_guests, 0) >= guests",
+        "message": "Over 80 guests: needs approval from {{if(location.code == 'CG', 'the Coral Gables GM', 'Elena')}}."
+       },
+       {
+        "check": "count(clashes) == 0",
+        "message": "{{space.name}} is already booked that {{slot}}."
+       },
+       {
+        "check": "space == null or space.capacity == null or guests <= space.capacity",
+        "message": "{{space.name}} holds {{space.capacity}}."
+       }
+      ]
+     },
+     {
+      "id": "lock",
+      "label": "Lock headcount",
+      "from": [
+       "confirmed"
+      ],
+      "to": "locked",
+      "roles": [
+       "owner",
+       "gm",
+       "coordinator"
+      ]
+     },
+     {
+      "id": "execute",
+      "label": "Mark executed",
+      "from": [
+       "locked"
+      ],
+      "to": "executed",
+      "roles": [
+       "owner",
+       "gm",
+       "chef",
+       "sous"
+      ],
+      "guards": [
+       {
+        "check": "not is_blank(allergies)",
+        "message": "Allergies must be on the BEO (or 'none')."
+       },
+       {
+        "check": "beo_signed_version == beo_version",
+        "message": "Kitchen hasn't signed BEO v{{beo_version}}."
+       }
+      ]
+     },
+     {
+      "id": "invoice",
+      "label": "Send invoice",
+      "from": [
+       "executed"
+      ],
+      "to": "invoiced",
+      "roles": [
+       "owner",
+       "gm",
+       "coordinator"
+      ]
+     },
+     {
+      "id": "record_payment",
+      "label": "Record final payment",
+      "from": [
+       "invoiced"
+      ],
+      "to": "paid",
+      "roles": [
+       "owner",
+       "gm",
+       "coordinator"
+      ],
+      "inputs": [
+       {
+        "id": "amount",
+        "label": "Amount received",
+        "type": "money",
+        "field": "final_paid",
+        "required": true
+       }
+      ],
+      "guards": [
+       {
+        "check": "balance <= 0.01",
+        "message": "Still owed: {{money(balance)}}."
+       }
+      ]
+     },
+     {
+      "id": "mark_lost",
+      "label": "Mark lost",
+      "from": [
+       "inquiry",
+       "quoted"
+      ],
+      "to": "lost",
+      "roles": [
+       "owner",
+       "gm",
+       "coordinator"
+      ],
+      "inputs": [
+       {
+        "id": "reason",
+        "label": "Why",
+        "type": "text",
+        "field": "lost_reason",
+        "required": true
+       }
+      ]
+     },
+     {
+      "id": "expire",
+      "label": "Expire quote",
+      "from": [
+       "quoted"
+      ],
+      "to": "lost",
+      "roles": [
+       "owner"
+      ],
+      "set": {
+       "lost_reason": "'Quote expired'"
+      },
+      "hidden_when": "true"
+     },
+     {
+      "id": "cancel",
+      "label": "Cancel event",
+      "from": [
+       "confirmed",
+       "locked"
+      ],
+      "to": "cancelled",
+      "roles": [
+       "owner",
+       "gm",
+       "coordinator"
+      ],
+      "tone": "danger",
+      "inputs": [
+       {
+        "id": "reason",
+        "label": "Why",
+        "type": "text",
+        "field": "lost_reason",
+        "required": true
+       }
+      ],
+      "set": {
+       "deposit_refund": "if(days_until(event_date) >= settings.cancel_days, coalesce(deposit_paid, 0), 0)"
+      }
+     }
+    ]
+   },
+   "actions": [
+    {
+     "id": "approve_size",
+     "label": "Approve guest count",
+     "roles": [
+      "owner",
+      "gm"
+     ],
+     "when": "guests > settings.approval_guests and coalesce(approved_guests, 0) < guests and status in ['inquiry', 'quoted', 'confirmed', 'locked']",
+     "guards": [
+      {
+       "check": "user.role == 'owner' or (user.role == 'gm' and location.code == 'CG' and location == user.location)",
+       "message": "Little Havana events over 80 are approved by Elena."
+      }
+     ],
+     "set": {
+      "approved_guests": "guests",
+      "approved_by": "user.name"
+     }
+    },
+    {
+     "id": "sign_beo",
+     "label": "Kitchen: sign BEO",
+     "roles": [
+      "chef",
+      "sous",
+      "owner"
+     ],
+     "when": "status in ['confirmed', 'locked'] and coalesce(beo_signed_version, 0) != beo_version",
+     "guards": [
+      {
+       "check": "not is_blank(allergies)",
+       "message": "Record allergies (or 'none') before the kitchen signs."
+      },
+      {
+       "check": "user.role != 'sous' or location == user.location",
+       "message": "Only this location's kitchen can sign."
+      }
+     ],
+     "set": {
+      "beo_signed_version": "beo_version",
+      "beo_signed_by": "user.name"
+     }
+    }
+   ],
+   "rules": [
+    {
+     "id": "R12",
+     "on": [
+      "update"
+     ],
+     "when": "status == 'locked' and guests != old.guests",
+     "check": "guests > old.guests",
+     "message": "Headcount is locked: it can go up (with kitchen approval) but never down."
+    },
+    {
+     "id": "R12b",
+     "on": [
+      "update"
+     ],
+     "when": "status == 'locked' and guests > old.guests",
+     "check": "user.role in ['chef', 'sous', 'owner', '__system']",
+     "message": "After the lock, only the kitchen can approve more guests."
+    },
+    {
+     "id": "R15",
+     "on": [
+      "update"
+     ],
+     "when": "coalesce(approved_guests, 0) != coalesce(old.approved_guests, 0)",
+     "check": "user.role in ['owner', '__system'] or (user.role == 'gm' and location.code == 'CG')",
+     "message": "Little Havana events over 80 are approved by Elena."
+    },
+    {
+     "id": "R18",
+     "check": "space == null or space.capacity == null or guests <= space.capacity",
+     "message": "{{space.name}} holds {{space.capacity}}.",
+     "when": "status in ['quoted', 'confirmed', 'locked']"
+    }
+   ],
+   "alerts": [
+    {
+     "id": "past",
+     "when": "status in ['inquiry', 'quoted', 'confirmed', 'locked'] and days_until(event_date) < 0",
+     "message": "Event date has passed. Close it out.",
+     "tone": "warn"
+    },
+    {
+     "id": "clash",
+     "when": "count(clashes) > 0 and status in ['inquiry', 'quoted', 'confirmed', 'locked']",
+     "message": "Double booking: {{space.name}} already has an event that {{slot}}.",
+     "tone": "bad"
+    },
+    {
+     "id": "needs_approval",
+     "when": "guests > settings.approval_guests and coalesce(approved_guests, 0) < guests and status not in ['lost', 'cancelled', 'paid', 'executed', 'invoiced']",
+     "message": "{{guests}} guests: needs approval before it can be confirmed.",
+     "tone": "warn"
+    },
+    {
+     "id": "allergies",
+     "when": "is_blank(allergies) and status in ['quoted', 'confirmed', 'locked']",
+     "message": "No allergies recorded. Ask the client (or write 'none').",
+     "tone": "warn"
+    },
+    {
+     "id": "unsigned",
+     "when": "status in ['confirmed', 'locked'] and coalesce(beo_signed_version, 0) != beo_version",
+     "message": "Kitchen hasn't signed BEO v{{beo_version}}.",
+     "tone": "warn"
+    },
+    {
+     "id": "expiring",
+     "when": "status == 'quoted' and days_until(quote_expires) <= 3",
+     "message": "Quote expires {{fmt_date(quote_expires)}}.",
+     "tone": "warn"
+    },
+    {
+     "id": "deposit",
+     "when": "status == 'quoted' and coalesce(deposit_paid, 0) < deposit_due",
+     "message": "Waiting on deposit: {{money(deposit_due)}}.",
+     "tone": "info"
+    }
+   ],
+   "automations": [
+    {
+     "id": "beo_bump",
+     "label": "New BEO version",
+     "on": "update",
+     "when": "status in ['confirmed', 'locked'] and (guests != old.guests or coalesce(allergies, '') != coalesce(old.allergies, '') or package != old.package)",
+     "do": [
+      {
+       "set": {
+        "beo_version": "coalesce(beo_version, 1) + 1"
+       }
+      }
+     ]
+    },
+    {
+     "id": "allergy_resign",
+     "label": "Allergy change needs re-sign",
+     "on": "update",
+     "when": "status in ['confirmed', 'locked'] and coalesce(allergies, '') != coalesce(old.allergies, '')",
+     "do": [
+      {
+       "notify": {
+        "to_role": "chef",
+        "message": "Allergies changed on {{client.name}} ({{fmt_date(event_date)}}). Re-sign the BEO.",
+        "tone": "bad"
+       }
+      }
+     ]
+    },
+    {
+     "id": "lines_bump",
+     "label": "Menu change bumps BEO",
+     "on": "child_change",
+     "when": "status in ['confirmed', 'locked']",
+     "do": [
+      {
+       "set": {
+        "beo_version": "coalesce(beo_version, 1) + 1"
+       }
+      }
+     ]
+    },
+    {
+     "id": "auto_lock",
+     "label": "Lock headcount 7 days out",
+     "on": "daily",
+     "when": "status == 'confirmed' and days_until(event_date) >= 0 and days_until(event_date) <= settings.lock_days",
+     "do": [
+      {
+       "transition": "lock"
+      },
+      {
+       "notify": {
+        "to_role": "coordinator",
+        "message": "Headcount locked for {{client.name}}: {{guests}} guests.",
+        "tone": "info"
+       }
+      }
+     ]
+    },
+    {
+     "id": "quote_reminder",
+     "label": "Day-7 quote reminder",
+     "on": "daily",
+     "when": "status == 'quoted' and days_since(quote_sent_on) >= 7 and days_since(quote_sent_on) < settings.quote_days",
+     "do": [
+      {
+       "notify": {
+        "to_role": "coordinator",
+        "message": "Quote for {{client.name}} expires {{fmt_date(quote_expires)}}. Follow up.",
+        "tone": "warn"
+       }
+      }
+     ]
+    },
+    {
+     "id": "auto_expire",
+     "label": "Expire old quotes",
+     "on": "daily",
+     "when": "status == 'quoted' and today() > quote_expires",
+     "do": [
+      {
+       "transition": "expire"
+      }
+     ]
+    },
+    {
+     "id": "notify_approval",
+     "label": "Ask for approval",
+     "on": "save",
+     "once": true,
+     "when": "guests > settings.approval_guests and coalesce(approved_guests, 0) < guests",
+     "do": [
+      {
+       "notify": {
+        "to_role": "gm",
+        "message": "{{client.name}} wants {{guests}} guests on {{fmt_date(event_date)}}. Approve?",
+        "tone": "warn"
+       }
+      }
+     ]
+    }
+   ],
+   "list": {
+    "columns": [
+     "event_date",
+     "client",
+     "guests",
+     "status",
+     "total"
+    ],
+    "sort": "event_date",
+    "filters": [
+     {
+      "id": "upcoming",
+      "label": "Next 14 days",
+      "where": "days_until(event_date) >= 0 and days_until(event_date) <= 14 and status not in ['lost', 'cancelled']"
+     },
+     {
+      "id": "pipeline",
+      "label": "Open quotes",
+      "where": "status in ['inquiry', 'quoted']"
+     },
+     {
+      "id": "booked",
+      "label": "Booked",
+      "where": "status in ['confirmed', 'locked']"
+     },
+     {
+      "id": "done",
+      "label": "Past",
+      "where": "status in ['executed', 'invoiced', 'paid', 'lost', 'cancelled']"
+     }
+    ]
+   },
+   "search": [
+    "allergies"
+   ],
+   "access": {
+    "gm": {
+     "read": "location == user.location or location.code == 'OFF'",
+     "create": true,
+     "update": "location == user.location",
+     "delete": false
+    },
+    "coordinator": {
+     "read": true,
+     "create": true,
+     "update": true,
+     "delete": false,
+     "hide": [
+      "food_cost",
+      "margin"
+     ]
+    },
+    "chef": {
+     "read": true,
+     "create": false,
+     "update": false,
+     "delete": false,
+     "hide": [
+      "total",
+      "subtotal",
+      "package_total",
+      "addons_total",
+      "service_charge",
+      "tax",
+      "deposit_due",
+      "deposit_paid",
+      "final_paid",
+      "balance",
+      "margin",
+      "deposit_refund"
+     ]
+    },
+    "sous": {
+     "read": "location == user.location",
+     "create": false,
+     "update": false,
+     "delete": false,
+     "hide": [
+      "total",
+      "subtotal",
+      "package_total",
+      "addons_total",
+      "service_charge",
+      "tax",
+      "deposit_due",
+      "deposit_paid",
+      "final_paid",
+      "balance",
+      "margin",
+      "food_cost",
+      "deposit_refund"
+     ]
+    },
+    "line": {
+     "read": "location == user.location and status in ['confirmed', 'locked', 'executed']",
+     "create": false,
+     "update": false,
+     "delete": false,
+     "hide": [
+      "total",
+      "subtotal",
+      "package_total",
+      "addons_total",
+      "service_charge",
+      "tax",
+      "deposit_due",
+      "deposit_paid",
+      "final_paid",
+      "balance",
+      "margin",
+      "food_cost",
+      "deposit_refund",
+      "approved_guests",
+      "approved_by"
+     ]
+    }
+   }
+  },
+  {
+   "id": "event_line",
+   "label": "Add-on",
+   "plural": "Add-ons",
+   "prefix": "ADD",
+   "hidden": true,
+   "title": "item",
+   "fields": [
+    {
+     "id": "event",
+     "type": "ref",
+     "ref": "event",
+     "required": true,
+     "touch_parent": true
+    },
+    {
+     "id": "item",
+     "type": "enum",
+     "options": [
+      {
+       "id": "ceviche_station",
+       "label": "Ceviche station"
+      },
+      {
+       "id": "lechon",
+       "label": "Whole lechón"
+      },
+      {
+       "id": "dessert_table",
+       "label": "Dessert table"
+      },
+      {
+       "id": "other",
+       "label": "Other"
+      }
+     ],
+     "required": true
+    },
+    {
+     "id": "qty",
+     "type": "integer",
+     "required": true,
+     "default": "1"
+    },
+    {
+     "id": "unit_price",
+     "label": "Unit price",
+     "type": "money",
+     "required": true
+    },
+    {
+     "id": "line_total",
+     "label": "Total",
+     "type": "money",
+     "formula": "qty * unit_price"
+    }
+   ],
+   "access": {
+    "gm": {
+     "read": true,
+     "create": "event.location == user.location",
+     "update": "event.location == user.location",
+     "delete": "event.location == user.location"
+    },
+    "coordinator": "all",
+    "chef": {
+     "read": true,
+     "hide": [
+      "unit_price",
+      "line_total"
+     ]
+    },
+    "sous": {
+     "read": true,
+     "hide": [
+      "unit_price",
+      "line_total"
+     ]
+    },
+    "line": {
+     "read": true,
+     "hide": [
+      "unit_price",
+      "line_total"
+     ]
+    }
+   }
+  },
+  {
+   "id": "dish",
+   "label": "Dish",
+   "plural": "Menu costing",
+   "prefix": "DSH",
+   "title": "name",
+   "group": "Kitchen",
+   "icon": "dish",
+   "subtitle": "category",
+   "fields": [
+    {
+     "id": "name",
+     "required": true,
+     "unique": true
+    },
+    {
+     "id": "category"
+    },
+    {
+     "id": "price_lh",
+     "label": "Price · Little Havana",
+     "type": "money"
+    },
+    {
+     "id": "price_cg",
+     "label": "Price · Coral Gables",
+     "type": "money"
+    },
+    {
+     "id": "recipe_cost",
+     "label": "Recipe cost",
+     "type": "money"
+    },
+    {
+     "id": "cost_updated",
+     "label": "Cost updated",
+     "type": "date"
+    },
+    {
+     "id": "food_cost_pct",
+     "label": "Food cost %",
+     "type": "percent",
+     "formula": "if(recipe_cost and price_lh, recipe_cost / price_lh, null)"
+    },
+    {
+     "id": "stale",
+     "label": "Cost is stale",
+     "type": "bool",
+     "formula": "is_blank(cost_updated) or days_since(cost_updated) > settings.stale_days"
+    },
+    {
+     "id": "over_target",
+     "label": "Over 32%",
+     "type": "bool",
+     "formula": "food_cost_pct > settings.food_cost_flag"
+    },
+    {
+     "id": "target_price",
+     "label": "Price for 30%",
+     "type": "money",
+     "formula": "if(recipe_cost, ceil(recipe_cost / settings.food_cost_target), null)"
+    }
+   ],
+   "alerts": [
+    {
+     "id": "over",
+     "when": "food_cost_pct > settings.food_cost_flag",
+     "message": "Food cost {{pct(food_cost_pct, 1)}}, target 30%. At this cost the price should be ${{target_price}}.",
+     "tone": "bad"
+    },
+    {
+     "id": "stale",
+     "when": "stale",
+     "message": "Cost not updated in over a year. Food cost % is unreliable.",
+     "tone": "warn"
+    }
+   ],
+   "automations": [
+    {
+     "id": "flag_owner",
+     "label": "Flag over 32%",
+     "on": "save",
+     "when": "food_cost_pct > settings.food_cost_flag and (old == null or old.recipe_cost != recipe_cost)",
+     "do": [
+      {
+       "notify": {
+        "to_role": "owner",
+        "message": "{{name}} is at {{pct(food_cost_pct, 1)}} food cost.",
+        "tone": "bad"
+       }
+      }
+     ]
+    }
+   ],
+   "list": {
+    "columns": [
+     "name",
+     "price_lh",
+     "recipe_cost",
+     "food_cost_pct"
+    ],
+    "sort": "food_cost_pct desc",
+    "filters": [
+     {
+      "id": "over",
+      "label": "Over 32%",
+      "where": "over_target"
+     },
+     {
+      "id": "stale",
+      "label": "Stale cost",
+      "where": "stale"
+     }
+    ]
+   },
+   "access": {
+    "gm": {
+     "read": true,
+     "update": true,
+     "create": true,
+     "delete": false
+    },
+    "chef": "all",
+    "sous": {
+     "read": true,
+     "hide": [
+      "recipe_cost",
+      "food_cost_pct",
+      "target_price",
+      "over_target",
+      "stale",
+      "cost_updated"
+     ]
+    },
+    "coordinator": {
+     "read": true,
+     "hide": [
+      "recipe_cost",
+      "food_cost_pct",
+      "target_price",
+      "over_target",
+      "stale",
+      "cost_updated"
+     ]
+    },
+    "line": "none"
+   }
+  },
+  {
+   "id": "vendor",
+   "label": "Vendor",
+   "prefix": "VEN",
+   "title": "name",
+   "group": "Kitchen",
+   "icon": "truck",
+   "fields": [
+    {
+     "id": "name",
+     "required": true
+    },
+    {
+     "id": "category"
+    },
+    {
+     "id": "contact"
+    },
+    {
+     "id": "phone",
+     "type": "phone"
+    },
+    {
+     "id": "order_days",
+     "label": "Order days"
+    },
+    {
+     "id": "minimum",
+     "label": "Order minimum",
+     "type": "money"
+    },
+    {
+     "id": "terms"
+    },
+    {
+     "id": "notes",
+     "type": "longtext"
+    }
+   ],
+   "collections": [
+    {
+     "id": "items",
+     "entity": "inventory_item",
+     "via": "vendor",
+     "label": "Items",
+     "columns": [
+      "name",
+      "location",
+      "on_hand",
+      "par",
+      "suggested"
+     ]
+    }
+   ],
+   "list": {
+    "columns": [
+     "name",
+     "category",
+     "order_days",
+     "minimum"
+    ]
+   },
+   "access": {
+    "gm": "read",
+    "chef": "all",
+    "sous": "read",
+    "coordinator": "none",
+    "line": "none"
+   }
+  },
+  {
+   "id": "inventory_item",
+   "label": "Inventory item",
+   "plural": "Inventory",
+   "prefix": "INV",
+   "group": "Kitchen",
+   "icon": "box",
+   "title": "concat(name, ' · ', location.code)",
+   "subtitle": "concat(on_hand, ' ', unit, ' on hand · par ', par)",
+   "match": [
+    "name"
+   ],
+   "fields": [
+    {
+     "id": "name",
+     "required": true
+    },
+    {
+     "id": "location",
+     "type": "ref",
+     "ref": "location",
+     "required": true
+    },
+    {
+     "id": "category"
+    },
+    {
+     "id": "unit"
+    },
+    {
+     "id": "par",
+     "type": "number"
+    },
+    {
+     "id": "on_hand",
+     "label": "On hand",
+     "type": "number"
+    },
+    {
+     "id": "counted_on",
+     "label": "Counted",
+     "type": "date"
+    },
+    {
+     "id": "vendor",
+     "type": "ref",
+     "ref": "vendor"
+    },
+    {
+     "id": "suggested",
+     "label": "Suggested order",
+     "type": "number",
+     "formula": "max(coalesce(par, 0) - coalesce(on_hand, 0), 0)"
+    },
+    {
+     "id": "below_par",
+     "label": "Below par",
+     "type": "bool",
+     "formula": "coalesce(on_hand, 0) < coalesce(par, 0)"
+    }
+   ],
+   "alerts": [
+    {
+     "id": "low",
+     "when": "below_par",
+     "message": "Below par: order {{suggested}} {{unit}}.",
+     "tone": "warn"
+    }
+   ],
+   "list": {
+    "columns": [
+     "name",
+     "location",
+     "on_hand",
+     "par",
+     "suggested"
+    ],
+    "sort": "name",
+    "filters": [
+     {
+      "id": "low",
+      "label": "Below par",
+      "where": "below_par"
+     },
+     {
+      "id": "lh",
+      "label": "Little Havana",
+      "where": "location.code == 'LH'"
+     },
+     {
+      "id": "cg",
+      "label": "Coral Gables",
+      "where": "location.code == 'CG'"
+     }
+    ]
+   },
+   "access": {
+    "gm": {
+     "read": "location == user.location",
+     "update": "location == user.location",
+     "create": "location == user.location",
+     "delete": false
+    },
+    "chef": "all",
+    "sous": {
+     "read": "location == user.location",
+     "update": "location == user.location",
+     "create": false,
+     "delete": false
+    },
+    "coordinator": "none",
+    "line": "none"
+   }
+  },
+  {
+   "id": "transfer",
+   "label": "Transfer",
+   "prefix": "TRF",
+   "group": "Kitchen",
+   "icon": "swap",
+   "title": "concat(qty, ' ', from_item.unit, ' ', from_item.name, ' → ', to_item.location.code)",
+   "fields": [
+    {
+     "id": "from_item",
+     "label": "From",
+     "type": "ref",
+     "ref": "inventory_item",
+     "required": true
+    },
+    {
+     "id": "to_item",
+     "label": "To",
+     "type": "ref",
+     "ref": "inventory_item",
+     "required": true
+    },
+    {
+     "id": "qty",
+     "type": "number",
+     "required": true,
+     "min": 0.01
+    },
+    {
+     "id": "note"
+    }
+   ],
+   "rules": [
+    {
+     "id": "same_item",
+     "check": "from_item.name == to_item.name and from_item.location != to_item.location",
+     "message": "Transfer the same item between the two locations."
+    },
+    {
+     "id": "enough",
+     "on": [
+      "create"
+     ],
+     "check": "qty <= from_item.on_hand",
+     "message": "Only {{from_item.on_hand}} {{from_item.unit}} on hand at {{from_item.location.name}}."
+    }
+   ],
+   "automations": [
+    {
+     "id": "move",
+     "label": "Adjust on-hand",
+     "on": "create",
+     "do": [
+      {
+       "update_related": {
+        "path": "from_item",
+        "set": {
+         "on_hand": "on_hand - parent.qty"
+        }
+       }
+      },
+      {
+       "update_related": {
+        "path": "to_item",
+        "set": {
+         "on_hand": "on_hand + parent.qty"
+        }
+       }
+      },
+      {
+       "notify": {
+        "to_role": "chef",
+        "message": "Transfer: {{qty}} {{from_item.unit}} {{from_item.name}} {{from_item.location.code}} → {{to_item.location.code}}.",
+        "tone": "info"
+       }
+      }
+     ]
+    }
+   ],
+   "list": {
+    "columns": [
+     "from_item",
+     "to_item",
+     "qty"
+    ]
+   },
+   "access": {
+    "gm": {
+     "read": true,
+     "create": true
+    },
+    "chef": "all",
+    "sous": {
+     "read": true,
+     "create": true
+    },
+    "coordinator": "none",
+    "line": "none"
+   }
+  }
+ ],
+ "documents": [
+  {
+   "id": "proposal",
+   "label": "Catering proposal",
+   "entity": "event",
+   "roles": [
+    "owner",
+    "gm",
+    "coordinator"
+   ],
+   "when": "status in ['inquiry', 'quoted', 'confirmed']",
+   "template": "<header><h1>Marea</h1><p>Catering &amp; private events · Little Havana · Coral Gables</p></header><h2>Proposal for {{client.name}}</h2><p class='meta'>{{fmt_date(event_date)}} · {{if(slot == 'lunch', 'Lunch', 'Dinner')}} · {{guests}} guests · {{if(type == 'private', concat('Private event, ', space.name), 'Drop-off catering')}}</p><table><tr><th>Item</th><th>Qty</th><th>Amount</th></tr><tr><td>{{package.name}} package ({{money(package.price_per_head)}} per head)</td><td>{{guests}}</td><td>{{money(package_total)}}</td></tr>{{#each lines}}<tr><td>{{label('item')}}</td><td>{{qty}}</td><td>{{money(qty * unit_price)}}</td></tr>{{/each}}<tr class='sub'><td colspan='2'>Subtotal</td><td>{{money(subtotal)}}</td></tr>{{#if service_charge > 0}}<tr><td colspan='2'>Service charge 20%</td><td>{{money(service_charge)}}</td></tr>{{/if}}<tr><td colspan='2'>Sales tax 7%</td><td>{{money(tax)}}</td></tr><tr class='tot'><td colspan='2'>Total</td><td>{{money(total)}}</td></tr></table><p><b>To confirm:</b> 50% deposit of {{money(deposit_due)}}. Your date is held only once the deposit is in.</p><p>Quote valid until {{fmt_date(quote_expires)}}. Final headcount due {{fmt_date(headcount_lock)}}; after that it can go up, not down. Cancellations within 14 days of the event forfeit the deposit.</p>"
+  },
+  {
+   "id": "beo",
+   "label": "BEO (kitchen)",
+   "entity": "event",
+   "when": "status in ['confirmed', 'locked', 'executed']",
+   "template": "<header><h1>BEO v{{beo_version}}</h1><p>{{client.name}} · {{fmt_date(event_date)}} · {{if(slot == 'lunch', 'Lunch', 'Dinner')}}</p></header><div class='allergy'><b>ALLERGIES</b><br>{{if(is_blank(allergies), 'NOT RECORDED', allergies)}}</div><table><tr><td>Guests</td><td><b>{{guests}}</b>{{#if status == 'locked'}} (locked){{/if}}</td></tr><tr><td>Kitchen</td><td>{{location.name}}</td></tr><tr><td>Space</td><td>{{if(space, space.name, 'Off-site')}}</td></tr><tr><td>Service</td><td>{{if(type == 'private', 'Private, staffed', 'Drop-off')}}</td></tr><tr><td>Package</td><td>{{package.name}}</td></tr>{{#each lines}}<tr><td>Add-on</td><td>{{qty}} × {{label('item')}}</td></tr>{{/each}}</table><p class='sign'>{{if(beo_signed_version == beo_version, concat('Signed by kitchen: ', beo_signed_by), 'NOT SIGNED BY KITCHEN')}}</p>"
+  },
+  {
+   "id": "invoice",
+   "label": "Invoice",
+   "entity": "event",
+   "roles": [
+    "owner",
+    "gm",
+    "coordinator"
+   ],
+   "when": "status in ['executed', 'invoiced', 'paid']",
+   "template": "<header><h1>Invoice</h1><p>Marea · {{id}}</p></header><h2>{{client.name}}</h2><p class='meta'>Event {{fmt_date(event_date)}} · {{guests}} guests</p><table><tr><td>Package ({{package.name}})</td><td>{{money(package_total)}}</td></tr><tr><td>Add-ons</td><td>{{money(addons_total)}}</td></tr>{{#if service_charge > 0}}<tr><td>Service charge</td><td>{{money(service_charge)}}</td></tr>{{/if}}<tr><td>Sales tax</td><td>{{money(tax)}}</td></tr><tr class='tot'><td>Total</td><td>{{money(total)}}</td></tr><tr><td>Deposit received</td><td>−{{money(coalesce(deposit_paid, 0))}}</td></tr><tr class='tot'><td>Balance due</td><td>{{money(balance)}}</td></tr></table>"
+  }
+ ],
+ "dashboards": [
+  {
+   "id": "owner",
+   "label": "Today",
+   "roles": [
+    "owner"
+   ],
+   "widgets": [
+    {
+     "id": "pipeline",
+     "type": "metric",
+     "label": "Open pipeline",
+     "entity": "event",
+     "where": "status in ['inquiry', 'quoted']",
+     "value": "sum(rows, total)",
+     "format": "money"
+    },
+    {
+     "id": "booked",
+     "type": "metric",
+     "label": "Booked next 30 days",
+     "entity": "event",
+     "where": "status in ['confirmed', 'locked'] and days_until(event_date) <= 30",
+     "value": "sum(rows, total)",
+     "format": "money"
+    },
+    {
+     "id": "deposits",
+     "type": "metric",
+     "label": "Deposits outstanding",
+     "entity": "event",
+     "where": "status == 'quoted'",
+     "value": "sum(rows, deposit_due - coalesce(deposit_paid, 0))",
+     "format": "money",
+     "alert_when": "value > 0"
+    },
+    {
+     "id": "upcoming",
+     "type": "queue",
+     "label": "Next 14 days",
+     "entity": "event",
+     "where": "days_until(event_date) >= 0 and days_until(event_date) <= 14 and status in ['confirmed', 'locked']",
+     "sort": "event_date",
+     "columns": [
+      "event_date",
+      "guests",
+      "status"
+     ],
+     "limit": 6
+    },
+    {
+     "id": "attention",
+     "type": "queue",
+     "label": "Needs you",
+     "entity": "event",
+     "where": "status not in ['lost', 'cancelled', 'paid', 'executed', 'invoiced'] and (count(clashes) > 0 or (guests > settings.approval_guests and coalesce(approved_guests, 0) < guests))",
+     "sort": "event_date",
+     "columns": [
+      "event_date",
+      "guests"
+     ],
+     "actions": [
+      "approve_size"
+     ]
+    },
+    {
+     "id": "foodcost",
+     "type": "bar",
+     "label": "Food cost % · worst dishes",
+     "entity": "dish",
+     "where": "food_cost_pct != null",
+     "group": "name",
+     "value": "avg(rows, food_cost_pct)",
+     "format": "pct",
+     "limit": 8,
+     "target": 0.32
+    },
+    {
+     "id": "lowstock",
+     "type": "bar",
+     "label": "Below par by vendor",
+     "entity": "inventory_item",
+     "where": "below_par",
+     "group": "vendor",
+     "value": "count(rows)",
+     "format": "number",
+     "limit": 6
+    },
+    {
+     "id": "pipe_status",
+     "type": "bar",
+     "label": "Pipeline by status",
+     "entity": "event",
+     "where": "status in ['inquiry', 'quoted', 'confirmed', 'locked']",
+     "group": "status",
+     "value": "sum(rows, total)",
+     "format": "money"
+    }
+   ]
+  },
+  {
+   "id": "gm",
+   "label": "My location",
+   "roles": [
+    "gm"
+   ],
+   "widgets": [
+    {
+     "id": "approvals",
+     "type": "queue",
+     "label": "Waiting for your approval",
+     "entity": "event",
+     "where": "guests > settings.approval_guests and coalesce(approved_guests, 0) < guests and status in ['inquiry', 'quoted', 'confirmed', 'locked']",
+     "columns": [
+      "event_date",
+      "guests"
+     ],
+     "actions": [
+      "approve_size"
+     ]
+    },
+    {
+     "id": "upcoming",
+     "type": "queue",
+     "label": "Next 14 days",
+     "entity": "event",
+     "where": "days_until(event_date) >= 0 and days_until(event_date) <= 14 and status in ['confirmed', 'locked']",
+     "sort": "event_date",
+     "columns": [
+      "event_date",
+      "guests",
+      "status"
+     ]
+    },
+    {
+     "id": "low",
+     "type": "metric",
+     "label": "Items below par",
+     "entity": "inventory_item",
+     "where": "below_par",
+     "value": "count(rows)",
+     "format": "number",
+     "alert_when": "value > 0"
+    },
+    {
+     "id": "foodcost",
+     "type": "bar",
+     "label": "Food cost % · worst dishes",
+     "entity": "dish",
+     "where": "food_cost_pct != null",
+     "group": "name",
+     "value": "avg(rows, food_cost_pct)",
+     "format": "pct",
+     "limit": 6,
+     "target": 0.32
+    }
+   ]
+  },
+  {
+   "id": "kitchen",
+   "label": "Kitchen",
+   "roles": [
+    "chef",
+    "sous"
+   ],
+   "widgets": [
+    {
+     "id": "sign",
+     "type": "queue",
+     "label": "BEOs to sign",
+     "entity": "event",
+     "where": "status in ['confirmed', 'locked'] and coalesce(beo_signed_version, 0) != beo_version",
+     "sort": "event_date",
+     "columns": [
+      "event_date",
+      "guests"
+     ],
+     "actions": [
+      "sign_beo"
+     ]
+    },
+    {
+     "id": "low",
+     "type": "queue",
+     "label": "Below par",
+     "entity": "inventory_item",
+     "where": "below_par",
+     "sort": "name",
+     "columns": [
+      "on_hand",
+      "par",
+      "suggested"
+     ],
+     "limit": 8
+    },
+    {
+     "id": "byvendor",
+     "type": "bar",
+     "label": "Items to order by vendor",
+     "entity": "inventory_item",
+     "where": "below_par",
+     "group": "vendor",
+     "value": "count(rows)",
+     "format": "number"
+    },
+    {
+     "id": "foodcost",
+     "type": "bar",
+     "label": "Food cost % · worst dishes",
+     "entity": "dish",
+     "where": "food_cost_pct != null",
+     "group": "name",
+     "value": "avg(rows, food_cost_pct)",
+     "format": "pct",
+     "limit": 6,
+     "target": 0.32
+    }
+   ]
+  },
+  {
+   "id": "catering",
+   "label": "Catering",
+   "roles": [
+    "coordinator"
+   ],
+   "widgets": [
+    {
+     "id": "pipeline",
+     "type": "metric",
+     "label": "Open pipeline",
+     "entity": "event",
+     "where": "status in ['inquiry', 'quoted']",
+     "value": "sum(rows, total)",
+     "format": "money"
+    },
+    {
+     "id": "deposits",
+     "type": "metric",
+     "label": "Deposits outstanding",
+     "entity": "event",
+     "where": "status == 'quoted'",
+     "value": "sum(rows, deposit_due - coalesce(deposit_paid, 0))",
+     "format": "money",
+     "alert_when": "value > 0"
+    },
+    {
+     "id": "expiring",
+     "type": "queue",
+     "label": "Quotes expiring soon",
+     "entity": "event",
+     "where": "status == 'quoted' and days_until(quote_expires) <= 4",
+     "sort": "quote_expires",
+     "columns": [
+      "quote_expires",
+      "total"
+     ]
+    },
+    {
+     "id": "headcounts",
+     "type": "queue",
+     "label": "Headcounts due this week",
+     "entity": "event",
+     "where": "status == 'confirmed' and days_until(headcount_lock) >= 0 and days_until(headcount_lock) <= 7",
+     "sort": "event_date",
+     "columns": [
+      "headcount_lock",
+      "guests"
+     ],
+     "actions": [
+      "lock"
+     ]
+    },
+    {
+     "id": "pipe_status",
+     "type": "bar",
+     "label": "Pipeline by status",
+     "entity": "event",
+     "where": "status in ['inquiry', 'quoted', 'confirmed', 'locked']",
+     "group": "status",
+     "value": "sum(rows, total)",
+     "format": "money"
+    }
+   ]
+  },
+  {
+   "id": "line",
+   "label": "This week",
+   "roles": [
+    "line"
+   ],
+   "widgets": [
+    {
+     "id": "beos",
+     "type": "queue",
+     "label": "Next 2 weeks",
+     "entity": "event",
+     "where": "days_until(event_date) >= 0 and days_until(event_date) <= 14",
+     "sort": "event_date",
+     "columns": [
+      "event_date",
+      "guests",
+      "allergies"
+     ]
+    }
+   ]
+  }
+ ],
+ "imports": [
+  {
+   "id": "clients",
+   "label": "Catering inquiries → clients",
+   "entity": "client",
+   "file": "catering_inquiries.csv",
+   "key": [
+    "name"
+   ],
+   "columns": {
+    "name": [
+     "Client"
+    ],
+    "contact": [
+     "Contact"
+    ],
+    "source": [
+     "Source"
+    ]
+   }
+  },
+  {
+   "id": "events",
+   "label": "Catering inquiries → events",
+   "entity": "event",
+   "file": "catering_inquiries.csv",
+   "year": 2026,
+   "columns": {
+    "client": [
+     "Client"
+    ],
+    "event_date": [
+     "Event date"
+    ],
+    "guests": [
+     "# Guests",
+     "Guests"
+    ],
+    "package": [
+     "Package"
+    ],
+    "type": [
+     "Type"
+    ],
+    "allergies": {
+     "from": [
+      "Notes"
+     ],
+     "when": "allerg|gluten|celiac|vegan|vegetarian|nut|shellfish|dairy|kosher|halal"
+    },
+    "location": {
+     "from": [
+      "Loc"
+     ],
+     "map": {
+      "CG": "Coral Gables",
+      "LH": "Little Havana",
+      "offsite": "Off-site",
+      "off site": "Off-site",
+      "gables": "Coral Gables",
+      "havana": "Little Havana"
+     }
+    },
+    "space": {
+     "from": [
+      "Space"
+     ],
+     "map": {
+      "patio": "Coral Gables patio",
+      "private room": "Coral Gables private room",
+      "back room": "Little Havana back room",
+      "pdr": "Coral Gables private room"
+     }
+    },
+    "deposit_paid": [
+     "Deposit"
+    ],
+    "status": {
+     "from": [
+      "Status"
+     ],
+     "map": {
+      "paid": "paid",
+      "PAID": "paid",
+      "deposit pd": "confirmed",
+      "dep paid": "confirmed",
+      "confirmed": "confirmed",
+      "booked": "confirmed",
+      "quote sent": "quoted",
+      "quoted": "quoted",
+      "sent": "quoted",
+      "new": "inquiry",
+      "inquiry": "inquiry",
+      "lost": "lost",
+      "cancelled": "cancelled",
+      "canceled": "cancelled",
+      "no show": "lost",
+      "done": "invoiced",
+      "invoiced": "invoiced",
+      "pending": "quoted",
+      "confirmed ": "confirmed"
+     }
+    },
+    "notes": [
+     "Notes"
+    ]
+   },
+   "key": [
+    "client",
+    "event_date"
+   ]
+  },
+  {
+   "id": "dishes",
+   "label": "Menu costing sheet",
+   "entity": "dish",
+   "file": "menu_costing.csv",
+   "key": [
+    "name"
+   ],
+   "columns": {
+    "name": [
+     "Dish"
+    ],
+    "category": [
+     "Category"
+    ],
+    "price_lh": [
+     "Price LH"
+    ],
+    "price_cg": [
+     "Price CG"
+    ],
+    "recipe_cost": [
+     "Recipe cost"
+    ],
+    "cost_updated": [
+     "Cost updated"
+    ]
+   }
+  },
+  {
+   "id": "vendors",
+   "label": "Vendor list",
+   "entity": "vendor",
+   "file": "vendors.csv",
+   "key": [
+    "name"
+   ],
+   "columns": {
+    "name": [
+     "Vendor"
+    ],
+    "category": [
+     "Category"
+    ],
+    "contact": [
+     "Contact"
+    ],
+    "phone": [
+     "Phone"
+    ],
+    "order_days": [
+     "Order days"
+    ],
+    "minimum": [
+     "Minimum order"
+    ],
+    "terms": [
+     "Terms"
+    ],
+    "notes": [
+     "Notes"
+    ]
+   }
+  },
+  {
+   "id": "inventory",
+   "label": "Sunday counts",
+   "entity": "inventory_item",
+   "file": "inventory_counts.csv",
+   "columns": {
+    "name": [
+     "Item"
+    ],
+    "location": [
+     "Location"
+    ],
+    "category": [
+     "Category"
+    ],
+    "unit": [
+     "Unit"
+    ],
+    "par": [
+     "Par"
+    ],
+    "on_hand": [
+     "On hand"
+    ],
+    "counted_on": [
+     "Count date"
+    ],
+    "vendor": [
+     "Vendor"
+    ]
+   }
+  }
+ ],
+ "seed": {
+  "location": [
+   {
+    "id": "LOC-LH",
+    "name": "Little Havana",
+    "code": "LH"
+   },
+   {
+    "id": "LOC-CG",
+    "name": "Coral Gables",
+    "code": "CG"
+   },
+   {
+    "id": "LOC-OFF",
+    "name": "Off-site",
+    "code": "OFF"
+   }
+  ],
+  "space": [
+   {
+    "id": "SPC-1",
+    "name": "Coral Gables patio",
+    "location": "LOC-CG",
+    "capacity": 120
+   },
+   {
+    "id": "SPC-2",
+    "name": "Coral Gables private room",
+    "location": "LOC-CG",
+    "capacity": 40
+   },
+   {
+    "id": "SPC-3",
+    "name": "Little Havana back room",
+    "location": "LOC-LH",
+    "capacity": 50
+   }
+  ],
+  "package": [
+   {
+    "id": "PKG-1",
+    "name": "Classic",
+    "price_per_head": 38
+   },
+   {
+    "id": "PKG-2",
+    "name": "Signature",
+    "price_per_head": 52
+   },
+   {
+    "id": "PKG-3",
+    "name": "Chef's Table",
+    "price_per_head": 75
+   }
+  ]
+ },
+ "tests": [
+  {
+   "name": "R5 R8 R9: private event math (package, 20% service, 7% tax on both)",
+   "steps": [
+    {
+     "as": "yami"
+    },
+    {
+     "create": "client",
+     "values": {
+      "name": "Test Client"
+     },
+     "save": "c"
+    },
+    {
+     "create": "event",
+     "values": {
+      "client": "@c",
+      "event_date": "2027-01-20",
+      "slot": "dinner",
+      "type": "private",
+      "location": "LOC-CG",
+      "space": "SPC-2",
+      "guests": 30,
+      "package": "PKG-2"
+     },
+     "save": "e"
+    },
+    {
+     "expect": "e",
+     "is": {
+      "package_total": 1560,
+      "service_charge": 312,
+      "tax": 131.04,
+      "total": 2003.04,
+      "deposit_due": 1001.52
+     }
+    }
+   ]
+  },
+  {
+   "name": "R8: drop-off has no service charge",
+   "steps": [
+    {
+     "as": "yami"
+    },
+    {
+     "create": "client",
+     "values": {
+      "name": "Test Client"
+     },
+     "save": "c"
+    },
+    {
+     "create": "event",
+     "values": {
+      "client": "@c",
+      "event_date": "2027-01-20",
+      "slot": "dinner",
+      "type": "drop_off",
+      "location": "LOC-CG",
+      "guests": 40,
+      "package": "PKG-2"
+     },
+     "save": "e"
+    },
+    {
+     "expect": "e",
+     "is": {
+      "service_charge": 0,
+      "total": 2225.6
+     }
+    }
+   ]
+  },
+  {
+   "name": "R7: drop-off under $1,500 can't be quoted",
+   "steps": [
+    {
+     "as": "yami"
+    },
+    {
+     "create": "client",
+     "values": {
+      "name": "Test Client"
+     },
+     "save": "c"
+    },
+    {
+     "create": "event",
+     "values": {
+      "client": "@c",
+      "event_date": "2027-01-20",
+      "slot": "dinner",
+      "type": "drop_off",
+      "location": "LOC-CG",
+      "guests": 20,
+      "package": "PKG-2"
+     },
+     "save": "e"
+    },
+    {
+     "do": "send_quote",
+     "on": "e",
+     "expect_error": "minimum is $1,500"
+    }
+   ]
+  },
+  {
+   "name": "R1 R2: no confirm without the full 50% deposit",
+   "steps": [
+    {
+     "as": "yami"
+    },
+    {
+     "create": "client",
+     "values": {
+      "name": "Test Client"
+     },
+     "save": "c"
+    },
+    {
+     "create": "event",
+     "values": {
+      "client": "@c",
+      "event_date": "2027-01-20",
+      "slot": "dinner",
+      "type": "private",
+      "location": "LOC-CG",
+      "space": "SPC-2",
+      "guests": 30,
+      "package": "PKG-2"
+     },
+     "save": "e"
+    },
+    {
+     "do": "send_quote",
+     "on": "e"
+    },
+    {
+     "do": "confirm",
+     "on": "e",
+     "input": {
+      "amount": 600
+     },
+     "expect_error": "Deposit is 50%"
+    },
+    {
+     "do": "confirm",
+     "on": "e",
+     "input": {
+      "amount": 1001.52
+     }
+    },
+    {
+     "expect": "e",
+     "is": {
+      "status": "confirmed"
+     }
+    }
+   ]
+  },
+  {
+   "name": "R3: quote expires after 10 days and becomes lost",
+   "steps": [
+    {
+     "as": "yami"
+    },
+    {
+     "create": "client",
+     "values": {
+      "name": "Test Client"
+     },
+     "save": "c"
+    },
+    {
+     "create": "event",
+     "values": {
+      "client": "@c",
+      "event_date": "2027-01-20",
+      "slot": "dinner",
+      "type": "private",
+      "location": "LOC-CG",
+      "space": "SPC-2",
+      "guests": 30,
+      "package": "PKG-2"
+     },
+     "save": "e"
+    },
+    {
+     "do": "send_quote",
+     "on": "e"
+    },
+    {
+     "today": "2026-12-25"
+    },
+    {
+     "daily": true
+    },
+    {
+     "expect": "e",
+     "is": {
+      "status": "lost",
+      "lost_reason": "Quote expired"
+     }
+    }
+   ]
+  },
+  {
+   "name": "R4: coordinator reminded on day 7 of an open quote",
+   "steps": [
+    {
+     "as": "yami"
+    },
+    {
+     "create": "client",
+     "values": {
+      "name": "Test Client"
+     },
+     "save": "c"
+    },
+    {
+     "create": "event",
+     "values": {
+      "client": "@c",
+      "event_date": "2027-01-20",
+      "slot": "dinner",
+      "type": "private",
+      "location": "LOC-CG",
+      "space": "SPC-2",
+      "guests": 30,
+      "package": "PKG-2"
+     },
+     "save": "e"
+    },
+    {
+     "do": "send_quote",
+     "on": "e"
+    },
+    {
+     "today": "2026-12-21"
+    },
+    {
+     "daily": true
+    },
+    {
+     "inbox": "yami",
+     "contains": "Follow up"
+    }
+   ]
+  },
+  {
+   "name": "R11: headcount locks 7 days out",
+   "steps": [
+    {
+     "as": "yami"
+    },
+    {
+     "create": "client",
+     "values": {
+      "name": "Test Client"
+     },
+     "save": "c"
+    },
+    {
+     "create": "event",
+     "values": {
+      "client": "@c",
+      "event_date": "2026-12-20",
+      "slot": "dinner",
+      "type": "private",
+      "location": "LOC-CG",
+      "space": "SPC-2",
+      "guests": 30,
+      "package": "PKG-2"
+     },
+     "save": "e"
+    },
+    {
+     "do": "send_quote",
+     "on": "e"
+    },
+    {
+     "do": "confirm",
+     "on": "e",
+     "input": {
+      "amount": 1001.52
+     }
+    },
+    {
+     "daily": true
+    },
+    {
+     "expect": "e",
+     "is": {
+      "status": "locked"
+     }
+    }
+   ]
+  },
+  {
+   "name": "R12: after lock, guests can't go down",
+   "steps": [
+    {
+     "as": "yami"
+    },
+    {
+     "create": "client",
+     "values": {
+      "name": "Test Client"
+     },
+     "save": "c"
+    },
+    {
+     "create": "event",
+     "values": {
+      "client": "@c",
+      "event_date": "2026-12-20",
+      "slot": "dinner",
+      "type": "private",
+      "location": "LOC-CG",
+      "space": "SPC-2",
+      "guests": 30,
+      "package": "PKG-2"
+     },
+     "save": "e"
+    },
+    {
+     "do": "send_quote",
+     "on": "e"
+    },
+    {
+     "do": "confirm",
+     "on": "e",
+     "input": {
+      "amount": 1001.52
+     }
+    },
+    {
+     "daily": true
+    },
+    {
+     "as": "elena"
+    },
+    {
+     "update": "e",
+     "values": {
+      "guests": 25
+     },
+     "expect_error": "never down"
+    },
+    {
+     "update": "e",
+     "values": {
+      "guests": 34
+     }
+    },
+    {
+     "expect": "e",
+     "is": {
+      "guests": 34
+     }
+    }
+   ]
+  },
+  {
+   "name": "R13: cancel inside 14 days forfeits deposit",
+   "steps": [
+    {
+     "as": "yami"
+    },
+    {
+     "create": "client",
+     "values": {
+      "name": "Test Client"
+     },
+     "save": "c"
+    },
+    {
+     "create": "event",
+     "values": {
+      "client": "@c",
+      "event_date": "2026-12-24",
+      "slot": "dinner",
+      "type": "private",
+      "location": "LOC-CG",
+      "space": "SPC-2",
+      "guests": 30,
+      "package": "PKG-2"
+     },
+     "save": "e"
+    },
+    {
+     "do": "send_quote",
+     "on": "e"
+    },
+    {
+     "do": "confirm",
+     "on": "e",
+     "input": {
+      "amount": 1001.52
+     }
+    },
+    {
+     "do": "cancel",
+     "on": "e",
+     "input": {
+      "reason": "Client changed plans"
+     }
+    },
+    {
+     "expect": "e",
+     "is": {
+      "status": "cancelled",
+      "deposit_refund": 0
+     }
+    }
+   ]
+  },
+  {
+   "name": "R14: cancel 14+ days out refunds deposit",
+   "steps": [
+    {
+     "as": "yami"
+    },
+    {
+     "create": "client",
+     "values": {
+      "name": "Test Client"
+     },
+     "save": "c"
+    },
+    {
+     "create": "event",
+     "values": {
+      "client": "@c",
+      "event_date": "2027-01-20",
+      "slot": "dinner",
+      "type": "private",
+      "location": "LOC-CG",
+      "space": "SPC-2",
+      "guests": 30,
+      "package": "PKG-2"
+     },
+     "save": "e"
+    },
+    {
+     "do": "send_quote",
+     "on": "e"
+    },
+    {
+     "do": "confirm",
+     "on": "e",
+     "input": {
+      "amount": 1001.52
+     }
+    },
+    {
+     "do": "cancel",
+     "on": "e",
+     "input": {
+      "reason": "Moved venue"
+     }
+    },
+    {
+     "expect": "e",
+     "is": {
+      "deposit_refund": 1001.52
+     }
+    }
+   ]
+  },
+  {
+   "name": "R15: over 80 guests needs approval; Andrés approves Gables",
+   "steps": [
+    {
+     "as": "yami"
+    },
+    {
+     "create": "client",
+     "values": {
+      "name": "Test Client"
+     },
+     "save": "c"
+    },
+    {
+     "create": "event",
+     "values": {
+      "client": "@c",
+      "event_date": "2027-01-20",
+      "slot": "dinner",
+      "type": "private",
+      "location": "LOC-CG",
+      "space": "SPC-1",
+      "guests": 100,
+      "package": "PKG-2"
+     },
+     "save": "e"
+    },
+    {
+     "do": "send_quote",
+     "on": "e"
+    },
+    {
+     "do": "confirm",
+     "on": "e",
+     "input": {
+      "amount": 5000
+     },
+     "expect_error": "needs approval"
+    },
+    {
+     "as": "andres"
+    },
+    {
+     "do": "approve_size",
+     "on": "e"
+    },
+    {
+     "as": "yami"
+    },
+    {
+     "do": "confirm",
+     "on": "e",
+     "input": {
+      "amount": 5000
+     }
+    },
+    {
+     "expect": "e",
+     "is": {
+      "status": "confirmed",
+      "approved_by": "Andrés Pino"
+     }
+    }
+   ]
+  },
+  {
+   "name": "R15: Little Havana big events need Elena, not the Gables GM",
+   "steps": [
+    {
+     "as": "yami"
+    },
+    {
+     "create": "client",
+     "values": {
+      "name": "Test Client"
+     },
+     "save": "c"
+    },
+    {
+     "create": "event",
+     "values": {
+      "client": "@c",
+      "event_date": "2027-01-20",
+      "slot": "dinner",
+      "type": "drop_off",
+      "location": "LOC-LH",
+      "guests": 90,
+      "package": "PKG-2"
+     },
+     "save": "e"
+    },
+    {
+     "as": "andres"
+    },
+    {
+     "sees": "e",
+     "expect": false
+    },
+    {
+     "as": "elena"
+    },
+    {
+     "do": "approve_size",
+     "on": "e"
+    },
+    {
+     "expect": "e",
+     "is": {
+      "approved_by": "Elena Varela"
+     }
+    }
+   ]
+  },
+  {
+   "name": "R16: growing past the approved count needs approval again",
+   "steps": [
+    {
+     "as": "elena"
+    },
+    {
+     "create": "client",
+     "values": {
+      "name": "Test Client"
+     },
+     "save": "c"
+    },
+    {
+     "create": "event",
+     "values": {
+      "client": "@c",
+      "event_date": "2027-01-20",
+      "slot": "dinner",
+      "type": "private",
+      "location": "LOC-CG",
+      "space": "SPC-1",
+      "guests": 90,
+      "package": "PKG-2"
+     },
+     "save": "e"
+    },
+    {
+     "do": "approve_size",
+     "on": "e"
+    },
+    {
+     "update": "e",
+     "values": {
+      "guests": 110
+     }
+    },
+    {
+     "can": "approve_size",
+     "on": "e"
+    },
+    {
+     "check": "guests > approved_guests",
+     "on": "e"
+    }
+   ]
+  },
+  {
+   "name": "R17: same space and slot can't be booked twice",
+   "steps": [
+    {
+     "as": "yami"
+    },
+    {
+     "create": "client",
+     "values": {
+      "name": "Test Client"
+     },
+     "save": "c"
+    },
+    {
+     "create": "client",
+     "values": {
+      "name": "Other Client"
+     },
+     "save": "c2"
+    },
+    {
+     "create": "event",
+     "values": {
+      "client": "@c",
+      "event_date": "2027-01-20",
+      "slot": "dinner",
+      "type": "private",
+      "location": "LOC-CG",
+      "space": "SPC-2",
+      "guests": 30,
+      "package": "PKG-2"
+     },
+     "save": "a"
+    },
+    {
+     "do": "send_quote",
+     "on": "a"
+    },
+    {
+     "do": "confirm",
+     "on": "a",
+     "input": {
+      "amount": 1001.52
+     }
+    },
+    {
+     "create": "event",
+     "values": {
+      "client": "@c2",
+      "event_date": "2027-01-20",
+      "slot": "dinner",
+      "type": "private",
+      "location": "LOC-CG",
+      "space": "SPC-2",
+      "guests": 20,
+      "package": "PKG-1"
+     },
+     "save": "b"
+    },
+    {
+     "do": "send_quote",
+     "on": "b"
+    },
+    {
+     "do": "confirm",
+     "on": "b",
+     "input": {
+      "amount": 2000
+     },
+     "expect_error": "already booked"
+    }
+   ]
+  },
+  {
+   "name": "R18: capacity is a hard limit",
+   "steps": [
+    {
+     "as": "yami"
+    },
+    {
+     "create": "client",
+     "values": {
+      "name": "Test Client"
+     },
+     "save": "c"
+    },
+    {
+     "create": "event",
+     "values": {
+      "client": "@c",
+      "event_date": "2027-01-20",
+      "slot": "dinner",
+      "type": "private",
+      "location": "LOC-CG",
+      "space": "SPC-2",
+      "guests": 45,
+      "package": "PKG-2"
+     },
+     "save": "e"
+    },
+    {
+     "do": "send_quote",
+     "on": "e",
+     "expect_error": "holds 40"
+    }
+   ]
+  },
+  {
+   "name": "R19 R20: can't execute until allergies recorded and BEO signed",
+   "steps": [
+    {
+     "as": "yami"
+    },
+    {
+     "create": "client",
+     "values": {
+      "name": "Test Client"
+     },
+     "save": "c"
+    },
+    {
+     "create": "event",
+     "values": {
+      "client": "@c",
+      "event_date": "2026-12-18",
+      "slot": "dinner",
+      "type": "private",
+      "location": "LOC-CG",
+      "space": "SPC-2",
+      "guests": 30,
+      "package": "PKG-2"
+     },
+     "save": "e"
+    },
+    {
+     "do": "send_quote",
+     "on": "e"
+    },
+    {
+     "do": "confirm",
+     "on": "e",
+     "input": {
+      "amount": 1001.52
+     }
+    },
+    {
+     "do": "lock",
+     "on": "e"
+    },
+    {
+     "as": "tomas"
+    },
+    {
+     "do": "sign_beo",
+     "on": "e",
+     "expect_error": "Record allergies"
+    },
+    {
+     "as": "yami"
+    },
+    {
+     "update": "e",
+     "values": {
+      "allergies": "none"
+     }
+    },
+    {
+     "as": "tomas"
+    },
+    {
+     "do": "execute",
+     "on": "e",
+     "expect_error": "hasn't signed"
+    },
+    {
+     "do": "sign_beo",
+     "on": "e"
+    },
+    {
+     "do": "execute",
+     "on": "e"
+    },
+    {
+     "expect": "e",
+     "is": {
+      "status": "executed",
+      "beo_signed_by": "Tomás Quispe"
+     }
+    }
+   ]
+  },
+  {
+   "name": "R21: allergy change makes a new BEO version and needs a new signature",
+   "steps": [
+    {
+     "as": "yami"
+    },
+    {
+     "create": "client",
+     "values": {
+      "name": "Test Client"
+     },
+     "save": "c"
+    },
+    {
+     "create": "event",
+     "values": {
+      "client": "@c",
+      "event_date": "2027-01-20",
+      "slot": "dinner",
+      "type": "private",
+      "location": "LOC-CG",
+      "space": "SPC-2",
+      "guests": 30,
+      "package": "PKG-2",
+      "allergies": "none"
+     },
+     "save": "e"
+    },
+    {
+     "do": "send_quote",
+     "on": "e"
+    },
+    {
+     "do": "confirm",
+     "on": "e",
+     "input": {
+      "amount": 1001.52
+     }
+    },
+    {
+     "as": "tomas"
+    },
+    {
+     "do": "sign_beo",
+     "on": "e"
+    },
+    {
+     "as": "yami"
+    },
+    {
+     "update": "e",
+     "values": {
+      "allergies": "Shellfish (1 guest)"
+     }
+    },
+    {
+     "expect": "e",
+     "is": {
+      "beo_version": 2,
+      "beo_signed_version": 1
+     }
+    },
+    {
+     "inbox": "tomas",
+     "contains": "Re-sign"
+    },
+    {
+     "as": "tomas"
+    },
+    {
+     "can": "sign_beo",
+     "on": "e"
+    }
+   ]
+  },
+  {
+   "name": "R23: dish over 32% food cost is flagged to Elena",
+   "steps": [
+    {
+     "as": "tomas"
+    },
+    {
+     "create": "dish",
+     "values": {
+      "name": "Ceviche mixto",
+      "price_lh": 24,
+      "recipe_cost": 9.4,
+      "cost_updated": "2026-12-01"
+     },
+     "save": "d"
+    },
+    {
+     "check": "over_target",
+     "on": "d"
+    },
+    {
+     "inbox": "elena",
+     "contains": "Ceviche mixto"
+    }
+   ]
+  },
+  {
+   "name": "R24: stale recipe cost is marked",
+   "steps": [
+    {
+     "as": "tomas"
+    },
+    {
+     "create": "dish",
+     "values": {
+      "name": "Lomo saltado",
+      "price_lh": 29,
+      "recipe_cost": 7.1,
+      "cost_updated": "2022-03-08"
+     },
+     "save": "d"
+    },
+    {
+     "expect": "d",
+     "is": {
+      "stale": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "R27: suggested order = par − on hand, never negative",
+   "steps": [
+    {
+     "as": "tomas"
+    },
+    {
+     "create": "inventory_item",
+     "values": {
+      "name": "Shrimp 16/20",
+      "location": "LOC-LH",
+      "par": 15,
+      "on_hand": 7
+     },
+     "save": "a"
+    },
+    {
+     "create": "inventory_item",
+     "values": {
+      "name": "Octopus",
+      "location": "LOC-LH",
+      "par": 8,
+      "on_hand": 9
+     },
+     "save": "b"
+    },
+    {
+     "expect": "a",
+     "is": {
+      "suggested": 8,
+      "below_par": true
+     }
+    },
+    {
+     "expect": "b",
+     "is": {
+      "suggested": 0
+     }
+    }
+   ]
+  },
+  {
+   "name": "R29: transfer moves stock between locations",
+   "steps": [
+    {
+     "as": "tomas"
+    },
+    {
+     "create": "inventory_item",
+     "values": {
+      "name": "Limes",
+      "location": "LOC-CG",
+      "par": 4,
+      "on_hand": 6
+     },
+     "save": "a"
+    },
+    {
+     "create": "inventory_item",
+     "values": {
+      "name": "Limes",
+      "location": "LOC-LH",
+      "par": 3,
+      "on_hand": 1
+     },
+     "save": "b"
+    },
+    {
+     "create": "transfer",
+     "values": {
+      "from_item": "@a",
+      "to_item": "@b",
+      "qty": 2
+     }
+    },
+    {
+     "expect": "a",
+     "is": {
+      "on_hand": 4
+     }
+    },
+    {
+     "expect": "b",
+     "is": {
+      "on_hand": 3
+     }
+    },
+    {
+     "create": "transfer",
+     "values": {
+      "from_item": "@a",
+      "to_item": "@b",
+      "qty": 9
+     },
+     "expect_error": "Only 4"
+    }
+   ]
+  },
+  {
+   "name": "R31: GM only sees their own location",
+   "steps": [
+    {
+     "as": "elena"
+    },
+    {
+     "create": "client",
+     "values": {
+      "name": "Test Client"
+     },
+     "save": "c"
+    },
+    {
+     "create": "event",
+     "values": {
+      "client": "@c",
+      "event_date": "2027-01-20",
+      "slot": "dinner",
+      "type": "private",
+      "location": "LOC-CG",
+      "space": "SPC-2",
+      "guests": 30,
+      "package": "PKG-2"
+     },
+     "save": "cg"
+    },
+    {
+     "create": "event",
+     "values": {
+      "client": "@c",
+      "event_date": "2027-01-20",
+      "slot": "dinner",
+      "type": "private",
+      "location": "LOC-LH",
+      "space": "SPC-3",
+      "guests": 30,
+      "package": "PKG-2"
+     },
+     "save": "lh"
+    },
+    {
+     "as": "andres"
+    },
+    {
+     "sees": "cg"
+    },
+    {
+     "sees": "lh",
+     "expect": false
+    }
+   ]
+  },
+  {
+   "name": "R32 R33: chef can't see revenue, coordinator can't see food cost",
+   "steps": [
+    {
+     "as": "tomas"
+    },
+    {
+     "hidden": "total",
+     "on": "event"
+    },
+    {
+     "hidden": "margin",
+     "on": "event"
+    },
+    {
+     "as": "yami"
+    },
+    {
+     "hidden": "food_cost",
+     "on": "event"
+    },
+    {
+     "hidden": "recipe_cost",
+     "on": "dish"
+    }
+   ]
+  },
+  {
+   "name": "R34: line staff only see booked events at their location",
+   "steps": [
+    {
+     "as": "elena"
+    },
+    {
+     "create": "client",
+     "values": {
+      "name": "Test Client"
+     },
+     "save": "c"
+    },
+    {
+     "create": "event",
+     "values": {
+      "client": "@c",
+      "event_date": "2027-01-20",
+      "slot": "dinner",
+      "type": "private",
+      "location": "LOC-CG",
+      "space": "SPC-2",
+      "guests": 30,
+      "package": "PKG-2"
+     },
+     "save": "e"
+    },
+    {
+     "as": "kevin"
+    },
+    {
+     "sees": "e",
+     "expect": false
+    },
+    {
+     "as": "yami"
+    },
+    {
+     "do": "send_quote",
+     "on": "e"
+    },
+    {
+     "do": "confirm",
+     "on": "e",
+     "input": {
+      "amount": 1001.52
+     }
+    },
+    {
+     "as": "kevin"
+    },
+    {
+     "sees": "e"
+    },
+    {
+     "hidden": "total",
+     "on": "event"
+    },
+    {
+     "sees": "dish",
+     "count": 0
+    }
+   ]
+  }
+ ]
+}
