@@ -254,9 +254,9 @@ export class App {
     const related = [];
     for (const c of ent.collections) {
       const ce = this.entity(c.entity);
-      if (!this.can(u, 'read', ce)) continue;
+      if (c.hidden || !this.can(u, 'read', ce)) continue;
       const kids = this.fieldValue(ent, row, c.id).filter((r) => this.can(u, 'read', ce, r));
-      related.push({ id: c.id, label: c.label, entity: c.entity, via: c.via, canCreate: this.can(u, 'create', ce), columns: (c.columns || ce.list?.columns || ce.fields.slice(0, 4).map((f) => f.id)).filter((f) => !this.hiddenFields(u, ce).has(f)), rows: kids.map((k) => this.view(u, ce.id, k)) });
+      related.push({ id: c.id, label: c.label, entity: c.entity, via: c.via, layout: c.layout || null, first: !!c.first, canCreate: this.can(u, 'create', ce), columns: (c.columns || ce.list?.columns || ce.fields.slice(0, 4).map((f) => f.id)).filter((f) => !this.hiddenFields(u, ce).has(f)), rows: kids.map((k) => this.view(u, ce.id, k)) });
     }
     return {
       record: rec,
@@ -436,7 +436,7 @@ export class App {
     const acts = (ent.actions || []).filter((a) => !a.when || safe(() => this.test(a.when, ent, row, { user: u }), false)).map((t) => {
       const blocked = this.transitionBlocks(u, ent, row, t, {}, true);
       return { id: t.id, label: t.label, to: null, tone: t.tone || null, inputs: t.inputs || [], allowed: blocked.length === 0, reasons: blocked, action: true };
-    }).filter((t) => !(t.reasons.length === 1 && t.reasons[0].kind === 'role'));
+    }).filter((t) => !t.reasons.some((r) => r.kind === 'role'));
     if (!ent.workflow) return acts;
     const cur = row[ent.workflow.field];
     return [...ent.workflow.transitions.filter((t) => (!t.from || t.from.includes(cur) || t.from.includes('*')) && t.to !== cur || (t.from && t.from.includes(cur) && t.to === cur))
@@ -445,7 +445,7 @@ export class App {
         const blocked = this.transitionBlocks(u, ent, row, t, {}, true);
         return { id: t.id, label: t.label, to: t.to, tone: t.tone || null, inputs: t.inputs || [], allowed: blocked.length === 0, reasons: blocked };
       })
-      .filter((t) => !(t.reasons.length === 1 && t.reasons[0].kind === 'role' && ent.workflow.hide_unpermitted !== false)), ...acts];
+      .filter((t) => !(t.reasons.some((r) => r.kind === 'role') && ent.workflow.hide_unpermitted !== false)), ...acts];
   }
   transitionBlocks(u, ent, row, t, input, preview = false) {
     const out = [];
@@ -552,7 +552,7 @@ export class App {
       if (act.notify) {
         const n = act.notify;
         this.notifications.push({
-          id: `N-${this.notifications.length + 1}`, at: this.now(), entity: ent.id, record: cur.id, title: this.title(ent, cur),
+          id: `N-${(parseInt(String(this.notifications[this.notifications.length - 1]?.id || 'N-0').slice(2), 10) || 0) + 1}`, at: this.now(), entity: ent.id, record: cur.id, title: this.title(ent, cur),
           to_role: n.to_role || null, to_user: n.to_user ? this.eval(n.to_user, ent, cur, v) : null,
           message: renderTemplate(n.message, this.ctx(ent, cur, v)), tone: n.tone || 'info', done: false, source: auto?.id,
         });

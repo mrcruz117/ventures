@@ -4,6 +4,7 @@ import { App } from '../engine/runtime.js';
 import { MemoryStore } from '../engine/store.js';
 import { validateSpec } from '../engine/spec.js';
 import { runImport } from '../engine/importer.js';
+import { runSetup } from '../engine/testkit.js';
 export function load(dir, { today = '2026-12-14' } = {}) {
   const spec = JSON.parse(fs.readFileSync(dir + '/system.json', 'utf8'));
   const problems = validateSpec(spec);
@@ -13,7 +14,8 @@ export function load(dir, { today = '2026-12-14' } = {}) {
     const csv = fs.readFileSync(dir + '/files/' + im.file, 'utf8');
     reports.push({ id: im.id, ...runImport(app, { id: 'system', name: 'Import', role: '__system' }, im, csv) });
   }
-  return { app, spec, problems, reports };
+  const setup = runSetup(app);
+  return { app, spec, problems, reports, setup };
 }
 if (process.argv[2]) {
   const { app, problems, reports } = load(process.argv[2]);

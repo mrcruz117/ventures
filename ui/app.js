@@ -3,6 +3,7 @@ const BACKSTAGE = /[?&#]studio\b/.test(location.search + location.hash);
 import { App } from '../engine/runtime.js';
 import { MemoryStore } from '../engine/store.js';
 import { runImport } from '../engine/importer.js';
+import { runSetup } from '../engine/testkit.js';
 
 const BOOT = window.__STUDIO__;
 const KEY = 'studio:' + BOOT.spec.app.name + ':v' + BOOT.version;
@@ -14,6 +15,7 @@ function fresh() {
   app = new App(BOOT.spec, { store: new MemoryStore(), today: BOOT.today }).seed();
   importReports = app.spec.imports.map((im) => ({ id: im.id, label: im.label, file: im.file, entity: im.entity, ...runImport(app, SYS, im, BOOT.files[im.file] || '') }));
   app.audit = []; app.notifications = [];
+  runSetup(app);
   nightly = app.runDaily();
 }
 function restore() {
@@ -59,6 +61,7 @@ const pill = (ent, v) => { const s = stateOf(ent, v); return s ? `<span class="p
 
 // ---------- icons ----------
 const P = {
+  boat: '<path d="M3 15h18l-2.5 4.5h-13z"/><path d="M12 3v12M12 4l6 9h-6"/>', wrench: '<path d="M14.5 6.5a4 4 0 0 0 5 5L12 19a2.1 2.1 0 0 1-3-3z"/><path d="M14.5 6.5 17 4l3 3-2.5 2.5"/>', repeat: '<path d="M4 12a8 8 0 0 1 14-5.3L20 9"/><path d="M20 4v5h-5"/><path d="M20 12a8 8 0 0 1-14 5.3L4 15"/><path d="M4 20v-5h5"/>',
   home: '<path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/>', calendar: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',
   dish: '<path d="M3 14h18"/><path d="M5 14a7 7 0 0 1 14 0"/><path d="M12 7V5M4 18h16"/>', box: '<path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/>',
   user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>', truck: '<path d="M2 6h12v10H2zM14 9h4l4 4v3h-8"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/>',
@@ -128,7 +131,7 @@ function viewHome(T) {
   const nw = u.name.split(' '); const first = /\.$/.test(nw[0]) && nw.length > 1 ? `${nw[0]} ${nw[nw.length - 1]}` : nw[0];
   const metrics = db.widgets.filter((w) => w.type === 'metric');
   const rest = db.widgets.filter((w) => w.type !== 'metric');
-  return `<section class="hero"><p class="date">${fdate(BOOT.today, true)}</p><h1>${greet()}, ${esc(first)}</h1>${u.location && app.spec.entityMap.location ? `<p class="loc">${esc(fmt(null, { type: 'ref', ref: 'location' }, u.location))}</p>` : `<p class="loc">${esc(app.role(u).label)}</p>`}</section>
+  return `<section class="hero"><p class="date">${fdate(BOOT.today, true)}</p><h1>${greet()}, ${esc(first)}</h1>${u.subtitle ? `<p class="loc">${esc(u.subtitle)}</p>` : u.location && app.spec.entityMap.location ? `<p class="loc">${esc(fmt(null, { type: 'ref', ref: 'location' }, u.location))}</p>` : `<p class="loc">${esc(app.role(u).label)}</p>`}</section>
     ${metrics.length ? `<div class="metrics n${Math.min(metrics.length, 3)}">${metrics.map(wMetric).join('')}</div>` : ''}
     ${rest.map((w) => w.type === 'bar' ? wBar(w) : w.type === 'schedule' ? wSchedule(w) : wQueue(w)).join('')}`;
 }
@@ -231,21 +234,24 @@ function viewRecord(v) {
   let metro = '';
   if (wf) {
     const cur = r[wf.field]; const curS = wf.stateMap[cur];
-    const main = wf.states.filter((s) => s.tone !== 'bad' || s.id === cur);
+    const main = wf.states.filter((s) => (s.tone !== 'bad' && !s.minor) || s.id === cur);
     const idx = main.findIndex((s) => s.id === cur);
-    metro = `<div class="metro ${curS?.tone === 'bad' ? 'dead' : ''}">${main.map((s, i) => `<div class="st ${i < idx ? 'done' : i === idx ? 'cur' : ''}"><i></i><span>${esc(s.label)}</span></div>`).join('')}</div>`;
+    metro = `<div class="metro ${curS?.tone === 'bad' ? 'dead' : ''}">${main.map((s, i) => `<div class="st ${i < idx ? 'done' : i === idx ? 'cur' : ''}"><i></i><span>${esc(s.short || s.label)}</span></div>`).join('')}</div>`;
   }
   const trs = pg.transitions.slice().sort((a, b) => (a.tone === 'danger') - (b.tone === 'danger'));
   const allowed = trs.filter((t) => t.allowed); const blocked = trs.filter((t) => !t.allowed);
   const sections = {};
   for (const f of sch.fields) { if (f.id === wf?.field) continue; const sec = f.section || 'Details'; (sections[sec] ||= []).push(f); }
   const secHtml = Object.entries(sections).map(([name, fs]) => {
-    const rows = fs.map((f) => { const val = fmt(ent, ent.fieldMap[f.id], r[f.id], { cents: true }); if (val === '' && f.computed) return ''; return `<div class="kv ${f.computed ? 'calc' : ''}"><span>${esc(f.label)}</span><b ${f.type === 'ref' && r[f.id] ? `data-rec="${f.ref}" data-id="${esc(r[f.id])}" class="link"` : ''}>${val === '' ? '<i class="blank">—</i>' : esc(val)}</b></div>`; }).join('');
+    const rows = fs.map((f) => { const val = fmt(ent, ent.fieldMap[f.id], r[f.id], { cents: true }); if (val === '' && (f.computed || ent.hide_blank)) return ''; if (ent.hide_blank && f.type === 'bool' && !r[f.id]) return ''; return `<div class="kv ${f.computed ? 'calc' : ''}"><span>${esc(f.label)}</span><b ${f.type === 'ref' && r[f.id] ? `data-rec="${f.ref}" data-id="${esc(r[f.id])}" class="link"` : ''}>${val === '' ? '<i class="blank">—</i>' : esc(val)}</b></div>`; }).join('');
     return rows ? `<section class="card"><header><h2>${esc(name)}</h2></header>${rows}</section>` : '';
   }).join('');
-  const rel = pg.related.map((c) => { const ce = app.entity(c.entity); if (!c.rows.length && !c.canCreate) return ''; return `<section class="card"><header><h2>${esc(c.label)}</h2><span class="count ${c.rows.length ? '' : 'zero'}">${c.rows.length}</span></header>
-      ${c.rows.map((k) => `<div class="row" ${ce.hidden ? '' : `data-rec="${ce.id}" data-id="${esc(k.id)}" role="button" tabindex="0"`}><div class="rt"><b>${esc(ce.hidden ? c.columns.slice(0, 2).map((x) => fmt(ce, ce.fieldMap[x], k[x])).filter(Boolean).join(' × ') || k._title : k._title)}</b><small>${esc(c.columns.slice(ce.hidden ? 2 : 0).map((x) => fmt(ce, ce.fieldMap[x], k[x])).filter(Boolean).join(' · '))}</small></div>${ce.workflow ? pill(ce, k[ce.workflow.field]) : ''}</div>`).join('') || '<p class="none">None yet</p>'}
-      ${c.canCreate && c.via ? `<button class="more-link" data-new="${ce.id}" data-via="${c.via}" data-pid="${esc(r.id)}">${ic('plus')} Add ${esc(ce.label.toLowerCase())}</button>` : ''}</section>`; }).join('');
+  const relHtml = (c) => { const ce = app.entity(c.entity); if (!c.rows.length && !c.canCreate) return ''; return `<section class="card"><header><h2>${esc(c.label)}</h2><span class="count ${c.rows.length ? '' : 'zero'}">${c.rows.length}</span></header>
+      ${c.layout === 'line' ? c.rows.map((k) => { const mc = c.columns.find((x) => ['money'].includes(ce.fieldMap[x]?.type)); const sub = c.columns.slice(1).filter((x) => x !== mc).map((x) => fmt(ce, ce.fieldMap[x], k[x])).filter(Boolean).join(' · ');
+        return `<div class="row"><div class="rt"><b>${esc(fmt(ce, ce.fieldMap[c.columns[0]], k[c.columns[0]]) || k._title)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</div><div class="rr">${mc && k[mc] != null ? `<b class="num">${esc(fmt(ce, ce.fieldMap[mc], k[mc], { cents: true }))}</b>` : ''}${ce.workflow ? pill(ce, k[ce.workflow.field]) : ''}</div></div>`; }).join('') || '<p class="none">None yet</p>' : c.rows.map((k) => `<div class="row" ${ce.hidden ? '' : `data-rec="${ce.id}" data-id="${esc(k.id)}" role="button" tabindex="0"`}><div class="rt"><b>${esc(ce.hidden ? c.columns.slice(0, 2).map((x) => fmt(ce, ce.fieldMap[x], k[x])).filter(Boolean).join(' × ') || k._title : k._title)}</b><small>${esc(c.columns.slice(ce.hidden ? 2 : 0).map((x) => fmt(ce, ce.fieldMap[x], k[x])).filter(Boolean).join(' · '))}</small></div>${ce.workflow ? pill(ce, k[ce.workflow.field]) : ''}</div>`).join('') || '<p class="none">None yet</p>'}
+      ${c.canCreate && c.via ? `<button class="more-link" data-new="${ce.id}" data-via="${c.via}" data-pid="${esc(r.id)}">${ic('plus')} Add ${esc(ce.label.toLowerCase())}</button>` : ''}</section>`; };
+  const relFirst = pg.related.filter((c) => c.first).map(relHtml).join('');
+  const rel = pg.related.filter((c) => !c.first).map(relHtml).join('');
   const hist = pg.history.slice(0, 6);
   return `<section class="rh"><button class="bk" data-back aria-label="Back">${ic('back')}</button>
       <div class="rht"><p>${esc(ent.label)} · ${esc(r.id)}</p><h1>${esc(r._title)}</h1>${r._subtitle ? `<p class="sub">${esc(r._subtitle)}</p>` : ''}</div>
@@ -255,7 +261,7 @@ function viewRecord(v) {
     ${trs.length ? `<div class="acts">${allowed.map((t, i) => `<button class="btn ${i === 0 && t.tone !== 'danger' ? 'pri' : ''} ${t.tone === 'danger' ? 'danger' : ''}" data-act="${esc(t.id)}" data-e="${ent.id}" data-id="${esc(r.id)}">${esc(t.label)}</button>`).join('')}
       ${blocked.map((t) => `<button class="btn locked" data-act="${esc(t.id)}" data-e="${ent.id}" data-id="${esc(r.id)}">${ic('lock')}<span>${esc(t.label)}<small>${esc(t.reasons[0]?.message || '')}</small></span></button>`).join('')}</div>` : ''}
     ${pg.documents.length ? `<div class="docs">${pg.documents.map((d) => `<button data-doc="${esc(d.id)}" data-id="${esc(r.id)}">${ic('doc')}<span>${esc(d.label)}</span></button>`).join('')}</div>` : ''}
-    ${secHtml}${rel}
+    ${relFirst}${secHtml}${rel}
     ${hist.length ? `<section class="card"><header><h2>Activity</h2></header>${hist.map((h) => `<div class="hist"><span class="av xs" style="background:${avc(h.user_name)}">${ini(h.user_name)}</span><div><b>${esc(h.user_name)}</b> ${esc(histText(ent, h))}<small>${esc(h.at.slice(11, 16))}</small></div></div>`).join('')}</section>` : ''}`;
 }
 function histText(ent, h) {
@@ -272,7 +278,7 @@ function viewMore(T) {
       ${(app.spec.app.admin_roles || ['owner', 'gm']).includes(u.role) ? `<div class="row" data-view="imports" role="button" tabindex="0"><span class="ib">${ic('upload')}</span><div class="rt"><b>Your spreadsheets</b><small>${importReports.reduce((a, r) => a + r.created + r.updated, 0)} rows brought in · ${importReports.reduce((a, r) => a + r.duplicates, 0)} duplicates merged</small></div>${ic('chev', 'chev')}</div>` : ''}
       ${BOOT.trace && BACKSTAGE ? `<div class="row" data-view="trace" role="button" tabindex="0"><span class="ib">${ic('check')}</span><div class="rt"><b>How this was built</b><small>${BOOT.trace.rules.length} rules from your intake · ${BOOT.trace.tests.filter((t) => t.ok).length} tests passing</small></div>${ic('chev', 'chev')}</div>` : ''}
       <div class="row" data-view="activity" role="button" tabindex="0"><span class="ib">${ic('history')}</span><div class="rt"><b>Activity</b><small>Who did what</small></div>${ic('chev', 'chev')}</div>
-      ${u.role === 'owner' && BACKSTAGE ? `<div class="row" data-nightly role="button" tabindex="0"><span class="ib">${ic('calendar')}</span><div class="rt"><b>Run tonight's checks now</b><small>Locks headcounts, expires quotes, sends reminders</small></div>${ic('chev', 'chev')}</div>` : ''}
+      ${u.role === 'owner' && BACKSTAGE ? `<div class="row" data-nightly role="button" tabindex="0"><span class="ib">${ic('calendar')}</span><div class="rt"><b>Run tonight's checks now</b><small>${esc(app.spec.app.nightly_label || 'Locks headcounts, expires quotes, sends reminders')}</small></div>${ic('chev', 'chev')}</div>` : ''}
       <div class="row" data-reset role="button" tabindex="0"><span class="ib">${ic('x')}</span><div class="rt"><b>Reset sample data</b><small>Start over from the imported spreadsheets</small></div></div>
     </div>
     <p class="foot">Built by Studio for ${esc(app.spec.app.client || app.spec.app.name)} · sample data</p>`;
@@ -284,7 +290,7 @@ function viewImports() {
       return `<section class="card"><header><h2>${esc(r.file)}</h2><span class="count">${r.created + r.updated}</span></header>
         <div class="kv"><span>Became</span><b>${esc(app.entity(r.entity).plural)}</b></div>
         <div class="kv"><span>Rows</span><b>${r.total} read · ${r.created} new${r.updated ? ' · ' + r.updated + ' merged' : ''}${r.skipped ? ' · ' + r.skipped + ' skipped' : ''}</b></div>
-        ${fixes.length || errs.length ? `<details><summary>${fixes.length + errs.length} things to look at</summary>${[...errs, ...fixes].slice(0, 30).map((i) => `<p class="iss"><b>Row ${i.line}</b> ${esc(i.message)}</p>`).join('')}</details>` : '<p class="none">' + ic('check') + 'Clean</p>'}
+        ${fixes.length || errs.length ? `<details><summary>${fixes.length + errs.length} ${fixes.length + errs.length === 1 ? 'thing' : 'things'} to look at</summary>${[...errs, ...fixes].slice(0, 30).map((i) => `<p class="iss"><b>Row ${i.line}</b> ${esc(i.message)}</p>`).join('')}</details>` : '<p class="none">' + ic('check') + 'Clean</p>'}
       </section>`; }).join('')}
     <section class="card"><header><h2>Bring in another file</h2></header><label class="upl">${ic('upload')}<span>Choose a CSV</span><input type="file" id="csvIn" accept=".csv,text/csv"></label>
       <select id="impSel">${app.spec.imports.map((i) => `<option value="${i.id}">${esc(i.label)}</option>`).join('')}</select></section>`;
@@ -311,7 +317,7 @@ function renderSheet() {
   el.className = 'sheet on';
   let body = '';
   if (s.k === 'who') {
-    body = `<h2>Switch person</h2><p class="lead">Everyone sees a different app. Same data.</p><div class="list">${app.spec.users.map((u) => `<div class="row ${u.id === S.user ? 'sel' : ''}" data-user="${u.id}" role="button" tabindex="0"><span class="av" style="background:${avc(u.name)}">${ini(u.name)}</span><div class="rt"><b>${esc(u.name)}</b><small>${esc(app.role(u).label)}${u.location && app.spec.entityMap.location ? ' · ' + esc(fmt(null, { type: 'ref', ref: 'location' }, u.location)) : ''}</small></div>${u.id === S.user ? ic('check', 'chev') : ''}</div>`).join('')}</div>`;
+    body = `<h2>Switch person</h2><p class="lead">Everyone sees a different app. Same data.</p><div class="list">${app.spec.users.map((u) => `<div class="row ${u.id === S.user ? 'sel' : ''}" data-user="${u.id}" role="button" tabindex="0"><span class="av" style="background:${avc(u.name)}">${ini(u.name)}</span><div class="rt"><b>${esc(u.name)}</b><small>${esc(app.role(u).label)}${u.subtitle ? ' · ' + esc(u.subtitle) : u.location && app.spec.entityMap.location ? ' · ' + esc(fmt(null, { type: 'ref', ref: 'location' }, u.location)) : ''}</small></div>${u.id === S.user ? ic('check', 'chev') : ''}</div>`).join('')}</div>`;
   } else if (s.k === 'inbox') {
     const items = app.inbox(S.user);
     body = `<h2>Inbox</h2>${items.length ? `<div class="list">${items.map((n) => `<div class="row" data-note="${n.id}" role="button" tabindex="0"><span class="dot t-${n.tone}"></span><div class="rt"><b>${esc(n.message)}</b><small>${esc(n.title)}</small></div></div>`).join('')}</div>` : '<p class="none">' + ic('check') + 'Nothing waiting for you</p>'}`;
@@ -413,7 +419,7 @@ document.addEventListener('click', (e) => {
   if ((el = q('#whoBtn'))) { openSheet({ k: 'who' }); return; }
   if ((el = q('#bellBtn'))) { openSheet({ k: 'inbox' }); return; }
   if ((el = q('[data-user]'))) { S.user = el.dataset.user; S.stack = [{ v: 'home' }]; closeSheet(); render(); toast(`Now seeing what ${me().name.split(' ')[0]} sees`); return; }
-  if ((el = q('[data-note]'))) { const n = app.notifications.find((x) => x.id === el.dataset.note); if (n) { n.done = true; closeSheet(); go({ v: 'rec', e: n.entity, id: n.record }); } return; }
+  if ((el = q('[data-note]'))) { const n = app.notifications.find((x) => x.id === el.dataset.note); if (n) { n.done = true; closeSheet(); let e = n.entity, id = n.record; const ne = app.entity(e); const pf = ne.hidden && ne.fields.find((f) => f.touch_parent && f.type === 'ref'); const row = pf && app.store.get(e, id); if (row && row[pf.id]) { e = pf.ref; id = row[pf.id]; } go({ v: 'rec', e, id }); } return; }
   if ((el = q('[data-view]'))) { go({ v: el.dataset.view }); return; }
   if ((el = q('[data-nightly]'))) { const res = app.runDaily(); render(); openSheet({ k: 'nightly', res }); return; }
   if ((el = q('[data-reset]'))) { try { localStorage.removeItem(KEY); } catch {} fresh(); S.stack = [{ v: 'home' }]; render(); toast('Back to the imported data'); return; }

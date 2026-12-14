@@ -222,6 +222,16 @@ export function validateSpec(input) {
         if (!ce) P(w, `creates unknown entity '${act.create.entity}'`);
         else for (const [k, x] of Object.entries(act.create.values || {})) { if (!ce.fieldMap[k]) P(w, `sets unknown field '${k}' on ${ce.id}`); checkExpr(w, x, e); }
       }
+      if (act.update_related) {
+        const res = walkFrom(e, act.update_related.path.split('.'));
+        if (res && res.error) P(w, `update_related: ${res.error}`);
+        else {
+          const f = e.fieldMap[act.update_related.path.split('.')[0]];
+          const te = res?.kind === 'coll' ? res.entity : (f?.type === 'ref' && !act.update_related.path.includes('.') ? spec.entityMap[f.ref] : null);
+          if (!te) P(w, `update_related path '${act.update_related.path}' must be a ref or a collection`);
+          else for (const [k, x] of Object.entries(act.update_related.set || {})) { if (!te.fieldMap[k]) P(w, `sets unknown field '${k}' on ${te.id}`); checkExpr(w, x, te, {}, e); }
+        }
+      }
       if (act.transition && !e.workflow?.transitionMap[act.transition]) P(w, `unknown transition '${act.transition}'`);
       if (act.notify) { if (act.notify.to_role && act.notify.to_role !== '*' && !roleIds.has(act.notify.to_role)) P(w, `notify unknown role '${act.notify.to_role}'`); if (!act.notify.message) P(w, 'notify needs a message'); }
     }

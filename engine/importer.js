@@ -48,6 +48,8 @@ export function parseDate(v, { dmy = false, year = new Date().getFullYear() } = 
     return mk(y, a, b);
   }
   if ((m = s.match(/^([A-Za-z]{3,9})\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s*(\d{4})?$/))) { const mo = MONTHS[m[1].slice(0, 4).toLowerCase()] || MONTHS[m[1].slice(0, 3).toLowerCase()]; return mo ? mk(m[3] ? +m[3] : year, mo, +m[2]) : undefined; }
+  if ((m = s.match(/^([A-Za-z]{3,9})\.?,?\s+(\d{4})$/))) { const mo = MONTHS[m[1].slice(0, 4).toLowerCase()] || MONTHS[m[1].slice(0, 3).toLowerCase()]; return mo ? mk(+m[2], mo, 1) : undefined; }
+  if ((m = s.match(/^(\d{1,2})\/(\d{4})$/))) return mk(+m[2], +m[1], 1);
   if ((m = s.match(/^(\d{1,2})\s+([A-Za-z]{3,9})\.?,?\s*(\d{4})?$/))) { const mo = MONTHS[m[2].slice(0, 3).toLowerCase()]; return mo ? mk(m[3] ? +m[3] : year, mo, +m[1]) : undefined; }
   return undefined;
 }
@@ -60,7 +62,7 @@ export function parseBool(v) {
 }
 
 // import definition:
-// { id, label, entity, columns: { field: ['Header', 'Alt header'] | {from:[...], map:{raw:val}, default, person} }, key: [fields], dmy, year, skip_if: expr }
+// { id, label, entity, columns: { field: ['Header', 'Alt header'] | {from:[...], when, patterns:[[regex, '$1']], map:{raw:val}, default, person} }, key: [fields], merge: 'fill' (duplicates only fill blanks; default: later rows win), dmy, year, skip_if: expr }
 export function runImport(app, user, def, csvText, { dryRun = false } = {}) {
   const ent = app.entity(def.entity);
   const { header, rows } = parseCSV(csvText);
@@ -83,6 +85,7 @@ export function runImport(app, user, def, csvText, { dryRun = false } = {}) {
       const f = ent.fieldMap[fid]; const spec = def.columns?.[fid];
       let v = raw[col];
       if (spec && !Array.isArray(spec) && spec.when && !new RegExp(spec.when, 'i').test(v || '')) continue;
+      if (spec && !Array.isArray(spec) && spec.patterns && v != null && v !== '') { for (const [re, rep] of spec.patterns) { const mm = new RegExp(re, 'i').exec(v); if (mm) { v = String(rep).replace(/\$(\d)/g, (_, n) => mm[+n] ?? ''); break; } } }
       if (spec && !Array.isArray(spec) && spec.map) { const mk = Object.keys(spec.map).find((k) => norm(k) === norm(v)); if (mk !== undefined) v = spec.map[mk]; }
       if (spec && !Array.isArray(spec) && spec.person && v) v = personName(v);
       const out = coerceLoose(app, f, v, def);
@@ -98,6 +101,7 @@ export function runImport(app, user, def, csvText, { dryRun = false } = {}) {
       seenKeys.set(k, seenKeys.get(k) || line);
       const ex = existingByKey.get(k);
       if (ex) {
+        if (def.merge === 'fill') for (const k of Object.keys(vals)) if (ex[k] != null && ex[k] !== '') delete vals[k];
         if (!dryRun) { try { app.update(user, ent.id, ex.id, vals, { system: true }); } catch (e) { report.issues.push({ line, level: 'error', message: e.message }); return; } }
         report.updated++; notes.forEach((n) => report.issues.push({ line, level: 'fix', message: n })); return;
       }

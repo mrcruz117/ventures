@@ -25,7 +25,7 @@ const html = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta n
 <title>${spec.app.name}</title>
 <meta name="claude:search" content="${(spec.app.description || 'A working sample business system built by Studio for a made-up Miami restaurant group: catering events with deposits, approvals and kitchen sign-off, menu food-cost tracking, inventory par levels and transfers, with a different view for each role. Imported from the restaurant\'s own messy spreadsheets.').replace(/"/g, '&quot;')}">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap">
-<style>${css}</style></head><body><div id="dev"><header id="hdr"></header><main id="main"></main><nav id="tabs"></nav><div id="sheet" class="sheet"></div><div id="toast" class="toast" role="status"></div></div>
+<style>${css}${spec.app.brand_dark ? `:root{--brand2:${spec.app.brand_dark}}` : ''}</style></head><body><div id="dev"><header id="hdr"></header><main id="main"></main><nav id="tabs"></nav><div id="sheet" class="sheet"></div><div id="toast" class="toast" role="status"></div></div>
 <script>window.__STUDIO__=${json}</script><script>${js}</script></body></html>`;
 fs.mkdirSync(out.replace(/\/[^/]+$/, ''), { recursive: true });
 fs.writeFileSync(out, html);
