@@ -1,0 +1,2187 @@
+[
+ {
+  "slug": "altoona-pa",
+  "name": "Altoona",
+  "state": "PA",
+  "stateName": "Pennsylvania",
+  "region": "Central Pennsylvania",
+  "code": "Not stated in the checklist",
+  "permit": {
+   "need": "unknown",
+   "text": "The checklist covers deck building permits but does not say which decks are exempt.",
+   "src": "h"
+  },
+  "frost": {
+   "in": null,
+   "src": null,
+   "text": "Post footings must be below the frost line. No depth is stated."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the handout."
+  },
+  "guard": {
+   "in": 36,
+   "src": "h"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Altoona wants a site plan and three sets of drawings showing joists, ledger attachment and flashing, footing depth, guards, stairs and lateral bracing. The set draws each of these.",
+  "asks": [
+   [
+    "Site plan with deck size, distances to property lines and deck height",
+    "set",
+    "A0, A2"
+   ],
+   [
+    "Joist size, species, grade, spacing and span",
+    "set",
+    "S1, M1"
+   ],
+   [
+    "Ledger attachment with bolt sizes and spacing, flashing detail",
+    "set",
+    "D1"
+   ],
+   [
+    "Footing depth below grade",
+    "set",
+    "S2, S3"
+   ],
+   [
+    "Guard, stair and handrail details, baluster spacing",
+    "set",
+    "D1"
+   ],
+   [
+    "Lateral bracing detail",
+    "set",
+    "D1"
+   ],
+   [
+    "Building permit application",
+    "you",
+    "City form"
+   ]
+  ],
+  "notes": [
+   "The city asks for three sets of drawings."
+  ],
+  "apply": {
+   "t": "Altoona deck checklist",
+   "url": "https://altoonapa.gov/getmedia/4f7c98fe-f0ff-4eb6-8050-c3d6e3a15bb6/deck-checklist.pdf"
+  },
+  "sources": {
+   "h": [
+    "City of Altoona Deck Specifications and Checklist",
+    "https://altoonapa.gov/getmedia/4f7c98fe-f0ff-4eb6-8050-c3d6e3a15bb6/deck-checklist.pdf"
+   ]
+  }
+ },
+ {
+  "slug": "kennett-township-pa",
+  "name": "Kennett Township",
+  "state": "PA",
+  "stateName": "Pennsylvania",
+  "region": "Chester County",
+  "code": "2021 IRC",
+  "permit": {
+   "need": "yes",
+   "text": "Yes for new and replacement decks, per the township guide.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 36,
+   "src": "h",
+   "text": "All footers at least 36 in. deep."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the handout."
+  },
+  "guard": {
+   "in": 36,
+   "src": "irc"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Kennett wants ledger, flashing, footer, framing, hardware and handrail details that reference the 2021 IRC, sent as a PDF or scan. The set is a vector PDF drawn to the IRC deck tables.",
+  "asks": [
+   [
+    "Ledger details",
+    "set",
+    "D1"
+   ],
+   [
+    "Flashing details",
+    "set",
+    "D1"
+   ],
+   [
+    "Footer details",
+    "set",
+    "S2, S3"
+   ],
+   [
+    "Framing detail",
+    "set",
+    "S1"
+   ],
+   [
+    "Hardware",
+    "set",
+    "D2"
+   ],
+   [
+    "Handrail details",
+    "set",
+    "D1"
+   ]
+  ],
+  "notes": [
+   "Partial applications are not accepted. Phone photos are not accepted."
+  ],
+  "apply": {
+   "t": "Kennett Township deck guide",
+   "url": "https://www.kennett.pa.us/DocumentCenter/View/9342/Deck-Construction-Guidelines"
+  },
+  "sources": {
+   "h": [
+    "Kennett Township Deck Construction Guide",
+    "https://www.kennett.pa.us/DocumentCenter/View/9342/Deck-Construction-Guidelines"
+   ]
+  }
+ },
+ {
+  "slug": "manheim-township-pa",
+  "name": "Manheim Township",
+  "state": "PA",
+  "stateName": "Pennsylvania",
+  "region": "Lancaster County",
+  "code": "Pennsylvania UCC, referencing the IRC",
+  "permit": {
+   "need": "yes",
+   "text": "Yes if any part of the walking surface is more than 30 in. above the grade below.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 36,
+   "src": "h",
+   "text": "Footings at least 36 in. deep. Shallower footings may be allowed case by case where rock is found."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the handout."
+  },
+  "guard": {
+   "in": 36,
+   "src": "irc"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Manheim asks for a site plan, a deck framing plan, a cross section and stair and guard details. The set has all four.",
+  "asks": [
+   [
+    "Site plan, 4 copies",
+    "set",
+    "A0"
+   ],
+   [
+    "Deck framing plan, 2 copies",
+    "set",
+    "S1"
+   ],
+   [
+    "Deck cross section with ledger and connection details, 2 copies",
+    "set",
+    "S3, D1"
+   ],
+   [
+    "Stair, guard and handrail details",
+    "set",
+    "D1"
+   ],
+   [
+    "Building permit application and fee worksheet",
+    "you",
+    "Township forms"
+   ]
+  ],
+  "notes": [
+   "Attaching to overhangs, bay windows, veneer or chimneys needs approval from a PA registered design professional."
+  ],
+  "apply": {
+   "t": "Manheim Township deck guide",
+   "url": "https://manheimtownship.org/DocumentCenter/View/396"
+  },
+  "sources": {
+   "h": [
+    "Manheim Township Residential Deck Submittal Guide",
+    "https://manheimtownship.org/DocumentCenter/View/396"
+   ]
+  }
+ },
+ {
+  "slug": "palmer-township-pa",
+  "name": "Palmer Township",
+  "state": "PA",
+  "stateName": "Pennsylvania",
+  "region": "Lehigh Valley",
+  "code": "2021 IRC and Pennsylvania UCC amendments",
+  "permit": {
+   "need": "yes",
+   "text": "Yes. Anyone building a deck must apply for a permit first.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 36,
+   "src": "h",
+   "text": "Footers at least 36 in. below grade. A freestanding deck up to 600 sq ft and 10 ft high may use 12 in. footings."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the handout."
+  },
+  "guard": {
+   "in": 36,
+   "src": "h"
+  },
+  "fit": "with",
+  "fitText": "Mostly. Palmer asks for a footing and framing plan and a site plan, which the set covers. Hot tubs, outdoor kitchens and other concentrated loads need a registered design professional, which we don't provide.",
+  "asks": [
+   [
+    "Footing and framing plan",
+    "set",
+    "S1, S2"
+   ],
+   [
+    "Site plan with deck, house and property lines",
+    "set",
+    "A0"
+   ],
+   [
+    "Deck application checklist (sizes, spans, guard height, stairs)",
+    "set",
+    "C1"
+   ]
+  ],
+  "notes": [
+   "The township's typical details cover single-level decks only. Review takes up to 15 business days."
+  ],
+  "apply": {
+   "t": "Palmer Township typical deck details",
+   "url": "https://palmertwp.com/forms/deck_details_2026.pdf"
+  },
+  "sources": {
+   "h": [
+    "Palmer Township Typical Deck Details (January 2026)",
+    "https://palmertwp.com/forms/deck_details_2026.pdf"
+   ]
+  }
+ },
+ {
+  "slug": "nesquehoning-pa",
+  "name": "Nesquehoning",
+  "state": "PA",
+  "stateName": "Pennsylvania",
+  "region": "Carbon County",
+  "code": "Pennsylvania Uniform Construction Code",
+  "permit": {
+   "need": "yes",
+   "text": "Yes when the floor surface is more than 30 in. above grade at any point.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 36,
+   "src": "h",
+   "text": "Footings at least 36 in. below grade."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the handout."
+  },
+  "guard": {
+   "in": 36,
+   "src": "h"
+  },
+  "fit": "ready",
+  "fitText": "Yes. The borough asks for four copies of drawings with a site plan, joist, post and beam sizes, ledger attachment and deck height. The set covers each.",
+  "asks": [
+   [
+    "Site plan",
+    "set",
+    "A0"
+   ],
+   [
+    "Joist size and spacing",
+    "set",
+    "S1"
+   ],
+   [
+    "Post size and spacing, beam size",
+    "set",
+    "S1, S2"
+   ],
+   [
+    "Ledger size and attachment",
+    "set",
+    "D1"
+   ],
+   [
+    "Deck height above grade",
+    "set",
+    "A2, S3"
+   ],
+   [
+    "Township zoning approval",
+    "you",
+    "Zoning office"
+   ]
+  ],
+  "notes": [
+   "The requirements sheet comes from the borough's code agency, Barry Isett and Associates."
+  ],
+  "apply": {
+   "t": "Nesquehoning deck permit requirements",
+   "url": "https://nesquehoning.org/wp-content/uploads/2023/09/Deck-Permit-Requirements-Barry-Isett.pdf"
+  },
+  "sources": {
+   "h": [
+    "Nesquehoning Deck Building Permit Requirements",
+    "https://nesquehoning.org/wp-content/uploads/2023/09/Deck-Permit-Requirements-Barry-Isett.pdf"
+   ]
+  }
+ },
+ {
+  "slug": "east-windsor-nj",
+  "name": "East Windsor",
+  "state": "NJ",
+  "stateName": "New Jersey",
+  "region": "Mercer County",
+  "code": "New Jersey State 2021 IRC",
+  "permit": {
+   "need": "yes",
+   "text": "Yes for any deck attached to or next to a building.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 36,
+   "src": "h",
+   "text": "Footings at least 36 in. deep."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "No ground snow load is published. The guide sizes footings for 40 psf live plus 10 psf snow."
+  },
+  "guard": {
+   "in": 36,
+   "src": "irc"
+  },
+  "fit": "ready",
+  "fitText": "Yes. East Windsor wants a scaled site plan and scaled plans showing footing size and depth, posts and connectors, beams, joists, flashing, guards and deck height. The set covers each item.",
+  "asks": [
+   [
+    "Site plan to scale with setbacks, 2 copies",
+    "set",
+    "A0"
+   ],
+   [
+    "Footing size and depth",
+    "set",
+    "S2, S3"
+   ],
+   [
+    "Post size, spacing and connectors",
+    "set",
+    "S1, D2"
+   ],
+   [
+    "Beam and joist size and spacing",
+    "set",
+    "S1"
+   ],
+   [
+    "Lumber and deck board type",
+    "set",
+    "M1"
+   ],
+   [
+    "Flashing and house connection",
+    "set",
+    "D1"
+   ],
+   [
+    "Guard height and design, deck height",
+    "set",
+    "D1, A2"
+   ],
+   [
+    "Building permit application",
+    "you",
+    "Township form"
+   ]
+  ],
+  "notes": [],
+  "apply": {
+   "t": "East Windsor deck guide",
+   "url": "https://east-windsor.nj.us/media/Construction%20Forms/Deck%20guide%202021.pdf"
+  },
+  "sources": {
+   "h": [
+    "Township of East Windsor Residential Deck guide (2021)",
+    "https://east-windsor.nj.us/media/Construction%20Forms/Deck%20guide%202021.pdf"
+   ]
+  }
+ },
+ {
+  "slug": "nutley-nj",
+  "name": "Nutley",
+  "state": "NJ",
+  "stateName": "New Jersey",
+  "region": "Essex County",
+  "code": "2006 IRC, New Jersey Edition",
+  "permit": {
+   "need": "yes",
+   "text": "Yes. A building permit and zoning review are required for all new and replacement decks.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 36,
+   "src": "h",
+   "text": "Footings below the frost level, which the township takes as 36 in."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the handout."
+  },
+  "guard": {
+   "in": 36,
+   "src": "h"
+  },
+  "fit": "with",
+  "fitText": "Mostly. Nutley accepts plans drawn by the owner of an owner-occupied single family home, who signs a certificate saying so. Any other plans must come from a New Jersey licensed architect. Ask the office before you submit whether it will take the set under your signature.",
+  "asks": [
+   [
+    "Current survey with the deck drawn on, 3 copies",
+    "you",
+    "From a surveyor"
+   ],
+   [
+    "Plans to scale, 3 sets: footings, girders, joists, ledger, guards, stairs",
+    "set",
+    "S1 to D1"
+   ],
+   [
+    "Owner's certificate that you drew the plans",
+    "you",
+    "On the application"
+   ]
+  ],
+  "notes": [
+   "The handout is based on the 2006 code edition. Ask which edition applies now."
+  ],
+  "apply": {
+   "t": "Nutley deck requirements",
+   "url": "https://www.nutleynj.org/media/Forms-Permits-Applications/Code%20Enforcement%20/Deck_Requirements.pdf"
+  },
+  "sources": {
+   "h": [
+    "Township of Nutley Deck Requirements",
+    "https://www.nutleynj.org/media/Forms-Permits-Applications/Code%20Enforcement%20/Deck_Requirements.pdf"
+   ]
+  }
+ },
+ {
+  "slug": "mendham-borough-nj",
+  "name": "Mendham Borough",
+  "state": "NJ",
+  "stateName": "New Jersey",
+  "region": "Morris County",
+  "code": "2018 IRC, New Jersey Edition",
+  "permit": {
+   "need": "yes",
+   "text": "Yes. A zoning compliance permit comes first, then a construction permit.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 36,
+   "src": "h",
+   "text": "Pier footings at least 36 in. below grade and 12 in. across."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the handout."
+  },
+  "guard": {
+   "in": 36,
+   "src": "h"
+  },
+  "fit": "with",
+  "fitText": "Mostly. Mendham wants scaled drawings of footings, framing, ledger, flashing, guards, stairs, bracing and connectors, and the set has them. Drawings must be prepared by the owner-occupant, who signs them, or by an NJ registered architect or engineer, so ask the office whether it will take the set under your signature.",
+  "asks": [
+   [
+    "Property survey with the deck, for zoning, 3 copies",
+    "you",
+    "From a surveyor"
+   ],
+   [
+    "Scaled drawings: footings, columns, girders, joists, ledger, flashing",
+    "set",
+    "S1, S2, D1"
+   ],
+   [
+    "Guards, handrails, stairs, lateral bracing, connectors",
+    "set",
+    "D1, D2"
+   ],
+   [
+    "Threshold to deck height",
+    "set",
+    "A2"
+   ],
+   [
+    "Composite manufacturer install specs",
+    "you",
+    "From the maker"
+   ],
+   [
+    "HOA approval, if any",
+    "you",
+    "Your HOA"
+   ]
+  ],
+  "notes": [],
+  "apply": {
+   "t": "Mendham Borough deck guidelines",
+   "url": "https://www.mendhamnj.org/cn/webpage.cfm?TPID=17110"
+  },
+  "sources": {
+   "h": [
+    "Borough of Mendham Residential Wood Deck Guidelines",
+    "https://www.mendhamnj.org/cn/webpage.cfm?TPID=17110"
+   ]
+  }
+ },
+ {
+  "slug": "manalapan-nj",
+  "name": "Manalapan Township",
+  "state": "NJ",
+  "stateName": "New Jersey",
+  "region": "Monmouth County",
+  "code": "2021 IRC, NJ Edition",
+  "permit": {
+   "need": "yes",
+   "text": "Yes. The township lists what to submit with a deck permit application.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 36,
+   "src": "h",
+   "text": "Footings at least 36 in. deep."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the handout."
+  },
+  "guard": {
+   "in": 36,
+   "src": "h"
+  },
+  "fit": "with",
+  "fitText": "Mostly. Manalapan wants a footing plan, post and ledger connections, beams, joists, decking, stairs and railing detail, which the set covers. The plan must be sealed by an architect or engineer, or drawn and signed by the homeowner, so ask the office whether it will take the set under your signature.",
+  "asks": [
+   [
+    "Footing plan: layout, diameter, depth",
+    "set",
+    "S2"
+   ],
+   [
+    "Post sizes and connections",
+    "set",
+    "S1, D1"
+   ],
+   [
+    "Ledger attachment, rim joist and bolt pattern",
+    "set",
+    "D1"
+   ],
+   [
+    "Beam and joist details, hangers, uplift ties",
+    "set",
+    "S1, D2"
+   ],
+   [
+    "Decking",
+    "set",
+    "M1"
+   ],
+   [
+    "Stairs and railing detail",
+    "set",
+    "D1"
+   ]
+  ],
+  "notes": [
+   "Hot tubs or structures on the deck must be noted. Gas, lighting and hot tubs need separate permits."
+  ],
+  "apply": {
+   "t": "Manalapan deck guidelines",
+   "url": "https://mtnj.org/departments/construction/permits/deck_guidelines/"
+  },
+  "sources": {
+   "h": [
+    "Manalapan Township Residential Deck Construction",
+    "https://mtnj.org/departments/construction/permits/deck_guidelines/"
+   ]
+  }
+ },
+ {
+  "slug": "verona-nj",
+  "name": "Verona",
+  "state": "NJ",
+  "stateName": "New Jersey",
+  "region": "Essex County",
+  "code": "N.J.A.C. 5:23 (UCC) and the 2021 IRC, New Jersey edition",
+  "permit": {
+   "need": "yes",
+   "text": "Yes. The township's checklist lists the drawings required for a deck permit.",
+   "src": "h"
+  },
+  "frost": {
+   "in": null,
+   "src": null,
+   "text": "The checklist asks for footing depth but does not state a minimum."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the handout."
+  },
+  "guard": {
+   "in": 36,
+   "src": "irc"
+  },
+  "fit": "no",
+  "fitText": "No. Verona accepts only signed and sealed drawings by an architect, or drawings the owner-occupant prepares and signs. It says drawings by anyone else will not be accepted.",
+  "asks": [
+   [
+    "Property survey with the deck to scale",
+    "you",
+    "From a surveyor"
+   ],
+   [
+    "Framing plan, foundation plan, elevations, sections at 1/4 in. = 1 ft",
+    "pro",
+    "Architect or owner-drawn"
+   ],
+   [
+    "Connector makers and model numbers",
+    "pro",
+    "Architect or owner-drawn"
+   ],
+   [
+    "Light switch, exterior light and one receptacle on the deck",
+    "you",
+    "Electrician"
+   ]
+  ],
+  "notes": [],
+  "apply": {
+   "t": "Verona deck checklist",
+   "url": "https://www.veronanj.org/media/Building%20Department/Building%20Docs%202025/Checklists%20Guidlines/Decks.pdf"
+  },
+  "sources": {
+   "h": [
+    "Verona Permit Application Information and Checklist for Single-Family Residential Decks",
+    "https://www.veronanj.org/media/Building%20Department/Building%20Docs%202025/Checklists%20Guidlines/Decks.pdf"
+   ]
+  }
+ },
+ {
+  "slug": "chenango-ny",
+  "name": "Chenango",
+  "state": "NY",
+  "stateName": "New York",
+  "region": "Broome County",
+  "code": "Residential Code of New York State",
+  "permit": {
+   "need": "yes",
+   "text": "Yes. The town lists what to submit with a deck or porch building permit application.",
+   "src": "h"
+  },
+  "frost": {
+   "in": null,
+   "src": null,
+   "text": "A footing depth inspection is required, but no depth is stated."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the handout."
+  },
+  "guard": {
+   "in": 36,
+   "src": "irc"
+  },
+  "fit": "with",
+  "fitText": "Mostly. Chenango wants construction plans showing footings, framing, ledger, stairs, guards and connections, which the set has. Decks outside the R507 prescriptive limits, decks 6 ft or higher, and decks with roofs or hot tubs need a NYS PE or RA stamp, which we don't provide.",
+  "asks": [
+   [
+    "Survey or site plan with deck and setbacks, 2 copies",
+    "set",
+    "A0"
+   ],
+   [
+    "Construction plans: size, height, footings, posts, beams, joists, ledger, stairs, guards, connections, 2 copies",
+    "set",
+    "S1 to D1"
+   ],
+   [
+    "Connector and guard product info",
+    "set",
+    "D2"
+   ],
+   [
+    "One digital copy of all plans",
+    "set",
+    "PDF"
+   ],
+   [
+    "Contractor insurance",
+    "you",
+    "From your builder"
+   ]
+  ],
+  "notes": [
+   "A stamp is automatically required for decks with a walking surface 6 ft or higher."
+  ],
+  "apply": {
+   "t": "Chenango deck permit requirements",
+   "url": "https://townofchenangony.gov/wp-content/uploads/DECK_PERMIT_REQUIREMENTS-SUBMIT-ALONG-WITH-PERMIT-APPLICATION.pdf"
+  },
+  "sources": {
+   "h": [
+    "Town of Chenango Deck/Porch Permit Requirements",
+    "https://townofchenangony.gov/wp-content/uploads/DECK_PERMIT_REQUIREMENTS-SUBMIT-ALONG-WITH-PERMIT-APPLICATION.pdf"
+   ]
+  }
+ },
+ {
+  "slug": "clay-ny",
+  "name": "Clay",
+  "state": "NY",
+  "stateName": "New York",
+  "region": "Onondaga County",
+  "code": "Not stated in the handout",
+  "permit": {
+   "need": "yes",
+   "text": "Yes. The town lists what to submit for a deck permit.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 42,
+   "src": "h",
+   "text": "Footers must be 42 in. deep."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the handout."
+  },
+  "guard": {
+   "in": 36,
+   "src": "irc"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Clay asks for a cross section and top view with footing depth, house connection, deck height, joist, beam and post sizes, guards, handrails and stairs. The set covers each.",
+  "asks": [
+   [
+    "Cross section and top view with footing depth and house connection",
+    "set",
+    "S3, S1"
+   ],
+   [
+    "Joist, beam and post sizes and spacing",
+    "set",
+    "S1"
+   ],
+   [
+    "Guardrails, handrails and stairs",
+    "set",
+    "D1"
+   ],
+   [
+    "Flashing at the house",
+    "set",
+    "D1"
+   ],
+   [
+    "Survey map with the deck drawn to scale",
+    "you",
+    "Your survey"
+   ],
+   [
+    "Deck permit application and initialed handout packet",
+    "you",
+    "Town forms"
+   ],
+   [
+    "Workers comp, disability, liability or CE-200",
+    "you",
+    "Insurance"
+   ]
+  ],
+  "notes": [],
+  "apply": {
+   "t": "Clay deck permit",
+   "url": "https://townofclay.org/sites/default/files/2025-08/Deck%20Permit%202025.pdf"
+  },
+  "sources": {
+   "h": [
+    "Town of Clay Deck Permit (2025)",
+    "https://townofclay.org/sites/default/files/2025-08/Deck%20Permit%202025.pdf"
+   ]
+  }
+ },
+ {
+  "slug": "perinton-ny",
+  "name": "Perinton",
+  "state": "NY",
+  "stateName": "New York",
+  "region": "Monroe County",
+  "code": "Not stated in the handout",
+  "permit": {
+   "need": "yes",
+   "text": "Yes for decks that are raised, attached to the house or give pool access. A detached deck with joists on the ground counts as a patio and needs no permit.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 42,
+   "src": "h",
+   "text": "Minimum footing depth is 42 in."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the handout."
+  },
+  "guard": {
+   "in": 36,
+   "src": "irc"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Perinton asks for detailed construction drawings and a survey with the deck marked. The set is the construction drawings.",
+  "asks": [
+   [
+    "Detailed construction drawings",
+    "set",
+    "A1 to D2"
+   ],
+   [
+    "Property survey with deck and distances to property lines",
+    "you",
+    "Your survey"
+   ],
+   [
+    "Contractor registration and insurance",
+    "you",
+    "If using a builder"
+   ]
+  ],
+  "notes": [
+   "Pool decks follow a separate pool deck guide."
+  ],
+  "apply": {
+   "t": "Perinton deck regulations",
+   "url": "https://perinton.gov/wp-content/uploads/Decks-1.pdf"
+  },
+  "sources": {
+   "h": [
+    "Town of Perinton Deck Regulations and Instructions",
+    "https://perinton.gov/wp-content/uploads/Decks-1.pdf"
+   ]
+  }
+ },
+ {
+  "slug": "east-fishkill-ny",
+  "name": "East Fishkill",
+  "state": "NY",
+  "stateName": "New York",
+  "region": "Dutchess County",
+  "code": "Not stated in the handout",
+  "permit": {
+   "need": "yes",
+   "text": "Yes. The town lists what to file with a deck or porch application.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 42,
+   "src": "h",
+   "text": "Footings 42 in. below grade or pinned to rock. Unstable fill may need a soil analysis."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the handout."
+  },
+  "guard": {
+   "in": 36,
+   "src": "irc"
+  },
+  "fit": "ready",
+  "fitText": "Yes. East Fishkill asks for two sets of dimensioned plans with an elevation view, plan view and materials. The set has all three.",
+  "asks": [
+   [
+    "Plans with elevation view, plan view, materials and size, 2 sets",
+    "set",
+    "A1, A2, M1"
+   ],
+   [
+    "Survey with deck location and setbacks",
+    "you",
+    "Your survey"
+   ],
+   [
+    "Insurance forms",
+    "you",
+    "Contractor or self"
+   ]
+  ],
+  "notes": [],
+  "apply": {
+   "t": "East Fishkill deck requirements",
+   "url": "https://eastfishkillny.gov/wp-content/uploads/2023/04/Deck-Porch-Application-Requirements-22-0.pdf"
+  },
+  "sources": {
+   "h": [
+    "Town of East Fishkill Deck/Porch Application Requirements",
+    "https://eastfishkillny.gov/wp-content/uploads/2023/04/Deck-Porch-Application-Requirements-22-0.pdf"
+   ]
+  }
+ },
+ {
+  "slug": "milton-ny",
+  "name": "Milton",
+  "state": "NY",
+  "stateName": "New York",
+  "region": "Saratoga County",
+  "code": "Not stated in the handout",
+  "permit": {
+   "need": "yes",
+   "text": "Yes. The town lists the documents needed for a deck permit.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 48,
+   "src": "h",
+   "text": "Footings at least 48 in. deep."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the handout."
+  },
+  "guard": {
+   "in": 36,
+   "src": "h"
+  },
+  "fit": "with",
+  "fitText": "Mostly. Milton wants a deck design print with footings, lumber sizes, guards, handrails, steps and gates, which the set has. A deck costing over $10,000 needs an engineer's seal, which we don't provide.",
+  "asks": [
+   [
+    "Deck design print: footings, lumber, guards, handrails, steps, 3 copies",
+    "set",
+    "S1 to D1"
+   ],
+   [
+    "Plot plan with setbacks, septic and utilities, 3 copies",
+    "set",
+    "A0"
+   ],
+   [
+    "Contractor insurance or homeowner exemption",
+    "you",
+    "Insurance forms"
+   ]
+  ],
+  "notes": [],
+  "apply": {
+   "t": "Milton deck permit information",
+   "url": "https://cms8.revize.com/revize/miltonny/Document_center/Department/Building/Applications%20and%20Permits/Information%20Packets/Deck%20Permit%20Info.pdf"
+  },
+  "sources": {
+   "h": [
+    "Town of Milton Deck Permit Information",
+    "https://cms8.revize.com/revize/miltonny/Document_center/Department/Building/Applications%20and%20Permits/Information%20Packets/Deck%20Permit%20Info.pdf"
+   ]
+  }
+ },
+ {
+  "slug": "southport-ny",
+  "name": "Southport",
+  "state": "NY",
+  "stateName": "New York",
+  "region": "Chemung County",
+  "code": "Not stated in the handout",
+  "permit": {
+   "need": "yes",
+   "text": "Yes. A building permit is required before you begin work.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 42,
+   "src": "h",
+   "text": "Posts at least 42 in. below grade."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the handout."
+  },
+  "guard": {
+   "in": 36,
+   "src": "irc"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Southport asks for a framing diagram, ledger and flashing details, footing depth, member sizes, and railing and step details. The set covers each.",
+  "asks": [
+   [
+    "Framing diagram",
+    "set",
+    "S1"
+   ],
+   [
+    "Ledger flashing, fasteners and attachment",
+    "set",
+    "D1"
+   ],
+   [
+    "Footing size and depth",
+    "set",
+    "S2, S3"
+   ],
+   [
+    "Post, beam and joist sizes and spacing",
+    "set",
+    "S1"
+   ],
+   [
+    "Railings and steps",
+    "set",
+    "D1"
+   ],
+   [
+    "Survey map with deck and setbacks",
+    "you",
+    "Your survey"
+   ]
+  ],
+  "notes": [],
+  "apply": {
+   "t": "Southport deck guide",
+   "url": "https://townofsouthportny.gov/post/_docs/Decks.pdf"
+  },
+  "sources": {
+   "h": [
+    "Town of Southport Decks: What You Need To Know",
+    "https://townofsouthportny.gov/post/_docs/Decks.pdf"
+   ]
+  }
+ },
+ {
+  "slug": "chili-ny",
+  "name": "Chili",
+  "state": "NY",
+  "stateName": "New York",
+  "region": "Monroe County",
+  "code": "International Residential Code",
+  "permit": {
+   "need": "yes",
+   "text": "Yes. A building permit is required before you begin work.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 42,
+   "src": "h",
+   "text": "Posts at least 42 in. below grade."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the handout."
+  },
+  "guard": {
+   "in": 36,
+   "src": "irc"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Chili accepts a framing diagram or stamped plans. It wants ledger, post, beam and joist sizes and a cross section with deck height, guard height and baluster spacing, which the set draws. The town notes a stamp may be required in some cases.",
+  "asks": [
+   [
+    "Ledger size and attachment",
+    "set",
+    "D1"
+   ],
+   [
+    "Post size, location and depth",
+    "set",
+    "S2"
+   ],
+   [
+    "Beam and joist size and spacing",
+    "set",
+    "S1"
+   ],
+   [
+    "Cross section: deck height, guard height, baluster spacing",
+    "set",
+    "S3, D1"
+   ],
+   [
+    "Survey map with deck size and location",
+    "you",
+    "Your survey"
+   ],
+   [
+    "Insurance or CE-200",
+    "you",
+    "Insurance forms"
+   ]
+  ],
+  "notes": [],
+  "apply": {
+   "t": "Chili deck requirements",
+   "url": "https://www.chiliny.gov/DocumentCenter/View/1195/Deck-Requirements-PDF"
+  },
+  "sources": {
+   "h": [
+    "Town of Chili Deck Requirements",
+    "https://www.chiliny.gov/DocumentCenter/View/1195/Deck-Requirements-PDF"
+   ]
+  }
+ },
+ {
+  "slug": "hilton-ny",
+  "name": "Hilton",
+  "state": "NY",
+  "stateName": "New York",
+  "region": "Monroe County",
+  "code": "Not stated in the handout",
+  "permit": {
+   "need": "yes",
+   "text": "Yes. A building permit is required for all decks.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 42,
+   "src": "h",
+   "text": "Footers 42 in. deep."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the handout."
+  },
+  "guard": {
+   "in": 36,
+   "src": "h"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Hilton asks for a filled-in spec sheet and a tape location map rather than full drawings. The set gives every size and height the spec sheet asks for.",
+  "asks": [
+   [
+    "Deck spec sheet",
+    "set",
+    "C1"
+   ],
+   [
+    "Tape location map with the deck",
+    "you",
+    "Your survey"
+   ],
+   [
+    "Building permit application",
+    "you",
+    "Village form"
+   ],
+   [
+    "Contractor insurance",
+    "you",
+    "If using a builder"
+   ]
+  ],
+  "notes": [
+   "Decks must stay 8 ft from side and rear lot lines."
+  ],
+  "apply": {
+   "t": "Hilton deck information sheet",
+   "url": "https://hiltonny.gov/pdf/building-dept/permit-info/Deck.pdf"
+  },
+  "sources": {
+   "h": [
+    "Village of Hilton Deck Information Sheet",
+    "https://hiltonny.gov/pdf/building-dept/permit-info/Deck.pdf"
+   ]
+  }
+ },
+ {
+  "slug": "van-buren-ny",
+  "name": "Van Buren",
+  "state": "NY",
+  "stateName": "New York",
+  "region": "Onondaga County",
+  "code": "NYS 2025 Residential Code",
+  "permit": {
+   "need": "yes",
+   "text": "Yes. A building permit is required before any work starts.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 42,
+   "src": "h",
+   "text": "Posts at least 42 in. below grade."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the handout."
+  },
+  "guard": {
+   "in": 36,
+   "src": "irc"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Van Buren accepts a framing drawing or stamped plans. It wants ledger, post, beam and joist sizes and a cross section with deck height, guard height and baluster spacing, which the set draws. The town notes a stamp may be required in some cases.",
+  "asks": [
+   [
+    "Ledger size and attachment",
+    "set",
+    "D1"
+   ],
+   [
+    "Post size, location and depth",
+    "set",
+    "S2"
+   ],
+   [
+    "Beam and joist size and spacing",
+    "set",
+    "S1"
+   ],
+   [
+    "Cross section: deck height, guard height, baluster spacing",
+    "set",
+    "S3, D1"
+   ],
+   [
+    "Survey map with deck size and location",
+    "you",
+    "Your survey"
+   ],
+   [
+    "Insurance or CE-200",
+    "you",
+    "Insurance forms"
+   ]
+  ],
+  "notes": [],
+  "apply": {
+   "t": "Van Buren deck requirements",
+   "url": "https://vanburenny.gov/wp-content/uploads/2026/04/Deck-Building-Permit-Requirements.pdf"
+  },
+  "sources": {
+   "h": [
+    "Town of Van Buren Deck Building Permit Requirements",
+    "https://vanburenny.gov/wp-content/uploads/2026/04/Deck-Building-Permit-Requirements.pdf"
+   ]
+  }
+ },
+ {
+  "slug": "amherst-ny",
+  "name": "Amherst",
+  "state": "NY",
+  "stateName": "New York",
+  "region": "Erie County",
+  "code": "Not stated in the check sheet",
+  "permit": {
+   "need": "yes",
+   "text": "Yes. The town lists what to submit for a wood deck building permit.",
+   "src": "h"
+  },
+  "frost": {
+   "in": null,
+   "src": null,
+   "text": "The foundation plan must show post or footing depth. No minimum is stated."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the handout."
+  },
+  "guard": {
+   "in": 36,
+   "src": "irc"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Amherst wants three sets of scaled plans: foundation plan, floor framing, stair and guard details, connections, flashing and a 40 psf design load. The set has these. You add the electrical outlet plan.",
+  "asks": [
+   [
+    "Survey or site plan with deck, setbacks and north arrow, 3 copies",
+    "set",
+    "A0"
+   ],
+   [
+    "Foundation plan with footing and post depth",
+    "set",
+    "S2"
+   ],
+   [
+    "Floor framing: sizes, spans, spacing",
+    "set",
+    "S1"
+   ],
+   [
+    "Stairs, handrails, guards, landings",
+    "set",
+    "D1"
+   ],
+   [
+    "Positive connections and fastener type",
+    "set",
+    "D1, D2"
+   ],
+   [
+    "Flashing detail",
+    "set",
+    "D1"
+   ],
+   [
+    "Design criteria: 40 psf live load",
+    "set",
+    "C1"
+   ],
+   [
+    "Electrical plan with one receptacle",
+    "you",
+    "Electrician"
+   ]
+  ],
+  "notes": [],
+  "apply": {
+   "t": "Amherst deck check sheet",
+   "url": "https://www.amherst.ny.us/pdf/building/pa/pa_deckchecksheet.pdf"
+  },
+  "sources": {
+   "h": [
+    "Town of Amherst Deck/Open Porch Check Sheet",
+    "https://www.amherst.ny.us/pdf/building/pa/pa_deckchecksheet.pdf"
+   ]
+  }
+ },
+ {
+  "slug": "acton-ma",
+  "name": "Acton",
+  "state": "MA",
+  "stateName": "Massachusetts",
+  "region": "Middlesex County",
+  "code": "Not stated in the handout",
+  "permit": {
+   "need": "yes",
+   "text": "Yes. A building permit is required to build or install a deck.",
+   "src": "h"
+  },
+  "frost": {
+   "in": null,
+   "src": null,
+   "text": "Not published in the handout."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the handout."
+  },
+  "guard": {
+   "in": 36,
+   "src": "irc"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Acton's handout asks for an online application and a plot plan showing the deck. The set includes a site plan and full deck drawings to support the plan review.",
+  "asks": [
+   [
+    "Online application",
+    "you",
+    "Town portal"
+   ],
+   [
+    "Plot plan with deck location",
+    "set",
+    "A0"
+   ],
+   [
+    "Homeowner affidavit, if you pull the permit",
+    "you",
+    "Town form"
+   ]
+  ],
+  "notes": [
+   "Decks are reviewed for zoning, wetland, septic and flood plain setbacks."
+  ],
+  "apply": {
+   "t": "Acton deck permits",
+   "url": "https://actonma.gov/DocumentCenter/View/8907"
+  },
+  "sources": {
+   "h": [
+    "Town of Acton Building Permits for Residential Decks",
+    "https://actonma.gov/DocumentCenter/View/8907"
+   ]
+  }
+ },
+ {
+  "slug": "needham-ma",
+  "name": "Needham",
+  "state": "MA",
+  "stateName": "Massachusetts",
+  "region": "Norfolk County",
+  "code": "Not stated on the page",
+  "permit": {
+   "need": "yes",
+   "text": "Yes. Needham runs deck building permits through its guided process.",
+   "src": "h"
+  },
+  "frost": {
+   "in": null,
+   "src": null,
+   "text": "The plans must show footing size and depth. No minimum is stated."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the handout."
+  },
+  "guard": {
+   "in": 36,
+   "src": "irc"
+  },
+  "fit": "with",
+  "fitText": "Mostly. Needham wants dimensioned plans with joist sizes and spans, footings, beams, railings, stairs, connections and flashing, which the set has. Any engineered lumber needs a design professional's stamp, and the plot plan must come from a registered land surveyor.",
+  "asks": [
+   [
+    "Dimensioned plans: joists, footings, beams",
+    "set",
+    "S1, S2"
+   ],
+   [
+    "Railings, baluster spacing, stairs",
+    "set",
+    "D1"
+   ],
+   [
+    "Mechanical attachments and flashing",
+    "set",
+    "D1, D2"
+   ],
+   [
+    "Plot plan by a MA registered land surveyor, 5 copies",
+    "you",
+    "From a surveyor"
+   ],
+   [
+    "Surveyor's as-built form after framing",
+    "you",
+    "From a surveyor"
+   ],
+   [
+    "Debris form, workers comp affidavit",
+    "you",
+    "Town forms"
+   ]
+  ],
+  "notes": [
+   "Applications are electronic only."
+  ],
+  "apply": {
+   "t": "Needham deck permit steps",
+   "url": "https://needhamma.gov/1256/Deck"
+  },
+  "sources": {
+   "h": [
+    "Town of Needham Deck guided process",
+    "https://needhamma.gov/1256/Deck"
+   ]
+  }
+ },
+ {
+  "slug": "portland-ct",
+  "name": "Portland",
+  "state": "CT",
+  "stateName": "Connecticut",
+  "region": "Middlesex County",
+  "code": "2018 Connecticut State Building Code",
+  "permit": {
+   "need": "yes",
+   "text": "Yes. Submit zoning and building permit applications to the Land Use Department.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 42,
+   "src": "h",
+   "text": "Footings at least 42 in. below grade when attached. Detached decks up to 600 sq ft need no frost footings."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the handout."
+  },
+  "guard": {
+   "in": 36,
+   "src": "h"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Portland asks for a scaled site plan and construction plans showing piers, spans, materials and side elevations from footing to guard. The set covers both.",
+  "asks": [
+   [
+    "Site plan to scale with distances, structures, septic and well",
+    "set",
+    "A0"
+   ],
+   [
+    "Construction plans: piers, spans, member sizes and types",
+    "set",
+    "S1, S2, M1"
+   ],
+   [
+    "Side elevations, footing bottom to deck top and guards",
+    "set",
+    "A2, S3"
+   ],
+   [
+    "Health district form and septic pump-out proof, if any",
+    "you",
+    "Health district"
+   ],
+   [
+    "Contractor license or affidavit",
+    "you",
+    "If using a builder"
+   ]
+  ],
+  "notes": [
+   "Spans must meet a 40 psf live load."
+  ],
+  "apply": {
+   "t": "Portland deck permit info",
+   "url": "https://www.portlandct.org/_files/ugd/9e6474_eff9662957bc4098886ae1644da00e87.pdf"
+  },
+  "sources": {
+   "h": [
+    "Town of Portland General Information for Residential Deck Permits",
+    "https://www.portlandct.org/_files/ugd/9e6474_eff9662957bc4098886ae1644da00e87.pdf"
+   ]
+  }
+ },
+ {
+  "slug": "coventry-ct",
+  "name": "Coventry",
+  "state": "CT",
+  "stateName": "Connecticut",
+  "region": "Tolland County",
+  "code": "Not stated in the checklist",
+  "permit": {
+   "need": "yes",
+   "text": "Yes. Apply online; land use reviews are part of the application.",
+   "src": "h"
+  },
+  "frost": {
+   "in": null,
+   "src": null,
+   "text": "The elevation must show pier depth. No minimum is stated."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the handout."
+  },
+  "guard": {
+   "in": 36,
+   "src": "irc"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Coventry asks for a scaled deck floor plan, an elevation and a stair detail. The set has all three.",
+  "asks": [
+   [
+    "Plot plan with deck and distances to property lines",
+    "set",
+    "A0"
+   ],
+   [
+    "Deck floor plan to scale: joists, beams, piers",
+    "set",
+    "S1, S2"
+   ],
+   [
+    "Elevation: height, pier depth, guards, balusters",
+    "set",
+    "A2, S3"
+   ],
+   [
+    "Stair detail: rise, run, handrail",
+    "set",
+    "D1"
+   ],
+   [
+    "Health district review, if on well or septic",
+    "you",
+    "Health district"
+   ]
+  ],
+  "notes": [
+   "Decks near setbacks may need a location survey."
+  ],
+  "apply": {
+   "t": "Coventry deck checklist",
+   "url": "https://www.coventry-ct.gov/DocumentCenter/View/6009"
+  },
+  "sources": {
+   "h": [
+    "Town of Coventry Deck Checklist",
+    "https://www.coventry-ct.gov/DocumentCenter/View/6009"
+   ]
+  }
+ },
+ {
+  "slug": "charlottesville-va",
+  "name": "Charlottesville",
+  "state": "VA",
+  "stateName": "Virginia",
+  "region": "Central Virginia",
+  "code": "2018 Virginia Residential Code",
+  "permit": {
+   "need": "yes",
+   "text": "Yes. Plans are reviewed and must be approved before work starts.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 18,
+   "src": "h",
+   "text": "Minimum footing depth for frost protection is 18 in."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the handout."
+  },
+  "guard": {
+   "in": 36,
+   "src": "irc"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Charlottesville wants two sets of fully detailed deck drawings and two copies of your plat with the deck drawn in. The set is the drawings.",
+  "asks": [
+   [
+    "Construction drawings with full details, 2 sets",
+    "set",
+    "A1 to D2"
+   ],
+   [
+    "Recorded plat with the deck drawn in, 2 copies",
+    "you",
+    "Your plat"
+   ],
+   [
+    "Building permit application",
+    "you",
+    "City form"
+   ],
+   [
+    "Licensed contractor on the application",
+    "you",
+    "Your builder"
+   ]
+  ],
+  "notes": [
+   "The city packet covers single-span, single-level decks only."
+  ],
+  "apply": {
+   "t": "Charlottesville typical deck details",
+   "url": "https://charlottesville.gov/DocumentCenter/View/9152/Typical-Deck-Details-PDF"
+  },
+  "sources": {
+   "h": [
+    "City of Charlottesville Typical Deck Details",
+    "https://charlottesville.gov/DocumentCenter/View/9152/Typical-Deck-Details-PDF"
+   ]
+  }
+ },
+ {
+  "slug": "prince-william-county-va",
+  "name": "Prince William County",
+  "state": "VA",
+  "stateName": "Virginia",
+  "region": "Northern Virginia",
+  "code": "Virginia Residential Code",
+  "permit": {
+   "need": "yes",
+   "text": "Yes when any part of the deck floor is more than 16-1/2 in. above grade. Lower decks need one only for a roof, walls or a hot tub. All decks need zoning approval.",
+   "src": "p"
+  },
+  "frost": {
+   "in": 24,
+   "src": "h",
+   "text": "Footings on solid soil 24 in. below grade, deeper if needed."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the handout."
+  },
+  "guard": {
+   "in": 36,
+   "src": "irc"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Simple decks can use the county's typical details and layout form. Multi-level decks, decks over two spans and other deviations need their own drawings for plan review, which is what the set is.",
+  "asks": [
+   [
+    "Typical Deck Layout Form",
+    "set",
+    "C1"
+   ],
+   [
+    "Drawings for plan review, if the deck deviates",
+    "set",
+    "A1 to D2"
+   ],
+   [
+    "Zoning approval with plat",
+    "you",
+    "Zoning office"
+   ]
+  ],
+  "notes": [
+   "Decks built to the county typical cannot carry a roof, privacy screen or hot tub."
+  ],
+  "apply": {
+   "t": "Prince William County deck details",
+   "url": "https://www.pwcva.gov/assets/2024-02/005540.pdf"
+  },
+  "sources": {
+   "h": [
+    "Prince William County Typical Deck Details",
+    "https://www.pwcva.gov/assets/2024-02/005540.pdf"
+   ],
+   "p": [
+    "Prince William County Deck Construction Permit Requirement",
+    "https://pwcva.gov/assets/2024-01/PP-DeckConstructionPermitRequirement.pdf"
+   ]
+  }
+ },
+ {
+  "slug": "anne-arundel-county-md",
+  "name": "Anne Arundel County",
+  "state": "MD",
+  "stateName": "Maryland",
+  "region": "Central Maryland",
+  "code": "2021 International Residential Code",
+  "permit": {
+   "need": "yes",
+   "text": "Yes. The county lists what a deck building permit submittal includes.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 30,
+   "src": "h",
+   "text": "Footings at least 30 in. deep for attached decks."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the handout."
+  },
+  "guard": {
+   "in": 36,
+   "src": "irc"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Anne Arundel asks for construction plans, a scaled site plan and the guide's first page filled in with footing, post, beam and joist sizes. The set covers the plans and every number on that page.",
+  "asks": [
+   [
+    "Construction plans of the deck",
+    "set",
+    "A1 to D2"
+   ],
+   [
+    "Scaled site plan",
+    "set",
+    "A0"
+   ],
+   [
+    "Guide page 1: footings, posts, beams, joists",
+    "set",
+    "C1"
+   ],
+   [
+    "Standard Grading Plan",
+    "you",
+    "County form"
+   ],
+   [
+    "Critical Area Worksheet, if in the critical area",
+    "you",
+    "County form"
+   ]
+  ],
+  "notes": [
+   "Decks must stay 30 ft from wells and are not approved for future hot tubs."
+  ],
+  "apply": {
+   "t": "Anne Arundel County deck guide",
+   "url": "https://www.aacounty.org/sites/default/files/2023-03/Deck_Guide.pdf"
+  },
+  "sources": {
+   "h": [
+    "Anne Arundel County Deck Construction Guide",
+    "https://www.aacounty.org/sites/default/files/2023-03/Deck_Guide.pdf"
+   ]
+  }
+ },
+ {
+  "slug": "carroll-county-md",
+  "name": "Carroll County",
+  "state": "MD",
+  "stateName": "Maryland",
+  "region": "Central Maryland",
+  "code": "Carroll County Building Code (Chapter 170) and the IRC as adopted",
+  "permit": {
+   "need": "yes",
+   "text": "Yes. Submit a building permit application with plot plans and building plans.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 30,
+   "src": "h",
+   "text": "At least 30 in. from finished grade to the bottom of footings, or to solid bearing if deeper."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the handout."
+  },
+  "guard": {
+   "in": 36,
+   "src": "h"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Carroll County asks for three copies of a plot plan and two complete sets of building plans. The set covers both.",
+  "asks": [
+   [
+    "Plot plan with deck, property lines, well and septic, 3 copies",
+    "set",
+    "A0"
+   ],
+   [
+    "Complete building plans, 2 sets",
+    "set",
+    "A1 to D2"
+   ],
+   [
+    "Building permit application",
+    "you",
+    "County form"
+   ]
+  ],
+  "notes": [
+   "Decks built to the guide are not approved for future hot tubs."
+  ],
+  "apply": {
+   "t": "Carroll County deck guide",
+   "url": "https://ccgprod1.carrollcountymd.gov/media/10791/residential-deck-guide-revised-1-7-20.pdf"
+  },
+  "sources": {
+   "h": [
+    "Carroll County Residential Code Compliance Guide for Decks",
+    "https://ccgprod1.carrollcountymd.gov/media/10791/residential-deck-guide-revised-1-7-20.pdf"
+   ]
+  }
+ },
+ {
+  "slug": "laurel-md",
+  "name": "Laurel",
+  "state": "MD",
+  "stateName": "Maryland",
+  "region": "Prince George's County",
+  "code": "Not stated in the booklet",
+  "permit": {
+   "need": "yes",
+   "text": "Yes. Apply to the Office of the Fire Marshal before any work.",
+   "src": "h"
+  },
+  "frost": {
+   "in": null,
+   "src": null,
+   "text": "The plans must show footing depth. The booklet shows it only in a figure."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the handout."
+  },
+  "guard": {
+   "in": 36,
+   "src": "h"
+  },
+  "fit": "with",
+  "fitText": "Mostly. Laurel wants two sets of plan view and elevation drawings with beams, posts, joists, footings, ledger, bolts and guards. Home Depot and Lowe's plans are not accepted; ours are full dimensioned sheets, but the reviewer decides. Complex designs may need a Maryland engineer's or architect's stamp.",
+  "asks": [
+   [
+    "Plan view and elevations, 2 sets",
+    "set",
+    "A1, A2, S1"
+   ],
+   [
+    "Footing size, depth and method",
+    "set",
+    "S2, S3"
+   ],
+   [
+    "Ledger attachment and bolt sizes",
+    "set",
+    "D1, D2"
+   ],
+   [
+    "Decking and guard details",
+    "set",
+    "D1, M1"
+   ],
+   [
+    "House location plat with deck to scale, 2 copies",
+    "you",
+    "Your plat"
+   ],
+   [
+    "Application, fee, MHIC license if using a builder",
+    "you",
+    "City form"
+   ]
+  ],
+  "notes": [
+   "Historic District sites need a separate work permit."
+  ],
+  "apply": {
+   "t": "Laurel deck permit booklet",
+   "url": "https://laurelmd.gov/DocumentCenter/View/356"
+  },
+  "sources": {
+   "h": [
+    "City of Laurel Deck Permit Application",
+    "https://laurelmd.gov/DocumentCenter/View/356"
+   ]
+  }
+ },
+ {
+  "slug": "st-marys-county-md",
+  "name": "St. Mary's County",
+  "state": "MD",
+  "stateName": "Maryland",
+  "region": "Southern Maryland",
+  "code": "IRC 2018",
+  "permit": {
+   "need": "yes",
+   "text": "Yes. Building permits are required for all decks.",
+   "src": "h"
+  },
+  "frost": {
+   "in": null,
+   "src": null,
+   "text": "Not published in the guide."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the handout."
+  },
+  "guard": {
+   "in": 36,
+   "src": "irc"
+  },
+  "fit": "ready",
+  "fitText": "Yes. St. Mary's asks for a scaled plot plan with the house and deck and distances to the property lines. The set's site plan shows this.",
+  "asks": [
+   [
+    "Scaled plot plan with house, deck and property lines",
+    "set",
+    "A0"
+   ],
+   [
+    "Well and septic on the plot plan, if any",
+    "set",
+    "A0"
+   ],
+   [
+    "Health Department review, if on well or septic",
+    "you",
+    "Health Department"
+   ]
+  ],
+  "notes": [
+   "Inspections are done by MDIA, an inspection agency."
+  ],
+  "apply": {
+   "t": "St. Mary's County deck permit guide",
+   "url": "https://www.stmaryscountymd.gov/docs/CAG-4_Deck_06272023.pdf"
+  },
+  "sources": {
+   "h": [
+    "St. Mary's County Customer Assistance Guide 4: Decks",
+    "https://www.stmaryscountymd.gov/docs/CAG-4_Deck_06272023.pdf"
+   ]
+  }
+ },
+ {
+  "slug": "washington-county-md",
+  "name": "Washington County",
+  "state": "MD",
+  "stateName": "Maryland",
+  "region": "Western Maryland",
+  "code": "International Residential Code",
+  "permit": {
+   "need": "yes",
+   "text": "Yes. Building permits are required for decks.",
+   "src": "h"
+  },
+  "frost": {
+   "in": null,
+   "src": null,
+   "text": "The plans must show footing depth. No minimum is stated."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the handout."
+  },
+  "guard": {
+   "in": 36,
+   "src": "irc"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Washington County asks for a scaled plot plan and two sets of scaled plans with footing, beam, post, joist, ledger, stair and railing details. The set covers each.",
+  "asks": [
+   [
+    "Plot plan of the parcel to scale",
+    "set",
+    "A0"
+   ],
+   [
+    "Footing size and depth",
+    "set",
+    "S2, S3"
+   ],
+   [
+    "Elevation",
+    "set",
+    "A2"
+   ],
+   [
+    "Beam, post and joist sizes and spacing",
+    "set",
+    "S1"
+   ],
+   [
+    "Ledger connection",
+    "set",
+    "D1"
+   ],
+   [
+    "Decking materials",
+    "set",
+    "M1"
+   ],
+   [
+    "Stair and railing details",
+    "set",
+    "D1"
+   ]
+  ],
+  "notes": [],
+  "apply": {
+   "t": "Washington County deck checklist",
+   "url": "https://www.washco-md.net/wp-content/uploads/Deck-Permit-Checklist.pdf"
+  },
+  "sources": {
+   "h": [
+    "Washington County Residential Permit Application Checklist: Decks",
+    "https://www.washco-md.net/wp-content/uploads/Deck-Permit-Checklist.pdf"
+   ]
+  }
+ },
+ {
+  "slug": "clayton-de",
+  "name": "Clayton",
+  "state": "DE",
+  "stateName": "Delaware",
+  "region": "Kent County",
+  "code": "IRC (edition not stated) and Town of Clayton Zoning Code",
+  "permit": {
+   "need": "yes",
+   "text": "Yes. HOA approval is also required.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 32,
+   "src": "h",
+   "text": "Footer depth 32 in."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the handout."
+  },
+  "guard": {
+   "in": 36,
+   "src": "h"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Clayton wants a floor framing plan and an elevation showing footers, posts, beams, ledger, joists, guards and stairs. The set has both.",
+  "asks": [
+   [
+    "Site plot plan or mortgage survey with setbacks, 2 copies",
+    "set",
+    "A0"
+   ],
+   [
+    "Floor framing plan: footers, posts, beams, joists, ledger",
+    "set",
+    "S1, S2"
+   ],
+   [
+    "Elevation: footer, post, beam, ledger, guard and stair details",
+    "set",
+    "A2, S3, D1"
+   ],
+   [
+    "HOA approval",
+    "you",
+    "Your HOA"
+   ]
+  ],
+  "notes": [
+   "Contractors must be licensed by the town. Inspections go through First State Inspection Agency."
+  ],
+  "apply": {
+   "t": "Clayton deck permit requirements",
+   "url": "https://www.clayton.delaware.gov/DocumentCenter/View/814/Deck-Permit-Requirements-PDF"
+  },
+  "sources": {
+   "h": [
+    "Town of Clayton Deck Permit Requirements",
+    "https://www.clayton.delaware.gov/DocumentCenter/View/814/Deck-Permit-Requirements-PDF"
+   ]
+  }
+ }
+]

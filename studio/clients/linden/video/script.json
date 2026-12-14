@@ -1,0 +1,12 @@
+[
+ {"id":"intro","text":"Client number two is a dental office. A completely different business, through the same pipeline."},
+ {"id":"intake","text":"Linden Family Dental. Five chairs, two dentists, two hygienists. Our tool interviews the owner and her team. It catches where they disagree, like how often gum patients come back."},
+ {"id":"behind","text":"That became eighteen rules, eighteen build tickets, and a test for every rule. All on our side."},
+ {"id":"desk","text":"Jordan, at the front desk, opens the app. Every chair, today, at a glance. Who's done, who's in the chair, and who's next."},
+ {"id":"book","text":"Tap an empty slot to book. Put a cleaning on top of someone else, and it says no. That's the double booking that cost them a one-star review."},
+ {"id":"booked","text":"Move it to a free time, and it's on the schedule."},
+ {"id":"hyg","text":"Luis, a hygienist, sees just his own chair. No fees, no balances. Patients who need antibiotics first are flagged in red."},
+ {"id":"carmen","text":"Carmen handles insurance. Patients said yes to fifty-four thousand dollars of treatment that was never booked. Each one says exactly what it's waiting on."},
+ {"id":"estimate","text":"The estimate does the insurance math. Coverage by procedure, capped at what's left of the yearly max, and half down before a crown."},
+ {"id":"end","text":"A restaurant yesterday, a dental office today. Same engine. Their rules go in, their software comes out."}
+]

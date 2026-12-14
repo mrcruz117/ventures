@@ -1,0 +1,60 @@
+Patient Name,Birthdate,Home/Cell,E-Mail,Primary Ins,Subscriber ID,Ins Used YTD,Pat Bal,Last Prophy,Perio?,Premed,Med Alert
+"IBARRA, Ana",01/01/1950,(407) 555-1000,,Sunbelt Dental PPO,SBX100000,$480.00,120,2025-10-26,,,
+"Quintero, Marisol",2/4/51,407-555-1037,marisol.quintero@example.com,SUNBELT DENTAL,SBX107919,$480.00,$312.50,06/22/2026,N,,
+Derek Farouk,1952-03-07,4075551074,derek.farouk@example.com,Sunbelt PPO,SBX115838,"1,100.00",0,03/25/2026,N,,
+"MENSAH, KEISHA",Apr 10 1953,407.555.1111,keisha.mensah@example.com,Keystone,KY123757,$0.00,0.00,2026-08-11,Y,,
+"SORENSEN, Tom",05/13/1954,(407) 555-1148,tom.sorensen@example.com,Keystone Dental Basic,KY131676,"1,100.00",120,05/18/2026,N,,
+"Varga, Priscilla",6/16/55,407-555-1185,,atlas premier,AT139595,0,0,09/15/2026,N,Y,
+Omar Duarte,1956-07-19,4075551222,omar.duarte@example.com,Atlas Dental Premier,AT147514,760,0.00,2026-04-09,,,
+"PHAM, JENNA",Aug 22 1957,407.555.1259,jenna.pham@example.com,Harborline HMO,HB155433,$0.00,-,04/23/2026,N,,PCN allergy
+"MOREAU, Ravi",09/25/1958,(407) 555-1296,ravi.moreau@example.com,Self Pay,,,0,04/07/2026,N,,Eliquis (blood thinner)
+"Marchetti, Lucia",10/28/59,407-555-1333,lucia.marchetti@example.com,self-pay,,,$312.50,2026-07-09,,,Latex allergy
+Grant Abernathy,1960-11-03,4075551370,,,,,$312.50,07/28/2026,yes,,Diabetic type 2
+"ADAIR, HAILEY",Dec 6 1961,407.555.1407,hailey.adair@example.com,Sunbelt Dental PPO,SBX187109,760,-,06/20/2026,N,,"Pregnant, 2nd trimester"
+"Sorensen, Tom",05/13/1954,,tom.sorensen@example.com,Keystone Dental Basic,KY131676,"1,100.00",120,05/18/2026,N,,
+"KOWALSKI, Victor",01/09/1962,(407) 555-1444,victor.kowalski@example.com,SUNBELT DENTAL,SBX195028,"1,100.00",$312.50,2026-05-15,,,Hip replacement 2023
+"Montague, Nadia",2/12/63,407-555-1481,nadia.montague@example.com,Sunbelt PPO,SBX202947,$480.00,$312.50,07/07/2026,N,,Codeine allergy
+Curtis Whitfield,1964-03-15,4075551518,curtis.whitfield@example.com,Keystone,KY210866,95,0.00,03/08/2026,N,,
+"TOLLIVER, ELAINE",Apr 18 1965,407.555.1555,,Keystone Dental Basic,KY218785,220,$312.50,2026-05-23,,,
+"SLOANE, Mateo",05/21/1966,(407) 555-1592,mateo.sloane@example.com,atlas premier,AT226704,95,0,02/16/2026,N,,
+"Brennan, Brooke",6/24/67,407-555-1629,brooke.brennan@example.com,Atlas Dental Premier,AT234623,760,-,03/18/2026,Y,,
+Samuel Okafor,1968-07-27,4075551666,samuel.okafor@example.com,Harborline HMO,HB242542,"$1,385",0,2026-10-10,,,
+"TORRES, YVONNE",Aug 2 1969,407.555.1703,yvonne.torres@example.com,Self Pay,,,$312.50,02/17/2026,N,,
+"SANTANGELO, Kenji",09/05/1970,(407) 555-1740,,self-pay,,,120,01/01/2026,N,,
+"Iyer, Rosa",10/8/71,407-555-1777,rosa.iyer@example.com,,,,$45.00,2026-06-02,,,PCN allergy
+Andre Hargrove,1972-11-11,4075551814,andre.hargrove@example.com,Sunbelt Dental PPO,SBX274218,95,120,10/05/2026,N,Y,Eliquis (blood thinner)
+"ESPOSITO, TIFFANY",Dec 14 1973,407.555.1851,tiffany.esposito@example.com,SUNBELT DENTAL,SBX282137,760,0.00,09/21/2026,N,,Latex allergy
+"YOON, Wesley",01/17/1974,(407) 555-1888,wesley.yoon@example.com,Sunbelt PPO,SBX290056,"1,100.00",0,2026-03-26,yes,,Diabetic type 2
+"Huang, Gloria",2/20/75,407-555-1925,,Keystone,KY297975,"1,100.00",0,10/15/2026,N,,"Pregnant, 2nd trimester"
+Hector Batista,1976-03-23,4075551962,hector.batista@example.com,Keystone Dental Basic,KY305894,"$1,385",120,02/18/2026,N,,Hip replacement 2023
+"NAKAMURA, PAIGE",Apr 26 1977,407.555.1999,paige.nakamura@example.com,atlas premier,AT313813,0,0,2026-09-16,,,Codeine allergy
+"RIVAS, Darnell",05/01/1978,(407) 555-2036,darnell.rivas@example.com,Atlas Dental Premier,AT321732,0,$45.00,03/23/2026,N,,
+"Calloway, Irene",6/4/79,407-555-2073,irene.calloway@example.com,Harborline HMO,HB329651,"1,100.00",0,08/12/2026,N,,
+Felipe Gutierrez,1980-07-07,4075552110,,Self Pay,,,$45.00,2026-08-13,,,
+"OYELARAN, COURTNEY",Aug 10 1981,407.555.2147,courtney.oyelaran@example.com,self-pay,,,0,05/14/2026,Y,,
+"STRICKLAND, Malik",09/13/1982,(407) 555-2184,malik.strickland@example.com,,,,0,12/26/2025,N,,
+"Fairbanks, Joan",10/16/83,407-555-2221,joan.fairbanks@example.com,Sunbelt Dental PPO,SBX361327,220,0,2026-05-25,,,
+Trevor Tanaka,1984-11-19,4075552258,trevor.tanaka@example.com,SUNBELT DENTAL,SBX369246,$480.00,0,05/03/2026,N,,
+"LINDQVIST, LINH",Dec 22 1985,407.555.2295,,Sunbelt PPO,SBX377165,760,$45.00,06/12/2026,N,,PCN allergy
+"FERREIRA, Ruth",01/25/1986,(407) 555-2332,ruth.ferreira@example.com,Keystone,KY385084,95,0,2026-01-23,,,Eliquis (blood thinner)
+"Pruitt, Bianca",2/28/87,407-555-2369,bianca.pruitt@example.com,Keystone Dental Basic,KY393003,760,$312.50,08/13/2026,N,,Latex allergy
+Leon Crowe,1988-03-03,4075552406,leon.crowe@example.com,atlas premier,AT400922,"$1,385",0.00,03/31/2026,yes,,Diabetic type 2
+"REYES, STACY",Apr 6 1989,407.555.2443,stacy.reyes@example.com,Atlas Dental Premier,AT408841,$0.00,0,2026-08-09,,Y,"Pregnant, 2nd trimester"
+"ELLERY, Desmond",05/09/1990,(407) 555-2480,,Harborline HMO,HB416760,220,$45.00,06/05/2026,N,,Hip replacement 2023
+"Galloway, Carla",6/12/91,407-555-2517,carla.galloway@example.com,Self Pay,,,$312.50,08/10/2026,N,,Codeine allergy
+Neil Vasquez,1992-07-15,4075552554,neil.vasquez@example.com,self-pay,,,0,2026-06-23,,,
+"OBI, SOFIA",Aug 18 1993,407.555.2591,sofia.obi@example.com,,,,-,05/29/2026,N,,
+"CASTILLO, Gordon",09/21/1994,(407) 555-2628,gordon.castillo@example.com,Sunbelt Dental PPO,SBX448436,"1,100.00",0,05/09/2026,N,,
+"Petrakis, Imani",10/24/95,407-555-2665,,SUNBELT DENTAL,SBX456355,760,-,2026-05-30,Y,,
+Pablo Navarro,1996-11-27,4075552702,pablo.navarro@example.com,Sunbelt PPO,SBX464274,95,$45.00,09/13/2026,N,,
+"WHITAKER, WENDY",Dec 2 1997,407.555.2739,wendy.whitaker@example.com,Keystone,KY472193,220,0,09/22/2026,N,,
+"HOLLOWAY, Rashad",01/05/1998,(407) 555-2776,rashad.holloway@example.com,Keystone Dental Basic,KY480112,$480.00,0,2026-06-24,,,
+"Mbeki, Tara",2/8/99,407-555-2813,tara.mbeki@example.com,atlas premier,AT488031,0,-,02/19/2026,N,,PCN allergy
+Jorge Bustamante,2000-03-11,4075552850,,Atlas Dental Premier,AT495950,"1,100.00",$312.50,06/18/2026,N,,Eliquis (blood thinner)
+"KINGSLEY, MEGAN",Apr 14 2001,407.555.2887,megan.kingsley@example.com,Harborline HMO,HB503869,$0.00,0,2026-07-25,,,Latex allergy
+"COLEMAN, Alvin",05/17/2002,(407) 555-2924,alvin.coleman@example.com,Self Pay,,,0.00,05/14/2026,yes,,Diabetic type 2
+"Lockhart, Denise",6/20/03,407-555-2961,denise.lockhart@example.com,self-pay,,,0.00,06/28/2026,N,,"Pregnant, 2nd trimester"
+Quinn Ashby,2004-07-23,4075552998,quinn.ashby@example.com,,,,0,2026-03-06,,,Hip replacement 2023
+"DELGADO, ESTHER",Aug 26 1950,407.555.3035,,Sunbelt Dental PPO,SBX535545,220,0.00,03/17/2026,N,,Codeine allergy
+"TORRES, YVONNE",Aug 2 1969,407.555.1703,,Self Pay,,,$312.50,02/17/2026,N,,
+"TEST, PATIENT DO NOT USE",,,,,,,,,,,

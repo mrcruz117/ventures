@@ -1,0 +1,10 @@
+[
+ {"id":"intro","text":"This is Studio. A business owner tells us how they work, and gets their own software. No forms, no setup. We handle everything in between."},
+ {"id":"intake","text":"Here's a sample. Marea, a two-location restaurant group. The owner just talks. Our tool asks one question at a time, and quietly captures every rule, pain, and detail."},
+ {"id":"behind","text":"Behind the curtain, that becomes a spec, build tickets, and tests. Our agents build from it. The client never has to see any of this."},
+ {"id":"home","text":"What the owner sees is just their app, running on their own data. Elena opens it, and sees what needs her today."},
+ {"id":"approve","text":"A yacht club wants a hundred and twenty guests. Anything over eighty needs her approval. One tap."},
+ {"id":"chef","text":"Switch to Tomás, the chef. No money, just his kitchen. He signs off the event sheets, and dishes drifting over food cost get flagged."},
+ {"id":"data","text":"Back as Elena. Her old spreadsheets came in as is. Typos and duplicates, cleaned up and merged."},
+ {"id":"end","text":"They talk. They get software. When they need a change, they just ask."}
+]

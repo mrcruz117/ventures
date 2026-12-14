@@ -1,0 +1,1497 @@
+[
+ {
+  "slug": "northville-mi",
+  "name": "Northville",
+  "state": "MI",
+  "stateName": "Michigan",
+  "region": "Detroit suburbs",
+  "code": "Not stated in the guidelines",
+  "permit": {
+   "need": "yes",
+   "text": "Yes. Decks in the Historic District also need Historic District Commission approval before you apply.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 42,
+   "src": "h",
+   "text": "Footings at least 42 in. deep."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the guidelines."
+  },
+  "guard": {
+   "in": 36,
+   "src": "h"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Northville asks for scaled drawings with deck size, post holes and spacing, footing depth, beam and joist sizes and species, height above grade, guard, stair and flashing details. The set draws each one. You add a survey.",
+  "asks": [
+   [
+    "Survey showing the deck, easements and gas and electric meters",
+    "you",
+    "From a surveyor"
+   ],
+   [
+    "Deck dimensions",
+    "set",
+    "A1"
+   ],
+   [
+    "Post hole locations, spacing and 42 in. footing depth",
+    "set",
+    "S2"
+   ],
+   [
+    "Beam and joist sizes, species and spacing",
+    "set",
+    "S1, M1"
+   ],
+   [
+    "Height from deck top to grade",
+    "set",
+    "A2, S3"
+   ],
+   [
+    "Guard and baluster details",
+    "set",
+    "D1"
+   ],
+   [
+    "Stair rise and run, handrail",
+    "set",
+    "D1"
+   ],
+   [
+    "Flashing and attachment to the house",
+    "set",
+    "D1"
+   ],
+   [
+    "Certificate of Appropriateness (Historic District only)",
+    "you",
+    "From the HDC"
+   ]
+  ],
+  "notes": [
+   "Post hole and final inspections are required."
+  ],
+  "apply": {
+   "t": "Northville deck permit guidelines",
+   "url": "https://www.cityofnorthvillemi.gov/DocumentCenter/View/255/Deck-Permit-Guidelines-PDF"
+  },
+  "sources": {
+   "h": [
+    "City of Northville Deck Permit Guidelines",
+    "https://www.cityofnorthvillemi.gov/DocumentCenter/View/255/Deck-Permit-Guidelines-PDF"
+   ]
+  }
+ },
+ {
+  "slug": "macomb-township-mi",
+  "name": "Macomb Township",
+  "state": "MI",
+  "stateName": "Michigan",
+  "region": "Detroit suburbs",
+  "code": "Not stated in the handout",
+  "permit": {
+   "need": "yes",
+   "text": "Yes. The township lists what to submit for a wood deck permit and doesn't list exemptions.",
+   "src": "h"
+  },
+  "frost": {
+   "in": null,
+   "src": null,
+   "text": "Not stated in the handout. The post hole inspection checks depth against your plans."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the handout."
+  },
+  "guard": {
+   "in": 36,
+   "src": "h"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Macomb Township asks for two plot plans with setbacks and easements, and two sets of drawings with framing, a section and stair details, including beam and joist spans and footing and post sizes. The set covers all of it.",
+  "asks": [
+   [
+    "Two plot plans with size, shape and distances to lot lines and easements",
+    "set",
+    "A0"
+   ],
+   [
+    "Framing drawing with beam and joist spans",
+    "set",
+    "S1"
+   ],
+   [
+    "Section drawing",
+    "set",
+    "S3"
+   ],
+   [
+    "Stair details",
+    "set",
+    "D1"
+   ],
+   [
+    "Footing and post sizes",
+    "set",
+    "S2"
+   ],
+   [
+    "Signed application and copy of driver's license",
+    "you",
+    "Township form"
+   ]
+  ],
+  "notes": [
+   "Decks must sit 20 ft from the rear lot line and 7.5 ft from side lot lines.",
+   "The handout calls for 6 mil plastic and pea stone under the deck."
+  ],
+  "apply": {
+   "t": "Macomb Township wood deck requirements",
+   "url": "https://macomb-mi.gov/DocumentCenter/View/457/Wood-Deck-Requirements"
+  },
+  "sources": {
+   "h": [
+    "Macomb Township Wood Deck Requirements (rev. 4/1/2026)",
+    "https://macomb-mi.gov/DocumentCenter/View/457/Wood-Deck-Requirements"
+   ]
+  }
+ },
+ {
+  "slug": "dearborn-mi",
+  "name": "Dearborn",
+  "state": "MI",
+  "stateName": "Michigan",
+  "region": "Detroit suburbs",
+  "code": "Not stated in the packet",
+  "permit": {
+   "need": "yes",
+   "text": "Yes. The city has a deck and ramp permit with its own application. No exemptions are listed.",
+   "src": "h"
+  },
+  "frost": {
+   "in": null,
+   "src": null,
+   "text": "Not stated in the packet. Post holes are inspected before concrete."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the packet."
+  },
+  "guard": {
+   "in": null,
+   "src": null,
+   "text": "Guards required when the deck is 30 in. or more above grade. Height not stated."
+  },
+  "fit": "ready",
+  "fitText": "Yes. Dearborn asks for three sets of drawings at 1/4 in. = 1 ft showing foundations, height above grade and how the deck attaches to the house, plus three copies of a survey or site plan. The set covers the drawings; you add the contract.",
+  "asks": [
+   [
+    "Survey or site plan at 1 in. = 20 ft with distances to lot lines and structures",
+    "set",
+    "A0"
+   ],
+   [
+    "Foundations",
+    "set",
+    "S2"
+   ],
+   [
+    "Elevation from grade",
+    "set",
+    "A2"
+   ],
+   [
+    "How the deck attaches to the house",
+    "set",
+    "D1"
+   ],
+   [
+    "Guard at the deck edge if 30 in. or more above grade",
+    "set",
+    "D1"
+   ],
+   [
+    "Signed construction contract",
+    "you",
+    "If using a builder"
+   ],
+   [
+    "Association or historic district review",
+    "you",
+    "If required"
+   ]
+  ],
+  "notes": [
+   "Minimum permit fee is $85 plus a $15 plan review fee, per the packet."
+  ],
+  "apply": {
+   "t": "Dearborn deck and ramp permit packet",
+   "url": "https://dearborn.gov/sites/default/files/2024-06/Deck_Ramp%20Permit_Fillable_New.pdf"
+  },
+  "sources": {
+   "h": [
+    "City of Dearborn Deck/Ramp Permit packet",
+    "https://dearborn.gov/sites/default/files/2024-06/Deck_Ramp%20Permit_Fillable_New.pdf"
+   ]
+  }
+ },
+ {
+  "slug": "garfield-township-mi",
+  "name": "Garfield Township",
+  "state": "MI",
+  "stateName": "Michigan",
+  "region": "Traverse City area",
+  "code": "Not stated in the handout",
+  "permit": {
+   "need": "yes",
+   "text": "Yes, except a deck of 200 sq ft or less, no more than 30 in. above grade, not attached, more than 36 in. from the house, and not serving an exit door.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 42,
+   "src": "h",
+   "text": "Footings at least 42 in. below grade. 24 in. is allowed in sandy soils."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the handout."
+  },
+  "guard": {
+   "in": 36,
+   "src": "h"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Garfield Township asks for plans showing footing and foundation details and beam and joist sizes, plus a site plan for zoning. The set covers both.",
+  "asks": [
+   [
+    "Footing and foundation details",
+    "set",
+    "S2, S3"
+   ],
+   [
+    "Beam and joist sizes",
+    "set",
+    "S1"
+   ],
+   [
+    "Site plan with distances to lot lines, streets and buildings",
+    "set",
+    "A0"
+   ]
+  ],
+  "notes": [
+   "Decks over 100 sq ft also need a land use permit from the zoning department."
+  ],
+  "apply": {
+   "t": "Garfield Township deck handout",
+   "url": "https://www.garfieldmi.gov/download/14011/deck-handout.pdf"
+  },
+  "sources": {
+   "h": [
+    "Charter Township of Garfield Residential Deck Requirements",
+    "https://www.garfieldmi.gov/download/14011/deck-handout.pdf"
+   ]
+  }
+ },
+ {
+  "slug": "berkley-mi",
+  "name": "Berkley",
+  "state": "MI",
+  "stateName": "Michigan",
+  "region": "Detroit suburbs",
+  "code": "Not stated in the packet",
+  "permit": {
+   "need": "unknown",
+   "text": "The city publishes a deck and porch permit packet but doesn't state which decks need one.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 42,
+   "src": "h",
+   "text": "Footings at least 42 in. below grade."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the packet."
+  },
+  "guard": {
+   "in": 36,
+   "src": "h"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Berkley asks for one 11x17 set of residential plans plus a PDF at 300 dpi or higher. The set prints at 11x17 and comes as a vector PDF.",
+  "asks": [
+   [
+    "One 11x17 set of plans",
+    "set",
+    "A0 to C1"
+   ],
+   [
+    "PDF of plans, 300 dpi or higher",
+    "set",
+    "Vector PDF"
+   ],
+   [
+    "Building permit application",
+    "you",
+    "City form"
+   ]
+  ],
+  "notes": [],
+  "apply": {
+   "t": "Berkley deck and porch permit packet",
+   "url": "https://berkleymi.gov/Community%20Development/Decks.Porches.Permit%20Packet.pdf"
+  },
+  "sources": {
+   "h": [
+    "City of Berkley Decks and Porches Permit Packet",
+    "https://berkleymi.gov/Community%20Development/Decks.Porches.Permit%20Packet.pdf"
+   ]
+  }
+ },
+ {
+  "slug": "muskegon-township-mi",
+  "name": "Muskegon Township",
+  "state": "MI",
+  "stateName": "Michigan",
+  "region": "West Michigan",
+  "code": "Michigan Residential Code 2015",
+  "permit": {
+   "need": "unknown",
+   "text": "The township's deck guide covers inspections but doesn't state which decks need a permit.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 42,
+   "src": "h",
+   "text": "Post holes dug to undisturbed soil at least 42 in. below grade. Holes within 5 ft of the house go to the depth of the house foundation."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the guide."
+  },
+  "guard": {
+   "in": 36,
+   "src": "h"
+  },
+  "fit": "with",
+  "fitText": "Mostly. The guide's span tables assume a 60 psf live load, higher than the 40 psf in the IRC deck tables the set uses. The set's drawings cover what the guide asks, but check sizes with the township.",
+  "asks": [],
+  "notes": [
+   "Inspections: post hole and ledger, open joist if under 4 ft clearance, and final. A copy of the guide must be on site."
+  ],
+  "apply": {
+   "t": "Muskegon Township deck handout",
+   "url": "https://muskegontwpmi.gov/wp-content/uploads/2025/09/Deck-Handout-2025-Fillable.pdf"
+  },
+  "sources": {
+   "h": [
+    "Muskegon Charter Township Deck Handout (2025)",
+    "https://muskegontwpmi.gov/wp-content/uploads/2025/09/Deck-Handout-2025-Fillable.pdf"
+   ]
+  }
+ },
+ {
+  "slug": "rochester-hills-mi",
+  "name": "Rochester Hills",
+  "state": "MI",
+  "stateName": "Michigan",
+  "region": "Detroit suburbs",
+  "code": "2015 Michigan Residential Code",
+  "permit": {
+   "need": "yes",
+   "text": "Yes for any deck within 3 ft of the house, part of an above ground pool enclosure, or larger than 200 sq ft.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 42,
+   "src": "h",
+   "text": "Post holes dug to undisturbed soil at least 42 in. below grade."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the guide."
+  },
+  "guard": {
+   "in": 36,
+   "src": "h"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Rochester Hills asks for a plot plan and scaled drawings with the footing, post, beam and joist layout, footing size, spans, ledger, house profile and deck height. The set draws each item.",
+  "asks": [
+   [
+    "Plot plan with house, deck, setbacks, utilities and easements",
+    "set",
+    "A0"
+   ],
+   [
+    "Footing, post, beam and joist layout",
+    "set",
+    "S1, S2"
+   ],
+   [
+    "Footing size",
+    "set",
+    "S2"
+   ],
+   [
+    "Post, beam and joist sizes, spans and spacing",
+    "set",
+    "S1, D2"
+   ],
+   [
+    "Profile of the house and deck height",
+    "set",
+    "A2, S3"
+   ],
+   [
+    "Ledger board",
+    "set",
+    "D1"
+   ],
+   [
+    "Exterior of house (brick or siding)",
+    "you",
+    "Note on application"
+   ]
+  ],
+  "notes": [
+   "Deck permits are usually reviewed within 3 working days, per the guide."
+  ],
+  "apply": {
+   "t": "Rochester Hills wood deck guide",
+   "url": "https://cms9files.revize.com/rochesterhillsmi/Building/Guidebooks/WoodDeckConstruction.pdf"
+  },
+  "sources": {
+   "h": [
+    "A Guide to Residential Wood Deck Construction (Rochester Hills, 2022)",
+    "https://cms9files.revize.com/rochesterhillsmi/Building/Guidebooks/WoodDeckConstruction.pdf"
+   ]
+  }
+ },
+ {
+  "slug": "bloomfield-township-mi",
+  "name": "Bloomfield Township",
+  "state": "MI",
+  "stateName": "Michigan",
+  "region": "Detroit suburbs",
+  "code": "2015 Michigan Residential Code",
+  "permit": {
+   "need": "unknown",
+   "text": "The township publishes a deck plan review checklist but doesn't state which decks need a permit.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 42,
+   "src": "h",
+   "text": "Posts bear on undisturbed soil at least 42 in. below finish grade."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the packet."
+  },
+  "guard": {
+   "in": null,
+   "src": null,
+   "text": "The checklist asks for guard details but doesn't set a height."
+  },
+  "fit": "ready",
+  "fitText": "Yes. Bloomfield Township wants three fully dimensioned sets at 1/8 in. = 1 ft or larger, with footings, framing, guards, stairs and elevations. The set covers each part. Structural certification may be required for complex projects.",
+  "asks": [
+   [
+    "Three sets, fully dimensioned, at 1/8 in. = 1 ft or larger",
+    "set",
+    "A0 to D2"
+   ],
+   [
+    "Footing type, size and depth",
+    "set",
+    "S2, S3"
+   ],
+   [
+    "Post, beam, joist and decking sizes, spans and spacing",
+    "set",
+    "S1, D2"
+   ],
+   [
+    "Flashing and correct fasteners and hangers",
+    "set",
+    "D1, D2"
+   ],
+   [
+    "Guard, handrail and stair details",
+    "set",
+    "D1"
+   ],
+   [
+    "Front, side and rear elevations",
+    "set",
+    "A2"
+   ],
+   [
+    "Subdivision association comments",
+    "you",
+    "If any"
+   ]
+  ],
+  "notes": [],
+  "apply": {
+   "t": "Bloomfield Township deck packet",
+   "url": "https://bloomfieldtwpmi.gov/media/1rabmrrn/merged-complete-deck-packet.pdf"
+  },
+  "sources": {
+   "h": [
+    "Bloomfield Township Residential New Deck Construction Plan Review Checklist",
+    "https://bloomfieldtwpmi.gov/media/1rabmrrn/merged-complete-deck-packet.pdf"
+   ]
+  }
+ },
+ {
+  "slug": "oxford-township-mi",
+  "name": "Oxford Township",
+  "state": "MI",
+  "stateName": "Michigan",
+  "region": "North Oakland County",
+  "code": "Not stated in the packet",
+  "permit": {
+   "need": "unknown",
+   "text": "The township publishes a deck permit checklist but doesn't state which decks need one.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 42,
+   "src": "h",
+   "text": "Post holes at least 42 in. deep, 12 in. across, with an 8 in. concrete pad. Holes within 3 ft of the house go to house footing depth."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the packet."
+  },
+  "guard": {
+   "in": 36,
+   "src": "h"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Oxford Township asks for two sets with a deck section and a top view showing posts, beams, joists, ledger, guard, handrail and stair details, plus a plot plan. The set draws all of it.",
+  "asks": [
+   [
+    "Plot plan with setbacks, structures, septic and well, easements",
+    "set",
+    "A0"
+   ],
+   [
+    "Deck section: height, footings, post size and connections",
+    "set",
+    "S3, D1"
+   ],
+   [
+    "Top view: dimensions, posts, beam and joist sizes and spans",
+    "set",
+    "A1, S1"
+   ],
+   [
+    "Guard, handrail and stair details",
+    "set",
+    "D1"
+   ],
+   [
+    "Ledger attachment, lateral load and flashing details",
+    "set",
+    "D1"
+   ],
+   [
+    "Zoning compliance and building application",
+    "you",
+    "Township form"
+   ]
+  ],
+  "notes": [
+   "Inspectors check the ledger from inside the house."
+  ],
+  "apply": {
+   "t": "Oxford Township deck permit packet",
+   "url": "https://oxfordtwpmi.gov/wp-content/uploads/2025/06/Application-for-a-Deck-Permit.pdf"
+  },
+  "sources": {
+   "h": [
+    "Oxford Township Application for a Deck Permit",
+    "https://oxfordtwpmi.gov/wp-content/uploads/2025/06/Application-for-a-Deck-Permit.pdf"
+   ]
+  }
+ },
+ {
+  "slug": "london-township-mi",
+  "name": "London Township",
+  "state": "MI",
+  "stateName": "Michigan",
+  "region": "Monroe County",
+  "code": "2015 Michigan Residential Code",
+  "permit": {
+   "need": "yes",
+   "text": "Yes. Freestanding and attached decks both need a building permit.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 42,
+   "src": "h",
+   "text": "Footings at least 42 in. deep."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the guide."
+  },
+  "guard": {
+   "in": 36,
+   "src": "h"
+  },
+  "fit": "ready",
+  "fitText": "Yes. London Township asks for three plot plans and two sets of construction drawings that match them. The set covers both.",
+  "asks": [
+   [
+    "Three plot plans with house, deck, setbacks and distances to lot lines",
+    "set",
+    "A0"
+   ],
+   [
+    "Two sets of construction drawings",
+    "set",
+    "A1 to D2"
+   ],
+   [
+    "Building permit application",
+    "you",
+    "Township form"
+   ]
+  ],
+  "notes": [
+   "Decks must be at least 20 ft from the rear property line and can't sit in a front yard."
+  ],
+  "apply": {
+   "t": "London Township deck guide",
+   "url": "https://londontwpmi.gov/wp-content/uploads/2023/04/London-Deck-Guide-April-2020.pdf"
+  },
+  "sources": {
+   "h": [
+    "London Township Guide to Building a Deck (April 2020)",
+    "https://londontwpmi.gov/wp-content/uploads/2023/04/London-Deck-Guide-April-2020.pdf"
+   ]
+  }
+ },
+ {
+  "slug": "emmet-county-mi",
+  "name": "Emmet County",
+  "state": "MI",
+  "stateName": "Michigan",
+  "region": "Northern Michigan",
+  "code": "2015 Michigan Residential Code",
+  "permit": {
+   "need": "unknown",
+   "text": "The county's deck guide doesn't state which decks need a permit.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 42,
+   "src": "h",
+   "text": "Footings down to frost depth, 42 in., in most cases. Freestanding decks are exempt from frost protection."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the guide."
+  },
+  "guard": {
+   "in": 36,
+   "src": "h"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Emmet County's guide follows the same 40 psf live load deck tables the set is drawn to. It has no submittal checklist.",
+  "asks": [],
+  "notes": [
+   "Decks that carry a hot tub or a roof need extra review, per the guide."
+  ],
+  "apply": {
+   "t": "Emmet County deck construction guide",
+   "url": "https://cms2.revize.com/revize/emmetcountynew/Documents/Departments/Building/Department%20Info/BUILDING%20CONSTRUCTION%20FAQ/BASIC%20CODE%20REQUIREMENTS/BLD_2015-Exterior-Deck-Construction.pdf"
+  },
+  "sources": {
+   "h": [
+    "Emmet County Exterior Deck Construction (2015 MRC)",
+    "https://cms2.revize.com/revize/emmetcountynew/Documents/Departments/Building/Department%20Info/BUILDING%20CONSTRUCTION%20FAQ/BASIC%20CODE%20REQUIREMENTS/BLD_2015-Exterior-Deck-Construction.pdf"
+   ]
+  }
+ },
+ {
+  "slug": "waterford-township-mi",
+  "name": "Waterford Township",
+  "state": "MI",
+  "stateName": "Michigan",
+  "region": "Detroit suburbs",
+  "code": "Not stated in the handout",
+  "permit": {
+   "need": "yes",
+   "text": "Yes, including new decking, rails or stairs. Exempt: a freestanding deck of 200 sq ft or less, under 30 in. above grade, at least 36 in. from any structure.",
+   "src": "h"
+  },
+  "frost": {
+   "in": null,
+   "src": null,
+   "text": "Not stated in the handout."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the handout."
+  },
+  "guard": {
+   "in": 36,
+   "src": "irc"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Waterford asks for two copies of a scaled site plan and two copies of its own Deck Worksheet. The set gives you the site plan and the numbers to fill in the worksheet.",
+  "asks": [
+   [
+    "Two site plans based on a survey, to scale",
+    "set",
+    "A0"
+   ],
+   [
+    "Two copies of the Waterford Deck Worksheet",
+    "you",
+    "Township form, filled from S1 to D2"
+   ],
+   [
+    "Building permit application",
+    "you",
+    "Township form"
+   ]
+  ],
+  "notes": [
+   "Site plan review takes 2 to 3 weeks and costs $175, plus a $100 bond, per the handout."
+  ],
+  "apply": {
+   "t": "Waterford Township deck requirements",
+   "url": "https://waterfordmi.gov/DocumentCenter/View/13109/Building-Permit-Requirements---Decks"
+  },
+  "sources": {
+   "h": [
+    "Waterford Township Building Permit Requirements: Decks",
+    "https://waterfordmi.gov/DocumentCenter/View/13109/Building-Permit-Requirements---Decks"
+   ]
+  }
+ },
+ {
+  "slug": "grand-haven-township-mi",
+  "name": "Grand Haven Township",
+  "state": "MI",
+  "stateName": "Michigan",
+  "region": "West Michigan",
+  "code": "Michigan Residential Code",
+  "permit": {
+   "need": "yes",
+   "text": "Yes. A building permit is required before construction starts.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 42,
+   "src": "h",
+   "text": "Attached deck footings bear on undisturbed soil at least 42 in. below grade. Unattached decks don't need frost footings."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the guide."
+  },
+  "guard": {
+   "in": 36,
+   "src": "h"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Grand Haven Township offers a limited plan permit needing only a site plan and a deck framing plan with footings, posts, beams, joists, ledger and house profile. The set covers both, and a full review set too.",
+  "asks": [
+   [
+    "Site plan, two copies",
+    "set",
+    "A0"
+   ],
+   [
+    "Footing, post, beam and joist layout",
+    "set",
+    "S1, S2"
+   ],
+   [
+    "Footing size, thickness and depth",
+    "set",
+    "S2, S3"
+   ],
+   [
+    "Beam and joist sizes, spans, spacing",
+    "set",
+    "S1, D2"
+   ],
+   [
+    "Ledger size and fastener spacing",
+    "set",
+    "D1"
+   ],
+   [
+    "Profile of the house, siding or brick",
+    "set",
+    "A2"
+   ]
+  ],
+  "notes": [
+   "Unattached decks have their own zoning setbacks."
+  ],
+  "apply": {
+   "t": "Grand Haven Township deck package",
+   "url": "https://ghtmi.gov/wp-content/uploads/2025/12/Limited-Plan-Package-Residential-Decks_012026.pdf"
+  },
+  "sources": {
+   "h": [
+    "Grand Haven Charter Township Residential Decks guide (Jan. 2026)",
+    "https://ghtmi.gov/wp-content/uploads/2025/12/Limited-Plan-Package-Residential-Decks_012026.pdf"
+   ]
+  }
+ },
+ {
+  "slug": "ferndale-mi",
+  "name": "Ferndale",
+  "state": "MI",
+  "stateName": "Michigan",
+  "region": "Detroit suburbs",
+  "code": "2015 Michigan Residential Code",
+  "permit": {
+   "need": "yes",
+   "text": "Yes. The city asks for a building permit application for a new wood deck or porch.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 42,
+   "src": "g",
+   "text": "Ferndale accepts the Rochester Hills deck guide, which sets post holes at least 42 in. below grade."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the city's page."
+  },
+  "guard": {
+   "in": 36,
+   "src": "g"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Ferndale asks for three sets of construction plans and three site plans with setbacks and easements. The set covers both; you add a sealed mortgage survey.",
+  "asks": [
+   [
+    "Three sets of construction plans",
+    "set",
+    "S1 to D2"
+   ],
+   [
+    "Three site plans with size, location and distances to lot lines and easements",
+    "set",
+    "A0"
+   ],
+   [
+    "Sealed mortgage survey, unmodified",
+    "you",
+    "From a surveyor"
+   ],
+   [
+    "Building permit application",
+    "you",
+    "City form"
+   ]
+  ],
+  "notes": [],
+  "apply": {
+   "t": "Ferndale decks and porches",
+   "url": "https://www.ferndalemi.gov/government/services/decks-and-porches"
+  },
+  "sources": {
+   "h": [
+    "City of Ferndale: Decks and Porches",
+    "https://www.ferndalemi.gov/government/services/decks-and-porches"
+   ],
+   "g": [
+    "Residential Wood Deck Construction Guide (lists Ferndale)",
+    "https://cms9files.revize.com/rochesterhillsmi/Building/Guidebooks/WoodDeckConstruction.pdf"
+   ]
+  }
+ },
+ {
+  "slug": "massillon-oh",
+  "name": "Massillon",
+  "state": "OH",
+  "stateName": "Ohio",
+  "region": "Northeast Ohio",
+  "code": "Not stated in the packet",
+  "permit": {
+   "need": "unknown",
+   "text": "The city publishes a deck permit packet but doesn't state which decks need one.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 36,
+   "src": "h",
+   "text": "Post holes at least 36 in. deep for decks up to 72 in. high, 42 in. for taller decks."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the packet."
+  },
+  "guard": {
+   "in": 36,
+   "src": "h"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Massillon asks you to fill in its four sheets: application, plot plan, post hole plan and framing plan, plus any other plans you have. The set gives you each drawing to attach.",
+  "asks": [
+   [
+    "Building permit application",
+    "you",
+    "Sheet 1"
+   ],
+   [
+    "Plot plan with lot lines, setbacks and buildings",
+    "set",
+    "A0"
+   ],
+   [
+    "Post hole layout and footing plan",
+    "set",
+    "S2"
+   ],
+   [
+    "Framing plan",
+    "set",
+    "S1"
+   ]
+  ],
+  "notes": [
+   "Inspections: post holes, framing and final."
+  ],
+  "apply": {
+   "t": "Massillon deck information packet",
+   "url": "https://massillonohio.gov/wp-content/uploads/Deck-Information-Packet-FILLABLE-REVISED-SHOWING-BEAM.pdf"
+  },
+  "sources": {
+   "h": [
+    "Massillon Residential Deck Information and Instructions",
+    "https://massillonohio.gov/wp-content/uploads/Deck-Information-Packet-FILLABLE-REVISED-SHOWING-BEAM.pdf"
+   ]
+  }
+ },
+ {
+  "slug": "franklin-county-oh",
+  "name": "Franklin County",
+  "state": "OH",
+  "stateName": "Ohio",
+  "region": "Central Ohio",
+  "code": "2019 Residential Code of Ohio",
+  "permit": {
+   "need": "yes",
+   "text": "Yes. The county lists building a deck among work that needs a building permit.",
+   "src": "f"
+  },
+  "frost": {
+   "in": 38,
+   "src": "h",
+   "text": "Post holes 38 in. deep. The county's FAQ puts frost depth at 32 in."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the guide."
+  },
+  "guard": {
+   "in": 36,
+   "src": "h"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Franklin County asks for two sets with a post hole layout, post hole section, framing plan, framing sections, deck elevation and stair details. The set has a sheet for each.",
+  "asks": [
+   [
+    "Post hole layout with dimensions to the house",
+    "set",
+    "S2"
+   ],
+   [
+    "Post hole section",
+    "set",
+    "S3"
+   ],
+   [
+    "Framing plan: ledger, bolting, joists, beams",
+    "set",
+    "S1, D1"
+   ],
+   [
+    "Framing sections: beam to post, ledger",
+    "set",
+    "D1"
+   ],
+   [
+    "Deck elevation with height and guard",
+    "set",
+    "A2"
+   ],
+   [
+    "Stair details with stringer support",
+    "set",
+    "D1"
+   ],
+   [
+    "Application form",
+    "you",
+    "County form"
+   ]
+  ],
+  "notes": [
+   "Covers unincorporated Franklin County. Cities like Columbus run their own departments."
+  ],
+  "apply": {
+   "t": "Franklin County deck guide",
+   "url": "https://www.franklincountyohio.gov/files/assets/public/v/1/edp/documents/edp-forms-amp-applications/deck-guide.pdf"
+  },
+  "sources": {
+   "h": [
+    "Franklin County Guide to Deck Permits",
+    "https://www.franklincountyohio.gov/files/assets/public/v/1/edp/documents/edp-forms-amp-applications/deck-guide.pdf"
+   ],
+   "f": [
+    "Franklin County Building FAQs",
+    "https://www.franklincountyohio.gov/Business-Development/Development-Planning/Building-Permits/Building-FAQs"
+   ]
+  }
+ },
+ {
+  "slug": "columbus-oh",
+  "name": "Columbus",
+  "state": "OH",
+  "stateName": "Ohio",
+  "region": "Central Ohio",
+  "code": "Residential Code of Ohio",
+  "permit": {
+   "need": "yes",
+   "text": "Yes, except a deck of 200 sq ft or less, no more than 30 in. above grade, not attached, and not serving the exit door.",
+   "src": "h"
+  },
+  "frost": {
+   "in": null,
+   "src": null,
+   "text": "Not stated in the bulletin."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the bulletin."
+  },
+  "guard": {
+   "in": 36,
+   "src": "h"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Columbus requires plan approval for decks. The bulletin lists the stair, handrail, guard, attachment and flashing rules the set's details show.",
+  "asks": [],
+  "notes": [
+   "Zoning approval is needed for any deck over 169 sq ft, even when no building permit is."
+  ],
+  "apply": {
+   "t": "Columbus deck bulletin (CIC #23)",
+   "url": "https://www.columbus.gov/files/sharedassets/city/v/2/building-and-zoning/cics/cic-23-1-2-and-3-family-dwelling-decks-and-exterior-egress-components-2026.pdf"
+  },
+  "sources": {
+   "h": [
+    "Columbus Construction Industry Communication #23, Decks (rev. 4/3/2026)",
+    "https://www.columbus.gov/files/sharedassets/city/v/2/building-and-zoning/cics/cic-23-1-2-and-3-family-dwelling-decks-and-exterior-egress-components-2026.pdf"
+   ]
+  }
+ },
+ {
+  "slug": "fairfield-oh",
+  "name": "Fairfield",
+  "state": "OH",
+  "stateName": "Ohio",
+  "region": "Cincinnati suburbs",
+  "code": "Not stated on the city's page",
+  "permit": {
+   "need": "yes",
+   "text": "Yes. Residents adding a deck or porch must get a building permit.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 30,
+   "src": "h",
+   "text": "City ordinance sets the frost line at 30 in. Attached structures go to the same frost depth as the house foundation."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published as a ground snow load. City ordinance sets a basic design snow load of 20 psf."
+  },
+  "guard": {
+   "in": 36,
+   "src": "irc"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Fairfield asks for one plot plan with property lines, house and structures, and one copy of the construction plans. The set covers both.",
+  "asks": [
+   [
+    "Plot plan with property lines, house and existing structures",
+    "set",
+    "A0"
+   ],
+   [
+    "Construction plans",
+    "set",
+    "A1 to D2"
+   ]
+  ],
+  "notes": [
+   "Inspections: footing before concrete, rough framing and final."
+  ],
+  "apply": {
+   "t": "Fairfield decks and porches",
+   "url": "https://fairfield-city.org/174/Decks-Porches"
+  },
+  "sources": {
+   "h": [
+    "City of Fairfield: Decks and Porches",
+    "https://fairfield-city.org/174/Decks-Porches"
+   ]
+  }
+ },
+ {
+  "slug": "eastlake-oh",
+  "name": "Eastlake",
+  "state": "OH",
+  "stateName": "Ohio",
+  "region": "Northeast Ohio",
+  "code": "Not stated in the application",
+  "permit": {
+   "need": "unknown",
+   "text": "The city has a deck permit application but doesn't state which decks need one.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 36,
+   "src": "h",
+   "text": "Post holes 36 in. to 42 in. deep, per the application."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the application."
+  },
+  "guard": {
+   "in": 36,
+   "src": "h"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Eastlake asks for two site plans showing setbacks from the property lines and two sets of detailed deck plans. The set covers both.",
+  "asks": [
+   [
+    "Two site plans with lot lines, deck size, distances and easements",
+    "set",
+    "A0"
+   ],
+   [
+    "Two sets of detailed deck drawings",
+    "set",
+    "A1 to D2"
+   ],
+   [
+    "Deck permit application",
+    "you",
+    "City form"
+   ]
+  ],
+  "notes": [
+   "Contractors must be registered with the city. Permit fee is $65.40, per the application."
+  ],
+  "apply": {
+   "t": "Eastlake deck permit application",
+   "url": "https://eastlakeohio.com/wp-content/uploads/2022/06/DECK-PERMIT-APPLICATION.pdf"
+  },
+  "sources": {
+   "h": [
+    "City of Eastlake Deck Permit Application (rev. 5/2022)",
+    "https://eastlakeohio.com/wp-content/uploads/2022/06/DECK-PERMIT-APPLICATION.pdf"
+   ]
+  }
+ },
+ {
+  "slug": "shiawassee-county-mi",
+  "name": "Shiawassee County",
+  "state": "MI",
+  "stateName": "Michigan",
+  "region": "Mid-Michigan",
+  "code": "Not stated in the packet",
+  "permit": {
+   "need": "yes",
+   "text": "Yes. Decks need both a county zoning permit and a building permit, per the checklist.",
+   "src": "h"
+  },
+  "frost": {
+   "in": null,
+   "src": null,
+   "text": "Not stated. The form asks you to fill in your footing depth."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the packet."
+  },
+  "guard": {
+   "in": null,
+   "src": null,
+   "text": "Guards required at 30 in. or more above the ground. Height not stated for decks."
+  },
+  "fit": "ready",
+  "fitText": "Yes. Shiawassee County asks for a site plan and an overhead plan showing footings, posts, beams and joists, plus its deck specifications form. The set covers the drawings and the numbers for the form.",
+  "asks": [
+   [
+    "Site plan with setbacks, buildings, utilities, well and septic",
+    "set",
+    "A0"
+   ],
+   [
+    "Overhead plan: footings, posts, beams and joists",
+    "set",
+    "S1, S2"
+   ],
+   [
+    "Residential Deck Specifications form",
+    "you",
+    "County form, filled from S1 and S2"
+   ],
+   [
+    "Zoning and building permit applications",
+    "you",
+    "County forms"
+   ],
+   [
+    "Soil erosion review",
+    "you",
+    "County Environmental Health"
+   ]
+  ],
+  "notes": [],
+  "apply": {
+   "t": "Shiawassee County deck packet",
+   "url": "https://shiawassee.net/wp-content/uploads/2023/01/DECK-PACKET-2021-V2.22.pdf"
+  },
+  "sources": {
+   "h": [
+    "Shiawassee County Deck Permit Checklist and Packet",
+    "https://shiawassee.net/wp-content/uploads/2023/01/DECK-PACKET-2021-V2.22.pdf"
+   ]
+  }
+ },
+ {
+  "slug": "oakland-township-mi",
+  "name": "Oakland Township",
+  "state": "MI",
+  "stateName": "Michigan",
+  "region": "North Oakland County",
+  "code": "Not stated in the handout",
+  "permit": {
+   "need": "unknown",
+   "text": "The township lists building permit requirements for wood decks but doesn't state which decks need one.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 42,
+   "src": "h",
+   "text": "Posts set at least 42 in. below grade on undisturbed soil."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the handout."
+  },
+  "guard": {
+   "in": 36,
+   "src": "h"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Oakland Township asks for two sets of plans with post layout, member sizes, beam spacing, stairs, a section and guard and handrail details, plus two site plans. The set draws each.",
+  "asks": [
+   [
+    "Post hole layout with distances between posts",
+    "set",
+    "S2"
+   ],
+   [
+    "Post, beam, joist and decking sizes, beam spacing",
+    "set",
+    "S1, M1"
+   ],
+   [
+    "Stair location, tread and riser",
+    "set",
+    "D1"
+   ],
+   [
+    "Section view",
+    "set",
+    "S3"
+   ],
+   [
+    "Guard and handrail detail",
+    "set",
+    "D1"
+   ],
+   [
+    "Two site plans with setbacks, septic, well, easements, roads",
+    "set",
+    "A0"
+   ],
+   [
+    "$75 deposit and application",
+    "you",
+    "Township form"
+   ]
+  ],
+  "notes": [
+   "The handout is dated 2010, so some numbers may be out of date. Ask the township for setbacks."
+  ],
+  "apply": {
+   "t": "Oakland Township wood deck requirements",
+   "url": "https://oaklandtwpmi.gov/wp-content/uploads/2025/04/Wood_Decks.pdf"
+  },
+  "sources": {
+   "h": [
+    "Oakland Township Building Permit Application Requirements: Wood Decks",
+    "https://oaklandtwpmi.gov/wp-content/uploads/2025/04/Wood_Decks.pdf"
+   ]
+  }
+ },
+ {
+  "slug": "bratenahl-oh",
+  "name": "Bratenahl",
+  "state": "OH",
+  "stateName": "Ohio",
+  "region": "Northeast Ohio",
+  "code": "Not stated in the application",
+  "permit": {
+   "need": "yes",
+   "text": "Yes. New decks over 30 in. high also need Planning Commission and design review board approval.",
+   "src": "h"
+  },
+  "frost": {
+   "in": null,
+   "src": null,
+   "text": "Not stated. The site plan must show footers and post depth."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the application."
+  },
+  "guard": {
+   "in": 36,
+   "src": "h"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Bratenahl asks for two sets of a site plan with spans, beams, joists, footers and railings, and elevations with grade. The set covers the drawings; you add photos of the house and yard.",
+  "asks": [
+   [
+    "Site plan: lot lines, structures, meters, AC units",
+    "set",
+    "A0"
+   ],
+   [
+    "Spans, beams, joists, footers, post depth",
+    "set",
+    "S1, S2"
+   ],
+   [
+    "Railings, decking and connection methods",
+    "set",
+    "D1"
+   ],
+   [
+    "Elevations with grade",
+    "set",
+    "A2"
+   ],
+   [
+    "Photos of the house, rear yard and deck site",
+    "you",
+    "Your photos"
+   ]
+  ],
+  "notes": [
+   "Decks must be in the rear yard. Planning Commission review needs four more sets."
+  ],
+  "apply": {
+   "t": "Bratenahl deck permit application",
+   "url": "https://bratenahl.org/DocumentCenter/View/34/Deck-Permit-PDF"
+  },
+  "sources": {
+   "h": [
+    "Village of Bratenahl Application for a Deck Permit",
+    "https://bratenahl.org/DocumentCenter/View/34/Deck-Permit-PDF"
+   ]
+  }
+ },
+ {
+  "slug": "new-buffalo-mi",
+  "name": "New Buffalo",
+  "state": "MI",
+  "stateName": "Michigan",
+  "region": "Southwest Michigan",
+  "code": "2015 Michigan Residential Code",
+  "permit": {
+   "need": "unknown",
+   "text": "The city posts a deck construction guide but doesn't state which decks need a permit.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 42,
+   "src": "h",
+   "text": "Footings bear on undisturbed soil at least 42 in. below grade."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the guide."
+  },
+  "guard": {
+   "in": 36,
+   "src": "h"
+  },
+  "fit": "ready",
+  "fitText": "Yes. The guide uses the same 40 psf live load deck tables the set is drawn to. It has no submittal checklist.",
+  "asks": [],
+  "notes": [],
+  "apply": {
+   "t": "New Buffalo deck construction guide",
+   "url": "https://storage.googleapis.com/proudcity/newbuffalomi/2024/11/DeckManual.pdf"
+  },
+  "sources": {
+   "h": [
+    "Residential Wood Deck Construction Guide (posted by New Buffalo)",
+    "https://storage.googleapis.com/proudcity/newbuffalomi/2024/11/DeckManual.pdf"
+   ]
+  }
+ }
+]

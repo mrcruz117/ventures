@@ -1,0 +1,291 @@
+[
+  {
+    "id": "T1",
+    "epic": "Schedule",
+    "title": "Op schedule with overlap checks",
+    "why": "Op 2 was double-booked in October 2026; the patient waited 50 minutes and left a 1-star review.",
+    "acceptance": [
+      "Given a crown seat in Op 2 on Tue Dec 15 at 10:00–10:30, when the front desk books an emergency in Op 2 at 10:15, then the booking is refused and names the conflicting appointment (R1).",
+      "Given a crown prep in Op 1 at 8:00–9:30, when a crown seat is booked in Op 1 at 9:30, then it is accepted: back to back is not an overlap (R1).",
+      "Given two people booking the same op and time at once, when both save, then only the first is saved and the second sees the conflict (R1)."
+    ],
+    "rules": [
+      "R1"
+    ],
+    "size": "M"
+  },
+  {
+    "id": "T2",
+    "epic": "Schedule",
+    "title": "Provider double-booking check",
+    "why": "A dentist can't do two procedures at once.",
+    "acceptance": [
+      "Given Dr. Bell in a filling in Op 1 at 13:00–14:00, when he is booked for a crown prep in Op 2 at 13:30, then the booking is refused (R2).",
+      "Given Dr. Bell's filling ends at 14:00, when he is booked in Op 2 at 14:00, then it is accepted (R2)."
+    ],
+    "rules": [
+      "R2"
+    ],
+    "size": "S"
+  },
+  {
+    "id": "T3",
+    "epic": "Schedule",
+    "title": "Appointment types, standard lengths and op kinds",
+    "why": "Every booking should land in the right chair for the right time without anyone remembering the rules.",
+    "acceptance": [
+      "Given a new appointment, when the type is chosen, then the length defaults to: cleaning 60, perio maintenance 60, new patient 90, filling 60, crown prep 90, crown seat 30, emergency 30 minutes (R4).",
+      "Given a crown prep, when it is booked in Op 3, 4 or 5, then it is refused: restorative work goes in Op 1–2 (R3).",
+      "Given a cleaning, when it is booked in Op 1 or 2, then it is refused: hygiene goes in Op 3–5 (R3).",
+      "Given a new patient exam or emergency, when it is booked in any of Op 1–5, then it is accepted, and Op 5 is bookable every weekday (R3)."
+    ],
+    "rules": [
+      "R3",
+      "R4"
+    ],
+    "size": "M"
+  },
+  {
+    "id": "T4",
+    "epic": "Schedule",
+    "title": "Third-cleaning warning and no-show flag",
+    "why": "Patients get surprise bills for a 3rd cleaning; repeat no-shows waste prime slots.",
+    "acceptance": [
+      "Given a patient with 2 cleanings completed or booked in 2026, when a 3rd 2026 cleaning is booked, then a warning says the patient pays the cleaning fee, and the booking can still be saved (R7).",
+      "Given a patient's 3rd cleaning falls in January 2027, when it is booked, then no warning shows (R7).",
+      "Given a patient with 2 no-shows in the last 12 months, when the front desk books them, then a warning suggests the last slot of the day and a phone confirmation (R16).",
+      "Given a patient whose 2nd no-show was 13 months ago, when they are booked, then no warning shows (R16)."
+    ],
+    "rules": [
+      "R7",
+      "R16"
+    ],
+    "size": "S"
+  },
+  {
+    "id": "T5",
+    "epic": "Schedule",
+    "title": "Morning unconfirmed list",
+    "why": "Jordan calls tomorrow's unconfirmed patients each morning from memory today.",
+    "acceptance": [
+      "Given Monday Dec 14, when the front desk opens the confirmations list, then it shows every appointment on Tue Dec 15 not yet marked confirmed, with phone numbers (R15).",
+      "Given an appointment marked confirmed, when the list is reloaded, then it is gone (R15).",
+      "Given text confirmations, when this ticket ships, then no texts are sent: the texting vendor is an open question (R15)."
+    ],
+    "rules": [
+      "R15"
+    ],
+    "size": "S"
+  },
+  {
+    "id": "T6",
+    "epic": "Schedule",
+    "title": "Medical alerts and premed confirmation",
+    "why": "Premed, allergies and blood thinners must be seen before anyone is treated.",
+    "acceptance": [
+      "Given a patient with a premed alert, when a hygienist or dentist opens any of their appointments, then premed, allergies and blood thinners show at the top (R14).",
+      "Given a premed patient checked in, when the clinician tries to mark them seated without confirming premed taken, then it is refused; confirming records who and when (R14).",
+      "Given the front desk role, when it views the appointment, then it sees the alert flags but no clinical notes (R13, R14)."
+    ],
+    "rules": [
+      "R14",
+      "R13"
+    ],
+    "size": "M"
+  },
+  {
+    "id": "T7",
+    "epic": "Recall",
+    "title": "Recall due dates and recall list",
+    "why": "Perio patients slip, and the list lives on sticky notes.",
+    "acceptance": [
+      "Given a regular patient whose last cleaning was Jun 20, 2026, when recall is computed, then it is due Dec 20, 2026 (R5).",
+      "Given a perio patient whose last perio maintenance was Oct 1, 2026, when recall is computed, then it is due Jan 1, 2027 (R5).",
+      "Given today is Dec 14, 2026, when the front desk opens the recall list, then it shows patients due by Jan 13, 2027 or overdue, and hides anyone with a hygiene appointment booked (R6)."
+    ],
+    "rules": [
+      "R5",
+      "R6"
+    ],
+    "size": "M"
+  },
+  {
+    "id": "T8",
+    "epic": "Recall",
+    "title": "Logged recall attempts and letter after 3",
+    "why": "Nobody knows if it's the first call or the fourth.",
+    "acceptance": [
+      "Given a patient on the recall list, when the front desk logs a call, then the date, who called and the outcome are saved and the attempt count goes up (R6).",
+      "Given a 3rd logged attempt with no booking, when it is saved, then the patient leaves the call list and a recall letter is generated with their due date (R6).",
+      "Given a patient books after 2 attempts, when the appointment is saved, then they leave the list and no letter is sent (R6)."
+    ],
+    "rules": [
+      "R6"
+    ],
+    "size": "S"
+  },
+  {
+    "id": "T9",
+    "epic": "Treatment & insurance",
+    "title": "Treatment plan with insurance estimate",
+    "why": "The front desk forgets the remaining max and misquotes patients.",
+    "acceptance": [
+      "Given a Sunbelt Dental PPO patient (preventive 100%, basic 80%, major 50%, $1,500 max, $1,100 used), when a plan with D2740 $1,250 and D2950 $285 is built, then it shows fee $1,535.00, insurance $400.00 (not $767.50) and patient portion $1,135.00 (R8).",
+      "Given the same patient on Jan 4, 2027 on a calendar-year plan, when the estimate is rebuilt, then the remaining max is $1,500 again (R8).",
+      "Given a self-pay patient, when a plan is built, then insurance is $0 and the patient portion is the full fee (R8)."
+    ],
+    "rules": [
+      "R8"
+    ],
+    "size": "M"
+  },
+  {
+    "id": "T10",
+    "epic": "Treatment & insurance",
+    "title": "Printed estimate signed by the patient",
+    "why": "Plans are accepted on paper today and lost in the chart.",
+    "acceptance": [
+      "Given a presented plan, when Carmen prints it, then each line shows code, tooth, fee, insurance estimate and patient portion, with totals and a signature line (R17).",
+      "Given the patient signs, when the signature is recorded, then the plan moves to Accepted with the date (R17).",
+      "Given an accepted plan with no appointment booked, when the owner dashboard loads, then its patient portion plus insurance estimate counts in unscheduled $ (R18)."
+    ],
+    "rules": [
+      "R17",
+      "R18"
+    ],
+    "size": "M"
+  },
+  {
+    "id": "T11",
+    "epic": "Treatment & insurance",
+    "title": "Preauth gate and waiver",
+    "why": "A $1,240 crown was denied in August 2026 after it was seated.",
+    "acceptance": [
+      "Given an insured patient's accepted plan with a crown (any carrier, Keystone included), when someone books the crown prep without an approved preauth, then booking is refused (R9).",
+      "Given an insured patient's plan of three fillings totalling $1,050, when it is scheduled, then a preauth is required (R9).",
+      "Given the patient signs the proceed-without-preauth waiver, when it is recorded, then scheduling is allowed and the estimate notes the full patient risk (R9).",
+      "Given a self-pay patient's crown, when it is scheduled, then no preauth is required (R9)."
+    ],
+    "rules": [
+      "R9"
+    ],
+    "size": "M"
+  },
+  {
+    "id": "T12",
+    "epic": "Treatment & insurance",
+    "title": "Preauth tracking and 14-day follow-up",
+    "why": "Follow-up lives in Excel and Carmen's memory.",
+    "acceptance": [
+      "Given a preauth submitted Dec 1, 2026 with no answer, when Dec 15 arrives, then Carmen gets a task to call the carrier (R10).",
+      "Given a preauth approved Dec 1, 2026, when a prep is booked for Jun 1, 2027 (182 days later), then it is refused as expired and asks for a new preauth (R10).",
+      "Given a preauth approved Dec 1, 2026, when a prep is booked for May 30, 2027 (180 days), then it is accepted (R10)."
+    ],
+    "rules": [
+      "R10"
+    ],
+    "size": "M"
+  },
+  {
+    "id": "T13",
+    "epic": "Treatment & insurance",
+    "title": "50% down before major work",
+    "why": "Preps get started without the patient's share collected.",
+    "acceptance": [
+      "Given the Sunbelt crown plan with patient portion $1,135.00, when the prep is booked, then a deposit of $567.50 is shown as due (R11).",
+      "Given that deposit is not recorded, when the prep is checked in, then check-in is refused (R11).",
+      "Given a plan with only fillings, when it is scheduled, then no deposit is required (R11)."
+    ],
+    "rules": [
+      "R11"
+    ],
+    "size": "S"
+  },
+  {
+    "id": "T14",
+    "epic": "Lab cases",
+    "title": "Lab case tracking and seat rules",
+    "why": "Seats were booked before the crown came back, twice this fall.",
+    "acceptance": [
+      "Given a case sent to Precision Ceramics on Mon Dec 14, 2026, when the seat is booked for Dec 24, then it is refused: earliest is Dec 28 (14 days) (R12).",
+      "Given a case sent to Bayshore Dental Lab on Dec 14, when the seat is booked for Dec 24, then it is accepted (10 days) (R12).",
+      "Given the Precision case due back Dec 28, when the seat is booked for Dec 28, then a warning shows; for Dec 30 it does not (R12).",
+      "Given a seat appointment whose case is not marked received, when the front desk checks the patient in, then check-in is refused (R12)."
+    ],
+    "rules": [
+      "R12"
+    ],
+    "size": "M"
+  },
+  {
+    "id": "T15",
+    "epic": "Roles & privacy",
+    "title": "Five roles with field-level visibility",
+    "why": "Production is the owner's only; hygienists don't need balances; the front desk doesn't need clinical notes.",
+    "acceptance": [
+      "Given the front desk role, when it opens a patient, then it sees contacts, insurance and balance but not clinical notes (R13).",
+      "Given a hygienist, when they open a patient or the schedule, then fees, balances and production are hidden (R13).",
+      "Given the dentist or office manager role, when they open any report, then production by provider is not available; the owner sees it (R13)."
+    ],
+    "rules": [
+      "R13"
+    ],
+    "size": "M"
+  },
+  {
+    "id": "T16",
+    "epic": "Data import",
+    "title": "Import from the old practice software, binder and Excel",
+    "why": "Nothing should be retyped by hand.",
+    "acceptance": [
+      "Given the old practice software's CSV exports, when they are imported, then patients, insurance plans (with used-this-year), the fee schedule (D2740 $1,250, D2950 $285) and future appointments load, with a report of rows skipped and why.",
+      "Given the imported appointments, when any two overlap in an op or for a provider, then they are listed for Carmen to fix, not silently dropped (R1, R2).",
+      "Given each patient's last hygiene visit and perio flag, when import finishes, then recall due dates are computed (R5).",
+      "Given open lab cases from the binder and open preauths from Excel, when they are entered on the import screen, then they appear with due-back and 14-day follow-up dates (R10, R12)."
+    ],
+    "rules": [
+      "R1",
+      "R2",
+      "R5",
+      "R10",
+      "R12"
+    ],
+    "size": "L"
+  },
+  {
+    "id": "T17",
+    "epic": "Dashboards",
+    "title": "Owner Monday screen",
+    "why": "She guesses $80k+ is sold and never delivered but can't see it.",
+    "acceptance": [
+      "Given accepted plans with no appointment booked, when the owner opens the dashboard, then their total in $ is the first number on the screen, with a list by patient (R18).",
+      "Given completed appointments this month, when the dashboard loads, then production by provider shows for the owner only (R13).",
+      "Given open preauths and recall, when the dashboard loads, then it shows preauths waiting (past 14 days highlighted) and the overdue recall count (R10, R5)."
+    ],
+    "rules": [
+      "R18",
+      "R13",
+      "R10",
+      "R5"
+    ],
+    "size": "M"
+  },
+  {
+    "id": "T18",
+    "epic": "Dashboards",
+    "title": "Office manager and front desk screens",
+    "why": "Each person should start the day on what they own.",
+    "acceptance": [
+      "Given Carmen logs in, when her screen loads, then it shows preauths past 14 days, lab cases due back this week, and deposits owed for preps in the next 14 days (R10, R12, R11).",
+      "Given Jordan logs in, when her screen loads, then it shows today's schedule by op, tomorrow's unconfirmed list and the recall list with attempt counts (R15, R6)."
+    ],
+    "rules": [
+      "R10",
+      "R11",
+      "R12",
+      "R15",
+      "R6"
+    ],
+    "size": "S"
+  }
+]

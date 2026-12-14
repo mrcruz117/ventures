@@ -1,0 +1,618 @@
+{
+  "business": {
+    "name": "Keelhaven Marine",
+    "type": "Family boat yard with mobile service crews",
+    "locations": [
+      "Miami River yard, Miami (since 2009): 50-ton travelift, about 30 boats on stands",
+      "Mobile service at customers' marinas: Coconut Grove, Miami Beach Marina, Key Biscayne (Fort Lauderdale is out of range)"
+    ],
+    "size": "About 11 people; two mobile crews; customers are private owners of 28-80 ft boats, many with a hired captain",
+    "summary": "Keelhaven Marine is a family boat yard on the Miami River with a 50-ton travelift, room for about 30 boats on stands, and two mobile crews that service boats at their home marinas. Customers are private owners of 28 to 80 ft boats, and on the bigger boats the hired captain is the day-to-day contact. Today work orders live on a whiteboard and a Google Sheet, estimates are typed in QuickBooks, approvals are text-message screenshots, parts are in an Excel nobody trusts and service-plan reminders are in the service manager's head. This has cost a $3,800 disputed shaft-seal job and a customer in August, two boats leaving the yard unpaid ($11,000 chased in 2026), double-ordered parts, unbilled storage and plan services that slip. We will build one system for work orders and estimates, captain approvals from the phone, crew schedules, parts stock, service plans, invoicing with a launch hold, and dashboards, keeping QuickBooks for accounting."
+  },
+  "people": [
+    {
+      "role": "Owner",
+      "count": 1,
+      "does": "Runs the yard; watches money and margin; overrides launch holds; is told about every comeback (Marisol Ocampo)",
+      "can_see": [
+        "everything, including part cost and margin"
+      ],
+      "cannot_see": [],
+      "can_approve": [
+        "launch-hold override (with a reason)",
+        "price and plan changes",
+        "write-offs"
+      ]
+    },
+    {
+      "role": "Service manager",
+      "count": 1,
+      "does": "Writes estimates, schedules crews, talks to captains, confirms comebacks (Luis Ferro)",
+      "can_see": [
+        "all work orders, vessels and customers",
+        "sell prices",
+        "crew schedules",
+        "service plans"
+      ],
+      "cannot_see": [
+        "part cost",
+        "margin"
+      ],
+      "can_approve": [
+        "scheduling",
+        "whether a comeback is the same system"
+      ]
+    },
+    {
+      "role": "Parts & office",
+      "count": 1,
+      "does": "Parts, ordering, special-order deposits, invoices and collections (Gwen Albury)",
+      "can_see": [
+        "parts with cost and stock",
+        "invoices and balances",
+        "customers"
+      ],
+      "cannot_see": [],
+      "can_approve": [
+        "special orders once the deposit is in"
+      ]
+    },
+    {
+      "role": "Crew lead (tech)",
+      "count": 2,
+      "does": "Leads a crew and does the work; logs parts used and engine hours (Tito Reyes, Crew A Mechanical; Andre Baptiste, Crew B Hull & detail)",
+      "can_see": [
+        "own crew's jobs only: boat, marina and slip, tasks, parts and quantities"
+      ],
+      "cannot_see": [
+        "prices",
+        "costs",
+        "other crew's jobs",
+        "customer balances"
+      ],
+      "can_approve": []
+    },
+    {
+      "role": "Customer captain",
+      "count": 0,
+      "does": "Runs a customer's boat day to day and approves work for it; owner-operated boats have the owner in this role (e.g. Capt. Rick Hale for Second Wind)",
+      "can_see": [
+        "own boats' work orders, estimates and invoices at sell price"
+      ],
+      "cannot_see": [
+        "part cost",
+        "other customers' boats"
+      ],
+      "can_approve": [
+        "estimates and proposed lines for own boats"
+      ]
+    }
+  ],
+  "things": [
+    {
+      "name": "Customer",
+      "plural": "Customers",
+      "description": "The boat owner who pays (a person or a company)",
+      "fields": [
+        "name",
+        "company",
+        "phone",
+        "email",
+        "billing address",
+        "balance",
+        "notes"
+      ],
+      "today_lives_in": "QuickBooks + Google Sheet"
+    },
+    {
+      "name": "Vessel",
+      "plural": "Vessels",
+      "description": "A customer's boat",
+      "fields": [
+        "name",
+        "make / model",
+        "LOA (ft)",
+        "year",
+        "engine count",
+        "engine make",
+        "engine hours per engine",
+        "home marina / slip",
+        "captain",
+        "owner",
+        "service plan",
+        "in yard: yes / no"
+      ],
+      "today_lives_in": "Google Sheet + Luis's head"
+    },
+    {
+      "name": "Captain",
+      "plural": "Captains",
+      "description": "The person who runs a vessel and approves work for it",
+      "fields": [
+        "name",
+        "phone",
+        "email",
+        "vessels"
+      ],
+      "today_lives_in": "Luis's phone"
+    },
+    {
+      "name": "Work order",
+      "plural": "Work orders",
+      "description": "One job on one vessel, from estimate to release",
+      "fields": [
+        "vessel",
+        "customer",
+        "location: yard / mobile",
+        "status",
+        "crew",
+        "scheduled date",
+        "lines",
+        "approved by",
+        "approved at",
+        "pre-authorized under plan",
+        "done date",
+        "storage start",
+        "subtotal",
+        "tax",
+        "total",
+        "paid",
+        "balance",
+        "comeback of (work order)",
+        "system"
+      ],
+      "today_lives_in": "Whiteboard + Google Sheet + QuickBooks"
+    },
+    {
+      "name": "Work order line",
+      "plural": "Work order lines",
+      "description": "A labor, part, service-menu, trip, storage or freight line on a work order",
+      "fields": [
+        "type",
+        "description",
+        "quantity / hours / feet",
+        "unit sell price",
+        "unit cost (parts only)",
+        "taxable",
+        "status: estimated / proposed / approved / declined",
+        "approved by",
+        "approved at",
+        "added by"
+      ],
+      "today_lives_in": "QuickBooks estimates + texts"
+    },
+    {
+      "name": "Part",
+      "plural": "Parts",
+      "description": "A stocked or special-order part",
+      "fields": [
+        "sku",
+        "name",
+        "cost",
+        "sell price (cost + 35%)",
+        "on hand",
+        "reorder point",
+        "bin",
+        "special order: yes / no"
+      ],
+      "today_lives_in": "Excel (counts unreliable)"
+    },
+    {
+      "name": "Crew",
+      "plural": "Crews",
+      "description": "A team that does the work, in the yard or at a marina",
+      "fields": [
+        "name",
+        "lead",
+        "members",
+        "specialty"
+      ],
+      "today_lives_in": "Whiteboard"
+    },
+    {
+      "name": "Service plan",
+      "plural": "Service plans",
+      "description": "A vessel's recurring service membership",
+      "fields": [
+        "vessel",
+        "start date",
+        "contract version",
+        "pre-authorization limit ($750)",
+        "visits: monthly wash, quarterly bottom clean",
+        "engine service: 100 hours or 12 months",
+        "last service per item",
+        "next due"
+      ],
+      "today_lives_in": "Luis's head + paper calendar"
+    },
+    {
+      "name": "Service menu item",
+      "plural": "Service menu items",
+      "description": "A standard priced service",
+      "fields": [
+        "name",
+        "price",
+        "per foot of LOA or flat per engine"
+      ],
+      "today_lives_in": "Marisol's head + QuickBooks items"
+    }
+  ],
+  "workflows": [
+    {
+      "name": "Work order lifecycle",
+      "for": "Work order",
+      "steps": [
+        "Estimate (Luis builds it)",
+        "Sent to the captain or owner",
+        "Approved (name and time recorded, from their phone)",
+        "Scheduled (crew and date)",
+        "In progress",
+        "Waiting on parts (if needed)",
+        "Done",
+        "Invoiced",
+        "Paid",
+        "Released (boat launched or leaves the yard)"
+      ],
+      "exceptions": [
+        "Declined: the captain or owner says no",
+        "Cancelled",
+        "Plan member job up to $750: pre-authorized, skips approval",
+        "Not released while a balance is owed, unless the owner overrides with a reason"
+      ]
+    },
+    {
+      "name": "Discovered work",
+      "for": "Work order line",
+      "steps": [
+        "Crew finds extra work",
+        "Crew or Luis adds it as a proposed line",
+        "Captain sees it on the phone at sell price and approves or declines",
+        "Approved line becomes work the crew can do"
+      ],
+      "exceptions": [
+        "Plan pre-authorization never covers discovered work",
+        "Same visit: no second trip charge"
+      ]
+    },
+    {
+      "name": "Service plan cycle",
+      "for": "Service plan",
+      "steps": [
+        "Crew logs engine hours every visit",
+        "System works out next due: 100 engine hours or 12 months, whichever first; monthly wash; quarterly bottom clean",
+        "14 days before due, system opens the next plan work order",
+        "Luis puts it on a crew and date"
+      ],
+      "exceptions": []
+    },
+    {
+      "name": "Special order",
+      "for": "Part",
+      "steps": [
+        "Part added to an approved work order as a special order",
+        "If over $1,000, 50% deposit requested",
+        "Gwen orders once the deposit is paid",
+        "Part received and used on the job"
+      ],
+      "exceptions": [
+        "Freight added as its own line"
+      ]
+    },
+    {
+      "name": "Yard release",
+      "for": "Work order",
+      "steps": [
+        "Yard job done; 7 free storage days start",
+        "Storage charged at $2.10/ft/day after that",
+        "Balance paid in full",
+        "Boat released and launched"
+      ],
+      "exceptions": [
+        "Owner override with a written reason"
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "id": "R1",
+      "rule": "Labor is $145 per hour. Mobile jobs at the customer's marina add a $95 trip charge per visit.",
+      "numbers": [
+        "$145/hr",
+        "$95 per visit"
+      ],
+      "said_by": "Luis Ferro (service manager)",
+      "quote": "$95 trip charge, mobile jobs, per visit.",
+      "confidence": "high"
+    },
+    {
+      "id": "R2",
+      "rule": "Parts are sold at cost plus 35% across the board, special orders included; freight is its own line. Crews never see cost or price; captains see sell price only, never cost.",
+      "numbers": [
+        "35%"
+      ],
+      "said_by": "Marisol Ocampo (owner)",
+      "quote": "No. 35 across the board, I changed that last year.",
+      "confidence": "high"
+    },
+    {
+      "id": "R3",
+      "rule": "Service menu priced per foot of LOA: haul and block $24/ft, bottom paint $38/ft, wash and wax $14/ft, monthly wash $4/ft. 100-hour engine service is $650 per engine, flat.",
+      "numbers": [
+        "$24/ft",
+        "$38/ft",
+        "$14/ft",
+        "$4/ft",
+        "$650 per engine"
+      ],
+      "said_by": "Marisol Ocampo (owner)",
+      "quote": "Per foot. Haul and block $24 a foot, bottom paint $38, wash and wax $14, monthly wash $4.",
+      "confidence": "high"
+    },
+    {
+      "id": "R4",
+      "rule": "No work starts without a customer-approved estimate (captain or owner, name and time recorded). Exception: service-plan members pre-authorize up to $750 per job. The $500 figure is from the old contracts; all members are on $750.",
+      "numbers": [
+        "$750 per job"
+      ],
+      "said_by": "Marisol Ocampo (owner)",
+      "quote": "It's $750, Luis.",
+      "confidence": "high"
+    },
+    {
+      "id": "R5",
+      "rule": "Discovered work is added as proposed lines and needs the captain's or owner's approval before the crew does it, plan members included: the $750 pre-authorization covers only the job that was asked for. No surprise bills.",
+      "numbers": [],
+      "said_by": "Marisol Ocampo (owner)",
+      "quote": "No surprise bills, ever again.",
+      "confidence": "high"
+    },
+    {
+      "id": "R6",
+      "rule": "Special-order parts over $1,000 need a 50% deposit collected before ordering.",
+      "numbers": [
+        "$1,000",
+        "50%"
+      ],
+      "said_by": "Gwen Albury (parts & office)",
+      "quote": "Over $1,000, half down before I order.",
+      "confidence": "high"
+    },
+    {
+      "id": "R7",
+      "rule": "Sales tax is 7% on parts only; labor is not taxed. To confirm with the accountant.",
+      "numbers": [
+        "7%"
+      ],
+      "said_by": "Marisol Ocampo (owner)",
+      "quote": "Parts only, labor's not taxed.",
+      "confidence": "medium"
+    },
+    {
+      "id": "R8",
+      "rule": "A boat is not released (launched or leaves the yard) while it owes money, unless the owner overrides with a written reason.",
+      "numbers": [],
+      "said_by": "Marisol Ocampo (owner)",
+      "quote": "Nothing leaves my yard owing money.",
+      "confidence": "high"
+    },
+    {
+      "id": "R9",
+      "rule": "Engine service is due every 100 engine hours or 12 months, whichever comes first. Plan visits: monthly wash, quarterly bottom clean. The system opens the next plan work order 14 days before it is due.",
+      "numbers": [
+        "100 hours",
+        "12 months",
+        "14 days"
+      ],
+      "said_by": "Luis Ferro (service manager)",
+      "quote": "Engines every 100 hours or 12 months, whatever comes first.",
+      "confidence": "high"
+    },
+    {
+      "id": "R10",
+      "rule": "Yard storage: 7 free days after a yard job is done, then $2.10 per foot per day until released.",
+      "numbers": [
+        "7 days",
+        "$2.10/ft/day"
+      ],
+      "said_by": "Marisol Ocampo (owner)",
+      "quote": "Seven free days after the job's done, then $2.10 a foot per day till she's out.",
+      "confidence": "high"
+    },
+    {
+      "id": "R11",
+      "rule": "Using a part on a work order takes it out of stock. Below its reorder point it is flagged for parts & office.",
+      "numbers": [],
+      "said_by": "Gwen Albury (parts & office)",
+      "quote": "It should come out of stock the minute it goes on the job, and tell me when I'm under the reorder point.",
+      "confidence": "high"
+    },
+    {
+      "id": "R12",
+      "rule": "Comeback: same vessel back within 30 days for the same system is warranty, no-charge labor, and the owner is told. The service manager confirms it is the same system.",
+      "numbers": [
+        "30 days"
+      ],
+      "said_by": "Marisol Ocampo (owner)",
+      "quote": "Same boat, same system, inside 30 days, it's ours.",
+      "confidence": "high"
+    },
+    {
+      "id": "R13",
+      "rule": "During hurricane season, plan members get priority for haul-outs. How many days out and the order among members are not decided.",
+      "numbers": [],
+      "said_by": "Marisol Ocampo (owner)",
+      "quote": "I want plan members first.",
+      "confidence": "low"
+    },
+    {
+      "id": "R14",
+      "rule": "Discovered work done on the same visit does not add a second trip charge; a return visit on another day adds another $95.",
+      "numbers": [
+        "$95"
+      ],
+      "said_by": "Luis Ferro (service manager)",
+      "quote": "He's already there for the service, so the seal doesn't get another one.",
+      "confidence": "high"
+    }
+  ],
+  "documents": [
+    {
+      "name": "Estimate",
+      "when": "Work order is sent",
+      "to": "Captain or owner (link by text or email)",
+      "contains": [
+        "vessel and work",
+        "labor hours and rate",
+        "parts at sell price",
+        "service-menu items",
+        "trip charge (mobile)",
+        "7% tax on parts",
+        "total",
+        "approve / decline buttons"
+      ]
+    },
+    {
+      "name": "Approval request for discovered work",
+      "when": "A proposed line is added",
+      "to": "Captain or owner (link by text)",
+      "contains": [
+        "what was found",
+        "proposed line at sell price",
+        "tax",
+        "new total",
+        "approve / decline buttons"
+      ]
+    },
+    {
+      "name": "Crew job card",
+      "when": "Work order is scheduled",
+      "to": "Crew lead (phone)",
+      "contains": [
+        "vessel",
+        "marina and slip or yard spot",
+        "tasks",
+        "parts and quantities",
+        "engine hours to record",
+        "no prices or costs"
+      ]
+    },
+    {
+      "name": "Invoice",
+      "when": "Work order is done",
+      "to": "Customer (and captain)",
+      "contains": [
+        "approved lines only",
+        "storage days and charge",
+        "tax on parts",
+        "total",
+        "payments",
+        "balance due",
+        "launch held until paid (yard jobs)"
+      ]
+    }
+  ],
+  "dashboards": [
+    {
+      "for": "Owner",
+      "wants": [
+        "money owed, by customer",
+        "boats in the yard with balance and requested launch date",
+        "launch holds and overrides",
+        "comebacks",
+        "jobs waiting on a captain's approval",
+        "margin by job"
+      ]
+    },
+    {
+      "for": "Service manager",
+      "wants": [
+        "each crew's week",
+        "work waiting on approval",
+        "plan boats coming due in the next 14 days",
+        "jobs waiting on parts"
+      ]
+    },
+    {
+      "for": "Parts & office",
+      "wants": [
+        "parts below reorder point",
+        "special orders waiting on deposit",
+        "invoices unpaid",
+        "storage charges running"
+      ]
+    },
+    {
+      "for": "Crew lead (tech)",
+      "wants": [
+        "today's and this week's jobs for own crew"
+      ]
+    }
+  ],
+  "integrations": [
+    {
+      "system": "QuickBooks",
+      "direction": "out",
+      "notes": "Kept for accounting. Nightly export of invoices, later. Estimates move into the new system."
+    },
+    {
+      "system": "Google Sheet (work orders)",
+      "direction": "in",
+      "notes": "One-time import of open work orders, vessels and customers; clean duplicates."
+    },
+    {
+      "system": "Parts Excel",
+      "direction": "in",
+      "notes": "One-time import of parts, cost, bins and reorder points; on-hand reset from a physical count."
+    },
+    {
+      "system": "SMS / email",
+      "direction": "out",
+      "notes": "Estimates, approval requests and invoices to captains and owners; reorder flags to parts & office."
+    }
+  ],
+  "pains": [
+    {
+      "pain": "Captain disputed discovered work approved only by text (Second Wind, August)",
+      "cost": "$3,800 written off and a customer lost"
+    },
+    {
+      "pain": "Boats leaving the yard unpaid",
+      "cost": "Two in 2026, $11,000 chased"
+    },
+    {
+      "pain": "Plan services slip because reminders are in Luis's head",
+      "cost": "Missed or late plan visits; Salt Ledger's wash nearly missed"
+    },
+    {
+      "pain": "Parts counts wrong",
+      "cost": "Impellers ordered twice while six sat in bin C-4"
+    },
+    {
+      "pain": "Crews call the office every morning for what's next",
+      "cost": "Luis's first hour, every day"
+    },
+    {
+      "pain": "Approved amount and invoice don't match",
+      "cost": "Tax left off the text; disputes at invoice time"
+    },
+    {
+      "pain": "Yard storage never billed",
+      "cost": "For example $470.40 on Mojito Hour for one week"
+    },
+    {
+      "pain": "Special-order parts left on the shelf",
+      "cost": "$2,400 windlass when the customer sold his boat"
+    },
+    {
+      "pain": "Work spread over whiteboard, Sheet, QuickBooks, texts, Excel and a paper calendar",
+      "cost": "Nobody sees the whole picture"
+    }
+  ],
+  "open_questions": [
+    "Is repair labor taxable? Today 7% is charged on parts only; Gwen to confirm with the accountant (R7).",
+    "Hurricane haul-out priority for plan members: how many days before a storm, and in what order among members? (R13)",
+    "QuickBooks: nightly invoice export, which fields and accounts? Later phase.",
+    "If the owner and the captain disagree on an approval, whose answer wins?",
+    "Does the launch day count as a storage day? Mojito Hour's $470.40 assumes it does (R10)."
+  ]
+}

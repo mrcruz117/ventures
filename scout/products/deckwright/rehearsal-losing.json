@@ -1,0 +1,12 @@
+{
+  "note": "Rehearsal world where the ads cannot pay: made-up rates to exercise the stop rule. Not measurements.",
+  "ads": {
+    "permit-tonight": { "cpc": 2.6, "steps": [0.3, 0.5, 0.08, 0.5] },
+    "see-it-3d": { "cpc": 1.9, "steps": [0.35, 0.55, 0.05, 0.5] },
+    "rejected-twice": { "cpc": 2.8, "steps": [0.25, 0.5, 0.07, 0.5] }
+  },
+  "organic": [
+    { "src": "google", "perDay": 6, "steps": [0.5, 0.65, 0.16, 0.6] },
+    { "src": "direct", "perDay": 2, "steps": [0.4, 0.5, 0.1, 0.5] }
+  ]
+}

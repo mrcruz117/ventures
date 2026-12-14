@@ -1,0 +1,96 @@
+{
+ "passed": 18,
+ "failed": 0,
+ "results": [
+  {
+   "name": "R1 one appointment per chair: overlap blocked, back-to-back fine",
+   "ok": true,
+   "steps": 10
+  },
+  {
+   "name": "R2 a provider can't be in two places",
+   "ok": true,
+   "steps": 5
+  },
+  {
+   "name": "R3 hygiene in Op 3-5, restorative in Op 1-2",
+   "ok": true,
+   "steps": 6
+  },
+  {
+   "name": "R4 standard lengths fill in from the visit type",
+   "ok": true,
+   "steps": 6
+  },
+  {
+   "name": "R5 recall: 6 months, 3 months for perio patients",
+   "ok": true,
+   "steps": 6
+  },
+  {
+   "name": "R6 recall calls: three tries, then a letter",
+   "ok": true,
+   "steps": 9
+  },
+  {
+   "name": "R6 a booked visit takes the patient off the recall list",
+   "ok": true,
+   "steps": 4
+  },
+  {
+   "name": "R7 third cleaning in a year is allowed but flagged",
+   "ok": true,
+   "steps": 8
+  },
+  {
+   "name": "R8 R11 crown estimate: 50% coverage capped at remaining max, half down",
+   "ok": true,
+   "steps": 8
+  },
+  {
+   "name": "R9 R11 crown can't be booked until preauth is back and half is paid",
+   "ok": true,
+   "steps": 22
+  },
+  {
+   "name": "R9 patient can sign to go ahead without preauth; self-pay never needs one",
+   "ok": true,
+   "steps": 17
+  },
+  {
+   "name": "R10 preauth with no answer in 14 days goes to Carmen",
+   "ok": true,
+   "steps": 14
+  },
+  {
+   "name": "R12 crown seat waits for the lab",
+   "ok": true,
+   "steps": 15
+  },
+  {
+   "name": "R13 who sees what",
+   "ok": true,
+   "steps": 11
+  },
+  {
+   "name": "R14 premed patients can't be seated until premed is confirmed",
+   "ok": true,
+   "steps": 14
+  },
+  {
+   "name": "R16 two no-shows in 12 months flags the patient",
+   "ok": true,
+   "steps": 9
+  },
+  {
+   "name": "R17 signed estimate shows fee, insurance and patient share",
+   "ok": true,
+   "steps": 7
+  },
+  {
+   "name": "R18 accepted but unbooked treatment counts toward the owner's number",
+   "ok": true,
+   "steps": 7
+  }
+ ]
+}

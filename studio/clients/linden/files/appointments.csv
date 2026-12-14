@@ -1,0 +1,174 @@
+Patient,Appt Date,Time,Len,Op,Prov,Reason,Status
+Trevor Tanaka,12/14/2026,8:00 AM,60,Op3,Greene,Prophy,Complete
+Irene Calloway,12/14/2026,9:00 AM,60,Op3,Greene,Prophy,Complete
+Hailey Adair,12/14/2026,10:00 AM,60,Op3,Greene,Recall,Seated
+Carla Galloway,12/14/2026,11:00 AM,60,Op3,Greene,cleaning/exam,Here
+Brooke Brennan,12/14/2026,1:00 PM,60,Op3,Greene,Perio maint,Conf
+Sofia Obi,12/14/2026,2:00 PM,60,Op3,Greene,Recall,Conf
+Elaine Tolliver,12/14/2026,3:00 PM,60,Op3,Greene,Recall,Unconf
+Leon Crowe,12/14/2026,4:00 PM,60,Op3,Greene,Perio maint,Unconf
+Samuel Okafor,12/14/2026,8:00 AM,60,Op4,Ortega,Recall,Complete
+Quinn Ashby,12/14/2026,9:00 AM,60,Op4,Ortega,Recall,Complete
+Courtney Oyelaran,12/14/2026,10:00 AM,60,Op4,Ortega,Perio maint,Seated
+Omar Duarte,12/14/2026,11:00 AM,60,Op4,Ortega,Adult Prophy,Here
+Priscilla Varga,12/14/2026,1:00 PM,60,Op4,Ortega,Recall,Unconf
+Jorge Bustamante,12/14/2026,2:00 PM,60,Op4,Ortega,Prophy,Unconf
+Jenna Pham,12/14/2026,3:00 PM,60,Op4,Ortega,Adult Prophy,Conf
+Curtis Whitfield,12/14/2026,4:00 PM,60,Op4,Ortega,Prophy,Conf
+Omar Duarte,12/14/2026,9:00 AM,90,Op5,Raman,NP,Complete
+Bianca Pruitt,12/14/2026,2:00 PM,30,Op5,Bell,Emerg,Unconf
+Curtis Whitfield,12/14/2026,8:00 AM,60,Op1,Raman,Fill,Complete
+Irene Calloway,12/14/2026,10:30 AM,60,Op1,Raman,MOD composite,Seated
+Irene Calloway,12/14/2026,1:00 PM,60,Op1,Raman,Fill,Conf
+Hector Batista,12/14/2026,2:00 PM,90,Op1,Raman,Cr prep,Conf
+Keisha Mensah,12/14/2026,3:30 PM,90,Op1,Raman,Cr prep,Conf
+Rosa Iyer,12/14/2026,8:00 AM,60,Op2,Bell,MOD composite,Complete
+Sofia Obi,12/14/2026,9:00 AM,90,Op2,Bell,Cr prep,Complete
+Carla Galloway,12/14/2026,3:00 PM,60,Op2,Bell,MOD composite,Unconf
+Brooke Brennan,12/14/2026,4:00 PM,60,Op2,Bell,Fill,Unconf
+Joan Fairbanks,12/15/2026,8:00 AM,60,Op3,Greene,Recall,Conf
+Keisha Mensah,12/15/2026,9:00 AM,60,Op3,Greene,Perio maint,Unconf
+Nadia Montague,12/15/2026,11:00 AM,60,Op3,Greene,cleaning/exam,Conf
+Paige Nakamura,12/15/2026,1:00 PM,60,Op3,Greene,Recall,Conf
+Imani Petrakis,12/15/2026,3:00 PM,60,Op3,Greene,Perio maint,Conf
+Rosa Iyer,12/15/2026,4:00 PM,60,Op3,Greene,Adult Prophy,Conf
+Pablo Navarro,12/15/2026,8:00 AM,60,Op4,Ortega,Adult Prophy,Unconf
+Yvonne Torres,12/15/2026,9:00 AM,60,Op4,Ortega,Recall,Conf
+Gloria Huang,12/15/2026,10:00 AM,60,Op4,Ortega,Recall,Unconf
+Neil Vasquez,12/15/2026,11:00 AM,60,Op4,Ortega,Prophy,Unconf
+Hector Batista,12/15/2026,1:00 PM,60,Op4,Ortega,Adult Prophy,Conf
+Tara Mbeki,12/15/2026,2:00 PM,60,Op4,Ortega,Recall,Conf
+Ravi Moreau,12/15/2026,4:00 PM,60,Op4,Ortega,Recall,Unconf
+Omar Duarte,12/15/2026,2:00 PM,30,Op5,Bell,Emerg,Unconf
+Jenna Pham,12/15/2026,8:00 AM,60,Op1,Raman,MOD composite,Conf
+Felipe Gutierrez,12/15/2026,9:00 AM,90,Op1,Raman,Cr prep,Conf
+Ravi Moreau,12/15/2026,10:30 AM,90,Op1,Raman,Cr prep,Unconf
+Hailey Adair,12/15/2026,1:00 PM,90,Op1,Raman,Cr prep,Conf
+Megan Kingsley,12/15/2026,2:30 PM,60,Op1,Raman,Fill,Conf
+Ana Ibarra,12/15/2026,3:30 PM,90,Op1,Raman,Cr prep,Unconf
+Samuel Okafor,12/15/2026,8:00 AM,60,Op2,Bell,MOD composite,Conf
+Rosa Iyer,12/15/2026,9:00 AM,60,Op2,Bell,MOD composite,Conf
+Megan Kingsley,12/15/2026,10:30 AM,30,Op2,Bell,Seat,Conf
+Trevor Tanaka,12/15/2026,11:00 AM,60,Op2,Bell,Fill,Conf
+Joan Fairbanks,12/15/2026,1:00 PM,60,Op2,Bell,Fill,Conf
+Yvonne Torres,12/15/2026,3:30 PM,60,Op2,Bell,Fill,Conf
+Megan Kingsley,12/16/2026,9:00 AM,60,Op3,Greene,Prophy,Conf
+Denise Lockhart,12/16/2026,11:00 AM,60,Op3,Greene,cleaning/exam,Conf
+Andre Hargrove,12/16/2026,1:00 PM,60,Op3,Greene,Adult Prophy,Conf
+Marisol Quintero,12/16/2026,2:00 PM,60,Op3,Greene,Adult Prophy,Conf
+Stacy Reyes,12/16/2026,3:00 PM,60,Op3,Greene,Adult Prophy,Conf
+Bianca Pruitt,12/16/2026,4:00 PM,60,Op3,Greene,Recall,Unconf
+Linh Lindqvist,12/16/2026,8:00 AM,60,Op4,Ortega,Recall,Conf
+Esther Delgado,12/16/2026,9:00 AM,60,Op4,Ortega,Prophy,Conf
+Grant Abernathy,12/16/2026,1:00 PM,60,Op4,Ortega,Perio maint,Conf
+Wendy Whitaker,12/16/2026,2:00 PM,60,Op4,Ortega,Adult Prophy,Conf
+Felipe Gutierrez,12/16/2026,3:00 PM,60,Op4,Ortega,cleaning/exam,Unconf
+Lucia Marchetti,12/16/2026,4:00 PM,60,Op4,Ortega,Recall,Conf
+Gloria Huang,12/16/2026,9:00 AM,90,Op5,Raman,NP,Unconf
+Priscilla Varga,12/16/2026,8:00 AM,60,Op1,Raman,Fill,Unconf
+Felipe Gutierrez,12/16/2026,11:30 AM,30,Op1,Raman,Seat,Conf
+Andre Hargrove,12/16/2026,1:00 PM,60,Op1,Raman,Fill,Conf
+Quinn Ashby,12/16/2026,2:00 PM,60,Op1,Raman,MOD composite,Unconf
+Bianca Pruitt,12/16/2026,3:00 PM,30,Op1,Raman,Seat,Conf
+Leon Crowe,12/16/2026,3:30 PM,60,Op1,Raman,Fill,Unconf
+Stacy Reyes,12/16/2026,9:30 AM,60,Op2,Bell,Fill,Unconf
+Quinn Ashby,12/16/2026,10:30 AM,30,Op2,Bell,Seat,Conf
+Keisha Mensah,12/16/2026,11:00 AM,60,Op2,Bell,Fill,Conf
+Tara Mbeki,12/16/2026,1:00 PM,60,Op2,Bell,MOD composite,Conf
+Derek Farouk,12/16/2026,2:00 PM,30,Op2,Bell,Seat,Conf
+Gloria Huang,12/16/2026,3:00 PM,90,Op2,Bell,Cr prep,Conf
+Derek Farouk,12/17/2026,10:00 AM,60,Op3,Greene,Prophy,Unconf
+Tiffany Esposito,12/17/2026,11:00 AM,60,Op3,Greene,Recall,Unconf
+Ana Ibarra,12/17/2026,3:00 PM,60,Op3,Greene,Recall,Unconf
+Ana Ibarra,12/17/2026,9:00 AM,90,Op5,Raman,NP,Unconf
+Lucia Marchetti,12/17/2026,2:00 PM,30,Op5,Bell,Emerg,Unconf
+Joan Fairbanks,12/17/2026,11:30 AM,30,Op1,Raman,Seat,Unconf
+Carla Galloway,12/17/2026,1:30 PM,60,Op1,Raman,MOD composite,Unconf
+Rosa Iyer,12/17/2026,3:00 PM,60,Op1,Raman,MOD composite,Unconf
+Derek Farouk,12/17/2026,4:00 PM,60,Op1,Raman,MOD composite,Unconf
+Nadia Montague,12/17/2026,8:30 AM,30,Op2,Bell,Seat,Unconf
+Gloria Huang,12/17/2026,9:30 AM,30,Op2,Bell,Seat,Unconf
+Trevor Tanaka,12/17/2026,10:00 AM,90,Op2,Bell,Cr prep,Unconf
+Rosa Iyer,12/18/2026,9:00 AM,90,Op5,Raman,NP,Unconf
+Imani Petrakis,12/18/2026,2:00 PM,30,Op5,Bell,Emerg,Unconf
+Ravi Moreau,12/18/2026,10:30 AM,90,Op1,Raman,Cr prep,Unconf
+Andre Hargrove,12/18/2026,1:00 PM,60,Op1,Raman,Fill,Unconf
+Tiffany Esposito,12/18/2026,2:00 PM,60,Op1,Raman,MOD composite,Unconf
+Jenna Pham,12/18/2026,3:00 PM,60,Op1,Raman,MOD composite,Unconf
+Keisha Mensah,12/18/2026,4:00 PM,30,Op1,Raman,Seat,Unconf
+Hector Batista,12/18/2026,9:00 AM,60,Op2,Bell,MOD composite,Unconf
+Yvonne Torres,12/18/2026,10:00 AM,90,Op2,Bell,Cr prep,Unconf
+Rosa Iyer,12/18/2026,2:30 PM,30,Op2,Bell,Seat,Unconf
+Grant Abernathy,12/18/2026,3:00 PM,60,Op2,Bell,MOD composite,Unconf
+Linh Lindqvist,12/21/2026,9:00 AM,90,Op5,Raman,NP,Unconf
+Nadia Montague,12/21/2026,11:00 AM,30,Op1,Raman,Seat,Unconf
+Joan Fairbanks,12/21/2026,1:00 PM,30,Op1,Raman,Seat,Unconf
+Pablo Navarro,12/21/2026,1:30 PM,60,Op1,Raman,Fill,Unconf
+Derek Farouk,12/21/2026,2:30 PM,60,Op1,Raman,MOD composite,Unconf
+Lucia Marchetti,12/21/2026,3:30 PM,90,Op1,Raman,Cr prep,Unconf
+Brooke Brennan,12/21/2026,8:00 AM,60,Op2,Bell,Fill,Unconf
+Pablo Navarro,12/21/2026,9:30 AM,60,Op2,Bell,MOD composite,Unconf
+Wendy Whitaker,12/21/2026,10:30 AM,60,Op2,Bell,Fill,Unconf
+Samuel Okafor,12/21/2026,1:00 PM,60,Op2,Bell,Fill,Unconf
+Pablo Navarro,12/21/2026,2:00 PM,60,Op2,Bell,MOD composite,Unconf
+Leon Crowe,12/21/2026,3:30 PM,60,Op2,Bell,Fill,Unconf
+Andre Hargrove,12/22/2026,9:00 AM,90,Op5,Raman,NP,Unconf
+Yvonne Torres,12/22/2026,2:00 PM,30,Op5,Bell,Emerg,Unconf
+Quinn Ashby,12/22/2026,8:00 AM,60,Op1,Raman,Fill,Unconf
+Marisol Quintero,12/22/2026,11:00 AM,60,Op1,Raman,Fill,Unconf
+Stacy Reyes,12/22/2026,1:00 PM,30,Op1,Raman,Seat,Unconf
+Brooke Brennan,12/22/2026,1:30 PM,30,Op1,Raman,Seat,Unconf
+Quinn Ashby,12/22/2026,2:30 PM,60,Op1,Raman,Fill,Unconf
+Andre Hargrove,12/22/2026,4:00 PM,30,Op1,Raman,Seat,Unconf
+Ana Ibarra,12/22/2026,8:00 AM,60,Op2,Bell,Fill,Unconf
+Imani Petrakis,12/22/2026,10:00 AM,60,Op2,Bell,Fill,Unconf
+Grant Abernathy,12/22/2026,1:00 PM,30,Op2,Bell,Seat,Unconf
+Priscilla Varga,12/22/2026,3:30 PM,90,Op2,Bell,Cr prep,Unconf
+Keisha Mensah,12/23/2026,9:00 AM,90,Op5,Raman,NP,Unconf
+Joan Fairbanks,12/23/2026,2:00 PM,30,Op5,Bell,Emerg,Unconf
+Grant Abernathy,12/23/2026,8:00 AM,60,Op1,Raman,Fill,Unconf
+Quinn Ashby,12/23/2026,10:30 AM,60,Op1,Raman,Fill,Unconf
+Lucia Marchetti,12/23/2026,1:00 PM,60,Op1,Raman,MOD composite,Unconf
+Brooke Brennan,12/23/2026,2:00 PM,60,Op1,Raman,MOD composite,Unconf
+Nadia Montague,12/23/2026,3:00 PM,60,Op1,Raman,Fill,Unconf
+Leon Crowe,12/23/2026,4:00 PM,60,Op1,Raman,Fill,Unconf
+Courtney Oyelaran,12/23/2026,9:30 AM,60,Op2,Bell,Fill,Unconf
+Bianca Pruitt,12/23/2026,10:30 AM,90,Op2,Bell,Cr prep,Unconf
+Gloria Huang,12/23/2026,1:30 PM,30,Op2,Bell,Seat,Unconf
+Neil Vasquez,12/23/2026,2:30 PM,60,Op2,Bell,MOD composite,Unconf
+Lucia Marchetti,12/23/2026,3:30 PM,60,Op2,Bell,Fill,Unconf
+Elaine Tolliver,12/24/2026,9:00 AM,90,Op5,Raman,NP,Unconf
+Wendy Whitaker,12/24/2026,2:00 PM,30,Op5,Bell,Emerg,Unconf
+Omar Duarte,12/24/2026,8:00 AM,30,Op1,Raman,Seat,Unconf
+Marisol Quintero,12/24/2026,10:30 AM,60,Op1,Raman,Fill,Unconf
+Leon Crowe,12/24/2026,1:00 PM,60,Op1,Raman,MOD composite,Unconf
+Ana Ibarra,12/24/2026,2:00 PM,60,Op1,Raman,Fill,Unconf
+Felipe Gutierrez,12/24/2026,3:00 PM,60,Op1,Raman,MOD composite,Unconf
+Yvonne Torres,12/24/2026,4:00 PM,60,Op1,Raman,MOD composite,Unconf
+Trevor Tanaka,12/24/2026,8:00 AM,30,Op2,Bell,Seat,Unconf
+Denise Lockhart,12/24/2026,8:30 AM,90,Op2,Bell,Cr prep,Unconf
+Leon Crowe,12/24/2026,10:00 AM,60,Op2,Bell,Fill,Unconf
+Neil Vasquez,12/24/2026,11:00 AM,60,Op2,Bell,Fill,Unconf
+Pablo Navarro,12/24/2026,1:00 PM,60,Op2,Bell,Fill,Unconf
+Paige Nakamura,12/24/2026,2:30 PM,60,Op2,Bell,Fill,Unconf
+Wendy Whitaker,12/24/2026,3:30 PM,30,Op2,Bell,Seat,Unconf
+Denise Lockhart,12/25/2026,9:00 AM,90,Op5,Raman,NP,Unconf
+Wendy Whitaker,12/25/2026,10:30 AM,60,Op1,Raman,MOD composite,Unconf
+Joan Fairbanks,12/25/2026,1:30 PM,60,Op1,Raman,MOD composite,Unconf
+Esther Delgado,12/25/2026,3:30 PM,30,Op1,Raman,Seat,Unconf
+Courtney Oyelaran,12/25/2026,4:00 PM,30,Op1,Raman,Seat,Unconf
+Grant Abernathy,12/25/2026,8:00 AM,60,Op2,Bell,Fill,Unconf
+Paige Nakamura,12/25/2026,9:00 AM,60,Op2,Bell,MOD composite,Unconf
+Wendy Whitaker,12/25/2026,10:00 AM,60,Op2,Bell,MOD composite,Unconf
+Felipe Gutierrez,12/25/2026,1:00 PM,60,Op2,Bell,Fill,Unconf
+Nadia Montague,12/25/2026,2:00 PM,30,Op2,Bell,Seat,Unconf
+Hailey Adair,12/25/2026,2:30 PM,60,Op2,Bell,Fill,Unconf
+Priscilla Varga,12/25/2026,3:30 PM,60,Op2,Bell,MOD composite,Unconf
+Derek Farouk,12/16/2026,10:15 AM,30,Op2,Bell,toothache,Unconf
+Omar Duarte,03/18/2026,8:00 AM,60,Op3,Greene,Prophy,Broken
+Omar Duarte,09/22/2026,3:00 PM,60,Op4,Ortega,Prophy,Broken
+Courtney Oyelaran,03/18/2026,8:00 AM,60,Op3,Greene,Prophy,Broken
+Courtney Oyelaran,09/22/2026,3:00 PM,60,Op4,Ortega,Prophy,Broken
+Grant Abernathy,02/03/2026,9:00 AM,60,Op3,Greene,Prophy,Complete
+Grant Abernathy,08/04/2026,9:00 AM,60,Op3,Greene,Prophy,Complete
+Grant Abernathy,12/17/2026,7:00 AM,60,Op5,Ortega,Prophy,Unconf

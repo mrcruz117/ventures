@@ -1,0 +1,758 @@
+[
+ {
+  "role": "ai",
+  "who": "Studio",
+  "text": "Hi Dr. Raman, I'm Studio. One question at a time, about 30 minutes. At the end you get a plain-English spec to check before anything gets built. First: what is Linden Family Dental, in two sentences?"
+ },
+ {
+  "role": "client",
+  "who": "Dr. Raman · owner",
+  "text": "General family dentistry, one office in Orlando, five chairs. I bought it in 2019; it's me, Dr. Bell as my associate, two hygienists, Carmen running the office and Jordan at the front desk.",
+  "captured": [
+   {
+    "kind": "thing",
+    "label": "One office, 5 ops",
+    "detail": "Orlando, owned since 2019"
+   },
+   {
+    "kind": "role",
+    "label": "Team",
+    "detail": "2 dentists, 2 hygienists, office manager, front desk"
+   }
+  ]
+ },
+ {
+  "role": "ai",
+  "who": "Studio",
+  "text": "Six people, five ops. Where does it hurt most today?"
+ },
+ {
+  "role": "client",
+  "who": "Dr. Raman · owner",
+  "text": "Everything lives in a 2011 desktop practice program that only exports CSV. Lab cases are in a paper binder and on a whiteboard, preauths in Excel, recall calls on sticky notes. Plus a different insurance portal for every carrier.",
+  "captured": [
+   {
+    "kind": "pain",
+    "label": "Six places, one office",
+    "detail": "Old software, binder, whiteboard, Excel, sticky notes, portals"
+   },
+   {
+    "kind": "integration",
+    "label": "Old practice software",
+    "detail": "2011 desktop install, CSV export only"
+   }
+  ]
+ },
+ {
+  "role": "ai",
+  "who": "Studio",
+  "text": "If one thing got fixed first, what would it be?"
+ },
+ {
+  "role": "client",
+  "who": "Dr. Raman · owner",
+  "text": "Money we already sold and never delivered. A patient says yes to a crown, then never gets scheduled. I'd guess $80k+ sitting in accepted, unscheduled treatment, and I can't even see the number.",
+  "captured": [
+   {
+    "kind": "pain",
+    "label": "Unscheduled treatment",
+    "detail": "Owner guesses $80k+, invisible today"
+   },
+   {
+    "kind": "dashboard",
+    "label": "Unscheduled $",
+    "detail": "Accepted, not booked, front and center"
+   }
+  ]
+ },
+ {
+  "role": "ai",
+  "who": "Studio",
+  "text": "That goes at the top of your screen. Let's start with the schedule. Five ops: which does what?"
+ },
+ {
+  "role": "client",
+  "who": "Dr. Raman · owner",
+  "text": "Op 1 and 2 are restorative, for Marcus and me. 3, 4 and 5 are hygiene. Five has really only been Tuesdays and Thursdays.",
+  "captured": [
+   {
+    "kind": "thing",
+    "label": "Ops",
+    "detail": "1–2 restorative, 3–5 hygiene"
+   }
+  ]
+ },
+ {
+  "role": "ai",
+  "who": "Studio",
+  "text": "Should the system treat Op 5 as open every day, or only Tuesday and Thursday?"
+ },
+ {
+  "role": "client",
+  "who": "Dr. Raman · owner",
+  "text": "Every day. If nobody books it, nobody books it. Carmen can tell you if we'll staff it.",
+  "captured": [
+   {
+    "kind": "rule",
+    "label": "Op 5 always open",
+    "detail": "Staffing to confirm"
+   }
+  ]
+ },
+ {
+  "role": "ai",
+  "who": "Studio",
+  "text": "If Op 1 and 2 are full, can a crown prep go in a hygiene op?"
+ },
+ {
+  "role": "client",
+  "who": "Dr. Raman · owner",
+  "text": "No. Fillings, crown preps and seats in 1 and 2. Cleanings and perio maintenance in 3 to 5. New patient exams and emergencies wherever there's room.",
+  "captured": [
+   {
+    "kind": "rule",
+    "label": "Ops by type",
+    "detail": "Restorative 1–2, hygiene 3–5, NP and emergency anywhere"
+   }
+  ]
+ },
+ {
+  "role": "ai",
+  "who": "Studio",
+  "text": "I heard there was a double booking in October."
+ },
+ {
+  "role": "client",
+  "who": "Dr. Raman · owner",
+  "text": "Op 2. A crown seat and an emergency in the same slot, two people typing into the old software at once. The seat patient waited 50 minutes, walked out, and gave us one star. It's still the first review people see.",
+  "captured": [
+   {
+    "kind": "pain",
+    "label": "Op 2 double-booked",
+    "detail": "Oct 2026, 50-min wait, 1-star review"
+   },
+   {
+    "kind": "rule",
+    "label": "One appointment per op",
+    "detail": "No overlaps"
+   }
+  ]
+ },
+ {
+  "role": "ai",
+  "who": "Studio",
+  "text": "So one appointment per op at a time. Same for people: can Dr. Bell be booked in Op 1 and Op 2 at once?"
+ },
+ {
+  "role": "client",
+  "who": "Dr. Raman · owner",
+  "text": "He pops into hygiene for exams, but no, he can't be booked in two procedures at the same time. Neither can I.",
+  "captured": [
+   {
+    "kind": "rule",
+    "label": "Provider not double-booked",
+    "detail": "No overlapping appointments per provider"
+   }
+  ]
+ },
+ {
+  "role": "ai",
+  "who": "Studio",
+  "text": "Standard lengths?"
+ },
+ {
+  "role": "client",
+  "who": "Dr. Raman · owner",
+  "text": "Cleaning 60, perio maintenance 60, new patient 90, filling 60, crown prep 90, crown seat 30, emergency 30.",
+  "captured": [
+   {
+    "kind": "rule",
+    "label": "Standard lengths",
+    "detail": "Cleaning 60, perio 60, NP 90, filling 60, prep 90, seat 30, emergency 30"
+   }
+  ]
+ },
+ {
+  "role": "ai",
+  "who": "Studio",
+  "text": "Check: a crown prep at 8:00 ends at 9:30, so a seat at 9:30 in Op 1 fits back to back. Back to back is fine, overlapping isn't?"
+ },
+ {
+  "role": "client",
+  "who": "Dr. Raman · owner",
+  "text": "Exactly."
+ },
+ {
+  "role": "ai",
+  "who": "Studio",
+  "text": "Recall. How often do patients come back for cleanings?"
+ },
+ {
+  "role": "client",
+  "who": "Dr. Raman · owner",
+  "text": "Every 6 months, everyone.",
+  "captured": [
+   {
+    "kind": "rule",
+    "label": "Recall 6 months",
+    "detail": "Corrected next turn"
+   }
+  ]
+ },
+ {
+  "role": "client",
+  "who": "Tasha · hygienist",
+  "text": "Sorry, Tasha here, hygiene. Not everyone. Perio patients are every 3 months for perio maintenance. That's about 40 patients, and they're exactly the ones who slip.",
+  "captured": [
+   {
+    "kind": "fix",
+    "label": "Perio recall 3 months",
+    "detail": "About 40 patients"
+   },
+   {
+    "kind": "role",
+    "label": "Hygienists",
+    "detail": "Tasha (14 yrs) and Luis"
+   }
+  ]
+ },
+ {
+  "role": "client",
+  "who": "Dr. Raman · owner",
+  "text": "She's right, 3 months for perio. I was thinking of regular cleanings."
+ },
+ {
+  "role": "ai",
+  "who": "Studio",
+  "text": "So recall due = last hygiene visit + 6 months, or + 3 for perio patients. Who works the list today?"
+ },
+ {
+  "role": "client",
+  "who": "Carmen · office manager",
+  "text": "Carmen, office manager. Jordan at the front desk, off sticky notes. Anyone due in the next 30 days, or overdue, with nothing booked.",
+  "captured": [
+   {
+    "kind": "workflow",
+    "label": "Recall calls",
+    "detail": "Front desk, sticky notes today"
+   },
+   {
+    "kind": "rule",
+    "label": "Recall list",
+    "detail": "Due within 30 days or overdue, nothing booked"
+   }
+  ]
+ },
+ {
+  "role": "ai",
+  "who": "Studio",
+  "text": "How many times do you call before giving up?"
+ },
+ {
+  "role": "client",
+  "who": "Carmen · office manager",
+  "text": "Three tries, then we mail a letter. Today nobody knows if it's the first call or the fourth, because the sticky note falls off.",
+  "captured": [
+   {
+    "kind": "rule",
+    "label": "3 calls, then a letter",
+    "detail": "Every attempt logged"
+   },
+   {
+    "kind": "pain",
+    "label": "Lost call history",
+    "detail": "Sticky notes"
+   },
+   {
+    "kind": "document",
+    "label": "Recall letter",
+    "detail": "After 3 attempts"
+   }
+  ]
+ },
+ {
+  "role": "ai",
+  "who": "Studio",
+  "text": "How many cleanings a year does insurance pay for?"
+ },
+ {
+  "role": "client",
+  "who": "Tasha · hygienist",
+  "text": "Most plans, two a calendar year. Book a third and the patient gets a bill they didn't expect.",
+  "captured": [
+   {
+    "kind": "rule",
+    "label": "2 cleanings a year",
+    "detail": "Calendar year, most plans"
+   }
+  ]
+ },
+ {
+  "role": "client",
+  "who": "Carmen · office manager",
+  "text": "Don't block it, though. Some people want a third and will pay. Just warn us.",
+  "captured": [
+   {
+    "kind": "rule",
+    "label": "Third cleaning warns",
+    "detail": "Not a block; patient pays the fee"
+   }
+  ]
+ },
+ {
+  "role": "ai",
+  "who": "Studio",
+  "text": "A warning, not a block: the third cleaning in a calendar year says the patient pays the cleaning fee. Carmen, walk me through a crown, from yes to seat."
+ },
+ {
+  "role": "client",
+  "who": "Carmen · office manager",
+  "text": "Doctor presents the plan, I print an estimate, patient signs it. For a crown I send the preauth. When it's approved we collect half their portion and book the prep. Impression goes to the lab, then the seat.",
+  "captured": [
+   {
+    "kind": "workflow",
+    "label": "Plan to seat",
+    "detail": "Estimate, sign, preauth, 50% down, prep, lab, seat"
+   },
+   {
+    "kind": "document",
+    "label": "Treatment estimate",
+    "detail": "Printed, patient signs"
+   }
+  ]
+ },
+ {
+  "role": "ai",
+  "who": "Studio",
+  "text": "Which carriers?"
+ },
+ {
+  "role": "client",
+  "who": "Carmen · office manager",
+  "text": "Sunbelt Dental PPO, Keystone Dental Basic, Atlas Dental Premier, Harborline Dental HMO, and self-pay.",
+  "captured": [
+   {
+    "kind": "thing",
+    "label": "Carriers",
+    "detail": "Sunbelt, Keystone, Atlas, Harborline + self-pay"
+   }
+  ]
+ },
+ {
+  "role": "ai",
+  "who": "Studio",
+  "text": "When does a plan need a preauth?"
+ },
+ {
+  "role": "client",
+  "who": "Carmen · office manager",
+  "text": "Anything major: crowns, bridges, implants. Or a plan over $1,000.",
+  "captured": [
+   {
+    "kind": "rule",
+    "label": "Preauth: major or over $1,000",
+    "detail": "Before scheduling"
+   }
+  ]
+ },
+ {
+  "role": "client",
+  "who": "Dr. Bell · dentist",
+  "text": "Marcus here, sorry I'm late. For the record, Keystone never asks for preauth on crowns. We lose two weeks on those for nothing.",
+  "captured": [
+   {
+    "kind": "rule",
+    "label": "Keystone: no crown preauth",
+    "detail": "Contradicted next turn"
+   }
+  ]
+ },
+ {
+  "role": "client",
+  "who": "Carmen · office manager",
+  "text": "They don't require it. They also denied a $1,240 crown in August, after it was seated. Since then we preauth all crowns, every carrier.",
+  "captured": [
+   {
+    "kind": "fix",
+    "label": "Preauth every crown",
+    "detail": "Keystone included, since Aug 2026"
+   },
+   {
+    "kind": "pain",
+    "label": "$1,240 denial",
+    "detail": "Aug 2026, crown already seated"
+   }
+  ]
+ },
+ {
+  "role": "ai",
+  "who": "Studio",
+  "text": "Two different things: what Keystone requires, and what Linden does. The rule is Linden's: every crown gets a preauth. Dr. Bell, OK?"
+ },
+ {
+  "role": "client",
+  "who": "Dr. Bell · dentist",
+  "text": "Fine. As long as a patient who doesn't want to wait can go ahead."
+ },
+ {
+  "role": "ai",
+  "who": "Studio",
+  "text": "Then they sign that they're going ahead without it, and the whole estimate is their risk if insurance says no?"
+ },
+ {
+  "role": "client",
+  "who": "Carmen · office manager",
+  "text": "Yes. We have a paper form for that now.",
+  "captured": [
+   {
+    "kind": "rule",
+    "label": "Skip preauth by signature",
+    "detail": "Patient accepts self-pay risk"
+   }
+  ]
+ },
+ {
+  "role": "ai",
+  "who": "Studio",
+  "text": "How long do preauths take?"
+ },
+ {
+  "role": "client",
+  "who": "Carmen · office manager",
+  "text": "A week or two. If I hear nothing in 14 days I call the carrier, when I remember. An approval is good for 180 days.",
+  "captured": [
+   {
+    "kind": "rule",
+    "label": "Chase at 14 days",
+    "detail": "Task for Carmen"
+   },
+   {
+    "kind": "rule",
+    "label": "Approval good 180 days",
+    "detail": "Then it lapses"
+   },
+   {
+    "kind": "pain",
+    "label": "Preauths in Excel",
+    "detail": "Follow-up depends on memory"
+   }
+  ]
+ },
+ {
+  "role": "ai",
+  "who": "Studio",
+  "text": "Let's do a real estimate. A patient on Sunbelt Dental PPO: preventive 100, basic 80, major 50, $1,500 annual max, $1,100 already used this year. Crown and buildup."
+ },
+ {
+  "role": "client",
+  "who": "Carmen · office manager",
+  "text": "Crown D2740 is $1,250, buildup D2950 is $285.",
+  "captured": [
+   {
+    "kind": "thing",
+    "label": "Fee schedule",
+    "detail": "D2740 $1,250, D2950 $285"
+   }
+  ]
+ },
+ {
+  "role": "ai",
+  "who": "Studio",
+  "text": "Fee $1,250 + $285 = $1,535. Major at 50% is $767.50, but only $400 of the max is left, so insurance pays $400 and she pays $1,135. Half down before the prep is $567.50. Right?"
+ },
+ {
+  "role": "client",
+  "who": "Carmen · office manager",
+  "text": "Exactly. And the front desk always forgets the max. They'd have told her insurance pays $767.50.",
+  "captured": [
+   {
+    "kind": "rule",
+    "label": "Estimate by category",
+    "detail": "Capped at remaining annual max"
+   },
+   {
+    "kind": "fix",
+    "label": "Remaining max caps it",
+    "detail": "$400, not $767.50"
+   },
+   {
+    "kind": "rule",
+    "label": "50% down on major",
+    "detail": "$567.50 before prep here"
+   }
+  ]
+ },
+ {
+  "role": "ai",
+  "who": "Studio",
+  "text": "Does the max reset on January 1 for everyone?"
+ },
+ {
+  "role": "client",
+  "who": "Carmen · office manager",
+  "text": "Most. I think Atlas runs one employer group on a plan year. I'd have to check.",
+  "captured": [
+   {
+    "kind": "rule",
+    "label": "Max resets Jan 1",
+    "detail": "Calendar-year plans; Atlas to confirm"
+   }
+  ]
+ },
+ {
+  "role": "ai",
+  "who": "Studio",
+  "text": "Marked to confirm. Lab cases: where do they live?"
+ },
+ {
+  "role": "client",
+  "who": "Dr. Bell · dentist",
+  "text": "The binder and the whiteboard by the lab. Bayshore Dental Lab is 10 days, Precision Ceramics is 14.",
+  "captured": [
+   {
+    "kind": "thing",
+    "label": "Lab cases",
+    "detail": "Binder + whiteboard"
+   },
+   {
+    "kind": "thing",
+    "label": "Labs",
+    "detail": "Bayshore 10 days, Precision 14"
+   }
+  ]
+ },
+ {
+  "role": "ai",
+  "who": "Studio",
+  "text": "What goes wrong?"
+ },
+ {
+  "role": "client",
+  "who": "Dr. Bell · dentist",
+  "text": "Someone books the seat a week out, the crown's still at Precision, and the patient took off work for nothing. Twice this fall.",
+  "captured": [
+   {
+    "kind": "pain",
+    "label": "Seat without a crown",
+    "detail": "Twice this fall"
+   }
+  ]
+ },
+ {
+  "role": "ai",
+  "who": "Studio",
+  "text": "So: no seat sooner than the lab's turnaround after the case is sent, and no check-in until the case is marked received. Warn when it's tight?"
+ },
+ {
+  "role": "client",
+  "who": "Dr. Bell · dentist",
+  "text": "Yes. If it's due back less than 2 days before the seat, flag it so Carmen calls the lab.",
+  "captured": [
+   {
+    "kind": "rule",
+    "label": "Seat after turnaround",
+    "detail": "Bayshore 10, Precision 14"
+   },
+   {
+    "kind": "rule",
+    "label": "No check-in without case",
+    "detail": "Marked received first"
+   },
+   {
+    "kind": "rule",
+    "label": "Warn under 2 days",
+    "detail": "Due back vs seat date"
+   }
+  ]
+ },
+ {
+  "role": "ai",
+  "who": "Studio",
+  "text": "Check: sent to Precision Monday Dec 14, due back Dec 28. The earliest seat is Dec 28, and it gets the warning. Dec 30 doesn't."
+ },
+ {
+  "role": "client",
+  "who": "Dr. Bell · dentist",
+  "text": "Right. Book the 30th and nobody sweats."
+ },
+ {
+  "role": "ai",
+  "who": "Studio",
+  "text": "Medical alerts. What must clinical staff see?"
+ },
+ {
+  "role": "client",
+  "who": "Tasha · hygienist",
+  "text": "Premed, allergies, blood thinners, on every appointment. Premed patients, mostly joint replacements, take antibiotics before. I confirm they took it before they sit down.",
+  "captured": [
+   {
+    "kind": "rule",
+    "label": "Alerts on every appointment",
+    "detail": "Premed, allergies, blood thinners"
+   },
+   {
+    "kind": "rule",
+    "label": "Confirm premed",
+    "detail": "Before seating"
+   }
+  ]
+ },
+ {
+  "role": "ai",
+  "who": "Studio",
+  "text": "Who should see what? Carmen, the front desk first."
+ },
+ {
+  "role": "client",
+  "who": "Carmen · office manager",
+  "text": "Jordan sees the schedule, contacts, insurance and balances. Not clinical notes.",
+  "captured": [
+   {
+    "kind": "role",
+    "label": "Front desk",
+    "detail": "Schedule, contacts, insurance, balances; no clinical notes"
+   }
+  ]
+ },
+ {
+  "role": "client",
+  "who": "Tasha · hygienist",
+  "text": "Hygienists need clinical and the schedule. We don't need balances or fees.",
+  "captured": [
+   {
+    "kind": "role",
+    "label": "Hygienist",
+    "detail": "Clinical + schedule; no balances, fees, production"
+   }
+  ]
+ },
+ {
+  "role": "client",
+  "who": "Dr. Raman · owner",
+  "text": "And production by provider is mine only. Not Marcus, not Carmen.",
+  "captured": [
+   {
+    "kind": "role",
+    "label": "Owner",
+    "detail": "Only one who sees production by provider"
+   }
+  ]
+ },
+ {
+  "role": "ai",
+  "who": "Studio",
+  "text": "Check: Carmen builds estimates, so she sees fees and balances, but not production by provider. Intended?"
+ },
+ {
+  "role": "client",
+  "who": "Dr. Raman · owner",
+  "text": "Intended. Carmen sees what she needs to collect. Production is between me and my accountant.",
+  "captured": [
+   {
+    "kind": "role",
+    "label": "Office manager",
+    "detail": "Fees, insurance, balances; no production"
+   }
+  ]
+ },
+ {
+  "role": "ai",
+  "who": "Studio",
+  "text": "No-shows and confirmations?"
+ },
+ {
+  "role": "client",
+  "who": "Carmen · office manager",
+  "text": "Two no-shows in a year and Jordan should know before she books them: last slot of the day, confirm by phone. And every morning she calls everyone for tomorrow who hasn't confirmed.",
+  "captured": [
+   {
+    "kind": "rule",
+    "label": "2 no-shows in 12 months",
+    "detail": "Flag, warning when booking"
+   },
+   {
+    "kind": "rule",
+    "label": "Unconfirmed list",
+    "detail": "Tomorrow's, every morning"
+   }
+  ]
+ },
+ {
+  "role": "ai",
+  "who": "Studio",
+  "text": "Text confirmations?"
+ },
+ {
+  "role": "client",
+  "who": "Carmen · office manager",
+  "text": "Two days before, yes. But we haven't picked a texting company.",
+  "captured": [
+   {
+    "kind": "integration",
+    "label": "Texting vendor",
+    "detail": "Not chosen; open question"
+   }
+  ]
+ },
+ {
+  "role": "ai",
+  "who": "Studio",
+  "text": "I'll park texting as a question; the morning list gets built now. Online booking?"
+ },
+ {
+  "role": "client",
+  "who": "Dr. Raman · owner",
+  "text": "Later. Not now."
+ },
+ {
+  "role": "ai",
+  "who": "Studio",
+  "text": "Monday morning, one screen. Dr. Raman, what's on it?"
+ },
+ {
+  "role": "client",
+  "who": "Dr. Raman · owner",
+  "text": "Accepted but unscheduled treatment in dollars, at the top. Production by provider. Preauths waiting. Overdue recall.",
+  "captured": [
+   {
+    "kind": "dashboard",
+    "label": "Owner Monday screen",
+    "detail": "Unscheduled $, production, preauths, recall"
+   }
+  ]
+ },
+ {
+  "role": "client",
+  "who": "Carmen · office manager",
+  "text": "Mine: preauths past 14 days, lab cases due this week, and who still owes the 50% before a prep.",
+  "captured": [
+   {
+    "kind": "dashboard",
+    "label": "Office manager",
+    "detail": "Preauths 14+ days, labs due, deposits owed"
+   }
+  ]
+ },
+ {
+  "role": "ai",
+  "who": "Studio",
+  "text": "Recap: one appointment per op and per provider. Recall 6 months, 3 for perio. Three calls, then a letter. Preauth every crown and anything over $1,000, unless the patient signs. 50% down before prep. No seat without the case. Anything wrong?"
+ },
+ {
+  "role": "client",
+  "who": "Dr. Raman · owner",
+  "text": "Close. Preauth is for insured patients. Self-pay don't need one for anything.",
+  "captured": [
+   {
+    "kind": "fix",
+    "label": "Preauth only if insured",
+    "detail": "Self-pay never"
+   }
+  ]
+ },
+ {
+  "role": "ai",
+  "who": "Studio",
+  "text": "Updated. You'll get the spec to review: 18 rules and 4 open questions, starting with Atlas's plan year. Nothing gets built until you sign off."
+ }
+]

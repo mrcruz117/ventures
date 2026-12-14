@@ -1,0 +1,14 @@
+CP2000   Tax Year: 2023   Notice date: March 3, 2026   SSN: ***-**-0912
+Proposed amount you owe   $6,402.00
+Proposed tax increase   $5,880.00
+Interest   $522.00
+Respond by: April 2, 2026
+
+Changes to your income
+W-2  ACME LOGISTICS INC  Wages, tips, other compensation  $12,300.00  Federal income tax withheld  $1,107.00
+1099-R  CITYWIDE RETIREMENT PLAN  Gross distribution $8,000.00  Distribution code 1 (early distribution)
+1099-DIV  ORCHARD FUNDS  Total ordinary dividends $1,250.00
+   Qualified dividends $1,100.00
+SSA-1099  SOCIAL SECURITY ADMINISTRATION  Net benefits $14,400.00
+Tax computation
+Taxable income  $41,000.00

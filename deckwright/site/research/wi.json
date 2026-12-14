@@ -1,0 +1,945 @@
+[
+ {
+  "slug": "fox-crossing-wi",
+  "name": "Fox Crossing",
+  "state": "WI",
+  "stateName": "Wisconsin",
+  "region": "Fox Valley",
+  "code": "Wisconsin Uniform Dwelling Code",
+  "permit": {
+   "need": "yes",
+   "text": "Yes. The brochure says you need a permit to build a deck.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 48,
+   "src": "h",
+   "text": "Footings at least 48 in. below adjacent grade."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the brochure."
+  },
+  "guard": {
+   "in": 36,
+   "src": "h"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Fox Crossing asks for a site plan showing the deck, its size and its distance from lot lines and other buildings. Sheet A0 shows that; the brochure asks for it on 8.5x11 paper, so you may need to print it smaller.",
+  "asks": [
+   [
+    "Permit application",
+    "you",
+    "Village form"
+   ],
+   [
+    "Site plan: deck size, distance to lot lines and buildings",
+    "set",
+    "A0"
+   ]
+  ],
+  "notes": [
+   "Inspections: footing holes before the pour, then final.",
+   "The brochure is marked Rev. 10/16 and cites older UDC section numbers."
+  ],
+  "apply": {
+   "t": "Fox Crossing decks brochure",
+   "url": "https://foxcrossingwi.gov/wp-content/uploads/2024/05/Decks-Brochure.pdf"
+  },
+  "sources": {
+   "h": [
+    "Village of Fox Crossing Decks brochure (Rev. 10/16)",
+    "https://foxcrossingwi.gov/wp-content/uploads/2024/05/Decks-Brochure.pdf"
+   ]
+  }
+ },
+ {
+  "slug": "ashwaubenon-wi",
+  "name": "Ashwaubenon",
+  "state": "WI",
+  "stateName": "Wisconsin",
+  "region": "Green Bay area",
+  "code": "SPS 320-325 Appendix B",
+  "permit": {
+   "need": "yes",
+   "text": "Yes. The village issues a deck permit; the packet lists no exemptions.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 48,
+   "src": "h",
+   "text": "Footings at least 4 ft deep to be frost protected."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the packet."
+  },
+  "guard": {
+   "in": 36,
+   "src": "irc"
+  },
+  "fit": "with",
+  "fitText": "Mostly. The village wants professional-quality plans with footings, joists, beams, posts, guard and lateral support, which the set covers. Plans are reviewed to Wisconsin's Appendix B deck standard, not the IRC tables the set uses, and plans that don't meet Appendix B need a structural analysis, which we don't provide.",
+  "asks": [
+   [
+    "Site plan with lot lines and other structures",
+    "set",
+    "A0"
+   ],
+   [
+    "Footing size, thickness, location",
+    "set",
+    "S2"
+   ],
+   [
+    "Joist size, span and spacing; beam size and location",
+    "set",
+    "S1"
+   ],
+   [
+    "Height above grade, guard height and rail spacing",
+    "set",
+    "A2, D1"
+   ],
+   [
+    "Post size and decking material",
+    "set",
+    "S1, M1"
+   ],
+   [
+    "Lateral support information",
+    "set",
+    "D1"
+   ],
+   [
+    "Typical Deck Framing Worksheet",
+    "you",
+    "Village form"
+   ],
+   [
+    "Building permit application",
+    "you",
+    "Village form"
+   ],
+   [
+    "Waiver if not using a Wisconsin licensed contractor",
+    "you",
+    "Village form"
+   ]
+  ],
+  "notes": [
+   "Inspections: footing, rough framing, final. Fee $100."
+  ],
+  "apply": {
+   "t": "Ashwaubenon deck permit packet",
+   "url": "https://www.ashwaubenon.gov/media/adfbe3ug/deck-permit-packet.pdf"
+  },
+  "sources": {
+   "h": [
+    "Village of Ashwaubenon Deck Permit packet",
+    "https://www.ashwaubenon.gov/media/adfbe3ug/deck-permit-packet.pdf"
+   ]
+  }
+ },
+ {
+  "slug": "jackson-wi",
+  "name": "Jackson",
+  "state": "WI",
+  "stateName": "Wisconsin",
+  "region": "Washington County",
+  "code": "SPS 321-325 Appendix B",
+  "permit": {
+   "need": "yes",
+   "text": "Yes. The guide lists what is needed for a deck building permit; no exemptions are given.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 48,
+   "src": "h",
+   "text": "Attached decks: pads and piers at least 48 in. below grade."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the guide."
+  },
+  "guard": {
+   "in": 36,
+   "src": "h"
+  },
+  "fit": "with",
+  "fitText": "Mostly. Jackson wants fully scaled plans up to 11x17 with elevations, footings, ledger, posts, beams, joists, bracing, connectors and guards. The set covers these at 11x17. Decks outside Appendix B or DCA 6 need a structural analysis, which we don't provide.",
+  "asks": [
+   [
+    "General project permit application",
+    "you",
+    "Village form"
+   ],
+   [
+    "Scaled plans, max 11x17: dimensions, elevations, footings",
+    "set",
+    "A1, A2, S2"
+   ],
+   [
+    "Framing: ledger, posts, beams, joists, bracing, connectors",
+    "set",
+    "S1, D1, D2"
+   ],
+   [
+    "Guardrail details",
+    "set",
+    "D1"
+   ],
+   [
+    "Completed worksheets in the packet",
+    "you",
+    "Village form"
+   ],
+   [
+    "Plat of survey or plot plan with setbacks, easements, erosion control",
+    "you",
+    "From county records or a surveyor"
+   ]
+  ],
+  "notes": [
+   "Guards required above 24 in. Processing is usually 5 working days. Fee $100."
+  ],
+  "apply": {
+   "t": "Jackson deck permit guide",
+   "url": "https://villageofjacksonwi.gov/DocumentCenter/View/594/Deck-Permit-and-Application-Guide-PDF"
+  },
+  "sources": {
+   "h": [
+    "Village of Jackson Deck Permit Submittal Requirements (Rev. 03/23)",
+    "https://villageofjacksonwi.gov/DocumentCenter/View/594/Deck-Permit-and-Application-Guide-PDF"
+   ]
+  }
+ },
+ {
+  "slug": "lake-geneva-wi",
+  "name": "Lake Geneva",
+  "state": "WI",
+  "stateName": "Wisconsin",
+  "region": "Walworth County",
+  "code": "Uniform Dwelling Code (DSPS 320-325)",
+  "permit": {
+   "need": "yes",
+   "text": "Yes. The packet requires a building permit and a zoning permit for a deck.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 48,
+   "src": "h",
+   "text": "Attached decks and decks used as an exit: pads and piers at least 48 in. below grade."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the packet."
+  },
+  "guard": {
+   "in": 36,
+   "src": "h"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Lake Geneva asks for scaled plans and a scaled site plan showing setbacks, in hard copy and electronic form. The set is a scaled PDF with a site plan.",
+  "asks": [
+   [
+    "Building permit application",
+    "you",
+    "City form"
+   ],
+   [
+    "Zoning permit application",
+    "you",
+    "City form"
+   ],
+   [
+    "Scaled plans, hard copy and electronic",
+    "set",
+    "A1 to D2"
+   ],
+   [
+    "Survey or site plan to scale with setbacks",
+    "set",
+    "A0"
+   ]
+  ],
+  "notes": [
+   "Decks are designed for a 40 psf load, per the packet. Fee: $100 under 100 sq ft, $190 at 100 sq ft or more."
+  ],
+  "apply": {
+   "t": "Lake Geneva deck permit packet",
+   "url": "https://www.cityoflakegeneva.gov/DocumentCenter/View/168/1-and-2-Family-Deck-Permit-Packet-PDF"
+  },
+  "sources": {
+   "h": [
+    "City of Lake Geneva 1 and 2 Family Deck Permit Packet (05/21/2025)",
+    "https://www.cityoflakegeneva.gov/DocumentCenter/View/168/1-and-2-Family-Deck-Permit-Packet-PDF"
+   ]
+  }
+ },
+ {
+  "slug": "union-grove-wi",
+  "name": "Union Grove",
+  "state": "WI",
+  "stateName": "Wisconsin",
+  "region": "Racine County",
+  "code": "Not stated in the brochure",
+  "permit": {
+   "need": "yes",
+   "text": "Yes. A deck needs a zoning permit and a building permit.",
+   "src": "h"
+  },
+  "frost": {
+   "in": null,
+   "src": null,
+   "text": "Frost-protected footings are required for attached decks and decks used as exits. Depth not stated."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the brochure."
+  },
+  "guard": {
+   "in": 36,
+   "src": "irc"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Union Grove asks for scaled drawings showing post locations and sizes, beam and joist sizes and spans, guardrail height and attachment, ledger attachment and stairs. The set draws each.",
+  "asks": [
+   [
+    "Post locations and sizes, each level",
+    "set",
+    "S1, S2"
+   ],
+   [
+    "Beam size and span; joist size and span",
+    "set",
+    "S1"
+   ],
+   [
+    "Guardrail height and attachment",
+    "set",
+    "D1"
+   ],
+   [
+    "Ledger attachment details",
+    "set",
+    "D1"
+   ],
+   [
+    "Stair location and height",
+    "set",
+    "A2, D1"
+   ],
+   [
+    "Lot survey with lot lines and easements",
+    "you",
+    "From a surveyor"
+   ]
+  ],
+  "notes": [
+   "Decks may not sit in easements and must be at least 5 ft from side and rear lot lines."
+  ],
+  "apply": {
+   "t": "Union Grove deck brochure",
+   "url": "https://uniongrovewi.gov/media/3s4lio1g/deck-projects-information-brochure-village-of-union-grove.pdf"
+  },
+  "sources": {
+   "h": [
+    "Village of Union Grove Deck Projects Information Brochure",
+    "https://uniongrovewi.gov/media/3s4lio1g/deck-projects-information-brochure-village-of-union-grove.pdf"
+   ]
+  }
+ },
+ {
+  "slug": "cedarburg-wi",
+  "name": "Cedarburg",
+  "state": "WI",
+  "stateName": "Wisconsin",
+  "region": "Ozaukee County",
+  "code": "SPS 320 to 325 Appendix B",
+  "permit": {
+   "need": "yes",
+   "text": "Yes. Decks are on the city's list of building permits; no exemptions are given.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 48,
+   "src": "wi",
+   "text": "Wisconsin's Appendix B deck standard: at least 48 in. below finished grade, or below the frost line if deeper. The checklist gives no depth."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the checklist."
+  },
+  "guard": {
+   "in": 36,
+   "src": "irc"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Cedarburg asks for 11x17 plans drawn to scale with joist, beam, post and footing sizes, plus a digital copy. The set is 11x17 PDF. You also fill in the state's Figure 35 framing plan.",
+  "asks": [
+   [
+    "11x17 scaled plans: joists, beams, posts, footings, plus digital copy",
+    "set",
+    "S1, S2"
+   ],
+   [
+    "Site survey with setbacks, easements and deck dimensions",
+    "you",
+    "From a surveyor"
+   ],
+   [
+    "Completed Typical Deck Framing Plan, Figure 35 of Appendix B",
+    "you",
+    "State form; copy sizes from S1"
+   ],
+   [
+    "Permit application",
+    "you",
+    "City form"
+   ]
+  ],
+  "notes": [],
+  "apply": {
+   "t": "Cedarburg permit checklist",
+   "url": "https://www.cityofcedarburg.wi.gov/DocumentCenter/View/553/Information-Needed-for-Obtaining-Permits"
+  },
+  "sources": {
+   "h": [
+    "City of Cedarburg Information Needed for Obtaining Permits (Rev 5/25)",
+    "https://www.cityofcedarburg.wi.gov/DocumentCenter/View/553/Information-Needed-for-Obtaining-Permits"
+   ],
+   "wi": [
+    "Wisconsin SPS 320-325 Appendix B, Section 2: Footings",
+    "https://docs.legis.wisconsin.gov/code/admin_code/sps/safety_and_buildings_and_environment/320_325/325_b"
+   ]
+  }
+ },
+ {
+  "slug": "somers-wi",
+  "name": "Somers",
+  "state": "WI",
+  "stateName": "Wisconsin",
+  "region": "Kenosha County",
+  "code": "Not stated in the checklist",
+  "permit": {
+   "need": "yes",
+   "text": "Yes. A zoning permit and a building permit are required before building a deck.",
+   "src": "h"
+  },
+  "frost": {
+   "in": null,
+   "src": null,
+   "text": "Not stated in the checklist."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the checklist."
+  },
+  "guard": {
+   "in": 36,
+   "src": "irc"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Somers asks for a site plan, a floor plan with post locations, a labeled side section and two elevations, all to scale. The set has each.",
+  "asks": [
+   [
+    "Site plan: lot, structures, wells or septic, distances to lot lines",
+    "set",
+    "A0"
+   ],
+   [
+    "Floor plan with post locations and spacing",
+    "set",
+    "S1, S2"
+   ],
+   [
+    "Labeled side section",
+    "set",
+    "S3"
+   ],
+   [
+    "Two elevation views",
+    "set",
+    "A2"
+   ],
+   [
+    "Zoning permit",
+    "you",
+    "Village form"
+   ]
+  ],
+  "notes": [
+   "Inspections: footing, framing, final."
+  ],
+  "apply": {
+   "t": "Somers deck checklist",
+   "url": "https://www.somerswi.gov/wp-content/uploads/2023/03/2023-BLD-Deck-Checklist.pdf"
+  },
+  "sources": {
+   "h": [
+    "Village of Somers Deck Permits checklist (2023)",
+    "https://www.somerswi.gov/wp-content/uploads/2023/03/2023-BLD-Deck-Checklist.pdf"
+   ]
+  }
+ },
+ {
+  "slug": "river-falls-wi",
+  "name": "River Falls",
+  "state": "WI",
+  "stateName": "Wisconsin",
+  "region": "St. Croix Valley",
+  "code": "SPS 321.225, or Appendix B and C",
+  "permit": {
+   "need": "yes",
+   "text": "Yes. The info sheet lists the steps to get a deck building permit; no exemptions are given.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 48,
+   "src": "wi",
+   "text": "Wisconsin's Appendix B deck standard: at least 48 in. below finished grade, or below the frost line if deeper. The info sheet gives no depth."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the info sheet."
+  },
+  "guard": {
+   "in": 36,
+   "src": "irc"
+  },
+  "fit": "with",
+  "fitText": "Mostly. River Falls wants a site plan and a framing plan on the state's Appendix B Figure 35, or stamped plans. The set has the site plan and every number Figure 35 asks for, so you can copy them onto the form. We don't stamp plans.",
+  "asks": [
+   [
+    "Building permit application",
+    "you",
+    "City form"
+   ],
+   [
+    "Site plan: boundaries, structures, setbacks, easements",
+    "set",
+    "A0"
+   ],
+   [
+    "Footing sizes and locations",
+    "set",
+    "S2"
+   ],
+   [
+    "Joist sizes and spacing; beam sizes and locations",
+    "set",
+    "S1"
+   ],
+   [
+    "Deck height, guard height, rail spacing",
+    "set",
+    "A2, D1"
+   ],
+   [
+    "Ledger size, connection and flashing",
+    "set",
+    "D1"
+   ],
+   [
+    "Appendix B Figure 35 framing plan",
+    "you",
+    "State form; copy from S1"
+   ]
+  ],
+  "notes": [
+   "Permits are issued by appointment only."
+  ],
+  "apply": {
+   "t": "River Falls deck info sheet",
+   "url": "https://rfmu.org/DocumentCenter/View/2154"
+  },
+  "sources": {
+   "h": [
+    "City of River Falls Residential Decks and Stairway Requirements",
+    "https://rfmu.org/DocumentCenter/View/2154"
+   ],
+   "wi": [
+    "Wisconsin SPS 320-325 Appendix B, Section 2: Footings",
+    "https://docs.legis.wisconsin.gov/code/admin_code/sps/safety_and_buildings_and_environment/320_325/325_b"
+   ]
+  }
+ },
+ {
+  "slug": "slinger-wi",
+  "name": "Slinger",
+  "state": "WI",
+  "stateName": "Wisconsin",
+  "region": "Washington County",
+  "code": "Not stated in the handout",
+  "permit": {
+   "need": "yes",
+   "text": "Yes. The handout lists the materials needed to install a deck; no exemptions are given.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 48,
+   "src": "wi",
+   "text": "Wisconsin's Appendix B deck standard: at least 48 in. below finished grade, or below the frost line if deeper. The handout gives no depth."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the handout."
+  },
+  "guard": {
+   "in": 36,
+   "src": "irc"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Slinger wants two sets of construction drawings and says store materials lists don't count. The set draws footings, posts, beams, joists, ledger, bracing, guards and stairs.",
+  "asks": [
+   [
+    "Building application",
+    "you",
+    "Village portal"
+   ],
+   [
+    "Survey or site plan with distance to lot lines and meters",
+    "set",
+    "A0"
+   ],
+   [
+    "Footing size and location; post size",
+    "set",
+    "S2"
+   ],
+   [
+    "Beam and joist sizes, spans, connections",
+    "set",
+    "S1, D1"
+   ],
+   [
+    "Ledger attachment and lateral bracing",
+    "set",
+    "D1"
+   ],
+   [
+    "Guard detail",
+    "set",
+    "D1"
+   ],
+   [
+    "Stair section: rise, run, width, guard",
+    "set",
+    "D1"
+   ],
+   [
+    "Washington County self-certification form, if on septic",
+    "you",
+    "County form"
+   ]
+  ],
+  "notes": [
+   "Guards are required above 24 in. Inspections are run by SAFEbuilt."
+  ],
+  "apply": {
+   "t": "Slinger deck requirements",
+   "url": "https://www.vi.slinger.wi.gov/sites/www.vi.slinger.wi.gov/files/2026%20Deck%20Requirements.pdf"
+  },
+  "sources": {
+   "h": [
+    "Village of Slinger Information Required to Install a Deck (2026)",
+    "https://www.vi.slinger.wi.gov/sites/www.vi.slinger.wi.gov/files/2026%20Deck%20Requirements.pdf"
+   ],
+   "wi": [
+    "Wisconsin SPS 320-325 Appendix B, Section 2: Footings",
+    "https://docs.legis.wisconsin.gov/code/admin_code/sps/safety_and_buildings_and_environment/320_325/325_b"
+   ]
+  }
+ },
+ {
+  "slug": "town-of-grafton-wi",
+  "name": "Town of Grafton",
+  "state": "WI",
+  "stateName": "Wisconsin",
+  "region": "Ozaukee County",
+  "code": "Not stated in the handout",
+  "permit": {
+   "need": "yes",
+   "text": "Yes. A town building permit is required; no exemptions are given.",
+   "src": "h"
+  },
+  "frost": {
+   "in": null,
+   "src": null,
+   "text": "Not stated in the handout."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the handout."
+  },
+  "guard": {
+   "in": 36,
+   "src": "h"
+  },
+  "fit": "ready",
+  "fitText": "Yes. The town asks for two sets of plans with a deck cross section and footing details, at least 8.5x11. Sheets S3 and S2 cover both.",
+  "asks": [
+   [
+    "Two sets of plans: cross section and footing details",
+    "set",
+    "S2, S3"
+   ],
+   [
+    "Two plats of survey with setbacks to well and septic",
+    "you",
+    "From a surveyor"
+   ],
+   [
+    "Shoreland approval from Ozaukee County, if near the river or lake",
+    "you",
+    "County"
+   ],
+   [
+    "Town building permit with project cost",
+    "you",
+    "Town form"
+   ]
+  ],
+  "notes": [
+   "Guards required above 24 in."
+  ],
+  "apply": {
+   "t": "Town of Grafton deck requirements",
+   "url": "https://storage.googleapis.com/juniper-media-library/217/2025/02/Requirements-Deck-.pdf"
+  },
+  "sources": {
+   "h": [
+    "Town of Grafton Requirements for Building a Deck",
+    "https://storage.googleapis.com/juniper-media-library/217/2025/02/Requirements-Deck-.pdf"
+   ]
+  }
+ },
+ {
+  "slug": "hudson-wi",
+  "name": "Hudson",
+  "state": "WI",
+  "stateName": "Wisconsin",
+  "region": "St. Croix Valley",
+  "code": "Not stated in the guide",
+  "permit": {
+   "need": "yes",
+   "text": "Yes. Building permits are required for any deck built in the city.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 48,
+   "src": "h",
+   "text": "Decks serving as an exit: footings at least 48 in. deep. Only DP50 Diamond Piers are approved for Wisconsin frost depth."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the guide."
+  },
+  "guard": {
+   "in": 36,
+   "src": "h"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Hudson asks for a site plan with distances to all property lines and a deck plan with all construction details. The set covers both.",
+  "asks": [
+   [
+    "Site plan with distances to all property lines",
+    "set",
+    "A0"
+   ],
+   [
+    "Deck plan with all construction details",
+    "set",
+    "S1 to D2"
+   ],
+   [
+    "Application form",
+    "you",
+    "City form"
+   ]
+  ],
+  "notes": [
+   "Decks are designed for a 40 psf live load. Hot tub weight must be shown on the plans."
+  ],
+  "apply": {
+   "t": "Hudson residential deck guide",
+   "url": "https://hudsonwi.gov/DocumentCenter/View/148"
+  },
+  "sources": {
+   "h": [
+    "City of Hudson Guide for Constructing Residential Decks (1/14/2026)",
+    "https://hudsonwi.gov/DocumentCenter/View/148"
+   ]
+  }
+ },
+ {
+  "slug": "germantown-wi",
+  "name": "Germantown",
+  "state": "WI",
+  "stateName": "Wisconsin",
+  "region": "Washington County",
+  "code": "SPS 320 to 325 Appendix B (linked as the village Deck Code)",
+  "permit": {
+   "need": "yes",
+   "text": "Yes. The village page explains how to get the permit to build a deck; no exemptions are given.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 48,
+   "src": "c",
+   "text": "The Deck Code the village links: at least 48 in. below finished grade, or below the frost line if deeper."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the village page."
+  },
+  "guard": {
+   "in": 36,
+   "src": "irc"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Germantown wants a plot plan and a construction plan with spacing, member sizes, materials and dimensions, and says a picture of the deck is not enough. The set is fully dimensioned sheets.",
+  "asks": [
+   [
+    "Plot plan with property lines and other structures",
+    "set",
+    "A0"
+   ],
+   [
+    "Construction plan: spacing, sizes, materials, dimensions",
+    "set",
+    "S1, S2, M1"
+   ]
+  ],
+  "notes": [
+   "Inspections: post holes, rough framing, final."
+  ],
+  "apply": {
+   "t": "Germantown deck permit page",
+   "url": "https://germantownwi.gov/140/Decks"
+  },
+  "sources": {
+   "h": [
+    "Village of Germantown Decks page",
+    "https://germantownwi.gov/140/Decks"
+   ],
+   "c": [
+    "Deck Code (SPS 320 to 325 Appendix B), village copy",
+    "https://germantownwi.gov/DocumentCenter/View/178"
+   ]
+  }
+ },
+ {
+  "slug": "oak-creek-wi",
+  "name": "Oak Creek",
+  "state": "WI",
+  "stateName": "Wisconsin",
+  "region": "Milwaukee suburbs",
+  "code": "Wisconsin Uniform Dwelling Code, Appendix B and C",
+  "permit": {
+   "need": "yes",
+   "text": "Yes. The city reviews a deck permit application before work begins.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 48,
+   "src": "wi",
+   "text": "Wisconsin's Appendix B deck standard: at least 48 in. below finished grade, or below the frost line if deeper. The city's FAQ gives no depth."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the FAQ."
+  },
+  "guard": {
+   "in": 36,
+   "src": "irc"
+  },
+  "fit": "with",
+  "fitText": "Mostly. Oak Creek reviews decks to the state's Appendix B or C. A deck that doesn't conform needs structural analysis plans, which we don't provide. The set is drawn to the IRC deck tables, so the reviewer decides.",
+  "asks": [
+   [
+    "Plat of survey to locate lot lines",
+    "you",
+    "From a surveyor"
+   ]
+  ],
+  "notes": [
+   "Review can take up to ten business days. Freestanding decks max 500 sq ft and at least 5 ft from the rear lot line."
+  ],
+  "apply": {
+   "t": "Oak Creek deck permit FAQ",
+   "url": "https://www.oakcreekwi.gov/m/faq?cat=19"
+  },
+  "sources": {
+   "h": [
+    "City of Oak Creek Deck Permit FAQ",
+    "https://www.oakcreekwi.gov/m/faq?cat=19"
+   ],
+   "wi": [
+    "Wisconsin SPS 320-325 Appendix B, Section 2: Footings",
+    "https://docs.legis.wisconsin.gov/code/admin_code/sps/safety_and_buildings_and_environment/320_325/325_b"
+   ]
+  }
+ },
+ {
+  "slug": "franklin-wi",
+  "name": "Franklin",
+  "state": "WI",
+  "stateName": "Wisconsin",
+  "region": "Milwaukee suburbs",
+  "code": "SPS 321.225 / SPS 320-325 Appendix B and C",
+  "permit": {
+   "need": "yes",
+   "text": "Yes. Permits are required for attached and detached decks.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 48,
+   "src": "wi",
+   "text": "Wisconsin's Appendix B deck standard: at least 48 in. below finished grade, or below the frost line if deeper. The city page gives no depth."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the city page."
+  },
+  "guard": {
+   "in": 36,
+   "src": "irc"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Franklin points builders to Wisconsin's Appendix B and C and the DCA 6 deck guide. The page lists no drawing checklist; the set is full dimensioned sheets, but the reviewer decides.",
+  "asks": [],
+  "notes": [
+   "Contractors pulling an attached deck permit need valid Wisconsin certifications."
+  ],
+  "apply": {
+   "t": "Franklin deck permits page",
+   "url": "https://franklinwi.gov/Departments/Inspection-Services/Permits-Issued-by-the-Inspection-Services/Decks.htm"
+  },
+  "sources": {
+   "h": [
+    "City of Franklin Decks page",
+    "https://franklinwi.gov/Departments/Inspection-Services/Permits-Issued-by-the-Inspection-Services/Decks.htm"
+   ],
+   "wi": [
+    "Wisconsin SPS 320-325 Appendix B, Section 2: Footings",
+    "https://docs.legis.wisconsin.gov/code/admin_code/sps/safety_and_buildings_and_environment/320_325/325_b"
+   ]
+  }
+ }
+]

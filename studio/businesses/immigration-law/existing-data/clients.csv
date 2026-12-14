@@ -1,0 +1,45 @@
+Client ID,Client Name,DOB,Country of Birth,Phone,Email,Language,Referred by,Intake date,Intake by,Notes
+C-1001,"Morales Vega, Ana Lucia",03/14/1988,Guatemala,(312) 555-0143,ana.moralesv@example.com,Spanish,Pastor Ruiz (San Lucas church),9/3/2024,Kevin,petitioner for husband (abroad)
+C-1002,"Nguyen, Bao",1979-11-02,Vietnam,(312) 555-0177,bao.nguyen79@example.net,Vietnamese,Henry's old client,1/7/2025,Kevin,Jenny translates
+C-1003,"Al-Rashid, Fatima",7/22/1991,Syria,(773) 555-0112,,Arabic,Refugee Resource Ctr,6/3/2024,Kevin,no email - text only
+C-1004,"Volkov, Dmitri",1986-05-30,Ukraine,(773) 555-0198,d.volkov@example.com,Russian/English,walk-in,10/21/2026,Kevin,entered 2/9/2026
+C-1005,"Santos Oliveira, Priscila",12/01/1993,Brazil,(847) 555-0131,priscila.so@example.com,Portuguese/English,Google,2/4/2025,Kevin,spouse is USC (Mark Oliveira)
+C-1006,"Zhang, Wei",1995-08-19,China,(312) 555-0165,wei.zhang@example.com,English,Northgate Robotics,2/10/2026,Kevin,beneficiary - Northgate pays
+C-1007,"Mendoza Ruiz, Carlos",4/9/1999,Mexico,(708) 555-0104,carlosmr99@example.net,Spanish,existing client,8/2024,Kevin,DACA since 2015
+C-1008,"Adeyemi, Grace",02/27/1984,Nigeria,(312) 555-0150,g.adeyemi@example.com,English,friend of Kwame Mensah,3/11/2025,Kevin,
+C-1009,"Venkataraman, Rahul",1992-01-15,India,(312) 555-0189,rahul.v@example.com,English,Northgate Robotics,2/10/2026,Kevin,beneficiary - Northgate pays
+C-1010,"Castillo, Maria Jose",9/30/1990,Honduras,(773) 555-0127,,Spanish,Refugee Resource Ctr,5/20/2024,Kevin,2 kids derivative on I-589
+C-1011,"Fernandez, Lucia",2001-06-06,Mexico,(708) 555-0119,luciaf01@example.com,Spanish/English,existing client,9/15/2026,Kevin,DACA exp 4/2/2027
+C-1012,"Kowalczyk, Tomasz",11/11/1975,Poland,(847) 555-0146,tkowalczyk@example.net,Polish/English,Google,4/2/2025,Kevin,
+C-1013,"Yusuf, Amina",1987-10-03,Somalia,(612) 555-0108,amina.yusuf@example.com,Somali/English,Abdi Warsame,2/16/2026,Kevin,petitioning for mother
+C-1014,"Herrera Paz, Jose Luis",05/05/1989,El Salvador,(773) 555-0135,jlherrerapaz@example.com,Spanish,Pastor Ruiz,1/13/2025,Kevin,NOT related to Tomas!! wife = Karen Herrera (USC)
+C-1015,"Park, Hyun-woo",1990-12-12,South Korea,(847) 555-0171,hwpark@example.net,Korean/English,Google,7/1/2025,Kevin,
+C-1016,"Gutierrez, Esperanza",3/3/2000,Mexico,(708) 555-0182,esperanza.g@example.com,Spanish/English,existing client,8/2025,Kevin,DACA exp 5/20/2027
+C-1017,"Mensah, Kwame",1971-07-07,Ghana,(312) 555-0193,kmensah@example.com,English,,5/6/2025,Kevin,
+C-1018,"Shevchenko, Olena",8/24/1994,Ukraine,(773) 555-0116,olena.shev@example.com,Ukrainian/English,Dmitri Volkov,4/14/2026,Kevin,
+C-1019,"Ramirez, Diego",1985-02-18,Venezuela,(312) 555-0124,diego.ramirez.v@example.com,Spanish,walk-in,8/10/2026,Kevin,entered 3/28/2026; wife + daughter derivatives
+C-1020,"Ramirez, Sofia",1987-06-21,Venezuela,(312) 555-0124,,Spanish,,8/10/2026,Kevin,SEE DIEGO - derivative only (dup?)
+C-1021,"Diallo, Ibrahim",10/10/1996,Guinea,(773) 555-0158,ibrahim.diallo@example.net,French/English,Refugee Resource Ctr,9/8/2026,Kevin,entered 1/5/2026 - ONE YR BAR 1/5/27
+C-1022,"Chen, Mei Ling",1968-04-25,Taiwan,(847) 555-0102,meiling.chen@example.com,Mandarin/English,Henry's old client,8/1/2023,Henry,F4 brother petition
+C-1023,"Reyes, Juan Carlos",11/19/1992,Mexico,(708) 555-0137,jc.reyes92@example.com,Spanish,Facebook,10/5/2026,Kevin,prior removal order 2014?? - atty to review
+C-1024,Northgate Robotics LLC,,USA,(312) 555-0100,hr-immigration@northgate-robotics.example.com,English,,2/10/2026,Priya,"employer client - contact: Dana Whitfield, HR"
+C-1025,Brightline Health Partners,N/A,USA,(312) 555-0160,talent@brightlinehealth.example.org,English,referral from Northgate,8/18/2026,Priya,"employer - beneficiary Dr. Leticia Ferraz (H-1B ext)"
+C-1026,"Patel, Ravi",1983-09-09,India,(847) 555-0174,ravi.patel83@example.com,English,Google,6/9/2026,Kevin,
+C-1027,"Flores, Yesenia",2/14/2002,Mexico,(708) 555-0185,yeseniaflores@example.net,Spanish/English,existing client,8/26/2026,Kevin,DACA exp 2/1/2027
+C-1028,"Molina, Andres",1991-03-07,Colombia,(773) 555-0140,andres.molina@example.com,Spanish,Google,5/12/2026,Kevin,spouse USC
+C-1029,"Haddad, Nadia",12/9/1980,Lebanon,(312) 555-0129,nadia.haddad@example.com,Arabic/English,Fatima Al-Rashid,11/3/2026,Kevin,2 petitions - mom + dad
+C-1030,"Okonkwo, Samuel",1977-01-30,Nigeria,(312) 555-0161,s.okonkwo@example.net,English,Grace Adeyemi,10/13/2026,Kevin,
+C-1031,"Cruz, Valeria",7/16/1995,Peru,(847) 555-0133,valeria.cruz@example.com,Spanish/English,Instagram,10/20/2026,Kevin,petitioner (LPR) for husband
+C-1032,"Soto, Luis Alberto",1994-08-08,Guatemala,(773) 555-0196,,Spanish,Refugee Resource Ctr,11/9/2026,Kevin,entered 2/2/2026 - pymt plan pending MA
+C-1033,"Tran, Thi Hoa",3/28/1970,Vietnam,(312) 555-0113,,Vietnamese,Bao Nguyen,6/2/2025,Kevin,
+C-1034,"Gomez, Ricardo",2000-12-25,Mexico,(708) 555-0147,rgomez2000@example.com,Spanish/English,walk-in,11/30/2026,Kevin,DACA exp 2/27/2027 - LATE
+C-1035,"Popescu, Elena",5/19/1989,Romania,(847) 555-0168,elena.popescu@example.com,Romanian/English,Google,10/27/2026,Kevin,
+C-1036,"Mehta, Arjun",1997-07-04,India,(312) 555-0154,arjun.mehta@example.com,English,Northgate Robotics,2/10/2026,Kevin,beneficiary - not selected lottery 2026
+C-1037,"Ortiz, Daniela",10/02/1993,Mexico,(708) 555-0191,dortiz93@example.net,Spanish,Facebook,11/16/2026,Kevin,
+C-1038,"Warsame, Abdi",1982-11-21,Somalia,(612) 555-0186,abdi.w@example.com,Somali/English,,11/18/2026,Kevin,
+C-1039,"Rojas, Camila",4/4/1998,Chile,(312) 555-0109,camila.rojas@example.com,Spanish/English,Google,12/1/2026,Kevin,consult only - thinking about it
+C-1040,"Villanueva, Hector",1980-01-01,Honduras,(773) 555-0144,,Spanish,walk-in,11/10/2026,Kevin,CONFLICT - see archive (ex-wife former client 2022). declined. consult refunded
+C-1041,"Morales, Ana",3/14/1988,Guatemala,312-555-0143,ana.moralesv@example.com,Spanish,,tbd,Omar,
+,"Zhang, Wei",,China,(312) 555-0165,,,,2/2026,,dup? check w/ Aisha
+C-1042,"Herrera Paz, Karen",1990-09-14,USA,(773) 555-0135,,English/Spanish,,1/13/2025,Kevin,petitioner on Jose Luis case - billing contact
+C-1043,"Oliveira, Mark",N/A,USA,(847) 555-0132,mark.oliveira@example.com,English,,2/4/2025,Kevin,petitioner (USC) on Priscila combo

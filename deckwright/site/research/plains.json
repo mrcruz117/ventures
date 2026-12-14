@@ -1,0 +1,1763 @@
+[
+ {
+  "slug": "itasca-il",
+  "name": "Itasca",
+  "state": "IL",
+  "stateName": "Illinois",
+  "region": "Chicago suburbs",
+  "code": "2018 IRC",
+  "permit": {
+   "need": "unknown",
+   "text": "The checklist covers what to submit but doesn't list which decks are exempt.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 42,
+   "src": "h",
+   "text": "Post holes at least 42 in. deep."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the handout."
+  },
+  "guard": {
+   "in": 36,
+   "src": "h"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Itasca asks for 3 copies of scaled plans showing all materials, framing plans and stair details. The set covers those. You add the survey.",
+  "asks": [
+   [
+    "Plans to scale: materials, framing plan, stair details (3 copies)",
+    "set",
+    "S1, D1, M1"
+   ],
+   [
+    "Ledger lag bolts staggered at 16 in. and flashing",
+    "set",
+    "D1"
+   ],
+   [
+    "Plat of survey with the deck located and dimensioned (3 copies)",
+    "you",
+    "From a surveyor"
+   ],
+   [
+    "Permit application",
+    "you",
+    "Village form"
+   ]
+  ],
+  "notes": [
+   "Inspections: post holes, rough frame and final."
+  ],
+  "apply": {
+   "t": "Itasca deck guidelines",
+   "url": "https://www.itasca.com/DocumentCenter/View/16415/Deck-Guidlines-Checklistpdf"
+  },
+  "sources": {
+   "h": [
+    "Village of Itasca Deck Guidelines checklist",
+    "https://www.itasca.com/DocumentCenter/View/16415/Deck-Guidlines-Checklistpdf"
+   ]
+  }
+ },
+ {
+  "slug": "palos-heights-il",
+  "name": "Palos Heights",
+  "state": "IL",
+  "stateName": "Illinois",
+  "region": "Chicago suburbs",
+  "code": "2009 IRC and 2009 IBC",
+  "permit": {
+   "need": "unknown",
+   "text": "The application covers what to submit but doesn't list which decks are exempt.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 42,
+   "src": "h",
+   "text": "Posts at least 42 in. in the ground."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the application."
+  },
+  "guard": {
+   "in": 36,
+   "src": "h"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Palos Heights asks for a deck drawing with post, girder and joist sizes, species, grade and spans, the deck height and the guard heights, plus a material list. The set has each one.",
+  "asks": [
+   [
+    "Post sizes, species, grade, location and spacing",
+    "set",
+    "S1, S2"
+   ],
+   [
+    "Girder and joist size, grade, species, span and spacing",
+    "set",
+    "S1, D2"
+   ],
+   [
+    "Deck height above grade",
+    "set",
+    "A2"
+   ],
+   [
+    "Guard location and height",
+    "set",
+    "D1"
+   ],
+   [
+    "Material list",
+    "set",
+    "M1"
+   ],
+   [
+    "Plat of survey with the deck located",
+    "you",
+    "From a surveyor"
+   ]
+  ],
+  "notes": [
+   "Remove vegetation under the deck and cover with 2 in. of gravel over 4-mil plastic."
+  ],
+  "apply": {
+   "t": "Palos Heights deck application",
+   "url": "https://www.palosheights.org/DocumentCenter/View/4096/UPDATED-2023-Deck-Application---USE"
+  },
+  "sources": {
+   "h": [
+    "City of Palos Heights Application for Deck Permit (2023)",
+    "https://www.palosheights.org/DocumentCenter/View/4096/UPDATED-2023-Deck-Application---USE"
+   ]
+  }
+ },
+ {
+  "slug": "highwood-il",
+  "name": "Highwood",
+  "state": "IL",
+  "stateName": "Illinois",
+  "region": "Chicago suburbs",
+  "code": "2006 International Residential Code, as amended",
+  "permit": {
+   "need": "yes",
+   "text": "Yes. Deck construction, repairs and alterations need plans and a permit.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 42,
+   "src": "h",
+   "text": "Post holes at least 42 in. below grade."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the checklist."
+  },
+  "guard": {
+   "in": 36,
+   "src": "irc"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Highwood wants three copies of scaled plans with a floor plan and a section. The set has both.",
+  "asks": [
+   [
+    "Floor plan to scale (3 copies)",
+    "set",
+    "S1"
+   ],
+   [
+    "Section plan",
+    "set",
+    "S3"
+   ],
+   [
+    "Current plat of survey showing the deck",
+    "you",
+    "From a surveyor"
+   ],
+   [
+    "Permit application and project cost",
+    "you",
+    "City form"
+   ],
+   [
+    "Contract or signed quote",
+    "you",
+    "If using a contractor"
+   ]
+  ],
+  "notes": [
+   "Decks count toward the 33.3% lot coverage limit."
+  ],
+  "apply": {
+   "t": "Highwood deck checklist",
+   "url": "https://www.cityofhighwood.com/DocumentCenter/View/236"
+  },
+  "sources": {
+   "h": [
+    "City of Highwood Residential Deck Permit Application Checklist",
+    "https://www.cityofhighwood.com/DocumentCenter/View/236"
+   ]
+  }
+ },
+ {
+  "slug": "flossmoor-il",
+  "name": "Flossmoor",
+  "state": "IL",
+  "stateName": "Illinois",
+  "region": "Chicago suburbs",
+  "code": "2018 International Residential Code",
+  "permit": {
+   "need": "yes",
+   "text": "Yes. Review takes 3 to 5 working days.",
+   "src": "h"
+  },
+  "frost": {
+   "in": null,
+   "src": null,
+   "text": "Post hole depth is inspected, but the FAQ doesn't give a number."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the FAQ."
+  },
+  "guard": {
+   "in": 36,
+   "src": "irc"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Flossmoor asks for a detailed framing plan with post sizes and depths, joist and beam sizes and spans, deck height, and railing and step details. The set covers each.",
+  "asks": [
+   [
+    "Framing plan: dimensions, post size and depth",
+    "set",
+    "S1, S2"
+   ],
+   [
+    "Joist and beam direction, size and span",
+    "set",
+    "S1"
+   ],
+   [
+    "Deck height above grade",
+    "set",
+    "A2"
+   ],
+   [
+    "Railing and step details",
+    "set",
+    "D1"
+   ],
+   [
+    "Current plat of survey with the deck and distances",
+    "you",
+    "From a surveyor"
+   ],
+   [
+    "Permit application and deck checklist",
+    "you",
+    "Village forms"
+   ]
+  ],
+  "notes": [
+   "Setbacks run 5 to 15 ft depending on zoning district."
+  ],
+  "apply": {
+   "t": "Flossmoor deck FAQ",
+   "url": "https://www.flossmoor.org/DocumentCenter/View/424"
+  },
+  "sources": {
+   "h": [
+    "Village of Flossmoor Deck FAQ",
+    "https://www.flossmoor.org/DocumentCenter/View/424"
+   ]
+  }
+ },
+ {
+  "slug": "palatine-il",
+  "name": "Palatine",
+  "state": "IL",
+  "stateName": "Illinois",
+  "region": "Chicago suburbs",
+  "code": "2021 International Residential Code, section R507",
+  "permit": {
+   "need": "unknown",
+   "text": "The handout explains how to apply but doesn't list which decks are exempt.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 42,
+   "src": "h",
+   "text": "Piers at least 42 in. below grade where the deck attaches to a frost-protected structure."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the handout."
+  },
+  "guard": {
+   "in": 36,
+   "src": "h"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Palatine asks for complete construction details: plans, sections and elevations, with piers, beams, joists, ledger fastening and rails shown. The set has each sheet.",
+  "asks": [
+   [
+    "Plans, sections and elevations",
+    "set",
+    "S1, S3, A2"
+   ],
+   [
+    "Piers, beams, joists and ledger fasteners",
+    "set",
+    "S1, S2, D1"
+   ],
+   [
+    "Handrails and guardrails",
+    "set",
+    "D1"
+   ],
+   [
+    "Fully dimensioned plat of survey with setbacks",
+    "you",
+    "From a surveyor"
+   ],
+   [
+    "Signed contract",
+    "you",
+    "If using a contractor"
+   ]
+  ],
+  "notes": [
+   "Express permits are applied for online and take a 5-day plan review."
+  ],
+  "apply": {
+   "t": "Palatine deck handout",
+   "url": "https://palatine.il.us/DocumentCenter/View/705/Deck-Gazebo-Pergola-PDF"
+  },
+  "sources": {
+   "h": [
+    "Village of Palatine 2026 Deck/Gazebo/Pergola Handout",
+    "https://palatine.il.us/DocumentCenter/View/705/Deck-Gazebo-Pergola-PDF"
+   ]
+  }
+ },
+ {
+  "slug": "brookfield-il",
+  "name": "Brookfield",
+  "state": "IL",
+  "stateName": "Illinois",
+  "region": "Chicago suburbs",
+  "code": "2021 International Residential Code",
+  "permit": {
+   "need": "unknown",
+   "text": "The checklist covers what to submit but doesn't list which decks are exempt.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 42,
+   "src": "h",
+   "text": "All piers 42 in. deep, projecting 6 in. above grade."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the checklist."
+  },
+  "guard": {
+   "in": 36,
+   "src": "irc"
+  },
+  "fit": "with",
+  "fitText": "Mostly. Brookfield's framing plan list (piers, joists, beams, ledger, hangers, guards, stairs, footings) matches the set. Decks over 8 ft high or with hot tubs must be drawn by a design professional, which we don't provide.",
+  "asks": [
+   [
+    "Pier locations and footing details",
+    "set",
+    "S2"
+   ],
+   [
+    "Joist and beam sizes, spans and spacing",
+    "set",
+    "S1"
+   ],
+   [
+    "Post-to-beam, joist-to-beam and ledger details",
+    "set",
+    "D1"
+   ],
+   [
+    "Hanger hardware",
+    "set",
+    "D2"
+   ],
+   [
+    "Guard, handrail and stair details",
+    "set",
+    "D1"
+   ],
+   [
+    "Legal plat of survey with the deck",
+    "you",
+    "From a surveyor"
+   ],
+   [
+    "Contract, or owner scope and liability waiver",
+    "you",
+    "Village form"
+   ]
+  ],
+  "notes": [
+   "Decks over 8 ft high or supporting hot tubs: plans by a design professional."
+  ],
+  "apply": {
+   "t": "Brookfield deck checklist",
+   "url": "https://cms2.revize.com/revize/brookfield/Document%20Center/How%20Do%20I/Forms/Community%20Development%20Department/Checklists/DECK-HANDOUT-2023.pdf"
+  },
+  "sources": {
+   "h": [
+    "Village of Brookfield Deck / Porch Application Checklist (2023)",
+    "https://cms2.revize.com/revize/brookfield/Document%20Center/How%20Do%20I/Forms/Community%20Development%20Department/Checklists/DECK-HANDOUT-2023.pdf"
+   ]
+  }
+ },
+ {
+  "slug": "bourbonnais-il",
+  "name": "Bourbonnais",
+  "state": "IL",
+  "stateName": "Illinois",
+  "region": "Kankakee area",
+  "code": "Not stated in the handout",
+  "permit": {
+   "need": "yes",
+   "text": "Yes. No construction may begin until a building permit is issued.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 42,
+   "src": "h",
+   "text": "Post-hole footings 42 in. deep."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the handout."
+  },
+  "guard": {
+   "in": 36,
+   "src": "irc"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Bourbonnais asks for a plan view with lumber sizes, spans, joist spacing, hangers and deck height, plus stair and railing details. The set covers each.",
+  "asks": [
+   [
+    "Plan view: lumber sizes, spans, joist spacing, hangers",
+    "set",
+    "S1, D2"
+   ],
+   [
+    "Deck height from grade",
+    "set",
+    "A2"
+   ],
+   [
+    "Stair location, treads and risers",
+    "set",
+    "D1"
+   ],
+   [
+    "Handrails, guardrails and spindle spacing",
+    "set",
+    "D1"
+   ],
+   [
+    "Plot plan or survey with structures and the deck",
+    "you",
+    "Your survey"
+   ]
+  ],
+  "notes": [
+   "Decks must stay 1 ft from any easement."
+  ],
+  "apply": {
+   "t": "Bourbonnais deck handout",
+   "url": "https://www.villageofbourbonnais.com/images/documents/residents/permits/Deck_Handout.pdf"
+  },
+  "sources": {
+   "h": [
+    "Village of Bourbonnais Decks handout",
+    "https://www.villageofbourbonnais.com/images/documents/residents/permits/Deck_Handout.pdf"
+   ]
+  }
+ },
+ {
+  "slug": "greenwood-in",
+  "name": "Greenwood",
+  "state": "IN",
+  "stateName": "Indiana",
+  "region": "Indianapolis area",
+  "code": "2020 Indiana Residential Code",
+  "permit": {
+   "need": "unknown",
+   "text": "The guide covers how to build but doesn't say which decks need a permit.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 30,
+   "src": "h",
+   "text": "Ledger-attached decks: footings at least 30 in. below grade."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the guide."
+  },
+  "guard": {
+   "in": 36,
+   "src": "h"
+  },
+  "fit": "with",
+  "fitText": "Mostly. Greenwood's guide sizes joists, beams, posts, ledgers and footings from the R507 tables, the same tables the set uses. Hot tubs, or a ledger on a cantilevered floor, need a sealed design, which we don't provide.",
+  "asks": [],
+  "notes": [
+   "Freestanding decks may use footings at grade."
+  ],
+  "apply": {
+   "t": "Greenwood deck construction guide",
+   "url": "https://www.greenwood.in.gov/egov/documents/1692630481_36227.pdf"
+  },
+  "sources": {
+   "h": [
+    "City of Greenwood Prescriptive Deck Construction Guide (2023)",
+    "https://www.greenwood.in.gov/egov/documents/1692630481_36227.pdf"
+   ]
+  }
+ },
+ {
+  "slug": "lowell-in",
+  "name": "Lowell",
+  "state": "IN",
+  "stateName": "Indiana",
+  "region": "Northwest Indiana",
+  "code": "2020 Indiana Residential Code",
+  "permit": {
+   "need": "yes",
+   "text": "Yes. Permits are required for all decks, built by a homeowner or a contractor.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 36,
+   "src": "h",
+   "text": "Minimum foundation depth is 36 in. in Lake County."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the handout."
+  },
+  "guard": {
+   "in": 36,
+   "src": "h"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Lowell asks for a site plan, a scaled floor plan with joists, posts, beams, connections and lumber grade, and elevations with footing depth, guards and stairs. The set covers all of it.",
+  "asks": [
+   [
+    "Site plan with structures, easements, setbacks",
+    "set",
+    "A0"
+   ],
+   [
+    "Floor plan: joists, decking, posts, beams, connections",
+    "set",
+    "S1, D1"
+   ],
+   [
+    "Lumber species and grade",
+    "set",
+    "M1"
+   ],
+   [
+    "Elevations: height, footing size and depth",
+    "set",
+    "A2, S3"
+   ],
+   [
+    "Guard and stair details",
+    "set",
+    "D1"
+   ],
+   [
+    "Accessory structure permit application",
+    "you",
+    "Town form"
+   ]
+  ],
+  "notes": [
+   "An Improvement Location Permit is also needed; the combined fee is $75."
+  ],
+  "apply": {
+   "t": "Lowell residential decks guide",
+   "url": "https://lowell.net/egov/documents/1715805844_37576.pdf"
+  },
+  "sources": {
+   "h": [
+    "Town of Lowell Residential Decks (rev. 5-24)",
+    "https://lowell.net/egov/documents/1715805844_37576.pdf"
+   ]
+  }
+ },
+ {
+  "slug": "clive-ia",
+  "name": "Clive",
+  "state": "IA",
+  "stateName": "Iowa",
+  "region": "Des Moines area",
+  "code": "Not stated in the handout",
+  "permit": {
+   "need": "yes",
+   "text": "Yes. A permit and fee are required for all decks.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 42,
+   "src": "h",
+   "text": "Footings at least 42 in. below grade."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the handout."
+  },
+  "guard": {
+   "in": 36,
+   "src": "h"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Clive asks for a site plan with setbacks and a deck plan with height, footing locations and diameters, post, beam and joist sizes, spans and spacing, decking and guard details. The set covers each.",
+  "asks": [
+   [
+    "Site plan: deck, stairs, house walls, setbacks",
+    "set",
+    "A0"
+   ],
+   [
+    "Deck height above grade",
+    "set",
+    "A2"
+   ],
+   [
+    "Footing locations, diameters and spacing",
+    "set",
+    "S2"
+   ],
+   [
+    "Post, beam and joist sizes, span and spacing",
+    "set",
+    "S1"
+   ],
+   [
+    "Decking type",
+    "set",
+    "M1"
+   ],
+   [
+    "Guard rail assembly",
+    "set",
+    "D1"
+   ]
+  ],
+  "notes": [
+   "Permits are submitted through the city's online portal."
+  ],
+  "apply": {
+   "t": "Clive deck permit requirements",
+   "url": "https://cms9files.revize.com/cliveia/Permits%20and%20Licenses/Deck%20Permit%20Submittal%20and%20Building%20Requirements.pdf"
+  },
+  "sources": {
+   "h": [
+    "City of Clive Deck Permit Submittal and Building Requirements",
+    "https://cms9files.revize.com/cliveia/Permits%20and%20Licenses/Deck%20Permit%20Submittal%20and%20Building%20Requirements.pdf"
+   ]
+  }
+ },
+ {
+  "slug": "des-moines-ia",
+  "name": "Des Moines",
+  "state": "IA",
+  "stateName": "Iowa",
+  "region": "Central Iowa",
+  "code": "2021 IRC",
+  "permit": {
+   "need": "unknown",
+   "text": "The handout explains how to apply but doesn't list which decks are exempt.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 42,
+   "src": "h",
+   "text": "Frost depth is 42 in."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the handout."
+  },
+  "guard": {
+   "in": 36,
+   "src": "h"
+  },
+  "fit": "with",
+  "fitText": "Mostly. Des Moines asks for a site plan and a deck plan with footings, posts, beams, joists, decking, stairs, guards and handrails. The set has each. Hot tubs need structural engineering, which we don't provide.",
+  "asks": [
+   [
+    "Site plan with distances to property lines",
+    "set",
+    "A0"
+   ],
+   [
+    "Deck height above grade",
+    "set",
+    "A2"
+   ],
+   [
+    "Footing size and locations",
+    "set",
+    "S2"
+   ],
+   [
+    "Post, beam and joist sizes and spans",
+    "set",
+    "S1"
+   ],
+   [
+    "Decking material",
+    "set",
+    "M1"
+   ],
+   [
+    "Stairs, guards and handrails",
+    "set",
+    "D1"
+   ]
+  ],
+  "notes": [
+   "Apply through the city's Customer Self Service portal."
+  ],
+  "apply": {
+   "t": "Des Moines residential decks handout",
+   "url": "https://cms2.revize.com/revize/desmoines/document_center/Development%20Services/Permit%20Development%20Center/Residential/Deck%20Handout-LEGAL-2021%20IRC.pdf"
+  },
+  "sources": {
+   "h": [
+    "City of Des Moines Residential Decks (2021 IRC)",
+    "https://cms2.revize.com/revize/desmoines/document_center/Development%20Services/Permit%20Development%20Center/Residential/Deck%20Handout-LEGAL-2021%20IRC.pdf"
+   ]
+  }
+ },
+ {
+  "slug": "nevada-ia",
+  "name": "Nevada",
+  "state": "IA",
+  "stateName": "Iowa",
+  "region": "Central Iowa",
+  "code": "Not stated in the handout",
+  "permit": {
+   "need": "unknown",
+   "text": "The handout lists what a permit needs but doesn't say which decks are exempt.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 42,
+   "src": "h",
+   "text": "Attached decks: frost footings 42 in. deep from finished grade."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the handout."
+  },
+  "guard": {
+   "in": 36,
+   "src": "h"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Nevada asks for a plot plan with distances to lot lines and drawings with deck size, height and footing type. The set covers both.",
+  "asks": [
+   [
+    "Plot plan with all buildings and distances to lot lines",
+    "set",
+    "A0"
+   ],
+   [
+    "Deck size and height",
+    "set",
+    "A1, A2"
+   ],
+   [
+    "Footing type",
+    "set",
+    "S2"
+   ],
+   [
+    "Lot pins shown at the post-hole inspection",
+    "you",
+    "Your lot"
+   ]
+  ],
+  "notes": [],
+  "apply": {
+   "t": "Nevada patio, deck and fence requirements",
+   "url": "https://cityofnevadaiowa.org/wp-content/uploads/2024/07/New-Fence-Requirement-doc.pdf"
+  },
+  "sources": {
+   "h": [
+    "City of Nevada Requirements for Building a Patio, Deck or Fence",
+    "https://cityofnevadaiowa.org/wp-content/uploads/2024/07/New-Fence-Requirement-doc.pdf"
+   ]
+  }
+ },
+ {
+  "slug": "jackson-mo",
+  "name": "Jackson",
+  "state": "MO",
+  "stateName": "Missouri",
+  "region": "Southeast Missouri",
+  "code": "Not stated in the handout",
+  "permit": {
+   "need": "unknown",
+   "text": "The guide explains how to apply but doesn't list which decks are exempt.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 18,
+   "src": "h",
+   "text": "Footing bottoms at least 18 in. below finished grade."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the handout."
+  },
+  "guard": {
+   "in": 36,
+   "src": "h"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Jackson asks for a site plan and a deck plan with footing size and depth, joist and beam sizes, decking, posts, deck height, guards, stairs and the ledger attachment. The set covers each.",
+  "asks": [
+   [
+    "Site plan: property lines, pins, buildings, distances",
+    "set",
+    "A0"
+   ],
+   [
+    "Footing size and depth",
+    "set",
+    "S2, S3"
+   ],
+   [
+    "Joist and beam size, spacing, grade",
+    "set",
+    "S1"
+   ],
+   [
+    "Decking size and type",
+    "set",
+    "M1"
+   ],
+   [
+    "Post size, location and spacing",
+    "set",
+    "S2"
+   ],
+   [
+    "Deck height at low and high points",
+    "set",
+    "A2"
+   ],
+   [
+    "Guardrail and stair details",
+    "set",
+    "D1"
+   ],
+   [
+    "Ledger attachment",
+    "set",
+    "D1"
+   ],
+   [
+    "Permit application",
+    "you",
+    "City form"
+   ]
+  ],
+  "notes": [
+   "Contractors need a current City of Jackson contractor license. Handout revised April 2018."
+  ],
+  "apply": {
+   "t": "Jackson deck requirements",
+   "url": "https://www.jacksonmo.org/DocumentCenter/View/215"
+  },
+  "sources": {
+   "h": [
+    "City of Jackson Residential Deck Building Requirements (rev. April 2018)",
+    "https://www.jacksonmo.org/DocumentCenter/View/215"
+   ]
+  }
+ },
+ {
+  "slug": "grain-valley-mo",
+  "name": "Grain Valley",
+  "state": "MO",
+  "stateName": "Missouri",
+  "region": "Kansas City area",
+  "code": "2018 International Residential Code",
+  "permit": {
+   "need": "yes",
+   "text": "Yes for new or replaced decks, and any attached deck. A detached deck under 30 in. doesn't need one.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 36,
+   "src": "h",
+   "text": "Footing bottoms below frost, at least 36 in. deep."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the brochure."
+  },
+  "guard": {
+   "in": 36,
+   "src": "h"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Grain Valley asks for a scaled site plan with setbacks and plans showing columns, beams, joist sizes, spacing and connections. The set covers both.",
+  "asks": [
+   [
+    "Site plan to scale with setbacks",
+    "set",
+    "A0"
+   ],
+   [
+    "Columns, beams, joist sizes and spacing",
+    "set",
+    "S1"
+   ],
+   [
+    "Connections",
+    "set",
+    "D1"
+   ]
+  ],
+  "notes": [
+   "No decks in utility or drainage easements."
+  ],
+  "apply": {
+   "t": "Grain Valley porches and decks brochure",
+   "url": "https://www.cityofgrainvalley.org/files/community_development/comm_dev_brochures_residential_porches_89675.pdf"
+  },
+  "sources": {
+   "h": [
+    "City of Grain Valley Residential Porches/Decks brochure",
+    "https://www.cityofgrainvalley.org/files/community_development/comm_dev_brochures_residential_porches_89675.pdf"
+   ]
+  }
+ },
+ {
+  "slug": "smithville-mo",
+  "name": "Smithville",
+  "state": "MO",
+  "stateName": "Missouri",
+  "region": "Kansas City area",
+  "code": "2018 International Codes",
+  "permit": {
+   "need": "yes",
+   "text": "Yes. A permit is required to build a residential deck.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 36,
+   "src": "h",
+   "text": "Footings and piers 36 in. below grade."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the application."
+  },
+  "guard": {
+   "in": 36,
+   "src": "h"
+  },
+  "fit": "with",
+  "fitText": "Mostly. Smithville asks for a site plan with the deck, stairs, columns and distances to property lines, which the set has. You certify the deck follows the city's own guideline charts, so the reviewer may compare our R507 sizes with them.",
+  "asks": [
+   [
+    "Site plan: deck, stairs, columns, distances to lines",
+    "set",
+    "A0, S2"
+   ],
+   [
+    "Deck permit application and certification",
+    "you",
+    "City form"
+   ],
+   [
+    "Contractor occupation license",
+    "you",
+    "If using a contractor"
+   ]
+  ],
+  "notes": [
+   "Permit fee $45 plus $25 plan review."
+  ],
+  "apply": {
+   "t": "Smithville deck permit application",
+   "url": "https://smithvillemo.org/Documents/Departments/Development/Permits/DeckPermitApplication1314091122122024AM.pdf"
+  },
+  "sources": {
+   "h": [
+    "City of Smithville Deck Permit Application and Requirements",
+    "https://smithvillemo.org/Documents/Departments/Development/Permits/DeckPermitApplication1314091122122024AM.pdf"
+   ]
+  }
+ },
+ {
+  "slug": "wentzville-mo",
+  "name": "Wentzville",
+  "state": "MO",
+  "stateName": "Missouri",
+  "region": "St. Louis area",
+  "code": "2021 International Residential Code, Section R507",
+  "permit": {
+   "need": "yes",
+   "text": "Yes for decks over 30 in. above grade, attached to the house, serving the front door, or over 200 sq ft. Repairs to these also need one.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 30,
+   "src": "h",
+   "text": "Piers at least 30 in. below grade."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the guide."
+  },
+  "guard": {
+   "in": 36,
+   "src": "h"
+  },
+  "fit": "with",
+  "fitText": "Mostly. Wentzville asks for a scaled site plan, a dimensioned floor plan, a section view and connection details, all drawn to R507. The set has each. Stamped plans are required for multi-story decks, ledgers on cantilevers or veneer, hot tubs and non-code designs.",
+  "asks": [
+   [
+    "Site plan on the plot plan, with distances",
+    "set",
+    "A0"
+   ],
+   [
+    "Floor plan: piers, posts, beams, joists, ledger",
+    "set",
+    "S1, S2"
+   ],
+   [
+    "Section view with guard and stair section",
+    "set",
+    "S3, D1"
+   ],
+   [
+    "Connection details: hangers, hold-downs, lateral load",
+    "set",
+    "D1, D2"
+   ],
+   [
+    "Permit application with square footage",
+    "you",
+    "City form"
+   ]
+  ],
+  "notes": [
+   "Plans must be submitted as PDF."
+  ],
+  "apply": {
+   "t": "Wentzville deck prescriptive guide",
+   "url": "https://www.wentzvillemo.gov/wp-content/uploads/2024/08/Deck-Building-Guide-1.pdf"
+  },
+  "sources": {
+   "h": [
+    "City of Wentzville Deck Prescriptive Guide (rev. May 2024)",
+    "https://www.wentzvillemo.gov/wp-content/uploads/2024/08/Deck-Building-Guide-1.pdf"
+   ]
+  }
+ },
+ {
+  "slug": "cass-county-mo",
+  "name": "Cass County",
+  "state": "MO",
+  "stateName": "Missouri",
+  "region": "Kansas City area",
+  "code": "2006 International Residential Code",
+  "permit": {
+   "need": "yes",
+   "text": "Yes for decks attached to the home or 30 in. or more above grade. Low decks not attached to a structure with frost footings are exempt.",
+   "src": "h"
+  },
+  "frost": {
+   "in": null,
+   "src": null,
+   "text": "Footings must reach frost depth. The packet doesn't give a number."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the packet."
+  },
+  "guard": {
+   "in": 36,
+   "src": "h"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Cass County asks for a site plan and a deck plan with structural details, and says plans need not be professionally drawn. The set covers both.",
+  "asks": [
+   [
+    "Site plan or survey with lot lines, septic and wells",
+    "set",
+    "A0"
+   ],
+   [
+    "Floor plan: decking, joists, beams, posts",
+    "set",
+    "S1, M1"
+   ],
+   [
+    "Elevation: footing size and depth, guard height",
+    "set",
+    "A2, S3"
+   ],
+   [
+    "Permit application",
+    "you",
+    "County form"
+   ]
+  ],
+  "notes": [
+   "For unincorporated Cass County. Inside a city, apply there instead."
+  ],
+  "apply": {
+   "t": "Cass County deck packet",
+   "url": "https://casscounty.com/DocumentCenter/View/344/Informational-Packet---Decks"
+  },
+  "sources": {
+   "h": [
+    "Cass County Informational Packet: Decks",
+    "https://casscounty.com/DocumentCenter/View/344/Informational-Packet---Decks"
+   ]
+  }
+ },
+ {
+  "slug": "ofallon-mo",
+  "name": "O'Fallon",
+  "state": "MO",
+  "stateName": "Missouri",
+  "region": "St. Louis area",
+  "code": "Not stated in the guide",
+  "permit": {
+   "need": "unknown",
+   "text": "The guide explains how to get a deck permit but doesn't list which decks are exempt.",
+   "src": "h"
+  },
+  "frost": {
+   "in": null,
+   "src": null,
+   "text": "The plans must show pier depth, but the guide doesn't give a number."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the guide."
+  },
+  "guard": {
+   "in": 36,
+   "src": "h"
+  },
+  "fit": "ready",
+  "fitText": "Yes. O'Fallon asks for a scaled site plan and construction plans with joist spans and spacing, pier depth and size, post, beam and connection details, guards, stairs and the ledger and flashing. The set covers each.",
+  "asks": [
+   [
+    "Scaled plot plan or survey with the deck, easements, setbacks",
+    "set",
+    "A0"
+   ],
+   [
+    "Deck dimensions and elevation",
+    "set",
+    "A1, A2"
+   ],
+   [
+    "Joist spans and spacing, beam and post sizes",
+    "set",
+    "S1"
+   ],
+   [
+    "Pier depth and size",
+    "set",
+    "S2"
+   ],
+   [
+    "Post-to-beam and post-to-pier details",
+    "set",
+    "D1"
+   ],
+   [
+    "Guard, stair and ledger flashing details",
+    "set",
+    "D1"
+   ],
+   [
+    "Electrical receptacle location",
+    "you",
+    "Mark on plans"
+   ]
+  ],
+  "notes": [
+   "Decks must be at least 10 ft from the rear property line."
+  ],
+  "apply": {
+   "t": "O'Fallon deck guide",
+   "url": "https://www2.citizenserve.com/Documents/192/GUIDEDeck2017.pdf"
+  },
+  "sources": {
+   "h": [
+    "City of O'Fallon Deck Guide",
+    "https://www2.citizenserve.com/Documents/192/GUIDEDeck2017.pdf"
+   ]
+  }
+ },
+ {
+  "slug": "salina-ks",
+  "name": "Salina",
+  "state": "KS",
+  "stateName": "Kansas",
+  "region": "Central Kansas",
+  "code": "Not stated in the handout",
+  "permit": {
+   "need": "yes",
+   "text": "Yes for a covered deck of any height, or an uncovered deck more than 30 in. above ground.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 30,
+   "src": "h",
+   "text": "Footings and piers 30 in. below grade."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the handout."
+  },
+  "guard": {
+   "in": 36,
+   "src": "irc"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Salina asks for building plans at 1/4 in. per ft with pier size and location, stairs, post, beam and joist sizes and guards, plus a site plan at 1 in. = 20 or 30 ft. The set covers both.",
+  "asks": [
+   [
+    "Pier size and location",
+    "set",
+    "S2"
+   ],
+   [
+    "Stair location",
+    "set",
+    "A1"
+   ],
+   [
+    "Post, beam and joist sizes",
+    "set",
+    "S1"
+   ],
+   [
+    "Guardrail size, height and spindle spacing",
+    "set",
+    "D1"
+   ],
+   [
+    "Site plan with easements and distances to lines",
+    "set",
+    "A0"
+   ],
+   [
+    "Legal description",
+    "you",
+    "Your deed"
+   ]
+  ],
+  "notes": [
+   "Uncovered decks need a 3 ft side setback; none in drainage or utility easements."
+  ],
+  "apply": {
+   "t": "Salina deck requirements",
+   "url": "https://www.salina-ks.gov/media/Community%20Development/Building%20&%20Neighborhood%20Services/Homeowner's%20Portal/Deck%20Requirements.pdf"
+  },
+  "sources": {
+   "h": [
+    "City of Salina Deck Requirements",
+    "https://www.salina-ks.gov/media/Community%20Development/Building%20&%20Neighborhood%20Services/Homeowner's%20Portal/Deck%20Requirements.pdf"
+   ]
+  }
+ },
+ {
+  "slug": "overland-park-ks",
+  "name": "Overland Park",
+  "state": "KS",
+  "stateName": "Kansas",
+  "region": "Kansas City area",
+  "code": "2024 IRC",
+  "permit": {
+   "need": "yes",
+   "text": "Yes to build or replace a deck. Exempt: detached, 200 sq ft or less, 30 in. or less above grade, and not serving a required exit door.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 36,
+   "src": "h",
+   "text": "Footings or piers 36 in. below finished grade."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the guidelines."
+  },
+  "guard": {
+   "in": 36,
+   "src": "h"
+  },
+  "fit": "with",
+  "fitText": "Mostly. Overland Park asks for a scaled site plan, a foundation plan with footing size and depth, and a framing plan with beams, joists, columns and ledger fastening. The set has all three. Covered decks with a ridge beam need an engineered design, which we don't make.",
+  "asks": [
+   [
+    "Site plan to scale with setbacks",
+    "set",
+    "A0"
+   ],
+   [
+    "Foundation plan: footing locations, size and depth",
+    "set",
+    "S2"
+   ],
+   [
+    "Framing plan: columns, beams, joists, ledger fastening",
+    "set",
+    "S1, D1"
+   ],
+   [
+    "Stucco or EIFS ledger attachment and flashing",
+    "set",
+    "D1"
+   ]
+  ],
+  "notes": [
+   "Open decks need no footing inspection; covered decks do."
+  ],
+  "apply": {
+   "t": "Overland Park residential deck guidelines",
+   "url": "https://content.civicplus.com/api/assets/2f9dd7f0-481d-4b23-8921-661533f94785"
+  },
+  "sources": {
+   "h": [
+    "City of Overland Park Guidelines for Residential Decks (rev. July 2026)",
+    "https://content.civicplus.com/api/assets/2f9dd7f0-481d-4b23-8921-661533f94785"
+   ]
+  }
+ },
+ {
+  "slug": "mission-ks",
+  "name": "Mission",
+  "state": "KS",
+  "stateName": "Kansas",
+  "region": "Kansas City area",
+  "code": "2018 IRC (Johnson County deck guidelines)",
+  "permit": {
+   "need": "yes",
+   "text": "Yes. A permit is required to build, alter or replace a deck.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 36,
+   "src": "h",
+   "text": "Piers at least 36 in. deep, below the frost line."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the guidelines."
+  },
+  "guard": {
+   "in": 36,
+   "src": "h"
+  },
+  "fit": "with",
+  "fitText": "Mostly. The Johnson County guidelines ask for a scaled site plan and deck plan, and say neither needs a design professional's seal. The set covers both. Multi-level decks, roofs and hot tubs fall outside the guide and may need a design professional.",
+  "asks": [
+   [
+    "Site plan to scale with lot dimensions and setbacks",
+    "set",
+    "A0"
+   ],
+   [
+    "Deck plan to scale",
+    "set",
+    "S1, S2, D1"
+   ]
+  ],
+  "notes": [
+   "Mission posts the Johnson County Building Officials guidelines, which most county cities accept."
+  ],
+  "apply": {
+   "t": "Johnson County deck guidelines (Mission)",
+   "url": "https://www.missionks.org/wp-content/uploads/2024/06/JOCO-Deck-Construction-Guidelines-2018.pdf"
+  },
+  "sources": {
+   "h": [
+    "Johnson County Residential Decks Permit and Construction Guidelines (2018 IRC), via City of Mission",
+    "https://www.missionks.org/wp-content/uploads/2024/06/JOCO-Deck-Construction-Guidelines-2018.pdf"
+   ]
+  }
+ },
+ {
+  "slug": "shawnee-ks",
+  "name": "Shawnee",
+  "state": "KS",
+  "stateName": "Kansas",
+  "region": "Kansas City area",
+  "code": "Not stated in the guidelines",
+  "permit": {
+   "need": "yes",
+   "text": "Yes for any deck more than 30 in. above the ground at any point, and for any solid roof over a deck.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 36,
+   "src": "h",
+   "text": "Footings at least 36 in. below grade."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the guidelines."
+  },
+  "guard": {
+   "in": 36,
+   "src": "h"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Shawnee asks for a scaled plot plan and construction plans with footings, posts, beams, joist direction and spacing, and lumber type. The set covers both.",
+  "asks": [
+   [
+    "Plot plan to scale with distances to lines and structures",
+    "set",
+    "A0"
+   ],
+   [
+    "Footing size and location",
+    "set",
+    "S2"
+   ],
+   [
+    "Posts, beams, joist direction and spacing",
+    "set",
+    "S1"
+   ],
+   [
+    "Lumber type",
+    "set",
+    "M1"
+   ],
+   [
+    "Signed permit application",
+    "you",
+    "City form"
+   ],
+   [
+    "City business license",
+    "you",
+    "If using a contractor"
+   ]
+  ],
+  "notes": [
+   "A deck may extend 6 ft into the required rear yard."
+  ],
+  "apply": {
+   "t": "Shawnee deck permit guidelines",
+   "url": "https://www.cityofshawnee.org/DocumentCenter/View/242/Decks-PDF"
+  },
+  "sources": {
+   "h": [
+    "City of Shawnee Deck Permit Guidelines",
+    "https://www.cityofshawnee.org/DocumentCenter/View/242/Decks-PDF"
+   ]
+  }
+ },
+ {
+  "slug": "firth-ne",
+  "name": "Firth",
+  "state": "NE",
+  "stateName": "Nebraska",
+  "region": "Lincoln area",
+  "code": "Not stated in the guidelines",
+  "permit": {
+   "need": "yes",
+   "text": "Yes. All new and replacement decks need a building permit.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 36,
+   "src": "h",
+   "text": "Attached decks: frost-free footings at least 36 in. deep."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the guidelines."
+  },
+  "guard": {
+   "in": 36,
+   "src": "h"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Firth asks for a site plan with lot dimensions and setbacks and a description of how the deck is built. The set covers both.",
+  "asks": [
+   [
+    "Site plan with lot dimensions and setbacks",
+    "set",
+    "A0"
+   ],
+   [
+    "How the deck is built",
+    "set",
+    "S1 to D2"
+   ]
+  ],
+  "notes": [
+   "Foundation is inspected first; framing and final are combined."
+  ],
+  "apply": {
+   "t": "Firth deck guidelines",
+   "url": "https://www.firth.nebraska.gov/documents/815/Deck_-_Building_a_deck_for_your_home_guidline__1_.pdf"
+  },
+  "sources": {
+   "h": [
+    "Village of Firth Building a Deck for Your Home Guidelines",
+    "https://www.firth.nebraska.gov/documents/815/Deck_-_Building_a_deck_for_your_home_guidline__1_.pdf"
+   ]
+  }
+ },
+ {
+  "slug": "hickman-ne",
+  "name": "Hickman",
+  "state": "NE",
+  "stateName": "Nebraska",
+  "region": "Lincoln area",
+  "code": "Not stated in the packet",
+  "permit": {
+   "need": "yes",
+   "text": "Yes. All new and replacement decks need a building permit.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 36,
+   "src": "h",
+   "text": "Deck footings dug 36 in. deep."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the packet."
+  },
+  "guard": {
+   "in": 36,
+   "src": "h"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Hickman asks for a site plan with a north arrow and scale, a deck floor and footing plan, and a beam and post diagram. The set has all three.",
+  "asks": [
+   [
+    "Site plan with north arrow, scale, distances",
+    "set",
+    "A0"
+   ],
+   [
+    "Deck floor and footing plan",
+    "set",
+    "S1, S2"
+   ],
+   [
+    "Beam and post diagram",
+    "set",
+    "S3, D1"
+   ],
+   [
+    "Deck height and rail spacing",
+    "set",
+    "A2, D1"
+   ],
+   [
+    "Application form and fees",
+    "you",
+    "City form"
+   ]
+  ],
+  "notes": [
+   "Fees: $65 permit plus $50 each for footing and final inspections."
+  ],
+  "apply": {
+   "t": "Hickman deck permit packet",
+   "url": "https://hickman.ne.gov/vimages/shared/vnews/stories/67ca04fa144a7/Deck%20Permit%20Packet.pdf"
+  },
+  "sources": {
+   "h": [
+    "City of Hickman Deck Permit Packet",
+    "https://hickman.ne.gov/vimages/shared/vnews/stories/67ca04fa144a7/Deck%20Permit%20Packet.pdf"
+   ]
+  }
+ },
+ {
+  "slug": "la-vista-ne",
+  "name": "La Vista",
+  "state": "NE",
+  "stateName": "Nebraska",
+  "region": "Omaha area",
+  "code": "Not stated in the handout",
+  "permit": {
+   "need": "unknown",
+   "text": "The handout lists what a permit needs but doesn't say which decks are exempt.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 42,
+   "src": "h",
+   "text": "Attached decks: frost footings 42 in. deep. Freestanding decks: at least 24 in."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the handout."
+  },
+  "guard": {
+   "in": 36,
+   "src": "h"
+  },
+  "fit": "ready",
+  "fitText": "Yes. La Vista asks for a site plan with the house, deck and stairs, footing diameters and beam sizes. The set covers each.",
+  "asks": [
+   [
+    "Site plan: house, deck, sizes, stairs",
+    "set",
+    "A0"
+   ],
+   [
+    "Footing diameter",
+    "set",
+    "S2"
+   ],
+   [
+    "Wood beam size",
+    "set",
+    "S1"
+   ]
+  ],
+  "notes": [
+   "Uncovered decks: 15 ft from the rear line and 5 ft from side lines."
+  ],
+  "apply": {
+   "t": "La Vista deck permit information",
+   "url": "https://www.cityoflavista.org/DocumentCenter/View/21119/Decks---Building-Permit-Information"
+  },
+  "sources": {
+   "h": [
+    "City of La Vista Decks: Building Permit Information",
+    "https://www.cityoflavista.org/DocumentCenter/View/21119/Decks---Building-Permit-Information"
+   ]
+  }
+ },
+ {
+  "slug": "waverly-ne",
+  "name": "Waverly",
+  "state": "NE",
+  "stateName": "Nebraska",
+  "region": "Lincoln area",
+  "code": "2018 International Residential Code",
+  "permit": {
+   "need": "unknown",
+   "text": "The handout lists submittals but doesn't say which decks are exempt.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 36,
+   "src": "h",
+   "text": "Attached decks: footings at least 36 in. below finished grade."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the handout."
+  },
+  "guard": {
+   "in": 36,
+   "src": "irc"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Waverly asks for a site plan with distances to lot lines and a building plan with post spacing, connections, footings, joists, stairs and guards. The set covers both.",
+  "asks": [
+   [
+    "Site plan with deck dimensions and distances",
+    "set",
+    "A0"
+   ],
+   [
+    "Post spacing and footing details",
+    "set",
+    "S2"
+   ],
+   [
+    "Connection details",
+    "set",
+    "D1"
+   ],
+   [
+    "Joist size",
+    "set",
+    "S1"
+   ],
+   [
+    "Stair and guardrail details",
+    "set",
+    "D1"
+   ]
+  ],
+  "notes": [
+   "Side setback for a deck or stairs is 7.5 ft."
+  ],
+  "apply": {
+   "t": "Waverly deck addition handout",
+   "url": "https://www.citywaverly.com/vimages/shared/vnews/stories/6196d2c2c6f28/Decks.pdf"
+  },
+  "sources": {
+   "h": [
+    "City of Waverly Deck Addition handout (6-25-21)",
+    "https://www.citywaverly.com/vimages/shared/vnews/stories/6196d2c2c6f28/Decks.pdf"
+   ]
+  }
+ }
+]

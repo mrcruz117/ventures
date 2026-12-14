@@ -1,0 +1,1902 @@
+[
+ {
+  "slug": "madison-wi",
+  "name": "Madison",
+  "state": "WI",
+  "stateName": "Wisconsin",
+  "region": "Dane County",
+  "code": "Wisconsin Uniform Dwelling Code (SPS 320)",
+  "permit": {
+   "need": "yes",
+   "text": "Yes. Madison needs a permit and plan review for any deck you stand on, including floating decks.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 48,
+   "src": "h",
+   "text": "Decks within 3 ft. of the house, or serving an exit, need frost footings 48 in. deep, attached or floating."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the checklist."
+  },
+  "guard": {
+   "in": 36,
+   "src": "p"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Madison asks for a foundation plan with footing size and depth, a floor framing plan with member sizes, and stair and railing sizes, all to scale. The set draws each one.",
+  "asks": [
+   [
+    "Site plan, if the deck surface is 3 ft. or more off the ground",
+    "set",
+    "A0"
+   ],
+   [
+    "Foundation plan with footing size and depth",
+    "set",
+    "S2"
+   ],
+   [
+    "Floor framing plan: beams, columns, joists, ledger",
+    "set",
+    "S1"
+   ],
+   [
+    "Stairs, stringers, treads, risers and railings",
+    "set",
+    "D1"
+   ],
+   [
+    "Building Permit Application Data Sheet",
+    "you",
+    "City form"
+   ]
+  ],
+  "notes": [
+   "Decks more than 3 ft. off grade also get a zoning review of the site plan.",
+   "Guardrails are required on decks more than 2 ft. above ground, per the city's deck page."
+  ],
+  "apply": {
+   "t": "Madison deck checklist",
+   "url": "https://www.cityofmadison.com/development-services-center/documents/Deck.pdf"
+  },
+  "sources": {
+   "h": [
+    "City of Madison Building Plan Submission Checklist: Decks and Landings",
+    "https://www.cityofmadison.com/development-services-center/documents/Deck.pdf"
+   ],
+   "p": [
+    "City of Madison Decks page",
+    "https://www.cityofmadison.com/development-services-center/1-2-family-residential/additions/decks"
+   ]
+  }
+ },
+ {
+  "slug": "manitowoc-wi",
+  "name": "Manitowoc",
+  "state": "WI",
+  "stateName": "Wisconsin",
+  "region": "Lakeshore",
+  "code": "Wisconsin Uniform Dwelling Code (SPS 321)",
+  "permit": {
+   "need": "yes",
+   "text": "Yes. The handout says a building permit shall be obtained.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 48,
+   "src": "h",
+   "text": "Footings at least 48 in. below grade."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the handout."
+  },
+  "guard": {
+   "in": 36,
+   "src": "h"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Manitowoc asks for a framing plan showing joists, beams, ledger, posts, footings and ledger fasteners, plus a site plan. The set has both.",
+  "asks": [
+   [
+    "Framing plan: joists, beams, ledger, posts, footings, fasteners",
+    "set",
+    "S1, S2, D1"
+   ],
+   [
+    "Site plan with setbacks and dimensions",
+    "set",
+    "A0"
+   ]
+  ],
+  "notes": [
+   "Guards are required where the deck is more than 24 in. above grade."
+  ],
+  "apply": {
+   "t": "Manitowoc deck handout",
+   "url": "https://manitowoc.org/DocumentCenter/View/1333/Deck-Ramp-Stair-Handout-92023"
+  },
+  "sources": {
+   "h": [
+    "City of Manitowoc Decks, Ramps, Stair handout (09/2023)",
+    "https://manitowoc.org/DocumentCenter/View/1333/Deck-Ramp-Stair-Handout-92023"
+   ]
+  }
+ },
+ {
+  "slug": "waukesha-wi",
+  "name": "Waukesha",
+  "state": "WI",
+  "stateName": "Wisconsin",
+  "region": "Milwaukee suburbs",
+  "code": "Wisconsin Uniform Dwelling Code",
+  "permit": {
+   "need": "yes",
+   "text": "Yes. The city requires a building permit for new decks, with plans and a survey.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 48,
+   "src": "h",
+   "text": "Footings, piers or direct-burial posts at least 48 in. below grade."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the deck page."
+  },
+  "guard": {
+   "in": 36,
+   "src": "h"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Waukesha asks for post size and spacing, footing detail, joist size, spacing and span, and guard details. The set draws each one. You add a plat of survey.",
+  "asks": [
+   [
+    "Plat of survey with the deck drawn on it",
+    "you",
+    "Current survey"
+   ],
+   [
+    "Post size, location and spacing",
+    "set",
+    "S1"
+   ],
+   [
+    "Footing detail: diameter and depth",
+    "set",
+    "S2, S3"
+   ],
+   [
+    "Joist size, spacing and span",
+    "set",
+    "S1"
+   ],
+   [
+    "Guard details",
+    "set",
+    "D1"
+   ],
+   [
+    "Doors leading onto the deck",
+    "set",
+    "A2"
+   ]
+  ],
+  "notes": [
+   "New door openings to the deck need their own header details, which the set does not cover."
+  ],
+  "apply": {
+   "t": "Waukesha deck permit page",
+   "url": "https://www.waukesha-wi.gov/departments/decks.php"
+  },
+  "sources": {
+   "h": [
+    "City of Waukesha Decks page",
+    "https://www.waukesha-wi.gov/departments/decks.php"
+   ]
+  }
+ },
+ {
+  "slug": "red-granite-wi",
+  "name": "Red Granite",
+  "state": "WI",
+  "stateName": "Wisconsin",
+  "region": "Waushara County",
+  "code": "Wisconsin Uniform Dwelling Code (SPS 321)",
+  "permit": {
+   "need": "yes",
+   "text": "Yes. The village lists a $35 deck permit and a $25 plan review fee.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 48,
+   "src": "h",
+   "text": "48 in. footing depth, per SPS 321.16."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the handout."
+  },
+  "guard": {
+   "in": 36,
+   "src": "h"
+  },
+  "fit": "ready",
+  "fitText": "Yes. The village wants 3 sets of plans with footing sizes, joist and beam sizes, and stair, handrail and guardrail details. The set has each one.",
+  "asks": [
+   [
+    "Survey with property lines, easements and buildings",
+    "you",
+    "From a surveyor"
+   ],
+   [
+    "Footing sizes",
+    "set",
+    "S2"
+   ],
+   [
+    "Joist and beam sizes",
+    "set",
+    "S1"
+   ],
+   [
+    "Stair, handrail and guardrail details",
+    "set",
+    "D1"
+   ],
+   [
+    "Permit application",
+    "you",
+    "Village form"
+   ]
+  ],
+  "notes": [
+   "Decks that serve an exit need lighting and an outlet."
+  ],
+  "apply": {
+   "t": "Red Granite deck requirements",
+   "url": "https://vl.redgranite.wi.gov/files/building/Deck.pdf"
+  },
+  "sources": {
+   "h": [
+    "Village of Red Granite Residential Deck Requirements",
+    "https://vl.redgranite.wi.gov/files/building/Deck.pdf"
+   ]
+  }
+ },
+ {
+  "slug": "fridley-mn",
+  "name": "Fridley",
+  "state": "MN",
+  "stateName": "Minnesota",
+  "region": "Twin Cities",
+  "code": "2020 Minnesota State Building Code",
+  "permit": {
+   "need": "yes",
+   "text": "Yes, except a freestanding deck of any size no more than 30 in. above grade.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 42,
+   "src": "h",
+   "text": "Footings at least 42 in. below grade, except decks not connected to a dwelling."
+  },
+  "snow": {
+   "psf": 50,
+   "src": "mn"
+  },
+  "guard": {
+   "in": 36,
+   "src": "irc"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Fridley wants neat plans at 1/4 in. = 1 ft. or larger that answer its Deck Plan Worksheet: post spacing, beam, post and joist sizes, footing sizes and deck height. The set covers each line.",
+  "asks": [
+   [
+    "Deck plan at 1/4 in. = 1 ft. or larger",
+    "set",
+    "S1"
+   ],
+   [
+    "Post spacing, beam, post and joist sizes",
+    "set",
+    "S1"
+   ],
+   [
+    "Corner and intermediate footing sizes",
+    "set",
+    "S2"
+   ],
+   [
+    "Lumber and decking type",
+    "set",
+    "M1"
+   ],
+   [
+    "Online permit application",
+    "you",
+    "City form"
+   ]
+  ],
+  "notes": [
+   "Permits are typically processed in 1 to 10 business days."
+  ],
+  "apply": {
+   "t": "Fridley deck handout",
+   "url": "https://www.fridleymn.gov/files/assets/city/v/1/community-development/documents/decks.pdf"
+  },
+  "sources": {
+   "h": [
+    "City of Fridley Decks handout",
+    "https://www.fridleymn.gov/files/assets/city/v/1/community-development/documents/decks.pdf"
+   ],
+   "mn": [
+    "Minnesota Rules 1303.1700, Ground Snow Load (50 psf outside the northern counties)",
+    "https://www.revisor.mn.gov/rules/1303.1700/"
+   ]
+  }
+ },
+ {
+  "slug": "shoreview-mn",
+  "name": "Shoreview",
+  "state": "MN",
+  "stateName": "Minnesota",
+  "region": "Twin Cities",
+  "code": "Not stated in the handout",
+  "permit": {
+   "need": "yes",
+   "text": "Yes. A permit is required to build a deck.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 42,
+   "src": "h",
+   "text": "Footings below frost depth, at least 42 in."
+  },
+  "snow": {
+   "psf": 50,
+   "src": "mn"
+  },
+  "guard": {
+   "in": 36,
+   "src": "h"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Shoreview asks for a site plan, a floor plan with joists, beams, posts and materials, and elevations with deck height, footing size and depth and guard height. The set covers all three.",
+  "asks": [
+   [
+    "Site plan to scale with property lines",
+    "set",
+    "A0"
+   ],
+   [
+    "Floor plan: size, joists, decking, posts, beams, materials",
+    "set",
+    "S1, M1"
+   ],
+   [
+    "Elevations: deck height, footing size and depth, guard height",
+    "set",
+    "A2, S3"
+   ],
+   [
+    "Erosion control plan",
+    "you",
+    "Simple sketch"
+   ],
+   [
+    "Building permit application",
+    "you",
+    "City form"
+   ]
+  ],
+  "notes": [],
+  "apply": {
+   "t": "Shoreview deck info sheet",
+   "url": "https://www.shoreviewmn.gov/files/sharedassets/city/v/3/community-development/documents/building-permit-applications-and-info-sheets/deck-info-sheet-a11y.pdf"
+  },
+  "sources": {
+   "h": [
+    "City of Shoreview Permit Essentials: Decks",
+    "https://www.shoreviewmn.gov/files/sharedassets/city/v/3/community-development/documents/building-permit-applications-and-info-sheets/deck-info-sheet-a11y.pdf"
+   ],
+   "mn": [
+    "Minnesota Rules 1303.1700, Ground Snow Load (50 psf outside the northern counties)",
+    "https://www.revisor.mn.gov/rules/1303.1700/"
+   ]
+  }
+ },
+ {
+  "slug": "brooklyn-park-mn",
+  "name": "Brooklyn Park",
+  "state": "MN",
+  "stateName": "Minnesota",
+  "region": "Twin Cities",
+  "code": "Minnesota State Building Code",
+  "permit": {
+   "need": "yes",
+   "text": "Yes, except a deck not attached to a structure and 30 in. or less above grade.",
+   "src": "h"
+  },
+  "frost": {
+   "in": null,
+   "src": null,
+   "text": "Not stated in the guide. It asks you to show footing depth on the plan."
+  },
+  "snow": {
+   "psf": 50,
+   "src": "mn"
+  },
+  "guard": {
+   "in": 36,
+   "src": "irc"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Brooklyn Park asks for a scaled floor plan, a cross section or elevation, ledger details and a site plan. The set has each sheet.",
+  "asks": [
+   [
+    "Floor plan: size, footings, beams, posts, joists, stairs",
+    "set",
+    "S1, S2"
+   ],
+   [
+    "Cross section: height, decking, guardrail",
+    "set",
+    "S3, A2"
+   ],
+   [
+    "Ledger flashing and fasteners",
+    "set",
+    "D1"
+   ],
+   [
+    "Site plan or survey with distances to property lines",
+    "set",
+    "A0"
+   ]
+  ],
+  "notes": [
+   "The city may have a survey on file for your home."
+  ],
+  "apply": {
+   "t": "Brooklyn Park decks guide",
+   "url": "https://www.brooklynpark.org/wp-content/uploads/2019/11/Decks-Guide.pdf"
+  },
+  "sources": {
+   "h": [
+    "City of Brooklyn Park Decks Guide",
+    "https://www.brooklynpark.org/wp-content/uploads/2019/11/Decks-Guide.pdf"
+   ],
+   "mn": [
+    "Minnesota Rules 1303.1700, Ground Snow Load (50 psf outside the northern counties)",
+    "https://www.revisor.mn.gov/rules/1303.1700/"
+   ]
+  }
+ },
+ {
+  "slug": "coon-rapids-mn",
+  "name": "Coon Rapids",
+  "state": "MN",
+  "stateName": "Minnesota",
+  "region": "Twin Cities",
+  "code": "2020 Minnesota Residential Building Code",
+  "permit": {
+   "need": "yes",
+   "text": "Yes if the deck is attached to the house or 30 in. or more off the ground. Detached decks under 30 in. are exempt.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 42,
+   "src": "h",
+   "text": "Footings at least 42 in. deep."
+  },
+  "snow": {
+   "psf": 50,
+   "src": "mn"
+  },
+  "guard": {
+   "in": 36,
+   "src": "h"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Coon Rapids asks for a site plan, a deck profile form and deck drawings. The set supplies the drawings and every number the profile asks for.",
+  "asks": [
+   [
+    "Site plan on your lot survey",
+    "set",
+    "A0"
+   ],
+   [
+    "Deck drawings",
+    "set",
+    "S1, S2, D1"
+   ],
+   [
+    "Deck Profile form",
+    "you",
+    "City form; values from the set"
+   ],
+   [
+    "Building permit application",
+    "you",
+    "City form"
+   ],
+   [
+    "HOA approval letter, if any",
+    "you",
+    "From your HOA"
+   ]
+  ],
+  "notes": [
+   "Allow 7 to 10 business days for review."
+  ],
+  "apply": {
+   "t": "Coon Rapids deck handout",
+   "url": "https://coonrapidsmn.gov/DocumentCenter/View/528/Decks-PDF"
+  },
+  "sources": {
+   "h": [
+    "City of Coon Rapids Residential Decks",
+    "https://coonrapidsmn.gov/DocumentCenter/View/528/Decks-PDF"
+   ],
+   "mn": [
+    "Minnesota Rules 1303.1700, Ground Snow Load (50 psf outside the northern counties)",
+    "https://www.revisor.mn.gov/rules/1303.1700/"
+   ]
+  }
+ },
+ {
+  "slug": "burnsville-mn",
+  "name": "Burnsville",
+  "state": "MN",
+  "stateName": "Minnesota",
+  "region": "Twin Cities",
+  "code": "Minnesota State Building Code",
+  "permit": {
+   "need": "yes",
+   "text": "Yes if the deck is attached to the house, 30 in. or more off the ground, or part of an accessible route.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 42,
+   "src": "h",
+   "text": "Footings at least 42 in. to the base."
+  },
+  "snow": {
+   "psf": 50,
+   "src": "mn"
+  },
+  "guard": {
+   "in": 36,
+   "src": "h"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Burnsville asks for a site plan, a deck plan, a checklist and a deck diagram profile. The set has the plans and the numbers for the forms.",
+  "asks": [
+   [
+    "Site plan, or Certificate of Survey",
+    "set",
+    "A0"
+   ],
+   [
+    "Deck plan",
+    "set",
+    "S1, S2"
+   ],
+   [
+    "Permit application and checklist",
+    "you",
+    "City form"
+   ],
+   [
+    "Deck Diagram Profile",
+    "you",
+    "City form; values from the set"
+   ],
+   [
+    "HOA approval letter, if any",
+    "you",
+    "From your HOA"
+   ]
+  ],
+  "notes": [
+   "Designed for a 40 psf live load and 15 psf dead load, per the handout."
+  ],
+  "apply": {
+   "t": "Burnsville deck handout",
+   "url": "https://www.burnsvillemn.gov/DocumentCenter/View/358"
+  },
+  "sources": {
+   "h": [
+    "City of Burnsville Residential Decks",
+    "https://www.burnsvillemn.gov/DocumentCenter/View/358"
+   ],
+   "mn": [
+    "Minnesota Rules 1303.1700, Ground Snow Load (50 psf outside the northern counties)",
+    "https://www.revisor.mn.gov/rules/1303.1700/"
+   ]
+  }
+ },
+ {
+  "slug": "apple-valley-mn",
+  "name": "Apple Valley",
+  "state": "MN",
+  "stateName": "Minnesota",
+  "region": "Twin Cities",
+  "code": "Not stated on the page",
+  "permit": {
+   "need": "yes",
+   "text": "Yes for any deck attached to a house or garage. A detached deck 30 in. or less above grade needs none.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 42,
+   "src": "h",
+   "text": "Frost footings at least 42 in. below grade for decks that give direct access to the house or attached garage."
+  },
+  "snow": {
+   "psf": 50,
+   "src": "mn"
+  },
+  "guard": {
+   "in": 36,
+   "src": "irc"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Apple Valley asks for plans to scale with footing locations, size and depth, framing, guard and stair design, and deck materials. The set covers all of it. You draw the deck on your lot survey.",
+  "asks": [
+   [
+    "Plans drawn to scale",
+    "set",
+    "A1, S1"
+   ],
+   [
+    "Footing locations, size and depth",
+    "set",
+    "S2"
+   ],
+   [
+    "Guardrail and stairway height and design",
+    "set",
+    "D1"
+   ],
+   [
+    "Deck floor materials",
+    "set",
+    "M1"
+   ],
+   [
+    "Lot survey with the deck drawn on it",
+    "you",
+    "City may have it on file"
+   ]
+  ],
+  "notes": [
+   "Tell the city if you plan a future porch or hot tub, so footings are sized for it."
+  ],
+  "apply": {
+   "t": "Apple Valley deck page",
+   "url": "https://www.applevalleymn.gov/712/Deck"
+  },
+  "sources": {
+   "h": [
+    "City of Apple Valley Deck page",
+    "https://www.applevalleymn.gov/712/Deck"
+   ],
+   "mn": [
+    "Minnesota Rules 1303.1700, Ground Snow Load (50 psf outside the northern counties)",
+    "https://www.revisor.mn.gov/rules/1303.1700/"
+   ]
+  }
+ },
+ {
+  "slug": "grand-blanc-township-mi",
+  "name": "Grand Blanc Township",
+  "state": "MI",
+  "stateName": "Michigan",
+  "region": "Flint area",
+  "code": "2015 Michigan Residential Code",
+  "permit": {
+   "need": "yes",
+   "text": "Yes. Building permits are required for decks.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 42,
+   "src": "h",
+   "text": "Posts set at least 42 in. below grade on undisturbed soil."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the handout."
+  },
+  "guard": {
+   "in": 36,
+   "src": "irc"
+  },
+  "fit": "ready",
+  "fitText": "Yes. The township asks for construction drawings with post locations, joist spans, ledger attachment, guard and stair details, lateral bracing and footing size and depth. The set has each one.",
+  "asks": [
+   [
+    "Detailed construction drawings",
+    "set",
+    "S1, S2, D1"
+   ],
+   [
+    "Plot plan with distances to property lines and easements",
+    "set",
+    "A0"
+   ],
+   [
+    "Deck Detail Form",
+    "you",
+    "Township form"
+   ],
+   [
+    "ICC-ES report for any composite or vinyl railing",
+    "you",
+    "From the maker"
+   ]
+  ],
+  "notes": [
+   "Plans must state a 40 psf live load plus 10 psf dead load."
+  ],
+  "apply": {
+   "t": "Grand Blanc Township deck specifications",
+   "url": "https://www.grandblanctwpmi.gov/DocumentCenter/View/2532/Deck-Specifications-PDF"
+  },
+  "sources": {
+   "h": [
+    "Grand Blanc Township Specifications for Residential Decks",
+    "https://www.grandblanctwpmi.gov/DocumentCenter/View/2532/Deck-Specifications-PDF"
+   ]
+  }
+ },
+ {
+  "slug": "ypsilanti-township-mi",
+  "name": "Ypsilanti Township",
+  "state": "MI",
+  "stateName": "Michigan",
+  "region": "Ann Arbor area",
+  "code": "2015 Michigan Residential Code",
+  "permit": {
+   "need": "unknown",
+   "text": "The checklist covers plan review, not which decks need a permit.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 42,
+   "src": "h",
+   "text": "Footings for attached decks and stairs at least 42 in. below grade."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the checklist."
+  },
+  "guard": {
+   "in": 36,
+   "src": "h"
+  },
+  "fit": "with",
+  "fitText": "Mostly. The checklist follows the code deck tables the set uses. A deck that bears on a house cantilever needs a sealed engineer letter, which we don't provide.",
+  "asks": [],
+  "notes": [
+   "Detached decks do not need footings below frost."
+  ],
+  "apply": {
+   "t": "Ypsilanti Township deck checklist",
+   "url": "https://files.ypsitownship.org/Documents/Departments/Building/Forms-Documents/Residential-Deck-Plan-Review-Checklist-2025-05.pdf"
+  },
+  "sources": {
+   "h": [
+    "Ypsilanti Township Residential Deck Plan Review Checklist (05/2025)",
+    "https://files.ypsitownship.org/Documents/Departments/Building/Forms-Documents/Residential-Deck-Plan-Review-Checklist-2025-05.pdf"
+   ]
+  }
+ },
+ {
+  "slug": "ann-arbor-mi",
+  "name": "Ann Arbor",
+  "state": "MI",
+  "stateName": "Michigan",
+  "region": "Ann Arbor area",
+  "code": "Not stated in the sheet",
+  "permit": {
+   "need": "unknown",
+   "text": "The expedited-permit sheet lists deck submittals but doesn't say which decks are exempt.",
+   "src": "h"
+  },
+  "frost": {
+   "in": null,
+   "src": null,
+   "text": "Not stated. The sheet asks for footing widths and depths on the plan."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the sheet."
+  },
+  "guard": {
+   "in": 36,
+   "src": "irc"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Ann Arbor asks for a site plan, a dimensioned footing plan, a framing plan, decking, height, stair layout and guard heights. The set has each one.",
+  "asks": [
+   [
+    "Site plan with dimensions to property lines",
+    "set",
+    "A0"
+   ],
+   [
+    "Dimensioned footing plan with widths and depths",
+    "set",
+    "S2"
+   ],
+   [
+    "Framing plan: beams, joists, ledger, spans, cantilevers",
+    "set",
+    "S1"
+   ],
+   [
+    "Decking material",
+    "set",
+    "M1"
+   ],
+   [
+    "Elevation above grade",
+    "set",
+    "A2"
+   ],
+   [
+    "Stair layout with tread and riser sizes",
+    "set",
+    "D1"
+   ],
+   [
+    "Handrail and guardrail design and heights",
+    "set",
+    "D1"
+   ]
+  ],
+  "notes": [
+   "Expedited review covers rear and side decks up to 1,000 sq ft and 2 levels, with no roof."
+  ],
+  "apply": {
+   "t": "Ann Arbor expedited permits sheet",
+   "url": "https://www.a2gov.org/media/ttfj0jm3/expedited20residential20permits20website.pdf"
+  },
+  "sources": {
+   "h": [
+    "City of Ann Arbor Expedited Residential Permits",
+    "https://www.a2gov.org/media/ttfj0jm3/expedited20residential20permits20website.pdf"
+   ]
+  }
+ },
+ {
+  "slug": "canton-township-mi",
+  "name": "Canton Township",
+  "state": "MI",
+  "stateName": "Michigan",
+  "region": "Western Wayne County",
+  "code": "Not stated in the packet",
+  "permit": {
+   "need": "unknown",
+   "text": "The packet explains how to apply for a deck permit but doesn't list exempt decks.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 42,
+   "src": "h",
+   "text": "Posts or footings at least 42 in. deep, dug to solid ground."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the packet."
+  },
+  "guard": {
+   "in": 36,
+   "src": "h"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Canton asks for plot plans with distances to lot lines and two sets of plans with post, beam and joist sizes, spans, decking, railings and height. The set covers each item.",
+  "asks": [
+   [
+    "Building permit application",
+    "you",
+    "Township form"
+   ],
+   [
+    "Two plot plans with distances to rear and side lot lines",
+    "set",
+    "A0"
+   ],
+   [
+    "Overall dimensions and height above ground",
+    "set",
+    "A1, A2"
+   ],
+   [
+    "Post sizes, spacing, beam and joist sizes and spans",
+    "set",
+    "S1, S2"
+   ],
+   [
+    "Decking material",
+    "set",
+    "M1"
+   ],
+   [
+    "Railing and guard details",
+    "set",
+    "D1"
+   ]
+  ],
+  "notes": [
+   "An open deck must be at least 25 ft. from the rear lot line."
+  ],
+  "apply": {
+   "t": "Canton Township deck permit packet",
+   "url": "https://cantonmi.gov/DocumentCenter/View/167/Deck-Permit-Application-PDF"
+  },
+  "sources": {
+   "h": [
+    "Canton Township Applying for a Residential Deck Permit",
+    "https://cantonmi.gov/DocumentCenter/View/167/Deck-Permit-Application-PDF"
+   ]
+  }
+ },
+ {
+  "slug": "livonia-mi",
+  "name": "Livonia",
+  "state": "MI",
+  "stateName": "Michigan",
+  "region": "Western Wayne County",
+  "code": "Not stated in the guide",
+  "permit": {
+   "need": "yes",
+   "text": "Yes. A building permit is required before construction starts.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 42,
+   "src": "h",
+   "text": "Footings on undisturbed soil at least 42 in. below grade."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the guide."
+  },
+  "guard": {
+   "in": 36,
+   "src": "h"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Livonia asks for two plot plans and two sets of scaled drawings showing footings, posts, beams, joists, ledger, house profile and deck height. The set draws each one.",
+  "asks": [
+   [
+    "Building permit application",
+    "you",
+    "Apply on BS&A Online"
+   ],
+   [
+    "Plot plan, two sets",
+    "set",
+    "A0"
+   ],
+   [
+    "Footing, post, beam and joist layout and sizes",
+    "set",
+    "S1, S2"
+   ],
+   [
+    "Ledger board",
+    "set",
+    "D1"
+   ],
+   [
+    "Profile of house and deck height",
+    "set",
+    "A2"
+   ]
+  ],
+  "notes": [
+   "Builders must be registered with the city to apply."
+  ],
+  "apply": {
+   "t": "Livonia deck guide",
+   "url": "https://livonia.gov/DocumentCenter/View/2999/Deck-Guide-PDF"
+  },
+  "sources": {
+   "h": [
+    "City of Livonia Residential Wood Deck Construction Guide",
+    "https://livonia.gov/DocumentCenter/View/2999/Deck-Guide-PDF"
+   ]
+  }
+ },
+ {
+  "slug": "meridian-township-mi",
+  "name": "Meridian Township",
+  "state": "MI",
+  "stateName": "Michigan",
+  "region": "Lansing area",
+  "code": "2015 Michigan Residential Code",
+  "permit": {
+   "need": "unknown",
+   "text": "The guide lists what a permit needs but doesn't say which decks are exempt.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 42,
+   "src": "h",
+   "text": "Post holes to undisturbed soil at least 42 in. below grade."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the guide."
+  },
+  "guard": {
+   "in": 36,
+   "src": "h"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Meridian asks for two sets of plans with post holes, joist and girder sizes, lumber species, section views of the post and ledger connections, and railings, plus a site plan. The set covers each item.",
+  "asks": [
+   [
+    "Building permit application with total valuation",
+    "you",
+    "Township form"
+   ],
+   [
+    "Post hole number, size and location",
+    "set",
+    "S2"
+   ],
+   [
+    "Joist and girder sizes, lumber species",
+    "set",
+    "S1, M1"
+   ],
+   [
+    "Section views of post-to-girder and ledger connections",
+    "set",
+    "D1, S3"
+   ],
+   [
+    "Railing type, size and materials",
+    "set",
+    "D1"
+   ],
+   [
+    "Site plan to engineer scale",
+    "set",
+    "A0"
+   ],
+   [
+    "Soil erosion permit or waiver",
+    "you",
+    "Engineering Dept."
+   ]
+  ],
+  "notes": [],
+  "apply": {
+   "t": "Meridian Township deck guide",
+   "url": "https://www.meridian.mi.us/media/mbgde1pr/deck-construction-guide.pdf"
+  },
+  "sources": {
+   "h": [
+    "Meridian Township Residential Wood Deck Construction Guide (2017)",
+    "https://www.meridian.mi.us/media/mbgde1pr/deck-construction-guide.pdf"
+   ]
+  }
+ },
+ {
+  "slug": "strongsville-oh",
+  "name": "Strongsville",
+  "state": "OH",
+  "stateName": "Ohio",
+  "region": "Northeast Ohio",
+  "code": "2019 Residential Code of Ohio",
+  "permit": {
+   "need": "unknown",
+   "text": "The guide doesn't say in text which decks need a permit.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 39,
+   "src": "h",
+   "text": "Frost line and footer depth 39 in."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the guide."
+  },
+  "guard": {
+   "in": 36,
+   "src": "h"
+  },
+  "fit": "ready",
+  "fitText": "Yes. The guide follows the deck tables in Section 507, the same tables the set is drawn to. It covers single-level decks only.",
+  "asks": [],
+  "notes": [
+   "Decks with large loads such as spas may need professionally designed drawings."
+  ],
+  "apply": {
+   "t": "Strongsville deck guide",
+   "url": "https://strongsville.gov/CityOfStrongsville/media/StrongsvilleMedia/Documents/Building/Deck-Handout-2021_2.pdf"
+  },
+  "sources": {
+   "h": [
+    "City of Strongsville Residential Wood Decks Construction Guide",
+    "https://strongsville.gov/CityOfStrongsville/media/StrongsvilleMedia/Documents/Building/Deck-Handout-2021_2.pdf"
+   ]
+  }
+ },
+ {
+  "slug": "dublin-oh",
+  "name": "Dublin",
+  "state": "OH",
+  "stateName": "Ohio",
+  "region": "Central Ohio",
+  "code": "2013 Residential Code of Ohio",
+  "permit": {
+   "need": "yes",
+   "text": "Yes for every attached deck, and for unattached decks over 200 sq ft.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 36,
+   "src": "h",
+   "text": "The packet's sample drawing shows footings at least 36 in. below grade."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the packet."
+  },
+  "guard": {
+   "in": 36,
+   "src": "irc"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Dublin asks for a site plan and scaled drawings with a footing plan, framing plan, connections, and guard, handrail and stair details. The set has each sheet.",
+  "asks": [
+   [
+    "Permit application",
+    "you",
+    "City form"
+   ],
+   [
+    "Site plan, two copies",
+    "set",
+    "A0"
+   ],
+   [
+    "Foundation and footing plan",
+    "set",
+    "S2"
+   ],
+   [
+    "Floor framing plan with wood grade, sizes, spacing",
+    "set",
+    "S1, M1"
+   ],
+   [
+    "Connections of structural members",
+    "set",
+    "D1"
+   ],
+   [
+    "Guardrail, handrail and stair detail",
+    "set",
+    "D1"
+   ],
+   [
+    "Contractor registration or Homeowner Affidavit",
+    "you",
+    "City form"
+   ]
+  ],
+  "notes": [
+   "Engineering and Zoning also review the site plan."
+  ],
+  "apply": {
+   "t": "Dublin deck packet",
+   "url": "https://dublinohiousa.gov/dev/dev/wp-content/uploads/2019/01/2019-Deck-Packet.pdf"
+  },
+  "sources": {
+   "h": [
+    "City of Dublin Residential Deck Permit Information (2019)",
+    "https://dublinohiousa.gov/dev/dev/wp-content/uploads/2019/01/2019-Deck-Packet.pdf"
+   ]
+  }
+ },
+ {
+  "slug": "medina-oh",
+  "name": "Medina",
+  "state": "OH",
+  "stateName": "Ohio",
+  "region": "Northeast Ohio",
+  "code": "2019 Residential Code of Ohio",
+  "permit": {
+   "need": "unknown",
+   "text": "The guide lists what a deck permit needs but not which decks are exempt.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 38,
+   "src": "h",
+   "text": "Footings at least 38 in. below grade."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the guide."
+  },
+  "guard": {
+   "in": 36,
+   "src": "h"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Medina asks for two sets of plans, a scope of work and a site map with setbacks. The set has the plans and site plan.",
+  "asks": [
+   [
+    "Deck Permit and Zoning Certificate Application",
+    "you",
+    "City form"
+   ],
+   [
+    "Two sets of plans",
+    "set",
+    "S1, S2, D1"
+   ],
+   [
+    "Scope of work: materials, size, railing, stairs, footer",
+    "you",
+    "Values from the set"
+   ],
+   [
+    "Site map with setbacks",
+    "set",
+    "A0"
+   ],
+   [
+    "Pages 2 and 3 of the guide filled in",
+    "you",
+    "City form"
+   ]
+  ],
+  "notes": [],
+  "apply": {
+   "t": "Medina deck guide",
+   "url": "https://medinaoh.org/wp-content/uploads/2025/03/Residential-Wood-Decks-Construction-Guide-.pdf"
+  },
+  "sources": {
+   "h": [
+    "City of Medina Residential Wood Deck Construction Guide",
+    "https://medinaoh.org/wp-content/uploads/2025/03/Residential-Wood-Decks-Construction-Guide-.pdf"
+   ]
+  }
+ },
+ {
+  "slug": "des-plaines-il",
+  "name": "Des Plaines",
+  "state": "IL",
+  "stateName": "Illinois",
+  "region": "Chicago suburbs",
+  "code": "2015 IRC",
+  "permit": {
+   "need": "unknown",
+   "text": "The handout explains how to apply for a deck permit but doesn't list exempt decks.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 42,
+   "src": "h",
+   "text": "Postholes 42 in. deep for decks attached to the house. Freestanding: 12 in."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the handout."
+  },
+  "guard": {
+   "in": 36,
+   "src": "irc"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Des Plaines asks for framing layouts and sizes, wood species and grade, connections, elevations, stair, handrail and guard details, and a pier plan. The set covers each item. You add a plat of survey.",
+  "asks": [
+   [
+    "Plat of survey with the deck drawn to scale",
+    "you",
+    "From a surveyor"
+   ],
+   [
+    "Framing layout, member sizes, species and grade",
+    "set",
+    "S1, M1"
+   ],
+   [
+    "Connection details",
+    "set",
+    "D1"
+   ],
+   [
+    "Deck elevations",
+    "set",
+    "A2"
+   ],
+   [
+    "Stair, handrail and guardrail details",
+    "set",
+    "D1"
+   ],
+   [
+    "Pier sizes, spacing and anchoring",
+    "set",
+    "S2"
+   ]
+  ],
+  "notes": [
+   "Contractors must register with the city before the permit is issued.",
+   "Designed for a 40 psf live load, per the handout."
+  ],
+  "apply": {
+   "t": "Des Plaines deck handout",
+   "url": "https://www.desplainesil.gov/files/assets/city/v/1/ced/licenses-and-permits/decks.pdf"
+  },
+  "sources": {
+   "h": [
+    "City of Des Plaines Residential Decks",
+    "https://www.desplainesil.gov/files/assets/city/v/1/ced/licenses-and-permits/decks.pdf"
+   ]
+  }
+ },
+ {
+  "slug": "wheaton-il",
+  "name": "Wheaton",
+  "state": "IL",
+  "stateName": "Illinois",
+  "region": "Chicago suburbs",
+  "code": "2024 International Residential Code",
+  "permit": {
+   "need": "unknown",
+   "text": "The page lists what to submit for a deck permit but doesn't list exempt decks.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 42,
+   "src": "h",
+   "text": "Piers at least 42 in. below grade."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the page."
+  },
+  "guard": {
+   "in": 36,
+   "src": "h"
+  },
+  "fit": "with",
+  "fitText": "Mostly. Wheaton wants a plan view, a cross section with piers, and stair details, which the set has. Any joist or beam span over 8 ft. needs sealed plans from an Illinois design professional, which we don't sell.",
+  "asks": [
+   [
+    "Plat of survey with the deck drawn to scale",
+    "you",
+    "From a surveyor"
+   ],
+   [
+    "Plan view",
+    "set",
+    "S1"
+   ],
+   [
+    "Cross section with piers and footings",
+    "set",
+    "S3"
+   ],
+   [
+    "Stair details",
+    "set",
+    "D1"
+   ],
+   [
+    "Electrical plan, if any",
+    "you",
+    "From your electrician"
+   ]
+  ],
+  "notes": [
+   "Joist or beam spans over 8 ft.: sealed plans from an Illinois design professional."
+  ],
+  "apply": {
+   "t": "Wheaton deck page",
+   "url": "https://wheaton.il.us/878/Decks-Ramps-Pergolas-and-Gazebos---Resid"
+  },
+  "sources": {
+   "h": [
+    "City of Wheaton Decks, Ramps, Pergolas and Gazebos",
+    "https://wheaton.il.us/878/Decks-Ramps-Pergolas-and-Gazebos---Resid"
+   ]
+  }
+ },
+ {
+  "slug": "ankeny-ia",
+  "name": "Ankeny",
+  "state": "IA",
+  "stateName": "Iowa",
+  "region": "Des Moines metro",
+  "code": "Not stated in the handout",
+  "permit": {
+   "need": "unknown",
+   "text": "The handout covers construction, not which decks need a permit.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 42,
+   "src": "h",
+   "text": "All footings at least 42 in. below grade."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the handout."
+  },
+  "guard": {
+   "in": 36,
+   "src": "h"
+  },
+  "fit": "ready",
+  "fitText": "Yes. The handout uses the code deck tables for beams, joists and ledger fastening, the same tables the set uses.",
+  "asks": [],
+  "notes": [
+   "Decks can't hang from house cantilevers without an added beam and posts, or an engineer's design.",
+   "The handout does not cover roofs or hot tubs."
+  ],
+  "apply": {
+   "t": "Ankeny deck handout",
+   "url": "https://ankenyiowa.gov/DocumentCenter/View/967/Deck-Handout-PDF"
+  },
+  "sources": {
+   "h": [
+    "City of Ankeny Residential Guidelines: Open Decks",
+    "https://ankenyiowa.gov/DocumentCenter/View/967/Deck-Handout-PDF"
+   ]
+  }
+ },
+ {
+  "slug": "johnston-ia",
+  "name": "Johnston",
+  "state": "IA",
+  "stateName": "Iowa",
+  "region": "Des Moines metro",
+  "code": "2021 International Residential Code",
+  "permit": {
+   "need": "yes",
+   "text": "Yes. All decks require a building permit.",
+   "src": "h"
+  },
+  "frost": {
+   "in": null,
+   "src": null,
+   "text": "Not stated in the handout. It asks you to show footing depth on the drawing."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the handout."
+  },
+  "guard": {
+   "in": 36,
+   "src": "irc"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Johnston asks for a site plan and a deck drawing with height, joist, beam and post sizes and spacing, footing depth, stairs and railing. The set covers it.",
+  "asks": [
+   [
+    "Building permit application",
+    "you",
+    "City form"
+   ],
+   [
+    "Site plan with north arrow, easements, distances to lot lines",
+    "set",
+    "A0"
+   ],
+   [
+    "Deck height, joist, beam and post sizes and spacing",
+    "set",
+    "S1, A2"
+   ],
+   [
+    "Post footing depth",
+    "set",
+    "S2, S3"
+   ],
+   [
+    "Stair rise, tread and railing detail",
+    "set",
+    "D1"
+   ]
+  ],
+  "notes": [
+   "A hot tub on a deck needs engineered drawings, per the handout."
+  ],
+  "apply": {
+   "t": "Johnston deck guidelines",
+   "url": "https://www.cityofjohnston.com/DocumentCenter/View/11405/Deckregs-Revised-2023"
+  },
+  "sources": {
+   "h": [
+    "City of Johnston Deck Construction Guidelines (2023)",
+    "https://www.cityofjohnston.com/DocumentCenter/View/11405/Deckregs-Revised-2023"
+   ]
+  }
+ },
+ {
+  "slug": "waukee-ia",
+  "name": "Waukee",
+  "state": "IA",
+  "stateName": "Iowa",
+  "region": "Des Moines metro",
+  "code": "Not stated in the flyer",
+  "permit": {
+   "need": "yes",
+   "text": "Yes. All decks require a building permit.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 42,
+   "src": "h",
+   "text": "Holes at least 42 in. deep for frost footings, with a 4 in. concrete pad."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the flyer."
+  },
+  "guard": {
+   "in": 36,
+   "src": "h"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Waukee asks for a site plan and drawings with height, supports, hole size and count, guardrails, handrails and spans. The set draws each one.",
+  "asks": [
+   [
+    "Site plan with north arrow, structures, easements, meter and service",
+    "set",
+    "A0"
+   ],
+   [
+    "Heights, supports and spans",
+    "set",
+    "S1, A2"
+   ],
+   [
+    "Footing hole size and number",
+    "set",
+    "S2"
+   ],
+   [
+    "Guardrails and handrails",
+    "set",
+    "D1"
+   ],
+   [
+    "Fillable deck diagram",
+    "you",
+    "City form; values from the set"
+   ]
+  ],
+  "notes": [],
+  "apply": {
+   "t": "Waukee deck permit flyer",
+   "url": "https://waukee.org/DocumentCenter/View/2864/Deck-Permit-Flyer"
+  },
+  "sources": {
+   "h": [
+    "City of Waukee Deck Permit flyer",
+    "https://waukee.org/DocumentCenter/View/2864/Deck-Permit-Flyer"
+   ]
+  }
+ },
+ {
+  "slug": "urbandale-ia",
+  "name": "Urbandale",
+  "state": "IA",
+  "stateName": "Iowa",
+  "region": "Des Moines metro",
+  "code": "2018 IRC",
+  "permit": {
+   "need": "unknown",
+   "text": "The handout covers plan review and inspections, not which decks need a permit.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 42,
+   "src": "h",
+   "text": "At least 42 in. deep when attached to a frost-protected structure."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the handout."
+  },
+  "guard": {
+   "in": 36,
+   "src": "irc"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Urbandale reviews a deck plan with size, height, joists, beams, columns and footings. The set draws each one.",
+  "asks": [
+   [
+    "Deck size and height above grade",
+    "set",
+    "A1, A2"
+   ],
+   [
+    "Joist size and spacing, beam size and location",
+    "set",
+    "S1"
+   ],
+   [
+    "Support columns and footing sizes and locations",
+    "set",
+    "S2"
+   ]
+  ],
+  "notes": [
+   "Helical piers need engineering and installation reports."
+  ],
+  "apply": {
+   "t": "Urbandale deck handout",
+   "url": "https://urbandale.org/DocumentCenter/View/13196/Deck-Plan-Review-and-Inspections---Revised-5-20-26"
+  },
+  "sources": {
+   "h": [
+    "City of Urbandale Deck Plan Review and Inspections (5/20/2026)",
+    "https://urbandale.org/DocumentCenter/View/13196/Deck-Plan-Review-and-Inspections---Revised-5-20-26"
+   ]
+  }
+ },
+ {
+  "slug": "dubuque-ia",
+  "name": "Dubuque",
+  "state": "IA",
+  "stateName": "Iowa",
+  "region": "Eastern Iowa",
+  "code": "Not stated on the page",
+  "permit": {
+   "need": "yes",
+   "text": "Yes for any deck attached to a structure, or a detached deck 30 in. or more above grade.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 42,
+   "src": "h",
+   "text": "At least 42 in. to the bottom of the footing for decks attached to a frost-protected structure."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the page."
+  },
+  "guard": {
+   "in": 36,
+   "src": "h"
+  },
+  "fit": "ready",
+  "fitText": "Yes. The page has no checklist. The set's framing and footing sheets cover the items inspectors check at the pier hole and framing inspections.",
+  "asks": [],
+  "notes": [
+   "Designed for a 40 psf live load, per the page."
+  ],
+  "apply": {
+   "t": "Dubuque building permits page",
+   "url": "https://www.cityofdubuque.org/2366/Building-Permits"
+  },
+  "sources": {
+   "h": [
+    "City of Dubuque Building Permits page",
+    "https://www.cityofdubuque.org/2366/Building-Permits"
+   ]
+  }
+ },
+ {
+  "slug": "manhattan-ks",
+  "name": "Manhattan",
+  "state": "KS",
+  "stateName": "Kansas",
+  "region": "Flint Hills",
+  "code": "International Residential Code",
+  "permit": {
+   "need": "yes",
+   "text": "Yes, except an unroofed, unenclosed deck less than 30 in. from floor to grade at every point.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 34,
+   "src": "h",
+   "text": "Footings at least 34 in. below grade."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the handout."
+  },
+  "guard": {
+   "in": 36,
+   "src": "irc"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Manhattan asks for a site plan, deck dimensions, pier footing locations, and joist, beam and column sizes and spacing. The set has each one.",
+  "asks": [
+   [
+    "Site plan with distances to property lines",
+    "set",
+    "A0"
+   ],
+   [
+    "Deck dimensions",
+    "set",
+    "A1"
+   ],
+   [
+    "Pier footing locations",
+    "set",
+    "S2"
+   ],
+   [
+    "Joist, beam and column sizes and spacing",
+    "set",
+    "S1"
+   ]
+  ],
+  "notes": [],
+  "apply": {
+   "t": "Manhattan deck handout",
+   "url": "https://manhattanks.gov/DocumentCenter/View/24637/Decks"
+  },
+  "sources": {
+   "h": [
+    "City of Manhattan Decks handout",
+    "https://manhattanks.gov/DocumentCenter/View/24637/Decks"
+   ]
+  }
+ },
+ {
+  "slug": "lawrence-ks",
+  "name": "Lawrence",
+  "state": "KS",
+  "stateName": "Kansas",
+  "region": "Northeast Kansas",
+  "code": "2015 IRC",
+  "permit": {
+   "need": "yes",
+   "text": "Yes, except an uncovered deck no more than 30 in. above grade and not over a basement or story.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 30,
+   "src": "h",
+   "text": "Frost footings at least 30 in. below finished grade."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the handout."
+  },
+  "guard": {
+   "in": 36,
+   "src": "irc"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Lawrence asks for a plot plan and a scaled deck plan with dimensions, height, footings, posts, framing and guard and handrail details. The set covers each item.",
+  "asks": [
+   [
+    "Signed building permit application",
+    "you",
+    "City form"
+   ],
+   [
+    "Plot plan to scale",
+    "set",
+    "A0"
+   ],
+   [
+    "Deck dimensions, post spacing, stairs",
+    "set",
+    "A1, S1"
+   ],
+   [
+    "Footing locations, diameter, depth and spacing",
+    "set",
+    "S2"
+   ],
+   [
+    "Handrail and guardrail details",
+    "set",
+    "D1"
+   ]
+  ],
+  "notes": [],
+  "apply": {
+   "t": "Lawrence deck guidelines",
+   "url": "https://assets.lawrenceks.org/pds/devservices/bsd/ds-bsd-residential-decks-2017.pdf"
+  },
+  "sources": {
+   "h": [
+    "City of Lawrence Residential Decks guidelines (2017)",
+    "https://assets.lawrenceks.org/pds/devservices/bsd/ds-bsd-residential-decks-2017.pdf"
+   ]
+  }
+ },
+ {
+  "slug": "lincoln-ne",
+  "name": "Lincoln",
+  "state": "NE",
+  "stateName": "Nebraska",
+  "region": "Southeast Nebraska",
+  "code": "Not stated in the brochure",
+  "permit": {
+   "need": "yes",
+   "text": "Yes. All new and replacement decks require a building permit.",
+   "src": "h"
+  },
+  "frost": {
+   "in": 36,
+   "src": "h",
+   "text": "Frost-free footings at least 36 in. deep for decks attached to a home."
+  },
+  "snow": {
+   "psf": null,
+   "src": null,
+   "text": "Not published in the brochure."
+  },
+  "guard": {
+   "in": 36,
+   "src": "h"
+  },
+  "fit": "ready",
+  "fitText": "Yes. Lincoln wants a site plan with lot dimensions and setbacks, and drawings that show how the deck is built. The set has both.",
+  "asks": [
+   [
+    "Site plan with lot dimensions and setbacks",
+    "set",
+    "A0"
+   ],
+   [
+    "How the deck is built: framing, footings, railing",
+    "set",
+    "S1, S2, D1"
+   ]
+  ],
+  "notes": [
+   "Tell the city if the deck attaches to a cantilevered part of the house."
+  ],
+  "apply": {
+   "t": "Lincoln deck brochure",
+   "url": "https://www.lincoln.ne.gov/files/sharedassets/public/v/1/building-amp-safety/permits/brochure-deck-tri-four-panel-v4-print.pdf"
+  },
+  "sources": {
+   "h": [
+    "City of Lincoln Building a Deck brochure (2/23/2026)",
+    "https://www.lincoln.ne.gov/files/sharedassets/public/v/1/building-amp-safety/permits/brochure-deck-tri-four-panel-v4-print.pdf"
+   ]
+  }
+ }
+]
