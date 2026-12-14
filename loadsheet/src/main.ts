@@ -140,7 +140,7 @@ function render(): void{
   if(st.form==='lim'&&p.lim&&p.lim!=='none')h+=`<div class="field" style="margin-top:12px">${stepper('lima',p.lim==='ems'?'Load manager limit, A':'Charger setting, A',p.lima,1)}</div>`;
   if(st.form==='hvac')h+=([['hp','Heat pump, VA'],['res','Electric resistance heat, VA'],['cool','Air conditioning only, VA'],['other','Anything else, VA']] as const).map(([k,l])=>`<div class="field">${stepper(k,l,p[k],500)}</div>`).join('');
   if(st.form==='ahj')h+=`<button class="tile multi" type="button" id="hv100" aria-pressed="${p.hv100}" style="width:100%;margin-top:10px"><b style="font-size:19px">Existing heat or AC at 100% too</b></button>`;
-  const bl=blockers(st.id);
+  const bl=(!st.key||has(a,st.key))?blockers(st.id):null;
   if(bl)h+=`<div class="refuse" role="alert"><b>Loadsheet won't calculate this</b>${bl.map(esc).join('<br>')}</div>`;
   $('main').innerHTML=h;
   const answered=!st.key||has(a,st.key);
@@ -149,6 +149,7 @@ function render(): void{
   $<HTMLButtonElement>('go').disabled=!!bl||!answered;
   $('go').hidden=!!autoTiles&&!answered;
   $('live').innerHTML=liveLine();
+  save();
 }
 
 function renderStart(): void{
@@ -186,7 +187,8 @@ function renderResult(): void{
     if(ho&&(inp.newRes??0)>0){const r2=E.calc(Object.assign({},inp,{newRes:0,newHeat:undefined,__n:0}));if(r2.ok&&r2.pass)fixes.push(`Skip the backup heat strips, or pick a cold-climate heat pump that doesn't need them. That alone brings it to about ${Math.round(r2.amps)} A.`)}
     if((r.emsMax??0)>=6)fixes.push(ho?`Keep the ${evA} A charger and add a load manager, which slows charging when the house is busy. Usually far cheaper than a new panel.`:`Keep the ${evA} A charger with a load manager limited to ${r.emsMax} A (625.42).`);
     if(!ho&&inp.method==='83'&&inp.nec!=='2026')fixes.push('Try 220.87 if the utility has 12 months of demand data.');
-    fixes.push(ho?'Or upgrade the electrical service. An electrician can quote it.':(r.upgradeTo?`Or upgrade the service; this load needs at least ${r.upgradeTo} A.`:'Or upgrade the service.'));
+    const or=fixes.length?'Or u':'U';
+    fixes.push(ho?`${or}pgrade the electrical service. An electrician can quote it.`:(r.upgradeTo?`${or}pgrade the service; this load needs at least ${r.upgradeTo} A.`:`${or}pgrade the service.`));
   }
   const fixBox=fixes.length?`<div class="fix"><b>${ho?'Ways to make it work':'Ways to make it pass'}</b><ul>${fixes.map(x=>`<li>${x}</li>`).join('')}</ul></div>`:'';
   let h;
@@ -196,7 +198,7 @@ function renderResult(): void{
       <div class="big num">${Math.round(r.amps)} <small>A of ${r.service} A</small></div>${gauge(r)}
       <div class="legend"><span style="--c:var(--load)">Your home today</span><span style="--c:var(--acc)">${S.ho.add==='hp'?'Heat pump':S.ho.add==='both'?'Charger and heat pump':'Charger'}</span></div>
       ${fixBox}
-      <p class="note">An estimate from typical appliance ratings and the 2023 electrical code. An electrician confirms it with your actual nameplates and local code.${assumed.length?` We assumed ${assumed.join(', ')}.`:''}</p></div>
+      <p class="note">An estimate from typical appliance ratings and the 2023 electrical code. We also count a typical dishwasher and disposal. An electrician confirms it with your actual nameplates and local code.${assumed.length?` We assumed ${assumed.join(', ')}.`:''}</p></div>
       <div class="btns"><button class="go ghost" type="button" id="copyho">Copy summary</button><button class="go" type="button" id="topro">Electrician view</button></div>
       <div style="height:12px"></div>${editList()}`;
   }else{
@@ -211,7 +213,7 @@ function renderResult(): void{
       <div class="btns"><button class="go pri" type="button" id="pdf">Permit PDF</button><button class="go ghost" type="button" id="copy">Copy worksheet</button></div>
       <div class="card" style="margin-top:12px"><h2>Worksheet</h2><table><thead><tr><th>Load</th><th>Basis</th><th class="r">VA</th></tr></thead><tbody>${rows(r)}</tbody></table></div>
       ${editList()}
-      <footer><p>The electrician who prepares the sheet signs it and is responsible for the inputs; the inspector decides whether it's accepted. Refuses new construction, multifamily, three-phase, 220.87 with solar, and 2026 measured demand. Not yet reviewed by a licensed electrician.</p><p>$12 per permit PDF, or $39 a month unlimited with your logo. Checkout isn't live in this prototype.</p></footer>`;
+      <footer><p>You sign the sheet as the preparer and stand behind its inputs; your inspector decides whether it's accepted.</p><p>$12 per permit PDF, or $39 a month for unlimited jobs with your logo.</p></footer>`;
   }
   $('main').innerHTML=h;
 }
@@ -246,7 +248,7 @@ document.addEventListener('click',e=>{
   if(d.role==='ho'||d.role==='pro'){S.role=d.role;go(0);return}
   if(t.id==='back'){if(S.i>0)go(Math.min(S.i,live().length)-1);else{S.role=null;render()}return}
   if(t.id==='go'){go(S.i+1);return}
-  if(t.id==='restart'){const role=S.role;S=fresh();S.role=role;go(0);return}
+  if(t.id==='restart'){const role=S.role,j=S.job;S=fresh();S.role=role;S.job.preparer=j.preparer;S.job.company=j.company;S.job.license=j.license;go(0);return}
   if(t.id==='topro'){const h=hoInput();
     const have: Record<string,number>={};h.appliances.forEach(x=>{if(x.k)have[HO2PRO[x.k]||x.k]=x.va});if(h.existHeat)have.heat=h.existHeat;if(h.existCool)have.cool=h.existCool;
     S.role='pro';Object.assign(S.pro,{nec:'2023',bldg:'existing',sys:'240',svc:String(h.service),meth:'83',sqft:h.sqft,sac:2,lau:1,ev:String(h.ev.amps),lim:'none',hp:h.newHP??0,res:h.newRes??0,cool:0,other:0,ahj:'pool',hv100:false,have});
@@ -272,6 +274,7 @@ document.addEventListener('click',e=>{
   if(t.id==='pdf'){openJob();return}
   if(t.id==='mkpdf'){void makeAndSave();return}
   if(t.id==='closejob'){$('sheet').hidden=true;return}
+  if(t.id==='morejob'){more=true;openJob();return}
 });
 $('sheet').addEventListener('click',e=>{if(e.target instanceof HTMLElement&&e.target.id==='sheet')$('sheet').hidden=true});
 document.addEventListener('keydown',e=>{
@@ -289,24 +292,41 @@ document.addEventListener('input',e=>{
 });
 document.addEventListener('change',e=>{if(e.target instanceof HTMLElement&&e.target.dataset.num)render()});
 
-let dl: Downloads|null=null;
-void downloads().then(d=>{dl=d});
+const dlReady: Promise<Downloads|null>=downloads();
+const inViewer=(): boolean=>!!window.claude;
+const getDownloads=(): Promise<Downloads|null>=>Promise.race([dlReady,new Promise<null>(r=>setTimeout(()=>r(null),5000))]);
 const JOB: [keyof State['job'],string][]=[['address','Site address'],['customer','Owner'],['jurisdiction','Jurisdiction'],['permit','Permit no.'],['preparer','Preparer'],['company','Company'],['license','License no.']];
+let more=false;
 function openJob(): void{
-  $('sheetin').innerHTML=`<h2>Job details for the PDF</h2><p class="note" style="margin:0 0 12px">All optional. Blanks print as lines to fill by hand.</p>
-  ${JOB.map(([k,l])=>`<div class="field"><label for="j_${k}">${l}</label><input class="txt" id="j_${k}" data-job="${k}" value="${esc(S.job[k]||'')}" autocomplete="off"></div>`).join('')}
-  <div class="btns"><button class="go ghost" type="button" id="closejob">Cancel</button><button class="go pri" type="button" id="mkpdf">Make PDF</button></div><p class="note" id="jobmsg"></p>`;
+  const f=([k,l]: [keyof State['job'],string])=>`<div class="field"><label for="j_${k}">${l}</label><input class="txt" id="j_${k}" data-job="${k}" value="${esc(S.job[k]||'')}" autocomplete="off"></div>`;
+  const known=[S.job.preparer,S.job.company,S.job.license].filter(Boolean).join(' · ');
+  $('sheetin').innerHTML=`<h2>Job details for the PDF</h2><p class="note" style="margin:0 0 12px">Optional. Blanks print as lines to fill by hand.</p>
+  ${JOB.slice(0,2).map(f).join('')}
+  ${more?JOB.slice(2).map(f).join(''):`<button class="tile" type="button" id="morejob" style="width:100%;min-height:54px;margin-bottom:10px"><b style="font-size:18px">More details</b><span>${known?esc(known):'Jurisdiction, permit no., preparer, company, license'}</span></button>`}
+  <p class="note" id="jobmsg" role="status" style="margin:0 0 10px"></p>
+  <div class="btns"><button class="go ghost" type="button" id="closejob">Cancel</button><button class="go pri" type="button" id="mkpdf">Make PDF</button></div>`;
   $('sheet').hidden=false;
 }
 const today=()=>{const d=new Date();return `${d.getMonth()+1}/${d.getDate()}/${d.getFullYear()}`};
 const makePDF=(): jsPDF|null=>{const inp=S.role==='ho'?hoInput():proInput(),r=E.calc(inp);if(!r.ok)return null;return buildPDF(jsPDF,inp,r,{...S.job,date:today()})};
 declare global { interface Window { makePDF?: () => jsPDF|null } }
 window.makePDF=makePDF;
+function browserDownload(blob: Blob,name: string): void{
+  const url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download=name;a.rel='noopener';a.style.display='none';
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),60000);
+}
 async function makeAndSave(): Promise<void>{
   const m=$('jobmsg'),doc=makePDF();if(!doc)return;
-  const name=`load-calc-${(S.job.address||'job').replace(/[^a-z0-9]+/gi,'-').toLowerCase()}.pdf`;
+  const name=`load-calc-${(S.job.address||'job').replace(/[^a-z0-9]+/gi,'-').replace(/^-|-$/g,'').toLowerCase()||'job'}.pdf`;
+  const blob=doc.output('blob');
+  if(!inViewer()){browserDownload(blob,name);m.textContent='PDF downloaded.';return}
+  m.textContent='Saving…';
+  const dl=await getDownloads();
   if(!dl){m.textContent='Saving files isn\'t available in this view. Open the page in a browser to save the PDF.';return}
-  try{const res=await dl.save({filename:name,data:doc.output('blob')});m.textContent=res&&res.status==='delivered'?'PDF sent.':'PDF saved.'}
-  catch(e){const c=errorCode(e);m.textContent=c==='declined'?'Not saved.':c==='rate_limited'?'One moment, then try again.':c==='host_unavailable'?'This app can\'t save files. Open the page in a browser to save the PDF.':'The PDF couldn\'t be saved here.'}
+  try{const res=await dl.save({filename:name,data:blob});m.textContent=res&&res.status==='delivered'?'PDF sent.':'PDF saved.'}
+  catch(e){const c=errorCode(e);
+    m.textContent=c==='host_unavailable'?'This app can\'t save files. Open the page in a browser to save the PDF.':c==='declined'?'Not saved.':c==='rate_limited'?'One moment, then try again.':'The PDF couldn\'t be saved here.'}
 }
 render();
