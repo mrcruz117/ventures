@@ -32,3 +32,4 @@ Read this before you change anything in the repo.
 - Work goes on a descriptive branch (`feat/<thing>`, `fix/<thing>`), into `dev` by pull request.
 - `dev` goes into `main` by pull request for a release, once `npm test` is green and the demos are checked at phone width.
 - Never force-push `main` or `dev`.
+- While no product is live from this repo, agents merge reviewed, test-passing work into `dev` and release `dev` into `main` themselves. Once any product is live from this repo, `dev` into `main` needs the owner again.
