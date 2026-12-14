@@ -2,7 +2,7 @@
 
 The sellable Deckwright: marketing site, deck and shed tools, Stripe checkout, server-drawn paid plan sets, the $149/month builder plan, the Florida block, draft legal pages and a public permit-records lookup. One Node process, SQLite on a disk.
 
-**Owner's steps to launch: [GO-LIVE.md](GO-LIVE.md).**
+**Owner's steps: [GO-LIVE.md](GO-LIVE.md). Details for agents: [GO-LIVE-REFERENCE.md](GO-LIVE-REFERENCE.md).**
 
 ## How a sale works
 1. Buyer designs in `/app/index.html` (deck) or `/app/sheds.html` (shed), previews every sheet free with a watermark.
