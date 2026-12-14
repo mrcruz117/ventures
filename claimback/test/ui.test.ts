@@ -59,7 +59,7 @@ test('a seller adds their own report files and works through the claims', async 
     assert.equal(await page.locator('#list .claim').count(), 6);
     await page.click('#more');
     assert.equal(await page.locator('#list .claim').count(), expected.open.length);
-    await page.click('#gmore');
+    await page.click('#mline');
     assert.equal(await page.locator('#gone .claim').count(), expected.expired.length);
     await noSideScroll(page);
 

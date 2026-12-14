@@ -1,7 +1,7 @@
 import { byId, closestEl, esc } from '../../shared/dom.ts';
 import { Billing } from './billing.ts';
 import {
-  KIND_NAMES, POLICY_NOTE, WHERE_TO_FILE, fmtDay, letter, localToday, money, money0, restatus, sampleReports, scanFiles,
+  KIND_NAMES, WHERE_TO_FILE, fmtDay, letter, localToday, money, restatus, sampleReports, scanFiles,
   type Claim, type ClaimKind, type InputFile, type ReportKind, type Scan,
 } from './engine/index.ts';
 
@@ -70,13 +70,11 @@ function renderHero(): void {
     const cs = by.get(k) ?? [];
     return { k, v: cs.reduce((a, c) => a + c.value, 0), u: cs.reduce((a, c) => a + c.units, 0), d: Math.min(...cs.map((c) => c.daysLeft)) };
   }).sort((a, b) => b.v - a.v);
-  const shown = top.slice(0, 3);
-  const rest = top.slice(3);
-  const rows = shown.map((r) => `<div class="rl"><b>${KIND_NAMES[r.k]}</b><span>${units(r.u)} · next closes in ${r.d} days</span><em>${money(r.v)}</em></div>`);
-  if (rest.length) rows.push(`<div class="rl"><b>${rest.length} more kinds of claim</b><span>${rest.map((r) => KIND_NAMES[r.k].toLowerCase()).join(', ')}</span><em>${money(rest.reduce((a, r) => a + r.v, 0))}</em></div>`);
-  $('rlines').innerHTML = rows.join('');
+  const r = top[0];
+  const rest = top.slice(1);
+  $('rlines').innerHTML = (r ? `<div class="rl"><b>${KIND_NAMES[r.k]}</b><span>${units(r.u)} · closes in ${r.d} days</span><em>${money(r.v)}</em></div>` : '')
+    + (rest.length ? `<div class="rl"><b>${rest.length} more kinds of claim</b><em>${money(rest.reduce((a, x) => a + x.v, 0))}</em></div>` : '');
   $('hero-total').textContent = money(s.totals.open);
-  $('policy').textContent = POLICY_NOTE;
 }
 
 function renderReps(): void {
@@ -145,9 +143,7 @@ function renderList(): void {
 function renderGone(): void {
   const el = document.getElementById('gone');
   if (!el || !scan) return;
-  const g = scan.expired;
-  const n = goneAll ? g.length : Math.min(5, g.length);
-  el.innerHTML = g.slice(0, n).map((c) => row(c, true)).join('') + (n < g.length ? `<button class="btn line" id="gmore" style="margin-top:14px">Show all ${g.length} missed</button>` : '');
+  el.innerHTML = goneAll ? scan.expired.map((c) => row(c, true)).join('') : '';
 }
 
 function results(): void {
@@ -160,19 +156,11 @@ function results(): void {
   $('res-sub').innerHTML = open.length
     ? `${open.length} claim${open.length === 1 ? '' : 's'}, ${units(u)}.${soon ? ` <b class="urgent">${soon} close within 2 weeks.</b>` : ''}`
     : 'Nothing to claim right now. Scan again when new reports come in.';
-  const byK = new Map<ClaimKind, number>();
-  for (const c of open) byK.set(c.kind, (byK.get(c.kind) ?? 0) + c.value);
-  const ks = ORDER.filter((k) => byK.has(k)).sort((a, b) => (byK.get(b) ?? 0) - (byK.get(a) ?? 0));
-  $('split').innerHTML = ks.map((k) => `<i style="width:${((byK.get(k) ?? 0) / Math.max(totals.open, 0.01)) * 100}%;background:${COLORS[k].bar}"></i>`).join('');
-  $('split').hidden = totals.open === 0;
-  $('legend').innerHTML = ks.map((k) => `<span><i style="background:${COLORS[k].bar}"></i>${KIND_NAMES[k]} ${money0(byK.get(k) ?? 0, cur())}</span>`).join('');
-  $('missed').innerHTML = expired.length ? `<div class="missed">Already too late: <b>${m(totals.expired)}</b> from ${expired.length} claim${expired.length === 1 ? '' : 's'} whose window closed before anyone filed.</div>` : '';
-  $('cnt').textContent = open.length ? 'by deadline' : '';
-  $('agency').textContent = money0(totals.open * 0.25, cur());
-  $('early-wrap').innerHTML = early.length
-    ? `<div class="early"><b>${m(totals.early)}</b> more opens soon: ${early.length} claim${early.length === 1 ? '' : 's'} Amazon still has time to fix on its own. The first opens ${fmtDay(early[0]?.opens ?? today, false)}. Scan again then.</div>`
+  $('early-wrap').textContent = early.length ? `${m(totals.early)} more opens ${fmtDay(early[0]?.opens ?? today, false)}. Scan again then.` : '';
+  $('early-wrap').hidden = early.length === 0;
+  $('exp-wrap').innerHTML = expired.length
+    ? `<button class="mline" id="mline" aria-expanded="false"><span>Too late to claim: <b>${m(totals.expired)}</b></span><span class="mute">Show</span></button><div class="list" id="gone"></div>`
     : '';
-  $('exp-wrap').innerHTML = expired.length ? '<div class="sec"><h3>Missed windows</h3></div><div class="list" id="gone"></div>' : '';
   renderGone();
   renderList();
   show('res');
@@ -278,7 +266,15 @@ function wire(): void {
     const b = closestEl(t, '.claim');
     if (b?.dataset.id) openClaim(b.dataset.id);
   };
-  $('exp-wrap').onclick = (e) => { if (e.target instanceof HTMLElement && e.target.id === 'gmore') { goneAll = true; renderGone(); } };
+  $('exp-wrap').onclick = (e) => {
+    const b = closestEl(e.target, '#mline');
+    if (!b) return;
+    goneAll = !goneAll;
+    b.setAttribute('aria-expanded', String(goneAll));
+    const lab = b.querySelector('.mute');
+    if (lab) lab.textContent = goneAll ? 'Hide' : 'Show';
+    renderGone();
+  };
   $('sheet').onclick = (e) => { if (e.target instanceof HTMLElement && e.target.id === 'sheet') closeSheet(); };
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSheet(); });
 }
