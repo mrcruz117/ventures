@@ -21,7 +21,7 @@ The tools themselves are not edited: `scripts/build.js` builds `../site` with `.
 
 ## Run
 ```
-npm ci
+npm ci              (also once at the repo root: the site build uses its toolchain)
 npm run build        # builds public/ from ../site, ../app, ../sheds/app
 npm test             # 18 end-to-end and unit tests against a Stripe stand-in
 scripts/demo.sh      # full local demo at http://localhost:8095 with a fake Stripe page

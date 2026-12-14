@@ -1,13 +1,14 @@
-# Build from the deckwright/ folder: docker build -f server/Dockerfile .
+# Built by deploy/ship.sh on the droplet from a tarball of deckwright/{app,sheds,server}, with server/public
+# already built on the shipping machine (the site build needs the monorepo's toolchain).
 FROM node:22-slim
 WORKDIR /srv/deckwright
+RUN echo '{"type":"module"}' > package.json
 COPY app ./app
 COPY sheds ./sheds
-COPY site ./site
 COPY server/package.json server/package-lock.json ./server/
 RUN cd server && npm ci --omit=dev
 COPY server ./server
-RUN cd server && node scripts/build.js
+RUN test -f server/public/app/main.js
 ENV NODE_ENV=production PORT=8080 DATA_DIR=/data
 EXPOSE 8080
 WORKDIR /srv/deckwright/server
