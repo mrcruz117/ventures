@@ -1,64 +1,32 @@
-import type { Icon, Product, Tincture } from "./products.ts";
+import { crest, hatchDefs } from "./crest.ts";
+import type { Icon, Product } from "./products.ts";
 
 const esc = (s: string): string =>
   s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
-const tinctures: Record<Tincture, { field: string; ink: string }> = {
-  gules: { field: "#c8321f", ink: "#fff" },
-  azure: { field: "#2457b8", ink: "#fff" },
-  vert: { field: "#2f7a4c", ink: "#fff" },
-  purpure: { field: "#6a3d9a", ink: "#fff" },
-  sable: { field: "#1d1916", ink: "#fff" },
-  or: { field: "#f0b92e", ink: "#1d1916" },
-  tenne: { field: "#b4621f", ink: "#fff" },
-};
-
 const icons: Record<Icon, string> = {
-  deck: `<path d="M4 6h16M4 10h16M4 14h16M7 6v13M17 6v13"/>`,
+  deck: `<path d="M4 7h16M4 11h16M4 15h16M7 7v12M17 7v12M4 4h16"/>`,
   plane: `<path d="M21 4 3 11l7 2 2 7 3-5 4 3z"/><path d="m10 13 11-9"/>`,
   box: `<path d="m4 8 8-4 8 4v8l-8 4-8-4z"/><path d="m4 8 8 4 8-4M12 12v8"/>`,
-  letter: `<rect x="3" y="5" width="18" height="14" rx="1"/><path d="m3 7 9 6 9-6"/>`,
+  letter: `<rect x="3" y="6" width="18" height="12" rx="1"/><path d="m3 8 9 6 9-6"/>`,
   glass: `<circle cx="10" cy="10" r="6"/><path d="m14.5 14.5 6 6"/>`,
   bolt: `<path d="M13 2 5 13h6l-1 9 8-12h-6z"/>`,
   tag: `<path d="M3 4h8l10 10-7 7L4 11z"/><circle cx="8" cy="8.5" r="1.6"/>`,
 };
 
-const shieldPath = "M8 6h48v26c0 16-11 25-24 30C19 57 8 48 8 32z";
+const markShield = "M6 5H58V30C58 48 46 58 32 65C18 58 6 48 6 30Z";
 
-const emblem = (p: Product): string => {
-  const t = tinctures[p.tincture];
-  return `<svg class="em" viewBox="0 0 64 68" aria-hidden="true"><path d="${shieldPath}" fill="${t.field}"/><path d="M32 6h24v26c0 16-11 25-24 30z" fill="#000" opacity=".14"/><path d="${shieldPath}" fill="none" stroke="var(--rim)" stroke-width="2.5"/><g transform="translate(15 13) scale(1.42)" fill="none" stroke="${t.ink}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${icons[p.icon]}</g></svg>`;
+const mark = (p: Product): string =>
+  `<svg class="mk" viewBox="0 0 64 70" aria-hidden="true"><path d="${markShield}" transform="translate(2 2)" fill="var(--ink)"/><path d="${markShield}" fill="url(#m-${p.tincture})" stroke="var(--ink)" stroke-width="2"/><circle cx="32" cy="31" r="18.5" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.6"/><g transform="translate(18.8 17.8) scale(1.1)" fill="none" stroke="var(--ink)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${icons[p.icon]}</g></svg>`;
+
+const item = (p: Product): string => {
+  const name = p.url ? `<a href="${esc(p.url)}">${esc(p.name)}</a>` : esc(p.name);
+  return `<li>${mark(p)}<div><h3>${name}</h3><p>${esc(p.line)}</p><p class="bz">${esc(p.blazon)}</p></div></li>`;
 };
 
-const row = (p: Product): string => {
-  const name = p.url
-    ? `<a href="${esc(p.url)}">${esc(p.name)}</a>`
-    : esc(p.name);
-  const status = p.url ? "Open" : "In the workshop";
-  return `<li>${emblem(p)}<div><h3>${name}</h3><p>${esc(p.line)}</p></div><span class="st${p.url ? " live" : ""}">${status}</span></li>`;
-};
+const fonts = "family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=Inter:wght@400;500";
 
-const crest = `<svg class="crest" viewBox="0 0 300 330" role="img" aria-label="The Squire Labs crest: a gold shield with a quill and a wrench crossed, over a ribbon reading At your service">
-<defs><clipPath id="sh"><path id="shp" d="M50 30h200v120c0 70-45 112-100 140C95 262 50 220 50 150z"/></clipPath>
-<path id="rb" d="M40 286 Q150 312 260 286"/></defs>
-<path d="M50 30h200v120c0 70-45 112-100 140C95 262 50 220 50 150z" transform="translate(14 14)" fill="var(--hero-deep)"/>
-<g clip-path="url(#sh)"><rect x="40" y="20" width="220" height="280" fill="#f2bd34"/>
-<rect x="150" y="20" width="110" height="280" fill="#d99c1c"/>
-<path d="M58 38h184v6H58z" fill="#fbe08a"/>
-<g transform="translate(150 150) rotate(-40)" fill="#1d1916">
-<rect x="-8" y="-46" width="16" height="104" rx="8"/>
-<path d="M0-96a28 28 0 1 1 0 56a28 28 0 1 1 0-56zM-9-100h18v34h-18z" fill-rule="evenodd"/>
-<circle cx="0" cy="58" r="15"/><circle cx="0" cy="58" r="6" fill="#f2bd34"/></g>
-<g transform="translate(150 150) rotate(40)">
-<path d="M0-104C30-78 30-10 6 46h-12C-30-10-30-78 0-104z" fill="#fff"/>
-<path d="M0-104C30-78 30-10 6 46H0z" fill="#e6ddd0"/>
-<path d="M0-92V46" stroke="#1d1916" stroke-width="3"/>
-<path d="M-6 46h12L0 74z" fill="#1d1916"/></g></g>
-<path d="M50 30h200v120c0 70-45 112-100 140C95 262 50 220 50 150z" fill="none" stroke="#1d1916" stroke-width="7"/>
-<path d="M18 270l34 4-8 14 8 14-38-6zM282 270l-34 4 8 14-8 14 38-6z" fill="#cfc6b8"/>
-<path d="M40 270 Q150 296 260 270 v30 Q150 326 40 300z" fill="#fff"/>
-<text font-family="Young Serif, Georgia, serif" font-size="19" fill="#1d1916" text-anchor="middle"><textPath href="#rb" startOffset="50%">At your service</textPath></text>
-</svg>`;
+const grain = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .4 0 0 0 0 .3 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")`;
 
 export const renderPage = (list: readonly Product[], year: number): string => `<!DOCTYPE html>
 <html lang="en">
@@ -66,105 +34,90 @@ export const renderPage = (list: readonly Product[], year: number): string => `<
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Squire Labs</title>
-<meta name="claude:search" content="The one-page website of Squire Labs, a small studio that builds useful software tools. It shows a gold heraldic crest on a red field, a short note on the name, and a list of the studio's products, each with its own little shield and a one-line description. Reads like a company homepage or studio portfolio page.">
-<meta name="description" content="Squire Labs is a small studio that builds useful software tools: the paperwork and chores, done for you.">
+<meta name="claude:search" content="The one-page website of Squire Labs, a small studio that builds useful software tools. An engraved heraldic crest with a crossed quill and wrench sits over the motto At your service, followed by the studio's tools, each with its own small hatched shield and a tongue-in-cheek heraldic blazon. Reads like a company homepage or studio portfolio page.">
+<meta name="description" content="Squire Labs is a small studio that builds useful software tools. They do the paperwork and the chores, so you don’t have to.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Young+Serif&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?${fonts}&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#15110e);--ink:light-dark(#1d1916,#f2ece3);--soft:light-dark(#5d544c,#b9ae9f);--rule:light-dark(#e6dfd5,#2e2620);--hero:light-dark(#c8321f,#9c2516);--hero-deep:light-dark(#9c2516,#6e180d);--gold:#f2bd34;--band:light-dark(#f2bd34,#231c15);--band-ink:light-dark(#1d1916,#f2ece3);--band-head:light-dark(#1d1916,#f2bd34);--rim:light-dark(#1d1916,#cfc6b8)}
+:root{color-scheme:light dark;--paper:light-dark(#faf8f3,#16140f);--ink:light-dark(#1f1c17,#ece5d6);--soft:light-dark(#5f584d,#ada493);--rule:light-dark(#ddd6c8,#38332a);--accent:light-dark(#23409a,#9fb1f0);--foot:light-dark(#1f1c17,#0d0c09);--foot-ink:#d9d1c1;--disp:"Fraunces",Georgia,serif;--body:"Inter",system-ui,sans-serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:24px}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:"Young Serif",Georgia,serif;font-weight:400;line-height:1.05;margin:0}
+body{margin:0;background:var(--paper) ${grain};color:var(--ink);font:17px/1.6 var(--body);overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--disp);font-weight:400;line-height:1.05;margin:0}
 a{color:inherit}
-a:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:4px}
-.band{padding-block:clamp(36px,6vw,88px);padding-left:max(5vw,20px,env(safe-area-inset-left,0px));padding-right:max(5vw,20px,env(safe-area-inset-right,0px))}
-.wrap{max-width:1140px;margin:0 auto}
-header.band{background:var(--hero);color:#fff;padding-block:18px 0}
-nav{display:flex;align-items:center;justify-content:space-between;gap:16px}
-.mark{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:"Young Serif",Georgia,serif;font-size:21px;white-space:nowrap}
-.mark svg{width:26px;height:28px}
-nav ul{display:flex;gap:4px;list-style:none;margin:0;padding:0}
-nav ul a{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;text-decoration:none;font-weight:500}
-nav ul a:hover{text-decoration:underline;text-underline-offset:4px}
-.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);align-items:center;gap:clamp(16px,4vw,56px);padding-block:clamp(24px,5vw,64px) clamp(40px,6vw,80px)}
-.hero h1{font-size:clamp(46px,8vw,92px);letter-spacing:-.01em}
-.hero p{font-size:clamp(18px,2.1vw,22px);max-width:30ch;margin:18px 0 0;color:#fff}
-.crest{width:100%;max-width:400px;height:auto;justify-self:center;display:block}
-.tools h2,.why h2{font-size:clamp(32px,4.4vw,48px)}
-.tools .lede{color:var(--soft);margin:12px 0 0;max-width:52ch}
-.tools ul{list-style:none;padding:0;margin:clamp(24px,4vw,44px) 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));column-gap:48px}
-.tools li{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:16px;align-items:center;padding:20px 0;border-top:1px solid var(--rule)}
-.em{width:56px;height:60px;display:block}
-.tools h3{font-size:25px}
-.tools h3 a{text-decoration:none}
-.tools p{margin:4px 0 0;color:var(--soft);font-size:16px;line-height:1.45}
-.st{font-size:13px;font-weight:600;color:var(--soft);border:1px solid var(--rule);border-radius:99px;padding:4px 10px;white-space:nowrap}
-.st.live{color:var(--hero);border-color:currentColor}
-.why{background:var(--band);color:var(--band-ink)}
-.why .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(16px,5vw,72px);align-items:start}
-.why h2{color:var(--band-head)}
-.why p{margin:0 0 14px;font-size:clamp(17px,1.8vw,20px);max-width:50ch}
-.why p:last-child{margin:0}
-footer{background:#1d1916;color:#cfc6b8;font-size:14px}
-footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
-footer.band{padding-block:28px}
-@media(max-width:720px){
-.hero{grid-template-columns:minmax(0,1fr);text-align:center;padding-top:8px}
-.hero p{margin-inline:auto}
-.crest{max-width:min(250px,62vw);grid-row:1}
-.why .wrap{grid-template-columns:minmax(0,1fr)}
-.tools li{grid-template-columns:48px minmax(0,1fr);row-gap:6px}
-.em{width:48px;height:52px;grid-row:span 2;align-self:start}
-.st{justify-self:start;grid-column:2}
-nav ul a{padding:0 8px}
-}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:2px}
+.band{padding-left:max(6vw,22px,env(safe-area-inset-left,0px));padding-right:max(6vw,22px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1080px;margin:0 auto}
+nav{display:flex;align-items:center;justify-content:space-between;padding-block:14px;border-bottom:1px solid var(--rule)}
+.home{display:inline-flex;align-items:center;gap:10px;min-height:44px;text-decoration:none;font-family:var(--disp);font-size:19px;font-weight:600}
+.home svg{width:22px;height:24px}
+nav ul{display:flex;list-style:none;margin:0;padding:0}
+nav ul a{display:inline-flex;align-items:center;min-height:44px;padding:0 0 0 22px;text-decoration:none;font-size:15px;color:var(--soft)}
+nav ul a:hover{color:var(--ink)}
+.hero{text-align:center;padding-block:clamp(28px,5vw,64px) clamp(48px,8vw,104px)}
+.crest{display:block;width:min(100%,440px);height:auto;margin:0 auto}
+.motto{font-family:var(--disp);font-style:italic;font-size:22px;fill:var(--ink)}
+.hero h1{font-size:clamp(48px,9vw,96px);font-weight:600;letter-spacing:-.02em;margin-top:clamp(18px,3vw,32px)}
+.hero p{font-size:clamp(18px,2vw,21px);line-height:1.5;max-width:31ch;margin:14px auto 0;color:var(--soft)}
+.orn{display:flex;align-items:center;gap:16px;justify-content:center;color:var(--ink)}
+.orn::before,.orn::after{content:"";height:1px;background:var(--rule);flex:1;max-width:220px}
+.orn svg{width:26px;height:14px}
+.tools{padding-block:clamp(40px,7vw,96px)}
+.tools header{text-align:center;max-width:36ch;margin:0 auto}
+h2{font-size:clamp(34px,5vw,52px);font-weight:600;letter-spacing:-.015em}
+.tools header p{color:var(--soft);margin:12px 0 0}
+.tools ul{list-style:none;padding:0;margin:clamp(32px,5vw,56px) 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:clamp(30px,4vw,48px) clamp(32px,6vw,80px)}
+.tools li{display:grid;grid-template-columns:72px minmax(0,1fr);gap:20px;align-items:start}
+.mk{width:72px;height:79px;display:block}
+.tools h3{font-size:28px;font-weight:600;letter-spacing:-.01em;margin-top:2px}
+.tools h3 a{text-decoration-color:var(--accent);text-underline-offset:5px}
+.tools p{margin:6px 0 0;font-size:16px;line-height:1.5}
+.tools .bz{font-family:var(--disp);font-style:italic;color:var(--accent);font-size:16px;margin-top:8px}
+.why{padding-block:clamp(40px,7vw,96px);border-top:1px solid var(--rule)}
+.why .wrap{max-width:640px;text-align:center}
+.why p{font-family:var(--disp);font-size:clamp(20px,2.6vw,26px);line-height:1.45;margin:22px 0 0}
+.why p+p{font-family:var(--body);font-size:17px;color:var(--soft);line-height:1.6}
+footer{background:var(--foot);color:var(--foot-ink);font-size:14px;padding-block:28px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:6px 24px;justify-content:space-between}
+@media(prefers-reduced-motion:no-preference){.crest{animation:rise .9s cubic-bezier(.2,.7,.2,1) both}.spray{animation:fade 1.4s .3s both}@keyframes rise{from{opacity:0;transform:translateY(12px)}}@keyframes fade{from{opacity:0}}}
+@media(max-width:600px){.crest{width:min(100%,340px)}.tools li{grid-template-columns:60px minmax(0,1fr);gap:16px}.mk{width:60px;height:66px}.tools h3{font-size:25px}}
 </style>
 </head>
 <body>
-<header class="band">
-<div class="wrap">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${hatchDefs("m", 4, 0.8)}</defs></svg>
+<div class="band"><div class="wrap">
 <nav aria-label="Main">
-<a class="mark" href="#top" id="top"><svg viewBox="0 0 64 68" aria-hidden="true"><path d="${shieldPath}" fill="#f2bd34" stroke="#1d1916" stroke-width="3"/></svg>Squire Labs</a>
+<a class="home" href="#top" id="top"><svg viewBox="0 0 64 70" aria-hidden="true"><path d="${markShield}" fill="none" stroke="var(--ink)" stroke-width="5"/></svg>Squire Labs</a>
 <ul><li><a href="#tools">Tools</a></li><li><a href="#why">About</a></li></ul>
 </nav>
-<div class="hero">
-<div>
+<header class="hero">
+${crest("The Squire Labs crest: an engraved shield with three stars and a quill crossed over a wrench, between laurel sprays, over a ribbon reading At your service")}
 <h1>Squire Labs</h1>
 <p>A small studio that builds useful software tools. They do the paperwork and the chores, so you don’t have to.</p>
-</div>
-${crest}
-</div>
-</div>
 </header>
+<div class="orn" aria-hidden="true"><svg viewBox="0 0 26 14"><path d="M13 1 L19 7 L13 13 L7 7Z" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="13" cy="7" r="1.6" fill="currentColor"/><circle cx="2" cy="7" r="1.3" fill="currentColor"/><circle cx="24" cy="7" r="1.3" fill="currentColor"/></svg></div>
 <main>
-<section class="band tools" id="tools" aria-labelledby="tools-h">
-<div class="wrap">
-<h2 id="tools-h">The tools</h2>
-<p class="lede">Each one takes a single tedious job off your hands. None are open yet; they’re still being forged.</p>
+<section class="tools" id="tools" aria-labelledby="tools-h">
+<header><h2 id="tools-h">The tools</h2><p>Each takes one tedious job off your hands. None are open yet; each gets its link here when it’s ready.</p></header>
 <ul>
-${list.map(row).join("\n")}
+${list.map(item).join("\n")}
 </ul>
-</div>
 </section>
-<section class="band why" id="why" aria-labelledby="why-h">
+<section class="why" id="why" aria-labelledby="why-h">
 <div class="wrap">
-<h2 id="why-h">Why “squire”</h2>
-<div>
+<h2 id="why-h">Why a squire</h2>
 <p>The knight gets the songs. The squire carries the kit, polishes the armour, minds the horse and keeps track of what’s owed to whom.</p>
-<p>That’s the job we build for: the unglamorous work behind the work, done properly and done for you.</p>
-</div>
+<p>That’s the work we build for: the unglamorous jobs behind the real ones, done properly and done for you.</p>
 </div>
 </section>
 </main>
-<footer class="band">
-<div class="wrap">
+</div></div>
+<footer class="band"><div class="wrap">
 <span>© ${year} Squire Labs LLC <em>(placeholder: company not yet formed)</em></span>
-<span>Made with care, and a lot of polishing.</span>
-</div>
-</footer>
+<span>Engraved by hand, more or less.</span>
+</div></footer>
 </body>
 </html>
 `;
