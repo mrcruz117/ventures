@@ -25,3 +25,14 @@ export function downloads(): Promise<Downloads | null> {
 export function errorCode(e: unknown): string | undefined {
   return typeof e === 'object' && e !== null && 'code' in e ? String((e as ClaudeError).code) : undefined;
 }
+
+export async function saveFile(filename: string, data: Blob): Promise<'saved' | 'downloaded'> {
+  const dl = await downloads();
+  if (dl) { await dl.save({ filename, data }); return 'saved'; }
+  const url = URL.createObjectURL(data);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename; a.rel = 'noopener'; a.style.display = 'none';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+  return 'downloaded';
+}
