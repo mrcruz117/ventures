@@ -90,6 +90,8 @@ ${nav}
 ${body.replace(/\{\{up\}\}/g, up)}
 </main>
 <footer><div class="wrap"><p><b>Deckwright</b> draws deck plan sets from the deck tables in the 2021 International Residential Code. Your building department reviews them. They are not stamped by an engineer. <a href="${up}about-the-plans.html">What that means</a>.</p><p><a href="${up}permits/index.html">Permit rules by city</a> · <a href="${up}plans.html">Get plans</a> · <a href="${up}about-the-plans.html">What the plans are</a> · <a href="${up}app/sheds.html">Shed plans</a></p></div></footer>
+<div id="zoom" hidden><button type="button" aria-label="Close">Close ×</button><div class="zin"></div><p>Drag to look around.</p></div>
+<script>{const z=document.getElementById('zoom'),zi=z.querySelector('.zin');document.querySelectorAll('.strip figure svg,.draw figure svg').forEach(function(g){const f=g.closest('figure');f.classList.add('zoomable');f.setAttribute('tabindex','0');f.addEventListener('click',function(){zi.innerHTML='';zi.appendChild(g.cloneNode(true));z.hidden=false;document.body.style.overflow='hidden';zi.scrollLeft=0})});z.querySelector('button').addEventListener('click',function(){z.hidden=true;document.body.style.overflow=''});}</script>
 <script>{document.querySelectorAll('a[data-j]').forEach(function(a){a.addEventListener('click',function(){try{localStorage.setItem('dw-j',a.dataset.j)}catch(e){}})});}</script>
 </body>
 </html>
@@ -108,7 +110,7 @@ const FIT = {
 const OWN = { set: 'In the set', you: 'You add', pro: 'Needs a pro' };
 const srcName = (j, k) => k === 'irc' ? IRC_SRC[0] : j.sources[k][0];
 const srcUrl = (j, k) => k === 'irc' ? IRC_SRC[1] : j.sources[k][1];
-const cite = (j, k) => k ? `<a class="src" href="${esc(srcUrl(j, k))}" rel="nofollow">${k === 'irc' ? 'IRC' : 'Source'}</a>` : '<span class="unk">Not confirmed</span>';
+const cite = (j, k) => k ? `<a class="src" href="${esc(srcUrl(j, k))}" rel="nofollow">${k === 'irc' ? 'IRC' : 'Source'}</a>` : '';
 
 function facts(j) {
   const live = j.live || 40;
@@ -118,7 +120,12 @@ function facts(j) {
     [`${j.guard.in}″`, 'Guard height, decks over 30″', j.guard.src, ''],
     [`${live}<small> psf</small>`, 'Deck live load', j.live ? j.guard.src : 'irc', '']
   ];
-  return `<div class="facts">${items.map(([v, l, s, note]) => { const na = /^Not (a factor|applicable)/.test(note || ''); const unk = v === '?'; return `<div><b>${unk ? (na ? 'n/a' : '—') : v}</b><span>${esc(l)}</span>${unk ? (na ? '' : '<span class="unk">Not confirmed</span>') : (note ? `<em>${esc(note)}</em>` : '') + cite(j, s)}</div>`; }).join('')}</div>`;
+  const isNa = (note) => /^Not (a factor|applicable)/.test(note || '');
+  const shown = items.filter(([v, , , note]) => v !== '?' || isNa(note));
+  const missing = items.filter(([v, , , note]) => v === '?' && !isNa(note)).map(([, l]) => ({ 'Footing depth below grade': 'footing depth', 'Ground snow load': 'ground snow load' }[l] || l.toLowerCase()));
+  const tiles = `<div class="facts">${shown.map(([v, l, s, note]) => v === '?' ? `<div><b>n/a</b><span>${esc(l)}</span></div>` : `<div><b>${v}</b><span>${esc(l)}</span>${note ? `<em>${esc(note)}</em>` : ''}${cite(j, s)}</div>`).join('')}</div>`;
+  const gap = missing.length ? `<p class="gapnote">${esc(j.name)}'s published rules don't give the ${missing.join(' or ')}. Ask the department, then set ${missing.length > 1 ? 'them' : 'it'} in the tool.</p>` : '';
+  return tiles + gap;
 }
 
 function preset(j) {
@@ -179,7 +186,7 @@ ${(j.asks || []).length || (j.notes || []).length ? `<section class="band"><div 
 ${cta}
 <section class="band"><div class="wrap two">
   <div><h2>How to apply</h2><p><a class="btn" href="${esc(j.apply.url)}" rel="nofollow">${esc(j.apply.t)}</a></p><p class="small">Code: ${esc(j.code)}.</p></div>
-  <div><h2>Sources</h2><ol class="srcs">${Object.values(j.sources).map(([t, u]) => `<li><a href="${esc(u)}" rel="nofollow">${esc(t)}</a></li>`).join('')}<li><a href="${IRC_SRC[1]}" rel="nofollow">${IRC_SRC[0]}</a></li></ol><p class="small">Read from the published pages on ${esc(cfg.checked)}. Anything we couldn't find there says "Not confirmed". Rules change: confirm with ${esc(j.name)} before you build.</p></div>
+  <div><h2>Sources</h2><ol class="srcs">${Object.values(j.sources).map(([t, u]) => `<li><a href="${esc(u)}" rel="nofollow">${esc(t)}</a></li>`).join('')}<li><a href="${IRC_SRC[1]}" rel="nofollow">${IRC_SRC[0]}</a></li></ol><p class="small">Read from the published pages on ${esc(cfg.checked)}. Where they don't give a number, the page says so. Rules change: confirm with ${esc(j.name)} before you build.</p></div>
 </div></section>
 <section class="band soft"><div class="wrap"><h2>Other places</h2><div class="chips">${near.map((o) => `<a href="${o.slug}.html">${esc(where(o))}</a>`).join('')}</div></div></section>`;
   page({
@@ -222,7 +229,7 @@ const PRICING = `
   <h2>Pricing</h2>
   <div class="plans">
     <div class="plan"><p class="kick">Homeowner</p><b class="price">$79<small> one deck</small></b><ul class="ticks"><li>The full set for one deck, with your name and address on every sheet</li><li>Materials and cut list</li><li>Free redraw if your building department asks for changes</li></ul><a class="btn" href="{{up}}app/index.html">Start free</a></div>
-    <div class="plan pro"><p class="kick">Deck builders</p><b class="price">$149<small> a month</small></b><ul class="ticks"><li>Unlimited sets, one per client, each with that client's name and address</li><li>Materials and cut list with every set</li><li>Free redraws when a department marks one up</li><li>Cancel any month</li></ul><a class="btn red" href="{{up}}app/index.html">Try a set free</a><p class="small">Pays for itself at the second deck in a month. Monthly billing opens at launch.</p></div>
+    <div class="plan pro"><p class="kick">Deck builders</p><b class="price">$149<small> a month</small></b><ul class="ticks"><li>Unlimited sets, one per client, each with that client's name and address</li><li>Materials and cut list with every set</li><li>Free redraws when a department marks one up</li><li>Cancel any month</li></ul><a class="btn red" href="{{up}}app/index.html">Try a set free</a><p class="small">Pays for itself at the second deck in a month.</p></div>
   </div>
 </div></section>`;
 
@@ -267,6 +274,7 @@ q.addEventListener('input',run);run();}</script>
 </div></section>
 ${HONEST}
 ${PRICING}
+<section class="band"><div class="wrap cta2"><div><p class="kick">Also new</p><h2>Shed plans, $49</h2><p>Same idea for a backyard shed: size it, see it in 3D, get the sheets.</p></div><a class="btn" href="app/sheds.html">Design a shed</a></div></section>
 <section class="band dark"><div class="wrap cta2"><div><h2>Try it before you pay</h2><p>Every sheet previews free with a watermark.</p></div><a class="btn red big" href="app/index.html">Start my plans</a></div></section>`;
   page({
     file: 'index.html', title: 'Deckwright: deck plans for your permit application, $79',
@@ -351,7 +359,13 @@ function patchApp() {
   if (hdr < 0) throw new Error('app/index.html: header not found');
   html = html.replace('<script src="engine.js"></script>', '<script src="prefill.js"></script>\n<script src="engine.js"></script>');
   html = html.replace(/<header><b>Deckwright<\/b>/, '<header><a href="../index.html" style="color:#fff;text-decoration:none"><b>Deckwright</b></a>');
+  const FOOT = [/Prototype\. Prices on the materials sheet are sample figures\./g, 'Material prices are rough estimates. Get a quote from your lumber yard.'];
+  const CARD = [/<div id="card" class="f"><span>Card<\/span><div class="cardbox">Secure card field loads here from the payment provider<\/div><\/div>/g, ''];
+  const TEST = [/Test mode\. No card is charged\./g, "You won't be charged in this preview."];
+  html = html.replace(...FOOT).replace(...CARD).replace(...TEST);
   fs.writeFileSync(path.join(dst, 'index.html'), html);
+  const shp = path.join(dst, 'sheds.html');
+  if (fs.existsSync(shp)) fs.writeFileSync(shp, fs.readFileSync(shp, 'utf8').replace(...FOOT).replace(...CARD).replace(...TEST));
   const table = {};
   for (const j of J) {
     const p = prefill(j);

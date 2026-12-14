@@ -11,9 +11,9 @@ step "deckwright/site: build"
 node deckwright/site/build.js
 step "deckwright/server: build + tests"
 (cd deckwright/server && { [ -d node_modules ] || npm ci --silent; } && node scripts/build.js > /dev/null && node --test test/*.test.js)
-step "runway: tests + demo build"
-(cd runway && node --test test/*.test.mjs)
-node runway/demo/build.mjs
+step "scout: tests + demo build"
+(cd scout && node --test test/*.test.mjs)
+node scout/demo/build.mjs
 step "loadsheet: engine tests + independent oracle + build"
 node loadsheet/src/test/test.js
 python3 loadsheet/src/test/oracle.py loadsheet/src/test/cases.json

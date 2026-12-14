@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Owed flight check</title>
+<meta name="claude:search" content="A phone-first flight delay compensation checker. You answer one question at a time about a late, cancelled or overbooked flight and it works out what the airline owes you under European, UK, Canadian and US passenger rules, then writes the claim letter. It looks like a boarding pass that fills in as you go, on a bright blue ground.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#1f3fd1,#0b1650);--card:light-dark(#fff,#18245e);--ink:light-dark(#0d1330,#eef1ff);--soft:light-dark(#5b6385,#a9b2e0);--line:light-dark(#dfe3f3,#2c3a80);--on:#fff;--hot:#ff5b36;--btn:light-dark(#fff,#1d2c70);--btnink:light-dark(#0d1330,#fff);--tint:light-dark(#eef1ff,#22306f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{min-height:100%}
+body{margin:0;background:var(--bg);color:var(--on);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+main{max-width:560px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-left)) 48px}
+h1{font-size:clamp(34px,9vw,48px);line-height:1.04;margin:8px 0 12px;font-weight:800;letter-spacing:-.02em}
+h2{font-size:26px;line-height:1.12;margin:22px 0 14px;font-weight:800;letter-spacing:-.01em}
+p{margin:0 0 12px}
+.lede{font-size:18px;opacity:.92;max-width:30em}
+button,input,textarea{font:inherit}
+.b{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:56px;padding:14px 18px;margin:0 0 10px;border:0;border-radius:14px;background:var(--btn);color:var(--btnink);font-size:17px;font-weight:600;text-align:left;cursor:pointer;box-shadow:0 2px 0 rgba(0,0,0,.12)}
+.b small{display:block;font-weight:500;color:var(--soft);font-size:14px;margin-top:2px}
+.b:after{content:"›";font-size:26px;line-height:1;color:var(--soft)}
+.b.go{background:var(--hot);color:#fff;justify-content:center;font-weight:700;font-size:18px}.b.go:after{content:none}
+.b:focus-visible,input:focus-visible,textarea:focus-visible,.lk:focus-visible{outline:3px solid #ffd84d;outline-offset:2px}
+.b:active{transform:translateY(1px)}
+input,textarea{width:100%;font-size:17px;padding:15px 16px;border-radius:14px;border:0;background:var(--btn);color:var(--btnink);margin:0 0 12px}
+input::placeholder,textarea::placeholder{color:var(--soft)}
+label{display:block;font-weight:600;margin:6px 0 6px}
+.lk{background:none;border:0;color:var(--on);opacity:.85;padding:10px 0;min-height:44px;font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.top{display:flex;justify-content:space-between;align-items:center;min-height:44px}
+.logo{font-weight:800;font-size:20px;letter-spacing:-.02em}
+.prog{height:5px;background:rgba(255,255,255,.22);border-radius:9px;overflow:hidden;margin:4px 0 14px}.prog i{display:block;height:100%;background:#fff;border-radius:9px;transition:width .3s}
+.pass{display:grid;grid-template-columns:minmax(0,1fr) 92px;background:var(--card);color:var(--ink);border-radius:18px;box-shadow:0 12px 30px rgba(5,12,60,.3);overflow:hidden}
+.pass .m{padding:16px 16px 14px}
+.pass .s{border-left:2px dashed var(--line);padding:16px 12px;position:relative;display:flex;flex-direction:column;justify-content:space-between}
+.pass .s:before,.pass .s:after{content:"";position:absolute;left:-11px;width:20px;height:20px;border-radius:50%;background:var(--bg)}
+.pass .s:before{top:-10px}.pass .s:after{bottom:-10px}
+.route{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:end;gap:8px}
+.code{font-size:clamp(34px,11vw,46px);font-weight:800;line-height:1;letter-spacing:-.02em}
+.city{font-size:13px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.r{text-align:right}
+.plane{width:36px;height:24px;margin-bottom:18px}
+.meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+.meta div{font-size:15px;font-weight:700;line-height:1.25;overflow-wrap:anywhere}
+.meta span,.s span{display:block;font-size:13px;color:var(--soft);font-weight:500}
+.s b{font-size:15px}
+.ghost{color:var(--line)}
+.stamp{font-weight:800;color:var(--hot);font-size:19px;line-height:1.1;white-space:nowrap}.stamp.sm{font-size:15px}
+.list{margin-top:4px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.chip{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.16);border-radius:999px;padding:8px 8px 8px 14px;font-weight:600}
+.chip button{border:0;background:rgba(255,255,255,.25);color:#fff;border-radius:50%;width:32px;height:32px;cursor:pointer;font-size:18px}
+.step{display:flex;align-items:center;justify-content:center;gap:28px;margin:18px 0 22px}
+.step button{width:60px;height:60px;border-radius:50%;border:0;background:var(--btn);color:var(--btnink);font-size:30px;font-weight:700;cursor:pointer}
+.step output{font-size:56px;font-weight:800;min-width:1.5em;text-align:center}
+.card{background:var(--card);color:var(--ink);border-radius:18px;padding:20px 18px;margin:0 0 14px}
+.card h3{margin:0 0 10px;font-size:19px}
+.big{font-size:clamp(52px,17vw,76px);font-weight:800;line-height:1;letter-spacing:-.03em;color:var(--hot);margin:6px 0 6px}
+.tag{display:inline-block;padding:5px 12px;border-radius:999px;font-weight:700;font-size:14px;background:var(--tint);color:var(--ink)}
+.tag.strong{background:var(--hot);color:#fff}
+ul.why{margin:0;padding:0;list-style:none}
+ul.why li{padding:10px 0 10px 26px;border-top:1px solid var(--line);position:relative}
+ul.why li:first-child{border-top:0;padding-top:2px}
+ul.why li:before{content:"";position:absolute;left:4px;top:18px;width:9px;height:9px;border-radius:50%;background:var(--hot)}
+ul.why li:first-child:before{top:10px}
+.law{font-size:13px;color:var(--soft);margin-top:6px}
+ol.next{margin:0;padding:0;list-style:none;counter-reset:n}
+ol.next li{counter-increment:n;padding:0 0 14px 44px;position:relative;min-height:34px}
+ol.next li:before{content:counter(n);position:absolute;left:0;top:-2px;width:30px;height:30px;border-radius:50%;background:var(--tint);display:grid;place-items:center;font-weight:800}
+.bars div{margin:0 0 12px}
+.bars .bar{height:34px;border-radius:9px;background:var(--hot);display:flex;align-items:center;padding:0 12px;color:#fff;font-weight:800;white-space:nowrap}
+.bars .bar.o{background:var(--tint);color:var(--ink)}
+.bars span{font-size:14px;color:var(--soft);display:block;margin-bottom:4px}
+.letter{white-space:pre-wrap;font-size:15px;line-height:1.55;background:var(--tint);border-radius:12px;padding:16px;margin:12px 0;color:var(--ink);overflow-wrap:anywhere}
+.note{font-size:14px;opacity:.85}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#0d1330;color:#fff;padding:12px 18px;border-radius:12px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+.hero-art{margin:18px 0 22px}
+.trust{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:20px 0 6px}
+.trust div{font-size:14px;opacity:.9;line-height:1.3}
+.trust b{display:block;font-size:24px;font-weight:800;opacity:1}
+.err{background:#fff1ee;color:#8a1c06;border-radius:12px;padding:10px 14px;margin:0 0 12px;font-weight:600}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<div class="top"><div class="logo">Owed</div><button class="lk" id="back" hidden>Back</button></div>
+<div class="prog" id="prog" hidden><i id="bar"></i></div>
+<div id="pass"></div>
+<div id="q"></div>
+</main>
+<div class="toast" id="toast"></div>
+<script>/*ENGINE*/</script>
+<script>
+{
+const AP=/*AIRPORTS*/.map(a=>({code:a[0],name:a[1],city:a[2]||a[1],c:a[3],lat:a[4],lon:a[5],big:a[6],kw:a[7]}));
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const regionName=c=>{try{return new Intl.DisplayNames(['en'],{type:'region'}).of(c)}catch(e){return c}};
+const $=id=>document.getElementById(id);
+const fmt=(cur,n)=>cur+Math.round(n).toLocaleString('en-US');
+const S={stops:[],pax:1};let hist=[];let cur='start';
+const ORDER=['from','to','stops','bad','air','date','what','vol','notice','delay','early','reason','pax','fare','result'];
+const legs=()=>{const p=[S.from,...S.stops,S.to];return p.slice(1).map((b,i)=>({a:p[i],b}))};
+function nextOf(k){
+  const i=ORDER.indexOf(k);
+  for(const n of ORDER.slice(i+1)){
+    if(n==='bad'&&legs().length<2){S.bad=0;continue}
+    if(n==='vol'&&S.what!=='bumped')continue;
+    if(n==='notice'&&S.what!=='cancelled')continue;
+    if(n==='delay'&&(S.vol||(S.what==='cancelled'&&S.notice==='14')))continue;
+    if(n==='early'&&!(S.what==='cancelled'&&S.notice!=='14'&&S.delay&&S.delay.h!=null&&S.delay.h<4))continue;
+    if(n==='reason'&&(S.what==='bumped'||S.notice==='14'))continue;
+    if(n==='fare'&&!(S.what==='bumped'&&!S.vol&&isUS(legs()[S.bad].a.c)))continue;
+    return n}
+}
+function go(n){hist.push(cur);cur=n;render();scrollTo(0,0)}
+function next(){go(nextOf(cur==='start'?'start':cur)||'result')}
+$('back').onclick=()=>{cur=hist.pop()||'start';render()};
+
+function plane(){return '<svg class="plane" viewBox="0 0 52 30" aria-hidden="true"><path d="M2 24 C 14 4, 38 4, 50 24" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 4" opacity=".45"/><path d="M26 6l7 3-7 3 2-3z" fill="var(--hot)"/></svg>'}
+function pass(){
+  const f=S.from,t=S.to,res=['result','pay','letter'].includes(cur)?S.res?.[0]:null;
+  const d=S.date?new Date(S.date+'T12:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'}):'';
+  return `<div class="pass" aria-label="Your trip so far"><div class="m">
+  <div class="route"><div><div class="code ${f?'':'ghost'}">${f?esc(f.code):'———'}</div><div class="city">${f?esc(f.city):'From'}</div></div>${plane()}
+  <div class="r"><div class="code ${t?'':'ghost'}">${t?esc(t.code):'———'}</div><div class="city">${t?esc(t.city):'To'}</div></div></div>
+  <div class="meta"><div><span>Airline</span>${S.air?esc(S.air.name||'Other'):'—'}</div><div><span>Date</span>${d||'—'}</div><div><span>Via</span>${S.stops.length?S.stops.map(s=>esc(s.code)).join(', '):(S.from&&S.to&&cur!=='to'&&cur!=='stops'?'Direct':'—')}</div></div></div>
+  <div class="s"><div><span>Passengers</span><b>${S.pax}</b></div><div>${res?`<span>Owed</span><div class="stamp ${res.total>=1000&&res.cur.length>1?'sm':''}">${res.refund&&!res.total?'Refund':res.total?fmt(res.cur,res.total):'—'}</div>`:`<span>Status</span><b>${S.what?({delayed:'Late',cancelled:'Cancelled',bumped:'Bumped'})[S.what]:'—'}</b>`}</div></div></div>`}
+
+function search(id,ph){return `<input id="${id}" type="search" autocomplete="off" placeholder="${ph}" aria-label="${ph}"><div class="list" id="${id}L"></div>`}
+const norm=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();const BOOST=new Set(['ORY','VCE','HND','LGA','KIX','GMP']);
+function apFind(q){q=norm(q.trim());if(!q)return[];const out=[];
+  for(const a of AP){let s=0;const c=norm(a.city),n=norm(a.name);if(a.code.toLowerCase()===q)s=100;else if(c.startsWith(q))s=50;else if(n.startsWith(q))s=40;else if(q.length>2&&(c+' '+n+' '+norm(a.kw)).includes(q))s=20;if(s)out.push([s+(BOOST.has(a.code)?2:a.big)*5,a])}
+  return out.sort((x,y)=>y[0]-x[0]).slice(0,6).map(x=>x[1])}
+function wireAP(id,pick){const i=$(id),L=$(id+'L');i.focus({preventScroll:true});
+  i.oninput=()=>{const r=apFind(i.value);L.innerHTML=r.map((a,n)=>`<button class="b" data-n="${n}">${esc(a.city)} ${esc(a.code)}<small>${esc(a.name)} · ${esc(regionName(a.c))}</small></button>`).join('')||(i.value.trim().length>1?'<p class="note">No airport found. Try the city name or the 3-letter code.</p>':'');
+    L.querySelectorAll('button').forEach(b=>b.onclick=()=>pick(r[+b.dataset.n]))}}
+
+const Q={
+start(){return `<h1>Flight late or cancelled? See what you’re owed.</h1>
+<p class="lede">Up to €600 a person under European law. Answer a few taps, get your exact amount and a claim letter ready to send.</p>
+<button class="b go" id="s">Check my flight</button>
+<div class="trust"><div><b>2 min</b>to check</div><div><b>Free</b>to see your amount</div><div><b>0%</b>cut of your payout</div></div>
+<p class="note">Covers flights to, from or within Europe, the UK, Canada and the US.</p>`},
+from(){return `<h2>Where did you fly from?</h2>${search('a','City or airport')}`},
+to(){return `<h2>Where were you going in the end?</h2><p>Your final stop, even if you changed planes.</p>${search('a','City or airport')}`},
+stops(){return `<h2>Did you change planes?</h2>${S.stops.length?`<div class="chips">${S.stops.map((s,i)=>`<span class="chip">${esc(s.city)} ${esc(s.code)}<button data-i="${i}" aria-label="Remove ${esc(s.city)}">×</button></span>`).join('')}</div>`:''}
+${S.addStop||S.stops.length?`${S.stops.length<3?search('a',S.stops.length?'Add another stop':'Where did you change?'):''}<button class="b go" id="done">${S.stops.length?'That’s every stop':'Back to direct'}</button>`:`<button class="b" id="dir">No, it was direct</button><button class="b" id="yes">Yes, I changed planes</button>`}`},
+bad(){return `<h2>Which flight went wrong?</h2>${legs().map((l,i)=>`<button class="b" data-i="${i}">${esc(l.a.city)} to ${esc(l.b.city)}<small>${esc(l.a.code)} → ${esc(l.b.code)}</small></button>`).join('')}`},
+air(){const l=legs()[S.bad];return `<h2>Which airline flew ${legs().length>1?`${esc(l.a.code)} to ${esc(l.b.code)}`:'it'}?</h2><p>The one named on the plane, if it differs from your ticket.</p>${search('a','Airline name or code, like BA')}
+<details><summary class="lk">My airline isn’t listed</summary><p>Where is it based?</p>${[['EU','In Europe (EU, Norway, Iceland, Switzerland)'],['UK','In the UK'],['CA','In Canada'],['US','In the US'],['X','Somewhere else']].map(z=>`<button class="b" data-z="${z[0]}">${z[1]}</button>`).join('')}</details>`},
+date(){return `<h2>When was the flight?</h2><label for="d">Departure date</label><input id="d" type="date" value="${esc(S.date||'')}"><div id="derr"></div><button class="b go" id="ok">Continue</button>`},
+what(){return `<h2>What happened?</h2>
+<button class="b" data-w="delayed">It was late<small>You got there later than planned</small></button>
+<button class="b" data-w="cancelled">It was cancelled<small>Including a big last-minute schedule change</small></button>
+<button class="b" data-w="bumped">I was bumped<small>Refused boarding, often because it was overbooked</small></button>`},
+vol(){return `<h2>Did you give up your seat by choice?</h2><button class="b" data-v="0">No, they made me<small>Even if they offered a voucher afterwards</small></button><button class="b" data-v="1">Yes, I volunteered for a deal</button>`},
+notice(){return `<h2>When did they tell you it was cancelled?</h2>${[['0','Less than 7 days before'],['7','7 to 13 days before'],['14','14 days or more before']].map(n=>`<button class="b" data-n="${n[0]}">${n[1]}</button>`).join('')}`},
+delay(){const t=S.to;return `<h2>How late did you reach ${esc(t.city)}${S.what==='delayed'?'':' in the end'}?</h2><p>Count from when the doors opened at your final stop.</p>
+${DELAYS.map(d=>`<button class="b" data-k="${d.k}">${d.k==='x'?(S.what==='delayed'?'I gave up after 5+ hours and didn’t fly':'I never got there'):d.t}</button>`).join('')}`},
+early(){return `<h2>Did the new flight leave earlier than your original one?</h2>${[[0,'No, same time or later'],[1,'Up to 1 hour earlier'],[2,'1 to 2 hours earlier'],[3,'More than 2 hours earlier']].map(e=>`<button class="b" data-e="${e[0]}">${e[1]}</button>`).join('')}`},
+reason(){return `<h2>What reason did they give?</h2>${REASONS.map(r=>`<button class="b" data-r="${r.k}">${r.t}</button>`).join('')}`},
+pax(){return `<h2>How many people on your booking were on it?</h2><p>Every passenger is paid separately, children included.</p><div class="step"><button id="m" aria-label="Fewer">−</button><output id="pv">${S.pax}</output><button id="p" aria-label="More">+</button></div><button class="b go" id="ok">See what I’m owed</button>`},
+fare(){return `<h2>What did one ticket cost, one way?</h2><p>US payouts for bumping are a share of your fare.</p><label for="f">Price in US dollars</label><input id="f" inputmode="decimal" placeholder="For example 240" value="${esc(S.fare||'')}"><button class="b go" id="ok">Continue</button><button class="lk" id="skip">I don’t know</button>`},
+result(){
+  S.res=evaluate({...S,legs:legs()});const r=S.res[0],al=S.air.name||'the airline';
+  if(!r)return `<h2>These rules don’t cover this trip.</h2><div class="card"><p>We check European, UK, Canadian and US passenger rules. A trip that starts and ends elsewhere, on an airline from elsewhere, falls outside all four.</p><p>You can still ask ${esc(al)} for a refund or vouchers under its own terms.</p></div><button class="b" id="again">Check another flight</button>`;
+  const L={strong:'Strong claim',likely:'Good chance',longshot:'Long shot',none:r.refund?'Refund owed':'No cash owed'}[r.level];
+  const name={EU:'European rules (EU 261)',UK:'UK rules (UK 261)',CA:'Canadian rules (APPR)',US:'US rules (DOT)'};
+  const pay=r.total>0;const amt=pay?fmt(r.cur,r.total):(r.refund?'Full refund':'—');
+  const firm=Math.round(r.total*.65);
+  const also=S.res.slice(1).filter(x=>x.total>0);
+  const body={EU:`the national enforcement body in ${regionName(nebC())}`,UK:'the airline’s dispute scheme, or the UK Civil Aviation Authority',CA:'the Canadian Transportation Agency',US:'the US Department of Transportation'}[r.reg];
+  return `<div class="card" style="margin-top:16px"><span class="tag ${r.level==='strong'?'strong':''}">${L}</span>
+  ${pay||r.refund?`<div class="big" ${r.level==='longshot'?'style="color:var(--ink)"':''}>${r.atLeast||r.capOnly||r.level==='longshot'?`<span style="display:block;font-size:20px;letter-spacing:0;margin-bottom:4px">${r.atLeast?'from':'up to'}</span>`:''}${amt}</div>`:'<div style="height:10px"></div>'}
+  <p style="color:var(--soft);margin:0">${pay?`${fmt(r.cur,r.amt)} each${r.capOnly?' at most':''}${S.pax>1?` × ${S.pax} people`:''} · ${name[r.reg]}`:name[r.reg]}${r.refundToo?' · plus a full refund':''}</p></div>
+  <div class="card"><h3>Why</h3><ul class="why">${r.why.map(w=>`<li>${esc(w)}</li>`).join('')}</ul><p class="law">${esc([...r.cites,r.dist?r.dist.toLocaleString()+' km trip':''].filter(Boolean).join(' · '))}</p></div>
+  ${also.length?`<div class="card"><h3>Also covered</h3><p style="margin:0">${also.map(a=>`${name[a.reg]}: ${fmt(a.cur,a.total)}`).join('<br>')}. You can claim under one set of rules, not both. We picked the stronger one.</p></div>`:''}
+  ${pay||r.refund?`<div class="card"><h3>What happens next</h3><ol class="next"><li>Send your letter to ${esc(al)}. Paste it into their claim form or email it.</li><li>${dl(r)} Turn down vouchers: you’re owed money.</li><li>If they say no, send the same letter to ${esc(body)}. It’s free.</li></ol>
+  ${r.reg==='UK'?'<p class="law">You have 6 years to claim, or 5 in Scotland.</p>':r.reg==='EU'?'<p class="law">Don’t wait. Depending on the country, you have between 1 and 6 years to claim.</p>':r.reg==='CA'?'<p class="law">Claim within 1 year of the flight.</p>':''}</div>`:''}
+  ${pay&&r.level!=='longshot'?`<div class="card"><h3>Keep all of it</h3><div class="bars"><div><span>With Owed, no cut</span><div class="bar" style="width:100%">${fmt(r.cur,r.total)}</div></div><div><span>With a claim company taking about 35%</span><div class="bar o" style="width:65%">${fmt(r.cur,firm)}</div></div></div></div>`:''}
+  ${pay?`<button class="b go" id="buy">${r.level==='longshot'?'Try anyway: get my letter':'Get my claim letter'}</button><p class="note" style="text-align:center">Free while we launch, then $9 flat. No cut of your money.</p>`:''}
+  ${!pay&&r.refund?`<button class="b go" id="buy">Get my refund letter</button>`:''}
+  ${r.care&&!(S.what==='bumped'&&S.vol)?`<div class="card"><h3>${r.reg==='CA'?'Also owed':'Owed no matter what'}</h3><p style="margin:0">${r.reg==='CA'?'Food and drink after a 2 hour wait, and a hotel if you’re stuck overnight, when the cause was in the airline’s control.':'Meals and drinks while you wait, and a hotel and transfers if you’re stuck overnight. Keep your receipts: these must be paid back even when the cause was outside the airline’s control.'}</p></div>`:''}
+  <button class="b" id="again">Check another flight</button>`},
+pay(){return `<h2>Free while we launch</h2><div class="card"><div class="big" style="color:var(--ink)">$0</div><p style="color:var(--soft);margin:0">Later $9 flat. Your ready-to-send letter for ${esc(S.air.name||'the airline')}, with the law it relies on. No cut of what you’re paid.</p></div><button class="b go" id="paid">Get my letter</button>`},
+letter(){return `<h2>Your claim letter</h2><p>Add your details and it’s ready to send.</p>
+<label for="n">Names of everyone claiming</label><input id="n" placeholder="Ana Ruiz, Tom Ruiz" value="${esc(S.names||'')}">
+<label for="br">Booking reference</label><input id="br" placeholder="6 letters, like K7PQ2M" value="${esc(S.ref||'')}" autocapitalize="characters">
+<label for="fn">Flight number</label><input id="fn" placeholder="${esc(S.air.code||'AB')}1234" value="${esc(S.fn||'')}" autocapitalize="characters">
+<div class="letter" id="lt"></div><button class="b go" id="cp">Copy letter</button>`}
+};
+
+function legal(r){
+  const h=S.delay?.h,half=r.amt&&r.band&&r.amt<r.band;
+  const base={delayed:'We arrived at our final destination three hours or more late, which gives the same right to compensation as a cancellation.',
+    cancelled:'The flight was cancelled less than 14 days before departure, and no replacement within the limits of Article 5(1)(c) was offered.',
+    bumped:'We were denied boarding against our will, which gives a right to compensation under Article 4(3).'}[S.what];
+  const why={tech:'Technical problems are part of the normal running of an airline and are not extraordinary circumstances.',
+    crew:'Crew shortages and crew illness are part of the normal running of an airline and are not extraordinary circumstances.',
+    strike:'A strike by the airline’s own staff is not an extraordinary circumstance.',
+    knock:'A delay carried over from an earlier flight only counts as extraordinary if that earlier flight was itself hit by extraordinary circumstances. The burden of proof is on you.',
+    weather:'',
+    none:'No cause was given. The burden of proving extraordinary circumstances is on the airline.'};
+  why.atc=why.other=why.weather;
+  if((r.reg==='EU'||r.reg==='UK')&&r.refund&&!r.total)return `The flight was delayed by five hours or more and we chose not to travel. Under Articles 6(1)(iii) and 8(1)(a) of ${r.reg==='EU'?'Regulation (EC) No 261/2004':'UK 261'}, a full refund of the ticket is due within seven days.`;
+  if(r.reg==='EU'||r.reg==='UK')return [base,S.what!=='bumped'?why[S.reason]:'',half?'We accept the 50% reduction in Article 7(2) given the arrival time.':''].filter(Boolean).join(' ');
+  if(r.reg==='CA')return S.what==='bumped'?'We were denied boarding for a reason within your control, which gives a right to compensation under section 20.':`The disruption was within your control${h!=null?', and we arrived '+LD[S.delay.k]+' late':' and we did not travel'}. This gives a right to compensation under section 19.`;
+  return r.refund&&!r.total?'The flight was cancelled or significantly changed and we did not accept the alternative, so a full refund is due.':`We were involuntarily denied boarding and ${S.delay?.k==='x'?'were given no alternative flight':'arrived '+LD[S.delay.k]+' late'}, so denied boarding compensation is due under 14 CFR 250.5.`}
+const LD={'0':'less than an hour','1':'more than an hour','2':'more than 2 hours','3':'more than 3 hours','4':'more than 4 hours','6':'more than 6 hours','9':'more than 9 hours'};
+function nebC(){const l=legs()[S.bad];return isEU(l.a.c)?l.a.c:l.b.c}
+function dl(r){const ro=r.refund&&!r.total,b=S.what==='bumped';return ro?'Give them 7 days to refund you.':b&&r.reg==='US'?'Ask to be paid on the spot: the law says the same day.':b&&r.reg==='CA'?'They must pay within 48 hours.':`Give them ${r.reg==='CA'?30:14} days to pay.`}
+function letterText(){
+  const r=S.res[0],L=legs(),l=L[S.bad],n=S.names||'[your names]',ref=S.ref||'[booking reference]',fn=S.fn||'[flight number]';
+  const d=new Date(S.date+'T12:00').toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
+  const via=S.stops.length?`, changing planes in ${S.stops.map(s=>s.city).join(' and ')}`:'';
+  const got=S.delay?.k==='x'?'did not travel':(S.delay?`reached ${S.to.city} ${LD[S.delay.k]} late`:'');
+  const what={delayed:`was delayed. As a result we ${got}`,cancelled:`was cancelled${S.notice==='0'?' less than 7 days before departure':S.notice==='7'?' 7 to 13 days before departure':''}. In the end we ${got}`,bumped:`left without us, as we were denied boarding against our will. In the end we ${got}`}[S.what];
+  const reason=S.reason?REASONS.find(x=>x.k===S.reason).t.toLowerCase().replace('’',"'"):null;
+  const law={EU:'Regulation (EC) No 261/2004',UK:'Regulation (EC) No 261/2004 as it applies in UK law (UK 261)',CA:'the Air Passenger Protection Regulations (SOR/2019-150)',US:r.refund?'14 CFR 260.6':'14 CFR Part 250'}[r.reg];
+  const sum=fmt(r.cur,r.total),each=fmt(r.cur,r.amt);
+  const refundOnly=r.refund&&!r.total,days=refundOnly?7:S.what==='bumped'&&r.reg==='CA'?2:r.reg==='CA'?30:14;
+  const ask=r.refund&&!r.total?`Please refund the full ticket price for ${S.pax>1?'all '+S.pax+' passengers':'this booking'} to the original form of payment, as the rule requires.`:`Under ${law}, each passenger is owed ${r.capOnly?(r.amt===2150?'400%':'200%')+' of the one-way fare, up to '+each:each}${r.dist?`, as the trip from ${S.from.city} to ${S.to.city} is ${r.dist.toLocaleString()} km`:''}. Please pay ${r.capOnly?'this':sum+' in total'} ${r.reg==='US'?'now, as the rule requires payment on the day of denied boarding,':S.what==='bumped'&&r.reg==='CA'?'within 48 hours, as the regulations require,':`within ${days} days,`} in money, ${r.reg==='US'?'by check or to my card':'by bank transfer'}. We do not accept vouchers instead.`;
+  return `Subject: ${refundOnly?'Refund request':'Compensation claim'}, flight ${fn} on ${d}, booking ${ref}
+
+Dear ${S.air.name||'airline'} customer relations,
+
+I am writing for the passengers on booking ${ref}: ${n}.
+
+We were booked from ${S.from.city} (${S.from.code}) to ${S.to.city} (${S.to.code}) on ${d}${via}. Flight ${fn}, from ${l.a.city} to ${l.b.city}, ${what}.${reason?`
+
+The reason we were given: ${reason}.`:''}
+
+${legal(r)}
+
+${ask}${r.refundToo?`
+
+As we did not travel, please also refund the full ticket price to the original form of payment.`:''}${(r.reg==='EU'||r.reg==='UK')&&!refundOnly&&S.what!=='bumped'?`
+
+If you believe extraordinary circumstances apply, please send specific evidence of what happened and of the reasonable measures you took to avoid the ${S.what==='cancelled'?'cancellation':'delay'}, as Article 5(3) requires.`:''}
+
+Legal basis: ${r.cites.join('; ')}.
+
+If this is not settled ${S.what==='bumped'&&r.reg==='US'?'promptly':'within '+(days===2?'48 hours':days+' days')}, I will refer the claim to ${({EU:'the national enforcement body in '+regionName(nebC()),UK:'your alternative dispute resolution scheme or the Civil Aviation Authority',CA:'the Canadian Transportation Agency',US:'the US Department of Transportation'})[r.reg]}.
+
+Kind regards,
+${(S.names||'[your name]').split(',')[0].trim()}`}
+
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),1800)}
+
+function render(){
+  $('back').hidden=cur==='start';
+  const i=ORDER.indexOf(cur);$('prog').hidden=i<0||cur==='result';$('bar').style.width=Math.max(6,(i+1)/14*100)+'%';
+  $('pass').innerHTML=cur==='start'?'':pass();
+  $('q').innerHTML=Q[cur]();
+  if(cur==='start'){$('pass').innerHTML='';$('q').insertAdjacentHTML('beforeend','');const h=document.createElement('div');h.className='hero-art';h.innerHTML=samplePass();$('q').insertBefore(h,$('s'));$('s').onclick=()=>go('from');return}
+  const on=(sel,fn)=>$('q').querySelectorAll(sel).forEach(b=>b.onclick=()=>fn(b));
+  if(cur==='from')wireAP('a',a=>{S.from=a;next()});
+  if(cur==='to')wireAP('a',a=>{S.to=a;next()});
+  if(cur==='stops'){
+    if($('dir'))$('dir').onclick=()=>{S.stops=[];S.addStop=false;next()};
+    if($('yes'))$('yes').onclick=()=>{S.addStop=true;render()};
+    if($('a'))wireAP('a',a=>{if(a.code!==S.from.code&&a.code!==S.to.code&&!S.stops.some(s=>s.code===a.code))S.stops.push(a);render()});
+    if($('done'))$('done').onclick=()=>{if(!S.stops.length){S.addStop=false;render()}else next()};
+    on('.chip button',b=>{S.stops.splice(+b.dataset.i,1);render()})}
+  if(cur==='bad')on('[data-i]',b=>{S.bad=+b.dataset.i;next()});
+  if(cur==='air'){const i=$('a'),L=$('aL');i.focus({preventScroll:true});
+    i.oninput=()=>{const q=i.value.trim().toLowerCase();const r=q?AIRLINES.filter(a=>a.code.toLowerCase()===q||a.name.toLowerCase().includes(q)).sort((x,y)=>(y.code.toLowerCase()===q)-(x.code.toLowerCase()===q)).slice(0,6):[];
+      L.innerHTML=r.map((a,n)=>`<button class="b" data-n="${n}">${esc(a.name)}<small>${esc(a.code)}</small></button>`).join('');L.querySelectorAll('button').forEach(b=>b.onclick=()=>{S.air=r[+b.dataset.n];next()})};
+    on('[data-z]',b=>{const z=b.dataset.z;S.air={code:'',name:'',zone:z};next()})}
+  if(cur==='date')$('ok').onclick=()=>{const v=$('d').value;const t=new Date();const today=`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`;
+    if(!v){$('derr').innerHTML='<div class="err">Pick the date you flew.</div>';return}
+    if(v>today){$('derr').innerHTML='<div class="err">That date hasn’t happened yet.</div>';return}
+    S.date=v;next()};
+  if(cur==='what')on('[data-w]',b=>{S.what=b.dataset.w;delete S.vol;delete S.notice;delete S.early;delete S.reason;delete S.delay;next()});
+  if(cur==='vol')on('[data-v]',b=>{S.vol=b.dataset.v==='1';next()});
+  if(cur==='notice')on('[data-n]',b=>{S.notice=b.dataset.n;next()});
+  if(cur==='delay')on('[data-k]',b=>{S.delay=DELAYS.find(d=>d.k===b.dataset.k);next()});
+  if(cur==='early')on('[data-e]',b=>{S.early=+b.dataset.e;next()});
+  if(cur==='reason')on('[data-r]',b=>{S.reason=b.dataset.r;next()});
+  if(cur==='pax'){const u=d=>{S.pax=Math.min(9,Math.max(1,S.pax+d));$('pv').textContent=S.pax;$('pass').innerHTML=pass()};$('m').onclick=()=>u(-1);$('p').onclick=()=>u(1);$('ok').onclick=next}
+  if(cur==='fare'){$('ok').onclick=()=>{const v=parseFloat($('f').value.replace(/[^0-9.]/g,''));S.fare=v>0?v:null;next()};$('skip').onclick=()=>{S.fare=null;next()}}
+  if(cur==='result'){$('pass').innerHTML=pass();if($('buy'))$('buy').onclick=()=>go('pay');$('again').onclick=()=>{Object.keys(S).forEach(k=>delete S[k]);S.stops=[];S.pax=1;hist=[];cur='start';render()}}
+  if(cur==='pay'){$('pass').innerHTML=pass();$('paid').onclick=()=>go('letter')}
+  if(cur==='letter'){const up=()=>{S.names=$('n').value;S.ref=$('br').value.toUpperCase();S.fn=$('fn').value.toUpperCase().replace(/\s/g,'');$('lt').textContent=letterText()};
+    ['n','br','fn'].forEach(id=>$(id).oninput=up);up();
+    $('cp').onclick=async()=>{try{await navigator.clipboard.writeText(letterText());toast('Letter copied')}catch(e){const s=getSelection(),rg=document.createRange();rg.selectNodeContents($('lt'));s.removeAllRanges();s.addRange(rg);toast('Selected. Tap copy.')}}}
+}
+function samplePass(){return `<div class="pass" aria-label="Example: Madrid to New York, 5 hours late, 600 euros owed"><div class="m"><div class="route"><div><div class="code">MAD</div><div class="city">Madrid</div></div>${plane()}<div class="r"><div class="code">JFK</div><div class="city">New York</div></div></div>
+<div class="meta"><div><span>Status</span>5h late</div><div><span>Reason</span>Technical</div><div><span>Trip</span>5,761 km</div></div></div><div class="s"><div><span>Example</span><b>1 person</b></div><div><span>Owed</span><div class="stamp">€600</div></div></div></div>`}
+render();
+}
+</script>
+</body>
+</html>

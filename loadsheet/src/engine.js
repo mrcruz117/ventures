@@ -6,7 +6,7 @@ const CU75=[[14,20],[12,25],[10,35],[8,50],[6,65],[4,85],[3,100],[2,115],[1,130]
 const SMALL={14:15,12:20,10:30};
 const EV_SIZES=[16,24,32,40,48,64,80];
 const SERVICES=[100,125,150,200,225,400];
-const EDITIONS=['2017','2020','2023'];
+const EDITIONS=['2017','2020','2023','2026'];
 
 function breakerFor(contA){const need=contA*1.25;return BRK.find(b=>b>=need-1e-9)||null}
 function conductorFor(table,contA,ocpd){
@@ -29,14 +29,14 @@ function evLoad(inp,amps,limitOverride){
   let va=a*v;
   let basis=`${a} A × ${v} V`;
   if(how)basis=`${amps} A charger ${how}; ${basis}`;
-  if(inp.nec!=='2017'&&!(lim&&lim.mode==='ems'&&lim.limitA<amps)&&va<7200){va=7200;basis+=', 7,200 VA minimum (220.57)'}
+  if((inp.nec==='2020'||inp.nec==='2023')&&!(lim&&lim.mode==='ems'&&lim.limitA<amps)&&va<7200){va=7200;basis+=', 7,200 VA minimum (220.57)'}
   return {va,basis,amps:a};
 }
 
 function refusals(inp){
   const r=[];
-  if(inp.nec==='2026')r.push('The 2026 NEC moved this calculation to 120.83 and changed its factors. Loadsheet covers the 2017, 2020 and 2023 editions only.');
-  else if(!EDITIONS.includes(inp.nec))r.push('Pick the NEC edition your inspector enforces.');
+  if(inp.nec==='2026'&&inp.method==='87')r.push('The 2026 measured-demand method (120.87) isn\'t supported yet. Use the 120.83 calculation.');
+  if(!EDITIONS.includes(inp.nec))r.push('Pick the NEC edition your inspector enforces.');
   if(!inp.existing)r.push('New construction is sized with the standard calculation (Part III) or 220.82, not the existing-dwelling methods.');
   if(inp.units>1)r.push('More than one dwelling unit on this service: that is a multifamily calculation (220.84), outside this tool.');
   if(inp.phase==='three')r.push('Three-phase services are outside 220.83, which covers 120/240 V or 208Y/120 V three-wire services.');
@@ -54,12 +54,14 @@ function refusals(inp){
     if(inp.sac<2)r.push('A dwelling needs at least two small-appliance circuits (210.11(C)(1)).');
     const newHvac=(inp.newHeat>0)||(inp.newCool>0);
     const heatUnits=(inp.existHeatUnits||0)+(inp.newHeatUnits||0);
-    if(newHvac&&heatUnits>=4&&(inp.existHeat>0||inp.newHeat>0))r.push('Four or more separately controlled electric heating units: 220.83(B) gives no factor for that case. Use the standard calculation.');
+    if(inp.nec!=='2026'&&newHvac&&heatUnits>=4&&(inp.existHeat>0||inp.newHeat>0))r.push('Four or more separately controlled electric heating units: 220.83(B) gives no factor for that case. Use the standard calculation.');
   }
   return r;
 }
 
 function core(inp,evAmps,limitOverride){
+  inp=norm(inp);
+  if(inp.nec==='2026'&&inp.method!=='87')return core26(inp,evAmps,limitOverride);
   const V=inp.volts||240;
   const rules=inp.rules||{ev:'pool',hvac100:false};
   const ev=evLoad(inp,evAmps,limitOverride);
@@ -121,7 +123,54 @@ function core(inp,evAmps,limitOverride){
   return {L,total,before:Math.min(before,total),amps:total/V,V,ev,section:newHvac?'220.83(B)':'220.83(A)',poolSum:sum};
 }
 
+function norm(inp){
+  if(inp.__n)return inp;
+  const o=Object.assign({},inp,{__n:1});
+  if(o.newHeat===undefined||o.newHeat===null)o.newHeat=(o.newHP||0)+(o.newRes||0);
+  if(o.newHP===undefined&&o.newRes===undefined){o.newHP=0;o.newRes=o.newHeat||0}
+  return o;
+}
+function core26(inp,evAmps,lim){
+  const V=inp.volts||240,L=[];
+  const ev=evLoad(inp,evAmps,lim);
+  const ex=[];
+  ex.push({label:'General lighting and receptacles',basis:`${fmt0(inp.sqft)} sq ft × 2 VA`,va:inp.sqft*2,ref:'120.41'});
+  ex.push({label:'Small-appliance circuits',basis:`${inp.sac} × 1,500 VA`,va:inp.sac*1500,ref:'120.83'});
+  if(inp.laundry>0)ex.push({label:'Laundry circuit',basis:`${inp.laundry} × 1,500 VA`,va:inp.laundry*1500,ref:'120.83'});
+  for(const a of inp.appliances||[])if(a.va>0)ex.push({label:a.name,basis:'nameplate',va:a.va,ref:'120.83'});
+  const exH=inp.existHeat||0,exC=inp.existCool||0;
+  if(exH||exC)ex.push({label:exH>=exC?'Existing electric heat':'Existing air conditioning',basis:'nameplate, larger of heating or cooling (120.60)',va:Math.max(exH,exC),ref:'120.83'});
+  const E=ex.reduce((t,x)=>t+x.va,0);
+  const nw=[];
+  if(ev.va)nw.push({label:'EV charger',basis:ev.basis,va:ev.va,f:0.8});
+  const heatSide=(inp.newHP||0)*0.5+(inp.newRes||0)*0.8,coolSide=(inp.newCool||0)*0.5;
+  if(heatSide||coolSide){
+    if(heatSide>=coolSide){
+      if(inp.newHP>0)nw.push({label:'Heat pump',basis:'nameplate',va:inp.newHP,f:0.5,hv:1});
+      if(inp.newRes>0)nw.push({label:'Electric resistance heat',basis:'nameplate',va:inp.newRes,f:0.8,hv:1});
+    }else nw.push({label:'Air conditioning',basis:'nameplate',va:inp.newCool,f:0.5,hv:1});
+  }
+  for(const o of inp.newOther||[])if(o.va>0)nw.push({label:o.name||'Other new load',basis:'nameplate',va:o.va,f:0.5});
+  L.push({t:'sec',label:'Existing load (120.83)'});
+  ex.forEach(x=>L.push(x));
+  L.push({t:'sub',label:'Existing load',va:E});
+  let gap=Math.max(8000-E,0);
+  const inFirst=[];
+  for(const n of [...nw].sort((a,b)=>a.f-b.f)){const take=Math.min(gap,n.va);n.first=take;gap-=take;if(take)inFirst.push(n)}
+  const firstNew=nw.reduce((t,n)=>t+(n.first||0),0);
+  L.push({label:'First 8,000 VA',basis:firstNew?`existing ${fmt0(Math.min(E,8000))} + new ${fmt0(firstNew)} VA, at 100%`:'at 100%',va:Math.min(E,8000)+firstNew,ref:'Table 120.83'});
+  const rest=Math.max(E-8000,0)*0.4;
+  L.push({label:'Existing load, remainder',basis:`${fmt0(Math.max(E-8000,0))} VA × 40%`,va:rest,ref:'Table 120.83'});
+  L.push({t:'sec',label:'New load (Table 120.83)'});
+  let newD=0;
+  for(const n of nw){const rem=n.va-(n.first||0);const d=rem*n.f;newD+=d;
+    L.push({label:n.label,basis:`${n.basis}; ${fmt0(rem)} VA × ${Math.round(n.f*100)}%${n.first?` (${fmt0(n.first)} VA counted in first 8,000)`:''}${n.hv?' · larger of heating or cooling (120.60)':''}`,va:d,ref:n.label==='EV charger'?'120.57':'Table 120.83',isNew:1})}
+  const before=Math.min(E,8000)+rest;
+  const total=before+firstNew+newD;
+  return {L,total,before,amps:total/V,V,ev,section:'120.83',poolSum:E};
+}
 function calc(inp){
+  inp=norm(inp);
   const ref=refusals(inp);
   if(ref.length)return {ok:false,refusals:ref};
   const r=core(inp,inp.ev?inp.ev.amps:0);
@@ -144,6 +193,6 @@ function calc(inp){
 }
 function fmt0(n){return Math.round(n).toLocaleString('en-US')}
 function fmt1(n){return (Math.round(n*10)/10).toFixed(1)}
-const api={calc,core,refusals,breakerFor,conductorFor,evLoad,CU60,CU75,BRK,EV_SIZES,fmt0,fmt1};
+const api={calc,norm,core,refusals,breakerFor,conductorFor,evLoad,CU60,CU75,BRK,EV_SIZES,fmt0,fmt1};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.Loadsheet=api;
 })(typeof self!=='undefined'?self:this);

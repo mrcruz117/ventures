@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Claimback</title>
+<meta name="claude:search" content="Claimback is a phone-first tool for Amazon FBA sellers. You add your Seller Central reports and it finds lost, damaged and refunded-but-never-returned units Amazon has not paid for, shows each claim's deadline, and writes the case text to paste. A white page with ultramarine accents and a receipt-style total, like a refund audit app.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d0e18);--ink:light-dark(#14110f,#ecebf4);--mute:light-dark(#5d5f6b,#a3a5b8);--line:light-dark(#e4e4ea,#262839);--soft:light-dark(#f3f4fb,#161829);--blue:light-dark(#1d2bd8,#7f8bff);--blueink:#fff;--red:light-dark(#b4231a,#ff8a80);--ok:light-dark(#0b7a43,#5fd69a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:Spectral,Georgia,serif;font-weight:500;line-height:1.08;margin:0}
+h1{font-size:clamp(34px,8vw,50px)}
+h2{font-size:clamp(28px,6vw,38px)}
+h3{font-size:22px}
+p{margin:0}
+button{font:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,label:focus-within{outline:3px solid var(--blue);outline-offset:2px}
+.wrap{max-width:560px;margin:0 auto;padding:20px max(18px,env(safe-area-inset-left,0px)) 48px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:17px;border:0;background:none;color:var(--ink);padding:8px 0}
+.brand svg{width:26px;height:26px}
+.back{border:0;background:none;color:var(--blue);font-weight:600;min-height:44px;padding:0 4px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:54px;border-radius:14px;border:0;background:var(--blue);color:var(--blueink);font-weight:600;font-size:17px;padding:0 18px}
+.btn:disabled{opacity:.35;cursor:default}
+.btn.ghost{background:var(--soft);color:var(--ink)}
+.btn.line{background:none;border:1.5px solid var(--line);color:var(--ink)}
+.stack>*+*{margin-top:12px}
+.mute{color:var(--mute)}
+.small{font-size:14px}
+.view{display:none}.view.on{display:block}
+.hero{margin-top:18px}
+.hero p.lead{font-size:18px;color:var(--mute);margin-top:14px;max-width:30em}
+.receipt{position:relative;margin:28px 6px 30px;background:light-dark(#fff,#151728);border:1px solid var(--line);border-radius:6px 6px 0 0;padding:22px 20px 26px;box-shadow:0 18px 40px -18px light-dark(rgba(29,43,216,.35),rgba(0,0,0,.6));transform:rotate(-1.2deg)}
+.receipt:after{content:"";position:absolute;left:-1px;right:-1px;bottom:-12px;height:12px;background:linear-gradient(-45deg,transparent 8px,light-dark(#fff,#151728) 0) 0 0/16px 12px,linear-gradient(45deg,transparent 8px,light-dark(#fff,#151728) 0) 0 0/16px 12px}
+.receipt .top{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);border-bottom:1.5px dashed var(--line);padding-bottom:10px}
+.rl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:15px}
+.rl b{font-weight:600}
+.rl span{color:var(--mute);font-size:13px;grid-column:1}
+.rl em{font-style:normal;font-weight:600;grid-row:1/3;grid-column:2;align-self:center;font-variant-numeric:tabular-nums}
+.rtot{display:flex;justify-content:space-between;align-items:baseline;padding-top:14px}
+.rtot strong{font-family:Spectral,Georgia,serif;font-size:40px;font-weight:600;color:var(--blue);font-variant-numeric:tabular-nums}
+.stamp{position:absolute;right:14px;top:-14px;background:light-dark(#fff,#151728);border:2.5px solid var(--blue);color:var(--blue);border-radius:8px;padding:2px 8px;font-weight:700;font-size:13px;transform:rotate(8deg);opacity:.85}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:28px 0 8px}
+.facts div{background:var(--soft);border-radius:12px;padding:12px}
+.facts b{display:block;font-family:Spectral,Georgia,serif;font-size:26px;font-weight:600;line-height:1.1}
+.facts span{font-size:13px;color:var(--mute);line-height:1.3;display:block;margin-top:4px}
+.reports{margin-top:20px;border-top:1px solid var(--line)}
+.rep{display:grid;grid-template-columns:32px minmax(0,1fr);gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.dot{width:32px;height:32px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;color:transparent;font-weight:700}
+.rep.got .dot{background:var(--ok);border-color:var(--ok);color:#fff}
+.rep b{display:block}
+.rep .path{font-size:14px;color:var(--mute)}
+.rep .opt{font-size:12px;color:var(--mute);font-weight:500;margin-left:6px}
+.drop{display:block;position:relative;margin-top:22px;border:2px dashed var(--blue);border-radius:16px;padding:22px 16px;text-align:center;background:light-dark(#f6f7ff,#131530)}
+.drop.over{background:light-dark(#e9ebff,#1c1f45)}
+.drop input{position:absolute;width:1px;height:1px;opacity:0}
+.note{margin-top:14px;font-size:14px;color:var(--mute);display:flex;gap:8px;align-items:flex-start}
+.note svg{flex:none;width:18px;height:18px;margin-top:2px}
+.err{color:var(--red);font-size:14px;margin-top:10px}
+.scan{min-height:60vh;display:grid;place-items:center;text-align:center}
+.bar{height:8px;background:var(--soft);border-radius:8px;overflow:hidden;margin:22px auto 10px;max-width:280px}
+.bar i{display:block;height:100%;width:0;background:var(--blue);border-radius:8px;transition:width .25s}
+.total{margin-top:16px}
+.total .big{font-family:Spectral,Georgia,serif;font-size:clamp(52px,15vw,76px);font-weight:600;line-height:1;color:var(--blue);font-variant-numeric:tabular-nums;margin-top:6px}
+.total p{margin-top:10px}
+.split{display:flex;height:12px;border-radius:8px;overflow:hidden;margin:18px 0 8px;background:var(--soft)}
+.split i{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mute)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.missed{margin-top:20px;background:light-dark(#fff3f1,#2a1513);color:var(--ink);border-radius:14px;padding:14px 16px;font-size:15px}
+.missed b{color:var(--red)}
+.sec{margin-top:30px;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.sec h3{font-size:21px}
+.list{margin-top:8px}
+.claim{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:14px 0;color:var(--ink);min-height:64px}
+.claim .t{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.claim .s{font-size:14px;color:var(--mute)}
+.claim .a{grid-row:1/3;grid-column:2;text-align:right;align-self:center;font-weight:700;font-variant-numeric:tabular-nums}
+.claim .a small{display:block;font-weight:500;font-size:13px}
+.nw{white-space:nowrap}
+.urgent{color:var(--red)}
+.claim.done .t{text-decoration:line-through;color:var(--mute)}
+.claim.done .a{color:var(--ok)}
+.tag{display:inline-block;font-size:12px;font-weight:600;border-radius:6px;padding:1px 7px;margin-right:6px;vertical-align:1px}
+.upsell{margin-top:30px;background:#1d2bd8;color:#fff;border-radius:18px;padding:22px 20px}
+.upsell h3{color:#fff;font-size:26px}
+.upsell p{margin-top:8px;opacity:.9}
+.upsell .btn{background:#fff;color:#1d2bd8;margin-top:16px}
+.upsell .cmp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:16px}
+.upsell .cmp div{background:rgba(255,255,255,.12);border-radius:12px;padding:10px 12px;font-size:14px}
+.upsell .cmp b{display:block;font-size:22px;font-family:Spectral,Georgia,serif}
+.sheet{position:fixed;inset:0;background:rgba(10,10,20,.45);display:none;z-index:10}
+.sheet.on{display:block}
+.panel{position:absolute;left:0;right:0;bottom:0;max-height:92%;overflow:auto;background:var(--bg);border-radius:20px 20px 0 0;padding:10px max(18px,env(safe-area-inset-left,0px)) calc(24px + env(safe-area-inset-bottom,0px));max-width:560px;margin:0 auto}
+.grab{width:44px;height:5px;border-radius:4px;background:var(--line);margin:2px auto 6px}
+.ph{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.x{border:0;background:var(--soft);color:var(--ink);width:44px;height:44px;border-radius:50%;font-size:22px;line-height:1;flex:none}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 16px;margin:16px 0;font-size:15px}
+.kv dt{color:var(--mute)}
+.kv dd{margin:0;font-weight:500;text-align:right;overflow-wrap:anywhere}
+.clock{display:flex;gap:12px;align-items:center;background:var(--soft);border-radius:14px;padding:12px 14px;margin-top:14px}
+.clock b{font-family:Spectral,Georgia,serif;font-size:30px;line-height:1;font-weight:600}
+.letter{position:relative;margin-top:18px;background:var(--soft);border-radius:14px;padding:16px;font-size:15px;line-height:1.55;white-space:pre-wrap}
+.letter.lock>.lt{filter:blur(5px);user-select:none}
+.letter .lk{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:16px}
+.letter .lk div{background:var(--bg);border-radius:14px;padding:16px;box-shadow:0 10px 30px -10px rgba(0,0,0,.35);max-width:300px}
+.steps{margin:18px 0 0;padding:0;list-style:none;counter-reset:s}
+.steps li{counter-increment:s;display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;padding:7px 0;font-size:15px}
+.steps li:before{content:counter(s);width:26px;height:26px;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-weight:700;font-size:13px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:16px}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
+.toast.on{opacity:1}
+footer{margin-top:36px;font-size:13px;color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<button class="brand" id="home-btn" aria-label="Claimback home"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="3" width="22" height="26" rx="3" fill="var(--blue)"/><path d="M10 11h12M10 16h8" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><path d="M12 22l3 3 6-7" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Claimback</button>
+<button class="back" id="back" hidden>Start over</button>
+</header>
+
+<section class="view on" id="v-home">
+<div class="hero">
+<h1>Amazon lost your stock. Get paid for it.</h1>
+<p class="lead">Add your Seller Central reports. In a minute you see every unit Amazon lost, broke or refunded without a return, what it owes you, and the case text to send.</p>
+</div>
+<div class="receipt" aria-hidden="true">
+<div class="top"><span>Sample scan</span><span>Kitchen goods store</span></div>
+<span class="stamp">Unpaid</span>
+<div class="rl"><b>Lost in warehouse</b><span>7 units · window open</span><em>$96.40</em></div>
+<div class="rl"><b>Refunded, never returned</b><span>5 orders · 38 days left</span><em>$71.25</em></div>
+<div class="rl"><b>Damaged by Amazon</b><span>4 units · 12 days left</span><em>$58.80</em></div>
+<div class="rl"><b>Broken on the way back</b><span>4 units · 9 days left</span><em>$73.40</em></div>
+<div class="rtot"><span class="mute">Owed to you</span><strong id="hero-total">$226.45</strong></div>
+</div>
+<div class="stack">
+<button class="btn" id="go-files">Scan my reports</button>
+<button class="btn ghost" id="go-sample">Try it with a sample store</button>
+</div>
+<div class="facts">
+<div><b>60</b><span>days to claim a lost or damaged unit</span></div>
+<div><b>0</b><span>logins. Reports stay on your phone</span></div>
+<div><b>25%</b><span>what recovery agencies keep</span></div>
+</div>
+<footer>Claim windows from Amazon's Oct 2025 policy update. Amazon now pays your unit cost, not the sale price.</footer>
+</section>
+
+<section class="view" id="v-files">
+<h2>Add your reports</h2>
+<p class="mute" style="margin-top:10px">Download these from Seller Central, then add them all at once. We figure out which is which.</p>
+<div class="reports" id="reps"></div>
+<label class="drop" id="drop" for="file">
+<input type="file" id="file" multiple accept=".csv,.txt,.tsv,text/csv,text/plain,text/tab-separated-values">
+<b style="font-size:17px">Choose report files</b>
+<p class="mute small" style="margin-top:4px">or drop them here</p>
+</label>
+<div class="err" id="err" hidden></div>
+<div class="stack" style="margin-top:18px">
+<button class="btn" id="run" disabled>Find my money</button>
+<button class="btn line" id="use-sample">Use sample reports instead</button>
+</div>
+<p class="note"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2l6 3v5c0 4-3 7-6 8-3-1-6-4-6-8V5z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>Files are read on this device. Nothing is uploaded and we never ask for your Amazon login.</p>
+</section>
+
+<section class="view" id="v-scan">
+<div class="scan"><div>
+<h2 id="scan-h">Reading your reports</h2>
+<div class="bar"><i id="scan-bar"></i></div>
+<p class="mute" id="scan-t">Matching every lost unit to a found or paid one</p>
+</div></div>
+</section>
+
+<section class="view" id="v-res">
+<div class="total">
+<p class="mute" style="margin:0" id="res-store">Amazon owes you</p>
+<div class="big" id="res-total">$0</div>
+<p id="res-sub"></p>
+</div>
+<div class="split" id="split"></div>
+<div class="legend" id="legend"></div>
+<div id="missed"></div>
+<div class="sec"><h3>Claim these first</h3><span class="mute small" id="cnt"></span></div>
+<div class="list" id="list"></div>
+<div class="upsell" id="upsell">
+<h3>Get every case letter</h3>
+<p>Your first claim is free. Unlock the rest, rescan any time, and get a nudge before a window closes.</p>
+<div class="cmp"><div>Claimback<b>$29/mo</b>keep 100%</div><div>Recovery agency<b id="agency">25%</b>of what you get back</div></div>
+<button class="btn" id="unlock">Unlock all letters</button>
+</div>
+<div id="exp-wrap"></div>
+<footer>Amounts use what Amazon last paid you per unit for that product, or your average if it never has. Amazon makes the final call on each claim.</footer>
+</section>
+</div>
+
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="c-title">
+<div class="panel" id="panel"></div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const money=n=>'$'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const money0=n=>'$'+Math.round(n).toLocaleString('en-US');
+const DAY=864e5;
+const today=(()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())})();
+const addD=(d,n)=>new Date(d.getTime()+n*DAY);
+const days=(a,b)=>Math.round((b-a)/DAY);
+const fmt=d=>d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+const fmtS=d=>d.toLocaleDateString('en-US',{month:'short',day:'numeric'});
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const mdy=d=>String(d.getMonth()+1).padStart(2,'0')+'/'+String(d.getDate()).padStart(2,'0')+'/'+d.getFullYear();
+
+const KINDS={
+ lost:{name:'Lost in warehouse',color:'var(--blue)',fg:'light-dark(#1d2bd8,#c3c8ff)',bg:'light-dark(#e6e8ff,#20234d)',window:60},
+ dmg:{name:'Damaged by Amazon',color:'#e08a00',fg:'light-dark(#7a4a00,#ffd9a0)',bg:'light-dark(#fff1d6,#3a2a0c)',window:60},
+ ref:{name:'Refunded, never returned',color:'#c0267a',fg:'light-dark(#9a1a5f,#ffc4e3)',bg:'light-dark(#fde3f1,#3a1129)',window:105},
+ car:{name:'Broken on the way back',color:'#0f8f8a',fg:'light-dark(#0a615d,#a6efe9)',bg:'light-dark(#d9f5f3,#0e2e2d)',window:60}
+};
+
+const REPORTS=[
+ {k:'ledger',name:'Inventory Ledger',path:'Reports › Fulfillment › Inventory Ledger › Detailed view, last 18 months'},
+ {k:'reimb',name:'Reimbursements',path:'Reports › Fulfillment › Reimbursements'},
+ {k:'returns',name:'Customer returns',path:'Reports › Fulfillment › Customer returns'},
+ {k:'tx',name:'Transactions',path:'Reports › Payments › Date range reports › Transaction',opt:true}
+];
+
+function parseDate(v){
+ v=String(v||'').trim();let m;
+ if(m=v.match(/^(\d{4})-(\d{2})-(\d{2})/))return new Date(+m[1],m[2]-1,+m[3]);
+ if(m=v.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/))return new Date(+m[3],m[1]-1,+m[2]);
+ const t=Date.parse(v.replace(/\s[A-Z]{2,4}$/,'').replace(/\s\d{1,2}:\d{2}(:\d{2})?\s?(AM|PM)?/i,''));
+ if(!isNaN(t)){const d=new Date(t);return new Date(d.getFullYear(),d.getMonth(),d.getDate())}
+ return null;
+}
+function parseTable(text){
+ const lines=text.replace(/^﻿/,'').split(/\r?\n/);
+ let hi=lines.findIndex(l=>/fnsku|reimbursement-id|license-plate|date\/time|event type/i.test(l));
+ if(hi<0)hi=0;
+ const head=lines[hi];
+ const delim=(head.match(/\t/g)||[]).length>(head.match(/,/g)||[]).length?'\t':',';
+ const rows=[];
+ const body=lines.slice(hi).join('\n');
+ let row=[],cell='',q=false;
+ for(let i=0;i<body.length;i++){
+  const c=body[i];
+  if(q){if(c=='"'){if(body[i+1]=='"'){cell+='"';i++}else q=false}else cell+=c}
+  else if(c=='"')q=true;
+  else if(c==delim){row.push(cell);cell=''}
+  else if(c=='\n'){row.push(cell);rows.push(row);row=[];cell=''}
+  else cell+=c;
+ }
+ if(cell||row.length){row.push(cell);rows.push(row)}
+ const keys=rows.shift().map(h=>h.toLowerCase().replace(/[^a-z0-9]/g,''));
+ return {keys,rows:rows.filter(r=>r.some(x=>x.trim())).map(r=>Object.fromEntries(keys.map((k,i)=>[k,(r[i]||'').trim()])))};
+}
+function detect(keys){
+ const h=new Set(keys);
+ if(h.has('reimbursementid'))return 'reimb';
+ if(h.has('detaileddisposition')||h.has('licenseplatenumber'))return 'returns';
+ if(h.has('eventtype')&&h.has('fnsku'))return 'ledger';
+ if(h.has('datetime')&&h.has('type')&&(h.has('orderid')||h.has('settlementid')))return 'tx';
+ return null;
+}
+const num=v=>{const n=parseFloat(String(v||'').replace(/[^0-9.\-]/g,''));return isNaN(n)?0:n};
+
+function analyze(R){
+ const ledger=R.ledger||[],reimb=R.reimb||[],ret=R.returns||[],tx=R.tx||[];
+ const unitVal={},names={},skus={},asins={};
+ let tot=0,cnt=0;
+ for(const r of reimb){
+  const per=num(r.amountperunit),q=num(r.quantityreimbursedtotal)||num(r.quantityreimbursedcash)||1;
+  const k=r.fnsku||r.sku;if(per>0&&k){(unitVal[k]=unitVal[k]||[]).push(per);tot+=per;cnt++}
+  if(r.fnsku){names[r.fnsku]=r.productname||names[r.fnsku];skus[r.fnsku]=r.sku||skus[r.fnsku]}
+ }
+ for(const r of ledger){if(r.fnsku){names[r.fnsku]=names[r.fnsku]||r.title;skus[r.fnsku]=skus[r.fnsku]||r.msku;asins[r.fnsku]=r.asin}}
+ const avg=cnt?tot/cnt:12;
+ const val=k=>{const a=unitVal[k];return a?a.reduce((x,y)=>x+y,0)/a.length:avg};
+ const estimated=k=>!unitVal[k];
+ const paid={};
+ for(const r of reimb){
+  const reason=(r.reason||'').toLowerCase(),k=(r.fnsku||r.sku)+'|'+(reason.includes('damag')?'dmg':reason.includes('lost')?'lost':'other');
+  paid[k]=(paid[k]||0)+(num(r.quantityreimbursedtotal)||num(r.quantityreimbursedcash)+num(r.quantityreimbursedinventory));
+ }
+ const paidOrders=new Set(reimb.map(r=>r.amazonorderid).filter(Boolean));
+ const claims=[];
+ const by={};
+ for(const r of ledger){
+  if(!/adjust/i.test(r.eventtype))continue;
+  const reason=(r.reason||'').toUpperCase();const q=num(r.quantity);const d=parseDate(r.date);if(!d)continue;
+  (by[r.fnsku]=by[r.fnsku]||[]).push({reason,q,d,fc:r.fulfillmentcenter,ref:r.referenceid});
+ }
+ for(const f in by){
+  const ev=by[f].sort((a,b)=>a.d-b.d);
+  let found=ev.filter(e=>e.reason=='F').reduce((s,e)=>s+Math.max(0,e.q),0)+(paid[f+'|lost']||0);
+  for(const e of ev.filter(e=>e.reason=='M'&&e.q<0)){
+   let u=-e.q;const take=Math.min(u,found);u-=take;found-=take;
+   if(u>0&&days(e.d,today)>=7)claims.push({kind:'lost',f,units:u,date:e.d,fc:e.fc,ref:e.ref});
+  }
+  let pd=paid[f+'|dmg']||0;
+  for(const e of ev.filter(e=>(e.reason=='E'||e.reason=='6')&&e.q<0)){
+   let u=-e.q;const take=Math.min(u,pd);u-=take;pd-=take;
+   if(u>0)claims.push({kind:'dmg',f,units:u,date:e.d,fc:e.fc,ref:e.ref});
+  }
+ }
+ const returned=new Set(ret.map(r=>r.orderid).filter(Boolean));
+ for(const r of ret){
+  if(/carrier_damaged/i.test(r.detaileddisposition)&&!paidOrders.has(r.orderid)){
+   const d=parseDate(r.returndate);if(d)claims.push({kind:'car',f:r.fnsku,units:num(r.quantity)||1,date:d,fc:r.fulfillmentcenterid,order:r.orderid,lpn:r.licenseplatenumber});
+   if(r.fnsku){names[r.fnsku]=names[r.fnsku]||r.productname;skus[r.fnsku]=skus[r.fnsku]||r.sku}
+  }
+ }
+ const skuToF={};for(const f in skus)skuToF[skus[f]]=f;
+ for(const r of tx){
+  if(!/refund/i.test(r.type))continue;
+  const d=parseDate(r.datetime);if(!d||returned.has(r.orderid)||paidOrders.has(r.orderid))continue;
+  if(days(d,today)<45)continue;
+  const f=skuToF[r.sku]||r.sku;names[f]=names[f]||r.description;skus[f]=skus[f]||r.sku;
+  claims.push({kind:'ref',f,units:num(r.quantity)||1,date:d,order:r.orderid,refund:Math.abs(num(r.total))});
+ }
+ for(const c of claims){
+  c.name=names[c.f]||c.f;c.sku=skus[c.f]||'';c.asin=asins[c.f]||'';
+  c.each=val(c.f);c.value=c.each*c.units;c.est=estimated(c.f);
+  c.deadline=addD(c.date,KINDS[c.kind].window);c.left=days(today,c.deadline);
+  c.id=c.kind+'-'+c.f+'-'+iso(c.date)+'-'+(c.order||c.ref||'');
+ }
+ const open=claims.filter(c=>c.left>=0).sort((a,b)=>a.left-b.left);
+ const gone=claims.filter(c=>c.left<0).sort((a,b)=>b.deadline-a.deadline);
+ return {open,gone};
+}
+
+function letter(c){
+ const ids=[c.sku&&'SKU '+c.sku,c.f&&c.f!==c.sku&&'FNSKU '+c.f].filter(Boolean).join(', ');
+ const p=c.name+(ids?` (${ids})`:'');
+ const u=c.units+' unit'+(c.units>1?'s':'');
+ const ask=`Please reimburse the ${c.units>1?'units':'unit'} under the FBA lost and damaged inventory policy. Thank you.`;
+ if(c.kind=='lost')return `Hello,\n\nI am requesting reimbursement for ${u} of ${p}.\n\nThe Inventory Ledger shows ${u} marked as misplaced (reason code M) at fulfillment center ${c.fc||'listed in the ledger'} on ${fmt(c.date)}${c.ref?`, reference ${c.ref}`:''}. As of ${fmt(today)}, no matching found adjustment and no reimbursement has posted for these units.\n\n${ask}`;
+ if(c.kind=='dmg')return `Hello,\n\nI am requesting reimbursement for ${u} of ${p}.\n\nThe Inventory Ledger shows ${u} damaged at Amazon fulfillment center ${c.fc||'listed in the ledger'} (reason code ${'E'}) on ${fmt(c.date)}${c.ref?`, reference ${c.ref}`:''}. The units were damaged while in Amazon's care and no reimbursement has posted as of ${fmt(today)}.\n\n${ask}`;
+ if(c.kind=='car')return `Hello,\n\nI am requesting reimbursement for ${u} of ${p} from order ${c.order}.\n\nThe customer return was received at ${c.fc||'the fulfillment center'} on ${fmt(c.date)} with disposition CARRIER_DAMAGED${c.lpn?` (license plate ${c.lpn})`:''}. The damage happened in transit on Amazon's return shipment, and no reimbursement has posted as of ${fmt(today)}.\n\n${ask}`;
+ return `Hello,\n\nI am requesting reimbursement for order ${c.order}, ${u} of ${p}.\n\nThe customer was refunded on ${fmt(c.date)}, ${days(c.date,today)} days ago. The Customer Returns report shows no return received for this order, and the item was not reimbursed or charged back to the customer.\n\nPlease either charge the customer back or reimburse me for the unit under the FBA customer returns policy. Thank you.`;
+}
+
+const STEPS={
+ lost:['Open Seller Central and go to Help, then Get support.','Choose Fulfillment by Amazon, then Lost and damaged inventory.','Paste the letter and send. Amazon usually answers in 1 to 3 days.'],
+ dmg:['Open Seller Central and go to Help, then Get support.','Choose Fulfillment by Amazon, then Lost and damaged inventory.','Paste the letter and send. Amazon usually answers in 1 to 3 days.'],
+ ref:['Open Seller Central and go to Help, then Get support.','Choose Fulfillment by Amazon, then Customer return not received.','Paste the letter with the order number and send.'],
+ car:['Open Seller Central and go to Help, then Get support.','Choose Fulfillment by Amazon, then Customer return issues.','Paste the letter and send.']
+};
+
+let store={};try{store=JSON.parse(localStorage.getItem('claimback')||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem('claimback',JSON.stringify(store))}catch(e){}};
+store.filed=store.filed||{};
+let result=null,files={},label='',showAll=false,goneAll=false;
+
+function show(v){
+ document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id=='v-'+v));
+ $('#back').hidden=v=='home';
+ window.scrollTo(0,0);
+}
+
+function renderReps(){
+ $('#reps').innerHTML=REPORTS.map(r=>`<div class="rep${files[r.k]?' got':''}"><span class="dot">✓</span><div><b>${r.name}${r.opt?'<span class="opt">for refund checks</span>':''}</b><div class="path">${files[r.k]?esc(files[r.k].n)+' · '+files[r.k].rows.length.toLocaleString()+' rows':r.path}</div></div></div>`).join('');
+ $('#run').disabled=!files.ledger&&!files.returns&&!files.tx;
+}
+
+async function addFiles(list){
+ const bad=[];
+ for(const f of list){
+  try{const t=parseTable(await f.text());const k=detect(t.keys);if(k)files[k]={n:f.name,rows:t.rows};else bad.push(f.name)}catch(e){bad.push(f.name)}
+ }
+ $('#err').hidden=!bad.length;
+ $('#err').textContent=bad.length?`We couldn't recognise ${bad.join(', ')}. Make sure it's one of the reports above, downloaded as a text or CSV file.`:'';
+ renderReps();
+}
+
+function run(name){
+ label=name;showAll=false;goneAll=false;
+ show('scan');
+ const msgs=['Matching every lost unit to a found or paid one','Checking refunds against returns','Working out what each unit is worth','Writing your case letters'];
+ let i=0;const bar=$('#scan-bar');bar.style.width='0';
+ const R={};for(const k in files)R[k]=files[k].rows;
+ result=analyze(R);
+ const step=()=>{i++;bar.style.width=(i*25)+'%';if(i<=msgs.length)$('#scan-t').textContent=msgs[i-1];if(i<4)setTimeout(step,450);else setTimeout(results,500)};
+ setTimeout(step,120);
+}
+
+function results(){
+ const {open,gone}=result;
+ const sum=a=>a.reduce((s,c)=>s+c.value,0);
+ const total=sum(open);
+ $('#res-store').textContent=label?`Amazon owes ${label}`:'Amazon owes you';
+ $('#res-total').textContent=money(total);
+ const units=open.reduce((s,c)=>s+c.units,0);
+ const soon=open.filter(c=>c.left<=14).length;
+ $('#res-sub').innerHTML=open.length?`${open.length} claim${open.length>1?'s':''}, ${units} units.${soon?` <b class="urgent">${soon} close within 2 weeks.</b>`:''}`:'Nothing unpaid right now. Nice. Scan again next month.';
+ const byK={};for(const c of open)byK[c.kind]=(byK[c.kind]||0)+c.value;
+ $('#split').innerHTML=Object.keys(KINDS).filter(k=>byK[k]).map(k=>`<i style="width:${byK[k]/total*100}%;background:${KINDS[k].color}"></i>`).join('');
+ $('#split').hidden=!total;
+ $('#legend').innerHTML=Object.keys(KINDS).filter(k=>byK[k]).map(k=>`<span><i style="background:${KINDS[k].color}"></i>${KINDS[k].name} ${money0(byK[k])}</span>`).join('');
+ $('#missed').innerHTML=gone.length?`<div class="missed">Already too late: <b>${money(sum(gone))}</b> from ${gone.length} claim${gone.length>1?'s':''} whose window closed before anyone filed.</div>`:'';
+ $('#cnt').textContent=open.length?'by deadline':'';
+ renderList();
+ $('#agency').textContent=money0(total*.25);
+ $('#exp-wrap').innerHTML=gone.length?`<div class="sec"><h3>Missed windows</h3></div><div class="list" id="gone"></div>`:'';
+ renderGone();
+ show('res');
+}
+function row(c,past){
+ const k=KINDS[c.kind],done=store.filed[c.id];
+ const when=past?`closed ${fmtS(c.deadline)}`:done?'filed':c.left==0?'last day':c.left+' days left';
+ return `<button class="claim${done&&!past?' done':''}" data-id="${esc(c.id)}"${past?' disabled':''}><span class="t">${esc(c.name)}</span><span class="s"><span class="tag" style="background:${k.bg};color:${k.fg}">${k.name}</span><span class="nw">${c.units} unit${c.units>1?'s':''} · ${c.order?'#'+esc(c.order.slice(-4)):fmtS(c.date)}</span></span><span class="a">${money(c.value)}<small class="${!past&&!done&&c.left<=14?'urgent':'mute'}">${when}</small></span></button>`;
+}
+function renderGone(){
+ const g=result.gone,el=$('#gone');if(!el)return;
+ const n=goneAll?g.length:Math.min(5,g.length);
+ el.innerHTML=g.slice(0,n).map(c=>row(c,true)).join('')+(n<g.length?`<button class="btn line" id="gmore" style="margin-top:14px">Show all ${g.length} missed</button>`:'');
+}
+function renderList(){
+ const o=result.open;
+ const n=showAll?o.length:Math.min(6,o.length);
+ $('#list').innerHTML=o.slice(0,n).map(c=>row(c)).join('')+(n<o.length?`<button class="btn line" id="more" style="margin-top:14px">Show all ${o.length} claims</button>`:'');
+ $('#upsell').hidden=store.unlocked||o.length<2;
+}
+
+function openClaim(id){
+ const c=result.open.find(x=>x.id==id);if(!c)return;
+ const first=result.open[0].id==c.id,locked=!store.unlocked&&!first,k=KINDS[c.kind],done=store.filed[c.id];
+ const txt=letter(c);
+ $('#panel').innerHTML=`<div class="grab"></div><div class="ph"><span class="tag" style="background:${k.bg};color:${k.fg}">${k.name}</span><button class="x" id="close" aria-label="Close">×</button></div>
+ <h3 id="c-title" style="margin-top:10px;font-size:26px">${esc(c.name)}</h3>
+ <div class="clock"><div><b class="${c.left<=14?'urgent':''}">${c.left}</b></div><div class="small">days left to claim<br><span class="mute">Window closes ${fmt(c.deadline)}</span></div></div>
+ <dl class="kv"><dt>Worth</dt><dd>${money(c.value)}${c.est?' (estimate)':''}</dd><dt>Units</dt><dd>${c.units} × ${money(c.each)}</dd><dt>${c.kind=='ref'?'Refunded':'Happened'}</dt><dd>${fmt(c.date)}</dd>${c.fc?`<dt>Warehouse</dt><dd>${esc(c.fc)}</dd>`:''}${c.order?`<dt>Order</dt><dd>${esc(c.order)}</dd>`:''}</dl>
+ <h3 style="font-size:20px">Your case letter</h3>
+ <div class="letter${locked?' lock':''}"><div class="lt">${esc(txt)}</div>${locked?`<div class="lk"><div><b>Your first letter is free</b><p class="small mute" style="margin:6px 0 12px">Unlock every letter for $29 a month.</p><button class="btn" id="unlock2" style="min-height:46px;font-size:16px">Unlock all letters</button></div></div>`:''}</div>
+ ${locked?'':`<div class="row2"><button class="btn" id="copy">Copy letter</button><button class="btn ${done?'ghost':'line'}" id="filed">${done?'Filed ✓':'Mark as filed'}</button></div>
+ <ol class="steps">${STEPS[c.kind].map(s=>`<li>${s}</li>`).join('')}</ol>`}`;
+ $('#sheet').classList.add('on');document.body.style.overflow='hidden';
+ $('#close').onclick=closeSheet;
+ if(locked)$('#unlock2').onclick=()=>{unlock();openClaim(id)};
+ else{
+  $('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(txt);toast('Letter copied')}catch(e){const r=document.createRange();r.selectNodeContents(document.querySelector('.letter .lt'));const s=getSelection();s.removeAllRanges();s.addRange(r);toast('Selected. Tap copy.')}};
+  $('#filed').onclick=()=>{store.filed[c.id]=!store.filed[c.id];if(!store.filed[c.id])delete store.filed[c.id];save();renderList();openClaim(id);if(store.filed[c.id])toast('Marked as filed')};
+ }
+ $('#close').focus();
+}
+function closeSheet(){$('#sheet').classList.remove('on');document.body.style.overflow=''}
+function unlock(){store.unlocked=true;save();renderList();toast('All letters unlocked')}
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1800)}
+
+function sample(){
+ let s=7;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;
+ const P=[['X002KTL01A','B0CK1PKETL','KETTLE-GN-1L','Gooseneck pour-over kettle 1L',24.50],['X002BRD03C','B0CB4MBOO3','BOARD-BAM-3PC','Bamboo cutting board set of 3',14.80],['X002MAT02B','B0CMATSIL2','MAT-SIL-2PK','Silicone baking mats, 2 pack',7.90],['X002SCR01D','B0CSCRUB01','SCRUB-CI-CHAIN','Cast iron chainmail scrubber',5.60],['X002GRN07E','B0CGRIND07','GRIND-BURR-MAN','Manual burr coffee grinder',21.40],['X002JAR12F','B0CJARS012','JAR-SET-12','Glass spice jars, set of 12',12.60]];
+ const FCS=['PHX7','ONT8','MDW2','TPA3','SCK4'];
+ const L=[['Date','FNSKU','ASIN','MSKU','Title','Event Type','Reference ID','Quantity','Fulfillment Center','Disposition','Reason','Country','Reconciled Quantity','Unreconciled Quantity']];
+ const RB=[['approval-date','reimbursement-id','case-id','amazon-order-id','reason','sku','fnsku','asin','product-name','condition','currency-unit','amount-per-unit','amount-total','quantity-reimbursed-cash','quantity-reimbursed-inventory','quantity-reimbursed-total','original-reimbursement-id','original-reimbursement-type']];
+ const RT=[['return-date','order-id','sku','asin','fnsku','product-name','quantity','fulfillment-center-id','detailed-disposition','reason','status','license-plate-number','customer-comments']];
+ const TX=[['date/time','settlement id','type','order id','sku','description','quantity','marketplace','fulfillment','order city','order state','order postal','product sales','selling fees','fba fees','other','total']];
+ const oid=()=>`11${Math.floor(rnd()*9)+1}-${String(Math.floor(rnd()*1e7)).padStart(7,'0')}-${String(Math.floor(rnd()*1e7)).padStart(7,'0')}`;
+ const ref=()=>String(Math.floor(rnd()*9e9)+1e9);
+ const fc=()=>FCS[Math.floor(rnd()*FCS.length)];
+ let rid=8100000000;
+ const rb=(d,reason,p,q,order)=>RB.push([iso(d)+'T08:14:22+00:00',String(rid++),'',order||'',reason,p[2],p[0],p[1],p[3],'Sellable','USD',p[4].toFixed(2),(p[4]*q).toFixed(2),q,0,q,'','']);
+ for(const p of P)rb(addD(today,-(200+Math.floor(rnd()*150))),'Lost_Warehouse',p,1);
+ const lost=[[0,12,22],[1,8,41],[3,15,9],[4,6,33],[2,10,51],[5,4,118],[0,5,140],[4,7,95],[1,6,14],[5,9,37],[2,6,3]];
+ for(const [pi,q,ago] of lost){const p=P[pi];L.push([mdy(addD(today,-ago)),p[0],p[1],p[2],p[3],'Adjustments',ref(),-q,fc(),'SELLABLE','M','US',0,q])}
+ const sett=[[1,2,70,2,'F'],[2,3,80,3,'pay'],[3,1,100,1,'F']];
+ for(const [pi,q,ago,back,how] of sett){const p=P[pi],d=addD(today,-ago),f=fc();L.push([mdy(d),p[0],p[1],p[2],p[3],'Adjustments',ref(),-q,f,'SELLABLE','M','US',q,0]);if(how=='F')L.push([mdy(addD(d,12)),p[0],p[1],p[2],p[3],'Adjustments',ref(),back,f,'SELLABLE','F','US',back,0]);else rb(addD(d,30),'Lost_Warehouse',p,back)}
+ const dmg=[[2,9,48],[4,4,19],[5,6,131],[1,5,27],[0,3,55]];
+ for(const [pi,q,ago] of dmg){const p=P[pi];L.push([mdy(addD(today,-ago)),p[0],p[1],p[2],p[3],'Adjustments',ref(),-q,fc(),'SELLABLE','E','US',0,q])}
+ for(let i=0;i<40;i++){const p=P[Math.floor(rnd()*6)];L.push([mdy(addD(today,-Math.floor(rnd()*160))),p[0],p[1],p[2],p[3],'Shipments',oid(),-1,fc(),'SELLABLE','','US','',''])}
+ const refs=[];for(let i=0;i<26;i++)refs.push([Math.floor(rnd()*6),46+Math.floor(rnd()*90)]);
+ for(const [pi,ago] of refs){const p=P[pi];TX.push([fmt(addD(today,-ago))+' 3:12:44 PM PST','19203847561','Refund',oid(),p[2],p[3],1,'amazon.com','Amazon','','','',(-p[4]*2.3).toFixed(2),'2.10','0','0',(-p[4]*2.3+2.1).toFixed(2)])}
+ for(let i=0;i<9;i++){const p=P[Math.floor(rnd()*6)],o=oid(),d=addD(today,-(50+Math.floor(rnd()*60)));TX.push([fmt(d)+' 9:40:02 AM PST','19203847561','Refund',o,p[2],p[3],1,'amazon.com','Amazon','','','',(-p[4]*2.3).toFixed(2),'2.10','0','0','0']);RT.push([iso(addD(d,9))+'T10:22:00+00:00',o,p[2],p[1],p[0],p[3],1,fc(),'SELLABLE','UNWANTED_ITEM','Unit returned to inventory','LPN'+ref(),''])}
+ const car=[[0,26],[4,44],[1,12],[5,51]];
+ for(const [pi,ago] of car){const p=P[pi];RT.push([iso(addD(today,-ago))+'T14:05:00+00:00',oid(),p[2],p[1],p[0],p[3],1,fc(),'CARRIER_DAMAGED','DAMAGED_BY_CARRIER','Unit returned to inventory','LPN'+ref(),''])}
+ const csv=a=>a.map(r=>r.map(v=>/[",\n]/.test(String(v))?'"'+String(v).replace(/"/g,'""')+'"':v).join(',')).join('\n');
+ const tsv=a=>a.map(r=>r.join('\t')).join('\n');
+ const pre='"Includes Amazon Marketplace, Fulfillment by Amazon (FBA), and Amazon Webstore transactions"\n"All amounts in USD, unless specified"\n';
+ const mk=(n,t)=>{const p=parseTable(t);return {n,rows:p.rows,k:detect(p.keys)}};
+ const out=[mk('inventory-ledger.csv',csv(L)),mk('reimbursements.txt',tsv(RB)),mk('customer-returns.txt',tsv(RT)),mk('transactions.csv',pre+csv(TX))];
+ files={};for(const o of out)files[o.k]=o;
+}
+
+$('#go-files').onclick=()=>{files={};renderReps();show('files')};
+$('#go-sample').onclick=()=>{sample();run('this sample store')};
+$('#use-sample').onclick=()=>{sample();renderReps();run('this sample store')};
+$('#home-btn').onclick=()=>{closeSheet();show('home')};
+$('#back').onclick=()=>{closeSheet();show('home')};
+$('#file').onchange=e=>{addFiles([...e.target.files]);e.target.value=''};
+const dz=$('#drop');
+dz.ondragover=e=>{e.preventDefault();dz.classList.add('over')};
+dz.ondragleave=()=>dz.classList.remove('over');
+dz.ondrop=e=>{e.preventDefault();dz.classList.remove('over');addFiles([...e.dataTransfer.files])};
+$('#run').onclick=()=>run('');
+$('#unlock').onclick=unlock;
+$('#list').onclick=e=>{if(e.target.id=='more'){showAll=true;renderList();return}const b=e.target.closest('.claim');if(b)openClaim(b.dataset.id)};
+$('#exp-wrap').onclick=e=>{if(e.target.id=='gmore'){goneAll=true;renderGone()}};
+$('#sheet').onclick=e=>{if(e.target.id=='sheet')closeSheet()};
+document.addEventListener('keydown',e=>{if(e.key=='Escape')closeSheet()});
+sample();{const r=analyze(Object.fromEntries(Object.entries(files).map(([k,v])=>[k,v.rows])));const by=k=>r.open.filter(c=>c.kind==k);
+ const rl=document.querySelectorAll('.receipt .rl');const sets=[['lost'],['ref'],['dmg'],['car']];
+ sets.forEach(([k],i)=>{const a=by(k);if(!a.length)return;const v=a.reduce((s,c)=>s+c.value,0),u=a.reduce((s,c)=>s+c.units,0),m=Math.min(...a.map(c=>c.left));rl[i].querySelector('b').textContent=KINDS[k].name;rl[i].querySelector('span').textContent=`${u} unit${u>1?'s':''} · next closes in ${m} days`;rl[i].querySelector('em').textContent=money(v)});
+ $('#hero-total').textContent=money(r.open.reduce((s,c)=>s+c.value,0));}
+files={};
+}
+</script>
+</body>
+</html>
