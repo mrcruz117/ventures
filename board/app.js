@@ -1,13 +1,16 @@
-import { report, trackedUrl, META_URL_PARAMS } from './core/report.js';
+import { report } from './core/report.js';
 import { rehearse } from './core/sim.js';
 import { weekly } from './core/weekly.js';
-import { siteCss, siteBody, sitePage, validLaunch } from './core/site.js';
-import { PRODUCTS, TRACKER } from './data.js';
+import { siteCss, siteBody, validLaunch } from './core/site.js';
+import { PRODUCTS } from './data.js';
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = (n, d = 0) => n == null ? '—' : '$' + Number(n).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
 const pct = (x) => Math.round(x * 100) + '%';
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const fday = (d) => { const [, m, dd] = d.split('-'); return `${MON[+m - 1]} ${+dd}`; };
+const pageName = (u) => u === '/' || u === '/index.html' ? 'Home' : /plans/.test(u) ? 'Plans page' : /permits\/index/.test(u) ? 'City permit list' : /permits\//.test(u) ? 'A city permit page' : /app\//.test(u) ? 'The designer' : u;
 const store = {
   get(k, d) { try { const v = localStorage.getItem('runway:' + k); return v ? JSON.parse(v) : d; } catch { return d; } },
   set(k, v) { try { localStorage.setItem('runway:' + k, JSON.stringify(v)); } catch {} },
@@ -41,20 +44,20 @@ function pick(id) {
 
 function render() {
   $('#prod').innerHTML = all.map((p) => `<option value="${esc(p.id)}"${p === P ? ' selected' : ''}>${esc(p.brief.name)}</option>`).join('');
-  $('#seg').style.display = P.worlds ? '' : 'none';
+  $('#seg').hidden = !P.worlds;
   $('#m-reh').setAttribute('aria-pressed', mode === 'reh');
   $('#m-live').setAttribute('aria-pressed', mode === 'live');
-  $('#worlds').style.display = mode === 'reh' ? '' : 'none';
+  $('#worlds').hidden = mode !== 'reh';
   $('#worlds').innerHTML = P.worlds ? Object.entries(P.worlds).map(([k, w]) => `<button data-w="${k}" aria-pressed="${k === world}">${esc(w.label)}</button>`).join('') : '';
   let rep, sim = null, wk = null;
   if (mode === 'reh') {
     sim = rehearsal();
     rep = report(sim.events, B(), { now: sim.end, days: 90, spend: sim.spend });
     wk = weekly(sim.events, B(), { now: sim.end, spendByDay: sim.spendByDay, log: sim.log, stopped: sim.stopped, names: Object.fromEntries(B().ads.map((a) => [a.id, a.headline])) });
-    $('#srcnote').innerHTML = `<b>Rehearsal.</b> 90 simulated days of ${esc(P.worlds[world].label.toLowerCase())}, run through the real tracker, funnel and autopilot. Made-up rates, not results.`;
+    $('#srcnote').innerHTML = `<b>Rehearsal:</b> 90 simulated days, made-up rates, run through the real autopilot.`;
   } else {
     rep = report(liveEvents(), B(), { now: Date.now(), days: 30 });
-    $('#srcnote').innerHTML = `<b>Live.</b> Real events from the tracker on the ${esc(B().name)} site. Only your own taps so far: the site isn't public and no ads run yet.`;
+    $('#srcnote').innerHTML = `<b>Live:</b> real visits. Only your own taps so far, since the site isn't public yet.`;
   }
   hero(rep, sim);
   pilot(sim);
@@ -76,26 +79,28 @@ function hero(r, sim) {
   $('#find').innerHTML = line;
   const paidRev = r.ads.reduce((a, x) => a + x.value, 0);
   const last = r.funnel[r.funnel.length - 1].label;
-  const figs = r.spend ? [['Ad spend', money(r.spend)], ['Sold from ads', paidGoals], ['Sold, all sources', r.goals], ['Back per $1 of ads', money(paidRev / r.spend, 2), true]] : [['Visitors', r.visitors], [last, r.goals], ['Revenue', money(r.revenue)], ['Ad spend', money(0), true]];
+  const figs = r.spend ? [['Ad spend', money(r.spend)], ['Sold from ads', paidGoals], ['Sold, all sources', r.goals], ['Back per $1 of ads', money(paidRev / r.spend, 2), true]] : [['Visitors', r.visitors], [last, r.goals, true]];
+  $('#figs').classList.toggle('two', figs.length === 2);
   $('#figs').innerHTML = figs.map(([k, v, hot]) => `<div class="${hot ? 'hot' : ''}"><span>${esc(k)}</span><strong>${v}</strong></div>`).join('');
   const s = r.series.slice(-90);
   const max = Math.max(1, ...s.map((d) => d.goals));
   const w = 100 / s.length;
-  $('#chart').innerHTML = s.length && r.goals ? `<svg viewBox="0 0 100 40" preserveAspectRatio="none" role="img" aria-label="${esc(last)} per day">${s.map((d, i) => `<rect x="${(i * w + w * 0.15).toFixed(2)}" y="${(40 - (d.goals / max) * 38).toFixed(2)}" width="${(w * 0.7).toFixed(2)}" height="${((d.goals / max) * 38).toFixed(2)}" fill="var(--mag)"/>`).join('')}</svg><div class="cap"><span>${esc(s[0].day)}</span><span>${esc(last)} per day, up to ${max}</span><span>${esc(s[s.length - 1].day)}</span></div>` : '';
+  $('#chart').hidden = !(s.length && r.goals);
+  $('#chart').innerHTML = s.length && r.goals ? `<svg viewBox="0 0 100 40" preserveAspectRatio="none" role="img" aria-label="${esc(last)} per day">${s.map((d, i) => `<rect x="${(i * w + w * 0.15).toFixed(2)}" y="${(40 - (d.goals / max) * 38).toFixed(2)}" width="${(w * 0.7).toFixed(2)}" height="${((d.goals / max) * 38).toFixed(2)}" fill="var(--accent)"/>`).join('')}</svg><div class="cap"><span>${fday(s[0].day)}</span><span>${esc(last)} per day</span><span>${fday(s[s.length - 1].day)}</span></div>` : '';
 }
 
 function pilot(sim) {
   const el = $('#pilot');
   const b = B();
   if (!sim) {
-    el.innerHTML = `<div class="empty"><p style="margin:0 0 6px"><b>Off.</b> Real ad spend stays off until you say go.</p><p class="note" style="margin:0">When it's on: ${money(b.monthlyCap)} a month cap, split daily between the ads by what sells, losers paused, and the product's ads stopped if no ad can beat the ${money(b.price)} price${b.priceNote ? ` (${esc(b.priceNote)})` : ''}.</p></div>`;
+    el.innerHTML = `<div class="empty"><p style="margin:0 0 6px"><b>Off.</b> No ads run until you say go.</p><p class="note" style="margin:0">When it's on: ${money(b.monthlyCap)} a month cap, split daily between the ads by what sells, losers paused, and all ads stopped if none can pay back ${b.priceNote ? 'the price, once it is set' : `the ${money(b.price)} price`}.</p></div>`;
     return;
   }
   const names = adById();
   const last = sim.log[sim.log.length - 1];
   const stopIx = sim.log.findIndex((l) => l.stopped);
   const spentMonth = last.monthSpent + last.ads.reduce((a, x) => a + x.budget, 0);
-  const stopNote = sim.stopped ? `<div class="stop">${esc(sim.stopped)}<br><span style="font-weight:400">Stopped on day ${stopIx + 1}. You'd get this as a message.</span></div>` : '';
+  const stopNote = sim.stopped ? `<div class="stop">${esc(sim.stopped)}<span>Stopped on day ${stopIx + 1}. You'd get this as a message.</span></div>` : '';
   const total = Object.values(sim.spend).reduce((a, x) => a + x, 0);
   const capLine = sim.stopped ? `<p class="cap"><b>${money(total)}</b> spent in all, then stopped. Cap was ${money(b.monthlyCap)} a month.</p><div class="bar"><i style="width:${Math.min(100, (total / b.monthlyCap) * 100)}%"></i></div>` : `<p class="cap"><b>${money(spentMonth)}</b> of the ${money(b.monthlyCap)} monthly cap spent, day ${(sim.log.length - 1) % 30 + 1} of 30</p><div class="bar"><i style="width:${Math.min(100, (spentMonth / b.monthlyCap) * 100)}%"></i></div>`;
   el.innerHTML = `${stopNote}${capLine}
@@ -121,8 +126,8 @@ function funnel(r) {
 function tables(r) {
   const goal = r.funnel.length - 1;
   const nm = (k) => k === 'meta' ? 'Meta ads' : k === 'direct' ? 'Direct' : k === 'google' ? 'Google search' : k;
-  $('#src').innerHTML = `<tr><th>Source</th><th class="num">Visitors</th><th class="num">Goal</th><th class="num">Rate</th></tr>` + (r.sources.length ? r.sources.map((s) => `<tr><td>${esc(nm(s.key))}</td><td class="num">${s.visitors}</td><td class="num">${s.steps[goal]}</td><td class="num">${s.visitors ? (s.steps[goal] / s.visitors * 100).toFixed(1) + '%' : ''}</td></tr>`).join('') : `<tr><td colspan="4">None yet</td></tr>`);
-  $('#pages').innerHTML = `<tr><th>First page</th><th class="num">Visits</th><th class="num">Goal</th></tr>` + (r.pages.length ? r.pages.slice(0, 6).map((p) => `<tr><td>${esc(p.page)}</td><td class="num">${p.sessions}</td><td class="num">${p.goals}</td></tr>`).join('') : `<tr><td colspan="3">None yet</td></tr>`);
+  $('#src').innerHTML = `<tr><th>Source</th><th class="num">Visitors</th><th class="num">${esc(B().goalShort || 'Goal')}</th><th class="num">Rate</th></tr>` + (r.sources.length ? r.sources.map((s) => `<tr><td>${esc(nm(s.key))}</td><td class="num">${s.visitors}</td><td class="num">${s.steps[goal]}</td><td class="num">${s.visitors ? (s.steps[goal] / s.visitors * 100).toFixed(1) + '%' : ''}</td></tr>`).join('') : `<tr><td colspan="4">None yet</td></tr>`);
+  $('#pages').innerHTML = `<tr><th>First page</th><th class="num">Visits</th><th class="num">${esc(B().goalShort || 'Goal')}</th></tr>` + (r.pages.length ? r.pages.slice(0, 6).map((p) => `<tr><td>${esc(pageName(p.page))}</td><td class="num">${p.sessions}</td><td class="num">${p.goals}</td></tr>`).join('') : `<tr><td colspan="3">None yet</td></tr>`);
 }
 
 function adMedia(a) {
@@ -137,21 +142,23 @@ function ads(r, sim) {
   $('#ads').innerHTML = B().ads.map((a) => {
     const x = r.ads.find((y) => y.ad === a.id) || { visitors: 0, goals: 0, spend: null, cpa: null };
     const st = sim ? (sim.stopped ? 'stopped' : last.ads.find((y) => y.ad === a.id)?.state) : 'draft';
-    return `<article class="ad"><div class="fb"><div class="hd"><span class="lg">${esc(ini)}</span><div><b>${esc(B().name)}</b><small>Sponsored</small></div></div><p class="tx">${esc(a.primary)}</p>${adMedia(a)}<div class="ft"><div><small>${esc(B().name.toLowerCase())}</small><b>${esc(a.headline)}</b><small>${esc(a.description || '')}</small></div><span>${esc(a.cta || 'Learn more')}</span></div></div>
-    <div class="res"><p class="angle">${esc(a.angle || '')}<span class="chip ${st === 'draft' ? 'learning' : st}">${st}</span></p><div class="k"><span><b>${x.visitors}</b>clicks</span><span><b>${x.goals}</b>${x.goals === 1 ? 'goal' : 'goals'}</span><span><b>${money(x.spend)}</b>spent</span><span><b>${money(x.cpa)}</b>each</span></div><button class="try" data-ad="${esc(a.id)}">Tap this ad</button></div></article>`;
+    return `<article class="ad card"><div class="fb"><div class="hd"><span class="lg">${esc(ini)}</span><div><b>${esc(B().name)}</b><small>Sponsored</small></div></div><p class="tx">${esc(a.primary)}</p>${adMedia(a)}<div class="ft"><div><small>${esc(B().name.toLowerCase())}</small><b>${esc(a.headline)}</b><small>${esc(a.description || '')}</small></div><span>${esc(a.cta || 'Learn more')}</span></div></div>
+    <div class="res"><p class="angle">${esc(a.angle || '')}<span class="chip ${st === 'draft' ? 'learning' : st}">${st}</span></p><div class="k"><span><b>${x.visitors}</b>clicks</span><span><b>${x.goals}</b>${esc((B().goalShort || 'goals').toLowerCase())}</span><span><b>${money(x.spend)}</b>spent</span><span><b>${money(x.cpa)}</b>${esc(B().eachWord || 'each')}</span></div><button class="try" data-ad="${esc(a.id)}">Tap this ad</button></div></article>`;
   }).join('');
 }
 
 function staticParts() {
   const b = B();
-  $('#iby').textContent = b.interviewBy || '';
-  $('#qa').innerHTML = b.interview.map((x) => `<div><b>${esc(x.q)}</b>${esc(x.a)}</div>`).join('');
-  const snip = `<script>window.RW=${JSON.stringify({ product: b.id, endpoint: 'https://YOUR-COLLECTOR/e', hooks: b.hooks || [] })}</script>\n<script src="https://YOUR-COLLECTOR/rw.js" async></script>`;
-  $('#setup').innerHTML = `
-  <div><p class="note"><b>Tracking</b>${P.kind === 'site' ? `, already on all ${P.pages} pages of the site and app` : ', built into the generated site'}. Paste into any other page's head.</p><div class="code"><pre id="snip">${esc(snip)}</pre></div><button class="btn" data-copy="snip" style="margin-top:8px">Copy snippet</button></div>
-  ${P.kind === 'made' ? `<div><p class="note"><b>The site</b>, one page with tracking in it, ready to put on a domain.</p><button class="btn" id="copyhtml">Copy the page's HTML</button></div>` : ''}
-  <div><p class="note"><b>Ad link parameters</b> for every Meta ad. Each click carries the ad's name to the board.</p><div class="code"><pre id="urlp">${esc(META_URL_PARAMS)}</pre></div><button class="btn" data-copy="urlp" style="margin-top:8px">Copy</button></div>
-  <div><p class="note"><b>Tracked links</b>, one per ad</p><div class="code"><pre id="links">${esc(b.ads.map((a) => trackedUrl('https://' + b.id + '.example', b, a)).join('\n'))}</pre></div></div>`;
+  const site = P.kind === 'site';
+  const items = [
+    ['ok', site ? 'Site built' : 'Site written', site ? `${P.pages} pages: home, plans page, city permit pages and the designer` : 'One page, from the interview'],
+    ['ok', 'Tracking on', `Counts ${b.funnel.slice(1).map((f) => f.label.toLowerCase()).join(', ')}`],
+    ['ok', 'Three ads written', 'Each tests a different reason to buy'],
+    ['wait', 'Needs a domain', 'The site goes public once it has one'],
+    ['wait', 'Needs an ad account', `Autopilot starts once there's one, capped at ${money(b.monthlyCap)} a month for now`],
+  ];
+  $('#ready').innerHTML = items.map(([k, t, d]) => `<li><i class="${k}"></i><b>${esc(t)}</b><small>${esc(d)}</small></li>`).join('');
+  $('#qa').innerHTML = `<summary>Interview</summary>${b.interview.map((x) => `<div class="it"><b>${esc(x.q)}</b><p>${esc(x.a)}</p></div>`).join('')}`;
 }
 
 // ---------- the sheet: the product's site as a customer sees it ----------
@@ -300,7 +307,7 @@ async function makeLaunch() {
       brief: {
         id, name: x.site.brand.name, interview: QUESTIONS.map((q, j) => ({ q, a: draft.answers[j] })), interviewBy: 'Your answers, drafted with Claude.',
         price: Number(x.price) || null, monthlyCap: cap, campaign: id, landing: '/', goalWord: 'goals',
-        funnel: [{ event: 'view', label: 'Landed' }, { event: 'start', label: `Clicked “${x.site.hero.cta}”` }, { event: 'goal', label: String(x.goalLabel || 'Did the one action').slice(0, 40) }],
+        goalShort: 'Goal', funnel: [{ event: 'view', label: 'Landed' }, { event: 'start', label: `Clicked “${x.site.hero.cta}”` }, { event: 'goal', label: String(x.goalLabel || 'Did the one action').slice(0, 40) }],
         site: { ...x.site, productUrl: draft.link || '#' }, ads: x.ads.map((a) => ({ ...a, image: undefined })),
       },
     };
@@ -329,10 +336,7 @@ document.addEventListener('click', async (e) => {
   else if (t.id === 'newx') closeNew();
   else if (t.id === 'drafta') draftAnswers();
   else if (t.id === 'makeit') makeLaunch();
-  else if (t.id === 'copyhtml') {
-    const head = `<script>window.RW=${JSON.stringify({ product: P.id, endpoint: 'https://YOUR-COLLECTOR/e' })}</script><script>${TRACKER}</script>`;
-    try { await navigator.clipboard.writeText(sitePage(B().site, { head })); t.textContent = 'Copied'; } catch { t.textContent = 'Copy refused here'; }
-  } else if (t.dataset.copy) { try { await navigator.clipboard.writeText($('#' + t.dataset.copy).textContent); t.textContent = 'Copied'; } catch { t.textContent = 'Select and copy'; } }
+
 });
 document.addEventListener('change', (e) => {
   if (e.target.id === 'prod') pick(e.target.value);

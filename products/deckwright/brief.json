@@ -26,7 +26,7 @@
     },
     {
       "q": "Monthly ad cap?",
-      "a": "$600 a month (placeholder until the owner sets it)."
+      "a": "$600 a month to start. Yours to change."
     }
   ],
   "price": 79,
@@ -113,5 +113,7 @@
   "exclude": [
     "Florida (sealed plans required)"
   ],
-  "interviewBy": "Drafted from the Deckwright site and app; the owner can edit any answer."
+  "interviewBy": "",
+  "goalShort": "Sales",
+  "eachWord": "a sale"
 }
