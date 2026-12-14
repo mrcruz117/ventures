@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Runway launch kit</title>
+<meta name="claude:search" content="Runway is a launch kit for products: a short interview drafts a one-page site and three Meta ads, and one board shows the site funnel, the ads with results, a budget autopilot that splits a monthly ad cap and stops losing ads, and a weekly result. Tap an ad to open the product site and watch your visit land in the funnel. Map-like palette of sea blue, paper and magenta.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbfbf2,#0d1c24);--ink:light-dark(#13242e,#e8efe9);--mut:light-dark(#4f6370,#9fb3bd);--sea:light-dark(#bfe3ee,#123441);--line:light-dark(#d7dccf,#244451);--card:light-dark(#ffffff,#122a35);--mag:#d6127e;--brn:light-dark(#a8551b,#e39a5f);--ok:light-dark(#1f7a4d,#5fd39a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Overpass,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:800;line-height:1.05;margin:0}
+h2{font-size:clamp(24px,4vw,32px);margin-bottom:14px}
+button,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--mag);outline-offset:2px}
+.band{padding:clamp(22px,4vw,48px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.top{position:sticky;top:0;z-index:5;background:var(--ink);color:var(--bg);padding:10px max(5vw,16px);display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+header.top b{font-weight:800;font-size:20px;letter-spacing:-.01em}
+header.top .prod{font-weight:600;opacity:.8}
+.seg{display:inline-flex;border:2px solid currentColor;border-radius:999px;overflow:hidden;margin-left:auto}
+.seg button{background:none;border:0;padding:8px 14px;min-height:40px;font-weight:600}
+.seg button[aria-pressed=true]{background:var(--bg);color:var(--ink)}
+.hero{background:var(--sea)}
+.note{font-size:14px;color:var(--mut);margin:0 0 10px}
+.note b{color:var(--ink)}
+.find{font-size:clamp(30px,6vw,48px);max-width:22ch;margin-bottom:18px}
+.find em{font-style:normal;color:var(--mag)}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;background:var(--line);border:2px solid var(--line);border-radius:14px;overflow:hidden}
+.figs div{background:var(--card);padding:12px 14px}
+.figs span{display:block;font-size:13px;color:var(--mut)}
+.figs strong{font-size:clamp(22px,4vw,32px);font-weight:800;line-height:1.1}
+.figs .hot strong{color:var(--mag)}
+@media(max-width:600px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.chart{margin-top:16px}
+.chart svg{width:100%;height:120px;display:block}
+.chart .cap{display:flex;justify-content:space-between;font-size:13px;color:var(--mut)}
+.world{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.world button{border:2px solid var(--ink);background:none;border-radius:999px;padding:6px 14px;min-height:40px;font-weight:600}
+.world button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(18px,3vw,40px)}
+@media(max-width:860px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.cap{font-size:14px}
+.bar{height:14px;background:var(--line);border-radius:7px;overflow:hidden;margin:6px 0 4px}
+.bar i{display:block;height:100%;background:var(--mag);border-radius:7px}
+.alloc{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:12px}
+.alloc li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:baseline}
+.alloc .nm{font-weight:800}
+.alloc .amt{font-weight:800;font-variant-numeric:tabular-nums}
+.alloc .bar{grid-column:1/-1;margin:0}
+.alloc .why{grid-column:1/-1;font-size:14px;color:var(--mut)}
+.chip{display:inline-block;font-size:13px;font-weight:600;border-radius:999px;padding:1px 9px;margin-left:6px;vertical-align:2px;border:1.5px solid currentColor}
+.chip.running{color:var(--ok)}.chip.learning{color:var(--brn)}.chip.paused,.chip.stopped{color:var(--mag)}
+.stop{background:var(--mag);color:#fff;border-radius:14px;padding:14px 16px;font-weight:600;margin:10px 0}
+.week{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:16px 18px}
+.week p{margin:0 0 8px}
+.week .from{font-size:13px;color:var(--mut)}
+.fun{display:grid;gap:10px}
+.fun .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px}
+.fun .lab{font-weight:600}
+.fun .n{font-weight:800;font-variant-numeric:tabular-nums}
+.fun .bar{grid-column:1/-1;height:26px;border-radius:6px;margin:0}
+.fun .bar i{border-radius:6px;background:var(--ink)}
+.fun .row.leak .bar i{background:var(--mag)}
+.fun .rate{grid-column:1/-1;font-size:13px;color:var(--mut)}
+.fun .row.leak .rate{color:var(--mag);font-weight:600}
+.ads{display:grid;grid-auto-flow:column;grid-auto-columns:min(86vw,360px);gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px}
+.ad{scroll-snap-align:start;background:var(--card);border:2px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.fb{background:#fff;color:#1c1e21;font-family:system-ui,sans-serif;font-size:14px}
+.fb .hd{display:flex;gap:8px;align-items:center;padding:10px 12px 6px}
+.fb .lg{width:34px;height:34px;border-radius:50%;background:#111;color:#fff;display:grid;place-items:center;font-weight:800;font-size:15px}
+.fb .hd b{display:block;font-size:14px}.fb .hd small{color:#65676b;font-size:13px}
+.fb .tx{margin:0 12px 8px;padding:0;line-height:1.35;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.fb img{display:block;width:100%;aspect-ratio:1;object-fit:cover}
+.fb .ft{display:flex;align-items:center;gap:8px;background:#f0f2f5;padding:10px 12px}
+.fb .ft div{flex:1}.fb .ft small{color:#65676b;font-size:13px;display:block}.fb .ft b{font-size:15px;display:block;line-height:1.2}
+.fb .ft span{background:#e4e6eb;border-radius:6px;padding:8px 12px;font-weight:600;white-space:nowrap}
+.res{padding:12px 14px;display:grid;gap:8px}
+.res .k{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;font-size:13px;color:var(--mut)}
+.res .k b{display:block;font-size:18px;color:var(--ink);font-weight:800}
+.res .angle{font-size:14px;color:var(--mut);margin:0}
+.try{background:var(--mag);color:#fff;border:0;border-radius:10px;padding:12px;font-weight:800;min-height:44px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px 8px 0;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:13px;color:var(--mut);font-weight:600}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.qa{display:grid;gap:12px}
+.qa div{border-left:3px solid var(--brn);padding-left:12px}
+.qa b{display:block}
+.setup{display:grid;gap:16px}
+.code{position:relative;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:12px}
+.code pre{margin:0;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}
+.code button,.btn{border:2px solid var(--ink);background:none;border-radius:10px;padding:8px 14px;min-height:44px;font-weight:600}
+textarea{width:100%;min-height:90px;font-size:16px;border:2px solid var(--line);border-radius:10px;padding:10px;background:var(--card)}
+footer{background:var(--ink);color:var(--bg)}
+footer p{margin:0 0 8px;max-width:70ch;font-size:15px}
+.empty{background:var(--card);border:2px dashed var(--line);border-radius:16px;padding:20px}
+#sheet{position:fixed;inset:0;z-index:20;background:rgba(10,20,26,.6);display:none}
+#sheet.on{display:flex;justify-content:center;align-items:stretch}
+#sheet .ph{background:var(--bg);width:min(100%,430px);display:flex;flex-direction:column}
+#sheet .bar2{background:var(--ink);color:var(--bg);padding:8px 12px;display:grid;gap:6px}
+#sheet .bar2 .r{display:flex;align-items:center;gap:8px}
+#sheet .bar2 .r b{flex:1;font-size:15px}
+#sheet .bar2 button{background:var(--bg);color:var(--ink);border:0;border-radius:8px;padding:8px 14px;min-height:40px;font-weight:800}
+#steps{display:flex;gap:4px;flex-wrap:wrap}
+#steps span{font-size:13px;border:1.5px solid rgba(255,255,255,.4);border-radius:999px;padding:1px 8px;opacity:.6}
+#steps span.on{background:var(--mag);border-color:var(--mag);opacity:1;font-weight:600}
+#sheet iframe{flex:1;border:0;width:100%;background:#fff}
+#toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:var(--mag);color:#fff;padding:10px 16px;border-radius:999px;font-weight:600;font-size:15px;z-index:30;display:none;max-width:92vw}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+header.top select{background:transparent;color:var(--bg);border:2px solid currentColor;border-radius:10px;padding:6px 10px;min-height:40px;font-weight:700;font-size:16px}
+header.top select option{color:#13242e}
+.newb{background:var(--mag);color:#fff;border:0;border-radius:10px;padding:8px 14px;min-height:40px;font-weight:800}
+@media(max-width:600px){header.top .seg{margin-left:0}}
+.newv .nh{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:10px}
+.newv h1{font-size:clamp(32px,6vw,48px)}
+.nstep{display:grid;gap:14px;align-content:start}
+.q{display:grid;gap:6px}
+.q input{font:inherit;font-size:16px;border:2px solid var(--line);border-radius:10px;padding:10px;background:var(--card);color:inherit;min-height:44px}
+#shotprev img{max-width:100%;max-height:200px;border-radius:10px;border:2px solid var(--line)}
+.try:disabled{opacity:.45;cursor:not-allowed}
+.tcard{aspect-ratio:1;display:flex;flex-direction:column;justify-content:space-between;padding:28px;color:#fff}
+.tcard b{font:800 34px/1.05 Overpass,system-ui,sans-serif}
+.tcard span{font-weight:700;opacity:.85}
+#made{flex:1;overflow:auto;background:#fff}
+@media(prefers-reduced-motion:no-preference){.bar i{transition:width .4s}}
+</style>
+</head>
+<body>
+<header class="top"><b>Runway</b><label class="pick"><span class="vh">Product</span><select id="prod"></select></label><button id="newbtn" class="newb">New launch</button>
+  <div class="seg" id="seg" role="group" aria-label="Data"><button id="m-reh" aria-pressed="true">Rehearsal</button><button id="m-live" aria-pressed="false">Live</button></div>
+</header>
+
+<section class="band newv" id="newv" hidden><div class="wrap">
+  <div class="nh"><h1>New launch</h1><button class="btn" id="newx">Back to the board</button></div>
+  <p class="note">Point it at a product we built. Claude drafts the interview from it, you fix what's wrong, then it writes the site and three ads, with tracking built in.</p>
+  <div class="grid2">
+    <div class="nstep"><h2>1. The product</h2>
+      <label class="q"><b>What is it?</b><textarea id="about" rows="6" placeholder="Paste the product's page text, or describe it in a few lines"></textarea></label>
+      <label class="q"><b>Link to the product</b><input id="plink" type="url" placeholder="https://"></label>
+      <label class="q"><b>A screenshot</b> <span class="note">used on the site and in the ads</span><input id="shot" type="file" accept="image/*"></label>
+      <div id="shotprev"></div>
+      <button class="try" id="drafta">Draft the interview</button>
+    </div>
+    <div class="nstep"><h2>2. The interview</h2><div id="qs"></div>
+      <button class="try" id="makeit">Make the site and ads</button>
+      <p class="note" id="nmsg" role="status"></p>
+    </div>
+  </div>
+</div></section>
+
+<main id="main">
+
+<section class="band hero"><div class="wrap">
+  <div class="world" id="worlds"></div>
+  <p class="note" id="srcnote"></p>
+  <h1 class="find" id="find">Loading…</h1>
+  <div class="figs" id="figs"></div>
+  <div class="chart" id="chart"></div>
+</div></section>
+
+<section class="band"><div class="wrap grid2">
+  <div><h2>Autopilot</h2><div id="pilot"></div></div>
+  <div><h2>Weekly result</h2><div id="week"></div></div>
+</div></section>
+
+<section class="band" style="background:var(--card)"><div class="wrap grid2">
+  <div><h2>Funnel</h2><div class="fun" id="fun"></div></div>
+  <div><h2>Where they came from</h2><div class="scroll"><table id="src"></table></div><h3 style="margin:22px 0 8px;font-size:20px">Landing pages</h3><div class="scroll"><table id="pages"></table></div></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>Ads</h2>
+  <p class="note">Tap one like a customer would. The product's site opens with the ad's tracking link, and your visit lands in Live.</p>
+  <div class="ads" id="ads"></div>
+</div></section>
+
+<section class="band" style="background:var(--sea)"><div class="wrap grid2">
+  <div><h2>Interview</h2><p class="note" id="iby"></p><div class="qa" id="qa"></div></div>
+  <div><h2>Setup</h2><div class="setup" id="setup"></div></div>
+</div></section>
+
+<footer class="band"><div class="wrap">
+  <p><b>What is real here:</b> the Deckwright and Tractline products, the tracker on every page, the funnel math, the autopilot and its stop rule, and launches you make with New launch. Your taps in Live are real events.</p>
+  <p><b>What is not:</b> Rehearsal visitors and ad results are simulated from made-up rates to exercise the autopilot. No ad account exists and nothing has been spent.</p>
+</div></footer>
+
+</main>
+
+<div id="sheet" role="dialog" aria-modal="true" aria-label="The product's site as a customer sees it"><div class="ph">
+  <div class="bar2"><div class="r"><b id="sheetT">From the ad</b><button id="close">Done</button></div><div id="steps"></div></div>
+  <iframe id="frame" title="The product's site"></iframe><div id="made" hidden></div>
+</div></div>
+<div id="toast" role="status"></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

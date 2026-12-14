@@ -1,0 +1,84 @@
+{
+  "id": "tractline",
+  "name": "Tractline",
+  "productUrl": "https://YOUR-DOMAIN.example/tractline",
+  "interviewBy": "Drafted by Claude from the Tractline app. Edit any answer and remake.",
+  "interview": [
+    { "q": "What does it do, in one sentence a customer would say?", "a": "I paste a metes and bounds legal description and see the tract drawn, whether it closes, the acreage, and which call probably has the typo." },
+    { "q": "Who pays, and what are they doing the week they find you?", "a": "Landmen, title abstractors and rural land buyers checking a deed before a closing or a lease. Surveyors as a quick sanity check." },
+    { "q": "What does it replace, and what does that cost them?", "a": "Plotting calls by hand or in CAD, or paying a surveyor to look before they know there's a problem." },
+    { "q": "What's the one action that counts?", "a": "Plotting their own deed (paste, see the plat)." },
+    { "q": "What would stop them?", "a": "Is it accurate? Is my deed private? Does it handle old deeds with chains and varas?" },
+    { "q": "Monthly ad cap?", "a": "$300 a month (placeholder until the owner sets it)." }
+  ],
+  "monthlyCap": 300,
+  "price": 19,
+  "priceNote": "placeholder",
+  "targetCpa": 10,
+  "campaign": "tractline-launch",
+  "landing": "/",
+  "funnel": [
+    { "event": "view", "label": "Landed" },
+    { "event": "start", "label": "Opened Tractline" },
+    { "event": "plot", "label": "Plotted a deed" }
+  ],
+  "site": {
+    "title": "Tractline: plot a deed, find the error",
+    "brand": { "name": "Tractline", "color": "#1d4ed8", "ink": "#0f172a" },
+    "hero": {
+      "headline": "Paste a legal description. See the tract. Find the error.",
+      "sub": "Tractline draws metes and bounds calls as a plat, checks closure, computes acreage, and points at the call that most likely holds the typo.",
+      "cta": "Plot a deed free",
+      "note": "Runs in your browser. Nothing to install."
+    },
+    "how": {
+      "title": "Three steps, one minute",
+      "steps": [
+        { "title": "Paste the description", "text": "Straight from the deed, bearings and distances as written." },
+        { "title": "See the tract", "text": "Each call drawn and numbered, with the gap shown if it doesn't close." },
+        { "title": "Fix the likely typo", "text": "Tractline tests the usual slips, like transposed digits, and shows which one makes it close." }
+      ]
+    },
+    "proof": {
+      "title": "What you get",
+      "points": [
+        "Closure ratio, area in acres and perimeter for every description",
+        "The call that most likely holds the error, with the fix that closes it",
+        "A table of calls you can copy, and a DXF for CAD"
+      ]
+    },
+    "faq": [
+      { "q": "Is this a survey?", "a": "No. It plots what the description says. A licensed surveyor decides what's on the ground." },
+      { "q": "Where does my deed go?", "a": "It's plotted in your browser." },
+      { "q": "What if the description doesn't close?", "a": "You see the gap, the closure ratio, and the call most likely to be wrong." }
+    ],
+    "close": { "headline": "Check your next deed before closing day" },
+    "footer": "Tractline plots legal descriptions as written. It is not a survey."
+  },
+  "ads": [
+    {
+      "id": "find-the-typo",
+      "angle": "The moment a deed won't close",
+      "primary": "Deed won't close? Paste the legal description and Tractline draws every call, shows the gap, and points at the call that most likely holds the typo, with the fix that closes it.",
+      "headline": "Find the typo in a deed",
+      "description": "Plot it free in your browser",
+      "cta": "Learn more"
+    },
+    {
+      "id": "see-the-tract",
+      "angle": "See it before closing",
+      "primary": "Buying land? Paste the legal description from the deed and see the tract drawn as a plat, with acreage and closure, in under a minute.",
+      "headline": "See the tract before you buy",
+      "description": "Acreage and closure, free",
+      "cta": "Learn more"
+    },
+    {
+      "id": "skip-the-cad",
+      "angle": "Faster than plotting by hand",
+      "primary": "Stop plotting calls by hand. Tractline turns bearings and distances into a numbered plat, a call table and a DXF for CAD.",
+      "headline": "Metes and bounds, plotted",
+      "description": "Copy the calls or a DXF",
+      "cta": "Learn more"
+    }
+  ]
+}
