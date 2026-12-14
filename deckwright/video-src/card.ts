@@ -1,4 +1,4 @@
-module.exports = (kind) => {
+export default (kind: string): string => {
   const css = `*{box-sizing:border-box}.c{margin:0;height:844px;background:#111;color:#fff;font-family:Archivo,Arial,sans-serif;display:flex;flex-direction:column;justify-content:center;padding:0 28px;box-sizing:border-box;border-top:14px solid #e4002b}
   h1{font:800 54px/1 Archivo;font-stretch:112%;margin:0 0 18px}p{font-size:22px;line-height:1.35;color:#ddd;margin:0 0 26px}
   .big{font:800 92px/1 Archivo;font-stretch:112%;color:#e4002b}.row{border-top:2px solid #444;padding:16px 0}.k{font-size:15px;color:#aaa;font-weight:700}.v{font-size:22px;font-weight:700;line-height:1.3}`;

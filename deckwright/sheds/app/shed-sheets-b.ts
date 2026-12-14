@@ -1,34 +1,34 @@
-(function (root) {
-const SK = root.SK;
-const { T, L, R, TW, panel, frame, callout, dim, textW, esc } = SK;
-const { ftin, DEPTH, SPECIES } = root.Shed;
+import { ftin, DEPTH, SPECIES } from './shed-engine.ts';
+import type { ShedDesign, WallSeg } from './shed-engine.ts';
+import { T, L, R, TW, panel, frame, callout, dim, textW, esc, setObst, setLegs } from './shed-core.ts';
+import type { LOpt, ShedMeta, XY } from './shed-core.ts';
 const WOOD = '#e9dcc0', WOOD2 = '#d8c29a', PT = '#cfd8c4', CONC = '#ececec', RED = '#e4002b';
-const fit = (t, sz, w) => Math.max(12, Math.min(sz, sz * w / textW(t, sz)));
-function wrap(t, sz, w) {
+const fit = (t: string, sz: number, w: number) => Math.max(12, Math.min(sz, sz * w / textW(t, sz)));
+function wrap(t: string, sz: number, w: number) {
   const words = String(t).replace(/(\d) (\d\/\d)/g, '$1\u00a0$2').split(' '), out = []; let cur = '';
   for (const wd of words) { const n = cur ? cur + ' ' + wd : wd; if (textW(n, sz) > w && cur) { out.push(cur); cur = wd; } else cur = n; }
   if (cur) out.push(cur); return out;
 }
-const poly = (pts, o = {}) => `<path d="M${pts.map((p) => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' L')} Z" fill="${o.f || 'none'}" stroke="${o.c || '#111'}" stroke-width="${o.w || 1.2}"/>`;
-const dot = (x, y, r = 2.6, f = '#111') => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${f}"/>`;
-const sz = (s) => s.replace('x', '×');
-function gravel(x, y, w, h) {
+const poly = (pts: XY[], o: LOpt = {}) => `<path d="M${pts.map((p: XY) => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' L')} Z" fill="${o.f || 'none'}" stroke="${o.c || '#111'}" stroke-width="${o.w || 1.2}"/>`;
+const dot = (x: number, y: number, r = 2.6, f = '#111') => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${f}"/>`;
+const sz = (s: string) => s.replace('x', '×');
+function gravel(x: number, y: number, w: number, h: number) {
   let o = R(x, y, w, h, { f: '#f6f3ea', w: 0.8 });
   let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
   for (let i = 0; i < w * h / 70; i++) o += `<circle cx="${(x + 2 + rnd() * (w - 4)).toFixed(1)}" cy="${(y + 2 + rnd() * (h - 4)).toFixed(1)}" r="${(0.8 + rnd() * 1.4).toFixed(1)}" fill="none" stroke="#888" stroke-width="0.6"/>`;
   return o;
 }
-function earth(x1, y, x2, h) {
+function earth(x1: number, y: number, x2: number, h: number) {
   let o = ''; for (let x = x1; x < x2 - 6; x += 14) o += L(x, y + 2, x + 8, y + 10, { w: 0.6, c: '#777' });
   return o + L(x1, y, x2, y, { w: 1.6 });
 }
-function note(x, y, lines, s = 12.5) { return lines.map((t, i) => T(x, y + i * (s + 4), t, { s, w: i === 0 ? 700 : 400 })).join(''); }
-function lead(x1, y1, x2, y2) { return L(x1, y1, x2, y2, { w: 0.8 }) + dot(x1, y1, 2.4); }
+function note(x: number, y: number, lines: string[], s = 12.5) { return lines.map((t, i) => T(x, y + i * (s + 4), t, { s, w: i === 0 ? 700 : 400 })).join(''); }
+function lead(x1: number, y1: number, x2: number, y2: number) { return L(x1, y1, x2, y2, { w: 0.8 }) + dot(x1, y1, 2.4); }
 
-function sheetDetails(d, meta) {
-  SK.setObst(null); SK.setLegs(null);
+function sheetDetails(d: ShedDesign, meta: ShedMeta): string {
+  setObst(null); setLegs(null);
   const PW = 430, PH = 495, gx = 50, gy = 35;
-  const P = (i) => [gx + (i % 3) * (PW + 12), gy + Math.floor(i / 3) * (PH + 12)];
+  const P = (i: number) => [gx + (i % 3) * (PW + 12), gy + Math.floor(i / 3) * (PH + 12)];
   let s = '';
   { // 1 slab edge
     const [x, y] = P(0); let b = ''; const k = 6.2;
@@ -65,7 +65,7 @@ function sheetDetails(d, meta) {
     const k = 5;
     const xo = x + 150, xi = xo + 3.5 * k, yp = y + 250, xL = xo - 12 * k - 0.44 * k;
     const xR = Math.min(x + PW - 12, xi + (yp - y - 34 - Dv * k) / t);
-    const yb = (X) => yp - (X - xi) * t;
+    const yb = (X: number) => yp - (X - xi) * t;
     b += R(xo, yp, 3.5 * k, 3 * k, { f: WOOD2 }) + L(xo, yp + 1.5 * k, xi, yp + 1.5 * k, { w: 0.8 });
     b += R(xo, yp + 3 * k, 3.5 * k, y + 440 - yp - 3 * k, { f: WOOD });
     b += R(xo - 0.44 * k, yp - 0.2 * k, 0.44 * k, y + 440 - yp + 0.2 * k, { f: '#bfa77d', w: 0.8 });
@@ -106,9 +106,9 @@ function sheetDetails(d, meta) {
   { // 4 corner plan
     const [x, y] = P(3); let b = ''; const k = 5.6, len = 50;
     const ox = x + 90, oy = y + 92;
-    const brk = (x1, y1, vert) => vert ? `<path d="M${x1 - 8} ${y1} L${x1 + 3.5 * k + 8} ${y1}" stroke="#111" stroke-width="0.8" stroke-dasharray="4 3"/>` : `<path d="M${x1} ${y1 - 8} L${x1} ${y1 + 3.5 * k + 8}" stroke="#111" stroke-width="0.8" stroke-dasharray="4 3"/>`;
+    const brk = (x1: number, y1: number, vert: boolean) => vert ? `<path d="M${x1 - 8} ${y1} L${x1 + 3.5 * k + 8} ${y1}" stroke="#111" stroke-width="0.8" stroke-dasharray="4 3"/>` : `<path d="M${x1} ${y1 - 8} L${x1} ${y1 + 3.5 * k + 8}" stroke="#111" stroke-width="0.8" stroke-dasharray="4 3"/>`;
     b += R(ox, oy, len * k, 3.5 * k, { f: '#fbf6ec', w: 0.8 }) + R(ox, oy, 3.5 * k, len * k, { f: '#fbf6ec', w: 0.8 });
-    const stud = (sx, sy, w, h) => R(sx, sy, w * k, h * k, { f: WOOD2, w: 1 });
+    const stud = (sx: number, sy: number, w: number, h: number) => R(sx, sy, w * k, h * k, { f: WOOD2, w: 1 });
     b += stud(ox, oy, 3.5, 1.5) + stud(ox, oy + 1.5 * k, 1.5, 3.5) + stud(ox + 3.5 * k, oy, 1.5, 3.5);
     for (let i = 1; i * 16 < len - 2; i++) b += stud(ox + (i * 16) * k, oy, 1.5, 3.5) + stud(ox, oy + (i * 16) * k, 3.5, 1.5);
     b += brk(ox + len * k, oy, false) + brk(ox, oy + len * k, true);
@@ -124,7 +124,7 @@ function sheetDetails(d, meta) {
   { // 5 openings
     const [x, y] = P(4); let b = ''; const k = 2.45;
     const H = d.wallH || 97.125, base = y + 330;
-    const frameE = (x0, ro, roh, sill, hdrD, jacks, kings, nb) => {
+    const frameE = (x0: number, ro: number, roh: number, sill: number, hdrD: number, jacks: number, kings: number, nb?: number) => {
       let o = '', w = ro + 2 * 1.5 * (jacks + kings);
       o += R(x0, base - 1.5 * k, w * k, 1.5 * k, { f: PT, w: 0.8 });
       o += R(x0, base - H * k, w * k, 1.5 * k, { f: WOOD2, w: 0.8 }) + R(x0, base - (H - 1.5) * k, w * k, 1.5 * k, { f: WOOD2, w: 0.8 });
@@ -148,7 +148,7 @@ function sheetDetails(d, meta) {
     b += door.o + T(dx0 + door.w * k / 2, base + 22, `DOOR, ${ftin(d.door.ro)} R.O.`, { s: 12.5, w: 700, a: 'middle' });
     let wx = dx0 + door.w * k + 26;
     if (d.win.n > 0) {
-      const wH = DEPTH['2x' + d.win.hdr.split('x')[1]];
+      const wH = DEPTH['2x' + d.win.hdr!.split('x')[1]];
       const win = frameE(wx, d.win.ro[0], d.win.head, d.win.head - d.win.ro[1], wH, d.win.jacks, d.win.kings);
       b += win.o + T(wx + win.w * k / 2, base + 22, `WINDOW, ${ftin(d.win.ro[0])} R.O.`, { s: 12.5, w: 700, a: 'middle' });
     }
@@ -156,7 +156,7 @@ function sheetDetails(d, meta) {
     b += note(x + 22, ny, d.door.side
       ? [`DOOR HEADER ${sz(d.door.hdr)}, bearing wall`, `${d.door.jacks} jack + ${d.door.kings} king stud${d.door.kings > 1 ? 's' : ''} each end. Table R602.7(1), R602.7.5`]
       : [`DOOR HEADER 2-2×6 on edge, nonbearing gable wall`, `(R602.7.4 allows flat 2×4). ${d.door.kings} king stud${d.door.kings > 1 ? 's' : ''} + 1 jack each end, R602.7.5`]);
-    if (d.win.n > 0) b += note(x + 22, ny + 42, [`WINDOW HEADER ${sz(d.win.hdr)}, bearing wall`, `${d.win.jacks} jack + ${d.win.kings} king stud${d.win.kings > 1 ? 's' : ''} each end. Table R602.7(1), R602.7.5`]);
+    if (d.win.n > 0) b += note(x + 22, ny + 42, [`WINDOW HEADER ${sz(d.win.hdr!)}, bearing wall`, `${d.win.jacks} jack + ${d.win.kings} king stud${d.win.kings > 1 ? 's' : ''} each end. Table R602.7(1), R602.7.5`]);
     else b += T(x + 22, ny + 42, 'No windows.', { s: 12.5 });
     s += panel(x, y, PW, PH, 5, 'OPENING FRAMING', b);
   }
@@ -191,8 +191,8 @@ function sheetDetails(d, meta) {
   return frame(d, 'D1', 'Details', 'Not to scale', s, meta);
 }
 
-function sheetMaterials(d, meta) {
-  SK.setObst(null); SK.setLegs(null);
+function sheetMaterials(d: ShedDesign, meta: ShedMeta): string {
+  setObst(null); setLegs(null);
   let s = T(60, 70, 'MATERIALS', { s: 24, w: 800 }) + T(60, 94, `${d.mats.length} line items for a ${d.W / 12}' × ${d.L / 12}' shed. Sample prices. Check your local yard.`, { s: 14, f: '#555' });
   const x0 = 60, xQ = 110, xU = 120, xI = 190, xP = 800, xE = 880;
   let y = 140;
@@ -212,7 +212,7 @@ function sheetMaterials(d, meta) {
   const cx = 940, bw = 400; let cy = 140;
   s += T(cx, cy - 10, 'CUT LIST', { s: 18, w: 800 }); cy += 18;
   const tieStock = d.tie.stock || 216;
-  const items = [
+  const items: [string, number | null, number, number, string][] = [
     [`RAFTERS ${sz(d.rafter.size)}`, 2 * d.rafter.ys.length, d.rafter.stock, d.rafter.len, 'Plumb cut at ridge, birdsmouth, 12" tail'],
     ['RAFTER TIES 2×4', d.rafter.ys.length, tieStock, d.W, 'Full width, face-nailed to each rafter pair'],
     [`RIDGE ${sz(d.ridge)}`, d.L > 192 ? 2 : 1, d.L > 192 ? 192 : Math.max(96, [96, 120, 144, 168, 192].find((q) => q >= d.L) || 192), d.L > 192 ? d.L / 2 : d.L, d.L > 192 ? 'Two pieces, splice over a rafter pair' : 'One piece'],
@@ -232,8 +232,8 @@ function sheetMaterials(d, meta) {
   return frame(d, 'M1', 'Materials', null, s, meta);
 }
 
-function sheetCode(d, meta) {
-  SK.setObst(null); SK.setLegs(null);
+function sheetCode(d: ShedDesign, meta: ShedMeta): string {
+  setObst(null); setLegs(null);
   let s = T(60, 66, 'CODE COMPLIANCE', { s: 24, w: 800 }) + T(60, 90, 'Every member and connection checked against 2021 IRC prescriptive tables, from the inputs on this sheet.', { s: 14, f: '#555' });
   const xs = [60, 124, 780, 1030, 1215], ws = [60, 650, 248, 183, 135];
   let y = 124;
@@ -242,12 +242,12 @@ function sheetCode(d, meta) {
   y += 10;
   const fs = 12.5;
   for (const c of d.checks) {
-    const cell = (t, w) => { const f = fit(t, fs, w); return textW(t, f) <= w ? [[t], f] : [wrap(t, 12, w), 12]; };
+    const cell = (t: string, w: number): [string[], number] => { const f = fit(t, fs, w); return textW(t, f) <= w ? [[t], f] : [wrap(t, 12, w), 12]; };
     const cs = [cell(c.label, ws[1] - 10), cell(c.ref, ws[2] - 10), cell(String(c.val), ws[3] - 10), cell(String(c.lim), ws[4] - 6)];
     const n = Math.max(...cs.map((q) => q[0].length)), rh = 5 + n * 13.5;
     const by = y + 3;
     s += `<rect x="${xs[0]}" y="${by}" width="50" height="15" fill="${c.ok ? '#111' : RED}"/>` + T(xs[0] + 25, by + 12, c.ok ? 'PASS' : 'FAIL', { s: 12, w: 800, a: 'middle', f: '#fff' });
-    cs.forEach(([lines, f], i) => lines.forEach((t, j) => { s += T(xs[i + 1], y + 15 + j * 13.5, t, { s: f, w: i === 1 ? 700 : 400 }); }));
+    cs.forEach(([lines, f], i) => lines.forEach((t: string, j: number) => { s += T(xs[i + 1], y + 15 + j * 13.5, t, { s: f, w: i === 1 ? 700 : 400 }); }));
     y += rh + 3;
     s += L(60, y, 1350, y, { w: 0.4, c: '#aaa' });
   }
@@ -280,5 +280,4 @@ function sheetCode(d, meta) {
   notes.forEach((t, i) => { const ls = wrap(`${i + 1}. ${t}`, 12, nw); ls.forEach((ln, j) => { s += T(nx + (j ? 16 : 0), ny, ln, { s: 12, w: i === 0 ? 700 : 400 }); ny += 15; }); ny += 3; });
   return frame(d, 'C1', 'Code compliance', null, s, meta);
 }
-root.ShedSheetsB = { sheetDetails, sheetMaterials, sheetCode };
-})(typeof window !== 'undefined' ? window : globalThis);
+export { sheetDetails, sheetMaterials, sheetCode };

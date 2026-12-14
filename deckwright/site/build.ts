@@ -1,26 +1,45 @@
-#!/usr/bin/env node
-const fs = require('fs');
-const path = require('path');
+import fs from 'node:fs';
+import path from 'node:path';
+import vm from 'node:vm';
+import { design } from '../app/engine.ts';
+import type { DeckInput } from '../app/engine.ts';
+import { sheets } from '../app/sheets.ts';
+import { buildApp } from '../app/build.ts';
 
-const ROOT = __dirname;
-const APP = process.env.DECKWRIGHT_APP || path.join(__dirname, '../app/');
+interface Field { src?: string; text?: string }
+interface Jur {
+  slug: string; name: string; state: string; stateName: string; region: string; code: string;
+  permit: Field & { need?: string };
+  frost: Field & { in?: number | null };
+  snow: Field & { psf?: number | null; byElevation?: boolean };
+  guard: Field & { in: number };
+  live?: number; fit: 'ready' | 'with' | 'no'; fitText: string;
+  asks?: [string, string, string?][]; notes?: string[]; alt?: string;
+  apply: { t: string; url: string }; sources: Record<string, [string, string]>;
+}
+interface Cfg { domain: string; checked: string; [k: string]: unknown }
+interface Preset { frost?: number; snow: number; state: string }
+type Sheet = { id: string; svg: string };
+
+const ROOT = import.meta.dirname;
 const OUT = path.join(ROOT, 'dist');
-const cfg = JSON.parse(fs.readFileSync(path.join(ROOT, 'site.json'), 'utf8'));
-const J = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/jurisdictions.json'), 'utf8'));
+const cfg = JSON.parse(fs.readFileSync(path.join(ROOT, 'site.json'), 'utf8')) as Cfg;
+const J = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/jurisdictions.json'), 'utf8')) as Jur[];
 
 const IRC_SRC = ['2021 International Residential Code, R312 guards (36 in. minimum) and R507 decks', 'https://codes.iccsafe.org/content/IRC2021P2/chapter-5-floors'];
 const FROST_OPTS = [12, 18, 24, 30, 36, 42, 48, 54, 60];
-const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const where = (j) => `${j.name}, ${j.state}`;
+const ENT: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+const esc = (s: unknown): string => String(s ?? '').replace(/[&<>"']/g, (c) => ENT[c] ?? c);
+const where = (j: Jur) => `${j.name}, ${j.state}`;
 
 function validate() {
-  const errs = [];
-  const seen = new Set();
+  const errs: string[] = [];
+  const seen = new Set<string>();
   for (const j of J) {
     if (seen.has(j.slug)) errs.push(`${j.slug}: duplicate slug`);
     seen.add(j.slug);
-    for (const k of ['permit', 'frost', 'snow', 'guard']) {
-      const f = j[k];
+    for (const k of ['permit', 'frost', 'snow', 'guard'] as const) {
+      const f: Field & { in?: number | null; psf?: number | null; need?: string } = j[k];
       if (!f) { errs.push(`${j.slug}: missing ${k}`); continue; }
       const val = k === 'frost' || k === 'guard' ? f.in : k === 'snow' ? f.psf : f.need;
       const known = val != null && val !== 'unknown';
@@ -35,7 +54,7 @@ function validate() {
   if (errs.length) { console.error(errs.join('\n')); process.exit(1); }
 }
 
-function prefill(j) {
+function prefill(j: Jur): Preset {
   const f = j.frost.in;
   const frost = f == null ? undefined : FROST_OPTS.find((o) => o >= f) ?? 60;
   const s = j.snow.psf ?? 40;
@@ -44,25 +63,18 @@ function prefill(j) {
   return { frost, snow, state };
 }
 
-let Deck, Sheets;
-function loadEngine() {
-  globalThis.IRC = JSON.parse(fs.readFileSync(path.join(APP, 'irc.json'), 'utf8'));
-  require(path.join(APP, 'engine.js'));
-  require(path.join(APP, 'sheets.js'));
-  Deck = globalThis.Deck; Sheets = globalThis.Sheets;
-}
-const SAMPLE = { width: 16, depth: 12, height: 48, attach: 'ledger', decking: 'composite', stairs: 'front', species: 'southernPine', soil: 2000, stairPos: 0.72, lot: { lotW: 60, lotD: 120, houseW: 40, houseD: 36, houseL: 10, front: 25, deckX: 12, street: 'Sample St' } };
-function sheetsFor(p) {
-  const r = Deck.design({ ...SAMPLE, frost: p.frost, snow: p.snow, state: p.state });
+const SAMPLE: DeckInput = { width: 16, depth: 12, height: 48, attach: 'ledger', decking: 'composite', stairs: 'front', species: 'southernPine', soil: 2000, stairPos: 0.72, lot: { lotW: 60, lotD: 120, houseW: 40, houseD: 36, houseL: 10, front: 25, deckX: 12, street: 'Sample St' } };
+function sheetsFor(p: Preset): Sheet[] {
+  const r = design({ ...SAMPLE, frost: p.frost, snow: p.snow, state: p.state });
   if (!r.ok) throw new Error('sample deck failed: ' + r.reason);
-  return Sheets.sheets(r, { project: "16' × 12' sample deck", date: 'Sample', preview: false });
+  return sheets(r, { project: "16' × 12' sample deck", date: 'Sample', preview: false });
 }
-const crop = (svg, vb) => svg.replace(/viewBox="[^"]*"/, `viewBox="${vb}"`).replace('class="sheet"', 'class="sheet" role="img" preserveAspectRatio="xMidYMid meet"');
-const sectionCrop = (svg, f = 42) => crop(svg, `40 160 950 ${f > 48 ? 610 : 535}`);
+const crop = (svg: string, vb: string) => svg.replace(/viewBox="[^"]*"/, `viewBox="${vb}"`).replace('class="sheet"', 'class="sheet" role="img" preserveAspectRatio="xMidYMid meet"');
+const sectionCrop = (svg: string, f = 42) => crop(svg, `40 160 950 ${f > 48 ? 610 : 535}`);
 
 const FONTS = '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Archivo+Narrow:wght@400;700&display=swap" rel="stylesheet">';
 
-function page({ file, title, desc, search, body, ld, bare }) {
+function page({ file, title, desc, search, body, ld, bare }: { file: string; title: string; desc: string; search?: string; body: string; ld?: object[]; bare?: boolean }) {
   const depth = file.split('/').length - 1;
   const up = '../'.repeat(depth);
   const canon = cfg.domain + '/' + file.replace(/index\.html$/, '').replace(/\.html$/, '');
@@ -98,37 +110,37 @@ ${body.replace(/\{\{up\}\}/g, up)}
 `;
   write(file, html);
 }
-function write(file, s) {
-  if (/\.html$/.test(file)) for (const m of s.matchAll(/<script>([\s\S]*?)<\/script>/g)) { try { new (require('vm').Script)(m[1]); } catch (e) { throw new Error(`${file}: inline script does not parse: ${e.message}`); } }
+function write(file: string, s: string) {
+  if (/\.html$/.test(file)) for (const m of s.matchAll(/<script>([\s\S]*?)<\/script>/g)) { try { new vm.Script(m[1]); } catch (e) { throw new Error(`${file}: inline script does not parse: ${e instanceof Error ? e.message : String(e)}`); } }
   const p = path.join(OUT, file); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, s); }
 
-const FIT = {
+const FIT: Record<Jur['fit'], [string, string]> = {
   ready: ['Yes', 'You can submit a Deckwright set here.'],
   with: ['Mostly', 'A Deckwright set covers the drawings. You add one or two things yourself.'],
   no: ['No', 'A Deckwright set can\'t be submitted here as-is.']
 };
-const OWN = { set: 'In the set', you: 'You add', pro: 'Needs a pro' };
-const srcName = (j, k) => k === 'irc' ? IRC_SRC[0] : j.sources[k][0];
-const srcUrl = (j, k) => k === 'irc' ? IRC_SRC[1] : j.sources[k][1];
-const cite = (j, k) => k ? `<a class="src" href="${esc(srcUrl(j, k))}" rel="nofollow">${k === 'irc' ? 'IRC' : 'Source'}</a>` : '';
+const OWN: Record<string, string> = { set: 'In the set', you: 'You add', pro: 'Needs a pro' };
+const srcName = (j: Jur, k: string) => k === 'irc' ? IRC_SRC[0] : j.sources[k][0];
+const srcUrl = (j: Jur, k: string) => k === 'irc' ? IRC_SRC[1] : j.sources[k][1];
+const cite = (j: Jur, k: string | undefined) => k ? `<a class="src" href="${esc(srcUrl(j, k))}" rel="nofollow">${k === 'irc' ? 'IRC' : 'Source'}</a>` : '';
 
-function facts(j) {
+function facts(j: Jur) {
   const live = j.live || 40;
-  const items = [
+  const items: [string, string, string | undefined, string | undefined][] = [
     [j.frost.in != null ? `${j.frost.in}″` : '?', 'Footing depth below grade', j.frost.src, j.frost.in == null ? j.frost.text : ''],
     [j.snow.psf != null ? `${j.snow.psf}<small> psf</small>` : '?', j.snow.byElevation ? 'Ground snow load, lowest elevations' : 'Ground snow load', j.snow.src, j.snow.psf == null ? j.snow.text : (j.snow.text || '')],
     [`${j.guard.in}″`, 'Guard height, decks over 30″', j.guard.src, ''],
     [`${live}<small> psf</small>`, 'Deck live load', j.live ? j.guard.src : 'irc', '']
   ];
-  const isNa = (note) => /^Not (a factor|applicable)/.test(note || '');
+  const isNa = (note: string | undefined) => /^Not (a factor|applicable)/.test(note || '');
   const shown = items.filter(([v, , , note]) => v !== '?' || isNa(note));
-  const missing = items.filter(([v, , , note]) => v === '?' && !isNa(note)).map(([, l]) => ({ 'Footing depth below grade': 'footing depth', 'Ground snow load': 'ground snow load' }[l] || l.toLowerCase()));
+  const missing = items.filter(([v, , , note]) => v === '?' && !isNa(note)).map(([, l]) => ({ 'Footing depth below grade': 'footing depth', 'Ground snow load': 'ground snow load' } as Record<string, string>)[l] || l.toLowerCase());
   const tiles = `<div class="facts">${shown.map(([v, l, s, note]) => v === '?' ? `<div><b>n/a</b><span>${esc(l)}</span></div>` : `<div><b>${v}</b><span>${esc(l)}</span>${note ? `<em>${esc(note)}</em>` : ''}${cite(j, s)}</div>`).join('')}</div>`;
   const gap = missing.length ? `<p class="gapnote">${esc(j.name)}'s published rules don't give the ${missing.join(' or ')}. Ask the department, then set ${missing.length > 1 ? 'them' : 'it'} in the tool.</p>` : '';
   return tiles + gap;
 }
 
-function preset(j) {
+function preset(j: Jur) {
   const f = j.frost.in != null, sn = j.snow.psf != null;
   if (f && sn) return `Footing depth and snow load are already set for ${esc(where(j))}.`;
   if (f) return `The ${j.frost.in}″ footing depth is already set. Confirm the snow load with ${esc(j.name)}.`;
@@ -136,12 +148,12 @@ function preset(j) {
   return `Confirm the footing depth and snow load with ${esc(j.name)}, then set them in the tool.`;
 }
 
-function cityPage(j, all) {
+function cityPage(j: Jur, all: Jur[]) {
   const p = prefill(j);
   const sh = sheetsFor({ ...p, frost: p.frost ?? 24 });
-  const sec = sectionCrop(sh.find((s) => s.id === 'S3').svg, p.frost);
+  const sec = sectionCrop(sh.find((s) => s.id === 'S3')!.svg, p.frost);
   const [fv, fs2] = FIT[j.fit];
-  const permitWord = { yes: 'Yes', unknown: 'Probably', no: 'No' }[j.permit.need];
+  const permitWord = ({ yes: 'Yes', unknown: 'Probably', no: 'No' } as Record<string, string>)[j.permit.need ?? ''];
   const others = all.filter((o) => o.slug !== j.slug);
   const near = others.filter((o) => o.region === j.region || o.state === j.state).concat(others.filter((o) => o.region !== j.region && o.state !== j.state)).slice(0, 6);
   const frostLine = j.frost.in != null ? `drawn to ${j.name}'s ${j.frost.in}″ footing depth` : `drawn at the 12″ code minimum until you confirm the local depth`;
@@ -152,7 +164,7 @@ function cityPage(j, all) {
     : `<section class="band dark"><div class="wrap cta2"><div><h2>Start your ${esc(j.name)} plans</h2><p>${preset(j)} Enter your deck's size and height. Preview every sheet free. $79 for the set.</p></div><a class="btn red big" data-j="${j.slug}" href="{{up}}app/index.html?j=${j.slug}">Start my plans</a></div></section>`;
   const faq = [
     [`Do I need a permit for a deck in ${where(j)}?`, j.permit.text],
-    [`How deep do deck footings need to be in ${where(j)}?`, j.frost.in != null ? `${j.frost.text} (${srcName(j, j.frost.src)}).` : j.frost.text],
+    [`How deep do deck footings need to be in ${where(j)}?`, j.frost.in != null ? `${j.frost.text} (${srcName(j, j.frost.src ?? '')}).` : j.frost.text],
     [`Can I draw my own deck plans for a permit in ${where(j)}?`, j.fitText]
   ];
   const ld = [
@@ -163,7 +175,7 @@ function cityPage(j, all) {
 <section class="hero city"><div class="wrap">
   <p class="crumb"><a href="index.html">Permit rules</a> › <a href="index.html#${j.state.toLowerCase()}">${esc(j.stateName)}</a></p>
   <h1>Deck permits in ${esc(where(j))}</h1>
-  <div class="answer"><b>Permit needed? ${permitWord}.</b> <span>${esc(j.permit.text.replace(/^(Yes|No)(?:[.,]\s+|\s+(?=(?:if|for|when|unless|except|on|in)\b))/, '').replace(/^./, (c) => c.toUpperCase()))}</span> ${cite(j, j.permit.src)}</div>
+  <div class="answer"><b>Permit needed? ${permitWord}.</b> <span>${esc((j.permit.text ?? '').replace(/^(Yes|No)(?:[.,]\s+|\s+(?=(?:if|for|when|unless|except|on|in)\b))/, '').replace(/^./, (c) => c.toUpperCase()))}</span> ${cite(j, j.permit.src)}</div>
   ${j.state === 'FL' ? '' : facts(j)}
   ${j.fit !== 'no' ? `<div class="row"><a class="btn red big" data-j="${j.slug}" href="{{up}}app/index.html?j=${j.slug}">Draw my deck plans</a></div>` : ''}
 </div></section>
@@ -181,7 +193,7 @@ ${(j.asks || []).length || (j.notes || []).length ? `<section class="band"><div 
   ${(j.asks || []).length ? `<h2>What ${esc(j.name)} asks for</h2>
   <p class="lead">From the published checklist, and who covers each item.</p>` : '<h2>Good to know</h2>'}
   <ul class="asks">${(j.asks || []).map(([t, o, s]) => `<li class="o-${o}"><span class="t">${esc(t)}</span><span class="o">${OWN[o]}<small>${esc(s)}</small></span></li>`).join('')}</ul>
-  ${(j.notes || []).length ? `<ul class="notes">${j.notes.map((n) => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}
+  ${(j.notes || []).length ? `<ul class="notes">${j.notes!.map((n) => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}
 </div></section>` : ''}
 ${cta}
 <section class="band"><div class="wrap two">
@@ -201,7 +213,7 @@ ${cta}
 const FEATURED = ['minneapolis-mn', 'philadelphia-pa', 'san-antonio-tx', 'columbus-oh', 'madison-wi', 'fort-collins-co'];
 
 function directory() {
-  const states = [...new Set(J.map((j) => j.state))].sort((a, b) => J.find((j) => j.state === a).stateName.localeCompare(J.find((j) => j.state === b).stateName));
+  const states = [...new Set(J.map((j) => j.state))].sort((a, b) => J.find((j) => j.state === a)!.stateName.localeCompare(J.find((j) => j.state === b)!.stateName));
   const body = `
 <section class="hero"><div class="wrap">
   <h1>Deck permit rules, by city</h1>
@@ -219,9 +231,9 @@ q.addEventListener('input',run);const h=location.hash.slice(1);if(h){const d=doc
   page({ file: 'permits/index.html', title: 'Deck permit rules by city and county', desc: 'Deck permit requirements, footing depths and snow loads for US cities and counties, each from the building department\'s own published pages.', body });
 }
 
-function sheetStrip(sh, ids) {
-  const names = { A0: 'Site plan', A1: 'Deck plan', A2: 'Elevations', S1: 'Framing', S2: 'Foundation', S3: 'Section', D1: 'Details', D2: 'Schedules', M1: 'Materials', C1: 'Code checks' };
-  return `<div class="strip" tabindex="0" aria-label="Sheets in the set">${ids.map((id) => `<figure>${sh.find((s) => s.id === id).svg.replace('class="sheet"', 'class="sheet" role="img"')}<figcaption><b>${id}</b> ${names[id]}</figcaption></figure>`).join('')}</div>`;
+function sheetStrip(sh: Sheet[], ids: string[]) {
+  const names: Record<string, string> = { A0: 'Site plan', A1: 'Deck plan', A2: 'Elevations', S1: 'Framing', S2: 'Foundation', S3: 'Section', D1: 'Details', D2: 'Schedules', M1: 'Materials', C1: 'Code checks' };
+  return `<div class="strip" tabindex="0" aria-label="Sheets in the set">${ids.map((id) => `<figure>${sh.find((s) => s.id === id)!.svg.replace('class="sheet"', 'class="sheet" role="img"')}<figcaption><b>${id}</b> ${names[id]}</figcaption></figure>`).join('')}</div>`;
 }
 
 const PRICING = `
@@ -244,7 +256,7 @@ const HONEST = `
   </ul><a href="{{up}}about-the-plans.html">Read exactly what the plans are</a></div>
 </div></section>`;
 
-function home(sh) {
+function home(sh: Sheet[]) {
   const body = `
 <section class="hero home"><div class="wrap grid">
   <div class="copy">
@@ -284,9 +296,9 @@ ${PRICING}
   });
 }
 
-function adLanding(sh) {
+function adLanding(sh: Sheet[]) {
   const states = [...new Set(J.map((j) => j.stateName))].sort();
-  const stateData = {};
+  const stateData: Record<string, { n: string; s: string; f: string; c: string }[]> = {};
   for (const j of J) (stateData[j.stateName] ||= []).push({ n: j.name, s: j.slug, f: j.fit, c: j.state.toLowerCase() });
   const body = `
 <section class="hero ad"><div class="wrap grid">
@@ -342,31 +354,23 @@ function about() {
   page({ file: 'about-the-plans.html', title: 'What Deckwright deck plans are, and aren\'t', desc: 'Deckwright plan sets are drawn from the 2021 IRC prescriptive deck tables and reviewed by your building department. They are not stamped by an engineer.', body });
 }
 
-function patchApp() {
+async function patchApp() {
   const dst = path.join(OUT, 'app');
-  fs.mkdirSync(dst, { recursive: true });
-  for (const f of fs.readdirSync(APP)) if (!/\.md$/.test(f)) fs.copyFileSync(path.join(APP, f), path.join(dst, f));
-  const SHEDS = path.join(APP, '../sheds/app');
-  if (fs.existsSync(SHEDS)) for (const f of fs.readdirSync(SHEDS)) if (!/\.md$/.test(f)) fs.copyFileSync(path.join(SHEDS, f), path.join(dst, f));
+  await buildApp(dst);
   let html = fs.readFileSync(path.join(dst, 'index.html'), 'utf8');
-  const anchor = "try { Object.assign(S, JSON.parse(localStorage.getItem('deckwright') || '{}')); } catch (e) {}";
-  const native = /Deckwright\.prefill|deckwright:prefill/.test(html);
-  if (!native) {
-    if (!html.includes(anchor)) throw new Error('app/index.html changed: prefill anchor not found');
-    html = html.replace(anchor, anchor + '\nif (window.DW_PREFILL) Object.assign(S, window.DW_PREFILL.values);');
-  }
+  if (!html.includes('<script src="main.js"></script>')) throw new Error('app/index.html: main.js tag not found');
   const hdr = html.indexOf('<header>');
   if (hdr < 0) throw new Error('app/index.html: header not found');
-  html = html.replace('<script src="engine.js"></script>', '<script src="prefill.js"></script>\n<script src="engine.js"></script>');
+  html = html.replace('<script src="main.js"></script>', '<script src="prefill.js"></script>\n<script src="main.js"></script>');
   html = html.replace(/<header><b>Deckwright<\/b>/, '<header><a href="../index.html" style="color:#fff;text-decoration:none"><b>Deckwright</b></a>');
-  const FOOT = [/Prototype\. Prices on the materials sheet are sample figures\./g, 'Material prices are rough estimates. Get a quote from your lumber yard.'];
-  const CARD = [/<div id="card" class="f"><span>Card<\/span><div class="cardbox">Secure card field loads here from the payment provider<\/div><\/div>/g, ''];
-  const TEST = [/Test mode\. No card is charged\./g, "You won't be charged in this preview."];
+  const FOOT: [RegExp, string] = [/Prototype\. Prices on the materials sheet are sample figures\./g, 'Material prices are rough estimates. Get a quote from your lumber yard.'];
+  const CARD: [RegExp, string] = [/<div id="card" class="f"><span>Card<\/span><div class="cardbox">Secure card field loads here from the payment provider<\/div><\/div>/g, ''];
+  const TEST: [RegExp, string] = [/Test mode\. No card is charged\./g, "You won't be charged in this preview."];
   html = html.replace(...FOOT).replace(...CARD).replace(...TEST);
   fs.writeFileSync(path.join(dst, 'index.html'), html);
   const shp = path.join(dst, 'sheds.html');
   if (fs.existsSync(shp)) fs.writeFileSync(shp, fs.readFileSync(shp, 'utf8').replace(...FOOT).replace(...CARD).replace(...TEST));
-  const table = {};
+  const table: Record<string, unknown> = {};
   for (const j of J) {
     const p = prefill(j);
     table[j.slug] = { name: where(j), page: `../permits/${j.slug}.html`, values: p, frost: j.frost.in, snow: j.snow.psf, fit: j.fit };
@@ -390,11 +394,10 @@ function seo() {
 
 validate();
 fs.rmSync(OUT, { recursive: true, force: true });
-loadEngine();
 fs.mkdirSync(path.join(OUT, 'assets'), { recursive: true });
 for (const f of fs.readdirSync(path.join(ROOT, 'assets'))) fs.copyFileSync(path.join(ROOT, 'assets', f), path.join(OUT, 'assets', f));
 const base = sheetsFor({ frost: 30, snow: 40, state: '' });
 home(base); adLanding(base); about(); directory();
 for (const j of J) cityPage(j, J);
-patchApp(); seo();
+await patchApp(); seo();
 console.log(`built ${J.length} city pages + 4 pages into ${OUT}`);

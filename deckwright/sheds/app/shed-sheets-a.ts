@@ -1,22 +1,24 @@
-(function (root) {
-const SK = root.SK;
-const { T, L, R, TW, frame, callout, dim, dimChain, textW, pickScale, SCALES, SITE_SCALES, hatch, scaleBar, north, stackDown } = SK;
-const { ftin, DEPTH } = root.Shed;
+import { ftin, DEPTH } from './shed-engine.ts';
+import type { ShedDesign, WallSeg } from './shed-engine.ts';
+import { T, L, R, TW, frame, callout, dim, dimChain, textW, pickScale, SCALES, SITE_SCALES, hatch, scaleBar, north, stackDown, setObst, setLegs, getObst, getLegs } from './shed-core.ts';
+import type { Box, Item, LOpt, ShedMeta, ShedSheetOpts, XY } from './shed-core.ts';
+import * as B from './shed-sheets-b.ts';
 const WOOD = '#e9dcc0', WOOD2 = '#d8c29a', PT = '#cfd8c4', CONC = '#ececec', RED = '#e4002b', ROOF = '#9aa3ab';
-const poly = (pts, o = {}) => `<path d="M${pts.map((p) => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' L')} Z" fill="${o.f || 'none'}" stroke="${o.c || '#111'}" stroke-width="${o.w || 1.2}"${o.d ? ` stroke-dasharray="${o.d}"` : ''}/>`;
-const head = (x, y, t, sub) => T(x, y, t, { s: 20, w: 800 }) + (sub ? T(x, y + 20, sub, { s: 13, f: '#555' }) : '');
-const sz = (s) => s.replace('x', '×');
+const poly = (pts: XY[], o: LOpt = {}) => `<path d="M${pts.map((p: XY) => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' L')} Z" fill="${o.f || 'none'}" stroke="${o.c || '#111'}" stroke-width="${o.w || 1.2}"${o.d ? ` stroke-dasharray="${o.d}"` : ''}/>`;
+const head = (x: number, y: number, t: string, sub: string) => T(x, y, t, { s: 20, w: 800 }) + (sub ? T(x, y + 20, sub, { s: 13, f: '#555' }) : '');
+const sz = (s: string) => s.replace('x', '×');
 const TT = 4;
 
-function opsOf(d, wall) { const w = d.walls[{ front: 0, back: 1, left: 2, right: 3 }[wall]]; return w.ops; }
+const WALL_IX: Record<string, number> = { front: 0, back: 1, left: 2, right: 3 };
+function opsOf(d: ShedDesign, wall: string) { const w = d.walls[WALL_IX[wall]]; return w.ops; }
 
-function sheetSite(d, meta) {
+function sheetSite(d: ShedDesign, meta: ShedMeta): string {
   const lot = Object.assign({ lotW: 60, lotD: 120, houseW: 40, houseD: 36, houseL: 10, front: 25, shedRear: 10, shedLeft: 8, street: '' }, d.inp.lot || {});
   const LW = lot.lotW * 12, LD = lot.lotD * 12, W = d.W, Lg = d.L;
   const { k, label } = pickScale(LW, LD, 1100, 860, SITE_SCALES);
   const ox = 60 + (1100 - LW * k) / 2 + 40, oy = 120;
-  const X = (x) => ox + x * k, Y = (y) => oy + y * k;
-  SK.setObst([]); SK.setLegs(null);
+  const X = (x: number) => ox + x * k, Y = (y: number) => oy + y * k;
+  setObst([]); setLegs(null);
   let s = head(48, 56, 'SITE PLAN', `Scale ${label}. Owner to verify lot lines and setbacks with the zoning office.`);
   s += R(X(0), Y(0), LW * k, LD * k, { w: 2, d: '14 6 3 6' });
   const hx = lot.houseL * 12, hy = LD - lot.front * 12 - lot.houseD * 12;
@@ -29,7 +31,7 @@ function sheetSite(d, meta) {
   const doorY = d.door.side ? null : sy + Lg;
   if (doorY != null) s += L(X(sx + W / 2 - d.door.w / 2), Y(doorY) + 3, X(sx + W / 2 + d.door.w / 2), Y(doorY) + 3, { w: 4, c: RED });
   else s += L(X(sx + W) + 3, Y(sy + Lg / 2 - d.door.w / 2), X(sx + W) + 3, Y(sy + Lg / 2 + d.door.w / 2), { w: 4, c: RED });
-  const tick = (x, y) => L(x - 5, y + 5, x + 5, y - 5, { w: 1.8 });
+  const tick = (x: number, y: number) => L(x - 5, y + 5, x + 5, y - 5, { w: 1.8 });
   const vx = X(sx + W / 2);
   s += L(vx, Y(0), vx, Y(sy), { w: 0.9 }) + tick(vx, Y(0)) + tick(vx, Y(sy)) + TW(vx + 8, (Y(0) + Y(sy)) / 2 + 5, `${lot.shedRear}'-0" REAR`, { s: 13 });
   const hy2 = Y(sy + Lg / 2);
@@ -44,28 +46,28 @@ function sheetSite(d, meta) {
   return frame(d, 'A0', 'Site plan', label, s, meta);
 }
 
-function planGeo(d, aw, ah, x0, y0) {
+function planGeo(d: ShedDesign, aw: number, ah: number, x0: number, y0: number) {
   const { k, label } = pickScale(d.W + 60, d.L + 40, aw, ah, [[0.75, '3/4"'], ...SCALES]);
   const ox = x0 + (aw - d.W * k) / 2, oy = y0 + (ah - d.L * k) / 2;
-  return { k, label, X: (x) => ox + x * k, Y: (y) => oy + (d.L - y) * k };
+  return { k, label, X: (x: number) => ox + x * k, Y: (y: number) => oy + (d.L - y) * k };
 }
 
-const lPtsN = (d) => opsOf(d, 'left').length * 2 + 2, rPtsN = (d) => opsOf(d, 'right').length * 2 + 2;
-function sheetPlan(d, meta) {
+const lPtsN = (d: ShedDesign) => opsOf(d, 'left').length * 2 + 2, rPtsN = (d: ShedDesign) => opsOf(d, 'right').length * 2 + 2;
+function sheetPlan(d: ShedDesign, meta: ShedMeta): string {
   const W = d.W, Lg = d.L, g = planGeo(d, 760, 800, 120, 130), { X, Y, k } = g;
-  SK.setObst([]); SK.setLegs(null);
+  setObst([]); setLegs(null);
   let s = head(48, 56, 'FLOOR AND FOUNDATION PLAN', `Scale ${g.label}`);
   s += R(X(0), Y(Lg), W * k, Lg * k, { f: CONC, w: 2.4 });
   const fw = d.footW;
   s += R(X(fw), Y(Lg - fw), (W - 2 * fw) * k, (Lg - 2 * fw) * k, { w: 1, d: '7 5' });
-  const wall = (x0, y0, x1, y1) => R(X(Math.min(x0, x1)), Y(Math.max(y0, y1)), Math.abs(x1 - x0) * k, Math.abs(y1 - y0) * k, { f: '#fff', w: 1.6 });
-  const cut = (wallName, along) => { const ops = opsOf(d, wallName); return ops.map((o) => [o.c - o.w / 2, o.c + o.w / 2, o]); };
-  const run = (wallName) => { const len = wallName === 'front' || wallName === 'back' ? W : Lg; const pts = [0]; for (const [a, b] of cut(wallName)) pts.push(a, b); pts.push(len); const out = []; for (let i = 0; i < pts.length; i += 2) out.push([pts[i], pts[i + 1]]); return out; };
+  const wall = (x0: number, y0: number, x1: number, y1: number) => R(X(Math.min(x0, x1)), Y(Math.max(y0, y1)), Math.abs(x1 - x0) * k, Math.abs(y1 - y0) * k, { f: '#fff', w: 1.6 });
+  const cut = (wallName: string, _along?: unknown) => { const ops = opsOf(d, wallName); return ops.map((o) => [o.c - o.w / 2, o.c + o.w / 2, o] as const); };
+  const run = (wallName: string) => { const len = wallName === 'front' || wallName === 'back' ? W : Lg; const pts = [0]; for (const [a, b] of cut(wallName)) pts.push(a, b); pts.push(len); const out = []; for (let i = 0; i < pts.length; i += 2) out.push([pts[i], pts[i + 1]]); return out; };
   for (const [a, b] of run('front')) s += wall(a, 0, b, TT);
   for (const [a, b] of run('back')) s += wall(a, Lg - TT, b, Lg);
   for (const [a, b] of run('left')) s += wall(0, Math.max(a, TT), TT, Math.min(b, Lg - TT));
   for (const [a, b] of run('right')) s += wall(W - TT, Math.max(a, TT), W, Math.min(b, Lg - TT));
-  const bolt = (x, y) => `<circle cx="${X(x).toFixed(1)}" cy="${Y(y).toFixed(1)}" r="3.4" fill="#111"/>`;
+  const bolt = (x: number, y: number) => `<circle cx="${X(x).toFixed(1)}" cy="${Y(y).toFixed(1)}" r="3.4" fill="#111"/>`;
   d.bolts.front.forEach((x) => s += bolt(x, TT / 2)); d.bolts.back.forEach((x) => s += bolt(x, Lg - TT / 2));
   d.bolts.left.forEach((y) => s += bolt(TT / 2, y)); d.bolts.right.forEach((y) => s += bolt(W - TT / 2, y));
   for (const [a, b, o] of cut('front')) { if (o.kind === 'door') { const h = (b - a) / (d.door.w > 48 ? 2 : 1); s += `<path d="M${X(a + h)} ${Y(TT)} A ${h * k} ${h * k} 0 0 0 ${X(a)} ${Y(TT + h)}" fill="none" stroke="#111" stroke-width="0.8"/>` + L(X(a), Y(TT), X(a), Y(TT + h), { w: 1.4 }); if (d.door.w > 48) s += `<path d="M${X(b - h)} ${Y(TT)} A ${h * k} ${h * k} 0 0 1 ${X(b)} ${Y(TT + h)}" fill="none" stroke="#111" stroke-width="0.8"/>` + L(X(b), Y(TT), X(b), Y(TT + h), { w: 1.4 }); } }
@@ -103,14 +105,14 @@ function sheetPlan(d, meta) {
   return frame(d, 'A1', 'Floor plan', g.label, s, meta);
 }
 
-function elevGeo(d, aw, ah) {
+function elevGeo(d: ShedDesign, aw: number, ah: number) {
   const tall = d.ridgeTop + d.slabUp + 20, wide = Math.max(d.W, d.L) + 2 * d.overhang + 20;
   return pickScale(wide, tall, aw, ah);
 }
-function roofY(d, x) { return d.wallH + Math.max(0, d.W / 2 - Math.abs(x - d.W / 2)) * d.pitch / 12; }
-function elevation(d, view, x0, y0, k, title) {
+function roofY(d: ShedDesign, x: number) { return d.wallH + Math.max(0, d.W / 2 - Math.abs(x - d.W / 2)) * d.pitch / 12; }
+function elevation(d: ShedDesign, view: string, x0: number, y0: number, k: number, title: string) {
   const isGable = view === 'front' || view === 'back', len = isGable ? d.W : d.L;
-  const gy = y0, X = (x) => x0 + x * k, Y = (z) => gy - (z + d.slabUp) * k;
+  const gy = y0, X = (x: number) => x0 + x * k, Y = (z: number) => gy - (z + d.slabUp) * k;
   let s = '';
   s += L(X(-d.overhang - 40), Y(-d.slabUp), X(len + d.overhang + 40), Y(-d.slabUp), { w: 1.6 });
   for (let x = -d.overhang - 36; x < len + d.overhang + 36; x += 14) s += L(X(x), Y(-d.slabUp), X(x - 8), Y(-d.slabUp) + 8, { w: 0.6 });
@@ -120,7 +122,7 @@ function elevation(d, view, x0, y0, k, title) {
     const eaveZ = d.wallH - ov * d.pitch / 12;
     s += poly([[X(0), Y(0)], [X(0), Y(d.wallH)], [X(d.W / 2), Y(roofY(d, d.W / 2))], [X(d.W), Y(d.wallH)], [X(d.W), Y(0)]], { f: '#f7f4ee', w: 2 });
     for (let x = 16; x < d.W; x += 16) { const top = roofY(d, x); s += L(X(x), Y(0), X(x), Y(top), { w: 0.4, c: '#bbb' }); }
-    s += poly([[X(-ov), Y(eaveZ)], [X(d.W / 2), Y(d.ridgeTop)], [X(d.W + ov), Y(eaveZ)], [X(d.W + ov), Y(eaveZ + hh * 0.75)], [X(d.W / 2), Y(d.ridgeTop + hh * 0.75)], [X(-ov), Y(eaveZ + hh * 0.75)]].map((p, i) => p), { f: ROOF, w: 1.6 });
+    s += poly([[X(-ov), Y(eaveZ)], [X(d.W / 2), Y(d.ridgeTop)], [X(d.W + ov), Y(eaveZ)], [X(d.W + ov), Y(eaveZ + hh * 0.75)], [X(d.W / 2), Y(d.ridgeTop + hh * 0.75)], [X(-ov), Y(eaveZ + hh * 0.75)]].map((p, i): XY => p as XY), { f: ROOF, w: 1.6 });
   } else {
     const eaveZ = d.wallH - ov * d.pitch / 12;
     s += R(X(0), Y(d.wallH), len * k, d.wallH * k, { f: '#f7f4ee', w: 2 });
@@ -138,11 +140,11 @@ function elevation(d, view, x0, y0, k, title) {
   s += T(X(len / 2), gy + (isGable ? 36 : 70), title, { a: 'middle', s: 16, w: 800 });
   return { s, X, Y, len };
 }
-function sheetElev(d, meta) {
-  SK.setObst([]); SK.setLegs(null);
+function sheetElev(d: ShedDesign, meta: ShedMeta): string {
+  setObst([]); setLegs(null);
   const { k, label } = elevGeo(d, 560, 320);
   let s = head(48, 56, 'EXTERIOR ELEVATIONS', `Scale ${label}`);
-  const cells = [['front', 'FRONT', 70, 460], ['right', 'RIGHT SIDE', 730, 460], ['back', 'BACK', 70, 930], ['left', 'LEFT SIDE', 730, 930]];
+  const cells: [string, string, number, number][] = [['front', 'FRONT', 70, 460], ['right', 'RIGHT SIDE', 730, 460], ['back', 'BACK', 70, 930], ['left', 'LEFT SIDE', 730, 930]];
   for (const [v, t, x, y] of cells) {
     const len = v === 'front' || v === 'back' ? d.W : d.L;
     const x0 = x + 50 + (560 - len * k) / 2;
@@ -158,12 +160,12 @@ function sheetElev(d, meta) {
   return frame(d, 'A2', 'Elevations', label, s, meta);
 }
 
-function sheetRoof(d, meta) {
+function sheetRoof(d: ShedDesign, meta: ShedMeta): string {
   const W = d.W, Lg = d.L, ov = d.overhang;
   const { k, label } = pickScale(W + 2 * ov + 80, Lg + 80, 820, 800);
   const ox = 120 + (820 - (W + 2 * ov) * k) / 2 + ov * k, oy = 140 + (800 - Lg * k) / 2;
-  const X = (x) => ox + x * k, Y = (y) => oy + (Lg - y) * k;
-  SK.setObst([]); SK.setLegs(null);
+  const X = (x: number) => ox + x * k, Y = (y: number) => oy + (Lg - y) * k;
+  setObst([]); setLegs(null);
   let s = head(48, 56, 'ROOF FRAMING PLAN', `Scale ${label}`);
   s += R(X(-ov), Y(Lg), (W + 2 * ov) * k, Lg * k, { w: 1.6, d: '10 5' });
   s += R(X(0), Y(Lg), W * k, Lg * k, { w: 1.4 });
@@ -195,16 +197,16 @@ function sheetRoof(d, meta) {
   return frame(d, 'S1', 'Roof framing', label, s, meta);
 }
 
-function wallFrame(d, wall, x0, y0, k, title) {
-  const isGable = wall === 'front' || wall === 'back', len = isGable ? d.W : d.L, w = d.walls[{ front: 0, back: 1, left: 2, right: 3 }[wall]];
-  const X = (x) => x0 + x * k, Y = (z) => y0 - z * k;
+function wallFrame(d: ShedDesign, wall: string, x0: number, y0: number, k: number, title: string) {
+  const isGable = wall === 'front' || wall === 'back', len = isGable ? d.W : d.L, w = d.walls[WALL_IX[wall]];
+  const X = (x: number) => x0 + x * k, Y = (z: number) => y0 - z * k;
   const ops = w.ops.map((o) => wall === 'left' ? { ...o, c: d.L - o.c } : o);
   let s = '';
-  const top = (x) => isGable ? roofY(d, x) - 1 : d.wallH;
-  for (const g of w.segs) { const a = wall === 'left' ? d.L - g.b : g.a, b = wall === 'left' ? d.L - g.a : g.b; if (b - a < 1) continue; const pts = [[X(a), Y(0)], [X(b), Y(0)]]; for (let x = b; x >= a - 0.01; x -= Math.max(1, (b - a) / 20)) pts.push([X(x), Y(top(x))]); s += poly(pts, { f: '#fde8ec', c: 'none' }); }
+  const top = (x: number) => isGable ? roofY(d, x) - 1 : d.wallH;
+  for (const g of w.segs) { const a = wall === 'left' ? d.L - g.b : g.a, b = wall === 'left' ? d.L - g.a : g.b; if (b - a < 1) continue; const pts: XY[] = [[X(a), Y(0)], [X(b), Y(0)]]; for (let x = b; x >= a - 0.01; x -= Math.max(1, (b - a) / 20)) pts.push([X(x), Y(top(x))]); s += poly(pts, { f: '#fde8ec', c: 'none' }); }
   s += R(X(0), Y(PLATE), len * k, PLATE * k, { f: PT, w: 1 });
   if (!isGable) s += R(X(0), Y(d.wallH), len * k, 3 * k, { f: WOOD2, w: 1 });
-  const inOp = (x) => ops.find((o) => x > o.c - o.w / 2 - 0.5 && x < o.c + o.w / 2 + 0.5);
+  const inOp = (x: number) => ops.find((o) => x > o.c - o.w / 2 - 0.5 && x < o.c + o.w / 2 + 0.5);
   const studs = [];
   for (let x = 0.75; x < len - 1; x += 16) studs.push(x); studs.push(len - 0.75);
   if (!isGable) { studs.push(2.25, len - 2.25); }
@@ -212,7 +214,7 @@ function wallFrame(d, wall, x0, y0, k, title) {
   for (const o of ops) {
     const a = o.c - o.w / 2, b = o.c + o.w / 2, isDoor = o.kind === 'door';
     const kings = isDoor ? d.door.kings : d.win.kings, jacks = isDoor ? (d.door.side ? d.door.jacks : 1) : d.win.jacks;
-    const hdrD = isDoor ? (d.door.side ? DEPTH['2x' + d.door.hdr.split('x')[1]] : 5.5) : DEPTH['2x' + d.win.hdr.split('x')[1]];
+    const hdrD = isDoor ? (d.door.side ? DEPTH['2x' + d.door.hdr.split('x')[1]] : 5.5) : DEPTH['2x' + d.win.hdr!.split('x')[1]];
     const headZ = isDoor ? o.h : d.win.head;
     for (let i = 0; i < jacks; i++) for (const [xx, sg] of [[a - 0.75 - i * 1.5, -1], [b + 0.75 + i * 1.5, 1]]) s += R(X(xx - 0.75), Y(headZ), 1.5 * k, (headZ - PLATE) * k, { f: WOOD2, w: 0.6 });
     for (let i = 0; i < kings; i++) for (const xx of [a - 0.75 - (jacks + i) * 1.5, b + 0.75 + (jacks + i) * 1.5]) s += R(X(xx - 0.75), Y(top(xx) - (isGable ? 0 : 3)), 1.5 * k, (top(xx) - (isGable ? 0 : 3) - PLATE) * k, { f: WOOD, w: 0.6 });
@@ -224,19 +226,19 @@ function wallFrame(d, wall, x0, y0, k, title) {
   }
   if (isGable) { s += L(X(0), Y(d.wallH), X(len / 2), Y(roofY(d, len / 2)), { w: 1.6 }) + L(X(len / 2), Y(roofY(d, len / 2)), X(len), Y(d.wallH), { w: 1.6 }); }
   s += L(X(0), Y(0), X(len), Y(0), { w: 1.6 });
-  for (const xb of (d.bolts[wall] || [])) { const xx = wall === 'left' ? d.L - xb : xb; s += L(X(xx), Y(0) + 8, X(xx), Y(PLATE) - 2, { w: 1.6, c: '#111' }); }
+  for (const xb of (d.bolts[wall as keyof typeof d.bolts] || [])) { const xx = wall === 'left' ? d.L - xb : xb; s += L(X(xx), Y(0) + 8, X(xx), Y(PLATE) - 2, { w: 1.6, c: '#111' }); }
   const pts = [0]; for (const g of w.segs) { const a = wall === 'left' ? d.L - g.b : g.a, b = wall === 'left' ? d.L - g.a : g.b; pts.push(a, b); }
   const P = [...new Set(pts.concat([len]).map((p) => Math.round(p * 8) / 8))].sort((p, q) => p - q);
-  const labs = P.slice(1).map((p, i) => { const mid = (p + P[i]) / 2; const g = w.segs.find((g2) => { const a = wall === 'left' ? d.L - g2.b : g2.a, b = wall === 'left' ? d.L - g2.a : g2.b; return mid > a && mid < b; }); return g ? ftin(g.len) : ''; });
+  const labs = P.slice(1).map((p, i) => { const mid = (p + P[i]) / 2; const g = w.segs.find((g2: WallSeg) => { const a = wall === 'left' ? d.L - g2.b : g2.a, b = wall === 'left' ? d.L - g2.a : g2.b; return mid > a && mid < b; }); return g ? ftin(g.len) : ''; });
   s += dimChain(P.map(X), Y(0), 34, labs, { s: 13 });
   s += T(X(len / 2), Y(0) + 76, title, { a: 'middle', s: 15, w: 800 }) + T(X(len / 2), Y(0) + 94, `Braced: ${w.prov.toFixed(1)}' provided, ${w.req.toFixed(1)}' required`, { a: 'middle', s: 13 });
   return s;
 }
-function sheetWalls(d, meta) {
-  SK.setObst([]); SK.setLegs(null);
+function sheetWalls(d: ShedDesign, meta: ShedMeta): string {
+  setObst([]); setLegs(null);
   const { k, label } = pickScale(Math.max(d.W, d.L) + 30, d.ridgeTop + 10, 600, 300);
   let s = head(48, 56, 'WALL FRAMING ELEVATIONS', `Scale ${label}. Viewed from outside. Pink: braced wall panels (CS-WSP).`);
-  const cells = [['front', 'FRONT WALL', 50, 410], ['right', 'RIGHT SIDE WALL', 720, 410], ['back', 'BACK WALL', 50, 870], ['left', 'LEFT SIDE WALL', 720, 870]];
+  const cells: [string, string, number, number][] = [['front', 'FRONT WALL', 50, 410], ['right', 'RIGHT SIDE WALL', 720, 410], ['back', 'BACK WALL', 50, 870], ['left', 'LEFT SIDE WALL', 720, 870]];
   for (const [w, t, x, y] of cells) { const len = w === 'front' || w === 'back' ? d.W : d.L; s += wallFrame(d, w, x + (620 - len * k) / 2, y, k, t); }
   s += T(60, 1010, `Studs 2×4 @ 16" o.c., eave walls ${ftin(d.studLen)} precut; gable studs ${sz(d.gStud)} @ 16" full height to the end rafter (nonbearing, Table R602.3(5)). PT sole plate, double top plate on eave walls.`, { s: 13 });
   s += T(60, 1030, `Sheathe every wall full height incl. gable ends, above and below openings, 7/16" OSB 24/16, 8d @ 6" edges / 12" field; block all horizontal joints (R602.10.4.2, R602.10.4.4).`, { s: 13 });
@@ -244,13 +246,13 @@ function sheetWalls(d, meta) {
   return frame(d, 'S2', 'Wall framing', label, s, meta);
 }
 
-function sheetSection(d, meta) {
-  SK.setObst([]); SK.setLegs(null);
+function sheetSection(d: ShedDesign, meta: ShedMeta): string {
+  setObst([]); setLegs(null);
   const W = d.W, ov = d.overhang;
   const tall = d.ridgeTop + d.slabUp + 30;
   const { k, label } = pickScale(W + 2 * ov + 10, tall, 800, 760);
   const ox = 90 + (800 - W * k) / 2, gy = 140 + (760 + tall * k) / 2;
-  const X = (x) => ox + x * k, Y = (z) => gy - (z + d.slabUp) * k;
+  const X = (x: number) => ox + x * k, Y = (z: number) => gy - (z + d.slabUp) * k;
   let s = head(48, 56, 'BUILDING SECTION A', `Scale ${label}. Cut across the width, looking toward the back wall.`);
   const fw = d.footW, fd = 12 + d.slabUp;
   s += poly([[X(0), Y(0)], [X(W), Y(0)], [X(W), Y(-fd)], [X(W - fw), Y(-fd)], [X(W - fw - 6), Y(-4)], [X(fw + 6), Y(-4)], [X(fw), Y(-fd)], [X(0), Y(-fd)]], { f: CONC, w: 1.6 });
@@ -263,8 +265,8 @@ function sheetSection(d, meta) {
   }
   s += R(X(-0.4375), Y(d.wallH + 4), 0.4375 * k, (d.wallH + 4) * k, { f: '#c9a66b', w: 0.6 }) + R(X(W), Y(d.wallH + 4), 0.4375 * k, (d.wallH + 4) * k, { f: '#c9a66b', w: 0.6 });
   const dep = DEPTH[d.rafter.size], sl = d.slope, p = d.pitch / 12;
-  const rz = (x) => d.wallH + (x <= W / 2 ? x : W - x) * p;
-  const rafter = (side) => { const xs = side < 0 ? [-ov, W / 2 - 0.75] : [W / 2 + 0.75, W + ov]; const z0 = rz(Math.max(0, Math.min(W, xs[0]))) + (xs[0] < 0 ? xs[0] * p : 0), z1 = rz(Math.min(W, xs[1])) + (xs[1] > W ? -(xs[1] - W) * p : 0); return poly([[X(xs[0]), Y(z0)], [X(xs[1]), Y(z1)], [X(xs[1]), Y(z1 + dep * sl)], [X(xs[0]), Y(z0 + dep * sl)]], { f: WOOD, w: 1.2 }); };
+  const rz = (x: number) => d.wallH + (x <= W / 2 ? x : W - x) * p;
+  const rafter = (side: number) => { const xs = side < 0 ? [-ov, W / 2 - 0.75] : [W / 2 + 0.75, W + ov]; const z0 = rz(Math.max(0, Math.min(W, xs[0]))) + (xs[0] < 0 ? xs[0] * p : 0), z1 = rz(Math.min(W, xs[1])) + (xs[1] > W ? -(xs[1] - W) * p : 0); return poly([[X(xs[0]), Y(z0)], [X(xs[1]), Y(z1)], [X(xs[1]), Y(z1 + dep * sl)], [X(xs[0]), Y(z0 + dep * sl)]], { f: WOOD, w: 1.2 }); };
   s += rafter(-1) + rafter(1);
   s += R(X(W / 2 - 0.75), Y(d.ridgeTop + 0.5), 1.5 * k, DEPTH[d.ridge] * k, { f: WOOD2, w: 1.2 });
   s += R(X(0), Y(d.wallH + 3.5), W * k, 3.5 * k, { f: WOOD2, w: 1 });
@@ -290,10 +292,8 @@ function sheetSection(d, meta) {
   return frame(d, 'S3', 'Section', label, s, meta);
 }
 const PLATE = 1.5;
-function sheets(d, opts) {
-  const B = root.ShedSheetsB;
-  const list = [['A0', sheetSite], ['A1', sheetPlan], ['A2', sheetElev], ['S1', sheetRoof], ['S2', sheetWalls], ['S3', sheetSection], ['D1', B.sheetDetails], ['M1', B.sheetMaterials], ['C1', B.sheetCode]];
+export function sheets(d: ShedDesign, opts: ShedSheetOpts): { id: string; svg: string }[] {
+  const list: [string, (d: ShedDesign, meta: ShedMeta) => string][] = [['A0', sheetSite], ['A1', sheetPlan], ['A2', sheetElev], ['S1', sheetRoof], ['S2', sheetWalls], ['S3', sheetSection], ['D1', B.sheetDetails], ['M1', B.sheetMaterials], ['C1', B.sheetCode]];
   return list.map(([id, fn], i) => ({ id, svg: fn(d, { ...opts, idx: i + 1, total: list.length }) }));
 }
-root.ShedSheets = { sheets, NAMES: { A0: 'Site', A1: 'Plan', A2: 'Elevations', S1: 'Roof', S2: 'Walls', S3: 'Section', D1: 'Details', M1: 'Materials', C1: 'Code' } };
-})(typeof window !== 'undefined' ? window : globalThis);
+export const NAMES: Record<string, string> = { A0: 'Site', A1: 'Plan', A2: 'Elevations', S1: 'Roof', S2: 'Walls', S3: 'Section', D1: 'Details', M1: 'Materials', C1: 'Code' };

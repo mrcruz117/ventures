@@ -1,24 +1,27 @@
-// Independent invariant sweep for Deckwright engine.js against irc.json (own lookups only).
-// Usage: node deckwright/sweep.js [--random N] [--out file.json]
-globalThis.IRC = require('./app/irc.json');
-require('./app/engine.js');
-const T = globalThis.IRC;
+// Independent invariant sweep for Deckwright app/engine.ts against irc.json (own lookups only).
+// Usage: node deckwright/sweep.ts [--random N] [--out file.json]
+import fs from 'node:fs';
+import path from 'node:path';
+import { design, IRC } from './app/engine.ts';
+import type { DeckInput, Design, Table, Decking, StairSide } from './app/engine.ts';
+
+const T = IRC;
 const args = process.argv.slice(2);
 const RANDOM_N = +(args[args.indexOf('--random') + 1] || 20000) || 0;
-const OUT = args.includes('--out') ? args[args.indexOf('--out') + 1] : require('path').join(__dirname, 'qc/sweep-results.json');
+const OUT = args.includes('--out') ? args[args.indexOf('--out') + 1] : path.join(import.meta.dirname, 'qc/sweep-results.json');
 
-const DEPTH = { '2x6': 5.5, '2x8': 7.25, '2x10': 9.25, '2x12': 11.25 };
-const DECK_T = { wood54: 1, wood2x: 1.5, composite: 0.94 };
-const DECK_MAX = { wood54: 16, wood2x: 24, composite: 16 };
+const DEPTH: Record<string, number> = { '2x6': 5.5, '2x8': 7.25, '2x10': 9.25, '2x12': 11.25 };
+const DECK_T: Record<Decking, number> = { wood54: 1, wood2x: 1.5, composite: 0.94 };
+const DECK_MAX: Record<Decking, number> = { wood54: 16, wood2x: 24, composite: 16 };
 const SPECIES = ['southernPine', 'douglasFirLarch_hemFir_sprucePineFir', 'redwood_westernCedars_ponderosaPine_redPine'];
-const DECKS = ['wood54', 'wood2x', 'composite'];
+const DECKS: Decking[] = ['wood54', 'wood2x', 'composite'];
 const SOILS = [1500, 2000, 3000];
-const STAIRS = ['none', 'front', 'left', 'right'];
+const STAIRS: StairSide[] = ['none', 'front', 'left', 'right'];
 const EPS = 1e-6;
 
-function loadKey(snow) { const s = +snow || 40; return s <= 40 ? '40' : s <= 50 ? '50' : s <= 60 ? '60' : s <= 70 ? '70' : null; }
-function keys(tab) { return Object.keys(tab).map(Number).sort((a, b) => a - b); }
-function interp(tab, x, { clampLow = false } = {}) {
+function loadKey(snow: DeckInput['snow']): string | null { const s = Number(snow) || 40; return s <= 40 ? '40' : s <= 50 ? '50' : s <= 60 ? '60' : s <= 70 ? '70' : null; }
+function keys(tab: Record<string, unknown>): number[] { return Object.keys(tab).map(Number).sort((a, b) => a - b); }
+function interp(tab: Table, x: number, { clampLow = false } = {}): number | null | undefined {
   const ks = keys(tab);
   if (x < ks[0] - EPS) return clampLow ? tab[ks[0]] : undefined;
   for (let i = 0; i < ks.length; i++) {
@@ -31,33 +34,34 @@ function interp(tab, x, { clampLow = false } = {}) {
   }
   return undefined;
 }
-function ceilRow(tab, x) { for (const k of keys(tab)) if (x <= k + EPS) return tab[k]; return undefined; }
+function ceilRow<V>(tab: Record<string, V>, x: number): V | undefined { for (const k of keys(tab)) if (x <= k + EPS) return tab[k]; return undefined; }
 const FACT = [[0, 0.66], [1 / 12, 0.72], [1 / 10, 0.80], [1 / 8, 0.84], [1 / 6, 0.90], [1 / 4, 1.0]];
-function factorInterp(r) {
+function factorInterp(r: number): number | undefined {
   if (r > 0.25 + EPS) return undefined;
   for (let i = 1; i < FACT.length; i++) if (r <= FACT[i][0] + EPS) { const [x0, y0] = FACT[i - 1], [x1, y1] = FACT[i]; return y0 + (y1 - y0) * (r - x0) / (x1 - x0); }
 }
-function factorStep(r) { for (const [x, y] of FACT) if (r <= x + EPS) return y; return undefined; }
+function factorStep(r: number): number | undefined { for (const [x, y] of FACT) if (r <= x + EPS) return y; return undefined; }
 
-function beamTable(LK) {
-  const BT = JSON.parse(JSON.stringify(T.beamSpans.byLoad[LK]));
+function beamTable(LK: string): Record<string, Record<string, Table>> {
+  const BT: Record<string, Record<string, Table>> = JSON.parse(JSON.stringify(T.beamSpans.byLoad[LK]));
   // illegible printed cells: use the next-longer joist span column (conservative), independent of irc.json value_in
   for (const il of T.beamSpans.illegible || []) if (il.load === LK) BT[il.species][il.beam][il.effectiveJoistSpanFt] = BT[il.species][il.beam][String(+il.effectiveJoistSpanFt + 2)];
   return BT;
 }
-const BTS = { 40: beamTable('40'), 50: beamTable('50'), 60: beamTable('60'), 70: beamTable('70') };
-function beamAllow(LK, sp, bs, JeffFt) {
+const BTS: Record<string, Record<string, Record<string, Table>>> = { 40: beamTable('40'), 50: beamTable('50'), 60: beamTable('60'), 70: beamTable('70') };
+function beamAllow(LK: string, sp: string, bs: string, JeffFt: number): number | null | undefined {
   const row = BTS[LK][sp][bs];
   if (JeffFt > 18 + EPS) return undefined;
   return interp(row, Math.max(6, JeffFt));
 }
 
-function check(inp, r) {
-  const v = [];
-  const warn = [];
-  const bad = (code, msg, ratio) => v.push({ code, msg, ratio });
-  const w = (code, msg, ratio) => warn.push({ code, msg, ratio });
-  const LK = loadKey(inp.snow);
+interface Finding { code: string; msg: string; ratio?: number }
+function check(inp: DeckInput, r: Design): { v: Finding[]; warn: Finding[] } {
+  const v: Finding[] = [];
+  const warn: Finding[] = [];
+  const bad = (code: string, msg: string, ratio?: number) => v.push({ code, msg, ratio });
+  const w = (code: string, msg: string, ratio?: number) => warn.push({ code, msg, ratio });
+  const LK = loadKey(inp.snow) ?? '';
   const sp = inp.species;
   const W = inp.width * 12, D = inp.depth * 12, H = inp.height;
   const attached = inp.attach === 'ledger';
@@ -84,24 +88,25 @@ function check(inp, r) {
     if (c / J > 0.25 + EPS) bad('R507.5(5)', `C/J ${(c / J).toFixed(3)} > 1/4`);
   }
   // beams
-  const beamsByKind = { back: 0, mid: 0, front: 0 };
+  const beamsByKind: Record<string, number> = { back: 0, mid: 0, front: 0 };
   for (const b of r.beams) {
     beamsByKind[b.kind]++;
     const q = b.spec;
     const bs = `${q.plies}-${q.size}`;
     if (q.plies < 2) w('singlePly', bs);
-    let JeffFt, depthTrib, JeffAlt = null;
+    let JeffFt: number, depthTrib: number;
+    const JeffAlt = null as { ft: number; label: string; ftInterp?: number | null } | null;
     if (b.kind === 'front') {
       const ratio = c / J;
-      JeffFt = J * factorStep(ratio) / 12;
+      JeffFt = J * factorStep(ratio)! / 12;
       depthTrib = J / 2 + c;
     } else if (b.kind === 'back') {
-      JeffFt = J * factorStep(backGap / J) / 12;
+      JeffFt = J * factorStep(backGap / J)! / 12;
       depthTrib = J / 2 + backGap;
     } else {
-      const ov = b.ov;
+      const ov = b.ov ?? 0;
       if (!(ov > 0)) bad('midBeam', 'mid beam without single-side overhang');
-      JeffFt = J * factorStep(ov / J) / 12;
+      JeffFt = J * factorStep(ov / J)! / 12;
       depthTrib = J / 2 + ov;
       const mc = interp(jt.maxCantilever_in_byBackspanFt, Math.max(4, (J - ov) / 12));
       if (mc == null || ov > mc + EPS) bad('R507.6cant', `mid overhang ${ov} > ${mc}`);
@@ -160,7 +165,7 @@ function check(inp, r) {
   if (attached) {
     const row = ceilRow(T.ledger.data[LK]['lag_0.5in_max0.5inSheathing'], J / 12);
     if (row == null) bad('R507.9.1.3', `joist span ${(J / 12).toFixed(2)} beyond ledger table`);
-    else if (!(r.ledgerSpacing <= row)) bad('R507.9.1.3', `ledger ${r.ledgerSpacing} > ${row}`);
+    else if (!((r.ledgerSpacing as number) <= row)) bad('R507.9.1.3', `ledger ${r.ledgerSpacing} > ${row}`);
     if (!r.ledgerSize || DEPTH[r.ledgerSize] < Math.max(DEPTH['2x8'], DEPTH[js])) bad('R507.9.1.1', `ledger ${r.ledgerSize} with ${js} joists`);
   }
   // stairs
@@ -187,8 +192,8 @@ function check(inp, r) {
   return { v, warn };
 }
 
-function gridCases() {
-  const out = [];
+function gridCases(): DeckInput[] {
+  const out: DeckInput[] = [];
   let k = 0;
   const heights = [18, 24, 30, 31, 36, 48, 60, 72, 96, 120, 144];
   for (let wd = 6; wd <= 40; wd += 2) for (let dp = 6; dp <= 32; dp += 2) for (const h of heights) for (const at of ['ledger', 'free']) for (const sp of SPECIES) for (const sn of [40, 50, 60, 70]) {
@@ -197,26 +202,28 @@ function gridCases() {
   }
   return out;
 }
-function rng(seed) { let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
-function randomCases(n) {
-  const R = rng(12345), pick = (a) => a[Math.floor(R() * a.length)], out = [];
+function rng(seed: number): () => number { let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
+function randomCases(n: number): DeckInput[] {
+  const R = rng(12345), pick = <V>(a: V[]): V => a[Math.floor(R() * a.length)], out: DeckInput[] = [];
   for (let i = 0; i < n; i++) out.push({ width: 6 + Math.floor(R() * 35), depth: 6 + Math.floor(R() * 27), height: 18 + Math.floor(R() * 127), attach: pick(['ledger', 'free']), species: pick(SPECIES), decking: pick(DECKS), soil: pick(SOILS), frost: pick([12, 18, 24, 30, 36, 42, 48]), stairs: pick(STAIRS), snow: pick([0, 20, 30, 40, 45, 50, 55, 60, 65, 70]), shape: 'rect' });
   return out;
 }
 
 const cases = gridCases().concat(randomCases(RANDOM_N));
-const stats = { cases: 0, designs: 0, refusals: 0, throws: 0, casesWithViolations: 0, violationsByCode: {}, warningsByCode: {}, refusalReasons: {}, throwMsgs: {} };
-const examples = {}, warnExamples = {}, throwExamples = [], worst = {};
-const track = (k, x, inp) => { if (x.ratio != null && (!worst[k] || x.ratio > worst[k].ratio)) worst[k] = { ratio: x.ratio, msg: x.msg, inp }; };
+const stats: { cases: number; designs: number; refusals: number; throws: number; casesWithViolations: number; violationsByCode: Record<string, number>; warningsByCode: Record<string, number>; refusalReasons: Record<string, number>; throwMsgs: Record<string, number>; seconds?: number } = { cases: 0, designs: 0, refusals: 0, throws: 0, casesWithViolations: 0, violationsByCode: {}, warningsByCode: {}, refusalReasons: {}, throwMsgs: {} };
+type Example = { inp: DeckInput; msg: string };
+const examples: Record<string, Example[]> = {}, warnExamples: Record<string, Example[]> = {}, throwExamples: { inp: DeckInput; err: string }[] = [], worst: Record<string, { ratio: number; msg: string; inp: DeckInput }> = {};
+const errMsg = (e: unknown) => e instanceof Error ? e.message : String(e);
+const track = (k: string, x: Finding, inp: DeckInput) => { if (x.ratio != null && (!worst[k] || x.ratio > worst[k].ratio)) worst[k] = { ratio: x.ratio, msg: x.msg, inp }; };
 const t0 = Date.now();
 for (const inp of cases) {
   stats.cases++;
   let r;
-  try { r = Deck.design(inp); } catch (e) {
+  try { r = design(inp); } catch (e) {
     stats.throws++;
-    const m = e.message.replace(/: \w+$/, '');
+    const m = errMsg(e).replace(/: \w+$/, '');
     stats.throwMsgs[m] = (stats.throwMsgs[m] || 0) + 1;
-    if (throwExamples.length < 15) throwExamples.push({ inp, err: e.message });
+    if (throwExamples.length < 15) throwExamples.push({ inp, err: errMsg(e) });
     continue;
   }
   if (!r.ok) {
@@ -234,13 +241,13 @@ for (const inp of cases) {
 }
 
 // Out-of-table refusals
-const base = { width: 16, depth: 12, height: 48, attach: 'ledger', species: 'southernPine', decking: 'wood54', soil: 2000, frost: 24, stairs: 'none', snow: 40, shape: 'rect' };
-const oot = [];
-const probe = (label, inp, expectRefuse) => {
-  let r, err = null;
-  try { r = Deck.design(inp); } catch (e) { err = e.message; }
-  const ok = err ? false : (expectRefuse ? (r.ok === false && !!r.reason) : r.ok === true);
-  oot.push({ label, inp: Object.fromEntries(Object.entries(inp).filter(([k, x]) => base[k] !== x)), result: err ? 'THROW: ' + err : r.ok ? 'design' : 'refused: ' + r.reason, pass: ok });
+const base: DeckInput = { width: 16, depth: 12, height: 48, attach: 'ledger', species: 'southernPine', decking: 'wood54', soil: 2000, frost: 24, stairs: 'none', snow: 40, shape: 'rect' };
+const oot: { label: string; inp: Partial<DeckInput>; result: string; pass: boolean }[] = [];
+const probe = (label: string, inp: DeckInput, expectRefuse: boolean) => {
+  let r, err: string | null = null;
+  try { r = design(inp); } catch (e) { err = errMsg(e); }
+  const ok = err || !r ? false : (expectRefuse ? (r.ok === false && !!r.reason) : r.ok === true);
+  oot.push({ label, inp: Object.fromEntries(Object.entries(inp).filter(([k, x]) => base[k] !== x)), result: err || !r ? 'THROW: ' + err : r.ok ? 'design' : 'refused: ' + r.reason, pass: ok });
 };
 for (const s of [71, 80, 100, 150]) probe(`snow ${s} psf`, { ...base, snow: s }, true);
 probe('soil 2500 psf (uses 2000 column, conservative)', { ...base, soil: 2500 }, false);
@@ -254,7 +261,7 @@ probe('height 12 in (framing deeper than height)', { ...base, height: 12 }, true
 
 stats.seconds = (Date.now() - t0) / 1000;
 const out = { stats, worst, violationExamples: examples, warningExamples: warnExamples, throwExamples, outOfTable: oot };
-require('fs').writeFileSync(OUT, JSON.stringify(out, null, 1));
+fs.writeFileSync(OUT, JSON.stringify(out, null, 1));
 console.log(JSON.stringify(stats, null, 1));
 console.log('worst:', JSON.stringify(worst, null, 1));
 console.log('out-of-table probes:'); for (const p of oot) console.log(p.pass ? 'PASS' : 'FAIL', p.label, '->', p.result);

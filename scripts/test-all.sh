@@ -9,10 +9,10 @@ step "typecheck"
 npx tsc -p .
 
 step "deckwright: engine invariant sweep"
-node deckwright/sweep.js --random "${SWEEP_RANDOM:-2000}" --out /tmp/deckwright-sweep.json > /dev/null
+node deckwright/sweep.ts --random "${SWEEP_RANDOM:-2000}" --out /tmp/deckwright-sweep.json > /dev/null
 node -e 'const s=require("/tmp/deckwright-sweep.json"),t=s.stats,bad=t.throws+t.casesWithViolations+s.outOfTable.filter(p=>!p.pass).length;console.log(t.cases,"cases,",bad,"problems");process.exit(bad?1:0)'
 step "deckwright/site: build"
-node deckwright/site/build.js
+node deckwright/site/build.ts
 step "scout: tests + demo build"
 node --test scout/test/*.test.ts
 node scout/demo/build.ts

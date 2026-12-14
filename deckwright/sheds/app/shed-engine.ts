@@ -1,24 +1,58 @@
-(function (root) {
-const DEPTH = { '2x4': 3.5, '2x6': 5.5, '2x8': 7.25, '2x10': 9.25, '2x12': 11.25 };
+import SHED_IRC_JSON from './shed-irc.json' with { type: 'json' };
+
+type Row = number[];
+export interface ShedIrc {
+  rafters: { tables: Record<string, Record<string, Record<string, { dl10: Record<string, string> }>>> };
+  heel: { slopes: number[]; spans: number[] } & Record<string, Record<string, Record<string, number[]>>>;
+  uplift: { spans: number[]; speeds: number[] } & Record<string, Record<string, Record<string, Row[]>>>;
+  wallSheathing: { max: Record<string, number> };
+  studs: { nonbearing: Record<string, number> };
+  headers: { rows: Record<string, [string, number][]> };
+  kings: { n: number[]; spans: number[] };
+  csPanel: { h8: [number, number][] };
+  braceWind: { groups: [number, number, number][] };
+  windFactors: { eaveRidge: [number, number][]; exposure: Record<string, number>; storyHeight8: number; twoLines: number; gypOmitted: number };
+  braceSeismic: Record<string, [number, number]>;
+  seismicFactors: { storyLE10: number; wallDL8to15: number; roofDLle15: number; gypOmitted: number };
+  footing: { w: Record<string, number> };
+}
+export const SHED_IRC = SHED_IRC_JSON as unknown as ShedIrc;
+
+export interface ShedInput {
+  width: number; length: number; pitch: number | string; door: number | string; doorWall: string; windows: number | string;
+  load: string; wind: number | string; exposure: string; sdc: string; species: string; state?: string; hill?: boolean;
+  lot?: Record<string, number | string | null>;
+  [k: string]: unknown;
+}
+export interface ShedCheck { ok: boolean; label: string; ref: string; val: string; lim: string }
+export interface Opening { w: number; h: number; kind: 'door' | 'win'; c: number }
+export interface WallSeg { a: number; b: number; hL: number; hR: number; len: number; min: number; ok: boolean }
+export interface Wall {
+  name: string; len: number; ops: Opening[]; segs: WallSeg[]; spacing: number; lineLen: number;
+  reqWind: number; reqSeis: number; req: number; prov: number; nPanels: number;
+}
+export interface Lumber { k: string; n: number; label: string; unit: string; price: number }
+export interface ShedRefusal { ok: false; reason: string; field: string }
+export const DEPTH: Record<string, number> = { '2x4': 3.5, '2x6': 5.5, '2x8': 7.25, '2x10': 9.25, '2x12': 11.25 };
 const RSIZES = ['2x4', '2x6', '2x8', '2x10', '2x12'];
-const SPECIES = { SP: 'Southern pine', DFL: 'Douglas fir-larch', HF: 'Hem-fir', SPF: 'Spruce-pine-fir' };
-const LOADS = { LL20: 'Roof live load 20 psf (ground snow 20 psf or less)', S30: 'Ground snow 30 psf', S50: 'Ground snow 50 psf', S70: 'Ground snow 70 psf' };
-const PITCHES = [4, 5, 6, 8, 10, 12];
-const DOORS = { 36: 'Single 3\'-0"', 48: 'Single 4\'-0"', 60: 'Double 5\'-0"', 72: 'Double 6\'-0"' };
+export const SPECIES: Record<string, string> = { SP: 'Southern pine', DFL: 'Douglas fir-larch', HF: 'Hem-fir', SPF: 'Spruce-pine-fir' };
+export const LOADS: Record<string, string> = { LL20: 'Roof live load 20 psf (ground snow 20 psf or less)', S30: 'Ground snow 30 psf', S50: 'Ground snow 50 psf', S70: 'Ground snow 70 psf' };
+export const PITCHES = [4, 5, 6, 8, 10, 12];
+export const DOORS: Record<number, string> = { 36: 'Single 3\'-0"', 48: 'Single 4\'-0"', 60: 'Double 5\'-0"', 72: 'Double 6\'-0"' };
 const STUD_LEN = 92.625, PLATE = 1.5, WALL_H = STUD_LEN + 3 * PLATE, SLAB_UP = 6, OVERHANG = 12;
 const WIN = { w: 36, h: 24, ro: [37.5, 25.5], head: 82.5 };
-const PRICE = { '2x4x8': 4.2, '2x4x10': 6.1, '2x4x12': 7.4, '2x4x14': 8.9, '2x4x16': 10.2, '2x4x18': 12.4, '2x4x20': 14.1, '2x6x8': 7.1, '2x6x10': 9.4, '2x6x12': 11.2, '2x6x14': 13.6, '2x6x16': 15.4, '2x8x10': 13.1, '2x8x12': 15.6, '2x8x14': 18.4, '2x8x16': 21.2, '2x10x12': 20.9, '2x10x14': 24.6, '2x10x16': 28.1, '2x12x12': 26.4, '2x12x16': 35.9, 'pt2x4x8': 6.2, 'pt2x4x10': 7.8, 'pt2x4x12': 9.3, 'pt2x4x16': 12.6, osb: 17.9, conc: 165, gravel: 48, rebar: 9.6, bolt: 2.3, washer: 0.9, tie: 1.6, stud_tie: 1.4, shingle: 38, felt: 32, drip: 9.8, nails8: 42, nails16: 48, door: 0 };
-const ftin = (inch) => { const r = Math.round(inch * 8) / 8; let f = Math.floor(r / 12), i = r - f * 12; const whole = Math.floor(i), fr = i - whole; const fs = fr ? ({ 0.125: ' 1/8', 0.25: ' 1/4', 0.375: ' 3/8', 0.5: ' 1/2', 0.625: ' 5/8', 0.75: ' 3/4', 0.875: ' 7/8' })[fr] || '' : ''; return `${f}'-${whole}${fs}"`; };
-const ft = (s) => { if (!s || s === 'Note b') return 26 * 12 + 0.01; const [a, b] = s.split('-').map(Number); return a * 12 + b; };
-function interp(xs, ys, x) { if (x <= xs[0]) return ys[0]; for (let i = 1; i < xs.length; i++) if (x <= xs[i]) return ys[i - 1] + (ys[i] - ys[i - 1]) * (x - xs[i - 1]) / (xs[i] - xs[i - 1]); return null; }
-const stockFor = (len) => [96, 120, 144, 168, 192, 216, 240].find((s) => s >= len) || null;
+const PRICE: Record<string, number> = { '2x4x8': 4.2, '2x4x10': 6.1, '2x4x12': 7.4, '2x4x14': 8.9, '2x4x16': 10.2, '2x4x18': 12.4, '2x4x20': 14.1, '2x6x8': 7.1, '2x6x10': 9.4, '2x6x12': 11.2, '2x6x14': 13.6, '2x6x16': 15.4, '2x8x10': 13.1, '2x8x12': 15.6, '2x8x14': 18.4, '2x8x16': 21.2, '2x10x12': 20.9, '2x10x14': 24.6, '2x10x16': 28.1, '2x12x12': 26.4, '2x12x16': 35.9, 'pt2x4x8': 6.2, 'pt2x4x10': 7.8, 'pt2x4x12': 9.3, 'pt2x4x16': 12.6, osb: 17.9, conc: 165, gravel: 48, rebar: 9.6, bolt: 2.3, washer: 0.9, tie: 1.6, stud_tie: 1.4, shingle: 38, felt: 32, drip: 9.8, nails8: 42, nails16: 48, door: 0 };
+export const ftin = (inch: number): string => { const r = Math.round(inch * 8) / 8; let f = Math.floor(r / 12), i = r - f * 12; const whole = Math.floor(i), fr = i - whole; const fs = fr ? ({ 0.125: ' 1/8', 0.25: ' 1/4', 0.375: ' 3/8', 0.5: ' 1/2', 0.625: ' 5/8', 0.75: ' 3/4', 0.875: ' 7/8' } as Record<number, string>)[fr] || '' : ''; return `${f}'-${whole}${fs}"`; };
+const ft = (s: string | undefined): number => { if (!s || s === 'Note b') return 26 * 12 + 0.01; const [a, b] = s.split('-').map(Number); return a * 12 + b; };
+function interp(xs: number[], ys: number[], x: number): number | null { if (x <= xs[0]) return ys[0]; for (let i = 1; i < xs.length; i++) if (x <= xs[i]) return ys[i - 1] + (ys[i] - ys[i - 1]) * (x - xs[i - 1]) / (xs[i] - xs[i - 1]); return null; }
+const stockFor = (len: number): number | null => [96, 120, 144, 168, 192, 216, 240].find((s) => s >= len) || null;
 
-function refuse(reason, field) { return { ok: false, reason, field }; }
+function refuse(reason: string, field: string): ShedRefusal { return { ok: false, reason, field }; }
 
-function design(inp) {
-  const J = root.SHED_IRC;
-  const W = Math.round(inp.width) * 12, Lg = Math.round(inp.length) * 12, pitch = +inp.pitch;
-  const load = inp.load, sp = inp.species, V = +inp.wind, exp = inp.exposure, sdc = inp.sdc;
+export function design(inp: ShedInput) {
+  const J = SHED_IRC;
+  const W = Math.round(inp.width) * 12, Lg = Math.round(inp.length) * 12, pitch = Number(inp.pitch);
+  const load = inp.load, sp = inp.species, V = Number(inp.wind), exp = inp.exposure, sdc = inp.sdc;
   if (inp.state === 'FL') return refuse('Florida requires plans sealed by a licensed design professional. Not available here.', 'state');
   if (load === 'over') return refuse('Ground snow over 70 psf is outside the IRC rafter tables. An engineer is needed.', 'load');
   if (!LOADS[load]) return refuse('Pick a snow load.', 'load');
@@ -31,8 +65,8 @@ function design(inp) {
   if (Lg < 72 || Lg > 240) return refuse('Length must be 6 to 20 ft.', 'length');
   if (!PITCHES.includes(pitch)) return refuse('Pick a roof pitch.', 'pitch');
   if (!SPECIES[sp]) return refuse('Pick a lumber species.', 'species');
-  const checks = [];
-  const chk = (ok, label, ref, val, lim) => checks.push({ ok: !!ok, label, ref, val, lim });
+  const checks: ShedCheck[] = [];
+  const chk = (ok: unknown, label: string, ref: string, val: string, lim: string) => checks.push({ ok: !!ok, label, ref, val, lim });
 
   const sp_ = 16;
   const run = W / 2 - 0.75;
@@ -40,7 +74,7 @@ function design(inp) {
   const rSize = RSIZES.find((s) => ft(tab[s]) >= run);
   if (!rSize) return refuse('No rafter size in the IRC table spans this width at this load. Narrow the shed.', 'width');
   const rAllow = ft(tab[rSize]);
-  chk(rAllow >= run, `Rafter ${rSize.replace('x', '×')} No. 2 ${SPECIES[sp]} @ 16" o.c., horizontal span`, 'Table R802.4.1(' + { LL20: 1, S30: 3, S50: 5, S70: 7 }[load] + ')', ftin(run), ftin(rAllow));
+  chk(rAllow >= run, `Rafter ${rSize.replace('x', '×')} No. 2 ${SPECIES[sp]} @ 16" o.c., horizontal span`, 'Table R802.4.1(' + ({ LL20: 1, S30: 3, S50: 5, S70: 7 } as Record<string, number>)[load] + ')', ftin(run), ftin(rAllow));
   const ridgeIdx = RSIZES.indexOf(rSize) + 1;
   const slope = Math.hypot(12, pitch) / 12;
   const plumb = DEPTH[rSize] * slope;
@@ -54,17 +88,17 @@ function design(inp) {
   const rStock = rafterLen <= 192 ? stockFor(rafterLen) : null;
   if (!rStock) return refuse('Rafters would be longer than 16 ft. Lower the pitch or narrow the shed.', 'pitch');
 
-  const heelRows = J.heel.slopes, hs = String([...heelRows].reverse().find((s) => s <= pitch));
-  const spanCol = J.heel.spans.findIndex((s) => W / 12 <= s);
+  const heelRows = J.heel.slopes, hs = String([...heelRows].reverse().find((s: number) => s <= pitch));
+  const spanCol = J.heel.spans.findIndex((s: number) => W / 12 <= s);
   const heelNails = J.heel['16'][load][hs][spanCol];
   chk(true, `Rafter tie 2×4 @ 16" o.c. at plate, ${heelNails}-16d common per heel joint`, 'R802.5.2.2, Table R802.5.2(1)', `${hs}:12 row, ${J.heel.spans[spanCol]}' span`, `${heelNails} nails`);
   const tieStock = stockFor(W + 2);
 
   const uExp = J.uplift[exp] ? exp : 'C';
   const pk = pitch >= 5 ? 'ge5' : 'lt5';
-  const uSpans = J.uplift.spans, uSpeeds = J.uplift.speeds;
+  const uSpans: number[] = J.uplift.spans, uSpeeds: number[] = J.uplift.speeds;
   const vEff = Math.max(110, V);
-  const at = (sp2) => { const rows = J.uplift[uExp][sp2][pk]; const bySpan = rows.map((r) => interp(uSpeeds, r, vEff)); return interp(uSpans, bySpan, Math.max(12, W / 12)); };
+  const at = (sp2: string): number => { const rows = J.uplift[uExp][sp2][pk]; const bySpan = rows.map((r) => interp(uSpeeds, r, vEff)!); return interp(uSpans, bySpan, Math.max(12, W / 12))!; };
   const upRafter = Math.ceil(at('16') / 5) * 5, upPlf = at('12');
   chk(true, `Rafter-to-plate uplift tie at every rafter, rated ${upRafter} lb or more`, 'R802.11, Table R802.11', `${upRafter} lb`, 'rated tie');
   const studTies = upPlf > 100;
@@ -78,53 +112,53 @@ function design(inp) {
   if (!gStud) return refuse('Gable-end studs would be over 20 ft. Lower the pitch.', 'pitch');
   chk(true, `Gable-end studs ${gStud.replace('x', '×')} @ 16" o.c., full height to rake, nonbearing`, 'Table R602.3(5)', ftin(gableMax), gStud === '2x4' ? "14'-0\"" : "20'-0\"");
 
-  const door = +inp.door, doorRO = door + 2, doorROH = 82.5;
+  const door = Number(inp.door), doorRO = door + 2, doorROH = 82.5;
   if (!DOORS[door]) return refuse('Pick a door.', 'door');
-  const nWin = Math.max(0, Math.min(2, +inp.windows || 0));
-  const hCol = (W / 12 <= 12 ? 0 : 1) + { LL20: 0, S30: 0, S50: 3, S70: 6 }[load];
+  const nWin = Math.max(0, Math.min(2, Number(inp.windows) || 0));
+  const hCol = (W / 12 <= 12 ? 0 : 1) + ({ LL20: 0, S30: 0, S50: 3, S70: 6 } as Record<string, number>)[load];
   const hdrSizes = Object.keys(J.headers.rows);
-  const winHdr = nWin ? hdrSizes.find((s) => ft(J.headers.rows[s][hCol][0]) >= WIN.ro[0]) : null;
+  const winHdr = nWin ? hdrSizes.find((s) => ft(J.headers.rows[s][hCol][0]) >= WIN.ro[0]) ?? null : null;
   const winJacks = winHdr ? J.headers.rows[winHdr][hCol][1] : 0;
   if (nWin && !winHdr) return refuse('No header in the IRC table spans the window at this load.', 'windows');
-  if (nWin) chk(true, `Window header ${winHdr.replace('x', '×')}, ${winJacks} jack stud each end`, 'Table R602.7(1)', ftin(WIN.ro[0]), J.headers.rows[winHdr][hCol][0].replace('-', "'-") + '"');
-  const kingN = (span) => J.kings.n[J.kings.spans.findIndex((s) => span / 12 <= s)];
+  if (nWin && winHdr) chk(true, `Window header ${winHdr.replace('x', '×')}, ${winJacks} jack stud each end`, 'Table R602.7(1)', ftin(WIN.ro[0]), J.headers.rows[winHdr][hCol][0].replace('-', "'-") + '"');
+  const kingN = (span: number): number => J.kings.n[J.kings.spans.findIndex((s) => span / 12 <= s)];
   const winKings = nWin ? kingN(WIN.ro[0]) : 0, doorKings = kingN(doorRO);
   const doorSide = inp.doorWall === 'side';
   let doorHdr = '2-2x6', doorJacks = 1;
-  if (doorSide) { doorHdr = hdrSizes.find((s) => ft(J.headers.rows[s][hCol][0]) >= doorRO); if (!doorHdr) return refuse('No header in the IRC table spans this door in a side wall at this load. Pick a narrower door.', 'door'); doorJacks = J.headers.rows[doorHdr][hCol][1]; }
+  if (doorSide) { const dh = hdrSizes.find((s) => ft(J.headers.rows[s][hCol][0]) >= doorRO); if (!dh) return refuse('No header in the IRC table spans this door in a side wall at this load. Pick a narrower door.', 'door'); doorHdr = dh; doorJacks = J.headers.rows[doorHdr][hCol][1]; }
   if (doorSide) chk(true, `Door header ${doorHdr.replace('x', '×')} (bearing wall), ${doorJacks} jack, ${doorKings} full-height stud${doorKings > 1 ? 's' : ''} each end`, 'Table R602.7(1), Table R602.7.5', ftin(doorRO), J.headers.rows[doorHdr][hCol][0].replace('-', "'-") + '"');
   else chk(true, `Door header 2-2×6 on edge (nonbearing wall), ${doorKings} full-height stud${doorKings > 1 ? 's' : ''} each end`, 'R602.7.4, Table R602.7.5', ftin(doorRO), "flat 2×4 permitted");
 
-  const panelMin = (h) => interp(J.csPanel.h8.map((r) => r[0]), J.csPanel.h8.map((r) => r[1]), h);
-  const walls = [];
-  const winXs = [];
+  const panelMin = (h: number) => interp(J.csPanel.h8.map((r) => r[0]), J.csPanel.h8.map((r) => r[1]), h)!;
+  const walls: Wall[] = [];
+  const winXs: number[] = [];
   if (nWin) { const g = (Lg - nWin * WIN.ro[0]) / (nWin + 1); for (let i = 0; i < nWin; i++) winXs.push(Math.round(g * (i + 1) + WIN.ro[0] * (i + 0.5))); }
-  const mkWall = (name, len, ops, spacing, lineLen) => {
-    const segs = []; let x = 0, prevH = 0;
+  const mkWall = (name: string, len: number, ops: Opening[], spacing: number, lineLen: number): Wall => {
+    const segs: WallSeg[] = []; let x = 0, prevH = 0;
     const sorted = ops.slice().sort((a, b) => a.c - b.c);
-    for (const o of sorted) { const a = o.c - o.w / 2; segs.push({ a: x, b: a, hL: prevH, hR: o.h }); x = a + o.w; prevH = o.h; }
-    segs.push({ a: x, b: len, hL: prevH, hR: 0 });
+    for (const o of sorted) { const a = o.c - o.w / 2; segs.push({ a: x, b: a, hL: prevH, hR: o.h } as WallSeg); x = a + o.w; prevH = o.h; }
+    segs.push({ a: x, b: len, hL: prevH, hR: 0 } as WallSeg);
     for (const s of segs) { s.len = s.b - s.a; s.min = Math.max(24, panelMin(Math.max(s.hL, s.hR))); s.ok = s.len >= s.min; }
-    return { name, len, ops: sorted, segs, spacing, lineLen };
+    return { name, len, ops: sorted, segs, spacing, lineLen } as Wall;
   };
-  const dOp = { w: doorRO, h: doorROH, kind: 'door' };
+  const dOp = { w: doorRO, h: doorROH, kind: 'door' as const };
   const front = mkWall(doorSide ? 'Front wall' : 'Front (door) wall', W, doorSide ? [] : [{ ...dOp, c: W / 2 }], Lg, W);
   const back = mkWall('Back wall', W, [], Lg, W);
-  const wOps = winXs.map((c) => ({ c, w: WIN.ro[0], h: WIN.ro[1], kind: 'win' }));
+  const wOps = winXs.map((c): Opening => ({ c, w: WIN.ro[0], h: WIN.ro[1], kind: 'win' }));
   const left = mkWall('Left side wall', Lg, wOps, W, Lg);
   const right = mkWall(doorSide ? 'Right side (door) wall' : 'Right side wall', Lg, doorSide ? [{ ...dOp, c: Lg / 2 }] : wOps, W, Lg);
   walls.push(front, back, left, right);
   const grp = J.braceWind.groups.find((g) => V <= g[0]);
-  const vgrp = V <= 115 ? J.braceWind.groups.find((g) => g[0] === 115) : grp;
+  const vgrp = (V <= 115 ? J.braceWind.groups.find((g) => g[0] === 115) : grp)!;
   const riseFt = (ridgeTop - WALL_H) / 12;
-  const fER = interp(J.windFactors.eaveRidge.map((r) => r[0]), J.windFactors.eaveRidge.map((r) => r[1]), riseFt);
+  const fER = interp(J.windFactors.eaveRidge.map((r) => r[0]), J.windFactors.eaveRidge.map((r) => r[1]), riseFt)!;
   const fW = J.windFactors.exposure[exp] * fER * J.windFactors.storyHeight8 * J.windFactors.twoLines * J.windFactors.gypOmitted;
   const seis = ['D0', 'D1', 'D2'].includes(sdc) ? J.braceSeismic[sdc] : null;
   const fS = J.seismicFactors.storyLE10 * J.seismicFactors.wallDL8to15 * J.seismicFactors.roofDLle15 * J.seismicFactors.gypOmitted;
   for (const w of walls) {
     const sFt = Math.max(10, w.spacing / 12);
-    w.reqWind = interp([10, 20], [vgrp[1], vgrp[2]], sFt) * fW;
-    w.reqSeis = seis ? interp([10, 20], seis, Math.max(10, w.lineLen / 12)) * fS : 0;
+    w.reqWind = interp([10, 20], [vgrp[1], vgrp[2]], sFt)! * fW;
+    w.reqSeis = seis ? interp([10, 20], seis, Math.max(10, w.lineLen / 12))! * fS : 0;
     w.req = Math.max(w.reqWind, w.reqSeis);
     w.prov = w.segs.filter((s) => s.ok).reduce((a, s) => a + s.len, 0) / 12;
     w.nPanels = w.segs.filter((s) => s.ok).length;
@@ -147,7 +181,7 @@ function design(inp) {
   chk(W * Lg / 144 <= 600 && (SLAB_UP + WALL_H) <= 120, 'Frost protection not required: light-frame accessory structure ≤ 600 sq ft, eave ≤ 10 ft', 'R403.1.4.1 Exc. 1', `${(W * Lg / 144).toFixed(0)} sq ft, eave ${ftin(SLAB_UP + WALL_H)}`, "600 sq ft, 10'-0\"");
   chk(true, 'Slab 4" (3-1/2" min), 3,500 psi air-entrained, on 4" gravel base', 'R506.1, R506.2.2, Table R402.2', '4"', '3-1/2"');
   const sdcD = !!seis;
-  const boltsWall = (len, ops) => { const segs = []; let x = 0; for (const o of ops.filter((q) => q.kind === 'door')) { segs.push([x, o.c - o.w / 2]); x = o.c + o.w / 2; } segs.push([x, len]); const out = []; for (const [a, b] of segs) { const n = Math.max(2, Math.ceil((b - a - 24) / 72) + 1); for (let i = 0; i < n; i++) out.push(a + 9 + (b - a - 18) * i / (n - 1)); } return out; };
+  const boltsWall = (len: number, ops: Opening[]) => { const segs: [number, number][] = []; let x = 0; for (const o of ops.filter((q) => q.kind === 'door')) { segs.push([x, o.c - o.w / 2]); x = o.c + o.w / 2; } segs.push([x, len]); const out: number[] = []; for (const [a, b] of segs) { const n = Math.max(2, Math.ceil((b - a - 24) / 72) + 1); for (let i = 0; i < n; i++) out.push(a + 9 + (b - a - 18) * i / (n - 1)); } return out; };
   const bolts = { front: boltsWall(W, front.ops), back: boltsWall(W, []), left: boltsWall(Lg, []), right: boltsWall(Lg, right.ops) };
   const nBolts = Object.values(bolts).reduce((a, b) => a + b.length, 0);
   chk(true, `${nBolts} anchor bolts ½" × 10", 7" embed, ≤ 6' o.c., 2 per plate piece, 9" from ends${sdcD ? ', 3"×3"×0.229" plate washers' : ''}`, sdcD ? 'R403.1.6, R403.1.6.1, R602.11.1' : 'R403.1.6', '6\'-0" max', '6\'-0"');
@@ -158,19 +192,19 @@ function design(inp) {
   const rafterYs = Array.from({ length: nRafPairs }, (_, i) => Math.min(i * 16, Lg - 0.75));
   if (Lg - rafterYs[rafterYs.length - 1] > 1.5) rafterYs.push(Lg - 0.75);
   rafterYs[0] = 0.75;
-  const studXs = (len) => { const a = []; for (let x = 0.75; x < len - 1; x += 16) a.push(x); a.push(len - 0.75); return a; };
+  const studXs = (len: number) => { const a: number[] = []; for (let x = 0.75; x < len - 1; x += 16) a.push(x); a.push(len - 0.75); return a; };
 
-  const lumber = [];
-  const add = (k, n, label, unit) => { if (n > 0) lumber.push({ k, n, label, unit: unit || 'ea', price: PRICE[k] || 0 }); };
+  const lumber: Lumber[] = [];
+  const add = (k: string, n: number, label: string, unit?: string) => { if (n > 0) lumber.push({ k, n, label, unit: unit || 'ea', price: PRICE[k] || 0 }); };
   const studsEave = 2 * (studXs(Lg).length + 2 + nWin * (2 * winKings + 2 * winJacks + 3)), studsGable = 2 * Math.ceil(W / 16 + 3) + 2 * doorKings + 2;
   add('2x4x8', studsEave + (gStud === '2x4' ? 0 : 0), '2×4×8 studs (eave walls, jacks, kings)');
   const gLen = stockFor(gableMax + 6) || 192;
   add(`${gStud}x${gLen / 12}`, studsGable, `${gStud.replace('x', '×')}×${gLen / 12} gable-end studs (cut to rake)`);
   add('pt2x4x16', Math.ceil(2 * (W + Lg) / 192) + 1, 'PT 2×4×16 sole plates (ground-contact rated)');
-  add(Lg > 192 ? '2x4x12' : `2x4x${stockFor(Lg) / 12}`, Lg > 192 ? 8 : 4, `2×4×${Lg > 192 ? 12 : stockFor(Lg) / 12} double top plates, eave walls${Lg > 192 ? ' (splices lapped 24" min, R602.3(1) item 14)' : ''}`);
+  add(Lg > 192 ? '2x4x12' : `2x4x${stockFor(Lg)! / 12}`, Lg > 192 ? 8 : 4, `2×4×${Lg > 192 ? 12 : stockFor(Lg)! / 12} double top plates, eave walls${Lg > 192 ? ' (splices lapped 24" min, R602.3(1) item 14)' : ''}`);
   add(`${rSize}x${rStock / 12}`, rafterYs.length * 2, `${rSize.replace('x', '×')}×${rStock / 12} rafters`);
-  add(`${ridge}x${Math.min(16, stockFor(Lg + 2 * 0) / 12 || 16)}`, Lg > 192 ? 2 : 1, `${ridge.replace('x', '×')} ridge board`);
-  add(`2x4x${tieStock / 12}`, rafterYs.length, `2×4×${tieStock / 12} rafter ties`);
+  add(`${ridge}x${Math.min(16, stockFor(Lg + 2 * 0)! / 12 || 16)}`, Lg > 192 ? 2 : 1, `${ridge.replace('x', '×')} ridge board`);
+  add(`2x4x${tieStock! / 12}`, rafterYs.length, `2×4×${tieStock! / 12} rafter ties`);
   if (winHdr) add(`2x${winHdr.split('x')[1]}x8`, nWin * 2, `${winHdr.replace('x', '×')} window headers (2 per window)`);
   add(`2x${doorHdr.split('x')[1]}x8`, 2, `${doorHdr.replace('x', '×')} door header (2 pieces)`);
   add('2x4x16', 2 + 2, '2×4 fascia nailers / sub-fascia, blocking');
@@ -194,7 +228,7 @@ function design(inp) {
   const total = lumber.reduce((a, m) => a + m.n * m.price, 0);
 
   return {
-    ok: true, inp, W, L: Lg, pitch, rise, run, slope, load, species: sp, V, exp, sdc, sdcD,
+    ok: true as const, inp, W, L: Lg, pitch, rise, run, slope, load, species: sp, V, exp, sdc, sdcD,
     rafter: { size: rSize, allow: rAllow, stock: rStock, len: rafterLen, ys: rafterYs }, ridge, heelNails, heelRow: hs,
     tie: { stock: tieStock }, up: { rafter: upRafter, plf: upPlf, studTies, studTieLb }, gStud, gableMax,
     door: { w: door, ro: doorRO, roh: doorROH, kings: doorKings, side: doorSide, hdr: doorHdr, jacks: doorJacks }, win: { n: nWin, xs: winXs, hdr: winHdr, jacks: winJacks, kings: winKings, ...WIN },
@@ -202,5 +236,4 @@ function design(inp) {
     studXs, fW, fS, fER, vgrp, seis, mats: lumber, total, checks
   };
 }
-root.Shed = { design, ftin, DEPTH, SPECIES, LOADS, PITCHES, DOORS };
-})(typeof window !== 'undefined' ? window : globalThis);
+export type ShedDesign = Exclude<ReturnType<typeof design>, ShedRefusal>;

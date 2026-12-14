@@ -1,118 +1,12 @@
-(function (root) {
-const { ftin, DEPTH } = root.Deck;
-const SW = 1700, SH = 1100, TB = 1390;
-const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const SCALES = [[0.5, '1/2"'], [0.375, '3/8"'], [0.25, '1/4"'], [0.1875, '3/16"'], [0.125, '1/8"']];
-const SITE_SCALES = [[0.125, '1/8"'], [0.09375, '3/32"'], [0.0625, '1/16"'], [0.05, '1" = 20\''], [0.0333, '1" = 30\'']];
-function pickScale(wIn, hIn, aw, ah, list = SCALES) {
-  for (const [s, n] of list) { const k = s * 100 / 12; if (wIn * k <= aw && hIn * k <= ah) return { k, label: `${n} = 1'-0"` }; }
-  const [s, n] = list[list.length - 1]; return { k: s * 100 / 12, label: `${n} = 1'-0"` };
-}
-const T = (x, y, t, o = {}) => `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="${o.s || 15}" ${o.a ? `text-anchor="${o.a}"` : ''} ${o.w ? `font-weight="${o.w}"` : ''} ${o.r ? `transform="rotate(${o.r} ${x.toFixed(1)} ${y.toFixed(1)})"` : ''} fill="${o.f || '#111'}">${esc(t)}</text>`;
-const L = (x1, y1, x2, y2, o = {}) => `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${o.c || '#111'}" stroke-width="${o.w || 1.2}" ${o.d ? `stroke-dasharray="${o.d}"` : ''}/>`;
-const R = (x, y, w, h, o = {}) => `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${Math.max(0, w).toFixed(1)}" height="${Math.max(0, h).toFixed(1)}" fill="${o.f || 'none'}" stroke="${o.c || '#111'}" stroke-width="${o.w ?? 1.2}" ${o.d ? `stroke-dasharray="${o.d}"` : ''}/>`;
-const textW = (t, sz) => String(t).length * sz * 0.56 + 6;
-let OBST = null, LEGS = null;
-function segHits(x1, y1, x2, y2, b, pad = 4) { const n = Math.ceil(Math.hypot(x2 - x1, y2 - y1) / 2); for (let i = 0; i <= n; i++) { const x = x1 + (x2 - x1) * i / n, y = y1 + (y2 - y1) * i / n; if (x > b[0] - pad && x < b[2] + pad && y > b[1] - pad && y < b[3] + pad) return true; } return false; }
-function segX(a, b) { const d = (p, q, r) => (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]); const d1 = d(b[0], b[1], a[0]), d2 = d(b[0], b[1], a[1]), d3 = d(a[0], a[1], b[0]), d4 = d(a[0], a[1], b[1]); return d1 * d2 < 0 && d3 * d4 < 0; }
-function dimChain(pts, base, off, labels, o = {}) {
-  const sz = o.s || 15, sg = off >= 0 ? 1 : -1, v = !!o.vert, at = (Array.isArray(base) ? base[0] : base) + off;
-  const bs = Array.isArray(base) ? base : pts.map(() => base);
-  const P = (a, b) => v ? [b, a] : [a, b];
-  const ln = (a1, b1, a2, b2, w) => { const [x1, y1] = P(a1, b1), [x2, y2] = P(a2, b2); return L(x1, y1, x2, y2, { w }); };
-  let s = '';
-  pts.forEach((q, i) => { const b0 = bs[i]; if (Math.abs(at - b0) > 8) s += ln(q, b0 + sg * 6, q, at + sg * 6, 0.8); s += v ? L(at - 5, q + 5, at + 5, q - 5, { w: 1.8 }) : L(q - 5, at + 5, q + 5, at - 5, { w: 1.8 }); });
-  s += ln(pts[0], at, pts[pts.length - 1], at, 0.9);
-  const tiers = [[]];
-  const free = (t, a, b) => (tiers[t] || []).every(([c, d2]) => b < c - 4 || a > d2 + 4);
-  const segs = [];
-  const clr = (c, wl) => { const [x, y] = P(c, at - sz * 0.6), hw = v ? sz * 0.575 : wl / 2, hh = v ? wl / 2 : sz * 0.575; if (LEGS && LEGS.some((l) => segHits(l[0], l[1], l[2], l[3], [x - hw, y - hh, x + hw, y + hh], 3))) return false; if (!OBST) return true; return OBST.every((b) => x + hw + 3 < b[0] || x - hw - 3 > b[2] || y + hh + 3 < b[1] || y - hh - 3 > b[3]); };
-  for (let i = 0; i < pts.length - 1; i++) { const lab = labels[i]; if (lab == null || lab === '') continue; const a = Math.min(pts[i], pts[i + 1]), b = Math.max(pts[i], pts[i + 1]); segs.push({ lab, a, b, m: (a + b) / 2, w: textW(lab, sz), i }); }
-  for (const g of segs) if (g.b - g.a >= g.w + 8) { g.t = 0; tiers[0].push([g.m - g.w / 2, g.m + g.w / 2]); }
-  const last = segs.length - 1;
-  for (const g of segs) { if (g.t != null) continue; const ends = []; if (g.i === 0) ends.push(pts[0] <= pts[1] ? 'a' : 'b'); if (g.i === pts.length - 2) ends.push(pts[pts.length - 1] >= pts[pts.length - 2] ? 'b' : 'a'); for (const e of ends) { const out = e === 'b' ? g.b + 10 : g.a - 10 - g.w; if (free(0, out, out + g.w) && clr(out + g.w / 2, g.w)) { g.t = 0; g.out = out; tiers[0].push([out, out + g.w]); break; } } }
-  for (const g of segs) if (g.t == null) { let t = 1, lo = g.m - g.w / 2, hi = g.m + g.w / 2; while (!free(t, lo, hi)) t++; g.t = t; (tiers[t] = tiers[t] || []).push([lo, hi]); }
-  for (const g of segs) {
-    const bg = (cx, cy) => { const [x, y] = P(cx, cy), w = v ? sz * 1.15 : g.w, h = v ? g.w : sz * 1.15; if (OBST) OBST.push([x - w / 2, y - h / 2, x + w / 2, y + h / 2]); return `<rect x="${(x - w / 2).toFixed(1)}" y="${(y - h / 2).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" fill="#fff"/>`; };
-    if (g.t === 0 && g.out != null) { const c = g.out + g.w / 2; s += ln(g.out < g.a ? g.out + g.w : g.b, at, g.out < g.a ? g.a : g.out, at, 0.9) + bg(c, at - sz * 0.6) + (v ? T(at - 7, c, g.lab, { a: 'middle', s: sz, r: -90 }) : T(c, at - 6, g.lab, { a: 'middle', s: sz })); continue; }
-    if (g.t === 0 && LEGS) { const fits = (m) => { const [x, y] = P(m, at - sz * 0.6), hw = v ? sz * 0.6 : g.w / 2, hh = v ? g.w / 2 : sz * 0.6; return !LEGS.some((l) => segHits(l[0], l[1], l[2], l[3], [x - hw, y - hh, x + hw, y + hh], 3)); }; if (!fits(g.m)) { let bm = null; for (let m = g.a + g.w / 2 + 4; m <= g.b - g.w / 2 - 4; m += 2) if (fits(m) && (bm == null || Math.abs(m - g.m) < Math.abs(bm - g.m))) bm = m; if (bm != null) g.m = bm; } }
-    if (g.t === 0) { s += bg(g.m, at - sz * 0.6) + (v ? T(at - 7, g.m, g.lab, { a: 'middle', s: sz, r: -90 }) : T(g.m, at - 6, g.lab, { a: 'middle', s: sz })); continue; }
-    const d0 = sg * (6 + (g.t - 1) * (sz + 6)), tc = at + d0 + sg * (sz * 0.5 + 2);
-    s += ln(g.m, at, g.m, at + d0 + sg * 2, 0.7) + bg(g.m, tc);
-    s += v ? T(tc + 5, g.m, g.lab, { a: 'middle', s: sz, r: -90 }) : T(g.m, tc + sz * 0.36, g.lab, { a: 'middle', s: sz });
-  }
-  return s;
-}
-function dim(x1, y1, x2, y2, off, label, o = {}) {
-  const horiz = Math.abs(y2 - y1) < 0.01;
-  return horiz ? dimChain([x1, x2], y1, off, [label], o) : dimChain([y1, y2], x1, off, [label], { ...o, vert: true });
-}
-function callout(x, y, tx, ty, lines, o = {}) {
-  const a = o.a || (tx < x ? 'end' : 'start');
-  const sh = a === 'end' ? 10 : -10;
-  let s = L(x, y, tx + sh, ty, { w: 0.9 }) + L(tx + sh, ty, tx, ty, { w: 0.9 }) + `<circle cx="${x}" cy="${y}" r="3" fill="#111"/>`;
-  const dx = a === 'end' ? -4 : 4;
-  lines.forEach((t, i) => { const yy = ty + 5 + i * (o.s ? o.s + 3 : 18), sz = o.s || 14.5; if (o.bg) { const w = textW(t, sz) + (i ? 0 : 8); s += `<rect x="${a === 'end' ? tx + dx - w : tx + dx - 2}" y="${yy - sz}" width="${w}" height="${sz + 4}" fill="#fff"/>`; } s += T(tx + dx, yy, t, { a, s: sz, w: i ? 400 : 700 }); });
-  return s;
-}
-function stackDown(items, x0, minY) {
-  items.sort((a, b) => a.y - b.y);
-  let last = minY, o = '';
-  for (const it of items) { const ty = Math.max(it.ty ?? it.y, last); if (LEGS) LEGS.push([it.x, it.y, x0 - 10, ty]); o += callout(it.x, it.y, x0, ty, it.lines, { a: 'start' }); last = ty + it.lines.length * 18 + 20; }
-  return o;
-}
-function stack(items, x0, minY, obst) {
-  const clearH = (c) => !(obst || []).some((b) => segHits(c[0], c[1], x0 - 10, c[1], b));
-  const H = (it) => it.lines.length * 18 + 20;
-  const placed = items.filter((it) => !it.cands);
-  for (const it of items.filter((q) => q.cands)) {
-    const ys = [...new Set(it.cands.filter(clearH).map((c) => c[1]))];
-    const cost = (y) => Math.abs(y - it.y) + (placed.some((f) => y < f.y + H(f) && f.y < y + H(it)) ? 1000 : 0);
-    if (ys.length) it.y = ys.reduce((m, y) => cost(y) < cost(m) ? y : m);
-    placed.push(it);
-  }
-  items.sort((a, b) => a.y - b.y);
-  const cl = [];
-  for (const it of items) {
-    cl.push({ its: [it], top: it.y, h: H(it) });
-    while (cl.length > 1) {
-      const b = cl[cl.length - 1], a = cl[cl.length - 2];
-      if (a.top + a.h <= b.top) break;
-      const its = a.its.concat(b.its); let off = 0, sum = 0;
-      for (const q of its) { sum += q.y - off; off += H(q); }
-      cl.splice(cl.length - 2, 2, { its, top: sum / its.length, h: off });
-    }
-    for (let i = 0; i < cl.length; i++) { const c = cl[i], lim = i ? cl[i - 1].top + cl[i - 1].h : minY; if (c.top < lim) c.top = lim; }
-  }
-  for (let i = 0; i < cl.length; i++) { const c = cl[i], lim = i ? cl[i - 1].top + cl[i - 1].h : minY; if (c.top < lim) c.top = lim; let off = 0; for (const q of c.its) { q._ty = c.top + off; off += H(q); } }
-  let o = '', prevEnd = minY;
-  const legs = [];
-  for (const [ii, it] of items.entries()) {
-    const nx = items[ii + 1], lo = Math.max(prevEnd, it._ty - 120), hi = Math.max(lo, nx ? nx._ty - H(it) : it._ty + 120);
-    const cands = it.cands || (it.xs || [it.x]).map((x) => [x, it.y]);
-    const ok = (c, ty) => { const sg = [c, [x0 - 10, ty]]; return !(obst || []).some((b) => segHits(c[0], c[1], x0 - 10, ty, b)) && !legs.some((l) => segX(sg, l)) && !legs.some((l) => segHits(c[0], c[1], x0 - 10, ty, [l[0][0], l[0][1], l[0][0], l[0][1]], 6)); };
-    let best = null;
-    for (let ty = lo; ty <= hi; ty += 4) for (const c of cands) {
-      const dt = ty - it._ty, cost = Math.abs(ty - c[1]) * 3 + Math.abs(dt) * 2 + (x0 - c[0]) * 0.02;
-      if ((!best || cost < best.cost) && ok(c, ty)) best = { c, ty, cost };
-    }
-    const c = best ? best.c : cands[0], ty = best ? best.ty : Math.min(Math.max(it._ty, lo), hi);
-    prevEnd = ty + H(it);
-    legs.push([c, [x0 - 10, ty]]);
-    o += callout(c[0], c[1], x0, ty, it.lines, { a: 'start' });
-  }
-  return o;
-}
-function fitLines(v) {
-  v = String(v);
-  if (v.length <= 30) return [[v, 16, 24]];
-  let cut = -1;
-  for (let i = 1; i < v.length - 1; i++) if (v[i] === ' ' && (cut < 0 || Math.abs(i - v.length / 2) < Math.abs(cut - v.length / 2))) cut = i;
-  const a = cut < 0 ? v.slice(0, Math.ceil(v.length / 2)) : v.slice(0, cut), b = cut < 0 ? v.slice(a.length) : v.slice(cut + 1);
-  const n = Math.max(a.length, b.length), sz = n <= 38 ? 13 : Math.max(9, Math.floor(13 * 38 / n));
-  return [[a, sz, 18], [b, sz, 18 + sz + 2]];
-}
-function frame(d, num, title, scale, body, meta) {
+import { ftin, DEPTH } from './engine.ts';
+import type { Bin, Design, Lot, Zone } from './engine.ts';
+import { SW, SH, TB, pickScale, SITE_SCALES, T, L, R, textW, dimChain, dim, callout, stackDown, stack, fitLines, hatch, TW, scaleBar, north, panel, setObst, getObst, setLegs } from './draw.ts';
+import type { Box, Item, LOpt, XY } from './draw.ts';
+
+export interface SheetOpts { date: string; project: string; owner?: string; address?: string; preview?: boolean }
+export interface Meta extends SheetOpts { idx: number; total: number }
+interface Geom { X: (x: number) => number; Y: (y: number) => number; k: number; [k: string]: unknown }
+function frame(d: Zone, num: string, title: string, scale: string | null, body: string, meta: Meta): string {
   const date = meta.date;
   const rows = [
     ['PROJECT', meta.project], ['SITE ADDRESS', '________________________'], ['OWNER', '________________________'],
@@ -132,43 +26,32 @@ function frame(d, num, title, scale, body, meta) {
   const wm = meta.preview ? `<g opacity="0.06" font-family="Archivo, sans-serif" font-weight="800">${T(700, 620, 'PREVIEW', { s: 200, a: 'middle', r: -24, f: '#e4002b' })}</g>` : '';
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${SW} ${SH}" font-family="'Archivo Narrow', 'Archivo', Arial, sans-serif" class="sheet"><rect width="${SW}" height="${SH}" fill="#fff"/>${R(20, 20, SW - 40, SH - 40, { w: 2.4 })}${body}${tb}${wm}</svg>`;
 }
-function hatch(x, y, w, h) {
-  let s = R(x, y, w, h, { f: '#f2f2f2', w: 1.6 });
-  const step = 14;
-  s += `<clipPath id="hc${Math.round(x)}${Math.round(y)}"><rect x="${x}" y="${y}" width="${w}" height="${h}"/></clipPath><g clip-path="url(#hc${Math.round(x)}${Math.round(y)})">`;
-  for (let t = -h; t < w; t += step) s += L(x + t, y + h, x + t + h, y, { w: 0.6, c: '#777' });
-  return s + '</g>';
-}
 
-function TW(x, y, str, o = {}) {
-  const sz = o.s || 14, w = String(str).length * sz * (o.w >= 700 ? 0.6 : 0.52) + 8, x0 = o.a === 'middle' ? x - w / 2 : o.a === 'end' ? x - w : x - 4;
-  return `<rect x="${x0}" y="${y - sz * 0.95}" width="${w}" height="${sz * 1.3}" fill="#fff"/>` + T(x, y, str, o);
-}
-function ledg(d) {
+function ledg(d: Design) {
   const zs = zonesOf(d), m = zs.find((z) => z.tag === 'Main') || zs[0], w = zs.find((z) => z.tag === 'Wing');
-  const sz = (z) => (z.ledgerSize || (z.joist.size === '2x6' ? '2x8' : z.joist.size)).replace('x', '×');
-  const r = { size: sz(m), sp: m.ledgerSpacing, wsize: null, wsp: null };
+  const sz = (z: Zone) => (z.ledgerSize || (z.joist.size === '2x6' ? '2x8' : z.joist.size)).replace('x', '×');
+  const r: { size: string; sp: number | null; wsize: string | null; wsp: number | null } = { size: sz(m), sp: m.ledgerSpacing, wsize: null, wsp: null };
   if (w && w.ledgerSpacing) { if (sz(w) !== r.size) r.wsize = sz(w); if (w.ledgerSpacing !== r.sp) r.wsp = w.ledgerSpacing; }
   return r;
 }
-function zonesOf(d) { return (d.zones && d.zones.length > 1) ? d.zones : [Object.assign(d, { ox: 0 })]; }
-function outlinePts(d) {
+function zonesOf(d: Design): Zone[] { return (d.zones && d.zones.length > 1) ? d.zones : [Object.assign(d, { ox: 0 })]; }
+function outlinePts(d: Design): XY[] {
   const zs = zonesOf(d);
   if (zs.length < 2) return [[0, 0], [d.W, 0], [d.W, d.D], [0, d.D]];
   const [a, b] = zs;
   return [[0, 0], [d.W, 0], [d.W, b.D], [b.ox, b.D], [b.ox, a.D], [0, a.D]];
 }
-function outline(d, g, o) { return `<path d="M${outlinePts(d).map(([x, y]) => `${g.X(x)} ${g.Y(y)}`).join(' L')} Z" fill="${(o && o.f) || 'none'}" stroke="#111" stroke-width="${(o && o.w) || 2.6}"${o && o.d ? ` stroke-dasharray="${o.d}"` : ''}/>`; }
-function planGeom(d, area, noStairs) {
+function outline(d: Design, g: Geom, o?: LOpt): string { return `<path d="M${outlinePts(d).map(([x, y]) => `${g.X(x)} ${g.Y(y)}`).join(' L')} Z" fill="${(o && o.f) || 'none'}" stroke="#111" stroke-width="${(o && o.w) || 2.6}"${o && o.d ? ` stroke-dasharray="${o.d}"` : ''}/>`; }
+function planGeom(d: Design, area: { x: number; y: number; w: number; h: number }, noStairs?: boolean) {
   const extra = d.stairs && !noStairs ? (d.stairs.totalRun + 36) : 0;
   const wIn = d.W + (d.stairs && d.stairs.side !== 'front' ? extra : 0) + (noStairs ? 110 : 60);
   const hIn = d.D + (d.stairs && d.stairs.side === 'front' ? extra : 0) + 100;
   const sc = pickScale(wIn, hIn, area.w, area.h);
   const ox = noStairs ? area.x + 140 : area.x + (area.w - d.W * sc.k) / 2 - (d.stairs && d.stairs.side === 'left' ? -extra * sc.k / 2 : d.stairs && d.stairs.side === 'right' ? extra * sc.k / 2 : 0);
   const oy = area.y + 70 + 30 * sc.k;
-  return { sc, X: (x) => ox + x * sc.k, Y: (y) => oy + y * sc.k, k: sc.k };
+  return { sc, X: (x: number) => ox + x * sc.k, Y: (y: number) => oy + y * sc.k, k: sc.k };
 }
-function stairsPlan(d, g) {
+function stairsPlan(d: Design, g: Geom): string {
   const st = d.stairs; if (!st) return '';
   let s = '';
   const k = g.k;
@@ -187,10 +70,10 @@ function stairsPlan(d, g) {
   return s;
 }
 
-function sheetPlan(d, meta) {
-  const LEG = [{ nx: 1290, ny: 150, bx: 1110, by: 230, r: [1090, 100, 1360, 270] }, { nx: 1290, ny: 880, bx: 1110, by: 960, r: [1090, 830, 1360, 1000] }];
-  const bbox = (g) => { const st = d.stairs, rk = st ? st.totalRun * g.k + 6 : 0; return [g.X(0) - (st && st.side === 'left' ? rk : 0) - 70, g.Y(0) - 30 * g.k - 60, g.X(d.W) + (st && st.side === 'right' ? rk : 0) + 70, g.Y(d.D) + (st && st.side === 'front' ? rk : 0) + 80]; };
-  const clear = (b, r) => b[2] < r[0] || b[0] > r[2] || b[3] < r[1] || b[1] > r[3];
+function sheetPlan(d: Design, meta: Meta): string {
+  const LEG: { nx: number; ny: number; bx: number; by: number; r: Box }[] = [{ nx: 1290, ny: 150, bx: 1110, by: 230, r: [1090, 100, 1360, 270] }, { nx: 1290, ny: 880, bx: 1110, by: 960, r: [1090, 830, 1360, 1000] }];
+  const bbox = (g: Geom): Box => { const st = d.stairs, rk = st ? st.totalRun * g.k + 6 : 0; return [g.X(0) - (st && st.side === 'left' ? rk : 0) - 70, g.Y(0) - 30 * g.k - 60, g.X(d.W) + (st && st.side === 'right' ? rk : 0) + 70, g.Y(d.D) + (st && st.side === 'front' ? rk : 0) + 80]; };
+  const clear = (b: Box, r: number[]) => b[2] < r[0] || b[0] > r[2] || b[3] < r[1] || b[1] > r[3];
   let g = planGeom(d, { x: 60, y: 40, w: 1280, h: 900 }), leg = LEG.find((l) => clear(bbox(g), l.r));
   if (!leg) { g = planGeom(d, { x: 60, y: 40, w: 1010, h: 900 }); leg = LEG[0]; }
   let s = T(60, 70, 'DECK PLAN', { s: 24, w: 800 }) + T(60, 92, `Scale ${g.sc.label}`, { s: 14, f: '#555' });
@@ -221,7 +104,7 @@ function sheetPlan(d, meta) {
   return frame(d, 'A1', 'Deck plan', g.sc.label, s, meta);
 }
 
-function sheetFraming(d, meta) {
+function sheetFraming(d: Design, meta: Meta): string {
   const area = { x: 60, y: 40, w: 940, h: 860 };
   const g = planGeom(d, area, true);
   const k = g.k;
@@ -239,21 +122,21 @@ function sheetFraming(d, meta) {
   for (const p of d.posts) { const ps = DEPTH[p.size === '6x6' ? '2x6' : '2x4']; s += R(g.X(p.x - ps / 2), g.Y(p.y - ps / 2), ps * k, ps * k, { f: '#111' }); }
   const zs = zonesOf(d), zm = zs.find((z) => z.tag !== 'Wing') || zs[0], zw = zs.find((z) => z.tag === 'Wing');
   const by = zm.beams[zm.beams.length - 1].y;
-  const mid = zm.ox + zm.joistXs[Math.max(0, zm.joistXs.length - 3)], rx = (z, a) => g.X(z.ox + Math.max(z.W * 0.6, z.W - a));
-  const along = (z, a) => [z.W - a, z.W - a - 20, z.W * 0.75, z.W * 0.6, z.W * 0.45, z.W * 0.3].map((q) => g.X(z.ox + Math.max(z.W * 0.2, q)));
-  const jc = (z) => z.joistXs.slice(-4).flatMap((jx) => [0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.45, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8].map((f) => [g.X(z.ox + jx), g.Y(z.D * f)]));
-  const cs = [{ x: g.X(mid), y: g.Y(zm.D * 0.4), cands: jc(zm), lines: [`${d.joist.size.replace('x', '×')} JOISTS @ ${d.spacing}" O.C.`, `PT ${d.species}`, d.attached ? 'Face-mount hangers at ledger' : d.beams.some((q) => q.spec.flush) ? 'Hangers at flush beams' : 'Hurricane ties at beams'] },
+  const mid = zm.ox + zm.joistXs[Math.max(0, zm.joistXs.length - 3)], rx = (z: Zone, a: number) => g.X(z.ox + Math.max(z.W * 0.6, z.W - a));
+  const along = (z: Zone, a: number) => [z.W - a, z.W - a - 20, z.W * 0.75, z.W * 0.6, z.W * 0.45, z.W * 0.3].map((q) => g.X(z.ox + Math.max(z.W * 0.2, q)));
+  const jc = (z: Zone) => z.joistXs.slice(-4).flatMap((jx): XY[] => [0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.45, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8].map((f): XY => [g.X(z.ox + jx), g.Y(z.D * f)]));
+  const cs: Item[] = [{ x: g.X(mid), y: g.Y(zm.D * 0.4), cands: jc(zm), lines: [`${d.joist.size.replace('x', '×')} JOISTS @ ${d.spacing}" O.C.`, `PT ${d.species}`, d.attached ? 'Face-mount hangers at ledger' : d.beams.some((q) => q.spec.flush) ? 'Hangers at flush beams' : 'Hurricane ties at beams'] },
     { x: rx(zm, 10), xs: along(zm, 10), y: g.Y(by), lines: [`${zm.beams.length > 1 ? zm.beams[zm.beams.length - 1].id + ': ' : ''}(${d.beam.plies}) ${d.beam.size.replace('x', '×')} BEAM`, 'Plies: 2 rows 10d @ 16" o.c.', 'Splices over posts only'] },
     ...(zm.beams[zm.beams.length - 1].spec.flush ? [] : [{ x: rx(zm, 30), xs: along(zm, 30), y: g.Y(zm.D - 0.75), lines: ['RIM JOIST', `${d.joist.size.replace('x', '×')}, 3 screws per joist end`] }])];
   if (zm.beams[zm.beams.length - 1].spec.flush) cs[1].lines[1] = 'Flush: joists in hangers, beam is rim';
   if (zw) { const wb = zw.beams[zw.beams.length - 1]; cs.push({ x: g.X(zw.ox + zw.joistXs[Math.max(0, zw.joistXs.length - 3)]), y: g.Y(zw.D * 0.45), cands: jc(zw), lines: [`WING: ${zw.joist.size.replace('x', '×')} JOISTS @ ${zw.spacing}" O.C.`, `W-beam (${wb.spec.plies}) ${wb.spec.size.replace('x', '×')}, ${zw.beams.length} line${zw.beams.length > 1 ? 's' : ''}`, 'Doubled joist at seam'] }); }
   if (d.attached) cs.push({ x: g.X(d.W - 4), y: g.Y(0.75), lines: (() => { const l = ledg(d); return [`${l.size} LEDGER${l.wsize ? `, ${l.wsize} AT WING` : ''}`, `½" HDG lags @ ${l.sp}" o.c.${l.wsp ? `, ${l.wsp}" at wing` : ''}, staggered`, 'Flashing over ledger; no veneer']; })() });
   for (const bm of zm.beams.slice(0, -1)) {
-    if (bm.kind === 'mid') { const tw = zm.beams.find((q) => q !== bm && q.kind === 'mid' && q.pair === bm.pair); if (tw.y < bm.y) continue; cs.push({ x: rx(zm, 14), y: g.Y(bm.y), lines: [`${bm.id}/${tw.id}: (${bm.spec.plies}) ${bm.spec.size.replace('x', '×')} BEAM PAIR`, `${ftin(tw.y - bm.y)} apart, one per span`, `Joists end ${bm.ov}" past own beam, blocked`] }); }
+    if (bm.kind === 'mid') { const tw = zm.beams.find((q) => q !== bm && q.kind === 'mid' && q.pair === bm.pair)!; if (tw.y < bm.y) continue; cs.push({ x: rx(zm, 14), y: g.Y(bm.y), lines: [`${bm.id}/${tw.id}: (${bm.spec.plies}) ${bm.spec.size.replace('x', '×')} BEAM PAIR`, `${ftin(tw.y - bm.y)} apart, one per span`, `Joists end ${bm.ov}" past own beam, blocked`] }); }
     else cs.push({ x: rx(zm, 14), y: g.Y(bm.y), lines: [`${bm.id}: (${bm.spec.plies}) ${bm.spec.size.replace('x', '×')} BEAM${bm.spec.flush ? ', FLUSH' : ''}`, bm.spec.flush ? 'Joists in face-mount hangers' : 'House-side beam, 6" off wall'] });
   }
-  const sOut = s; s = ''; OBST = [[g.X(-24), g.Y(-30), g.X(d.W + 24), g.Y(0)]];
-  { const D2 = Math.max(...zs.map((q) => q.D)), pts = [];
+  const sOut = s; s = ''; setObst([[g.X(-24), g.Y(-30), g.X(d.W + 24), g.Y(0)]]);
+  { const D2 = Math.max(...zs.map((q) => q.D)), pts: XY[] = [];
     zs.forEach((z) => { const zb = z.beams[z.beams.length - 1]; pts.push([z.ox, z.D]); for (const p of z.posts.filter((q) => q.y === zb.y)) pts.push([z.ox + p.x, zb.y]); pts.push([z.ox + z.W, z.D]); });
     const u = pts.sort((a, b) => a[0] - b[0]).filter((q, i, a) => !i || q[0] - a[i - 1][0] > 0.01);
     s += dimChain(u.map((q) => g.X(q[0])), u.map((q) => g.Y(q[1])), g.Y(D2) - g.Y(u[0][1]) + 60, u.slice(1).map((q, i) => ftin(q[0] - u[i][0])), { s: 15 }); }
@@ -262,7 +145,7 @@ function sheetFraming(d, meta) {
     const ys = [d.attached ? 1.5 : 0, ...z.beams.map((b2) => b2.y), z.D].filter((q, i, a) => !i || q - a[i - 1] > 0.5);
     s += dimChain(ys.map((q) => g.Y(q)), g.X(sx), off, ys.slice(1).map((q, i) => (q - ys[i] > 36 && i < ys.length - 2 ? 'SPAN ' : '') + ftin(q - ys[i])), { s: 14, vert: true });
   });
-  { const dimS = s, ob = OBST; OBST = null; s = sOut + stack(cs, g.X(d.W) + Math.max(zs.length > 1 ? 150 : 110, 24 * k + 24), 60, ob.slice(1)) + dimS; }
+  { const dimS = s, ob = getObst()!; setObst(null); s = sOut + stack(cs, g.X(d.W) + Math.max(zs.length > 1 ? 150 : 110, 24 * k + 24), 60, ob.slice(1)) + dimS; }
   s += scaleBar(1110, 960, k);
   if (d.attached) for (const xx of zs.flatMap((z) => [z.ox + Math.min(24, z.W / 4), z.ox + z.W - Math.min(24, z.W / 4)])) s += `<rect x="${g.X(xx) - 9}" y="${g.Y(10) - 9}" width="18" height="18" fill="#e4002b"/>` + TW(g.X(xx), g.Y(10) + 26, 'H5', { a: 'middle', s: 12, w: 800, f: '#e4002b' });
   s += T(60, 1000, `Dashed: beam below joists. Solid squares: posts. Red squares: H5 lateral hold-downs. Connectors per D2. Dropped beam.`, { s: 14 });
@@ -270,7 +153,7 @@ function sheetFraming(d, meta) {
   return frame(d, 'S1', 'Framing plan', g.sc.label, s, meta);
 }
 
-function sheetFoundation(d, meta) {
+function sheetFoundation(d: Design, meta: Meta): string {
   const area = { x: 60, y: 40, w: 1250, h: 680 };
   const g = planGeom(d, area, true);
   const k = g.k;
@@ -282,10 +165,10 @@ function sheetFoundation(d, meta) {
     const ps = f.dia > 0 ? 5.5 : 3.5;
     s += R(g.X(f.x - ps / 2), g.Y(f.y - ps / 2), ps * k, ps * k, { f: '#111' });
   }
-  { const segs = []; const op = outlinePts(d).map(([x, y]) => [g.X(x), g.Y(y)]); op.forEach((q, i) => segs.push([q, op[(i + 1) % op.length]]));
+  { const segs: XY[][] = []; const op = outlinePts(d).map(([x, y]): XY => [g.X(x), g.Y(y)]); op.forEach((q, i) => segs.push([q, op[(i + 1) % op.length]]));
     const boxes = d.footings.map((f) => { const r = f.dia / 2 * k; return [g.X(f.x) - r, g.Y(f.y) - r, g.X(f.x) + r, g.Y(f.y) + r]; });
     for (const f of d.footings) segs.push([[g.X(f.x), g.Y(f.y) + f.dia / 2 * k], [g.X(f.x), g.Y(d.D) + 80]]);
-    const hit = (b) => boxes.some((c) => !(b[2] < c[0] || b[0] > c[2] || b[3] < c[1] || b[1] > c[3])) || segs.some(([[x1, y1], [x2, y2]]) => !(Math.max(x1, x2) < b[0] || Math.min(x1, x2) > b[2] || Math.max(y1, y2) < b[1] || Math.min(y1, y2) > b[3]));
+    const hit = (b: Box) => boxes.some((c) => !(b[2] < c[0] || b[0] > c[2] || b[3] < c[1] || b[1] > c[3])) || segs.some(([[x1, y1], [x2, y2]]) => !(Math.max(x1, x2) < b[0] || Math.min(x1, x2) > b[2] || Math.max(y1, y2) < b[1] || Math.min(y1, y2) > b[3]));
     for (const f of d.footings) {
       const r = f.dia / 2 * k, cx = g.X(f.x), cy = g.Y(f.y), w = textW(f.id, 14) + 4, h = 18;
       const cand = [[cx + r + 5, cy - h / 2], [cx - r - 5 - w, cy - h / 2], [cx - w / 2, cy + r + 4], [cx - w / 2, cy - r - 4 - h], [cx + r + 3, cy + r], [cx - r - 3 - w, cy + r]];
@@ -293,7 +176,7 @@ function sheetFoundation(d, meta) {
       s += `<rect x="${pick[0]}" y="${pick[1]}" width="${w}" height="${h}" fill="#fff"/>` + T(pick[0] + 3, pick[1] + 14, f.id, { s: 14, w: 800 });
       boxes.push([pick[0], pick[1], pick[0] + w, pick[1] + h]);
     } }
-  { const zs = zonesOf(d), pts = [];
+  { const zs = zonesOf(d), pts: XY[] = [];
     zs.forEach((z) => { const by = z.beams[z.beams.length - 1].y; pts.push([z.ox, z.D]); for (const f of z.footings.filter((q) => q.y === by)) pts.push([z.ox + f.x, by + f.dia / 2]); pts.push([z.ox + z.W, z.D]); });
     const u = pts.sort((a, b) => a[0] - b[0]).filter((q, i, a) => !i || q[0] - a[i - 1][0] > 0.01);
     s += dimChain(u.map((q) => g.X(q[0])), u.map((q) => g.Y(q[1])), g.Y(d.D) - g.Y(u[0][1]) + 50, u.slice(1).map((q, i) => ftin(q[0] - u[i][0])), { s: 15 }); }
@@ -303,11 +186,11 @@ function sheetFoundation(d, meta) {
   });
   const bottom = g.Y(d.D) + 110, right = g.X(d.W) + 110;
   const side = bottom > 760 && right < 820;
-  const groups = [];
+  const groups: { key: string; f: Design['footings'][number]; ids: number[]; trib: number }[] = [];
   for (const f of d.footings) { const key = `${f.dia}|${f.thick}|${f.depth}|${f.bags}`; let gr = groups.find((q) => q.key === key); if (!gr) { gr = { key, f, ids: [], trib: 0 }; groups.push(gr); } gr.ids.push(+f.id.slice(1)); gr.trib = Math.max(gr.trib, f.trib); }
   groups.sort((a, b) => b.f.dia - a.f.dia);
-  const runs = (ids) => { const o = []; ids.sort((a, b) => a - b).forEach((n) => { const l = o[o.length - 1]; if (l && n === l[1] + 1) l[1] = n; else o.push([n, n]); }); return o.map(([a, b]) => a === b ? `F${a}` : b === a + 1 ? `F${a}, F${b}` : `F${a}–F${b}`).join(', '); };
-  const wrap = (t, n) => { const w = t.split(', '), out = ['']; for (const x of w) { const c = out[out.length - 1]; if (c && (c + ', ' + x).length > n) out.push(x); else out[out.length - 1] = c ? c + ', ' + x : x; } return out; };
+  const runs = (ids: number[]) => { const o: XY[] = []; ids.sort((a, b) => a - b).forEach((n) => { const l = o[o.length - 1]; if (l && n === l[1] + 1) l[1] = n; else o.push([n, n]); }); return o.map(([a, b]) => a === b ? `F${a}` : b === a + 1 ? `F${a}, F${b}` : `F${a}–F${b}`).join(', '); };
+  const wrap = (t: string, n: number) => { const w = t.split(', '), out = ['']; for (const x of w) { const c = out[out.length - 1]; if (c && (c + ', ' + x).length > n) out.push(x); else out[out.length - 1] = c ? c + ', ' + x : x; } return out; };
   const cols = side ? ['TYPE', 'SIZE', 'DEPTH', 'CONC.'] : ['TYPE', 'FOOTINGS', 'MAX TRIB.', 'SIZE', 'BOTTOM', 'CONCRETE EACH'];
   const xs = side ? [right, right + 70, right + 210, right + 290] : [60, 130, 560, 700, 860, 1040];
   let y = side ? 150 : Math.max(800, Math.min(bottom, 860));
@@ -327,7 +210,7 @@ function sheetFoundation(d, meta) {
   return frame(d, 'S2', 'Foundation plan', g.sc.label, s, meta);
 }
 
-function sheetSection(d0, meta) {
+function sheetSection(d0: Design, meta: Meta): string {
   const d = d0.deep || d0;
   const jd = DEPTH[d.joist.size], bd = DEPTH[d.beam.size];
   const guardTop = d.guardReq ? 36 : 0;
@@ -335,7 +218,7 @@ function sheetSection(d0, meta) {
   const sc = pickScale(d.D + 80, hTot, 820, 860);
   const k = sc.k;
   const gy = 150 + (d.H + Math.max(guardTop, 60) + 10) * k;
-  const X = (y) => 140 + y * k, Y = (z) => gy - z * k;
+  const X = (y: number) => 140 + y * k, Y = (z: number) => gy - z * k;
   let s = T(60, 70, 'TYPICAL SECTION', { s: 24, w: 800 }) + T(60, 92, `Scale ${sc.label}`, { s: 14, f: '#555' });
   s += L(60, gy, 760, gy, { w: 2 });
   for (let x = 60; x < 760; x += 18) s += L(x, gy, x - 10, gy + 10, { w: 0.6 });
@@ -349,7 +232,7 @@ function sheetSection(d0, meta) {
     const ps = 5.5;
     const bdd = DEPTH[bm.spec.size], bt = bm.spec.flush ? jTop : bTop; s += R(X(bm.y - bm.spec.plies * 0.75), Y(bt), bm.spec.plies * 1.5 * k, bdd * k, { f: '#e2d3b5', w: 1.4 });
     s += R(X(bm.y - ps / 2), Y(bt - bdd), ps * k, (bt - bdd - 2) * k, { f: '#ddd' });
-    const f = d.footings.find(q => q.y === bm.y);
+    const f = d.footings.find(q => q.y === bm.y)!;
     s += R(X(bm.y - 5), Y(2), 10 * k, (f.depth - f.thick + 2) * k, { f: '#eee', d: '3 3' });
     s += R(X(bm.y - f.dia / 2), Y(-f.depth + f.thick), f.dia * k, f.thick * k, { f: '#ccc', w: 1.6 });
   }
@@ -366,18 +249,18 @@ function sheetSection(d0, meta) {
     { x: X(bx), y: Y(d.post.h / 2 + 2), lines: [`${d.post.size.replace('x', '×')} PT POST`, `${ftin(d.post.h)}, max ${ftin(d.post.allow || 168)} per R507.4`] },
     { x: X(bx + f0.dia / 2 - 1), y: Y(-f0.depth + f0.thick / 2), lines: [`${f0.dia}" × ${f0.thick}" FOOTING`, '10" pier tube, standoff base'] }];
   if (d.guardReq) cs.push({ x: X(d.D - 1.7), y: Y(top + 35), lines: ['36" GUARD', '4×4 posts ≤ 6\' o.c., 2×2 @ 5⅜"'] });
-  LEGS = [];
+  setLegs([]);
   s += stackDown(cs, Math.max(X(d.D) + 130, 800), 110);
   { const fx = Math.min(...d.beams.map((b2) => b2.y)); const tl = textW(`${ftin(top)} TO GRADE`, 15) + 12 < top * k ? `${ftin(top)} TO GRADE` : ftin(top); s += X(fx) - X(0) > 70 ? dim(X(0), Y(0), X(0), Y(top), 30, tl) : dim(X(d.D), Y(0), X(d.D), Y(top), 60, tl); }
   if (d.guardReq) s += dim(X(d.D), Y(top), X(d.D), Y(top + 36), 60, textW('36" MIN', 13) + 10 < 36 * k ? '36" MIN' : '36"', { s: 13 });
   s += dim(X(bx), Y(0), X(bx), Y(-f0.depth), -70, `${f0.depth}"`, { force: true, s: 13 });
   { const ys = [d.attached ? 1.5 : 0, ...d.beams.map((b2) => b2.y), d.D].filter((q, i, a) => !i || q - a[i - 1] > 0.5); s += dimChain(ys.map((q) => X(q)), Y(top), -(d.guardReq ? 50 : 16) * k - 10, ys.slice(1).map((q, i) => (q - ys[i] > 36 && i < ys.length - 2 ? 'SPAN ' : '') + ftin(q - ys[i])), { s: 14 }); }
-  LEGS = null;
+  setLegs(null);
   if (d.attached) s += callout(X(0.75), Y(jTop - jd / 2), X(0) + 60, Y(top) - 34, ['LEDGER + FLASHING', `½" lags @ ${d.ledgerSpacing}" o.c.`], { bg: true, a: 'start' });
   return frame(d0, 'S3', d0.deep ? 'Section, deeper part' : 'Section', sc.label, s, meta);
 }
 
-function sheetMaterials(d, meta) {
+function sheetMaterials(d: Design, meta: Meta): string {
   let s = T(60, 70, 'MATERIALS & CUT LIST', { s: 24, w: 800 }) + T(60, 92, `${d.mats.length} line items. Sample prices; your yard's quote replaces them.`, { s: 14, f: '#555' });
   let y = 130;
   s += L(60, y + 8, 700, y + 8, { w: 1.6 }) + T(60, y, 'QTY', { s: 13, w: 700 }) + T(120, y, 'ITEM', { s: 13, w: 700 }) + T(700, y, 'EST.', { s: 13, w: 700, a: 'end' });
@@ -388,10 +271,10 @@ function sheetMaterials(d, meta) {
   }
   y += 34; s += L(60, y - 22, 700, y - 22, { w: 1.6 }) + T(60, y, 'ESTIMATED MATERIALS', { s: 15, w: 800 }) + T(700, y, `$${Math.round(d.total).toLocaleString()}`, { s: 18, w: 800, a: 'end' });
   let cy = 130;
-  const bar = (bins, title) => {
+  const bar = (bins: Bin[], title: string) => {
     let o = T(780, cy, title, { s: 15, w: 800 }); cy += 14;
     const scale = 470 / 240;
-    const groups = {};
+    const groups: Record<string, { b: Bin; n: number; labels: string[] }> = {};
     for (const b of bins) { const key = b.stock + '|' + b.cuts.map(c => Math.round(c.len)).join(','); (groups[key] ||= { b, n: 0, labels: [] }).n++; groups[key].labels.push(b.cuts.map(c => c.label).join(' ')); }
     for (const gk of Object.values(groups).slice(0, 7)) {
       const b = gk.b;
@@ -408,12 +291,12 @@ function sheetMaterials(d, meta) {
   s += bar(d.cut.beam, `BEAM PLIES: ${d.cut.beam.length} boards`);
   s += bar(d.cut.deck, `DECKING: ${d.cut.deck.length} boards, joints staggered on joists`);
   s += bar(d.cut.post, `POSTS: cut from ${d.cut.post.length} × 6×6`);
-  const waste = (bins) => { const st = bins.reduce((a, b) => a + b.stock, 0), u = bins.reduce((a, b) => a + b.cuts.reduce((x, c) => x + c.len, 0), 0); return 100 * (1 - u / st); };
+  const waste = (bins: Bin[]) => { const st = bins.reduce((a, b) => a + b.stock, 0), u = bins.reduce((a, b) => a + b.cuts.reduce((x, c) => x + c.len, 0), 0); return 100 * (1 - u / st); };
   s += T(780, cy + 6, `Cut-optimized: ${waste(d.cut.deck).toFixed(1)}% decking waste, ${waste(d.cut.joist).toFixed(1)}% framing waste.`, { s: 14, w: 700 });
   return frame(d, 'M1', 'Materials & cut list', null, s, meta);
 }
 
-function sheetCode(d, meta) {
+function sheetCode(d: Design, meta: Meta): string {
   let s = T(60, 70, 'CODE COMPLIANCE', { s: 24, w: 800 }) + T(60, 92, 'Every member checked against 2021 IRC Section R507 prescriptive tables.', { s: 14, f: '#555' });
   let y = 140;
   const xs = [60, 190, 640, 920, 1180];
@@ -441,21 +324,12 @@ function sheetCode(d, meta) {
 }
 
 
-function scaleBar(x, y, k) {
-  let o = ''; const ft = [20, 10, 5, 2, 1].find((f) => 4 * f * 12 * k <= 220) || 1;
-  for (let i = 0; i < 4; i++) o += R(x + i * ft * 12 * k, y, ft * 12 * k, 8, { f: i % 2 ? '#fff' : '#111', w: 1 });
-  o += T(x, y + 26, '0', { s: 12 }) + T(x + 2 * ft * 12 * k, y + 26, `${2 * ft}'`, { s: 12, a: 'middle' }) + T(x + 4 * ft * 12 * k, y + 26, `${4 * ft}'`, { s: 12, a: 'middle' });
-  return o;
-}
-function north(x, y) {
-  return `<circle cx="${x}" cy="${y}" r="26" fill="none" stroke="#111" stroke-width="1.6"/><path d="M${x} ${y - 22} L${x + 10} ${y + 12} L${x} ${y + 4} L${x - 10} ${y + 12} Z" fill="#111"/>` + T(x, y - 32, 'N', { s: 16, w: 800, a: 'middle' });
-}
-function sheetSite(d, meta) {
-  const LT = d.inp.lot || {};
+function sheetSite(d: Design, meta: Meta): string {
+  const LT: Lot = d.inp.lot || {};
   const lw = (LT.lotW || 60) * 12, ld = (LT.lotD || 120) * 12, hw = (LT.houseW || 40) * 12, hd = (LT.houseD || 36) * 12, hl = (LT.houseL || 10) * 12, hf = (LT.front || 25) * 12, dx = (LT.deckX ?? 12) * 12;
   const sc = pickScale(lw + 200, ld + 160, 1000, 860, SITE_SCALES); const k = sc.k;
   const ox = 140 + (1000 - lw * k) / 2, oy = 120;
-  const X = (x) => ox + x * k, Y = (y) => oy + (ld - y) * k;
+  const X = (x: number) => ox + x * k, Y = (y: number) => oy + (ld - y) * k;
   let s = T(60, 70, 'SITE PLAN', { s: 24, w: 800 }) + T(60, 92, `Scale ${sc.label}`, { s: 14, f: '#555' });
   s += `<rect x="${X(0)}" y="${Y(ld)}" width="${lw * k}" height="${ld * k}" fill="none" stroke="#111" stroke-width="2" stroke-dasharray="22 6 4 6"/>`;
   s += T(X(lw / 2), Y(0) + 40, (LT.street || 'STREET NAME').toUpperCase(), { a: 'middle', s: 16, w: 800 }) + L(X(0) - 30, Y(0) + 14, X(lw) + 30, Y(0) + 14, { w: 1 });
@@ -466,7 +340,7 @@ function sheetSite(d, meta) {
   { const zs = zonesOf(d), zb = zs.reduce((a, z) => z.W > a.W ? z : a); if (textW('NEW DECK', 13) + 6 < zb.W * k && zb.D * k > 22) s += T(X(dx0 + zb.ox + zb.W / 2), Y(dy0 + zb.D / 2) + 5, 'NEW DECK', { a: 'middle', s: 13, w: 800, f: '#fff' }); else s += TW(X(dx0) - 8, Y(dy1) - 6, 'NEW DECK', { a: 'end', s: 13, w: 800, f: '#e4002b' }); }
   let rearEdge = dy1;
   if (d.stairs && d.stairs.side === 'front') { rearEdge = dy1 + d.stairs.totalRun; s += R(X(dx0 + d.stairs.x0), Y(rearEdge), d.stairs.width * k, d.stairs.totalRun * k, { f: '#fff', w: 1.4 }); }
-  const sideDim = (x1, x2, y, t) => Math.abs(x2 - x1) > textW(t, 14) + 14 ? dim(x1, y, x2, y, 0, t, { force: true, s: 14 }) : dim(x1, y, x2, y, 0, '', { force: true, s: 14 }) + (t.startsWith('-') ? TW(Math.max(x1, x2) + 8, y + 5, t, { a: 'start', s: 14, f: '#e4002b' }) : TW((x1 + x2) / 2, y - 9, t, { a: 'middle', s: 14 }));
+  const sideDim = (x1: number, x2: number, y: number, t: string) => Math.abs(x2 - x1) > textW(t, 14) + 14 ? dim(x1, y, x2, y, 0, t, { force: true, s: 14 }) : dim(x1, y, x2, y, 0, '', { force: true, s: 14 }) + (t.startsWith('-') ? TW(Math.max(x1, x2) + 8, y + 5, t, { a: 'start', s: 14, f: '#e4002b' }) : TW((x1 + x2) / 2, y - 9, t, { a: 'middle', s: 14 }));
   const sst = d.stairs && d.stairs.side !== 'front' ? d.stairs : null;
   if (sst) s += R(sst.side === 'left' ? X(dx0 - sst.totalRun) : X(dx0 + d.W), Y(dy0 + sst.x0 + sst.width), sst.totalRun * k, sst.width * k, { f: '#fff', w: 1.4 });
   const yMid = Math.min(...zonesOf(d).map((z) => z.D)) / 2, yL = sst && sst.side === 'left' ? sst.x0 + sst.width / 2 : yMid, yR = sst && sst.side === 'right' ? sst.x0 + sst.width / 2 : yMid;
@@ -480,7 +354,7 @@ function sheetSite(d, meta) {
   s += dim(X(lw), Y(0), X(lw), Y(ld), 40, `LOT ${ftin(ld)}`, { s: 14 });
   s += north(1290, 150) + scaleBar(1110, 230, k);
   const rr = (LT.rearReq || 0) * 12, sr = (LT.sideReq || 0) * 12;
-  const rows = [['Rear lot line', rr, rear], ['Left side', sr, left], ['Right side', sr, right]];
+  const rows: [string, number, number][] = [['Rear lot line', rr, rear], ['Left side', sr, left], ['Right side', sr, right]];
   let ty = 300; s += T(1100, ty, 'SETBACKS', { s: 15, w: 800 }) + L(1100, ty + 8, 1350, ty + 8, { w: 1.4 });
   s += T(1100, ty + 30, 'Line', { s: 12, w: 700 }) + T(1230, ty + 30, 'Req.', { s: 12, w: 700 }) + T(1290, ty + 30, 'Prov.', { s: 12, w: 700 });
   rows.forEach(([n, rq, pv], i) => { const yy = ty + 56 + i * 24; s += T(1100, yy, n, { s: 13 }) + T(1230, yy, rq ? ftin(rq) : 'verify', { s: 13 }) + T(1290, yy, ftin(pv), { s: 13, w: 700, f: (rq && pv < rq) || pv < 0 ? '#e4002b' : '#111' }); });
@@ -489,16 +363,16 @@ function sheetSite(d, meta) {
   s += T(60, 1032, `${d.zones && d.zones.length > 1 ? `L-shaped deck, ${ftin(d.W)} wide, up to ${ftin(d.D)} deep` : `Deck ${ftin(d.W)} × ${ftin(d.D)}`} at rear of house, ${ftin(dx)} from house corner. No part of the deck crosses an easement.`, { s: 14 });
   return frame(d, 'A0', 'Site plan', sc.label, s, meta);
 }
-function sheetElev(d, meta) {
+function sheetElev(d: Design, meta: Meta): string {
   const jd = DEPTH[d.joist.size], bd = DEPTH[d.beam.size];
   const gH = d.guardReq ? 38 : 0, hh = d.H + 110;
   const st = d.stairs;
   const sc = pickScale(Math.max(d.W + (st && st.side !== 'front' ? st.totalRun : 0), d.D + (st && st.side === 'front' ? st.totalRun : 0)) + 120, hh, 1200, 360);
   const k = sc.k;
   let s = T(60, 70, 'ELEVATIONS', { s: 24, w: 800 }) + T(60, 92, `Scale ${sc.label}`, { s: 14, f: '#555' });
-  const draw = (oy, title, len, side) => {
+  const draw = (oy: number, title: string, len: number, side: boolean) => {
     const gy = oy + hh * k, ox = 140 + (st && st.side === 'left' && !side ? st.totalRun * k : 0);
-    const X = (x) => ox + x * k, Y = (z) => gy - z * k;
+    const X = (x: number) => ox + x * k, Y = (z: number) => gy - z * k;
     let o = T(60, oy - 6, title, { s: 16, w: 800 });
     o += L(60, gy, 1360, gy, { w: 2 }); for (let x = 60; x < 1360; x += 18) o += L(x, gy, x - 10, gy + 10, { w: 0.5 });
     if (!side) { const ext = Math.min(60, (ox - 60) / k), extR = Math.min(60, (1360 - X(len)) / k); o += R(X(-ext), Y(hh), (len + ext + extR) * k, hh * k, { f: '#f6f6f6', w: 1 }); o += R(X(len / 2 - 36), Y(d.H + 82), 72 * k, 82 * k, { f: '#fff' }) + T(X(len / 2), Y(d.H + 90), 'EXIST. DOOR', { a: 'middle', s: 12 }); }
@@ -508,7 +382,7 @@ function sheetElev(d, meta) {
     const dz = d.deep || d, postsX = side ? dz.beams.map((b) => b.y) : zonesOf(d).flatMap((z) => z.posts.filter((p) => p.y === z.beams[z.beams.length - 1].y).map((p) => p.x + z.ox));
     if (!side) o += R(X(0), Y(bb + bd), len * k, bd * k, { f: '#c9a978' });
     else for (const b of dz.beams) o += R(X(b.y - b.spec.plies * 0.75), Y(tj - (b.spec.flush ? 0 : jd)), b.spec.plies * 1.5 * k, DEPTH[b.spec.size] * k, { f: '#c9a978' });
-    for (const px of postsX) { const b = side ? dz.beams.find((q) => q.y === px) : fb, pb = tj - (b.spec.flush ? 0 : jd) - DEPTH[b.spec.size]; o += R(X(px - 2.75), Y(pb), 5.5 * k, pb * k, { f: '#ddd' }); }
+    for (const px of postsX) { const b = side ? dz.beams.find((q) => q.y === px)! : fb, pb = tj - (b.spec.flush ? 0 : jd) - DEPTH[b.spec.size]; o += R(X(px - 2.75), Y(pb), 5.5 * k, pb * k, { f: '#ddd' }); }
     if (d.guardReq) {
       o += R(X(0), Y(d.H + 37.5), len * k, 1.5 * k, { f: '#fff' }) + R(X(0), Y(d.H + 5.5), len * k, 3.5 * k, { f: '#fff', w: 0.8 });
       for (let x = 0; x <= len; x += 5.375) o += L(X(x), Y(d.H + 5.5), X(x), Y(d.H + 36), { w: 0.5 });
@@ -537,13 +411,10 @@ function sheetElev(d, meta) {
   s += draw(130 + hh * k + 120, 'SIDE ELEVATION', d.D, true);
   return frame(d, 'A2', 'Elevations', sc.label, s, meta);
 }
-function panel(x, y, w, h, n, title, body) {
-  return R(x, y, w, h, { w: 1 }) + `<circle cx="${x + 26}" cy="${y + h - 26}" r="16" fill="#111"/>` + T(x + 26, y + h - 20, String(n), { a: 'middle', s: 15, w: 800, f: '#fff' }) + T(x + 52, y + h - 20, title, { s: 15, w: 800 }) + body;
-}
-function sheetDetails(d, meta) {
+function sheetDetails(d: Design, meta: Meta): string {
   const jd = DEPTH[d.joist.size], bd = DEPTH[d.beam.size];
   const PW = 425, PH = 470, gx = 60, gy = 40;
-  const P = (i) => [gx + (i % 3) * (PW + 15), gy + Math.floor(i / 3) * (PH + 15)];
+  const P = (i: number): XY => [gx + (i % 3) * (PW + 15), gy + Math.floor(i / 3) * (PH + 15)];
   let s = '';
   const k = 5.2;
   { // 1 ledger
@@ -636,10 +507,10 @@ function sheetDetails(d, meta) {
   }
   return frame(d, 'D1', 'Details', 'NTS', s, meta);
 }
-function sheetSchedules(d, meta) {
+function sheetSchedules(d: Design, meta: Meta): string {
   let s = T(60, 70, 'SCHEDULES', { s: 24, w: 800 });
   let y = 120;
-  const table = (title, cols, xs, rows) => {
+  const table = (title: string, cols: string[], xs: number[], rows: (string | number)[][]) => {
     let o = T(60, y, title, { s: 16, w: 800 }); y += 30;
     cols.forEach((c, i) => { o += T(xs[i], y, c, { s: 12, w: 700 }); }); o += L(60, y + 8, 1340, y + 8, { w: 1.4 });
     rows.forEach((r) => { y += 26; r.forEach((v, i) => { o += T(xs[i], y, String(v), { s: 14, w: i ? 400 : 700 }); }); o += L(60, y + 9, 1340, y + 9, { w: 0.3, c: '#999' }); });
@@ -665,9 +536,7 @@ function sheetSchedules(d, meta) {
   return frame(d, 'D2', 'Schedules', null, s, meta);
 }
 
-function sheets(d, opts) {
-  const list = [['A0', sheetSite], ['A1', sheetPlan], ['A2', sheetElev], ['S1', sheetFraming], ['S2', sheetFoundation], ['S3', sheetSection], ['D1', sheetDetails], ['D2', sheetSchedules], ['M1', sheetMaterials], ['C1', sheetCode]];
+export function sheets(d: Design, opts: SheetOpts): { id: string; svg: string }[] {
+  const list: [string, (d: Design, meta: Meta) => string][] = [['A0', sheetSite], ['A1', sheetPlan], ['A2', sheetElev], ['S1', sheetFraming], ['S2', sheetFoundation], ['S3', sheetSection], ['D1', sheetDetails], ['D2', sheetSchedules], ['M1', sheetMaterials], ['C1', sheetCode]];
   return list.map(([id, fn], i) => ({ id, svg: fn(d, { ...opts, idx: i + 1, total: list.length }) }));
 }
-root.Sheets = { sheets };
-})(typeof window !== 'undefined' ? window : globalThis);
