@@ -59,7 +59,7 @@ nav ul a:hover{color:var(--ink)}
 .tools header{text-align:center;max-width:34ch;margin:0 auto}
 h2{font-size:clamp(34px,5vw,52px);font-weight:600;letter-spacing:-.015em}
 .tools header p{color:var(--soft);margin:14px 0 0;font-size:clamp(18px,1.8vw,20px);line-height:1.5}
-.tools ul{list-style:none;padding:0;margin:clamp(32px,5vw,56px) 0 0;border-bottom:1px solid var(--rule)}
+.tools ul{list-style:none;padding:0;margin:clamp(32px,5vw,56px) 0 0}
 .tools li{display:grid;grid-template-columns:84px minmax(0,1fr) minmax(0,15em);gap:6px 28px;align-items:center;padding:22px 0;border-top:1px solid var(--rule)}
 .mk{width:84px;height:92px;display:block}
 .tools h3{font-size:28px;font-weight:600;letter-spacing:-.01em}

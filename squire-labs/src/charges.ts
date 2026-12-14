@@ -24,8 +24,7 @@ export const charges: Record<Icon, string> = {
     solid("M16 22L32 14L48 22V40L32 49L16 40Z") +
     line("M16 22L32 30L48 22M32 30V49", 1.2) +
     shade("M32 30L48 22V40L32 49Z") +
-    solid("M23 18.5L39 26.5L39 31L23 23Z", 1) +
-    line("M20 37q3.5-6 9-3.5M29 33.5l-.5 3.2M29 33.5l-3.2-.2", 1.1),
+    solid("M23 18.5L39 26.5L39 31L23 23Z", 1),
   letter:
     solid("M12 19H52V45H12Z") +
     shade("M52 19L37 32L52 45Z") +
