@@ -1,7 +1,22 @@
-const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const okColor = (c, d) => /^#[0-9a-f]{6}$/i.test(c || '') ? c : d;
+const ENT: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+const esc = (s: unknown): string => String(s ?? '').replace(/[&<>"']/g, (c) => ENT[c] ?? c);
+const okColor = (c: string | undefined, d: string): string => c && /^#[0-9a-f]{6}$/i.test(c) ? c : d;
 
-export function siteCss(brand) {
+export interface Brand { name: string; color?: string; ink?: string }
+export interface Site {
+  title?: string; productUrl?: string; footer?: string;
+  brand: Brand;
+  hero: { headline: string; sub: string; cta: string; note?: string };
+  how: { title: string; steps: { title: string; text: string }[] };
+  proof: { title: string; points: string[] };
+  pricing?: { price: string; unit: string; includes: string[] };
+  faq: { q: string; a: string }[];
+  close: { headline: string };
+}
+type DeepPartial<T> = { [K in keyof T]?: T[K] extends object ? DeepPartial<T[K]> : T[K] };
+export interface SiteOpts { img?: string; imgSquare?: string; cta?: string; head?: string }
+
+export function siteCss(brand: Partial<Brand>): string {
   const c = okColor(brand.color, '#1d4ed8'), ink = okColor(brand.ink, '#0f172a');
   return `.lk{--c:${c};--ink:${ink};--mut:#5b6473;--ln:#e3e6ea;font:16px/1.55 Inter,system-ui,sans-serif;color:var(--ink);background:#fff}
 .lk *{box-sizing:border-box;min-width:0}.lk h1,.lk h2,.lk h3{line-height:1.08;margin:0;font-weight:800;letter-spacing:-.015em}
@@ -27,9 +42,9 @@ export function siteCss(brand) {
 @media(min-width:820px){.lk .hero{grid-template-columns:1fr 1.1fr;align-items:center;padding-top:56px;padding-bottom:56px}.lk .steps{grid-template-columns:repeat(3,1fr)}}`;
 }
 
-export function siteBody(s, { img = '', imgSquare = '', cta = 'start' } = {}) {
-  const b = s.brand || {};
-  const btn = (t) => `<a class="cta" href="${esc(s.productUrl || '#')}" data-rw="${cta}">${esc(t)}</a>`;
+export function siteBody(s: Site, { img = '', imgSquare = '', cta = 'start' }: SiteOpts = {}): string {
+  const b: Partial<Brand> = s.brand || {};
+  const btn = (t: string) => `<a class="cta" href="${esc(s.productUrl || '#')}" data-rw="${cta}">${esc(t)}</a>`;
   return `<div class="lk"><nav><b>${esc(b.name)}</b>${btn(s.hero.cta)}</nav>
 <div class="w hero"><div><h1>${esc(s.hero.headline)}</h1><p>${esc(s.hero.sub)}</p>${btn(s.hero.cta)}${s.hero.note ? `<p class="small">${esc(s.hero.note)}</p>` : ''}</div>${img ? `<picture>${imgSquare ? `<source media="(max-width:600px)" srcset="${esc(imgSquare)}">` : ''}<img src="${esc(img)}" alt="${esc(b.name)} at work"></picture>` : ''}</div>
 <section><div class="w"><h2>${esc(s.how.title)}</h2><div class="steps">${s.how.steps.map((x) => `<div><b>${esc(x.title)}</b><p>${esc(x.text)}</p></div>`).join('')}</div></div></section>
@@ -40,15 +55,16 @@ ${s.pricing ? `<section><div class="w"><h2>Price</h2><div class="price"><div cla
 <footer class="w">${esc(s.footer || '')}</footer></div>`;
 }
 
-export function sitePage(s, opts = {}) {
+export function sitePage(s: Site, opts: SiteOpts = {}): string {
   return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(s.title || s.brand.name)}</title><meta name="description" content="${esc(s.hero.sub)}"><style>body{margin:0}${siteCss(s.brand)}</style>${opts.head || ''}</head><body>${siteBody(s, opts)}</body></html>`;
 }
 
-export function validLaunch(x) {
-  const errs = [];
-  const str = (v, n) => typeof v === 'string' && v.trim() && v.length <= n;
+export function validLaunch(x: unknown): string[] {
+  const errs: string[] = [];
+  const str = (v: unknown, n: number) => typeof v === 'string' && v.trim() && v.length <= n;
   if (!x || typeof x !== 'object') return ['not an object'];
-  const s = x.site || {};
+  const l = x as { site?: DeepPartial<Site>; ads?: unknown };
+  const s: DeepPartial<Site> = l.site || {};
   if (!str(s.brand?.name, 40)) errs.push('site.brand.name');
   if (!str(s.hero?.headline, 90)) errs.push('site.hero.headline');
   if (!str(s.hero?.sub, 240)) errs.push('site.hero.sub');
@@ -57,9 +73,9 @@ export function validLaunch(x) {
   if (!Array.isArray(s.proof?.points) || s.proof.points.length < 3) errs.push('site.proof.points');
   if (!Array.isArray(s.faq) || s.faq.length < 3) errs.push('site.faq');
   if (!str(s.close?.headline, 80)) errs.push('site.close.headline');
-  if (!Array.isArray(x.ads) || x.ads.length !== 3) errs.push('ads (3)');
-  else x.ads.forEach((a, i) => {
-    if (!/^[a-z0-9-]{3,30}$/.test(a.id || '')) errs.push(`ads[${i}].id`);
+  if (!Array.isArray(l.ads) || l.ads.length !== 3) errs.push('ads (3)');
+  else (l.ads as Record<string, unknown>[]).forEach((a, i) => {
+    if (!/^[a-z0-9-]{3,30}$/.test(String(a.id || ''))) errs.push(`ads[${i}].id`);
     if (!str(a.primary, 400)) errs.push(`ads[${i}].primary`);
     if (!str(a.headline, 45)) errs.push(`ads[${i}].headline`);
   });

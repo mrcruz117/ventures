@@ -4,7 +4,7 @@ Read this before you change anything in the repo.
 
 ## Languages
 - **TypeScript, strict, everywhere.** No `.js` or `.mjs` source where TypeScript works. That covers product code, tests, build and tooling scripts. Use real types: no `any`, and keep `as` casts to data boundaries (parsed JSON, DOM lookups). `npm run typecheck` must pass.
-- **Go for backend services** (servers, workers, anything long-running), and for independent check programs such as `loadsheet/oracle/`.
+- **Go for backend services** (servers, workers, anything long-running), and for independent check programs such as `loadsheet/oracle/`. Scout's collector is still a small TypeScript server for the demo; it moves to Go when Scout goes to real deployment.
 - **Python only where a library has no good Go or TypeScript equivalent.** Today that means the narrated-video TTS scripts (kokoro-onnx).
 - Node 22 runs `.ts` directly (type stripping). Write erasable syntax only: no `enum` and no `namespace`. Import local files with their `.ts` extension.
 

@@ -2,6 +2,7 @@ export interface SaveResult { status?: string }
 export interface Downloads { save(file: { filename: string; data: Blob | ArrayBuffer }): Promise<SaveResult | undefined> }
 export interface SampleLimits { images?: { maxCount: number } }
 export interface Sample {
+  (prompt: string, opts: { modelTier?: string }): Promise<{ text: string }>;
   limits(): Promise<SampleLimits>;
   json(prompt: string, opts: { images?: Blob[]; modelTier?: string }): Promise<unknown>;
 }

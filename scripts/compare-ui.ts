@@ -1,6 +1,6 @@
 // Drives an old and a new build of the same page with identical random taps and reports the
 // first point where the visible page differs. Used to prove a refactor changed nothing.
-// Usage: node scripts/compare-ui.ts <old index.html> <new index.html> [--steps N] [--runs N] [--seed N]
+// Usage: node scripts/compare-ui.ts <old index.html> <new index.html> [--steps N] [--runs N] [--seed N] [--wait ms]
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright';
@@ -8,11 +8,11 @@ import type { Page } from 'playwright';
 
 const args = process.argv.slice(2);
 const [oldPath, newPath] = args;
-if (!oldPath || !newPath) { console.error('usage: compare-ui <old> <new> [--steps N] [--runs N] [--seed N]'); process.exit(2); }
+if (!oldPath || !newPath) { console.error('usage: compare-ui <old> <new> [--steps N] [--runs N] [--seed N] [--wait ms]'); process.exit(2); }
 const opt = (k: string, d: number): number => { const i = args.indexOf(k); return i >= 0 ? Number(args[i + 1]) : d; };
-const STEPS = opt('--steps', 40), RUNS = opt('--runs', 20), SEED = opt('--seed', 1);
+const STEPS = opt('--steps', 40), RUNS = opt('--runs', 20), SEED = opt('--seed', 1), WAIT = opt('--wait', 250);
 
-const url = (p: string): string => pathToFileURL(path.resolve(p)).href;
+const url = (p: string): string => /^https?:/.test(p) ? p : pathToFileURL(path.resolve(p)).href;
 
 async function open(p: string): Promise<{ page: Page; errors: string[] }> {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
@@ -52,7 +52,7 @@ async function act(page: Page, n: number, choice: number, text: string): Promise
   else if (tag.startsWith('textarea')) await el.fill(text).catch(() => {});
   else if (tag.startsWith('select')) await el.evaluate((e, c) => { const s = e as HTMLSelectElement; if (s.options.length) { s.selectedIndex = c % s.options.length; s.dispatchEvent(new Event('change', { bubbles: true })); } }, choice).catch(() => {});
   else await el.click({ timeout: 1000 }).catch(() => {});
-  await page.waitForTimeout(250);
+  await page.waitForTimeout(WAIT);
 }
 
 const browser = await chromium.launch();
