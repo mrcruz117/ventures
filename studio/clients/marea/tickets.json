@@ -1,0 +1,449 @@
+[
+  {
+    "id": "T1",
+    "epic": "Catering & events",
+    "title": "Event record and status pipeline",
+    "why": "One place for every catering job instead of a Sheet, DMs and a phone.",
+    "acceptance": [
+      "Given a new inquiry from Instagram, the website form or phone, when Yami saves it, then it appears as an Event in status Inquiry with its source recorded.",
+      "Given an event, when its status changes, then only these moves are allowed: Inquiry → Quoted → Deposit paid → Confirmed → Headcount locked → Executed → Invoiced → Paid, plus Lost and Cancelled.",
+      "Given a status change, when it is saved, then who changed it and when is recorded on the event."
+    ],
+    "rules": [
+      "R1",
+      "R3"
+    ],
+    "size": "M"
+  },
+  {
+    "id": "T2",
+    "epic": "Catering & events",
+    "title": "Quote builder with packages, service charge and tax",
+    "why": "Quotes take 20 minutes by calculator today and are retyped into Word.",
+    "acceptance": [
+      "Given 60 guests on Signature for a private event, when Yami builds the quote, then it shows subtotal $3,120.00, service charge $624.00, tax $262.08, total $4,006.08 and deposit $2,003.04 (R5, R8, R9, R10, R2).",
+      "Given a drop-off order, when the quote is built, then no service charge is added (R8).",
+      "Given a drop-off order under $1,500 before tax, when Yami tries to send it, then the system blocks it and suggests restaurant pickup trays (R7).",
+      "Given add-ons, when they are added, then the ceviche station is $12 per head and the whole lechón $650 flat (R6)."
+    ],
+    "rules": [
+      "R2",
+      "R5",
+      "R6",
+      "R7",
+      "R8",
+      "R9",
+      "R10"
+    ],
+    "size": "L"
+  },
+  {
+    "id": "T3",
+    "epic": "Catering & events",
+    "title": "Deposit gate for confirmation",
+    "why": "Handshake confirmations caused the July double booking.",
+    "acceptance": [
+      "Given a quoted event with no deposit recorded, when anyone tries to confirm it, then confirmation is refused, for regulars too (R1).",
+      "Given a deposit of at least 50% of the quote total, when it is recorded, then the event can move to Confirmed (R2)."
+    ],
+    "rules": [
+      "R1",
+      "R2"
+    ],
+    "size": "S"
+  },
+  {
+    "id": "T4",
+    "epic": "Catering & events",
+    "title": "Space booking and double-booking check",
+    "why": "Two private events landed on the Gables patio on July 18.",
+    "acceptance": [
+      "Given the Gables patio is held by an event on a date and slot, when another event is booked into the same space and slot, then it is blocked and the conflicting event is shown (R17).",
+      "Given an event of 130 guests, when the Gables patio is chosen, then it is refused because the patio holds 120 (R18).",
+      "Given an off-site event, when it is saved, then no space capacity check is applied (R18)."
+    ],
+    "rules": [
+      "R17",
+      "R18"
+    ],
+    "size": "M"
+  },
+  {
+    "id": "T5",
+    "epic": "Catering & events",
+    "title": "Approval for events over 80 guests",
+    "why": "Big events take over the whole kitchen.",
+    "acceptance": [
+      "Given a Gables quote over 80 guests, when Yami tries to confirm it, then it waits for Andrés's approval (R15).",
+      "Given a Little Havana or LH off-site quote over 80 guests, when Yami tries to confirm it, then it waits for Elena's approval (R15).",
+      "Given an approved event of 75 that grows to 85, when the headcount is saved, then the approval is cleared and requested again (R16)."
+    ],
+    "rules": [
+      "R15",
+      "R16"
+    ],
+    "size": "M"
+  },
+  {
+    "id": "T6",
+    "epic": "Catering & events",
+    "title": "Headcount lock at 7 days",
+    "why": "Final numbers drift after the kitchen has ordered.",
+    "acceptance": [
+      "Given an event 7 days out, when the day starts, then the headcount locks and Yami is told if no final count was entered (R11).",
+      "Given a locked headcount, when Yami lowers it, then the change is refused (R12).",
+      "Given a locked headcount, when Yami raises it, then it needs Tomás's OK, and the invoice uses the higher number (R12)."
+    ],
+    "rules": [
+      "R11",
+      "R12"
+    ],
+    "size": "S"
+  },
+  {
+    "id": "T7",
+    "epic": "Catering & events",
+    "title": "Cancellations and deposit refunds",
+    "why": "Cancellation terms are applied by memory today.",
+    "acceptance": [
+      "Given a confirmed event cancelled 10 days before, when it is cancelled, then the deposit is marked forfeited (R13).",
+      "Given a confirmed event cancelled 20 days before, when it is cancelled, then a full deposit refund is recorded as owed (R14).",
+      "Given an event cancelled exactly 14 days before, when it is cancelled, then the deposit is refunded in full (R14)."
+    ],
+    "rules": [
+      "R13",
+      "R14"
+    ],
+    "size": "S"
+  },
+  {
+    "id": "T8",
+    "epic": "Catering & events",
+    "title": "Quote expiry and follow-up reminders",
+    "why": "Half the quotes go cold with no follow-up.",
+    "acceptance": [
+      "Given a quote sent 7 days ago with no deposit, when the day starts, then Yami gets a reminder to follow up (R4).",
+      "Given a quote sent more than 10 days ago with no deposit, when the day starts, then the event moves to Lost and the quote is marked expired (R3)."
+    ],
+    "rules": [
+      "R3",
+      "R4"
+    ],
+    "size": "S"
+  },
+  {
+    "id": "T9",
+    "epic": "Catering & events",
+    "title": "Allergies and kitchen acknowledgement",
+    "why": "A shellfish allergy in an email never reached the kitchen.",
+    "acceptance": [
+      "Given an event with the allergy field empty, when Yami confirms it, then she must enter the allergies or tick 'none' (R19).",
+      "Given an event whose current BEO version is not signed, when anyone marks it executed, then it is refused (R20).",
+      "Given a signed BEO, when the allergies change, then a new version is made and the signature is cleared until Tomás or that location's sous signs again (R21)."
+    ],
+    "rules": [
+      "R19",
+      "R20",
+      "R21"
+    ],
+    "size": "M"
+  },
+  {
+    "id": "T10",
+    "epic": "Menu costing",
+    "title": "Dishes and recipe costs per location",
+    "why": "Costing lives in a 2022 Excel.",
+    "acceptance": [
+      "Given a dish, when Tomás enters its recipe cost and menu price for each location, then food cost % is shown per location.",
+      "Given a recipe cost last updated more than 12 months ago, when the dish is shown, then it is marked stale (R24)."
+    ],
+    "rules": [
+      "R24"
+    ],
+    "size": "M"
+  },
+  {
+    "id": "T11",
+    "epic": "Menu costing",
+    "title": "Food cost targets and flags",
+    "why": "Ceviche mixto and lomo saltado look like 29% but are really 39% and 35.5%.",
+    "acceptance": [
+      "Given ceviche mixto at $24 with recipe cost $9.40, when the cost is saved, then food cost shows 39.2% and the dish is flagged (R23).",
+      "Given a dish at 31%, when it is shown, then it is above the 30% target but not flagged (R22, R23).",
+      "Given a dish newly crosses 32%, when the cost is saved, then Elena is notified (R23)."
+    ],
+    "rules": [
+      "R22",
+      "R23"
+    ],
+    "size": "S"
+  },
+  {
+    "id": "T12",
+    "epic": "Menu costing",
+    "title": "Event cost and margin",
+    "why": "Elena doesn't know if catering margin is 25% or 10%.",
+    "acceptance": [
+      "Given an event with menu items and a headcount, when costs are calculated, then each item uses 70% of the plated recipe cost per guest (R25).",
+      "Given an executed event, when Elena opens it, then she sees revenue, food cost and margin %; Yami never sees cost or margin (R33)."
+    ],
+    "rules": [
+      "R25",
+      "R33"
+    ],
+    "size": "M"
+  },
+  {
+    "id": "T13",
+    "epic": "Purchasing & inventory",
+    "title": "Vendors with order days and minimums",
+    "why": "Ordering terms live in Tomás's phone.",
+    "acceptance": [
+      "Given a vendor, when it is saved, then it has order days, delivery days, a minimum order and how to order.",
+      "Given Bahía Seafood Co. (Mon/Thu, $250 minimum), when an order for it is drafted on a Tuesday, then the system warns that the next order day is Thursday (R28)."
+    ],
+    "rules": [
+      "R28"
+    ],
+    "size": "S"
+  },
+  {
+    "id": "T14",
+    "epic": "Purchasing & inventory",
+    "title": "Sunday count on a phone",
+    "why": "Counts are on paper and retyped, or never typed.",
+    "acceptance": [
+      "Given it is Sunday night, when the sous at Little Havana opens the count, then only Little Havana's items show, in shelf order, with units (R26).",
+      "Given a count is submitted, when it is saved, then on hand is updated for that location only and the count date is stamped (R26)."
+    ],
+    "rules": [
+      "R26"
+    ],
+    "size": "M"
+  },
+  {
+    "id": "T15",
+    "epic": "Purchasing & inventory",
+    "title": "Suggested order by vendor",
+    "why": "Ordering is par minus on hand in Tomás's head.",
+    "acceptance": [
+      "Given ají amarillo paste par 12 and on hand 5 at Gables, when the suggested order is built, then it suggests 7 (R27).",
+      "Given on hand above par, when the suggested order is built, then it suggests 0, not a negative (R27).",
+      "Given a vendor's suggested total under its minimum, when Tomás reviews it, then the shortfall is shown (R28)."
+    ],
+    "rules": [
+      "R27",
+      "R28"
+    ],
+    "size": "M"
+  },
+  {
+    "id": "T16",
+    "epic": "Purchasing & inventory",
+    "title": "Transfers between locations",
+    "why": "Friday tubs driven across town make Sunday counts wrong.",
+    "acceptance": [
+      "Given 2 tubs of ají amarillo moved from Gables to Little Havana, when a transfer is logged, then Gables on hand drops by 2 and Little Havana's rises by 2, with who and when (R29).",
+      "Given a logged transfer, when Tomás opens the transfer log, then he sees it without anyone approving it (R29)."
+    ],
+    "rules": [
+      "R29"
+    ],
+    "size": "S"
+  },
+  {
+    "id": "T17",
+    "epic": "People & access",
+    "title": "Roles and permissions",
+    "why": "Each person should see only what their job needs.",
+    "acceptance": [
+      "Given Yami is logged in, when she opens an event, then she sees prices and totals but no food cost or margin (R33).",
+      "Given Tomás is logged in, when he opens the catering list, then client revenue and invoices are hidden (R32).",
+      "Given Elena is logged in, when she opens anything, then she sees all of it at both locations (R30)."
+    ],
+    "rules": [
+      "R30",
+      "R32",
+      "R33"
+    ],
+    "size": "M"
+  },
+  {
+    "id": "T18",
+    "epic": "People & access",
+    "title": "Location scoping",
+    "why": "The GM and line staff should only see their own location.",
+    "acceptance": [
+      "Given Andrés is logged in, when he opens events or costs, then he sees Coral Gables only, including clients and revenue (R31).",
+      "Given a Little Havana line cook, when they log in, then they see only Little Havana prep sheets and BEOs (R34)."
+    ],
+    "rules": [
+      "R31",
+      "R34"
+    ],
+    "size": "S"
+  },
+  {
+    "id": "T19",
+    "epic": "Documents",
+    "title": "Catering proposal PDF",
+    "why": "Proposals are retyped into Word.",
+    "acceptance": [
+      "Given a quoted event, when Yami clicks Send, then a PDF shows package, add-ons, service charge (private only), 7% tax, total, 50% deposit and expiry date 10 days out (R2, R3, R8, R9).",
+      "Given the proposal terms, when it is generated, then it states the 7-day headcount lock and the 14-day cancellation terms (R11, R13, R14)."
+    ],
+    "rules": [
+      "R2",
+      "R3",
+      "R8",
+      "R9",
+      "R11",
+      "R13",
+      "R14"
+    ],
+    "size": "M"
+  },
+  {
+    "id": "T20",
+    "epic": "Documents",
+    "title": "Versioned BEO",
+    "why": "BEO quantities go stale after headcount changes.",
+    "acceptance": [
+      "Given a confirmed event, when the BEO is generated, then it shows version, space, headcount, catering quantities and allergies at the top in red, or 'none' (R19, R25).",
+      "Given the headcount or menu changes, when it is saved, then BEO version +1 is generated and the kitchen sees the new version (R21).",
+      "Given the BEO, when the chef or sous signs it, then the signer and time are printed on it (R20)."
+    ],
+    "rules": [
+      "R19",
+      "R20",
+      "R21",
+      "R25"
+    ],
+    "size": "M"
+  },
+  {
+    "id": "T21",
+    "epic": "Documents",
+    "title": "Invoice",
+    "why": "Invoices are built by hand after the event.",
+    "acceptance": [
+      "Given an executed event, when Yami invoices it, then the invoice uses the locked headcount or higher, subtracts the deposit and shows the balance (R12).",
+      "Given a drop-off event, when it is invoiced, then there is no service charge line (R8)."
+    ],
+    "rules": [
+      "R8",
+      "R12"
+    ],
+    "size": "S"
+  },
+  {
+    "id": "T22",
+    "epic": "Documents",
+    "title": "Prep sheets",
+    "why": "Line staff need a clean list of what to prep.",
+    "acceptance": [
+      "Given events and the daily menu at a location, when the prep sheet is generated, then it lists items and quantities by event, with allergy flags (R19).",
+      "Given a line cook, when they open prep sheets, then they see only their location, with no prices or costs (R34)."
+    ],
+    "rules": [
+      "R19",
+      "R34"
+    ],
+    "size": "S"
+  },
+  {
+    "id": "T23",
+    "epic": "Dashboards",
+    "title": "Owner Monday dashboard",
+    "why": "Elena wants one screen on Monday morning.",
+    "acceptance": [
+      "Given open events, when Elena opens the dashboard, then she sees the pipeline in $ by status, events in the next 14 days and deposits outstanding (R2).",
+      "Given executed events, when she opens margin, then she sees margin per event and the average for the last 90 days (R25)."
+    ],
+    "rules": [
+      "R2",
+      "R25"
+    ],
+    "size": "M"
+  },
+  {
+    "id": "T24",
+    "epic": "Dashboards",
+    "title": "Food cost by dish",
+    "why": "Underwater dishes stay hidden in an old Excel.",
+    "acceptance": [
+      "Given all dishes, when the food cost view opens, then dishes are sorted by food cost %, over 32% in red, stale costs marked (R23, R24).",
+      "Given Yami is logged in, when she tries to open this view, then access is denied (R33)."
+    ],
+    "rules": [
+      "R23",
+      "R24",
+      "R33"
+    ],
+    "size": "S"
+  },
+  {
+    "id": "T25",
+    "epic": "Dashboards",
+    "title": "Items below par",
+    "why": "Tomás wants to see shortages before the Monday order.",
+    "acceptance": [
+      "Given the latest count, when the below-par view opens, then items with on hand below par are listed per location with the shortfall (R27).",
+      "Given Andrés is logged in, when he opens it, then he sees Coral Gables only (R31)."
+    ],
+    "rules": [
+      "R27",
+      "R31"
+    ],
+    "size": "S"
+  },
+  {
+    "id": "T26",
+    "epic": "Data import",
+    "title": "Import catering inquiries sheet",
+    "why": "Past and open events must come over clean.",
+    "acceptance": [
+      "Given the catering sheet, when it is imported, then mixed date formats are read, amounts like \"$1,800\", \"1800\" and \"~4000\" become numbers, and statuses like \"dep paid\", \"CONFIRMED\" and \"Canceled\" map to the pipeline (R1).",
+      "Given duplicate rows for the same client and date, when imported, then they are merged and listed for Yami to check.",
+      "Given two confirmed events on the same space and slot (e.g. July 18 Gables patio), when imported, then they are flagged as a conflict, not rejected (R17).",
+      "Given notes like \"allergy shellfish!!\", when imported, then they are copied into the event's allergy field for review (R19)."
+    ],
+    "rules": [
+      "R1",
+      "R17",
+      "R19"
+    ],
+    "size": "M"
+  },
+  {
+    "id": "T27",
+    "epic": "Data import",
+    "title": "Import menu costing",
+    "why": "The Excel is the only record of recipe costs.",
+    "acceptance": [
+      "Given the costing file, when it is imported, then each dish gets its price per location, recipe cost and last-updated date, and costs dated before Dec 2025 are marked stale (R24).",
+      "Given a dish with no recipe cost, when imported, then it is listed as missing cost and excluded from averages (R22)."
+    ],
+    "rules": [
+      "R22",
+      "R24"
+    ],
+    "size": "S"
+  },
+  {
+    "id": "T28",
+    "epic": "Data import",
+    "title": "Import vendors, items, pars and counts",
+    "why": "Vendors and pars must be in before the first Sunday count.",
+    "acceptance": [
+      "Given the vendors file, when imported, then order days and minimums are parsed (R28).",
+      "Given the count sheet with typos (\"Little Havanna\", \"lbs\" vs \"lb\"), when imported, then locations and units are normalised and items are matched across both locations (R26, R27)."
+    ],
+    "rules": [
+      "R26",
+      "R27",
+      "R28"
+    ],
+    "size": "S"
+  }
+]

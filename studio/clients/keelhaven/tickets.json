@@ -1,0 +1,332 @@
+[
+  {
+    "id": "T1",
+    "epic": "Work orders & estimates",
+    "title": "Customers, vessels and captains",
+    "why": "Every job hangs off a boat, and prices hang off its length.",
+    "acceptance": [
+      "Given a vessel, when it is saved, then it has name, make and model, LOA in feet, year, engine count and make, engine hours per engine, home marina and slip, owner and captain.",
+      "Given Second Wind (Hatteras 64, twin CAT C18), when it is opened, then it shows owner Peter Lindqvist, Capt. Rick Hale, Miami Beach Marina and its service plan.",
+      "Given an owner-operated boat like Mojito Hour, when it is saved without a captain, then the owner is the approver."
+    ],
+    "rules": [
+      "R4"
+    ],
+    "size": "M"
+  },
+  {
+    "id": "T2",
+    "epic": "Work orders & estimates",
+    "title": "Work order record and status pipeline",
+    "why": "One place for every job instead of a whiteboard, a Sheet and QuickBooks.",
+    "acceptance": [
+      "Given a work order, when its status changes, then only these moves are allowed: Estimate → Sent → Approved → Scheduled → In progress → Waiting on parts → Done → Invoiced → Paid → Released, plus Declined and Cancelled.",
+      "Given a work order with no approval and no plan pre-authorization, when anyone tries to move it to Scheduled, then it is refused (R4).",
+      "Given a status change, when it is saved, then who changed it and when is recorded."
+    ],
+    "rules": [
+      "R4"
+    ],
+    "size": "M"
+  },
+  {
+    "id": "T3",
+    "epic": "Work orders & estimates",
+    "title": "Estimate builder: labor, parts, menu, trip and tax",
+    "why": "Estimates are typed in QuickBooks and the text to the captain often leaves off tax.",
+    "acceptance": [
+      "Given 7 hours of labor and a seal kit that costs $300, when Luis builds the line, then labor is $1,015.00, the part sells at $405.00, subtotal $1,420.00, tax $28.35 and total $1,448.35 (R1, R2, R7).",
+      "Given a mobile job, when the estimate is built, then one $95 trip charge is added per visit, and none for work added on the same visit (R1, R14).",
+      "Given a part on an estimate, when it is priced, then sell price is cost plus 35%, special orders included, and freight is a separate line (R2).",
+      "Given labor and parts, when tax is worked out, then 7% applies to parts only and labor shows as not taxed (R7)."
+    ],
+    "rules": [
+      "R1",
+      "R2",
+      "R7",
+      "R14"
+    ],
+    "size": "L"
+  },
+  {
+    "id": "T4",
+    "epic": "Work orders & estimates",
+    "title": "Service menu priced per foot",
+    "why": "Standard work should price itself from the boat's length.",
+    "acceptance": [
+      "Given Mojito Hour at 32 ft, when haul and block and bottom paint are added, then they price at $768.00 and $1,216.00, total $1,984.00 (R3).",
+      "Given Second Wind at 64 ft with twin engines, when wash and wax and the 100-hour service are added, then they price at $896.00 and $1,300.00 (2 × $650) (R3).",
+      "Given Salt Ledger at 52 ft, when a monthly wash is added, then it prices at $208.00 (R3)."
+    ],
+    "rules": [
+      "R3"
+    ],
+    "size": "S"
+  },
+  {
+    "id": "T5",
+    "epic": "Customer approvals",
+    "title": "Captain portal with sell prices only",
+    "why": "Captains are the real contact and must see their boats, never our cost.",
+    "acceptance": [
+      "Given Capt. Rick Hale signed in, when he opens his work orders, then he sees Second Wind only, and not Salt Ledger or Halcyon (R2).",
+      "Given an estimate with a $300-cost seal kit, when the captain views it, then he sees $405.00 and no cost or margin anywhere (R2)."
+    ],
+    "rules": [
+      "R2"
+    ],
+    "size": "M"
+  },
+  {
+    "id": "T6",
+    "epic": "Customer approvals",
+    "title": "Approve or decline an estimate from the phone",
+    "why": "\"Ok go ahead\" screenshots lost a $3,800 dispute in August.",
+    "acceptance": [
+      "Given a sent estimate, when the captain taps Approve, then the work order records his name and the time and moves to Approved (R4).",
+      "Given a sent estimate, when the captain taps Decline, then it moves to Declined and Luis is notified (R4).",
+      "Given Salt Ledger on a plan and a $600 plan job, when it is created, then it is marked pre-authorized and can be scheduled without approval (R4).",
+      "Given a plan member and an $800 job, when Luis tries to schedule it, then it waits for approval because it is over $750 (R4)."
+    ],
+    "rules": [
+      "R4"
+    ],
+    "size": "M"
+  },
+  {
+    "id": "T7",
+    "epic": "Customer approvals",
+    "title": "Discovered work as proposed lines",
+    "why": "No surprise bills: the crew does nothing extra until the captain says yes.",
+    "acceptance": [
+      "Given Tito on Second Wind's 100-hour service, when he adds a $1,420 starboard shaft-seal line, then it is Proposed and Capt. Hale gets an approval request showing $1,448.35 with tax (R5, R7).",
+      "Given a proposed line not yet approved, when the crew opens the job, then the line is shown as not approved and cannot be marked done (R5).",
+      "Given a plan member and a proposed line of $400, when it is added, then it still needs approval: pre-authorization does not cover discovered work (R5).",
+      "Given a proposed line added on the same visit, when it is approved, then no second $95 trip charge is added (R14)."
+    ],
+    "rules": [
+      "R5",
+      "R7",
+      "R14"
+    ],
+    "size": "M"
+  },
+  {
+    "id": "T8",
+    "epic": "Crews & scheduling",
+    "title": "Crew schedule board",
+    "why": "Luis schedules on a whiteboard and crews call at 7 for what's next.",
+    "acceptance": [
+      "Given an approved or pre-authorized work order, when Luis assigns Crew A and a date, then it appears on Crew A's week and moves to Scheduled (R4).",
+      "Given a mobile job that needs a second visit on another day, when the second visit is scheduled, then another $95 trip charge is added (R1, R14)."
+    ],
+    "rules": [
+      "R1",
+      "R4",
+      "R14"
+    ],
+    "size": "M"
+  },
+  {
+    "id": "T9",
+    "epic": "Crews & scheduling",
+    "title": "Crew phone view",
+    "why": "Tito and Andre should start the day knowing what's next, without prices.",
+    "acceptance": [
+      "Given Tito signed in, when he opens his jobs, then he sees only Crew A jobs with boat, marina and slip, tasks and parts, and no prices or costs (R2).",
+      "Given Andre signed in, when he looks for a Crew A job, then it is not shown (R2).",
+      "Given a visit to a vessel, when the crew closes it, then engine hours per engine are recorded (R9)."
+    ],
+    "rules": [
+      "R2",
+      "R9"
+    ],
+    "size": "M"
+  },
+  {
+    "id": "T10",
+    "epic": "Parts",
+    "title": "Parts stock and reorder flags",
+    "why": "Counts are wrong and impellers were ordered twice.",
+    "acceptance": [
+      "Given 6 impellers on hand with a reorder point of 4, when Tito adds 3 to a work order, then on hand becomes 3 and the impeller is flagged to Gwen (R11).",
+      "Given a crew lead adding a part, when he picks it, then he sees part and quantity only, no cost or price (R2, R11).",
+      "Given a part removed from a work order before it is done, when the line is deleted, then the quantity goes back to stock (R11)."
+    ],
+    "rules": [
+      "R2",
+      "R11"
+    ],
+    "size": "M"
+  },
+  {
+    "id": "T11",
+    "epic": "Parts",
+    "title": "Special orders with 50% deposit",
+    "why": "Gwen got stuck with a $2,400 windlass.",
+    "acceptance": [
+      "Given a special-order windlass that costs $2,000, when it is added, then it sells at $2,700.00 and a $1,350.00 deposit is requested (R2, R6).",
+      "Given a special-order part selling at $900, when it is added, then no deposit is required (R6).",
+      "Given a deposit not yet paid, when Gwen tries to mark the part ordered, then it is refused (R6)."
+    ],
+    "rules": [
+      "R2",
+      "R6"
+    ],
+    "size": "S"
+  },
+  {
+    "id": "T12",
+    "epic": "Service plans",
+    "title": "Service plan membership",
+    "why": "Plan rules live in Luis's head and a paper calendar.",
+    "acceptance": [
+      "Given Second Wind, Salt Ledger and Halcyon, when their plans are set up, then each shows a $750 pre-authorization limit, monthly wash, quarterly bottom clean and engine service every 100 hours or 12 months (R4, R9).",
+      "Given a vessel not on a plan, when a job is created, then no pre-authorization applies (R4)."
+    ],
+    "rules": [
+      "R4",
+      "R9"
+    ],
+    "size": "S"
+  },
+  {
+    "id": "T13",
+    "epic": "Service plans",
+    "title": "Plan due dates and automatic work orders",
+    "why": "Plan services slip because Luis forgets.",
+    "acceptance": [
+      "Given Salt Ledger's monthly wash due December 18, when the date reaches December 4, then a plan work order is opened for it (R9).",
+      "Given Second Wind's last engine service at 1,100 hours on June 20, 2026, when the next is worked out, then it is due at 1,200 hours or June 20, 2027, whichever comes first, and a work order opens on June 6, 2027 at the latest (R9).",
+      "Given Tito logs 1,200 hours on Second Wind, when the reading is saved, then the engine service work order is opened at once if not already open (R9)."
+    ],
+    "rules": [
+      "R9"
+    ],
+    "size": "M"
+  },
+  {
+    "id": "T14",
+    "epic": "Billing & release",
+    "title": "Invoice from the work order",
+    "why": "Invoices are retyped and don't match what the captain approved.",
+    "acceptance": [
+      "Given a done work order, when Gwen invoices it, then the invoice holds approved lines only; proposed and declined lines are left off (R5).",
+      "Given the Second Wind seal line, when it is invoiced, then it shows $1,420.00, tax $28.35 and total $1,448.35, matching the approval (R1, R2, R7).",
+      "Given a payment, when it is recorded, then the balance updates and the work order moves to Paid at zero."
+    ],
+    "rules": [
+      "R1",
+      "R2",
+      "R5",
+      "R7"
+    ],
+    "size": "M"
+  },
+  {
+    "id": "T15",
+    "epic": "Billing & release",
+    "title": "Launch hold",
+    "why": "Two boats left unpaid in 2026 and $11,000 had to be chased.",
+    "acceptance": [
+      "Given Mojito Hour owing $2,960, when anyone tries to release it for Friday's launch, then it is refused and the balance is shown (R8).",
+      "Given Marisol, when she overrides the hold, then she must enter a reason, and the reason, her name and the time are saved on the work order (R8).",
+      "Given Luis or Gwen, when they try to override, then they cannot (R8)."
+    ],
+    "rules": [
+      "R8"
+    ],
+    "size": "M"
+  },
+  {
+    "id": "T16",
+    "epic": "Billing & release",
+    "title": "Yard storage charges",
+    "why": "Storage after the free week is never billed.",
+    "acceptance": [
+      "Given Mojito Hour (32 ft) done December 4 and released December 18, when storage is worked out, then December 5 to 11 are free and 7 days are charged at $67.20, total $470.40 (R10).",
+      "Given a boat released within 7 days of the job being done, when it is invoiced, then no storage is charged (R10)."
+    ],
+    "rules": [
+      "R10"
+    ],
+    "size": "S"
+  },
+  {
+    "id": "T17",
+    "epic": "Billing & release",
+    "title": "Comebacks",
+    "why": "Comebacks must be no-charge labor and the owner must know.",
+    "acceptance": [
+      "Given Second Wind's shaft seal done December 15, when a work order for the same vessel and system opens January 10, then it is flagged as a possible comeback (R12).",
+      "Given a flagged comeback, when Luis confirms it is the same system, then labor lines are $0.00 and Marisol is notified (R12).",
+      "Given the same vessel and system on day 31, when the work order opens, then it is not flagged (R12)."
+    ],
+    "rules": [
+      "R12"
+    ],
+    "size": "M"
+  },
+  {
+    "id": "T18",
+    "epic": "Data import",
+    "title": "Import work orders, customers and vessels",
+    "why": "Open jobs and boats need to be in on day one.",
+    "acceptance": [
+      "Given the Google Sheet of work orders, when it is imported, then open jobs land with the right status and vessel, and duplicate boats are merged.",
+      "Given customers in QuickBooks, when they are imported, then each vessel is linked to its owner and captain (R4)."
+    ],
+    "rules": [
+      "R4"
+    ],
+    "size": "M"
+  },
+  {
+    "id": "T19",
+    "epic": "Data import",
+    "title": "Import parts with a fresh count",
+    "why": "The parts Excel can't be trusted as is.",
+    "acceptance": [
+      "Given the parts Excel, when imported, then sku, cost, bin and reorder point are loaded and sell price is cost plus 35% (R2).",
+      "Given a physical count sheet, when it is entered, then on-hand replaces the Excel numbers (impellers in C-4 show 6, not 0) and items below reorder are flagged (R11)."
+    ],
+    "rules": [
+      "R2",
+      "R11"
+    ],
+    "size": "S"
+  },
+  {
+    "id": "T20",
+    "epic": "Dashboards",
+    "title": "Owner Monday screen",
+    "why": "Marisol wants money owed and yard risk on one screen.",
+    "acceptance": [
+      "Given Monday morning, when Marisol opens the dashboard, then she sees money owed by customer, boats in the yard with balance and requested launch date, launch holds, comebacks, jobs waiting on approval and margin by job (R5, R8, R12).",
+      "Given Mojito Hour owing $2,960 and wanting Friday, when the dashboard loads, then it appears under launch holds (R8)."
+    ],
+    "rules": [
+      "R5",
+      "R8",
+      "R12"
+    ],
+    "size": "M"
+  },
+  {
+    "id": "T21",
+    "epic": "Dashboards",
+    "title": "Service manager and parts boards",
+    "why": "Luis and Gwen need their own lists, not the whole yard.",
+    "acceptance": [
+      "Given Luis, when he opens his board, then he sees each crew's week, work waiting on approval and plan boats due in the next 14 days (R5, R9).",
+      "Given Gwen, when she opens her board, then she sees parts below reorder point, special orders waiting on deposit and unpaid invoices (R6, R11)."
+    ],
+    "rules": [
+      "R5",
+      "R6",
+      "R9",
+      "R11"
+    ],
+    "size": "S"
+  }
+]

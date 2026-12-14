@@ -1,0 +1,48 @@
+SKU,Part,Brand,Fits,Bin,Cost,On hand,Reorder at,Vendor,Last ordered,Notes
+JAB-17937-0001,Impeller kit - sea water pump,Jabsco,CAT C18,A-1,$118.40,1,3,Biscayne Marine Supply,9/30/2026,used 2 on Second Wind + Kismet? reorder!!
+JAB-1210-0001,Impeller,Jabsco,Yanmar 4JH,A-1,$38.50,4,2,Biscayne Marine Supply,3/2/2026,
+JMP-09-1027B,Impeller,Johnson,Volvo D13 / D12,A-2,62.1,3,2,Gulfstream Marine Dist.,5/14/2026,
+09-1027B,impeller johnson volvo,Johnson,Volvo D12/D13,A2,62.10,?,2,Gulfstream Marine Dist.,,dup of above? counted twice
+JAB-1414-0001,Impeller,Jabsco,Cummins 6BTA,A-1,54,2,2,Biscayne Marine Supply,1/10/2026,
+MER-47-43026T2,Water pump impeller kit,Mercury,Mercury 300 V8 OB,A-3,$41.75,6,4,Coastline Outboard Parts,8/20/2026,ordered twice in Aug - Gwen + Luis both
+YAM-6CE-W0078,Water pump kit,Yamaha,Yamaha F300/F350,A-3,88.2,5,4,Coastline Outboard Parts,7/1/2026,
+JMP-10-35295,Impeller,Johnson,MAN V8/V12,A-2,$145.00,,2,Gulfstream Marine Dist.,,no count
+KOH-GM62457,Gen impeller,Kohler,Kohler 23kw gen,A-4,$64.30,0,1,Gulfstream Marine Dist.,10/27/2026,special order - waiting
+RAC-2040N10,Fuel filter element 10 micron,Racor,Racor 1000FH,B-1,$42.10,12,6,Biscayne Marine Supply,11/3/2026,
+rac 2040 n10,racor 2040 10 mic,Racor,1000 FH,B1,42.1,4,6,Biscayne Marine Supply,,old sheet - same as RAC-2040N10?
+RAC-2040PM30,Fuel filter element 30 micron,Racor,Racor 1000FH,B-1,41.8,8,6,Biscayne Marine Supply,11/3/2026,
+CAT-1R-0750,Fuel filter,CAT,CAT C18 / C32,B-2,$31.90,10,8,Tropic Diesel Supply,10/1/2026,
+CAT-1R-0739,Oil filter,CAT,CAT C18 / C32,B-2,$28.40,9,8,Tropic Diesel Supply,10/1/2026,
+VOL-21951346,Oil filter,Volvo Penta,D11/D13/IPS,B-3,$36,7,4,Gulfstream Marine Dist.,6/2/2026,
+VOL-3583444,Fuel filter,Volvo Penta,IPS 600/650,B-3,22.95,3,4,Gulfstream Marine Dist.,,below reorder? check
+MTU-X00056,Oil filter,MTU,MTU 12V/16V2000,B-4,$89.00,4,4,Tropic Diesel Supply,5/9/2026,
+YAN-119305-35151,Oil filter,Yanmar,Yanmar 4JH,B-3,14.6,6,3,Biscayne Marine Supply,3/2/2026,
+MAN-51.05501-7160,Oil filter,MAN,MAN V8/V12,B-4,$112.50,2,4,Tropic Diesel Supply,8/11/2026,
+CMD-CM-SHAFT-200,Shaft zinc 2in,Camp,"2"" shaft",C-1,$18.25,20,10,Harborline Anodes,9/15/2026,
+CMD-CM-SHAFT-150,Shaft zinc 1.5in,Camp,"1.5"" shaft",C-1,14.9,14,10,Harborline Anodes,9/15/2026,
+MRT-CMX-1,Trim tab zinc,Martyr,Bennett tabs,C-2,9.5,25,12,Harborline Anodes,,
+VOL-3588746,IPS anode kit,Volvo Penta,IPS pod,C-2,$134,2,2,Gulfstream Marine Dist.,4/20/2026,
+MER-8M0109201,Anode kit,Mercury,Mercury 300 OB,C-3,$46.80,8,6,Coastline Outboard Parts,8/20/2026,
+TIDES-SSS-200,"Shaft seal 2"" SureSeal",Tides Marine,"2"" shaft / CAT C18",D-1,$742.00,0,1,Harborline Anodes,8/4/2026,used on Second Wind Aug (disputed job)
+TIDES-SSS-175,"Shaft seal 1.75""",Tides Marine,1.75 shaft,D-1,612,1,1,Harborline Anodes,,
+PSS-02-200-275,PSS shaft seal 2in,PSS,"2"" shaft",D-1,$489.95,1,1,Biscayne Marine Supply,2/2/2026,
+PSS-BELLOWS-275,PSS replacement bellows,PSS,"PSS 2""",D-2,138,2,1,Biscayne Marine Supply,,
+GAT-9405,Serpentine belt,Gates,CAT C18 alt,E-1,$56.70,3,2,Tropic Diesel Supply,10/1/2026,
+GAT-3VX375,V-belt,Gates,Yanmar 4JH,E-1,19.4,5,2,Biscayne Marine Supply,,
+YAN-8LV-BELT,Alternator belt,Yanmar,Yanmar 8LV,E-1,$44,2,2,Biscayne Marine Supply,4/6/2026,
+PET-1890G,Bottom paint ablative (gal),Pettit,all,PAINT ROOM,$289.00,9,6,Coastal Coatings Dist.,11/12/2026,gallons
+PET-1890G-BLUE,Bottom paint ablative blue (gal),Pettit,all,PAINT,289,3.5,4,Coastal Coatings Dist.,11/12/2026,half can open
+INT-YBB700,Bottom paint hard (gal),Interlux,all,PAINT ROOM,$318.75,4,4,Coastal Coatings Dist.,6/1/2026,
+INT-YPA984-Q,Primer (qt),Interlux,all,PAINT ROOM,48.9,?,4,Coastal Coatings Dist.,,
+SHL-150-1250,Wet exhaust hose 1.25in (ft),Shields,general,F-rack,$11.20,40,20,Biscayne Marine Supply,,
+SHL-250-2000,Raw water hose 2in (ft),Shields,general,F-rack,14.75,22,20,Biscayne Marine Supply,7/7/2026,
+TRI-HC-SS-32,Hose clamps SS #32 (box 10),Trident,general,F-1,$22,6,3,Biscayne Marine Supply,,
+PER-1069,Nav light bulb 12V 10W,Perko,general,G-1,3.85,30,20,Biscayne Marine Supply,,
+HEL-90.21,Bulb 1157 12V,Hella,general,G-1,2.9,,20,Biscayne Marine Supply,,count?
+RUL-A3700,Bilge pump 3700 GPH,Rule,general,G-2,$248.00,1,2,Biscayne Marine Supply,4/28/2026,
+ONA-122-0810,Gen impeller,Onan,Onan 27.5 kw,A-4,$58.40,2,1,Gulfstream Marine Dist.,,
+CUM-3967451,Fuel filter,Fleetguard,Cummins QSB/6BTA,B-2,$27.60,5,4,Tropic Diesel Supply,,
+DET-23516497,Raw water pump seal kit,Detroit,Detroit 8V92,D-2,74.25,1,1,Tropic Diesel Supply,3/10/2026,for Southern Cross only
+3M-5200-FC,5200 Fast Cure white,3M,general,H-1,$24.99,11,6,Biscayne Marine Supply,,
+STAR-WASH-GAL,Boat wash soap (gal),Star brite,general,WASH BAY,$19,8,6,Coastal Coatings Dist.,11/30/2026,
+TIDES-SSK-200,"Shaft seal rebuild kit 2"" SureSeal",Tides Marine,"2"" shaft / CAT C18",D-1,$300.00,1,1,Harborline Anodes,10/2/2026,

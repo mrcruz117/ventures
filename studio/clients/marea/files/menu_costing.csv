@@ -1,0 +1,43 @@
+Dish,Category,Price LH,Price CG,Recipe cost,Cost updated,Food cost % (LH),Notes
+Ceviche mixto,Ceviches & starters,24.00,26.00,7.10,3/8/22,29.6%,
+Ceviche clásico,Ceviches & starters,21.00,23.00,5.90,2024-08-19,28.1%,
+Leche de tigre,Ceviches & starters,9.00,10.00,1.80,2025-01-14,20.0%,
+Tiradito nikkei,Ceviches & starters,22.00,24.00,6.20,5/2/22,28.2%,
+Causa limeña de pollo,Ceviches & starters,14.00,15.00,3.40,2025-02-10,24.3%,
+Causa de camarón,Ceviches & starters,17.00,18.00,4.10,3/8/22,24.1%,contains shellfish
+Croquetas de jamón (4),Ceviches & starters,10.00,11.00,1.90,2025-06-03,19.0%,
+Papa rellena,Ceviches & starters,11.00,12.00,2.60,2024-11-21,23.6%,
+Empanadas de picadillo (3),Ceviches & starters,12.00,13.00,2.80,2024-11-21,23.3%,
+Tostones con mojo,Ceviches & starters,9.00,9.00,1.30,2025-06-03,14.4%,
+Yuca frita con huancaína,Ceviches & starters,10.00,10.00,1.70,2025-06-03,17.0%,
+Anticuchos de corazón,Ceviches & starters,16.00,17.00,3.90,2023-09-12,24.4%,
+Pulpo a la parrilla,Ceviches & starters,28.00,30.00,8.10,7/25/22,28.9%,octopus price up a lot
+Chicharrón de calamar,Ceviches & starters,17.00,18.00,4.30,2023-04-04,25.3%,
+Lomo saltado,Mains,29.00,32.00,8.40,3/8/22,29.0%,
+Ropa vieja,Mains,24.00,26.00,6.10,2024-10-15,25.4%,
+Vaca frita,Mains,25.00,27.00,6.70,2024-10-15,26.8%,
+Picadillo a la habanera,Mains,19.00,20.00,4.20,2025-03-18,22.1%,
+Lechón asado,Mains,23.00,25.00,5.40,2025-04-07,23.5%,
+Arroz con pollo,Mains,21.00,22.00,4.60,2025-04-07,21.9%,
+Ají de gallina,Mains,22.00,23.00,5.10,2025-02-10,23.2%,
+Arroz chaufa de mariscos,Mains,27.00,29.00,8.60,2023-01-30,31.9%,
+Jalea mixta,Mains,32.00,34.00,9.20,9/14/22,28.7%,
+Pescado a lo macho,Mains,33.00,35.00,10.10,2023-06-20,30.6%,
+Seco de cordero,Mains,n/a,36.00,11.30,2024-12-02,31.4%,Gables only
+Churrasco con chimichurri,Mains,n/a,38.00,13.90,2023-08-28,36.6%,Gables only
+Pollo a la brasa (half),Mains,22.00,23.00,5.20,2025-05-12,23.6%,
+Frita cubana,Mains,15.00,n/a,3.60,2025-05-12,24.0%,Little Havana only
+Sándwich cubano,Mains,14.00,n/a,3.30,2025-05-12,23.6%,Little Havana only
+Tallarín verde con bistec,Mains,26.00,28.00,7.40,2023-02-06,28.5%,
+Arroz con mariscos,Mains,30.00,32.00,9.30,8/10/22,31.0%,
+Tamal criollo,Mains,13.00,14.00,,,,"new dish, Tomás to cost"
+Moros y cristianos,Sides,6.00,6.00,0.90,2025-03-18,15.0%,
+Maduros,Sides,6.00,6.00,1.10,2025-03-18,18.3%,
+Arroz blanco,Sides,4.00,4.00,0.40,2025-03-18,10.0%,
+Ensalada de palta,Sides,9.00,10.00,2.60,2024-07-01,28.9%,avocado price swings
+Flan de coco,Desserts,9.00,10.00,1.60,2025-01-14,17.8%,
+Suspiro limeño,Desserts,10.00,11.00,1.80,2025-01-14,18.0%,
+Tres leches,Desserts,10.00,11.00,2.10,2025-01-14,21.0%,
+Picarones,Desserts,11.00,12.00,2.30,2024-09-09,20.9%,
+Alfajores (3),Desserts,8.00,9.00,1.40,2024-09-09,17.5%,
+Pisco sour,Bar,14.00,15.00,2.90,2024-06-17,20.7%,bar cost not food cost?

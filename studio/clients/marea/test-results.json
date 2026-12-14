@@ -1,0 +1,126 @@
+{
+ "passed": 24,
+ "failed": 0,
+ "results": [
+  {
+   "name": "R5 R8 R9: private event math (package, 20% service, 7% tax on both)",
+   "ok": true,
+   "steps": 4
+  },
+  {
+   "name": "R8: drop-off has no service charge",
+   "ok": true,
+   "steps": 4
+  },
+  {
+   "name": "R7: drop-off under $1,500 can't be quoted",
+   "ok": true,
+   "steps": 4
+  },
+  {
+   "name": "R1 R2: no confirm without the full 50% deposit",
+   "ok": true,
+   "steps": 7
+  },
+  {
+   "name": "R3: quote expires after 10 days and becomes lost",
+   "ok": true,
+   "steps": 7
+  },
+  {
+   "name": "R4: coordinator reminded on day 7 of an open quote",
+   "ok": true,
+   "steps": 7
+  },
+  {
+   "name": "R11: headcount locks 7 days out",
+   "ok": true,
+   "steps": 7
+  },
+  {
+   "name": "R12: after lock, guests can't go down",
+   "ok": true,
+   "steps": 10
+  },
+  {
+   "name": "R13: cancel inside 14 days forfeits deposit",
+   "ok": true,
+   "steps": 7
+  },
+  {
+   "name": "R14: cancel 14+ days out refunds deposit",
+   "ok": true,
+   "steps": 7
+  },
+  {
+   "name": "R15: over 80 guests needs approval; Andrés approves Gables",
+   "ok": true,
+   "steps": 10
+  },
+  {
+   "name": "R15: Little Havana big events need Elena, not the Gables GM",
+   "ok": true,
+   "steps": 8
+  },
+  {
+   "name": "R16: growing past the approved count needs approval again",
+   "ok": true,
+   "steps": 7
+  },
+  {
+   "name": "R17: same space and slot can't be booked twice",
+   "ok": true,
+   "steps": 9
+  },
+  {
+   "name": "R18: capacity is a hard limit",
+   "ok": true,
+   "steps": 4
+  },
+  {
+   "name": "R19 R20: can't execute until allergies recorded and BEO signed",
+   "ok": true,
+   "steps": 15
+  },
+  {
+   "name": "R21: allergy change makes a new BEO version and needs a new signature",
+   "ok": true,
+   "steps": 13
+  },
+  {
+   "name": "R23: dish over 32% food cost is flagged to Elena",
+   "ok": true,
+   "steps": 4
+  },
+  {
+   "name": "R24: stale recipe cost is marked",
+   "ok": true,
+   "steps": 3
+  },
+  {
+   "name": "R27: suggested order = par − on hand, never negative",
+   "ok": true,
+   "steps": 5
+  },
+  {
+   "name": "R29: transfer moves stock between locations",
+   "ok": true,
+   "steps": 7
+  },
+  {
+   "name": "R31: GM only sees their own location",
+   "ok": true,
+   "steps": 7
+  },
+  {
+   "name": "R32 R33: chef can't see revenue, coordinator can't see food cost",
+   "ok": true,
+   "steps": 6
+  },
+  {
+   "name": "R34: line staff only see booked events at their location",
+   "ok": true,
+   "steps": 12
+  }
+ ]
+}
