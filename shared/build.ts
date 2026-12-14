@@ -7,6 +7,7 @@ export interface BundleOptions {
   outFile: string;
   minify?: boolean;
   globalName?: string;
+  define?: Record<string, string>;
 }
 
 export async function bundle(o: BundleOptions): Promise<string> {
@@ -15,6 +16,7 @@ export async function bundle(o: BundleOptions): Promise<string> {
     bundle: true,
     format: 'iife',
     globalName: o.globalName,
+    define: o.define,
     target: 'es2020',
     minify: o.minify ?? false,
     write: false,

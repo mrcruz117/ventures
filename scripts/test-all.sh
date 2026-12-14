@@ -21,8 +21,8 @@ node loadsheet/src/test/test.ts
 (cd loadsheet/oracle && go run . ../src/test/cases.json)
 node loadsheet/build.ts
 step "basis: tests + build"
-node --test basis/tests/*.test.js
-node basis/build.js
+node --test basis/tests/*.test.ts
+node basis/build.ts
 step "studio: sample client tests"
 for c in studio/clients/*/; do node studio/tools/test.mjs "${c%/}"; done
 printf '\nall green\n'

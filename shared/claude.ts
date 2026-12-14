@@ -1,6 +1,14 @@
 export interface SaveResult { status?: string }
-export interface Downloads { save(file: { filename: string; data: Blob }): Promise<SaveResult | undefined> }
-export interface ClaudeRuntime { use(capability: 'downloads'): Promise<Downloads> }
+export interface Downloads { save(file: { filename: string; data: Blob | ArrayBuffer }): Promise<SaveResult | undefined> }
+export interface SampleLimits { images?: { maxCount: number } }
+export interface Sample {
+  limits(): Promise<SampleLimits>;
+  json(prompt: string, opts: { images?: Blob[]; modelTier?: string }): Promise<unknown>;
+}
+export interface ClaudeRuntime {
+  use(capability: 'downloads'): Promise<Downloads>;
+  use(capability: 'sample'): Promise<Sample>;
+}
 export interface ClaudeError { code?: string }
 
 declare global {

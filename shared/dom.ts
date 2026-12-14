@@ -14,6 +14,7 @@ export function closestEl(target: EventTarget | null, selector: string): HTMLEle
 
 export function loadScript(src: string): Promise<void> {
   return new Promise((resolve, reject) => {
+    if (document.querySelector(`script[src="${src}"]`)) { resolve(); return; }
     const s = document.createElement('script');
     s.src = src;
     s.onload = () => resolve();

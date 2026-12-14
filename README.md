@@ -1,7 +1,7 @@
 # Ventures
 
 Monorepo for every product we build. One folder per product, each with its source, tests and build.
-Read [ENGINEERING.md](ENGINEERING.md) first: strict TypeScript, Go for services, TanStack for app UIs.
+Read [ENGINEERING.md](ENGINEERING.md) first: strict TypeScript, Go for services, Vite + React + TanStack Router/Query for app UIs.
 Run all tests and builds from the root with `npm test` (Node 22, Python 3; about four minutes, most of it the Deckwright sweep).
 
 ## Products
@@ -12,7 +12,7 @@ Run all tests and builds from the root with `npm test` (Node 22, Python 3; about
 | [deckwright/site/](deckwright/site/) | Marketing site and the city permit pages, generated from `data/jurisdictions.json` (sourced in `research/`). Bundles the tool into `dist/app/`. | Build succeeds | `node deckwright/site/build.js` → publish `deckwright/site/dist/` |
 | [scout/](scout/) | Scout (was Runway), the launch kit: tracker snippet, event collector, report, ad autopilot, phone board. See its README. | `cd scout && node --test test/*.test.mjs` | `node scout/demo/build.mjs` (needs the Deckwright site built first) → publish `scout/demo/out/` |
 | [loadsheet/](loadsheet/) | NEC load calculation for adding an EV charger (or other load) to an existing home, with a permit-ready PDF. | `node loadsheet/src/test/test.ts`, then the Go oracle: `cd loadsheet/oracle && go run . ../src/test/cases.json` | `node loadsheet/build.ts` → publish `loadsheet/dist/` |
-| [basis/](basis/) | Answers an IRS CP2000 underreported-income notice line by line and builds the response packet. | `node --test basis/tests/*.test.js` | `node basis/build.js` → publish `basis/dist/` |
+| [basis/](basis/) | Answers an IRS CP2000 underreported-income notice line by line and builds the response packet. | `node --test basis/tests/*.test.ts` | `node basis/build.ts` → publish `basis/dist/` |
 | [studio/](studio/) | The AI dev shop: `intake/` runs the client interview into a spec, `engine/` turns a spec into a working business system, `clients/` holds three sample clients end to end, `businesses/` raw interviews for the next ones. | `node studio/tools/test.mjs studio/clients/<client>` | `cd studio && npm ci`, then `node ui/build.mjs clients/<client> dist/<client>/index.html`; intake page: `python3 intake/app/build.py` |
 | [claimback/](claimback/) | Finds Amazon FBA units Amazon lost, damaged or refunded without a return, and writes each claim. Single page. | None yet | Publish `claimback/index.html` |
 | [batchmark/](batchmark/) | Turns a handmade soap or skincare recipe into an FDA-compliant label. Single page. | None yet | Publish `batchmark/index.html` |

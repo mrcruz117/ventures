@@ -1,8 +1,9 @@
-const test = require('node:test');
-const assert = require('node:assert/strict');
-const fs = require('fs'), path = require('path');
-const P = require('../app/parse.js');
-const fx = f => fs.readFileSync(path.join(__dirname, 'fixtures', f), 'utf8');
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import * as P from '../app/parse.ts';
+const fx = (f: string): string => fs.readFileSync(path.join(import.meta.dirname, 'fixtures', f), 'utf8');
 
 test('sample notice PDF text: header, summary and all five lines', () => {
   const r = P.parseNotice(fx('sample-notice.txt'));

@@ -1,16 +1,15 @@
-const test = require('node:test');
-const assert = require('node:assert/strict');
-const path = require('path');
-const E = require(path.join(__dirname, '../app/engine.js'));
-const TT = require('./fixtures/taxtable2024.json');
-const EIC = require('./fixtures/eic2024.json');
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as E from '../app/engine.ts';
+import TT from './fixtures/taxtable2024.json' with { type: 'json' };
+import EIC from './fixtures/eic2024.json' with { type: 'json' };
 
-const ttLookup = (ti, col) => { const r = TT.find(r => ti >= r[0] && ti < r[1]); return r[col]; };
+const ttLookup = (ti: number, col: number): number => { const v = TT.find(r => ti >= (r[0] ?? 0) && ti < (r[1] ?? 0))?.[col]; if (v === undefined) throw new Error(`no tax table row for ${ti}`); return v; };
 
 test('2024 Tax Table: every row, every filing status (IRS 1040 instructions pp. 64-75)', () => {
   const cols = { single: 2, mfj: 3, mfs: 4, hoh: 5, qss: 3 };
   let checked = 0;
-  for (const row of TT) for (const [st, c] of Object.entries(cols)) {
+  for (const row of TT) for (const [st, c] of Object.entries(cols) as [E.Status, number][]) {
     for (const ti of [row[0], row[1] - 1]) {
       assert.equal(E.taxTT(ti, st), row[c], `${st} ${ti}`);
       checked++;
@@ -20,7 +19,7 @@ test('2024 Tax Table: every row, every filing status (IRS 1040 instructions pp. 
 });
 
 test('Tax Computation Worksheet sections A-D, $100,000 and up', () => {
-  const cases = [
+  const cases: [E.Status, number, number, number][] = [
     ['single', 150000, .24, 6957.5], ['single', 200000, .32, 22313.5], ['single', 700000, .37, 41812.25],
     ['mfj', 250000, .24, 13915], ['mfj', 450000, .32, 44627], ['mfj', 800000, .37, 73874.5],
     ['mfs', 300000, .35, 29625.25], ['mfs', 400000, .37, 36937.25],
@@ -130,10 +129,10 @@ test('Interest: daily compounding by quarter, 7% then 6%', () => {
 });
 
 test('CP2000: no changes means nothing due; zero-basis sale vs real basis', () => {
-  const ret = { status: 'single', wages: 71400, ordDiv: 640, qualDiv: 640 };
+  const ret: E.ReturnPatch = { status: 'single', wages: 71400, ordDiv: 640, qualDiv: 640 };
   const none = E.cp2000(ret, [], {});
   assert.equal(none.irs.total, 0);
-  const items = [{ id: 'a', form: 'B', amount: 38250, term: 'long' }];
+  const items: E.NoticeItem[] = [{ id: 'a', form: 'B', amount: 38250, term: 'long' }];
   const r = E.cp2000(ret, items, { a: { mode: 'basis', basis: 31900, term: 'long' } });
   assert.equal(r.irs.increase, Math.round(38250 * .15));
   assert.equal(r.you.increase, Math.round(6350 * .15));
@@ -142,8 +141,8 @@ test('CP2000: no changes means nothing due; zero-basis sale vs real basis', () =
 });
 
 test('CP2000: missing W-2 credits its withholding; reported item is removed', () => {
-  const ret = { status: 'single', wages: 40000 };
-  const items = [{ id: 'w', form: 'W2', amount: 10000, withheld: 1500 }, { id: 'i', form: 'INT', amount: 500 }];
+  const ret: E.ReturnPatch = { status: 'single', wages: 40000 };
+  const items: E.NoticeItem[] = [{ id: 'w', form: 'W2', amount: 10000, withheld: 1500 }, { id: 'i', form: 'INT', amount: 500 }];
   const r = E.cp2000(ret, items, { w: { mode: 'agree' }, i: { mode: 'reported' } });
   assert.equal(r.you.addWithheld, 1500);
   assert.equal(r.you.increase, 1200);
@@ -152,8 +151,8 @@ test('CP2000: missing W-2 credits its withholding; reported item is removed', ()
 });
 
 test('CP2000: early IRA distribution adds the 10% tax unless an exception applies', () => {
-  const ret = { status: 'single', wages: 60000 };
-  const items = [{ id: 'r', form: 'R', amount: 10000, early: true }];
+  const ret: E.ReturnPatch = { status: 'single', wages: 60000 };
+  const items: E.NoticeItem[] = [{ id: 'r', form: 'R', amount: 10000, early: true }];
   const a = E.cp2000(ret, items, {});
   const b = E.cp2000(ret, items, { r: { mode: 'exception' } });
   assert.equal(a.irs.increase - b.you.increase, 1000);
@@ -162,7 +161,7 @@ test('CP2000: early IRA distribution adds the 10% tax unless an exception applie
 });
 
 test('Base rebuilt from the notice alone reproduces the notice', () => {
-  const items = [{ id: 'a', form: 'B', amount: 38250, term: 'long' }, { id: 'b', form: 'K', amount: 9840 }, { id: 'c', form: 'B', amount: 6480, term: 'short' }, { id: 'd', form: 'NEC', amount: 4200 }, { id: 'e', form: 'INT', amount: 418 }];
+  const items: E.NoticeItem[] = [{ id: 'a', form: 'B', amount: 38250, term: 'long' }, { id: 'b', form: 'K', amount: 9840 }, { id: 'c', form: 'B', amount: 6480, term: 'short' }, { id: 'd', form: 'NEC', amount: 4200 }, { id: 'e', form: 'INT', amount: 418 }];
   const ret = E.baseFromNotice({ status: 'single', agi: 72040, ti: 57440, tax: 7651, items, proposedTax: 11528 });
   assert.equal(E.computeReturn(ret).lines.tax, 7651);
   const r = E.cp2000(ret, items, {});
