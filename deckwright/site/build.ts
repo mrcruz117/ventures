@@ -74,13 +74,13 @@ const sectionCrop = (svg: string, f = 42) => crop(svg, `40 160 950 ${f > 48 ? 61
 
 const FONTS = '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Archivo+Narrow:wght@400;700&display=swap" rel="stylesheet">';
 
-function page({ file, title, desc, search, body, ld, bare }: { file: string; title: string; desc: string; search?: string; body: string; ld?: object[]; bare?: boolean }) {
+function page({ file, title, desc, search, body, ld, bare, noCta }: { file: string; title: string; desc: string; search?: string; body: string; ld?: object[]; bare?: boolean; noCta?: boolean }) {
   const depth = file.split('/').length - 1;
   const up = '../'.repeat(depth);
   const canon = cfg.domain + '/' + file.replace(/index\.html$/, '').replace(/\.html$/, '');
   const nav = bare
-    ? `<header class="top"><a class="logo" href="${up}index.html">Deckwright</a><span class="tag">Deck plans for your permit</span><a class="cta" href="${up}app/index.html">Start free</a></header>`
-    : `<header class="top"><a class="logo" href="${up}index.html">Deckwright</a><nav><a href="${up}permits/index.html">Permit rules by city</a><a href="${up}about-the-plans.html">What the plans are</a></nav><a class="cta" href="${up}app/index.html">Start free</a></header>`;
+    ? `<header class="top"><a class="logo" href="${up}index.html">Deckwright</a><span class="tag">Deck plans for your permit</span>${noCta ? '' : `<a class="cta" href="${up}app/index.html">Start free</a>`}</header>`
+    : `<header class="top"><a class="logo" href="${up}index.html">Deckwright</a><nav><a href="${up}permits/index.html">Permit rules by city</a><a href="${up}about-the-plans.html">What the plans are</a></nav>${noCta ? '' : `<a class="cta" href="${up}app/index.html">Start free</a>`}</header>`;
   const html = `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -101,7 +101,7 @@ ${nav}
 <main>
 ${body.replace(/\{\{up\}\}/g, up)}
 </main>
-<footer><div class="wrap"><p><b>Deckwright</b> draws deck plan sets from the deck tables in the 2021 International Residential Code. Your building department reviews them. They are not stamped by an engineer. <a href="${up}about-the-plans.html">What that means</a>.</p><p><a href="${up}permits/index.html">Permit rules by city</a> · <a href="${up}plans.html">Get plans</a> · <a href="${up}about-the-plans.html">What the plans are</a> · <a href="${up}app/sheds.html">Shed plans</a></p></div></footer>
+<footer><div class="wrap"><p><b>Deckwright</b> draws deck plan sets from the deck tables in the 2021 International Residential Code. Your building department reviews them. They are not stamped by an engineer. <a href="${up}about-the-plans.html">What that means</a>.</p><p><a href="${up}permits/index.html">Permit rules by city</a> · <a href="${up}plans.html">Get plans</a> · <a href="${up}about-the-plans.html">What the plans are</a> · <a href="${up}builders.html">For deck builders</a> · <a href="${up}app/sheds.html">Shed plans</a></p></div></footer>
 <div id="zoom" hidden><button type="button" aria-label="Close">Close ×</button><div class="zin"></div><p>Drag to look around.</p></div>
 <script>{const z=document.getElementById('zoom'),zi=z.querySelector('.zin');document.querySelectorAll('.strip figure svg,.draw figure svg').forEach(function(g){const f=g.closest('figure');f.classList.add('zoomable');f.setAttribute('tabindex','0');f.addEventListener('click',function(){zi.innerHTML='';zi.appendChild(g.cloneNode(true));z.hidden=false;document.body.style.overflow='hidden';zi.scrollLeft=0})});z.querySelector('button').addEventListener('click',function(){z.hidden=true;document.body.style.overflow=''});}</script>
 <script>{document.querySelectorAll('a[data-j]').forEach(function(a){a.addEventListener('click',function(){try{localStorage.setItem('dw-j',a.dataset.j)}catch(e){}})});}</script>
@@ -114,7 +114,7 @@ function write(file: string, s: string) {
   if (/\.html$/.test(file)) for (const m of s.matchAll(/<script>([\s\S]*?)<\/script>/g)) { try { new vm.Script(m[1]); } catch (e) { throw new Error(`${file}: inline script does not parse: ${e instanceof Error ? e.message : String(e)}`); } }
   const p = path.join(OUT, file); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, s); }
 
-const FIT: Record<Jur['fit'], [string, string]> = {
+const FIT = {
   ready: ['Yes', 'You can submit a Deckwright set here.'],
   with: ['Mostly', 'A Deckwright set covers the drawings. You add one or two things yourself.'],
   no: ['No', 'A Deckwright set can\'t be submitted here as-is.']
@@ -134,7 +134,7 @@ function facts(j: Jur) {
   ];
   const isNa = (note: string | undefined) => /^Not (a factor|applicable)/.test(note || '');
   const shown = items.filter(([v, , , note]) => v !== '?' || isNa(note));
-  const missing = items.filter(([v, , , note]) => v === '?' && !isNa(note)).map(([, l]) => ({ 'Footing depth below grade': 'footing depth', 'Ground snow load': 'ground snow load' } as Record<string, string>)[l] || l.toLowerCase());
+  const missing = items.filter(([v, , , note]) => v === '?' && !isNa(note)).map(([, l]) => (({ 'Footing depth below grade': 'footing depth', 'Ground snow load': 'ground snow load' } as Record<string, string>)[l] || l.toLowerCase()));
   const tiles = `<div class="facts">${shown.map(([v, l, s, note]) => v === '?' ? `<div><b>n/a</b><span>${esc(l)}</span></div>` : `<div><b>${v}</b><span>${esc(l)}</span>${note ? `<em>${esc(note)}</em>` : ''}${cite(j, s)}</div>`).join('')}</div>`;
   const gap = missing.length ? `<p class="gapnote">${esc(j.name)}'s published rules don't give the ${missing.join(' or ')}. Ask the department, then set ${missing.length > 1 ? 'them' : 'it'} in the tool.</p>` : '';
   return tiles + gap;
@@ -261,35 +261,24 @@ function home(sh: Sheet[]) {
 <section class="hero home"><div class="wrap grid">
   <div class="copy">
     <h1>Deck plans your building department will read.</h1>
-    <p class="lead">Enter the size and height. Deckwright sizes every joist, beam and footing from the code tables, set for your city, and draws a 10-sheet permit set. Preview free. $79 to download.</p>
-    <div class="row"><a class="btn red big" href="app/index.html">Start my plans</a><a class="btn big" href="permits/index.html">Check my city's rules</a></div>
+    <p class="lead">Enter your deck's size. Get a 10-sheet permit set sized from the code tables. Preview free, $79 to download.</p>
+    <div class="row"><a class="btn red big" href="app/index.html">Start my plans</a></div>
+    <p class="textlink"><a href="permits/index.html">Check your city's rules →</a></p>
   </div>
   <figure class="shot"><img src="assets/hero-3d.jpg" alt="3D model of a 16 by 12 foot deck with stairs, built in the Deckwright tool" width="1080" height="756"></figure>
 </div></section>
 <section class="band"><div class="wrap">
-  <h2>Three minutes, ten sheets</h2>
-  <ol class="steps"><li><b>Size it</b><span>Width, depth, height, decking, stairs. The 3D model updates as you go.</span></li><li><b>Set your place</b><span>Footing depth and snow load for your city. Our city pages fill them in.</span></li><li><b>Download</b><span>Site plan, framing, footings, section, details, schedules, materials, code checks. 11×17 PDF.</span></li></ol>
+  <h2>What you get</h2>
   ${sheetStrip(sh, ['S1', 'S3', 'D1', 'A0', 'S2', 'C1'])}
-  <p class="small">Real sheets from the tool, for a sample 16′ × 12′ deck. Swipe for more.</p>
+  <p class="small">Real sheets for a sample 16′ × 12′ deck. Swipe for more.</p>
 </div></section>
 <section class="band soft"><div class="wrap">
-  <h2>Rules for your city, sourced</h2>
-  <p class="lead">Footing depth, snow load, and exactly what the department asks for, with links to their own pages. Where our plans can't be used, the page says so.</p>
-  <label class="find"><span>Find your city or county</span><input id="hq" type="search" placeholder="e.g. Minneapolis" autocomplete="off"></label>
-  <ul class="dir hits" id="hits"></ul>
-  <p><a class="btn" href="permits/index.html">All ${J.length} places, by state</a></p>
-<script>{const P=${JSON.stringify(J.map((j) => [where(j), j.slug, j.stateName])).replace(/</g, '\\u003c')};const F=${JSON.stringify(FEATURED)};const q=document.getElementById('hq'),u=document.getElementById('hits');
-const esc=function(x){return String(x).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
-function show(L){u.innerHTML=L.map(function(p){return '<li><a href="permits/'+p[1]+'.html"><b>'+esc(p[0])+'</b></a></li>'}).join('')||'<li class="none">No match yet. <a href="permits/index.html">Browse by state</a>.</li>'}
-function run(){const v=q.value.trim().toLowerCase();show(v?P.map(function(p){const t=(p[0]+' '+p[2]).toLowerCase();return [t.indexOf(v)===0?0:(' '+t).indexOf(' '+v)>=0?1:t.indexOf(v)>=0?2:9,p]}).filter(function(x){return x[0]<9}).sort(function(a,b){return a[0]-b[0]}).map(function(x){return x[1]}).slice(0,6):P.filter(function(p){return F.indexOf(p[1])>=0}))}
-q.addEventListener('input',run);run();}</script>
+  <h2>How it works</h2>
+  <p class="lead">Size your deck and see it in 3D. Your city's footing depth fills in. Download the set and submit it with your permit.</p>
 </div></section>
-${HONEST}
-${PRICING}
-<section class="band"><div class="wrap cta2"><div><p class="kick">Also new</p><h2>Shed plans, $49</h2><p>Same idea for a backyard shed: size it, see it in 3D, get the sheets.</p></div><a class="btn" href="app/sheds.html">Design a shed</a></div></section>
-<section class="band dark"><div class="wrap cta2"><div><h2>Try it before you pay</h2><p>Every sheet previews free with a watermark.</p></div><a class="btn red big" href="app/index.html">Start my plans</a></div></section>`;
+<section class="band dark"><div class="wrap cta2"><div><h2>$79 per deck</h2><p>Every sheet previews free. Free redraw if your department asks for changes.</p></div><a class="btn red big" href="app/index.html">Start my plans</a></div></section>`;
   page({
-    file: 'index.html', title: 'Deckwright: deck plans for your permit application, $79',
+    noCta: true, file: 'index.html', title: 'Deckwright: deck plans for your permit application, $79',
     desc: 'Deck permit plans in about three minutes. Joists, beams and footings sized from the 2021 IRC deck tables, set to your city\'s footing depth and snow load. 10 sheets, $79.',
     search: 'Landing page for Deckwright, a tool that turns a deck\'s size and height into a 10-sheet permit plan set. Shows a 3D deck, real plan sheets, links to city permit pages, and plain wording on what the plans are.',
     body
@@ -321,7 +310,6 @@ function adLanding(sh: Sheet[]) {
   <p class="small">Real sheets for a sample 16′ × 12′ deck. Yours carry your size, address and name.</p>
 </div></section>
 ${HONEST}
-${PRICING}
 <section class="band dark"><div class="wrap cta2"><div><h2>See your deck in 3D, free</h2><p>Pay only when the sheets look right.</p></div><a class="btn red big" href="app/index.html">Design my deck free</a></div></section>
 <script>{const D=${JSON.stringify(stateData).replace(/</g, '\\u003c')};const st=document.getElementById('st'),ans=document.getElementById('ans');
 const esc=function(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
@@ -330,7 +318,17 @@ if(v==='other'){ans.innerHTML='<p><b>Most likely yes.</b> Most US places use the
 if(v==='Florida'){ans.innerHTML='<p><b>Not as a permit set.</b> Florida counties require plans sealed by a licensed engineer or architect. We do not sell the set there yet. A version sealed by a Florida-licensed engineer is being looked at.</p>';return}
 const L=D[v]||[];const ok=L.some(function(x){return x.f!=='no'});
 ans.innerHTML='<p><b>'+(ok?'Likely yes.':'Not yet in '+esc(v)+'.')+'</b> '+(ok?'Places we\\'ve checked in '+esc(v)+':':'Here\\'s why:')+'</p><div class="chips">'+L.slice(0,6).map(function(x){return '<a href="permits/'+x.s+'.html">'+esc(x.n)+'</a>'}).join('')+(L.length>6?'<a href="permits/index.html#'+L[0].c+'">All '+L.length+' in '+esc(v)+'</a>':'')+'</div>'+(ok?'<a class="btn red" href="app/index.html">Design my deck free</a>':'');});}</script>`;
-  page({ file: 'plans.html', bare: true, title: 'Deck plans for permit: $79, drawn to code tables', desc: 'Get permit deck plans tonight. Joists, beams and footings sized from the 2021 IRC deck tables. 10 sheets, free preview, $79.', search: 'Ad landing page for Deckwright deck permit plans: headline, 3D deck picture, a state picker that says whether the plans work there, real sample sheets, and what the plans are.', body });
+  page({ file: 'plans.html', bare: true, noCta: true, title: 'Deck plans for permit: $79, drawn to code tables', desc: 'Get permit deck plans tonight. Joists, beams and footings sized from the 2021 IRC deck tables. 10 sheets, free preview, $79.', search: 'Ad landing page for Deckwright deck permit plans: headline, 3D deck picture, a state picker that says whether the plans work there, real sample sheets, and what the plans are.', body });
+}
+
+function builders() {
+  const body = `
+<section class="hero"><div class="wrap">
+  <h1>Permit plans for every deck you build</h1>
+  <p class="lead">One price for every client's set, sized from the code tables.</p>
+</div></section>
+<section class="band"><div class="wrap"><div class="plans one"><div class="plan pro"><p class="kick">Deck builders</p><b class="price">$149<small> a month</small></b><ul class="ticks"><li>Unlimited sets, one per client, each with that client's name and address</li><li>Materials and cut list with every set</li><li>Free redraws when a department marks one up</li><li>Cancel any month</li></ul><a class="btn red" href="{{up}}app/index.html">Try a set free</a><p class="small">Pays for itself at the second deck in a month.</p></div></div><p class="small">Building one deck for yourself? <a href="index.html">The homeowner set is $79</a>.</p></div></section>`;
+  page({ file: 'builders.html', title: 'Deckwright for deck builders: unlimited permit plan sets, $149 a month', desc: 'Unlimited deck permit plan sets for contractors, one per client, sized from the 2021 IRC deck tables. $149 a month, cancel any month.', search: 'Pricing page for deck builders: unlimited Deckwright plan sets for $149 a month, next to the $79 homeowner set.', body });
 }
 
 function about() {
@@ -370,6 +368,7 @@ async function patchApp() {
   fs.writeFileSync(path.join(dst, 'index.html'), html);
   const shp = path.join(dst, 'sheds.html');
   if (fs.existsSync(shp)) fs.writeFileSync(shp, fs.readFileSync(shp, 'utf8').replace(...FOOT).replace(...CARD).replace(...TEST));
+  for (const f of ['index.html', 'sheds.html']) if (/Prototype\.|Test mode|cardbox">Secure/.test(fs.readFileSync(path.join(dst, f), 'utf8'))) throw new Error('tool build: backstage text in ' + f);
   const table: Record<string, unknown> = {};
   for (const j of J) {
     const p = prefill(j);
@@ -387,7 +386,7 @@ b.appendChild(t);b.appendChild(a);h.insertAdjacentElement('afterend',b);});})();
 }
 
 function seo() {
-  const urls = ['', 'plans', 'about-the-plans', 'permits/'].concat(J.map((j) => 'permits/' + j.slug));
+  const urls = ['', 'plans', 'about-the-plans', 'builders', 'permits/'].concat(J.map((j) => 'permits/' + j.slug));
   write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `<url><loc>${esc(cfg.domain + '/' + u)}</loc><lastmod>${cfg.checked}</lastmod></url>`).join('\n')}\n</urlset>\n`);
   write('robots.txt', `User-agent: *\nAllow: /\nDisallow: /plans\nSitemap: ${cfg.domain}/sitemap.xml\n`);
 }
@@ -397,7 +396,7 @@ fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(path.join(OUT, 'assets'), { recursive: true });
 for (const f of fs.readdirSync(path.join(ROOT, 'assets'))) fs.copyFileSync(path.join(ROOT, 'assets', f), path.join(OUT, 'assets', f));
 const base = sheetsFor({ frost: 30, snow: 40, state: '' });
-home(base); adLanding(base); about(); directory();
+home(base); adLanding(base); about(); builders(); directory();
 for (const j of J) cityPage(j, J);
 await patchApp(); seo();
 console.log(`built ${J.length} city pages + 4 pages into ${OUT}`);

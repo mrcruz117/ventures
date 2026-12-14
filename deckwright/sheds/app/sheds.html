@@ -45,7 +45,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 #res div:first-child{border-left:0}
 #res b{display:block;font:800 clamp(22px,2.6vw,34px)/1.05 Archivo;font-stretch:112%}
 #res span{font-size:14px;color:var(--mut)}
-#res .ok b{color:var(--red)}
+#res .ok b{color:var(--red)}#res .no{grid-column:1/-1;border-left:0}#res .no b{color:var(--red)}#res .no span{display:block;margin-top:6px;font-size:15px;color:var(--ink)}
 .band{padding:clamp(22px,3vw,40px) max(4vw,16px)}
 .band h2{font:800 clamp(28px,4vw,44px)/1.05 Archivo;font-stretch:112%;margin:0 0 6px}
 .band p.lead{margin:0 0 18px;color:var(--mut);max-width:62ch}
@@ -74,24 +74,32 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 #sum b{font-size:20px}
 #paid{display:none;background:var(--red);color:#fff;padding:10px max(4vw,16px);font-weight:700}
 #modal h3{margin:0 0 6px;font:800 24px Archivo;font-stretch:112%}
-details#lot{border:2px solid var(--line);padding:0 12px}details#lot summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer}details#lot[open]{padding-bottom:12px}
-details#lot input{font:16px Archivo;height:44px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:0 8px;width:100%}
+details#site{border:2px solid var(--line);padding:0 12px}details#site summary{min-height:48px;display:flex;align-items:center;font-weight:700;cursor:pointer}details#site[open]{padding-bottom:12px}details#site summary{list-style:none}details#site summary::-webkit-details-marker{display:none}details#site summary::after{content:"+";margin-left:auto;font:800 22px Archivo}details#site[open] summary::after{content:"−"}.sitebody{display:grid;gap:14px}.sitebody h3{margin:6px 0 0;font:800 16px Archivo}
+details#site input:not([type=checkbox]){font:16px Archivo;height:44px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:0 8px;width:100%}
 #warn{display:none;background:#111;color:#fff;padding:12px max(4vw,16px);border-left:8px solid var(--red)}
-#err{display:none;position:absolute;inset:auto 14px 70px 14px;background:var(--red);color:#fff;padding:10px 12px;font-weight:700}
+#err{display:none;position:absolute;inset:64px 14px auto 14px;background:var(--red);color:#fff;padding:10px 12px;font-weight:700}
 footer{padding:16px max(4vw,16px);font-size:13px;color:var(--mut);border-top:1px solid var(--line)}
 @media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}aside{border-left:0;border-top:3px solid var(--line)}#view{min-height:0;height:56vh}#res{grid-template-columns:repeat(2,minmax(0,1fr))}#res div:nth-child(odd){border-left:0}#res div{border-top:1px solid var(--line)}#res div:last-child{grid-column:1/-1}#buy{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 .switch{display:flex;border-bottom:3px solid var(--line)}.switch a{flex:1;text-align:center;padding:10px;font:700 15px Archivo;color:var(--ink);text-decoration:none;border-left:2px solid var(--line)}.switch a:first-child{border-left:0}.switch a[aria-current]{background:var(--red);color:#fff}
 .chk{display:flex;gap:10px;align-items:center;font-size:14px;font-weight:600;min-height:44px}.chk input{width:22px;height:22px;accent-color:var(--red)}
 .hint{margin:0;font-size:13px;color:var(--mut)}
+/* Dark theme: softer rules, lifted surfaces, light sheets and 3D framed rather than inverted. */
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--line:#3a3a3a;--soft:#1b1b1b;--mut:#a3a3a3}
+:root:not([data-theme=light]) aside,:root:not([data-theme=light]) #res,:root:not([data-theme=light]) #plans{background:#121212}
+:root:not([data-theme=light]) #view{box-shadow:inset 0 0 0 1px #3a3a3a}
+:root:not([data-theme=light]) #sheetwrap{background:#fff;border:8px solid #1e1e1e;outline:1px solid #3a3a3a}
+:root:not([data-theme=light]) #buy{background:#1a1a1a;border-top:4px solid var(--red)}
+:root:not([data-theme=light]) #modal form{background:#151515;border:1px solid #3a3a3a;box-shadow:0 20px 60px #000}
+:root:not([data-theme=light]) .btn:not(.red),:root:not([data-theme=light]) .num,:root:not([data-theme=light]) .seg,:root:not([data-theme=light]) select,:root:not([data-theme=light]) input{border-color:#4a4a4a}}
 </style></head>
 <body>
-<header><b>Deckwright Sheds</b><span>Shed plans drawn to the IRC building tables, sized to your yard, in about three minutes.</span><a class="price" href="#buy">$49 plan set</a></header>
+<header><b>Deckwright</b><a class="price" href="#buy" hidden>$49 plan set</a></header>
 <nav class="switch"><a href="index.html">Decks</a><a href="sheds.html" aria-current="page">Sheds</a></nav>
 <div id="paid" role="status"></div>
 <main>
   <section id="view" aria-label="3D model of your shed">
-    <div id="title">10' × 12' shed<small>Drag to orbit. Pinch to zoom.</small></div>
+    <div id="title">10' × 12' shed</div>
     <div id="err"></div>
     <div id="hud"><label for="step">Build</label><input id="step" type="range" min="0" max="5" step="1" value="5"><span id="stepname">Finished shed</span></div>
   </section>
@@ -107,6 +115,7 @@ footer{padding:16px max(4vw,16px);font-size:13px;color:var(--mut);border-top:1px
       <div class="f"><span>Door in</span><div class="seg" data-k="doorWall"><button data-v="front">Gable end</button><button data-v="side">Side wall</button></div></div>
       <div class="f"><span>Windows per side</span><div class="seg" data-k="windows"><button data-v="0">0</button><button data-v="1">1</button><button data-v="2">2</button></div></div>
     </div>
+    <details id="site"><summary>Site details</summary><div class="sitebody">
     <div class="two">
       <label class="f"><span>Ground snow load</span><select id="load"><option value="LL20">20 psf or less</option><option value="S30">30 psf</option><option value="S50">50 psf</option><option value="S70">70 psf</option><option value="over">Over 70 psf</option></select></label>
       <label class="f"><span>Wind speed (Vult)</span><select id="wind"><option value="110">110 mph or less</option><option value="115">115 mph</option><option value="120">120 mph</option><option value="130">130 mph</option><option value="135">135 mph</option><option value="140">140 mph or more</option></select></label>
@@ -117,7 +126,7 @@ footer{padding:16px max(4vw,16px);font-size:13px;color:var(--mut);border-top:1px
     </div>
     <label class="chk"><input type="checkbox" id="hill"> Site is on the upper half of a hill, ridge or bluff</label>
     <p class="hint">Snow, wind, exposure and seismic values: ask your building department. They are on their permit handouts.</p>
-    <details id="lot"><summary>Lot and site plan</summary>
+      <h3>Lot, for the site plan</h3>
       <div class="two">
         <label class="f"><span>Lot width, ft</span><input id="lotW" type="number" inputmode="numeric" value="60"></label>
         <label class="f"><span>Lot depth, ft</span><input id="lotD" type="number" inputmode="numeric" value="120"></label>
@@ -129,14 +138,14 @@ footer{padding:16px max(4vw,16px);font-size:13px;color:var(--mut);border-top:1px
         <label class="f"><span>Shed to left lot line, ft</span><input id="shedLeft" type="number" inputmode="numeric" value="8"></label>
         <label class="f"><span>Street name</span><input id="street" value=""></label>
       </div>
-    </details>
+    </div></details>
   </aside>
 </main>
 <div id="warn" role="status"></div>
 <section id="res" aria-live="polite"></section>
 <section class="band" id="plans">
   <h2>Your plan set</h2>
-  <p class="lead">Nine sheets, redrawn every time you change a number. Rafters, ties, studs, headers, wall bracing, slab and anchors are sized from the 2021 IRC prescriptive tables, the code most US building departments use.</p>
+  <p class="lead">Nine sheets, redrawn as you change the shed.</p>
   <div id="tabs" role="tablist"></div>
   <div id="sheetwrap"></div>
   <div class="row"><button class="btn" id="zoom">Zoom sheet</button><button class="btn" id="pdf">Download preview PDF</button><span id="pdfmsg" style="color:var(--mut);font-size:14px">Free preview carries a watermark.</span></div>

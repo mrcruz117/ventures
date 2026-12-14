@@ -8,7 +8,7 @@ import { loadJsPDF } from '../../../shared/jspdf-cdn.ts';
 import { loadScript } from '../../../shared/dom.ts';
 import { downloads, errorCode } from '../../../shared/claude.ts';
 
-import type { Order } from '../../app/page.ts';
+import type { Order, PaymentsHook, CheckoutResult } from '../../app/page.ts';
 declare const THREE: typeof Three;
 type SvgDoc = JsPDF & { svg(el: Element, o: { x: number; y: number; width: number; height: number }): Promise<unknown> };
 interface State {
@@ -50,12 +50,24 @@ function syncControls() {
 function set(k: string, v: unknown) { (S as unknown as Record<string, unknown>)[k] = v; try { localStorage.setItem('deckwright-shed', JSON.stringify(S)); } catch { /* storage full */ } run(); }
 const shedName = () => `${S.width}' × ${S.length}' shed`;
 function inputs(): ShedInput { return { ...S, wind: Number(S.wind), pitch: Number(S.pitch), door: Number(S.door), windows: Number(S.windows) }; }
+function refused(reason: string, field?: string) {
+  D = null; sheetList = [];
+  $('#err').style.display = 'block'; $('#err').textContent = 'Outside the code tables. See why below.';
+  const cell = document.createElement('div'); cell.className = 'no';
+  const b = document.createElement('b'); b.textContent = 'No plan set';
+  const sp = document.createElement('span'); sp.textContent = reason + ' Change that setting to see your plans.';
+  cell.append(b, sp); $('#res').replaceChildren(cell);
+  for (const id of ['#plans', '#buy']) $(id).style.display = 'none';
+  const site = document.querySelector<HTMLDetailsElement>('details#site'), el = field ? document.getElementById(field) : null;
+  if (site && (el ? site.contains(el) : /snow|soil|wind|exposure|seismic|lumber|frost/i.test(reason))) site.open = true;
+}
 function run() {
   syncControls();
   let r: ShedDesign | ShedRefusal | { ok: false; reason: string }; try { r = design(inputs()); } catch { r = { ok: false, reason: 'Could not size this shed. Try other dimensions.' }; }
   $('#title').firstChild!.textContent = shedName();
-  if (!r.ok) { $('#err').style.display = 'block'; $('#err').textContent = r.reason; return; }
+  if (!r.ok) { refused(r.reason, 'field' in r ? r.field : undefined); return; }
   $('#err').style.display = 'none';
+  for (const id of ['#plans', '#buy']) $(id).style.display = '';
   D = r;
   const warn = S.state === 'FL' ? 'Florida requires building plans sealed by a licensed design professional. This set is not engineered, so we don\'t sell it for Florida permits. Preview it free.' : (S.width * S.length <= 200 ? 'At 200 sq ft or less, many building departments don\'t require a permit for a detached shed (IRC R105.2). Zoning setbacks still apply. Check before you buy.' : '');
   $('#warn').style.display = warn ? 'block' : 'none'; $('#warn').textContent = warn;
@@ -70,8 +82,8 @@ function run() {
   sheetList = sheets(r, meta());
   paintOrder(); renderTabs(); build3d(r);
 }
-function order(): Order | null { try { return (JSON.parse(localStorage.getItem('deckwright-shed-order') || 'null') as Order | null) || window.__order || null; } catch { return window.__order || null; } }
-function meta(): ShedSheetOpts { const o = order(); return { project: shedName(), date: new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }), preview: !o, owner: o ? o.name : undefined, address: o ? o.addr : undefined }; }
+function order(): Order | null { if (window.DeckwrightPayments) return null; try { return (JSON.parse(localStorage.getItem('deckwright-shed-order') || 'null') as Order | null) || window.__order || null; } catch { return window.__order || null; } }
+function meta(): ShedSheetOpts { const o = order(); return { project: shedName(), date: new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }), preview: !o && !window.__dwPaid, owner: o ? o.name : undefined, address: o ? o.addr : undefined }; }
 function paintOrder() {
   const o = order(), fl = !o && S.state === 'FL';
   $('#paid').style.display = o ? 'block' : 'none';
@@ -82,7 +94,7 @@ function paintOrder() {
   $('#buybox').innerHTML = o ? '<div class="big">Paid</div><button class="btn red" id="pay2" style="margin-top:10px;width:100%">Download plan set PDF</button>' : fl ? '<div class="big">Not in Florida</div><p style="margin:8px 0 0;font-size:14px;line-height:1.4">Florida needs sealed plans. This set isn\'t, so it isn\'t for sale there. The preview stays free.</p>' : '<div class="big">$49</div><button class="btn red" id="pay" style="margin-top:10px;width:100%">Buy plan set</button>';
   if (o) $('#pay2').onclick = () => void downloadPdf(); else if (!fl) $('#pay').onclick = openCheckout;
 }
-const Payments = { mode: 'test', async checkout(): Promise<{ ok: boolean; id: string }> { await new Promise((r) => setTimeout(r, 1400)); return { ok: true, id: 'DS-' + Math.random().toString(36).slice(2, 8).toUpperCase() }; } };
+const Payments: PaymentsHook = window.DeckwrightPayments || { mode: 'test', async checkout(): Promise<CheckoutResult> { await new Promise((r) => setTimeout(r, 1400)); return { ok: true, id: 'DS-' + Math.random().toString(36).slice(2, 8).toUpperCase() }; } };
 function openCheckout() {
   if (S.state === 'FL' || !D) return;
   $('#sum').innerHTML = [[shedName(), ''], ['9 plan sheets, 11×17 PDF', ''], ['Materials and cut list', ''], ['Free redraw if the city asks for changes', ''], ['Total', '<b>$49.00</b>']].map(([a, b]) => `<span>${a}</span><span>${b}</span>`).join('');
@@ -93,10 +105,11 @@ async function submitCheckout(e: SubmitEvent) {
   const name = $<HTMLInputElement>('#c-name').value.trim(), addr = $<HTMLInputElement>('#c-addr').value.trim(), email = $<HTMLInputElement>('#c-email').value.trim();
   if (!name || !addr || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { $('#coerr').textContent = 'Add your name, the site address and a valid email.'; return; }
   $<HTMLButtonElement>('#paynow').disabled = true; $('#paynow').textContent = 'Processing…';
-  const res = await Payments.checkout();
+  const res = await Payments.checkout({ kind: 'shed', email, name, addr, S });
   $<HTMLButtonElement>('#paynow').disabled = false; $('#paynow').textContent = 'Pay $49';
-  if (!res.ok) { $('#coerr').textContent = 'Payment did not go through. Nothing was charged.'; return; }
-  const o: Order = { id: res.id, name, addr, email };
+  if (res.redirect) { $<HTMLButtonElement>('#paynow').disabled = true; location.href = res.redirect; return; }
+  if (!res.ok) { $('#coerr').textContent = res.error || 'Payment did not go through. Nothing was charged.'; return; }
+  const o: Order = { id: res.id || '', name, addr, email };
   window.__order = o; try { localStorage.setItem('deckwright-shed-order', JSON.stringify(o)); } catch { /* storage full */ }
   $('#modal').classList.remove('on'); run(); $('#plans').scrollIntoView({ behavior: 'smooth' });
 }

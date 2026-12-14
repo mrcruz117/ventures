@@ -8,7 +8,7 @@ import { loadJsPDF } from '../../shared/jspdf-cdn.ts';
 import { loadScript } from '../../shared/dom.ts';
 import { downloads, errorCode } from '../../shared/claude.ts';
 
-import type { Order } from './page.ts';
+import type { Order, PaymentsHook, CheckoutResult } from './page.ts';
 declare const THREE: typeof Three;
 type SvgDoc = JsPDF & { svg(el: Element, o: { x: number; y: number; width: number; height: number }): Promise<unknown> };
 type State = DeckInput & {
@@ -62,12 +62,24 @@ function syncControls() {
 }
 function set(k: string, v: unknown) { (S as Record<string, unknown>)[k] = v; try { localStorage.setItem('deckwright', JSON.stringify(S)); } catch { /* storage full */ } run(); }
 
+function refused(reason: string, field?: string) {
+  D = null; sheetList = [];
+  $('#err').style.display = 'block'; $('#err').textContent = 'Outside the code tables. See why below.';
+  const cell = document.createElement('div'); cell.className = 'no';
+  const b = document.createElement('b'); b.textContent = 'No plan set';
+  const sp = document.createElement('span'); sp.textContent = reason + ' Change that setting to see your plans.';
+  cell.append(b, sp); $('#res').replaceChildren(cell);
+  for (const id of ['#plans', '#buy']) $(id).style.display = 'none';
+  const site = document.querySelector<HTMLDetailsElement>('details#site'), el = field ? document.getElementById(field) : null;
+  if (site && (el ? site.contains(el) : /snow|soil|wind|exposure|seismic|lumber|frost/i.test(reason))) site.open = true;
+}
 function run() {
   syncControls();
   let r: Result; try { r = design(S); } catch { r = { ok: false, reason: 'Could not size this deck. Try other dimensions.' }; }
   $('#title').firstChild!.textContent = deckName();
-  if (!r.ok) { $('#err').style.display = 'block'; $('#err').textContent = r.reason; return; }
+  if (!r.ok) { refused(r.reason); return; }
   $('#err').style.display = 'none';
+  for (const id of ['#plans', '#buy']) $(id).style.display = '';
   D = r;
   const warn = ({ FL: 'Florida requires deck plans sealed by a licensed engineer or architect, with wind-load design. This set is not engineered, so we don\'t sell it for Florida permits. Preview it free; engineer-sealed Florida plans are on the way.', CA: 'California guards are 42" in some cities, such as San Diego. Check your city\'s amendments.', WA: 'Some Washington cities, such as Seattle, use a 60 psf deck live load. Check your city\'s amendments.' } as Record<string, string>)[S.state];
   $('#warn').style.display = warn ? 'block' : 'none'; $('#warn').textContent = warn || '';
@@ -87,11 +99,11 @@ function run() {
 }
 function meta(_forPdf?: boolean): SheetOpts {
   const o = order();
-  return { project: deckName(), date: new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }), preview: !o, owner: o ? o.name : undefined, address: o ? o.addr : undefined };
+  return { project: deckName(), date: new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }), preview: !o && !window.__dwPaid, owner: o ? o.name : undefined, address: o ? o.addr : undefined };
 }
 function deckName() { return S.shape === 'L' ? `L-shaped deck, ${S.width + S.wingW}' wide` : `${S.width}' × ${S.depth}' deck`; }
 function designKey() { return ['shape', 'wingSide', 'wingW', 'wingD', 'width', 'depth', 'height', 'attach', 'decking', 'stairs', 'species', 'soil', 'frost', 'snow'].map((k) => S[k as Key]).join('|'); }
-function order(): Order | null { try { const o = JSON.parse(localStorage.getItem('deckwright-order') || 'null') as Order | null; return o || window.__order || null; } catch { return window.__order || null; } }
+function order(): Order | null { if (window.DeckwrightPayments) return null; try { const o = JSON.parse(localStorage.getItem('deckwright-order') || 'null') as Order | null; return o || window.__order || null; } catch { return window.__order || null; } }
 function paintOrder() {
   const o = order();
   $('#paid').style.display = o ? 'block' : 'none';
@@ -103,9 +115,9 @@ function paintOrder() {
   $('#buybox').innerHTML = o ? '<div class="big">Paid</div><button class="btn red" id="pay2" style="margin-top:10px;width:100%">Download plan set PDF</button>' : fl ? '<div class="big">Not in Florida</div><p style="margin:8px 0 0;font-size:14px;line-height:1.4">Florida needs engineer-sealed deck plans. This set isn\'t, so it isn\'t for sale there. The preview stays free.</p>' : '<div class="big">$79</div><button class="btn red" id="pay" style="margin-top:10px;width:100%">Buy plan set</button>';
   if (o) $('#pay2').onclick = () => void downloadPdf(); else if (!fl) $('#pay').onclick = openCheckout;
 }
-const Payments = {
+const Payments: PaymentsHook = window.DeckwrightPayments || {
   mode: 'test',
-  async checkout(_o: { amount: number; currency: string; email: string; design: string }): Promise<{ ok: boolean; id: string }> {
+  async checkout(): Promise<CheckoutResult> {
     await new Promise((r) => setTimeout(r, 1400));
     return { ok: true, id: 'DW-' + Math.random().toString(36).slice(2, 8).toUpperCase() };
   }
@@ -123,10 +135,11 @@ async function submitCheckout(e: SubmitEvent) {
   const name = $<HTMLInputElement>('#c-name').value.trim(), addr = $<HTMLInputElement>('#c-addr').value.trim(), email = $<HTMLInputElement>('#c-email').value.trim();
   if (!name || !addr || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { $('#coerr').textContent = 'Add your name, the site address and a valid email.'; return; }
   $<HTMLButtonElement>('#paynow').disabled = true; $('#paynow').textContent = 'Processing…';
-  const res = await Payments.checkout({ amount: 7900, currency: 'usd', email, design: designKey() });
+  const res = await Payments.checkout({ kind: 'deck', amount: 7900, currency: 'usd', email, name, addr, design: designKey(), S });
   $<HTMLButtonElement>('#paynow').disabled = false; $('#paynow').textContent = 'Pay $79';
-  if (!res.ok) { $('#coerr').textContent = 'Payment did not go through. Nothing was charged.'; return; }
-  const o: Order = { id: res.id, name, addr, email, key: designKey() };
+  if (res.redirect) { $<HTMLButtonElement>('#paynow').disabled = true; location.href = res.redirect; return; }
+  if (!res.ok) { $('#coerr').textContent = res.error || 'Payment did not go through. Nothing was charged.'; return; }
+  const o: Order = { id: res.id || '', name, addr, email, key: designKey() };
   window.__order = o;
   try { localStorage.setItem('deckwright-order', JSON.stringify(o)); } catch { /* storage full */ }
   $('#modal').classList.remove('on');
