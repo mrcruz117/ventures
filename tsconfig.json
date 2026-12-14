@@ -1,0 +1,5 @@
+{
+  "extends": "./tsconfig.base.json",
+  "include": ["shared/**/*.ts", "loadsheet/**/*.ts", "basis/**/*.ts", "scout/**/*.ts", "deckwright/**/*.ts", "studio/**/*.ts", "claimback/**/*.ts", "batchmark/**/*.ts", "guilty-party/**/*.ts", "owed/**/*.ts", "scripts/**/*.ts"],
+  "exclude": ["**/node_modules", "**/dist", "**/out"]
+}

@@ -2,6 +2,15 @@
   "name": "ventures",
   "private": true,
   "scripts": {
+    "typecheck": "tsc -p .",
     "test": "bash scripts/test-all.sh"
-  }
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "esbuild": "^0.28.2",
+    "jspdf": "2.5.1",
+    "playwright": "1.63.0",
+    "typescript": "^7.0.2"
+  },
+  "type": "module"
 }
