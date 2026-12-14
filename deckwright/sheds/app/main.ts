@@ -50,12 +50,24 @@ function syncControls() {
 function set(k: string, v: unknown) { (S as unknown as Record<string, unknown>)[k] = v; try { localStorage.setItem('deckwright-shed', JSON.stringify(S)); } catch { /* storage full */ } run(); }
 const shedName = () => `${S.width}' × ${S.length}' shed`;
 function inputs(): ShedInput { return { ...S, wind: Number(S.wind), pitch: Number(S.pitch), door: Number(S.door), windows: Number(S.windows) }; }
+function refused(reason: string, field?: string) {
+  D = null; sheetList = [];
+  $('#err').style.display = 'block'; $('#err').textContent = reason;
+  const cell = document.createElement('div'); cell.className = 'no';
+  const b = document.createElement('b'); b.textContent = 'No plan set';
+  const sp = document.createElement('span'); sp.textContent = reason + ' Change that setting to see your plans.';
+  cell.append(b, sp); $('#res').replaceChildren(cell);
+  for (const id of ['#plans', '#buy']) $(id).style.display = 'none';
+  const site = document.querySelector<HTMLDetailsElement>('details#site'), el = field ? document.getElementById(field) : null;
+  if (site && (el ? site.contains(el) : /snow|soil|wind|exposure|seismic|lumber|frost/i.test(reason))) site.open = true;
+}
 function run() {
   syncControls();
   let r: ShedDesign | ShedRefusal | { ok: false; reason: string }; try { r = design(inputs()); } catch { r = { ok: false, reason: 'Could not size this shed. Try other dimensions.' }; }
   $('#title').firstChild!.textContent = shedName();
-  if (!r.ok) { $('#err').style.display = 'block'; $('#err').textContent = r.reason; return; }
+  if (!r.ok) { refused(r.reason, 'field' in r ? r.field : undefined); return; }
   $('#err').style.display = 'none';
+  for (const id of ['#plans', '#buy']) $(id).style.display = '';
   D = r;
   const warn = S.state === 'FL' ? 'Florida requires building plans sealed by a licensed design professional. This set is not engineered, so we don\'t sell it for Florida permits. Preview it free.' : (S.width * S.length <= 200 ? 'At 200 sq ft or less, many building departments don\'t require a permit for a detached shed (IRC R105.2). Zoning setbacks still apply. Check before you buy.' : '');
   $('#warn').style.display = warn ? 'block' : 'none'; $('#warn').textContent = warn;

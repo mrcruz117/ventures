@@ -62,12 +62,24 @@ function syncControls() {
 }
 function set(k: string, v: unknown) { (S as Record<string, unknown>)[k] = v; try { localStorage.setItem('deckwright', JSON.stringify(S)); } catch { /* storage full */ } run(); }
 
+function refused(reason: string, field?: string) {
+  D = null; sheetList = [];
+  $('#err').style.display = 'block'; $('#err').textContent = reason;
+  const cell = document.createElement('div'); cell.className = 'no';
+  const b = document.createElement('b'); b.textContent = 'No plan set';
+  const sp = document.createElement('span'); sp.textContent = reason + ' Change that setting to see your plans.';
+  cell.append(b, sp); $('#res').replaceChildren(cell);
+  for (const id of ['#plans', '#buy']) $(id).style.display = 'none';
+  const site = document.querySelector<HTMLDetailsElement>('details#site'), el = field ? document.getElementById(field) : null;
+  if (site && (el ? site.contains(el) : /snow|soil|wind|exposure|seismic|lumber|frost/i.test(reason))) site.open = true;
+}
 function run() {
   syncControls();
   let r: Result; try { r = design(S); } catch { r = { ok: false, reason: 'Could not size this deck. Try other dimensions.' }; }
   $('#title').firstChild!.textContent = deckName();
-  if (!r.ok) { $('#err').style.display = 'block'; $('#err').textContent = r.reason; return; }
+  if (!r.ok) { refused(r.reason); return; }
   $('#err').style.display = 'none';
+  for (const id of ['#plans', '#buy']) $(id).style.display = '';
   D = r;
   const warn = ({ FL: 'Florida requires deck plans sealed by a licensed engineer or architect, with wind-load design. This set is not engineered, so we don\'t sell it for Florida permits. Preview it free; engineer-sealed Florida plans are on the way.', CA: 'California guards are 42" in some cities, such as San Diego. Check your city\'s amendments.', WA: 'Some Washington cities, such as Seattle, use a 60 psf deck live load. Check your city\'s amendments.' } as Record<string, string>)[S.state];
   $('#warn').style.display = warn ? 'block' : 'none'; $('#warn').textContent = warn || '';
