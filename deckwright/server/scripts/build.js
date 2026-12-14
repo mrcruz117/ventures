@@ -43,6 +43,7 @@ patch('app/index.html', [
   ["Payments.checkout({ amount: 7900, currency: 'usd', email, design: designKey() })", "Payments.checkout({ kind: 'deck', amount: 7900, currency: 'usd', email, name, addr, design: designKey(), S })"],
   [FAIL, FAIL_TO],
   ['function order() {', 'function order() { if (window.DeckwrightPayments) return null;'],
+  ['preview: !o,', 'preview: !o && !window.__dwPaid,'],
   ['<footer>Prototype. ', '<footer>', true],
 ]);
 patch('app/sheds.html', [
@@ -54,6 +55,7 @@ patch('app/sheds-app.js', [
   ['const res = await Payments.checkout();', "const res = await Payments.checkout({ kind: 'shed', email, name, addr, S });"],
   [FAIL, FAIL_TO],
   ['function order() {', 'function order() { if (window.DeckwrightPayments) return null;'],
+  ['preview: !o,', 'preview: !o && !window.__dwPaid,'],
 ]);
 fs.copyFileSync(path.join(HERE, 'client/shop.js'), path.join(OUT, 'app/shop.js'));
 for (const f of ['irc.json', 'engine.js', 'sheets.js', 'pdffont.js', 'shed-irc.json', 'shed-engine.js', 'shed-core.js', 'shed-sheets-a.js', 'shed-sheets-b.js']) {

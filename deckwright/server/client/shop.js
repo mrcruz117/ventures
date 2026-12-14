@@ -5,6 +5,7 @@
   try { revise = JSON.parse(sessionStorage.getItem('dw-revise') || 'null'); } catch (e) {}
   if (revise && (revise.kind !== kind || !(revise.until > Date.now()) || !(Date.now() - revise.at < 7200000))) revise = null;
   var mode = revise ? 'revise' : 'buy';
+  if (revise) window.__dwPaid = true;
 
   function post(url, body) {
     return fetch(url, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
@@ -39,8 +40,13 @@
     var sum = document.getElementById('sum');
     if (sum && sum.lastElementChild) { var b = sum.lastElementChild.querySelector('b'); if (b) txt(b, L.total); }
     var box = document.getElementById('buybox');
-    if (box) { var big = box.querySelector('.big'); if (big && /^\$\d/.test(big.textContent)) txt(big, L.big); var btn = box.querySelector('#pay'); if (btn) txt(btn, L.btn); }
-    var h = document.querySelector('header .price'); if (h && /^\$\d/.test(h.textContent)) txt(h, L.head);
+    if (box) { var big = box.querySelector('.big'); if (big && /^\$\d/.test(big.textContent)) { if (mode === 'revise') big.style.display = 'none'; else txt(big, L.big); } var btn = box.querySelector('#pay'); if (btn) txt(btn, L.btn); }
+    var h = document.querySelector('header .price'); if (h) h.style.display = 'none';
+    if (mode === 'revise') {
+      ['pdf', 'pdfmsg'].forEach(function (id) { var e = document.getElementById(id); if (e) e.style.display = 'none'; });
+      var buy = document.getElementById('buy');
+      if (buy) { txt(buy.querySelector('h2'), 'Save your changes'); var ul = buy.querySelector('ul'); if (ul) ul.style.display = 'none'; }
+    }
   }
   function fields() {
     var addr = document.getElementById('c-addr'), form = document.getElementById('co');

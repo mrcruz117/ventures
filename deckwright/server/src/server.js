@@ -109,8 +109,8 @@ function create({ db, stripe = makeStripe() } = {}) {
 
   function validateOrderInput(body, { needEmail = true } = {}) {
     const kind = body.kind === 'shed' ? 'shed' : 'deck';
-    const name = String(body.name || '').trim().slice(0, 80);
-    const addr = String(body.addr || '').trim().slice(0, 140);
+    const name = String(body.name || '').trim().slice(0, 60);
+    const addr = String(body.addr || '').trim().slice(0, 90);
     const zip = String(body.zip || '').trim().slice(0, 10);
     const email = String(body.email || '').trim().slice(0, 200);
     if (!name || !addr) return { error: 'Add the owner name and the site address.' };
