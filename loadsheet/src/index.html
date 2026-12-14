@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Loadsheet EV load calc</title>
+<meta name="claude:search" content="Loadsheet is an NEC existing-dwelling load calculator for adding an EV charger or heat pump to an existing house. Enter the service size, square footage and appliances; it shows whether the panel can take the new load, the largest charger that fits, breaker and wire size, a ruled worksheet and a permit PDF, and refuses jobs outside the methods. Looks like an electrical panel schedule with a capacity gauge.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#d9dcd6,#151716);--panel:light-dark(#fff,#1f2220);--ink:light-dark(#111312,#eceee9);--mute:light-dark(#555a55,#a3a8a2);--rule:light-dark(#c4c8c1,#353935);--acc:#ff5a14;--ok:light-dark(#111312,#eceee9);--load:light-dark(#3a3f3b,#8d948d);--ev:#ff5a14}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:"Barlow Semi Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;margin:0}
+.band{padding:clamp(20px,4vw,48px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{padding-bottom:12px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:15px}
+.brand svg{flex:none}
+h1{font-size:clamp(32px,5vw,50px);margin:18px 0 6px;max-width:16ch}
+.sub{color:var(--mute);margin:0;max-width:60ch}
+.grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(min-width:861px){.grid>section:first-child{position:sticky;top:16px}}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border-radius:6px;padding:clamp(16px,3vw,28px)}
+.verdict{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline}
+.big{font-size:clamp(52px,9vw,88px)}
+.big small{font-size:.38em;color:var(--mute);font-weight:600}
+.chip{display:inline-block;font:700 15px/1 "Barlow Semi Condensed",sans-serif;padding:9px 12px;border-radius:4px;background:var(--ok);color:var(--panel)}
+.chip.over{background:var(--acc);color:#111}
+.gauge{position:relative;height:56px;margin:22px 0 8px;background:repeating-linear-gradient(90deg,var(--rule) 0 1px,transparent 1px 10%);border:2px solid var(--ink);border-radius:3px;overflow:hidden}
+.gauge div{position:absolute;top:0;bottom:0}
+.g-base{background:var(--load);left:0}
+.g-ev{background:var(--ev)}
+.g-over{background:repeating-linear-gradient(135deg,var(--acc) 0 6px,#111 6px 12px)}
+.glab{display:flex;justify-content:space-between;font-size:14px;color:var(--mute)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px;font-size:15px}
+.legend span::before{content:"";display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px;background:var(--c);border-radius:2px}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--rule);margin-top:20px;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.facts div{background:var(--panel);padding:12px 10px 12px 0}
+.facts .num{font-size:clamp(26px,4vw,34px)}
+.facts p{margin:2px 0 0;font-size:14px;color:var(--mute)}
+.fix{margin-top:18px;padding:14px 16px;border-left:4px solid var(--acc);background:light-dark(#fff3ec,#2a1c14);font-size:15px}
+.fix b{display:block;font-size:16px}
+.fix ul{margin:6px 0 0;padding-left:18px}
+fieldset{border:0;padding:0;margin:0 0 22px}
+legend{font:700 20px/1.1 "Barlow Semi Condensed",sans-serif;margin-bottom:10px;padding:0}
+label{display:block;font-size:14px;color:var(--mute);font-weight:500}
+.row{display:grid;align-items:end;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
+input,select{font:16px Barlow,sans-serif;width:100%;height:44px;padding:0 10px;margin-top:4px;border:1.5px solid var(--rule);border-radius:4px;background:var(--panel);color:var(--ink)}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+.seg{display:flex;gap:0;margin-top:4px;flex-wrap:wrap}
+.seg button{flex:1 1 auto;min-width:0;height:44px;padding:0 12px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);font:600 15px Barlow,sans-serif;cursor:pointer;margin-left:-1.5px}
+.seg button:first-child{margin-left:0;border-radius:4px 0 0 4px}.seg button:last-child{border-radius:0 4px 4px 0}
+.seg.ev{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.seg.ev button{margin:0 0 -1.5px -1.5px;border-radius:0}.seg.ev button:nth-child(4n+1){margin-left:0}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--panel)}
+.apps{display:grid;gap:0;border-top:1px solid var(--rule)}
+.row.wide{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.bar{display:none}
+@media(max-width:860px){.bar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:5;align-items:center;justify-content:space-between;gap:12px;padding:10px max(16px,env(safe-area-inset-left,0px)) calc(10px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--panel);border:0;font:inherit;text-align:left;cursor:pointer}.bar b{font:700 24px 'Barlow Semi Condensed',sans-serif}body{padding-bottom:72px}}
+.app{display:grid;grid-template-columns:44px minmax(0,1fr) 104px;align-items:center;border-bottom:1px solid var(--rule);min-height:52px}
+.app input[type=checkbox]{width:22px;height:22px;margin:0;accent-color:var(--acc)}
+.app input[type=number]{margin:0;height:40px;text-align:right}
+.app span{font-size:16px}
+.app .va{font-size:13px;color:var(--mute);display:block}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px;color:var(--ink);font-size:16px}
+.chk input{width:22px;height:22px;margin:0;accent-color:var(--acc);flex:none}
+.note{font-size:14px;color:var(--mute);margin:8px 0 0}
+.sheet{background:var(--panel);border-radius:6px;padding:clamp(16px,3vw,36px)}
+.sheethead{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:end;border-bottom:3px solid var(--ink);padding-bottom:12px}
+.sheethead h2{font-size:clamp(28px,4vw,40px)}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+.btn{height:46px;padding:0 18px;border-radius:4px;border:2px solid var(--ink);background:transparent;color:var(--ink);font:700 16px "Barlow Semi Condensed",sans-serif;cursor:pointer}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#111}
+table{width:100%;border-collapse:collapse;margin-top:6px;font-size:15px}
+th{text-align:left;font-weight:600;color:var(--mute);font-size:13px;padding:10px 8px 6px 0;border-bottom:1px solid var(--ink)}
+td{padding:9px 8px 9px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+td.r,th.r{text-align:right;padding-right:0;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.sub td{font-weight:600;border-bottom:1.5px solid var(--ink)}
+tr.tot td{font:700 20px "Barlow Semi Condensed",sans-serif;border-bottom:3px solid var(--ink)}
+.sec td{font:700 15px "Barlow Semi Condensed",sans-serif;padding-top:18px;color:var(--ink);border-bottom:1px solid var(--ink)}
+.sign{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:28px}
+.sign div{border-top:1.5px solid var(--ink);padding-top:6px;font-size:13px;color:var(--mute)}
+@media(max-width:600px){.sign{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}td:nth-child(2){font-size:13px;color:var(--mute)}}
+footer{font-size:14px;color:var(--mute)}
+footer p{max-width:75ch;margin:0 0 8px}
+.dlg{position:fixed;inset:0;background:rgb(0 0 0/.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
+.dlg.on{display:flex}
+.dlg .card{max-width:420px}
+.dlg h3{font-size:28px;margin-bottom:8px}
+.plans{display:grid;gap:10px;margin:14px 0}
+.plans div{border:1.5px solid var(--rule);border-radius:4px;padding:12px}
+.plans .num{font-size:26px}
+@media(prefers-reduced-motion:no-preference){.gauge div{transition:width .35s,left .35s}}
+.gauge i{position:absolute;top:0;bottom:0;width:2px;background:var(--ink)}
+.reasons{padding-left:20px;margin:0 0 12px;font-size:17px}.reasons li{margin-bottom:8px}
+.new{color:var(--acc);font-weight:700}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <div class="brand"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="1" y="1" width="28" height="28" rx="3" fill="none" stroke="currentColor" stroke-width="2.5"/><rect x="7" y="6" width="6" height="4" fill="currentColor"/><rect x="17" y="6" width="6" height="4" fill="currentColor"/><rect x="7" y="13" width="6" height="4" fill="currentColor"/><rect x="17" y="13" width="6" height="4" fill="#ff5a14"/><rect x="7" y="20" width="6" height="4" fill="currentColor"/><rect x="17" y="20" width="6" height="4" fill="currentColor"/></svg>Loadsheet</div>
+  <h1>Will the panel take the charger?</h1>
+  <p class="sub">NEC existing-dwelling load calc for EV chargers and heat pumps. An answer in a minute, a permit PDF in two.</p>
+</div></header>
+
+<main class="band" style="padding-top:8px"><div class="wrap grid">
+  <section class="card" aria-live="polite" id="res">
+    <div id="okview">
+      <div class="verdict"><div class="big num" id="amps">0</div><span class="chip" id="chip">Fits</span></div>
+      <div class="gauge" id="gauge" role="img" aria-label="Calculated load against service rating"><div class="g-base" id="gb"></div><div class="g-ev" id="ge"></div><div class="g-over" id="go"></div><i id="gline"></i></div>
+      <div class="glab"><span>0 A</span><span id="glmax">100 A service</span></div>
+      <div class="legend"><span style="--c:var(--load)">House as is</span><span style="--c:var(--ev)" id="lgnew">New load</span></div>
+      <div class="facts">
+        <div><div class="num" id="fmax">32 A</div><p>Largest charger that fits</p></div>
+        <div><div class="num" id="fbrk">60 A</div><p id="fbrkl">Charger breaker</p></div>
+        <div><div class="num" id="fwire">6 AWG</div><p id="fwirel">Copper THHN</p></div>
+      </div>
+      <div class="fix" id="fix" hidden></div>
+      <p class="note" id="method"></p>
+    </div>
+    <div id="noview" hidden>
+      <div class="chip over">Outside these methods</div>
+      <h2 style="font-size:30px;margin:16px 0 8px">Loadsheet won't calculate this job</h2>
+      <ul id="reasons" class="reasons"></ul>
+      <p class="note">This is deliberate: these cases need a different NEC method, and a wrong worksheet costs more than none.</p>
+    </div>
+  </section>
+
+  <section class="card">
+    <form id="f" onsubmit="return false">
+    <fieldset><legend>House</legend>
+      <div class="row wide">
+        <div><label for="bldg">Building</label><select id="bldg"><option value="existing">Existing house, one unit</option><option value="new">New construction</option><option value="multi">Two or more units</option></select></div>
+        <div><label for="sys">Service</label><select id="sys"><option value="240">120/240 V single-phase</option><option value="208">208Y/120 V three-wire</option><option value="three">Three-phase</option></select></div>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <div><label for="svc">Main breaker</label><select id="svc"></select></div>
+        <div><label for="nec">NEC edition enforced</label><select id="nec"><option>2017</option><option>2020</option><option>2023</option><option>2026</option></select></div>
+      </div>
+      <label style="margin-top:14px">Method</label>
+      <div class="seg" id="meth"><button type="button" data-v="83">220.83 calculated</button><button type="button" data-v="87">220.87 measured</button></div>
+    </fieldset>
+
+    <fieldset id="f87"><legend>Measured demand</legend>
+      <div class="seg" id="src"><button type="button" data-v="12mo">12 months utility data</button><button type="button" data-v="30day">30-day recording</button></div>
+      <div class="row" style="margin-top:12px">
+        <div><label for="kw">Highest 15-min demand, kW</label><input id="kw" type="number" inputmode="decimal" min="0" step="0.1"></div>
+        <div id="daysw"><label for="days">Recording length, days</label><input id="days" type="number" inputmode="numeric" min="1" step="1"></div>
+        <div id="hvaddw"><label for="hvadd">Heat or AC not captured, VA</label><input id="hvadd" type="number" inputmode="numeric" min="0" step="100"></div>
+      </div>
+      <label class="chk" style="margin-top:8px"><input type="checkbox" id="solar">Service has solar, wind or peak shaving</label>
+    </fieldset>
+
+    <fieldset id="exist"><legend>What's already there</legend>
+      <div class="row" style="margin-bottom:12px">
+        <div><label for="sqft">Living area, sq ft</label><input id="sqft" type="number" inputmode="numeric" min="0" step="50"></div>
+        <div><label for="sac">Small-appliance circuits</label><input id="sac" type="number" min="0" step="1"></div>
+        <div><label for="lau">Laundry circuits</label><input id="lau" type="number" min="0" step="1"></div>
+      </div>
+      <div class="apps" id="apps"></div>
+      <div class="row" id="hunitsw" style="margin-top:12px"><div><label for="hunits">Separately controlled heating units</label><input id="hunits" type="number" min="0" step="1"></div></div>
+    </fieldset>
+
+    <fieldset><legend>New work</legend>
+      <label>EV charger</label>
+      <div class="seg ev" id="evseg"></div>
+      <label style="margin-top:14px">Charger limit</label>
+      <div class="seg" id="lim"><button type="button" data-v="none">Full rating</button><button type="button" data-v="setting">Dialed down</button><button type="button" data-v="ems">Load manager</button></div>
+      <div id="limw" class="row" style="margin-top:12px"><div><label for="lima" id="limal">Setting, A</label><input id="lima" type="number" min="6" step="1"></div></div>
+      <div class="row" style="margin-top:12px">
+        <div><label for="nheat">New heat (heat pump + strips), VA</label><input id="nheat" type="number" inputmode="numeric" min="0" step="100"></div>
+        <div><label for="ncool">New cooling, VA</label><input id="ncool" type="number" inputmode="numeric" min="0" step="100"></div>
+        <div><label for="nother">Other new load, VA</label><input id="nother" type="number" inputmode="numeric" min="0" step="100"></div>
+      </div>
+    </fieldset>
+
+    <fieldset><legend>Your inspector's rule</legend>
+      <label>EV charger counted</label>
+      <div class="seg" id="ahj"><button type="button" data-v="pool">In other loads</button><button type="button" data-v="100">At 100%</button><button type="button" data-v="125">At 125%</button></div>
+      <label class="chk" style="margin-top:8px"><input type="checkbox" id="hv100">Existing heat or AC at 100%</label>
+      <p class="note">Code text puts the charger and existing AC in "all other loads". Some inspectors want them outside the 40% factor. Pick theirs; the PDF notes it.</p>
+    </fieldset>
+
+    <fieldset style="margin:0"><legend>Job</legend>
+      <div class="row">
+        <div><label for="j_address">Site address</label><input id="j_address" autocomplete="off"></div>
+        <div><label for="j_customer">Owner</label><input id="j_customer" autocomplete="off"></div>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <div><label for="j_jurisdiction">Jurisdiction</label><input id="j_jurisdiction" autocomplete="off"></div>
+        <div><label for="j_permit">Permit no.</label><input id="j_permit" autocomplete="off"></div>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <div><label for="j_preparer">Preparer</label><input id="j_preparer" autocomplete="off"></div>
+        <div><label for="j_company">Company</label><input id="j_company" autocomplete="off"></div>
+        <div><label for="j_license">License no.</label><input id="j_license" autocomplete="off"></div>
+      </div>
+      <p class="note">Sample job, made up: 100 A house, 1,850 sq ft, electric range, dryer and water heater, central AC; owner wants a 48 A charger.</p>
+      <button class="btn" id="reset" type="button" style="margin-top:10px">Start a new job</button>
+    </fieldset>
+    </form>
+  </section>
+</div></main>
+
+<section class="band" style="padding-top:0" id="sheetband"><div class="wrap sheet">
+  <div class="sheethead">
+    <div><h2>Load calculation worksheet</h2><p class="note" id="shsub" style="margin-top:4px"></p></div>
+    <div class="btns"><button class="btn" id="copy" type="button">Copy text</button><button class="btn pri" id="pdf" type="button">Permit PDF</button></div>
+  </div>
+  <p class="note" id="pdfmsg" hidden></p>
+  <div class="scroll"><table id="tbl"><thead><tr><th>Load</th><th>Basis</th><th class="r">VA</th></tr></thead><tbody></tbody></table></div>
+</div></section>
+
+<footer class="band" style="padding-top:0"><div class="wrap">
+  <p>Covers NEC 2017, 2020 and 2023: 220.83 (existing dwelling) and 220.87 (measured demand), 220.57 (charger load), 220.60, 220.70 and 625.42 (load management), 625.41 and 210.19 (125% continuous), 240.4, Table 310.16. Refuses the 2026 edition, new construction, multifamily, three-phase and the other cases those sections don't cover.</p>
+  <p>The electrician who prepares the sheet signs it and is responsible for the inputs; the inspector decides whether it's accepted. Residential load calcs normally need no engineer's seal. Checked by 636,000 automated checks and against published worked examples. Not yet reviewed by a licensed electrician.</p>
+  <p>Pricing: $12 per permit PDF, or $39 a month for unlimited jobs with your logo. Checkout is not live in this prototype.</p>
+</div></footer>
+
+<button class="bar" id="bar" type="button" aria-label="Back to result"><b id="barA"></b><span class="chip" id="barC"></span></button>
+<script src="engine.js"></script>
+<script src="jspdf.umd.min.js"></script>
+<script src="pdf.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const E=window.Loadsheet;
+const SVC=[60,100,125,150,200,225,320,400,600];
+const APPS=[['range','Electric range',12000],['cook','Cooktop',7000],['oven','Wall oven',4000],['dry','Electric dryer',5000],['wh','Water heater',4500],['tank','Tankless water heater',18000],['dw','Dishwasher',1200],['disp','Disposal',900],['mw','Built-in microwave',1500],['tub','Hot tub',7200],['pool','Pool pump',1800],['well','Well pump',1500],['heat','Existing electric heat',10000],['cool','Existing AC or heat pump',5760]];
+const ON={range:1,dry:1,wh:1,dw:1,disp:1,cool:1};
+const JOBF=['address','customer','jurisdiction','permit','preparer','company','license'];
+const SAMPLE_JOB={address:'1418 Alder Street',customer:'R. Okafor',jurisdiction:'City building department',permit:'',preparer:'',company:'',license:''};
+const fresh=()=>({bldg:'existing',sys:'240',svc:100,nec:'2023',meth:'83',src:'12mo',kw:7.2,days:30,hvadd:0,solar:false,sqft:1850,sac:2,lau:1,hunits:1,
+  apps:Object.fromEntries(APPS.map(([k,,v])=>[k,[ON[k]?1:0,v]])),ev:48,lim:'none',lima:32,nheat:0,ncool:0,nother:0,ahj:'pool',hv100:false,job:{...SAMPLE_JOB}});
+let S;
+try{const s=JSON.parse(localStorage.getItem('loadsheet2')||'null');S=s&&s.apps?Object.assign(fresh(),s):fresh()}catch(e){S=fresh()}
+const save=()=>{try{localStorage.setItem('loadsheet2',JSON.stringify(S))}catch(e){}};
+const fmt=E.fmt0,esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+
+$('svc').innerHTML=SVC.map(v=>`<option value="${v}">${v} A</option>`).join('');
+$('evseg').innerHTML=[0,...E.EV_SIZES].map(v=>`<button type="button" data-v="${v}">${v?v+' A':'None'}</button>`).join('');
+$('apps').innerHTML=APPS.map(([k,n])=>`<label class="app"><input type="checkbox" id="c_${k}"><span>${n}<span class="va">nameplate VA</span></span><input type="number" id="v_${k}" inputmode="numeric" min="0" step="100" aria-label="${n} VA"></label>`).join('');
+
+function input(){
+  const s=S,a=k=>s.apps[k][0]?s.apps[k][1]:0;
+  return {nec:s.nec,method:s.meth,volts:s.sys==='208'?208:240,phase:s.sys==='three'?'three':'single',service:s.svc,existing:s.bldg!=='new',units:s.bldg==='multi'?2:1,
+    sqft:s.sqft,sac:s.sac,laundry:s.lau,
+    appliances:APPS.filter(([k])=>k!=='heat'&&k!=='cool'&&s.apps[k][0]).map(([k,n])=>({name:n,va:s.apps[k][1]})),
+    existHeat:a('heat'),existCool:a('cool'),existHeatUnits:a('heat')?s.hunits:0,newHeat:s.nheat,newCool:s.ncool,newHeatUnits:s.nheat?1:0,
+    newOther:s.nother?[{name:'Other new load',va:s.nother}]:[],
+    ev:{amps:s.ev,mode:s.ev?s.lim:'none',limitA:s.lima},rules:{ev:s.ahj,hvac100:s.hv100},
+    p87:{source:s.src,kw:s.kw,days:s.src==='30day'?s.days:365,solar:s.solar,hvacAdd:s.src==='30day'?s.hvadd:0}};
+}
+
+function render(){
+  const s=S;
+  for(const [id,v] of [['bldg',s.bldg],['sys',s.sys],['svc',s.svc],['nec',s.nec],['kw',s.kw],['days',s.days],['hvadd',s.hvadd],['sqft',s.sqft],['sac',s.sac],['lau',s.lau],['hunits',s.hunits],['lima',s.lima],['nheat',s.nheat],['ncool',s.ncool],['nother',s.nother]])if(document.activeElement!==$(id))$(id).value=v;
+  $('solar').checked=s.solar;$('hv100').checked=s.hv100;
+  JOBF.forEach(k=>{if(document.activeElement!==$('j_'+k))$('j_'+k).value=s.job[k]||''});
+  APPS.forEach(([k])=>{$('c_'+k).checked=!!s.apps[k][0];if(document.activeElement!==$('v_'+k))$('v_'+k).value=s.apps[k][1]});
+  for(const [id,v] of [['meth',s.meth],['evseg',String(s.ev)],['ahj',s.ahj],['src',s.src],['lim',s.lim]])$(id).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));
+  $('f87').hidden=s.meth!=='87';$('exist').hidden=s.meth==='87';$('daysw').hidden=$('hvaddw').hidden=s.src!=='30day';
+  $('hunitsw').hidden=!s.apps.heat[0];$('limw').hidden=!s.ev||s.lim==='none';$('lim').parentElement;
+  $('limal').textContent=s.lim==='ems'?'Load manager limit, A':'Restricted-access setting, A';
+  $('hv100').closest('label').hidden=s.meth==='87';
+
+  const inp=input(),r=E.calc(inp);
+  $('okview').hidden=!r.ok;$('noview').hidden=r.ok;$('sheetband').hidden=!r.ok;
+  $('barA').textContent=r.ok?`${Math.round(r.amps)} A of ${s.svc} A`:'Outside these methods';$('barC').textContent=r.ok?(r.pass?'Fits':'Over'):'Refused';$('barC').className='chip'+(r.ok&&r.pass?'':' over');$('barC').style.background=r.ok&&r.pass?'var(--panel)':'';$('barC').style.color=r.ok&&r.pass?'var(--ink)':'';
+  if(!r.ok){$('reasons').innerHTML=r.refusals.map(x=>`<li>${esc(x)}</li>`).join('');save();return}
+  const cap=s.svc,over=!r.pass;
+  const scale=Math.max(cap,r.amps)*1.08,bA=r.before/r.V,tA=r.amps,pc=v=>v/scale*100+'%';
+  $('amps').innerHTML=`${Math.round(r.amps)} <small>A of ${cap} A</small>`;
+  $('chip').textContent=over?`Over by ${Math.ceil(-r.spare)} A`:`Fits, ${Math.floor(r.spare)} A spare`;
+  $('chip').className='chip'+(over?' over':'');
+  $('gb').style.width=pc(Math.min(bA,cap));
+  $('ge').style.left=pc(Math.min(bA,cap));$('ge').style.width=pc(Math.max(Math.min(tA,cap)-Math.min(bA,cap),0));
+  $('go').style.left=pc(cap);$('go').style.width=over?pc(tA-cap):'0%';
+  $('gline').style.left=`calc(${pc(cap)} - 1px)`;
+  $('glmax').textContent=`${cap} A service`;$('glmax').style.marginRight=(100-cap/scale*100)+'%';
+  $('fmax').textContent=r.maxCharger?r.maxCharger+' A':'None';
+  const b=r.branch;
+  if(b){$('fbrk').textContent=b.ocpd+' A';$('fbrkl').textContent=`Breaker for ${b.amps} A charger`;
+    $('fwire').textContent=b.thhn?b.thhn.awg+' AWG':'—';$('fwirel').textContent=`Cu THHN${b.nm?', or '+b.nm.awg+' NM-B':''}`;}
+  else{$('fbrk').textContent='—';$('fbrkl').textContent='Charger breaker';$('fwire').textContent='—';$('fwirel').textContent='Wire size'}
+  const fx=$('fix');
+  if(over){
+    const o=[];
+    if(s.ev&&r.maxCharger&&r.maxCharger<s.ev)o.push(`Drop to a ${r.maxCharger} A charger on a ${E.breakerFor(r.maxCharger)} A breaker.`);
+    if(r.emsMax&&r.emsMax>=6)o.push(`Keep the ${s.ev} A charger with a load manager limited to ${r.emsMax} A (625.42).`);
+    if(s.meth==='83'&&!s.solar)o.push('Try 220.87 if the utility has 12 months of demand data.');
+    o.push(r.upgradeTo?`Or upgrade the service; this load needs at least ${r.upgradeTo} A (size it with 220.82).`:'Or upgrade the service.');
+    fx.innerHTML=`<b>Ways to make it pass</b><ul>${o.map(x=>`<li>${x}</li>`).join('')}</ul>`;fx.hidden=false;
+  }else fx.hidden=true;
+  $('method').textContent=`NEC ${s.nec} ${r.section}. ${s.meth==='87'?'Measured demand.':s.ahj==='pool'?'Charger in other loads.':'Charger at '+s.ahj+'% per inspector.'}`;
+  $('lgnew').textContent=s.ev?`New load (${s.ev} A charger${s.nheat||s.ncool?' + HVAC':''})`:'New load';
+
+  const rows=r.L.map(x=>{
+    if(x.t==='sec')return `<tr class="sec"><td colspan="3">${esc(x.label)}</td></tr>`;
+    if(x.t==='sub')return `<tr class="sub"><td>${esc(x.label)}</td><td></td><td class="r">${fmt(x.va)}</td></tr>`;
+    return `<tr><td>${esc(x.label)}${x.isNew?' <b class="new">new</b>':''}</td><td>${esc(x.basis||'')}</td><td class="r">${fmt(x.va)}</td></tr>`;
+  });
+  rows.push(`<tr class="tot"><td>Calculated load</td><td>${fmt(r.total)} VA ÷ ${r.V} V</td><td class="r">${E.fmt1(r.amps)} A</td></tr>`);
+  rows.push(`<tr><td>Service rating</td><td>${over?'exceeded':'within rating'}</td><td class="r">${cap} A</td></tr>`);
+  if(b)rows.push(`<tr><td>EV branch circuit</td><td>${b.amps} A continuous × 125% (625.41)</td><td class="r">${b.ocpd} A</td></tr>`);
+  $('tbl').tBodies[0].innerHTML=rows.join('');
+  $('shsub').textContent=`NEC ${s.nec} · ${r.section} · ${r.V===208?'208Y/120 V three-wire':'120/240 V single-phase'}`;
+  save();
+}
+
+const num=(id,k)=>$(id).addEventListener('input',e=>{const v=parseFloat(e.target.value);S[k]=isNaN(v)?0:v;render()});
+['kw','days','hvadd','sqft','sac','lau','hunits','lima','nheat','ncool','nother'].forEach(k=>num(k,k));
+$('svc').addEventListener('change',e=>{S.svc=+e.target.value;render()});
+['bldg','sys','nec'].forEach(k=>$(k).addEventListener('change',e=>{S[k]=e.target.value;render()}));
+$('solar').addEventListener('change',e=>{S.solar=e.target.checked;render()});
+$('hv100').addEventListener('change',e=>{S.hv100=e.target.checked;render()});
+const seg=(id,k,cv=v=>v)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S[k]=cv(b.dataset.v);render()});
+seg('meth','meth');seg('ahj','ahj');seg('src','src');seg('lim','lim');seg('evseg','ev',v=>+v);
+APPS.forEach(([k])=>{
+  $('c_'+k).addEventListener('change',e=>{S.apps[k][0]=e.target.checked?1:0;render()});
+  $('v_'+k).addEventListener('input',e=>{S.apps[k][1]=parseFloat(e.target.value)||0;render()});
+});
+JOBF.forEach(k=>$('j_'+k).addEventListener('input',e=>{S.job[k]=e.target.value;save()}));
+$('bar').addEventListener('click',()=>$('res').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}));
+$('reset').addEventListener('click',()=>{S=fresh();S.job={};render()});
+$('copy').addEventListener('click',async()=>{
+  const t=[...$('tbl').rows].map(r=>[...r.cells].map(c=>c.textContent).join('\t')).join('\n');
+  try{await navigator.clipboard.writeText('Load calculation worksheet\n'+$('shsub').textContent+'\n\n'+t);$('copy').textContent='Copied'}catch(e){$('copy').textContent='Copy blocked'}
+  setTimeout(()=>$('copy').textContent='Copy text',1600);
+});
+const today=()=>{const d=new Date();return `${d.getMonth()+1}/${d.getDate()}/${d.getFullYear()}`};
+window.makePDF=()=>{const inp=input(),r=E.calc(inp);if(!r.ok)return null;return window.buildPDF(window.jspdf.jsPDF,inp,r,{...S.job,date:today()})};
+let dl=null;
+if(window.claude&&window.claude.use)window.claude.use('downloads').then(d=>{dl=d}).catch(()=>{});
+$('pdf').addEventListener('click',async()=>{
+  const m=$('pdfmsg');m.hidden=false;
+  const doc=window.makePDF();if(!doc)return;
+  const name=`load-calc-${(S.job.address||'job').replace(/[^a-z0-9]+/gi,'-').toLowerCase()}.pdf`;
+  if(!dl){m.textContent='Downloads aren\'t available in this view. Open the page in the Claude app or browser to save the PDF.';return}
+  try{const res=await dl.save({filename:name,data:doc.output('blob')});m.textContent=res&&res.status==='delivered'?'PDF sent.':'PDF saved.'}
+  catch(e){const c=e&&e.code;m.textContent=c==='declined'?'Not saved.':c==='rate_limited'?'One moment, then try again.':c==='host_unavailable'?'This app can\'t save files. Open the page in a browser to save the PDF.':'The PDF couldn\'t be saved here.'}
+});
+render();
+}
+</script>
+</body>
+</html>

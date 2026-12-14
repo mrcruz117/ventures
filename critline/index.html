@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Critline HACCP plans</title>
+<meta name="claude:search" content="Critline is a prototype tool that writes a restaurant HACCP plan for sous vide, cook-chill or acidified sushi rice from a few answers, checking each product against FDA Food Code limits. You enter products, cook times and holding, and a printable plan with flow diagram, critical control points and logs builds beside the form. It looks like a red kitchen-ticket header over a white official document.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f1ec,#151312);--ink:light-dark(#1b1918,#f1ece6);--mut:light-dark(#5d5750,#b3aaa1);--red:#d4291f;--redd:light-dark(#b01f17,#ff6a5c);--card:light-dark(#fff,#211e1c);--line:light-dark(#ddd6cd,#3a3532);--ok:light-dark(#11734a,#57d39a);--warn:light-dark(#9a5b00,#ffb547);--bad:light-dark(#b01f17,#ff7a6e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;line-height:1.05;margin:0}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{background:var(--red);color:#fff;padding-bottom:clamp(28px,4vw,48px)}
+.brand{display:flex;align-items:center;gap:10px;font:800 20px Archivo,sans-serif;margin-bottom:clamp(18px,3vw,36px)}
+.brand svg{flex:none}
+.brand span{font:500 14px Inter,sans-serif;opacity:.85;margin-left:auto}
+header h1{font-size:clamp(34px,5.4vw,56px);font-weight:800;max-width:17ch}
+header p{font-size:clamp(16px,1.6vw,19px);max-width:58ch;margin:14px 0 0;opacity:.95}
+.facts{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:22px}
+.facts div{font-size:14px;opacity:.95}.facts b{display:block;font:800 26px Archivo,sans-serif}
+main.band{padding-top:clamp(20px,3vw,40px)}
+.grid{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:clamp(18px,3vw,36px);align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+form{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+@media(min-width:901px){form{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto}}
+fieldset{border:0;padding:0;margin:0 0 18px}
+legend{font:700 17px Archivo,sans-serif;margin-bottom:8px}
+label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
+input,select{width:100%;font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:10px 11px;min-height:44px}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.seg button{min-height:44px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:9px;font:600 15px Inter,sans-serif;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.prod{border:1px solid var(--line);border-radius:11px;padding:10px;margin-bottom:10px;position:relative}
+.row3{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.prod label{margin-top:6px}
+.x{position:absolute;top:6px;right:6px;width:36px;height:36px;border:0;background:none;color:var(--mut);font-size:22px;cursor:pointer;border-radius:8px}
+.btn{min-height:44px;border-radius:10px;border:1px solid var(--ink);background:none;color:var(--ink);font:600 15px Inter,sans-serif;padding:0 14px;cursor:pointer}
+.btn.pri{background:var(--red);border-color:var(--red);color:#fff}
+.small{font-size:13px;color:var(--mut)}
+.checks{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:18px}
+.checks h2{font-size:22px;margin-bottom:6px}
+.ck{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.ck:first-of-type{border-top:0}
+.dot{width:14px;height:14px;border-radius:50%;margin-top:5px}
+.ok .dot{background:var(--ok)}.warn .dot{background:var(--warn)}.bad .dot{background:var(--bad)}
+.ck b{display:block}.ck p{margin:2px 0 0;font-size:15px;color:var(--mut)}
+.verdict{font:700 18px Archivo,sans-serif;margin:0 0 6px}
+/* the plan document: stays paper-white in both themes */
+.doc{background:#fff;color:#1b1918;border-radius:6px;box-shadow:0 1px 0 #0001,0 14px 40px #0002;padding:clamp(18px,4vw,48px);position:relative;overflow:hidden}
+.doc h2{font-size:clamp(24px,3vw,32px);color:#1b1918}
+.doc h3{font-size:19px;margin:28px 0 8px;padding-top:14px;border-top:2px solid #1b1918;color:#1b1918}
+.doc p,.doc li{font-size:15px}
+.doc .meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px 18px;margin-top:14px;font-size:14px}
+.doc .meta div span{display:block;color:#6b645d;font-size:13px}
+.tag{display:inline-block;font:700 12px Inter,sans-serif;background:#d4291f;color:#fff;border-radius:5px;padding:2px 6px;vertical-align:2px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid #d9d2c9;padding:7px 8px;text-align:left;vertical-align:top}
+th{background:#f4f1ec;font-weight:600}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.st{border:1.5px solid #1b1918;border-radius:8px;padding:7px 10px;font-size:14px;font-weight:600;background:#fff}
+.st.c{border-color:#d4291f;background:#fdecea}
+.st.c small{display:block;color:#b01f17;font-weight:700;font-size:12px}
+.ar{color:#8d857c;font-size:18px}
+.lock{position:relative}
+.lock .fade{filter:blur(3px);opacity:.55;pointer-events:none;user-select:none}
+.pay{position:absolute;inset:40px 0 auto;margin:auto;max-width:440px;background:#1b1918;color:#fff;border-radius:14px;padding:22px;box-shadow:0 20px 50px #0005}
+.pay h4{font:800 24px Archivo,sans-serif;margin:0 0 6px}
+.pay ul{margin:8px 0 14px;padding-left:18px;font-size:15px}
+.pay .btn{width:100%;border-color:#d4291f}
+.label{border:2px dashed #1b1918;border-radius:8px;padding:12px;max-width:320px;font-size:14px}
+.label b{font-size:17px}
+dialog{border:0;border-radius:14px;padding:22px;max-width:360px;background:var(--card);color:var(--ink)}
+dialog::backdrop{background:#0008}
+footer.band{border-top:1px solid var(--line);color:var(--mut);font-size:14px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid #d9d2c9}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:#6b645d}.stack td:empty{display:none}.pay{inset:10px 0 auto}}
+@media print{header,form,.checks,footer,.pay{display:none}.lock .fade{filter:none;opacity:1}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <div class="brand"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="11" y="2" width="8" height="19" rx="4" fill="none" stroke="#fff" stroke-width="2.4"/><circle cx="15" cy="23" r="5.5" fill="#fff"/><path d="M15 9v12" stroke="#fff" stroke-width="2.4"/></svg>Critline<span>Prototype</span></div>
+  <h1>The HACCP plan your health inspector asked for, in ten minutes.</h1>
+  <p>Sous vide, cook-chill or acidified sushi rice. Answer a few questions, and Critline checks each product against the FDA Food Code and writes the full plan, logs and labels, ready to submit.</p>
+  <div class="facts"><div><b>$149</b>one plan, yours to keep</div><div><b>$1,000+</b>about what a consultant charges</div><div><b>8-201.14</b>every section the code requires</div></div>
+</div></header>
+
+<main class="band"><div class="wrap grid">
+<form id="f" autocomplete="off">
+  <fieldset><legend>Your kitchen</legend>
+    <label for="biz">Business name</label><input id="biz" value="Halden Street Bistro">
+    <label for="addr">Address</label><input id="addr" value="412 Halden St, Springfield">
+    <label for="pic">Person in charge</label><input id="pic" value="Ana Ruiz, Chef de cuisine">
+    <p class="small">Sample kitchen. Change anything; the plan rebuilds as you type.</p>
+  </fieldset>
+  <fieldset><legend>Process</legend>
+    <div class="seg" id="proc"><button type="button" data-v="sv" aria-pressed="true">Sous vide / cook-chill</button><button type="button" data-v="rice" aria-pressed="false">Sushi rice</button></div>
+  </fieldset>
+  <div id="svIn">
+    <fieldset><legend>Products</legend>
+      <div id="prods"></div>
+      <button type="button" class="btn" id="add">Add product</button>
+    </fieldset>
+    <fieldset><legend>After cooking</legend>
+      <label for="hold">Cold holding</label>
+      <select id="hold"><option value="34">Chill to 34°F, use within 30 days</option><option value="41">Hold at 41°F, use within 7 days</option><option value="fz">Freeze, no shelf limit while frozen</option></select>
+      <label for="where">Where it is served</label>
+      <select id="where"><option value="prem">Only in this restaurant</option><option value="entity">Our other locations, same owner</option><option value="sell">Sold to other businesses or retail</option></select>
+      <label for="mon">Cooler monitoring</label>
+      <select id="mon"><option value="e">Electronic logger, checked twice a day</option><option value="m">Manual thermometer checks only</option></select>
+    </fieldset>
+  </div>
+  <div id="riceIn" hidden>
+    <fieldset><legend>Rice</legend>
+      <label for="ph">Target pH after acidifying</label><input id="ph" type="number" step="0.1" min="3" max="7" value="4.2">
+      <label for="ratio">Vinegar per 10 cups cooked rice</label><input id="ratio" value="1 cup seasoned rice vinegar">
+      <label for="rhold">Room-temperature holding limit</label>
+      <select id="rhold"><option value="eod">Discard at close each day</option><option value="24">Discard 24 hours after acidifying</option><option value="48">Keep up to 48 hours</option></select>
+      <label for="meter">pH measurement</label>
+      <select id="meter"><option value="m">Calibrated pH meter, each batch</option><option value="s">pH test strips</option></select>
+    </fieldset>
+  </div>
+</form>
+
+<section>
+  <div class="checks" id="checks" aria-live="polite"></div>
+  <article class="doc" id="doc"></article>
+</section>
+</div></main>
+
+<footer class="band"><div class="wrap">Prototype. Rules are from the FDA Food Code 2022 (3-401.11, 3-501.14, 3-502.11, 3-502.12, 8-201.14). States and counties adopt different editions and add local rules; the health department approves the plan, not Critline. Checkout is not live.</div></footer>
+
+<dialog id="dlg"><h3>Checkout is not live yet</h3><p>This is a prototype. In the product, this takes a card payment and delivers the plan as PDF and Word, plus the variance request if one is needed.</p><button class="btn pri" id="dlgx">Close</button></dialog>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CATS={
+  roast:{n:'Whole-muscle beef, pork or lamb',cite:'3-401.11(B), Table 3-401.11(B)',tbl:[[130,112],[131,89],[133,56],[135,36],[136,28],[138,18],[140,12],[142,8],[144,5],[145,4]]},
+  ground:{n:'Ground or injected meat',cite:'3-401.11(A)(2), Table 3-401.11(A)',tbl:[[145,3],[150,1],[155,.29],[158,0]]},
+  poultry:{n:'Poultry',cite:'3-401.11(A)(3)',tbl:[[165,0]]},
+  fish:{n:'Fish',cite:'3-401.11(A)(1)',tbl:[[145,.25]]},
+  veg:{n:'Vegetables, grains, legumes',cite:'3-401.13',tbl:[[135,0]]}
+};
+const fmtT=m=>m===0?'instant':m<1?Math.round(m*60)+' sec':m+' min';
+const need=(c,t)=>{let r=null;for(const [T,m] of CATS[c].tbl)if(t>=T)r=[T,m];return r};
+let S={proc:'sv',prods:[
+  {name:'Short rib',cat:'roast',t:136,m:2160},
+  {name:'Pork belly',cat:'roast',t:140,m:1440},
+  {name:'Chicken breast',cat:'poultry',t:149,m:60},
+  {name:'Salmon portion',cat:'fish',t:122,m:30}]};
+try{const s=JSON.parse(localStorage.getItem('critline')||'null');if(s&&s.prods)S=s}catch(e){}
+const save=()=>{try{localStorage.setItem('critline',JSON.stringify(S))}catch(e){}};
+
+function prodRows(){
+  $('#prods').innerHTML=S.prods.map((p,i)=>`<div class="prod">
+  <button type="button" class="x" data-del="${i}" aria-label="Remove ${esc(p.name)}">×</button>
+  <label for="pn${i}">Product</label><input id="pn${i}" data-i="${i}" data-k="name" value="${esc(p.name)}">
+  <label for="pc${i}">Type</label><select id="pc${i}" data-i="${i}" data-k="cat">${Object.entries(CATS).map(([k,c])=>`<option value="${k}"${k===p.cat?' selected':''}>${c.n}</option>`).join('')}</select>
+  <div class="row3"><div><label for="pt${i}">Bath °F</label><input id="pt${i}" type="number" inputmode="decimal" data-i="${i}" data-k="t" value="${esc(p.t)}"></div>
+  <div><label for="pm${i}">Minutes at temp</label><input id="pm${i}" type="number" inputmode="numeric" data-i="${i}" data-k="m" value="${esc(p.m)}"></div></div></div>`).join('');
+}
+
+function checks(){
+  const out=[];let variance=false;
+  if(S.proc==='sv'){
+    const hold=$('#hold').value,where=$('#where').value;
+    for(const p of S.prods){
+      const c=CATS[p.cat],r=need(p.cat,+p.t);
+      if(!r){variance=true;out.push(['bad',`${p.name}: ${p.t}°F is below every option in the code`,`Lowest allowed for ${c.n.toLowerCase()} is ${c.tbl[0][0]}°F (${c.cite}). Cooking lower needs a variance backed by lethality data, such as USDA FSIS Appendix A time-temperature tables. Critline adds the variance request.`]);continue}
+      if(+p.m<r[1]){out.push(['bad',`${p.name}: ${p.m} min is too short at ${p.t}°F`,`${c.cite} needs ${fmtT(r[1])} at ${r[0]}°F once the center reaches temperature. Raise the time to at least ${Math.ceil(r[1])} min.`]);continue}
+      out.push(['ok',`${p.name}: ${p.t}°F for ${p.m} min meets the code`,`${c.cite}: ${fmtT(r[1])} at ${r[0]}°F. Center temperature is a critical control point.`]);
+      if(p.cat==='fish'&&hold!=='fz')out.push(['bad',`${p.name}: fish can't be held chilled in a sealed bag`,`3-502.12(C): fish may be reduced-oxygen packaged only if frozen before, during and after packaging. Pick "Freeze" or cook and serve it the same day.`]);
+      if(p.cat==='roast'&&/steak|chop|cutlet/i.test(p.name)&&+p.t<145)out.push(['warn',`${p.name}: roast table used for a cut that may not be a roast`,'Some inspectors apply Table 3-401.11(B) only to roasts. The plan states the cut and thickness; confirm with your inspector.']);
+    }
+    if(where==='sell'){variance=true;out.push(['bad','Selling sealed product to other businesses needs a variance','3-502.12(D): cook-chill and sous vide without a variance is only for food used in this establishment or by the same owner.'])}
+    if($('#mon').value==='m')out.push(['bad','Coolers need electronic time and temperature monitoring','3-502.12(D): continuous electronic monitoring, checked visually at least twice a day. A plan without it will be sent back.']);
+    if(hold==='34')out.push(['ok','Chill to 34°F within 48 hours, discard 30 days from packaging','3-502.12(D).']);
+    if(hold==='41')out.push(['ok','Hold at 41°F, discard after 7 days','3-502.12(D).']);
+    if(hold==='fz')out.push(['ok','Held frozen, no shelf life limit while frozen','3-502.12(D).']);
+  }else{
+    const ph=+$('#ph').value;
+    if(!(ph>0))out.push(['bad','Enter a target pH','The critical limit is the pH of the acidified rice.']);
+    else if(ph>4.6)out.push(['bad',`pH ${ph} is not acidic enough`,'Rice is only non-TCS at pH 4.6 or below (Food Code 1-201.10, TCS food). Above that it must be held hot or cold.']);
+    else if(ph>4.2)out.push(['warn',`pH ${ph} passes the code but not most health departments`,'Many county guides ask for 4.2 or below to leave a margin for meter error. 4.2 is the safer limit.']);
+    else out.push(['ok',`pH ${ph} target`,'Below the 4.6 TCS line with margin. Each batch is tested before it goes to the line.']);
+    if($('#meter').value==='s')out.push(['warn','Test strips are rarely accepted','Most departments want a calibrated pH meter (two-point calibration daily). Strips read to about 0.5 pH, wider than your margin.']);
+    if($('#rhold').value==='48')out.push(['warn','48-hour room-temperature holding needs data','Plans usually discard at close or within 24 hours. Longer holding needs lab or published support.']);
+    variance=true;
+    out.push(['warn','Acidifying to make food non-TCS needs a variance','3-502.11(C). Critline writes the variance request letter with the plan.']);
+  }
+  return {out,variance};
+}
+
+function doc(variance){
+  const biz=esc($('#biz').value||'Your restaurant'),addr=esc($('#addr').value),pic=esc($('#pic').value);
+  const today=new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'});
+  const sv=S.proc==='sv',hold=$('#hold').value;
+  const holdTxt={34:'Chilled to 34°F or below within 48 hours of reaching 41°F; held at 34°F or below; discarded 30 days after packaging',41:'Held at 41°F or below; discarded 7 days after packaging',fz:'Held frozen; no shelf-life limit while frozen; thawed under refrigeration'}[hold];
+  const steps=sv?[['Receive'],['Cold store, 41°F or below'],['Portion and season'],['Vacuum pack and label'],['Cook in bath','CCP 1'],['Cool to 41°F','CCP 2'],...(hold==='34'?[['Chill to 34°F','CCP 3']]:hold==='fz'?[['Freeze','CCP 3']]:[]),['Cold hold, dated','CCP '+(hold==='41'?3:4)],['Finish and serve']]
+    :[['Receive rice'],['Dry store'],['Wash and cook'],['Acidify','CCP 1'],['Test pH','CCP 2'],['Hold at room temp, time marked'],['Discard at limit'],['Serve']];
+  const flow=steps.map(([s,c])=>`<span class="st${c?' c':''}">${c?`<small>${c}</small>`:''}${s}</span>`).join('<span class="ar" aria-hidden="true">→</span>');
+  const prodRows=sv?S.prods.map(p=>{const r=need(p.cat,+p.t);return`<tr><td>${esc(p.name)}</td><td>${CATS[p.cat].n}</td><td>${esc(p.t)}°F, ${esc(p.m)} min</td><td>${r?`${r[0]}°F, ${fmtT(r[1])}`:'Variance'}</td></tr>`}).join(''):'';
+  const ccps=sv?[
+    ['1 Cook','Center temp and time per product table above','Probe thermometer in a sacrificial bag, every batch; bath temp logged','Line cook','Keep cooking until limit met; if bath failed, discard or recook','Chef reviews cook log daily; probe calibrated weekly (ice point)'],
+    ['2 Cool','41°F or below within 6 hours: 135→70°F in 2 h, 70→41°F in 4 h (3-501.14)','Ice bath 50/50 ice and water; probe at 2 h and 6 h','Line cook','Over 2 h above 70°F or 6 h total: discard','Cooling log reviewed daily'],
+    ...(hold==='34'?[['3 Chill','34°F or below within 48 h of reaching 41°F','Electronic logger in dedicated cooler; visual check twice daily','Opening and closing cook','Cooler above 34°F: move product, use within 7 days or discard','Logger download weekly']]:hold==='fz'?[['3 Freeze','Frozen solid within 24 h','Visual and probe check','Closing cook','Not frozen: hold at 41°F, use within 7 days','Freezer log weekly']]:[]),
+    [(hold==='41'?'3':'4')+' Cold hold',holdTxt,'Label date check at each shift; electronic logger checked twice daily','Person in charge','Past date or above limit: discard','Weekly audit of labels against log']
+  ]:[
+    ['1 Acidify',`${esc($('#ratio').value)}, measured, never by eye`,'Measured with marked container every batch','Sushi chef','Re-acidify and retest','Recipe card posted; chef observes weekly'],
+    ['2 pH',`pH ${esc($('#ph').value)} or below`,$('#meter').value==='m'?'pH meter, 2-point calibration daily (4.0 and 7.0 buffers); sample from 3 spots, blended with distilled water':'pH strips each batch','Sushi chef','Above limit: add vinegar, retest; still above: hold hot at 135°F or chill to 41°F, or discard','Calibration log and pH log reviewed daily'],
+  ];
+  return `<h2>HACCP plan: ${sv?'cook-chill and sous vide':'acidified sushi rice'}</h2>
+  <div class="meta"><div><span>Establishment</span>${biz}</div><div><span>Address</span>${addr}</div><div><span>Person in charge</span>${pic}</div><div><span>Prepared</span>${today}</div></div>
+  <p class="small" style="color:#6b645d">Prepared under FDA Food Code 2022 §8-201.14 for submission to the regulatory authority${variance?' with a variance request under §3-502.11':''}.</p>
+  <h3>1. Foods covered</h3>
+  ${sv?`<div class="scroll"><table class="stack"><thead><tr><th>Product</th><th>Category</th><th>Process</th><th>Code minimum</th></tr></thead><tbody>${prodRows}</tbody></table></div>`:`<p>Cooked short-grain rice acidified with vinegar so it is not time/temperature control for safety (TCS) food, held at room temperature for sushi.</p>`}
+  <h3>2. Flow diagram</h3><div class="flow">${flow}</div>
+  <h3>3. Critical control points</h3>
+  <div class="scroll"><table class="stack"><thead><tr><th>CCP</th><th>Critical limit</th><th>Monitoring</th><th>Who</th><th>Corrective action</th><th>Verification</th></tr></thead><tbody>${ccps.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+  <div class="lock"><div class="fade">
+  <h3>4. Hazard analysis</h3><p>Biological: <i>Clostridium botulinum</i>, <i>Listeria monocytogenes</i>, <i>Salmonella</i>, <i>E. coli</i> O157:H7, <i>Bacillus cereus</i>. Controls: lethality step, rapid cooling, temperature and time limits, label dating.</p>
+  <h3>5. Labeling</h3><div class="label"><b>${sv?esc(S.prods[0]?.name||'Product'):'Sushi rice'}</b><br>Packaged: ____ · Discard by: ____<br>Keep refrigerated at ${hold==='34'?'34':'41'}°F or below<br>${biz}</div>
+  <h3>6. Training and SOPs</h3><p>Supervisory training, handwashing, cleaning of the vacuum sealer, thermometer calibration, allergen control.</p>
+  <h3>7. Logs</h3><p>Cook log, cooling log, cold-holding log, calibration log, corrective action log. Kept six months.</p>
+  </div>
+  <div class="pay"><h4>Unlock the full plan · $149</h4>
+  <ul><li>Hazard analysis, labels, SOPs and training record</li><li>Seven printable logs, pre-filled with your products</li><li>${variance?'Variance request letter, already drafted for your case':'Health department cover letter'}</li><li>PDF and editable Word, free edits for a year</li></ul>
+  <button type="button" class="btn pri" id="buy">Get my plan</button></div></div>`;
+}
+
+function render(){
+  const {out,variance}=checks();
+  const bad=out.filter(o=>o[0]==='bad').length,warn=out.filter(o=>o[0]==='warn').length;
+  $('#checks').innerHTML=`<h2>Code check</h2><p class="verdict" style="color:var(--${bad?'bad':warn?'warn':'ok'})">${bad?`${bad} thing${bad>1?'s':''} the inspector will reject`:warn?'Ready, with notes':'Ready to submit'}</p>`+out.map(([k,t,d])=>`<div class="ck ${k}"><span class="dot"></span><div><b>${esc(t)}</b><p>${d}</p></div></div>`).join('');
+  $('#doc').innerHTML=doc(variance);
+  $('#buy').onclick=()=>$('#dlg').showModal();
+  save();
+}
+function setProc(v){S.proc=v;document.querySelectorAll('#proc button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));$('#svIn').hidden=v!=='sv';$('#riceIn').hidden=v==='sv';render()}
+$('#proc').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setProc(b.dataset.v)});
+$('#prods').addEventListener('input',e=>{const el=e.target,i=el.dataset.i;if(i==null)return;S.prods[i][el.dataset.k]=el.value;render()});
+$('#prods').addEventListener('click',e=>{const d=e.target.dataset.del;if(d==null)return;S.prods.splice(+d,1);prodRows();render()});
+$('#add').onclick=()=>{S.prods.push({name:'New product',cat:'roast',t:135,m:60});prodRows();render();$('#pn'+(S.prods.length-1)).focus()};
+$('#f').addEventListener('input',e=>{if(!e.target.closest('#prods'))render()});
+$('#f').addEventListener('submit',e=>e.preventDefault());
+$('#dlgx').onclick=()=>$('#dlg').close();
+prodRows();setProc(S.proc);
+}
+</script>
+</body>
+</html>
