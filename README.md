@@ -1,5 +1,25 @@
 # Ventures
 
+Monorepo for every product we build. One folder per product, each with its source, tests and build.
+Run all tests and builds from the root with `npm test` (Node 22, Python 3; about four minutes, most of it the Deckwright sweep).
+
+## Products
+
+| Folder | What it is | Tests | Build the demo |
+|---|---|---|---|
+| [deckwright/](deckwright/) | Deck permit plan sets from a few answers. `app/` is the deck tool (engine, IRC tables, drawing sheets, PDF), `sheds/app/` the shed plans, `qc/` + `sweep.js` the engine sweeps. | `node deckwright/sweep.js` (all sizes, heights, species, snow loads; writes `qc/sweep-results.json`) | Ships inside the site build below |
+| [deckwright/site/](deckwright/site/) | Marketing site and the city permit pages, generated from `data/jurisdictions.json` (sourced in `research/`). Bundles the tool into `dist/app/`. | Build succeeds | `node deckwright/site/build.js` → publish `deckwright/site/dist/` |
+| [runway/](runway/) | Launch kit: tracker snippet, event collector, report, ad autopilot, phone board. See its README. | `cd runway && node --test test/*.test.mjs` | `node runway/demo/build.mjs` (needs the Deckwright site built first) → publish `runway/demo/out/` |
+| [loadsheet/](loadsheet/) | NEC load calculation for adding an EV charger (or other load) to an existing home, with a permit-ready PDF. | `node loadsheet/src/test/test.js`, then `python3 loadsheet/src/test/oracle.py loadsheet/src/test/cases.json` | `node loadsheet/build.js` → publish `loadsheet/dist/` |
+| [basis/](basis/) | Answers an IRS CP2000 underreported-income notice line by line and builds the response packet. | `node --test basis/tests/*.test.js` | `node basis/build.js` → publish `basis/dist/` |
+| [critline/](critline/) | Restaurant HACCP plans (sous vide, cook-chill, acidified sushi rice) checked against FDA Food Code limits. Single page. | None yet | Publish `critline/index.html` as is |
+| [studio/](studio/) | The AI dev shop: `intake/` runs the client interview into a spec, `engine/` turns a spec into a working business system, `clients/` holds three sample clients end to end, `businesses/` raw interviews for the next ones. | `node studio/tools/test.mjs studio/clients/<client>` | `cd studio && npm ci`, then `node ui/build.mjs clients/<client> dist/<client>/index.html`; intake page: `python3 intake/app/build.py` |
+| [shared/](shared/) | Code used by more than one product. | | |
+
+Built output (`dist/`, `demo/out/`), videos and review screenshots stay out of git. Publish demos from the build folders above.
+
+## Earlier ventures
+
 Side businesses aimed at replacing a day job. Five bets run in parallel, each in its own folder and
 its own cloud session/branch; the strongest gets doubled down on once real users or a pro weigh in.
 

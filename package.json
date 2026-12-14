@@ -1,0 +1,7 @@
+{
+  "name": "ventures",
+  "private": true,
+  "scripts": {
+    "test": "bash scripts/test-all.sh"
+  }
+}
