@@ -9,6 +9,8 @@ node deckwright/sweep.js --random "${SWEEP_RANDOM:-2000}" --out /tmp/deckwright-
 node -e 'const s=require("/tmp/deckwright-sweep.json"),t=s.stats,bad=t.throws+t.casesWithViolations+s.outOfTable.filter(p=>!p.pass).length;console.log(t.cases,"cases,",bad,"problems");process.exit(bad?1:0)'
 step "deckwright/site: build"
 node deckwright/site/build.js
+step "deckwright/server: build + tests"
+(cd deckwright/server && { [ -d node_modules ] || npm ci --silent; } && node scripts/build.js > /dev/null && node --test test/*.test.js)
 step "runway: tests + demo build"
 (cd runway && node --test test/*.test.mjs)
 node runway/demo/build.mjs

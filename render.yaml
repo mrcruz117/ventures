@@ -1,0 +1,39 @@
+# Render Blueprint (render.com > New > Blueprint, pick this repo). Deploys Deckwright only.
+services:
+  - type: web
+    name: deckwright
+    runtime: docker
+    rootDir: deckwright
+    dockerfilePath: ./server/Dockerfile
+    dockerContext: .
+    plan: starter
+    region: ohio
+    healthCheckPath: /healthz
+    autoDeploy: true
+    disk:
+      name: deckwright-data
+      mountPath: /data
+      sizeGB: 1
+    envVars:
+      - key: PUBLIC_URL
+        sync: false
+      - key: STRIPE_SECRET_KEY
+        sync: false
+      - key: STRIPE_WEBHOOK_SECRET
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: MAIL_FROM
+        sync: false
+      - key: SUPPORT_EMAIL
+        sync: false
+      - key: OWNER_EMAIL
+        sync: false
+      - key: BUSINESS_NAME
+        sync: false
+      - key: BUSINESS_STATE
+        sync: false
+      - key: BUSINESS_ADDRESS
+        sync: false
+      - key: LEGAL_FINAL
+        value: "0"

@@ -1,0 +1,38 @@
+# Deckwright server
+
+The sellable Deckwright: marketing site, deck and shed tools, Stripe checkout, server-drawn paid plan sets, the $149/month builder plan, the Florida block, draft legal pages and a public permit-records lookup. One Node process, SQLite on a disk.
+
+**Owner's steps to launch: [GO-LIVE.md](GO-LIVE.md).**
+
+## How a sale works
+1. Buyer designs in `/app/index.html` (deck) or `/app/sheds.html` (shed), previews every sheet free with a watermark.
+2. Buy → name, site address, ZIP, email → `POST /api/checkout` re-runs the sizing engine on the server, refuses Florida (design state, ZIP 320–349 except 340, or "FL/Florida" in the address), creates a Stripe Checkout session ($79 / $49) and redirects.
+3. Stripe → `/order/<token>`. The webhook (or, if it's late, a direct session check) marks the order paid, emails the link, notifies the owner.
+4. `/order/<token>/plans.pdf` draws the clean 11×17 set on the server (same engine and sheet code as the tool, PDFKit), owner and address on every sheet. Cached per revision.
+5. For 30 days the buyer can **Edit my design** (same site) and get a new revision; **Request a free redraw** sends the department's comments to the owner.
+6. `charge.refunded` turns off the download.
+
+Builder plan: `/pro` → Stripe subscription → signed in (cookie; later sign-ins by emailed one-time link). In the tools, Buy becomes "Make client set", no charge, stored under the builder. Billing and cancel via the Stripe customer portal. Lapsed subscriptions can't make new sets.
+
+The tools themselves are not edited: `scripts/build.js` builds `../site` with `../app` and `../sheds/app`, then patches four anchors per tool (payment hook, checkout call, error/redirect, no client-side unlock) and adds `client/shop.js`. If someone changes those lines the build fails loudly.
+
+## Permit outcomes without asking buyers
+`src/permits.js` reads public permit open data for Seattle, Chicago, Austin, San Francisco and Montgomery County MD. A daily in-process job checks paid orders 3 weeks to 18 months old in those areas, stores what it finds, and reports **city-level counts only**. Elsewhere, at 6 weeks a one-tap email asks "Did your permit go through?". Proof run on real permits: [PERMIT-LOOKUP-PROOF.md](PERMIT-LOOKUP-PROOF.md).
+
+## Run
+```
+npm ci
+npm run build        # builds public/ from ../site, ../app, ../sheds/app
+npm test             # 18 end-to-end and unit tests against a Stripe stand-in
+scripts/demo.sh      # full local demo at http://localhost:8095 with a fake Stripe page
+npm start            # real server; settings in .env.example
+```
+Deploy: `render.yaml` at the repo root (Docker, 1 GB disk at /data). Any Docker host works: `docker build -f server/Dockerfile deckwright/`.
+
+## Files
+- `src/server.js` routes, checkout, webhook, orders, builder plan
+- `src/render.js` loads the tool's engines in a sandbox, cleans inputs, draws PDFs
+- `src/pages.js` order, builder, legal pages and emails
+- `src/florida.js`, `src/permits.js`, `src/email.js` (Resend, or an on-disk outbox when no key)
+- `legal/` drafts for the attorney (shown with a "Draft" banner until `LEGAL_FINAL=1`)
+- `test/fake-stripe.js` Stripe API + hosted page + signed webhooks, used by tests and the demo

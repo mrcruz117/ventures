@@ -1,0 +1,23 @@
+{
+  "name": "deckwright-server",
+  "version": "1.0.0",
+  "description": "Deckwright: site, tools, checkout, paid plan sets",
+  "main": "src/server.js",
+  "scripts": {
+    "build": "node scripts/build.js",
+    "start": "node --no-warnings src/server.js",
+    "test": "node --test test/*.test.js",
+    "permits:check": "node --no-warnings scripts/permit-check.js",
+    "permits:demo": "node scripts/permit-demo.js",
+    "fake-stripe": "node test/fake-stripe.js"
+  },
+  "dependencies": {
+    "pdfkit": "^0.21.0",
+    "stripe": "^23.3.0",
+    "svg-to-pdfkit": "^0.1.8"
+  },
+  "private": true,
+  "engines": {
+    "node": ">=22.5"
+  }
+}
