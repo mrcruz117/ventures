@@ -36,7 +36,7 @@ for (const [name, file, key, state] of [
     const r = await refusedPage(file, key, state);
     assert.match(r.res, /No plan set/);
     assert.doesNotMatch(r.res, /pass|\d+\/\d+/i);
-    assert.ok(r.err.length > 10);
+    assert.equal(r.err, 'Outside the code tables. See why below.');
     assert.equal(r.plans, 'none');
     assert.equal(r.buy, 'none');
   });

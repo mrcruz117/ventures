@@ -64,7 +64,7 @@ function set(k: string, v: unknown) { (S as Record<string, unknown>)[k] = v; try
 
 function refused(reason: string, field?: string) {
   D = null; sheetList = [];
-  $('#err').style.display = 'block'; $('#err').textContent = reason;
+  $('#err').style.display = 'block'; $('#err').textContent = 'Outside the code tables. See why below.';
   const cell = document.createElement('div'); cell.className = 'no';
   const b = document.createElement('b'); b.textContent = 'No plan set';
   const sp = document.createElement('span'); sp.textContent = reason + ' Change that setting to see your plans.';
