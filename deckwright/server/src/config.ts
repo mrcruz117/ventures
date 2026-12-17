@@ -1,4 +1,5 @@
 import path from 'node:path';
+import { resolveSite } from '../../domain.ts';
 
 export interface BusinessConfig {
   name: string;
@@ -34,6 +35,7 @@ export interface BackupConfig {
 
 export interface Config {
   port: number;
+  domain: string | null;
   publicUrl: string;
   dataDir: string;
   publicDir: string;
@@ -91,12 +93,15 @@ function readOffsiteConfig(env: NodeJS.ProcessEnv): OffsiteBackupConfig | null {
 }
 
 export function readConfig(env: NodeJS.ProcessEnv = process.env): Config {
+  const port = +(env.PORT || 8080);
+  const site = resolveSite({ env, port });
   const dataDir = env.DATA_DIR || path.join(root, 'data');
   const backupDir = env.BACKUP_DIR || (env.DATA_DIR ? `${path.resolve(env.DATA_DIR)}-backups` : path.join(root, 'backups'));
   const intervalHours = positiveNumber(env.BACKUP_INTERVAL_HOURS, 24, 'BACKUP_INTERVAL_HOURS');
   return {
-    port: +(env.PORT || 8080),
-    publicUrl: (env.PUBLIC_URL || `http://localhost:${env.PORT || 8080}`).replace(/\/$/, ''),
+    port,
+    domain: site.domain,
+    publicUrl: site.publicUrl,
     dataDir,
     publicDir: env.PUBLIC_DIR || path.join(root, 'public'),
     srcDir: env.DECKWRIGHT_SRC || path.join(root, '..'),
@@ -105,8 +110,8 @@ export function readConfig(env: NodeJS.ProcessEnv = process.env): Config {
     stripeWebhookSecret: env.STRIPE_WEBHOOK_SECRET || '',
     stripeApiBase: env.STRIPE_API_BASE || '',
     resendKey: env.RESEND_API_KEY || '',
-    mailFrom: env.MAIL_FROM || 'Deckwright <plans@localhost>',
-    supportEmail: env.SUPPORT_EMAIL || 'help@localhost',
+    mailFrom: site.mailFrom,
+    supportEmail: site.supportEmail,
     ownerEmail: env.OWNER_EMAIL || '',
     legalFinal: env.LEGAL_FINAL === '1',
     permitChecks: env.PERMIT_CHECKS !== '0',

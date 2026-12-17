@@ -81,13 +81,13 @@ before(async () => {
   liveBase = `http://localhost:${livePort}`;
   const webhookSecret = 'whsec_backup_test';
   fake = await startFakeStripe({ webhookUrl: `${liveBase}/api/stripe/webhook`, webhookSecret });
+  process.env.DECKWRIGHT_DOMAIN = '';
+  process.env.PORT = String(livePort);
   process.env.DATA_DIR = mkTmp('dw-init-data-');
   process.env.BACKUP_DIR = mkTmp('dw-init-bak-');
-  process.env.PUBLIC_URL = liveBase;
   process.env.STRIPE_SECRET_KEY = 'sk_test_backup';
   process.env.STRIPE_WEBHOOK_SECRET = webhookSecret;
   process.env.STRIPE_API_BASE = `http://localhost:${fake.port}`;
-  process.env.SUPPORT_EMAIL = 'help@example.com';
 
   configMod = await import('../src/config.ts');
   dbMod = await import('../src/db.ts');
@@ -594,8 +594,8 @@ test('real server process schedules initial backup and reports snapshot age on /
     cwd: path.join(import.meta.dirname, '..'),
     env: {
       ...process.env,
+      DECKWRIGHT_DOMAIN: '',
       PORT: String(port),
-      PUBLIC_URL: base,
       DATA_DIR: dataDir,
       BACKUP_DIR: backupDir,
       PERMIT_CHECKS: '0',

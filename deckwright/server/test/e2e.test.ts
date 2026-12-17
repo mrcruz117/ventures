@@ -53,16 +53,16 @@ async function pay(url: string, opts = ''): Promise<string> {
 }
 
 before(async () => {
+  process.env.DECKWRIGHT_DOMAIN = '';
   process.env.DATA_DIR = dataDir;
   process.env.STRIPE_SECRET_KEY = 'sk_test_123';
   process.env.STRIPE_WEBHOOK_SECRET = 'whsec_test_abc';
-  process.env.SUPPORT_EMAIL = 'help@example.com';
   process.env.OWNER_EMAIL = 'owner@example.com';
   const { open } = await import('../src/db.ts');
   const { start } = await import('./fake-stripe.ts');
   const port = await new Promise<number>((r) => { const s = http.createServer(); s.listen(0, () => { const p = (s.address() as AddressInfo).port; s.close(() => r(p)); }); });
+  process.env.PORT = String(port);
   base = `http://localhost:${port}`;
-  process.env.PUBLIC_URL = base;
   fake = await start({ webhookUrl: base + '/api/stripe/webhook', webhookSecret: process.env.STRIPE_WEBHOOK_SECRET });
   process.env.STRIPE_API_BASE = `http://localhost:${fake.port}`;
   const { create } = await import('../src/server.ts');
@@ -260,8 +260,15 @@ test('builder plan: subscribe, sign in, make client sets, lapse, sign in by emai
 test('site pages get the real domain and legal links; apps are wired to the server', async () => {
   const home = await (await fetch(base + '/')).text();
   assert.ok(!home.includes('YOUR-DOMAIN'));
+  assert.ok(home.includes(base + '/'));
   assert.match(home, /href="\/terms"/);
   assert.match(home, /<footer><div class="wrap">[\s\S]*class="dw-legal"[\s\S]*<\/div><\/footer>/);
+  const sitemap = await (await fetch(base + '/sitemap.xml')).text();
+  assert.ok(!sitemap.includes('YOUR-DOMAIN'));
+  assert.ok(sitemap.includes(`<loc>${base}/</loc>`));
+  const robots = await (await fetch(base + '/robots.txt')).text();
+  assert.ok(!robots.includes('YOUR-DOMAIN'));
+  assert.ok(robots.includes(`Sitemap: ${base}/sitemap.xml`));
   const appHtml = await (await fetch(base + '/app/index.html')).text();
   assert.match(appHtml, /<script src="shop.js"><\/script>/);
   assert.match(appHtml, /<footer>[\s\S]*class="dw-legal"[\s\S]*<\/footer>/);

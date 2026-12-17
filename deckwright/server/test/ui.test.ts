@@ -19,7 +19,7 @@ before(async () => {
   base = `http://localhost:${port}`;
   srv = spawn(process.execPath, ['--no-warnings', 'src/server.ts'], {
     cwd: path.join(import.meta.dirname, '..'),
-    env: { ...process.env, PORT: String(port), DATA_DIR: fs.mkdtempSync(path.join(os.tmpdir(), 'dwui-')), PERMIT_CHECKS: '0', STRIPE_SECRET_KEY: '' },
+    env: { ...process.env, DECKWRIGHT_DOMAIN: '', PORT: String(port), DATA_DIR: fs.mkdtempSync(path.join(os.tmpdir(), 'dwui-')), PERMIT_CHECKS: '0', STRIPE_SECRET_KEY: '' },
     stdio: 'ignore',
   });
   for (let i = 0; i < 50; i++) {
