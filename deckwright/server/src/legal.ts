@@ -61,15 +61,85 @@ export class LegalNotFinalError extends Error {
   }
 }
 
+type NoteSpan =
+  | { readonly kind: 'note'; readonly start: number; readonly end: number; readonly inner: string }
+  | { readonly kind: 'unclosed'; readonly start: number; readonly end: number; readonly snippet: string }
+  | { readonly kind: 'stray-close'; readonly start: number; readonly end: number; readonly snippet: string };
+
 const ENTITIES: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 const esc = (s: unknown): string => String(s ?? '').replace(/[&<>"']/g, (c) => ENTITIES[c] ?? c);
-const NOTE_RE = /\[\[([\s\S]*?)\]\]/g;
+const LINK_STICKY_RE = /\[([^\[\]\n]+)\]\(([^)\s]+)\)/y;
 
 function maskComments(src: string): string {
   return src
     .split('\n')
     .map((line) => (/^<!--/.test(line) ? ' '.repeat(line.length) : line))
     .join('\n');
+}
+
+function lineEndAfter(src: string, pos: number): number {
+  const nl = src.indexOf('\n', pos);
+  return nl === -1 ? src.length : nl;
+}
+
+function scanNoteSpans(masked: string): NoteSpan[] {
+  const spans: NoteSpan[] = [];
+  let i = 0;
+
+  while (i < masked.length) {
+    const ch = masked[i];
+    if (ch === '[') {
+      if (masked[i + 1] === '[') {
+        const close = masked.indexOf(']]', i + 2);
+        if (close !== -1) {
+          spans.push({ kind: 'note', start: i, end: close + 2, inner: masked.slice(i + 2, close) });
+          i = close + 2;
+          continue;
+        }
+        const end = lineEndAfter(masked, i);
+        spans.push({ kind: 'unclosed', start: i, end, snippet: masked.slice(i, end).trim() });
+        i = end;
+        continue;
+      }
+
+      LINK_STICKY_RE.lastIndex = i;
+      const linkMatch = LINK_STICKY_RE.exec(masked);
+      if (linkMatch) {
+        i += linkMatch[0].length;
+        continue;
+      }
+
+      let close = -1;
+      let nextOpen = -1;
+      for (let j = i + 1; j < masked.length; j++) {
+        if (masked[j] === ']') { close = j; break; }
+        if (masked[j] === '[') { nextOpen = j; break; }
+      }
+      if (close !== -1) {
+        spans.push({ kind: 'note', start: i, end: close + 1, inner: masked.slice(i + 1, close) });
+        i = close + 1;
+        continue;
+      }
+      const lineEnd = lineEndAfter(masked, i);
+      const end = nextOpen !== -1 ? Math.min(nextOpen, lineEnd) : lineEnd;
+      spans.push({ kind: 'unclosed', start: i, end, snippet: masked.slice(i, end).trim() });
+      i = end;
+      continue;
+    }
+
+    if (ch === ']') {
+      const end = masked[i + 1] === ']' ? i + 2 : i + 1;
+      const lineStart = masked.lastIndexOf('\n', i - 1) + 1;
+      const lineEnd = lineEndAfter(masked, i);
+      spans.push({ kind: 'stray-close', start: i, end, snippet: masked.slice(lineStart, lineEnd).trim() });
+      i = end;
+      continue;
+    }
+
+    i++;
+  }
+
+  return spans;
 }
 
 function lineIndex(src: string): { starts: number[]; sections: string[] } {
@@ -143,38 +213,22 @@ export function scanLegalPage(page: LegalSlug, src: string, cfg: Config = config
   }
 
   const masked = maskComments(src);
-  let remaining = masked;
-  for (const match of masked.matchAll(NOTE_RE)) {
-    const offset = match.index ?? 0;
-    const idx = locateOffset(starts, offset);
-    const cleaned = fillConfiguredTokens(match[1].replace(/\s+/g, ' ').trim(), cfg);
+  for (const span of scanNoteSpans(masked)) {
+    const idx = locateOffset(starts, span.start);
+    const text = span.kind === 'note'
+      ? fillConfiguredTokens(span.inner.replace(/\s+/g, ' ').trim(), cfg) || '(empty note)'
+      : span.kind === 'unclosed'
+        ? `unclosed reviewer note: ${span.snippet}`
+        : `unmatched closing bracket: ${span.snippet}`;
     found.push({
-      offset,
+      offset: span.start,
       item: {
         kind: 'note',
         page,
         file,
         line: idx + 1,
         section: sections[idx],
-        text: cleaned || '(empty note)',
-      },
-    });
-    remaining = remaining.slice(0, offset) + ' '.repeat(match[0].length) + remaining.slice(offset + match[0].length);
-  }
-
-  const unclosed = remaining.indexOf('[[');
-  if (unclosed !== -1) {
-    const idx = locateOffset(starts, unclosed);
-    const snippet = lines[idx].slice(unclosed - starts[idx]).trim();
-    found.push({
-      offset: unclosed,
-      item: {
-        kind: 'note',
-        page,
-        file,
-        line: idx + 1,
-        section: sections[idx],
-        text: `unclosed reviewer note: ${snippet}`,
+        text,
       },
     });
   }
@@ -239,12 +293,24 @@ export function assertLegalFinal(cfg: Config = config): void {
   console.log('[legal] final mode verified (0 open items)');
 }
 
-function stripNotesForFinal(src: string): string {
-  const withoutComments = src
+function stripCommentLines(src: string): string {
+  return src
     .split('\n')
     .filter((line) => !/^<!--/.test(line))
     .join('\n');
-  const stripped = withoutComments.replace(NOTE_RE, '');
+}
+
+function stripNotesForFinal(src: string): string {
+  const withoutComments = stripCommentLines(src);
+  const spans = scanNoteSpans(withoutComments);
+  let stripped = '';
+  let cursor = 0;
+  for (const span of spans) {
+    stripped += withoutComments.slice(cursor, span.start);
+    cursor = span.end;
+  }
+  stripped += withoutComments.slice(cursor);
+
   const cleanedLines: string[] = [];
   for (const raw of stripped.split('\n')) {
     const cleaned = raw
@@ -257,6 +323,52 @@ function stripNotesForFinal(src: string): string {
     cleanedLines.push(cleaned);
   }
   return cleanedLines.join('\n');
+}
+
+function makePlaceholderPrefix(src: string): string {
+  let token = '\uE000DWNOTE';
+  while (src.includes(token)) token += 'X';
+  return token;
+}
+
+function prepareDraftSource(src: string): { prepared: string; chunks: string[]; placeholderRe: RegExp | null } {
+  const withoutComments = stripCommentLines(src);
+  const spans = scanNoteSpans(withoutComments);
+  if (spans.length === 0) return { prepared: withoutComments, chunks: [], placeholderRe: null };
+
+  const chunks: string[] = [];
+  const prefix = makePlaceholderPrefix(withoutComments);
+  let prepared = '';
+  let cursor = 0;
+
+  for (const span of spans) {
+    prepared += withoutComments.slice(cursor, span.start);
+    if (span.kind === 'note') {
+      const paras = span.inner
+        .split(/\r?\n[ \t]*\r?\n/)
+        .map((p) => p.replace(/\s+/g, ' ').trim())
+        .filter(Boolean);
+      const parts = paras.length ? paras : ['(empty note)'];
+      const placeholders = parts.map((text) => {
+        const id = chunks.length;
+        chunks.push(text);
+        return `${prefix}:${id}\uE001`;
+      });
+      prepared += placeholders.join('\n\n');
+    } else {
+      const id = chunks.length;
+      chunks.push(withoutComments.slice(span.start, span.end));
+      prepared += `${prefix}:${id}\uE001`;
+    }
+    cursor = span.end;
+  }
+  prepared += withoutComments.slice(cursor);
+
+  return {
+    prepared,
+    chunks,
+    placeholderRe: new RegExp(`${prefix}:(\\d+)\uE001`, 'g'),
+  };
 }
 
 function substituteTokens(escaped: string, cfg: Config, insideNote: boolean): string {
@@ -277,24 +389,34 @@ function substituteTokens(escaped: string, cfg: Config, insideNote: boolean): st
   return out;
 }
 
-function renderInline(s: string, cfg: Config): string {
+function renderInline(
+  s: string,
+  cfg: Config,
+  chunks: readonly string[],
+  placeholderRe: RegExp | null,
+): string {
   const bolded = esc(s).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
-  const parts = bolded.split(/(\[\[[\s\S]*?\]\])/g);
-  return parts
-    .map((part) => {
-      if (part.startsWith('[[') && part.endsWith(']]')) {
-        if (cfg.legalFinal) return '';
-        const inner = part.slice(2, -2);
-        return `<mark class="review-note">${substituteTokens(inner, cfg, true)}</mark>`;
-      }
-      const linked = part.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, '<a href="$2">$1</a>');
-      return substituteTokens(linked, cfg, false);
-    })
-    .join('');
+  const parts = placeholderRe ? bolded.split(placeholderRe) : [bolded];
+  let out = '';
+  for (let i = 0; i < parts.length; i++) {
+    if (placeholderRe && i % 2 === 1) {
+      if (cfg.legalFinal) continue;
+      const chunk = chunks[Number(parts[i])] ?? '';
+      const inner = esc(chunk).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
+      out += `<mark class="review-note">${substituteTokens(inner, cfg, true)}</mark>`;
+    } else {
+      const linked = parts[i].replace(/\[([^\[\]]+)\]\(([^)\s]+)\)/g, '<a href="$2">$1</a>');
+      out += substituteTokens(linked, cfg, false);
+    }
+  }
+  return out;
 }
 
 export function renderLegalMarkdown(src: string, cfg: Config = config): { title: string; html: string } {
-  const prepared = cfg.legalFinal ? stripNotesForFinal(src) : src;
+  const draft = cfg.legalFinal
+    ? { prepared: stripNotesForFinal(src), chunks: [] as string[], placeholderRe: null }
+    : prepareDraftSource(src);
+  const { prepared, chunks, placeholderRe } = draft;
   const out: string[] = [];
   let list: { t: 'ol' | 'ul'; items: string[] } | null = null;
   let para: string[] = [];
@@ -302,13 +424,13 @@ export function renderLegalMarkdown(src: string, cfg: Config = config): { title:
 
   const flush = (): void => {
     if (para.length) {
-      const rendered = renderInline(para.join(' '), cfg).trim();
+      const rendered = renderInline(para.join(' '), cfg, chunks, placeholderRe).trim();
       if (rendered) out.push(`<p>${rendered}</p>`);
       para = [];
     }
     if (list) {
       const renderedItems = list.items
-        .map((item) => renderInline(item, cfg).trim())
+        .map((item) => renderInline(item, cfg, chunks, placeholderRe).trim())
         .filter(Boolean);
       if (renderedItems.length) {
         out.push(`<${list.t}>${renderedItems.map((i) => `<li>${i}</li>`).join('')}</${list.t}>`);
@@ -324,14 +446,17 @@ export function renderLegalMarkdown(src: string, cfg: Config = config): { title:
     if ((m = line.match(/^(#{1,3})\s+(.*)/))) {
       flush();
       const n = m[1].length;
-      if (n === 1) title = fillConfiguredTokens(m[2].trim(), cfg);
-      out.push(n === 1 ? `<h1>${renderInline(m[2], cfg)}</h1>` : `<h${n}>${renderInline(m[2], cfg)}</h${n}>`);
+      if (n === 1) {
+        const cleanTitle = (placeholderRe ? m[2].replace(placeholderRe, '') : m[2]).replace(/\s+/g, ' ').trim();
+        title = fillConfiguredTokens(cleanTitle, cfg);
+      }
+      out.push(n === 1 ? `<h1>${renderInline(m[2], cfg, chunks, placeholderRe)}</h1>` : `<h${n}>${renderInline(m[2], cfg, chunks, placeholderRe)}</h${n}>`);
       continue;
     }
     if ((m = line.match(/^\s*[-*]\s+(.*)/)) || (m = line.match(/^\s*\d+\.\s+(.*)/))) {
       const t = /^\s*\d/.test(line) ? 'ol' : 'ul';
       if (para.length) {
-        const rendered = renderInline(para.join(' '), cfg).trim();
+        const rendered = renderInline(para.join(' '), cfg, chunks, placeholderRe).trim();
         if (rendered) out.push(`<p>${rendered}</p>`);
         para = [];
       }
