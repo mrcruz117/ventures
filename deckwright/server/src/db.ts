@@ -1,9 +1,97 @@
-'use strict';
-const fs = require('fs');
-const path = require('path');
-const { DatabaseSync } = require('node:sqlite');
+import fs from 'node:fs';
+import path from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
 
-function open(dir) {
+export type PlanKind = 'deck' | 'shed';
+export type OrderStatus = 'pending' | 'paid' | 'issued' | 'refunded';
+
+export interface OrderRecord {
+  id: string;
+  token: string;
+  kind: PlanKind;
+  status: OrderStatus;
+  email: string | null;
+  name: string;
+  addr: string;
+  zip: string;
+  design: string;
+  amount: number;
+  pro_id: string | null;
+  stripe_session: string | null;
+  stripe_payment: string | null;
+  revision: number;
+  created: number;
+  paid_at: number | null;
+  edit_until: number | null;
+  emailed: number;
+}
+
+export interface BuilderRecord {
+  id: string;
+  email: string;
+  name: string | null;
+  company: string | null;
+  stripe_customer: string | null;
+  stripe_sub: string | null;
+  status: string;
+  period_end: number | null;
+  created: number;
+}
+
+export interface EventRecord {
+  id: string;
+  type: string | null;
+  created: number;
+}
+
+export interface LoginRecord {
+  token: string;
+  pro_id: string;
+  expires: number;
+  used: number;
+}
+
+export interface SessionRecord {
+  sid: string;
+  pro_id: string;
+  expires: number;
+}
+
+export interface RedrawRecord {
+  id: number;
+  order_id: string;
+  note: string;
+  created: number;
+}
+
+export interface PendingProRecord {
+  session: string;
+  email: string;
+  name: string | null;
+  company: string | null;
+  created: number;
+}
+
+export interface PermitCheckRecord {
+  order_id: string;
+  source: string | null;
+  city: string | null;
+  found: number | null;
+  permit: string | null;
+  raw_status: string | null;
+  outcome: string | null;
+  checked: number;
+  checks: number;
+}
+
+export interface OutcomeRecord {
+  order_id: string;
+  asked: number | null;
+  answer: string | null;
+  answered: number | null;
+}
+
+export function open(dir: string): DatabaseSync {
   fs.mkdirSync(dir, { recursive: true });
   const db = new DatabaseSync(path.join(dir, 'deckwright.db'));
   db.exec(`
@@ -31,4 +119,3 @@ function open(dir) {
   `);
   return db;
 }
-module.exports = { open };
