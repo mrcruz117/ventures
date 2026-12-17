@@ -30,21 +30,36 @@ describe('OurAirports trimmed dataset and lookup', () => {
     assert.ok(tebIcao.longestRunwayFt >= 6900);
     assert.equal(tebIcao.elevationFt, 9);
 
+    const sdlByFaa = lookupAirport('SDL');
     const sdlByIata = lookupAirport('SCF');
     const sdlByIcao = lookupAirport('KSDL');
     assert.ok(sdlByIcao);
+    assert.deepEqual(sdlByFaa, sdlByIcao);
     assert.deepEqual(sdlByIata, sdlByIcao);
     assert.equal(sdlByIcao.codes.icao, 'KSDL');
     assert.equal(sdlByIcao.codes.faa, 'SDL');
+
+    const sundsvall = lookupAirport('ESNN');
+    assert.ok(sundsvall);
+    assert.equal(sundsvall.codes.icao, 'ESNN');
+    assert.equal(sundsvall.country, 'SE');
 
     const farnboroughByIata = lookupAirport('FAB');
     const farnboroughByIcao = lookupAirport('EGLF');
     assert.ok(farnboroughByIcao);
     assert.deepEqual(farnboroughByIata, farnboroughByIcao);
 
-    const dublin = lookupAirport('DUB');
-    assert.ok(dublin);
-    assert.equal(dublin.codes.icao, 'EIDW');
+    const heathrow = lookupAirport('LHR');
+    assert.ok(heathrow);
+    assert.equal(heathrow.codes.icao, 'EGLL');
+
+    const dublinByIcao = lookupAirport('EIDW');
+    assert.ok(dublinByIcao);
+    assert.equal(dublinByIcao.codes.icao, 'EIDW');
+
+    const duboisByFaa = lookupAirport('DUB');
+    assert.ok(duboisByFaa);
+    assert.equal(duboisByFaa.codes.icao, 'KDUB');
 
     const pbi = lookupAirport('PBI');
     const kpbi = lookupAirport('KPBI');
@@ -53,7 +68,35 @@ describe('OurAirports trimmed dataset and lookup', () => {
     assert.equal(pbi.city, 'West Palm Beach');
   });
 
-  it('flags private-use airports separately from public-use airports', () => {
+  it('resolves every US airport by its FAA code ahead of colliding foreign IATA codes', () => {
+    const sdl = lookupAirport('SDL');
+    assert.ok(sdl);
+    assert.equal(sdl.codes.icao, 'KSDL');
+
+    const hnd = lookupAirport('HND');
+    assert.ok(hnd);
+    assert.equal(hnd.codes.icao, 'KHND');
+
+    const trk = lookupAirport('TRK');
+    assert.ok(trk);
+    assert.equal(trk.codes.icao, 'KTRK');
+
+    let checked = 0;
+    for (const a of AIRPORTS) {
+      if (a.country === 'US' && a.codes.faa) {
+        checked++;
+        const resolved = lookupAirport(a.codes.faa);
+        assert.equal(
+          resolved?.codes.ident,
+          a.codes.ident,
+          `FAA code ${a.codes.faa} resolved to ${resolved?.codes.ident} instead of ${a.codes.ident}`,
+        );
+      }
+    }
+    assert.ok(checked > 3000);
+  });
+
+  it('flags private-use and military-only airports separately from public-use airports', () => {
     const oceanReef = lookupAirport('07FA');
     assert.ok(oceanReef);
     assert.equal(oceanReef.use, 'private');
@@ -64,9 +107,17 @@ describe('OurAirports trimmed dataset and lookup', () => {
     assert.ok(ranch);
     assert.equal(ranch.use, 'private');
 
-    const hanscom = lookupAirport('KBED');
-    assert.ok(hanscom);
-    assert.equal(hanscom.use, 'public');
+    for (const militaryCode of ['KBIF', 'KVBG', 'KADW', 'KSVN', 'KTNX', 'EGDR', 'LERT']) {
+      const military = lookupAirport(militaryCode);
+      assert.ok(military, `expected ${militaryCode} to exist`);
+      assert.equal(military.use, 'private', `expected ${militaryCode} (${military.name}) to be private`);
+    }
+
+    for (const publicCode of ['KBED', 'KELP', 'KSCX', 'KCAO', 'LIMC']) {
+      const pub = lookupAirport(publicCode);
+      assert.ok(pub, `expected ${publicCode} to exist`);
+      assert.equal(pub.use, 'public', `expected ${publicCode} (${pub.name}) to be public`);
+    }
   });
 
   it('excludes airports without a paved runway >= 3,500 ft and rejects unknown codes', () => {

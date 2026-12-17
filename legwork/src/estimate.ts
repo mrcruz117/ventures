@@ -235,8 +235,9 @@ export function estimateLeg(input: LegEstimateInput): LegResult {
   }
 
   const rawDistanceNm = greatCircleDistanceNm(fromAirport, toAirport);
-  const bearingDeg = round1(midpointBearingDeg(fromAirport, toAirport));
-  const windEntry = lookupSeasonalWind(bearingDeg, month);
+  const rawBearingDeg = midpointBearingDeg(fromAirport, toAirport);
+  const bearingDeg = round1(rawBearingDeg) % 360;
+  const windEntry = lookupSeasonalWind(rawBearingDeg, month);
   const effectiveGroundSpeedKt = aircraft.cruiseSpeedKt + windEntry.windComponentKt;
 
   if (effectiveGroundSpeedKt <= 0) {

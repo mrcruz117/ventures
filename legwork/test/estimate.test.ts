@@ -504,6 +504,34 @@ describe('Over-range detection and fuel-stop suggestions', () => {
     }
   });
 
+  it('avoids military-only bases when recommending public fuel stops (MMMX-KBOI Citation M2 July)', () => {
+    const m2 = requireAircraft('citation-m2');
+    const result = estimateLeg({ from: 'MMMX', to: 'KBOI', aircraft: m2, month: 7 });
+    assert.equal(result.ok, false);
+    if (result.ok) return;
+    assert.equal(result.kind, 'over_range');
+    assert.ok(result.fuelStop);
+    assert.equal(result.fuelStop.airport.use, 'public');
+    assert.notEqual(result.fuelStop.airport.codes.icao, 'KBIF');
+    assert.equal(result.fuelStop.airport.codes.icao, 'KELP');
+
+    const leg1 = estimateLeg({ from: 'MMMX', to: result.fuelStop.airport.codes.icao, aircraft: m2, month: 7 });
+    const leg2 = estimateLeg({ from: result.fuelStop.airport.codes.icao, to: 'KBOI', aircraft: m2, month: 7 });
+    assert.equal(leg1.ok, true, leg1.ok ? '' : leg1.reason);
+    assert.equal(leg2.ok, true, leg2.ok ? '' : leg2.reason);
+  });
+
+  it('selects wind band from unrounded midpoint bearing (KIAG-KHBV King Air 350 January)', () => {
+    const ka350 = requireAircraft('king-air-350');
+    const result = estimateLeg({ from: 'KIAG', to: 'KHBV', aircraft: ka350, month: 1 });
+    assert.equal(result.ok, true, result.ok ? '' : result.reason);
+    if (!result.ok) return;
+    assert.equal(result.wind.directionBand, 'southbound');
+    assert.equal(result.wind.windComponentKt, -5);
+    assert.equal(result.effectiveGroundSpeedKt, ka350.cruiseSpeedKt - 5);
+    assert.ok(Math.abs(result.distanceNm - 1348.8) <= 0.2);
+  });
+
   it('explains when no single fuel stop can cover an ultra-long over-range request', () => {
     const pc12 = requireAircraft('pc12');
     const result = estimateLeg({ from: 'KTEB', to: 'LFPB', aircraft: pc12, month: 6 });
