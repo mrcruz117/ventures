@@ -53,6 +53,7 @@ async function pay(url: string, opts = ''): Promise<string> {
 }
 
 before(async () => {
+  process.env.DECKWRIGHT_DOMAIN = '';
   process.env.DATA_DIR = dataDir;
   process.env.STRIPE_SECRET_KEY = 'sk_test_123';
   process.env.STRIPE_WEBHOOK_SECRET = 'whsec_test_abc';
@@ -260,7 +261,14 @@ test('builder plan: subscribe, sign in, make client sets, lapse, sign in by emai
 test('site pages get the real domain and legal links; apps are wired to the server', async () => {
   const home = await (await fetch(base + '/')).text();
   assert.ok(!home.includes('YOUR-DOMAIN'));
+  assert.ok(home.includes(base + '/'));
   assert.match(home, /href="\/terms"/);
+  const sitemap = await (await fetch(base + '/sitemap.xml')).text();
+  assert.ok(!sitemap.includes('YOUR-DOMAIN'));
+  assert.ok(sitemap.includes(`<loc>${base}/</loc>`));
+  const robots = await (await fetch(base + '/robots.txt')).text();
+  assert.ok(!robots.includes('YOUR-DOMAIN'));
+  assert.ok(robots.includes(`Sitemap: ${base}/sitemap.xml`));
   const appHtml = await (await fetch(base + '/app/index.html')).text();
   assert.match(appHtml, /<script src="shop.js"><\/script>/);
   assert.ok(!/Prototype/.test(appHtml));

@@ -4,7 +4,7 @@
 #   SSH="sh ~/code/scout/deploy/ssh.sh" sh deckwright/server/deploy/ship.sh     # reuse Scout's ssh
 #   SSH="ssh root@1.2.3.4" sh deckwright/server/deploy/ship.sh
 #
-# Builds the site and tools here (needs `npm ci` at the repo root), sends deckwright/{app,sheds,server}
+# Builds the site and tools here (needs `npm ci` at the repo root), sends deckwright/{app,sheds,server,site.json,domain.ts}
 # with the built public/, builds the image on the droplet, restarts, checks /healthz.
 # The droplet's /srv/deckwright/.env (secrets) is written once by deploy/env.sh, never by this.
 set -eu
@@ -16,7 +16,7 @@ root=${DW_ROOT:-/srv/deckwright}
 (cd "$dw/server" && { [ -d node_modules ] || npm ci --silent; } && node scripts/build.ts > /dev/null)
 $SSH "mkdir -p $root/data && test -f $root/.env" || { echo "no $root/.env on the droplet: run deploy/env.sh first" >&2; exit 1; }
 tar -C "$dw" --exclude=node_modules --exclude=server/static --exclude=server/data --exclude=dist \
-  --exclude='*.mp4' --exclude=video-src -czf - app sheds server \
+  --exclude='*.mp4' --exclude=video-src -czf - app sheds server site.json domain.ts \
   | $SSH "set -e; cd $root; rm -rf src.new; mkdir src.new; tar -xzf - -C src.new; rm -rf src.old; [ ! -d src ] || mv src src.old; mv src.new src; cp src/server/deploy/compose.yaml compose.yaml"
 $SSH "cd $root && docker compose build -q app && docker compose up -d && sleep 3 && docker compose exec -T app node -e \"fetch('http://localhost:8080/healthz').then(r=>r.json()).then(j=>{console.log(JSON.stringify(j));process.exit(j.ok?0:1)})\""
 echo shipped

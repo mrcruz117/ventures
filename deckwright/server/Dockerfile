@@ -1,8 +1,9 @@
-# Built by deploy/ship.sh on the droplet from a tarball of deckwright/{app,sheds,server}, with server/public
-# already built on the shipping machine (the site build needs the monorepo's toolchain).
+# Built by deploy/ship.sh on the droplet from a tarball of deckwright/{app,sheds,server,site.json,domain.ts},
+# with server/public already built on the shipping machine (the site build needs the monorepo's toolchain).
 FROM node:22-slim
 WORKDIR /srv/deckwright
 RUN echo '{"type":"module"}' > package.json
+COPY site.json domain.ts ./
 COPY app ./app
 COPY sheds ./sheds
 COPY server/package.json server/package-lock.json ./server/

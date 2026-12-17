@@ -5,6 +5,7 @@ import { design } from '../app/engine.ts';
 import type { DeckInput } from '../app/engine.ts';
 import { sheets } from '../app/sheets.ts';
 import { buildApp } from '../app/build.ts';
+import { resolveSite } from '../domain.ts';
 
 interface Field { src?: string; text?: string }
 interface Jur {
@@ -17,13 +18,12 @@ interface Jur {
   asks?: [string, string, string?][]; notes?: string[]; alt?: string;
   apply: { t: string; url: string }; sources: Record<string, [string, string]>;
 }
-interface Cfg { domain: string; checked: string; [k: string]: unknown }
 interface Preset { frost?: number; snow: number; state: string }
 type Sheet = { id: string; svg: string };
 
 const ROOT = import.meta.dirname;
 const OUT = path.join(ROOT, 'dist');
-const cfg = JSON.parse(fs.readFileSync(path.join(ROOT, 'site.json'), 'utf8')) as Cfg;
+const site = resolveSite();
 const J = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/jurisdictions.json'), 'utf8')) as Jur[];
 
 const IRC_SRC = ['2021 International Residential Code, R312 guards (36 in. minimum) and R507 decks', 'https://codes.iccsafe.org/content/IRC2021P2/chapter-5-floors'];
@@ -77,7 +77,7 @@ const FONTS = '<link rel="preconnect" href="https://fonts.googleapis.com"><link 
 function page({ file, title, desc, search, body, ld, bare, noCta }: { file: string; title: string; desc: string; search?: string; body: string; ld?: object[]; bare?: boolean; noCta?: boolean }) {
   const depth = file.split('/').length - 1;
   const up = '../'.repeat(depth);
-  const canon = cfg.domain + '/' + file.replace(/index\.html$/, '').replace(/\.html$/, '');
+  const canon = site.publicUrl + '/' + file.replace(/index\.html$/, '').replace(/\.html$/, '');
   const nav = bare
     ? `<header class="top"><a class="logo" href="${up}index.html">Deckwright</a><span class="tag">Deck plans for your permit</span>${noCta ? '' : `<a class="cta" href="${up}app/index.html">Start free</a>`}</header>`
     : `<header class="top"><a class="logo" href="${up}index.html">Deckwright</a><nav><a href="${up}permits/index.html">Permit rules by city</a><a href="${up}about-the-plans.html">What the plans are</a></nav>${noCta ? '' : `<a class="cta" href="${up}app/index.html">Start free</a>`}</header>`;
@@ -169,7 +169,7 @@ function cityPage(j: Jur, all: Jur[]) {
   ];
   const ld = [
     { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
-    { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [['Permit rules', 'permits/'], [j.stateName, 'permits/#' + j.state.toLowerCase()], [j.name, 'permits/' + j.slug]].map(([n, u], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: cfg.domain + '/' + u })) }
+    { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [['Permit rules', 'permits/'], [j.stateName, 'permits/#' + j.state.toLowerCase()], [j.name, 'permits/' + j.slug]].map(([n, u], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: site.publicUrl + '/' + u })) }
   ];
   const body = `
 <section class="hero city"><div class="wrap">
@@ -198,7 +198,7 @@ ${(j.asks || []).length || (j.notes || []).length ? `<section class="band"><div 
 ${cta}
 <section class="band"><div class="wrap two">
   <div><h2>How to apply</h2><p><a class="btn" href="${esc(j.apply.url)}" rel="nofollow">${esc(j.apply.t)}</a></p><p class="small">Code: ${esc(j.code)}.</p></div>
-  <div><h2>Sources</h2><ol class="srcs">${Object.values(j.sources).map(([t, u]) => `<li><a href="${esc(u)}" rel="nofollow">${esc(t)}</a></li>`).join('')}<li><a href="${IRC_SRC[1]}" rel="nofollow">${IRC_SRC[0]}</a></li></ol><p class="small">Read from the published pages on ${esc(cfg.checked)}. Where they don't give a number, the page says so. Rules change: confirm with ${esc(j.name)} before you build.</p></div>
+  <div><h2>Sources</h2><ol class="srcs">${Object.values(j.sources).map(([t, u]) => `<li><a href="${esc(u)}" rel="nofollow">${esc(t)}</a></li>`).join('')}<li><a href="${IRC_SRC[1]}" rel="nofollow">${IRC_SRC[0]}</a></li></ol><p class="small">Read from the published pages on ${esc(site.checked)}. Where they don't give a number, the page says so. Rules change: confirm with ${esc(j.name)} before you build.</p></div>
 </div></section>
 <section class="band soft"><div class="wrap"><h2>Other places</h2><div class="chips">${near.map((o) => `<a href="${o.slug}.html">${esc(where(o))}</a>`).join('')}</div></div></section>`;
   page({
@@ -359,6 +359,7 @@ async function patchApp() {
   if (!html.includes('<script src="main.js"></script>')) throw new Error('app/index.html: main.js tag not found');
   const hdr = html.indexOf('<header>');
   if (hdr < 0) throw new Error('app/index.html: header not found');
+  html = html.replace('<title>Deckwright</title>', `<title>Deckwright</title>\n<link rel="canonical" href="${esc(site.publicUrl)}/app/">`);
   html = html.replace('<script src="main.js"></script>', '<script src="prefill.js"></script>\n<script src="main.js"></script>');
   html = html.replace(/<header><b>Deckwright<\/b>/, '<header><a href="../index.html" style="color:#fff;text-decoration:none"><b>Deckwright</b></a>');
   const FOOT: [RegExp, string] = [/Prototype\. Prices on the materials sheet are sample figures\./g, 'Material prices are rough estimates. Get a quote from your lumber yard.'];
@@ -367,7 +368,12 @@ async function patchApp() {
   html = html.replace(...FOOT).replace(...CARD).replace(...TEST);
   fs.writeFileSync(path.join(dst, 'index.html'), html);
   const shp = path.join(dst, 'sheds.html');
-  if (fs.existsSync(shp)) fs.writeFileSync(shp, fs.readFileSync(shp, 'utf8').replace(...FOOT).replace(...CARD).replace(...TEST));
+  if (fs.existsSync(shp)) {
+    const shedHtml = fs.readFileSync(shp, 'utf8')
+      .replace('<title>Deckwright Sheds</title>', `<title>Deckwright Sheds</title>\n<link rel="canonical" href="${esc(site.publicUrl)}/app/sheds">`)
+      .replace(...FOOT).replace(...CARD).replace(...TEST);
+    fs.writeFileSync(shp, shedHtml);
+  }
   for (const f of ['index.html', 'sheds.html']) if (/Prototype\.|Test mode|cardbox">Secure/.test(fs.readFileSync(path.join(dst, f), 'utf8'))) throw new Error('tool build: backstage text in ' + f);
   const table: Record<string, unknown> = {};
   for (const j of J) {
@@ -387,8 +393,8 @@ b.appendChild(t);b.appendChild(a);h.insertAdjacentElement('afterend',b);});})();
 
 function seo() {
   const urls = ['', 'plans', 'about-the-plans', 'builders', 'permits/'].concat(J.map((j) => 'permits/' + j.slug));
-  write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `<url><loc>${esc(cfg.domain + '/' + u)}</loc><lastmod>${cfg.checked}</lastmod></url>`).join('\n')}\n</urlset>\n`);
-  write('robots.txt', `User-agent: *\nAllow: /\nDisallow: /plans\nSitemap: ${cfg.domain}/sitemap.xml\n`);
+  write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `<url><loc>${esc(site.publicUrl + '/' + u)}</loc><lastmod>${site.checked}</lastmod></url>`).join('\n')}\n</urlset>\n`);
+  write('robots.txt', `User-agent: *\nAllow: /\nDisallow: /plans\nSitemap: ${site.publicUrl}/sitemap.xml\n`);
 }
 
 validate();
@@ -399,4 +405,4 @@ const base = sheetsFor({ frost: 30, snow: 40, state: '' });
 home(base); adLanding(base); about(); builders(); directory();
 for (const j of J) cityPage(j, J);
 await patchApp(); seo();
-console.log(`built ${J.length} city pages + 4 pages into ${OUT}`);
+console.log(`built ${J.length} city pages + 4 pages into ${OUT} (${site.publicUrl})`);

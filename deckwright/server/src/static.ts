@@ -1,7 +1,8 @@
 import fs from 'node:fs';
 import type { IncomingMessage, OutgoingHttpHeaders, ServerResponse } from 'node:http';
 import path from 'node:path';
-import { config } from './config.ts';
+import { DEFAULT_LOCAL_ORIGIN } from '../../domain.ts';
+import { config, type Config } from './config.ts';
 
 const TYPES: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',
@@ -23,11 +24,18 @@ const TYPES: Record<string, string> = {
 const TEXT = new Set(['.html', '.xml', '.txt']);
 const cache = new Map<string, Buffer>();
 
-const LEGAL_LINKS = `<p class="dw-legal" style="font-size:14px;margin-top:10px"><a href="/terms">Terms of sale</a> · <a href="/refunds">Refunds and redraws</a> · <a href="/plan-disclaimer">What the plans are not</a> · <a href="/privacy">Privacy</a> · <a href="/pro">For deck builders</a> · <a href="mailto:${config.supportEmail}">${config.supportEmail}</a></p>`;
+function legalLinks(supportEmail: string): string {
+  const e = supportEmail.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+  return `<p class="dw-legal" style="font-size:14px;margin-top:10px"><a href="/terms">Terms of sale</a> · <a href="/refunds">Refunds and redraws</a> · <a href="/plan-disclaimer">What the plans are not</a> · <a href="/privacy">Privacy</a> · <a href="/pro">For deck builders</a> · <a href="mailto:${e}">${e}</a></p>`;
+}
 
-export function rewrite(s: string): string {
-  s = s.split('https://YOUR-DOMAIN.example').join(config.publicUrl);
-  if (/<\/footer>/.test(s) && !s.includes('dw-legal')) s = s.replace(/<\/footer>(?![\s\S]*<\/footer>)/, LEGAL_LINKS + '</footer>');
+export function rewrite(s: string, cfg: Pick<Config, 'publicUrl' | 'supportEmail'> = config): string {
+  if (cfg.publicUrl !== DEFAULT_LOCAL_ORIGIN) {
+    s = s.split(DEFAULT_LOCAL_ORIGIN).join(cfg.publicUrl);
+  }
+  if (/<\/footer>/.test(s) && !s.includes('dw-legal')) {
+    s = s.replace(/<\/footer>(?![\s\S]*<\/footer>)/, legalLinks(cfg.supportEmail) + '</footer>');
+  }
   s = s.replace(/<p class="small">Pays for itself at the second deck in a month\. Monthly billing opens at launch\.<\/p>/, '<p class="small">Pays for itself at the second deck in a month.</p>');
   s = s.replace(/<a class="btn red" href="[^"]*">Try a set free<\/a>/, '<a class="btn red" href="/pro">Start the builder plan</a>');
   return s;

@@ -1,4 +1,5 @@
 import path from 'node:path';
+import { resolveSite } from '../../domain.ts';
 
 export interface BusinessConfig {
   name: string;
@@ -14,6 +15,7 @@ export interface PriceConfig {
 
 export interface Config {
   port: number;
+  domain: string | null;
   publicUrl: string;
   dataDir: string;
   publicDir: string;
@@ -35,9 +37,12 @@ export interface Config {
 const root = path.join(import.meta.dirname, '..');
 
 export function readConfig(env: NodeJS.ProcessEnv = process.env): Config {
+  const port = +(env.PORT || 8080);
+  const site = resolveSite({ env, port });
   return {
-    port: +(env.PORT || 8080),
-    publicUrl: (env.PUBLIC_URL || `http://localhost:${env.PORT || 8080}`).replace(/\/$/, ''),
+    port,
+    domain: site.domain,
+    publicUrl: (env.PUBLIC_URL || site.publicUrl).replace(/\/$/, ''),
     dataDir: env.DATA_DIR || path.join(root, 'data'),
     publicDir: env.PUBLIC_DIR || path.join(root, 'public'),
     srcDir: env.DECKWRIGHT_SRC || path.join(root, '..'),
@@ -45,8 +50,8 @@ export function readConfig(env: NodeJS.ProcessEnv = process.env): Config {
     stripeWebhookSecret: env.STRIPE_WEBHOOK_SECRET || '',
     stripeApiBase: env.STRIPE_API_BASE || '',
     resendKey: env.RESEND_API_KEY || '',
-    mailFrom: env.MAIL_FROM || 'Deckwright <plans@localhost>',
-    supportEmail: env.SUPPORT_EMAIL || 'help@localhost',
+    mailFrom: env.MAIL_FROM || site.mailFrom,
+    supportEmail: env.SUPPORT_EMAIL || site.supportEmail,
     ownerEmail: env.OWNER_EMAIL || '',
     legalFinal: env.LEGAL_FINAL === '1',
     permitChecks: env.PERMIT_CHECKS !== '0',
