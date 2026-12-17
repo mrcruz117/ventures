@@ -57,13 +57,12 @@ before(async () => {
   process.env.DATA_DIR = dataDir;
   process.env.STRIPE_SECRET_KEY = 'sk_test_123';
   process.env.STRIPE_WEBHOOK_SECRET = 'whsec_test_abc';
-  process.env.SUPPORT_EMAIL = 'help@example.com';
   process.env.OWNER_EMAIL = 'owner@example.com';
   const { open } = await import('../src/db.ts');
   const { start } = await import('./fake-stripe.ts');
   const port = await new Promise<number>((r) => { const s = http.createServer(); s.listen(0, () => { const p = (s.address() as AddressInfo).port; s.close(() => r(p)); }); });
+  process.env.PORT = String(port);
   base = `http://localhost:${port}`;
-  process.env.PUBLIC_URL = base;
   fake = await start({ webhookUrl: base + '/api/stripe/webhook', webhookSecret: process.env.STRIPE_WEBHOOK_SECRET });
   process.env.STRIPE_API_BASE = `http://localhost:${fake.port}`;
   const { create } = await import('../src/server.ts');

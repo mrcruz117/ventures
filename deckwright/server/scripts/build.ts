@@ -6,11 +6,23 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { bundle } from '../../../shared/build.ts';
+import { assertNoPlaceholders, requireDeploySite } from '../../domain.ts';
 import { config } from '../src/config.ts';
 
 const HERE = path.join(import.meta.dirname, '..');
 const DW = path.join(HERE, '..');
 const OUT = config.publicDir;
+const deploy = process.argv.includes('--deploy');
+
+if (deploy) {
+  try {
+    requireDeploySite();
+  } catch (err) {
+    fs.rmSync(OUT, { recursive: true, force: true });
+    console.error(err instanceof Error ? err.message : String(err));
+    process.exit(1);
+  }
+}
 
 execFileSync(process.execPath, [path.join(DW, 'site/build.ts')], { cwd: path.join(DW, '..'), stdio: ['ignore', 'inherit', 'inherit'] });
 fs.rmSync(OUT, { recursive: true, force: true });
@@ -27,4 +39,15 @@ tag('index.html', fs.readFileSync(path.join(OUT, 'app/index.html'), 'utf8').incl
 tag('sheds.html', 'sheds.js');
 await bundle({ entry: path.join(HERE, 'client/shop.ts'), outFile: path.join(OUT, 'app/shop.js') });
 for (const f of ['main.js', 'sheds.js', 'pdffont.js']) if (!fs.existsSync(path.join(OUT, 'app', f))) { console.error('missing', f); process.exit(1); }
+
+if (deploy) {
+  try {
+    assertNoPlaceholders([OUT], HERE);
+  } catch (err) {
+    fs.rmSync(OUT, { recursive: true, force: true });
+    console.error(err instanceof Error ? err.message : String(err));
+    process.exit(1);
+  }
+}
+
 console.log('built', OUT);

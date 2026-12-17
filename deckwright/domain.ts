@@ -62,7 +62,6 @@ const PLACEHOLDER_DOMAIN_RES: RegExp[] = [
   /(^|\.)invalid$/i,
 ];
 
-const TEXT_EXTS = new Set(['.html', '.xml', '.txt', '.toml', '.json', '.js', '.css', '.svg', '.md']);
 const PLACEHOLDER_RE = new RegExp(
   [
     '\\bYOUR[-_]DOMAIN(?:\\.[a-z0-9-]+)*',
@@ -214,10 +213,10 @@ export function scanDeployOutputs(targets: string[], baseDir?: string): Placehol
       }
       return;
     }
-    const ext = path.extname(target).toLowerCase();
-    if (!TEXT_EXTS.has(ext)) return;
-    const text = fs.readFileSync(target, 'utf8');
-    hits.push(...findPlaceholdersInText(labelFor(target), text));
+    if (!st.isFile()) return;
+    const buf = fs.readFileSync(target);
+    if (buf.includes(0)) return;
+    hits.push(...findPlaceholdersInText(labelFor(target), buf.toString('utf8')));
   }
 
   for (const t of targets) walk(t);

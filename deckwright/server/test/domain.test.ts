@@ -80,6 +80,28 @@ test('single domain value derives public URL, emails, origin, and bare+www edge 
   assert.equal(srvCfg.supportEmail, 'help@acmedecks.org');
   assert.equal(srvCfg.mailFrom, 'Deckwright <plans@acmedecks.org>');
 
+  const ignoredLegacy = readConfig({
+    DECKWRIGHT_DOMAIN: 'pinekit.test',
+    PUBLIC_URL: 'https://deckwright.example',
+    SUPPORT_EMAIL: 'help@deckwright.example',
+    MAIL_FROM: 'Deckwright <plans@deckwright.example>',
+  });
+  assert.equal(ignoredLegacy.domain, 'pinekit.test');
+  assert.equal(ignoredLegacy.publicUrl, 'https://pinekit.test');
+  assert.equal(ignoredLegacy.supportEmail, 'help@pinekit.test');
+  assert.equal(ignoredLegacy.mailFrom, 'Deckwright <plans@pinekit.test>');
+
+  const ignoredLegacyLocal = readConfig({
+    DECKWRIGHT_DOMAIN: '',
+    PORT: '8095',
+    PUBLIC_URL: 'https://deckwright.example',
+    SUPPORT_EMAIL: 'help@deckwright.example',
+    MAIL_FROM: 'Deckwright <plans@deckwright.example>',
+  });
+  assert.equal(ignoredLegacyLocal.publicUrl, 'http://localhost:8095');
+  assert.equal(ignoredLegacyLocal.supportEmail, 'help@localhost');
+  assert.equal(ignoredLegacyLocal.mailFrom, 'Deckwright <plans@localhost>');
+
   const localOverride = resolveSite({ env: { DECKWRIGHT_DOMAIN: '' }, configPath: cfgPath, port: 8095 });
   assert.equal(localOverride.mode, 'local');
   assert.equal(localOverride.publicUrl, 'http://localhost:8095');
@@ -140,6 +162,8 @@ test('placeholder guard fails naming the offending file and placeholder text', a
     ['index.html', '<link rel="canonical" href="http://localhost:9000/">\n', 'http://localhost:9000'],
     ['robots.txt', 'Sitemap: https://deckwright.example/sitemap.xml\n', 'deckwright.example'],
     ['terms.html', '<p>Visit {{SITE}} or email {{EMAIL}}</p>\n', '{{SITE}}'],
+    ['extra.webmanifest', '{"start_url":"https://YOUR-DOMAIN.example/"}\n', 'YOUR-DOMAIN.example'],
+    ['_headers', '/*\n  Link: <https://deckwright.example/>; rel="canonical"\n', 'deckwright.example'],
   ];
 
   for (const [filename, content, expectedMatch] of cases) {
@@ -269,5 +293,91 @@ test('deploy build and served pages use the made-up domain everywhere with zero 
     }
   } finally {
     srv.kill();
+  }
+});
+
+test('placeholder scanner skips binary files while scanning all non-binary extensions', () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'dw-binscan-'));
+  fs.writeFileSync(path.join(tmp, 'hero.jpg'), Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46]));
+  fs.writeFileSync(path.join(tmp, 'site.webmanifest'), '{"start_url":"https://pinekit.test/"}\n');
+  assert.deepEqual(scanDeployOutputs([tmp], tmp), []);
+
+  fs.writeFileSync(path.join(tmp, 'site.webmanifest'), '{"start_url":"https://YOUR-DOMAIN.example/"}\n');
+  const hits = scanDeployOutputs([tmp], tmp);
+  assert.equal(hits.length, 1);
+  assert.equal(hits[0]?.file, 'site.webmanifest');
+  assert.equal(hits[0]?.match, 'YOUR-DOMAIN.example');
+});
+
+test('droplet deploy script and build --deploy reject missing domain before shipping', () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'dw-ship-guard-'));
+  const publicDir = path.join(tmp, 'public');
+  const sshLog = path.join(tmp, 'ssh.log');
+  const mockSsh = path.join(tmp, 'mock-ssh.sh');
+  fs.mkdirSync(publicDir, { recursive: true });
+  fs.writeFileSync(path.join(publicDir, 'stale.txt'), 'stale');
+  fs.writeFileSync(mockSsh, `#!/bin/sh\necho called >> "${sshLog}"\nexit 0\n`, { mode: 0o755 });
+
+  let failed = false;
+  let stderr = '';
+  let stdout = '';
+  try {
+    execFileSync('sh', [path.join(SERVER_DIR, 'deploy/ship.sh')], {
+      cwd: REPO_DIR,
+      env: { ...process.env, DECKWRIGHT_DOMAIN: '', PUBLIC_DIR: publicDir, SSH: mockSsh },
+      stdio: 'pipe',
+    });
+  } catch (err) {
+    failed = true;
+    const e = err as { stderr?: Buffer; stdout?: Buffer };
+    stderr = e.stderr?.toString('utf8') ?? '';
+    stdout = e.stdout?.toString('utf8') ?? '';
+  }
+  assert.equal(failed, true, 'ship.sh should fail when no domain is set');
+  assert.match(stderr, /Deploy build requires a domain/);
+  assert.ok(!stdout.includes('shipped'));
+  assert.equal(fs.existsSync(sshLog), false, 'SSH must not be invoked when deploy build fails');
+  assert.equal(fs.existsSync(publicDir), false, 'stale public dir should be removed on failed deploy build');
+});
+
+test('demo.sh rebuilds for localhost even after a deployment build', async () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'dw-demo-rebuild-'));
+  const publicDir = path.join(tmp, 'public');
+  const dataDir = path.join(tmp, 'data');
+
+  execFileSync(process.execPath, [path.join(SERVER_DIR, 'scripts/build.ts'), '--deploy'], {
+    cwd: REPO_DIR,
+    env: { ...process.env, DECKWRIGHT_DOMAIN: 'pinekit.test', PUBLIC_DIR: publicDir },
+    stdio: 'pipe',
+  });
+  assert.ok(fs.readFileSync(path.join(publicDir, 'robots.txt'), 'utf8').includes('https://pinekit.test/sitemap.xml'));
+
+  const demo = spawn('bash', [path.join(SERVER_DIR, 'scripts/demo.sh')], {
+    cwd: REPO_DIR,
+    env: { ...process.env, DECKWRIGHT_DOMAIN: 'pinekit.test', PUBLIC_DIR: publicDir, DATA_DIR: dataDir },
+    detached: true,
+    stdio: 'ignore',
+  });
+
+  try {
+    let ready = false;
+    for (let i = 0; i < 120; i++) {
+      try {
+        if ((await fetch('http://localhost:8095/healthz')).ok) { ready = true; break; }
+      } catch {}
+      await new Promise((r) => setTimeout(r, 100));
+    }
+    assert.ok(ready, 'demo server failed to start on localhost:8095');
+
+    const home = await (await fetch('http://localhost:8095/')).text();
+    const robots = await (await fetch('http://localhost:8095/robots.txt')).text();
+    assert.ok(home.includes('<link rel="canonical" href="http://localhost:8095/">'), 'demo homepage canonical should use localhost:8095');
+    assert.ok(!home.includes('pinekit.test'), 'demo homepage must not retain deploy domain');
+    assert.ok(robots.includes('Sitemap: http://localhost:8095/sitemap.xml'), 'demo robots.txt should use localhost:8095');
+    assert.ok(!robots.includes('pinekit.test'), 'demo robots.txt must not retain deploy domain');
+  } finally {
+    if (demo.pid) {
+      try { process.kill(-demo.pid, 'SIGTERM'); } catch {}
+    }
   }
 });
