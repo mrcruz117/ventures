@@ -92,8 +92,14 @@ export const SPECIES: Record<string, string> = {
   redwood_westernCedars_ponderosaPine_redPine: 'Redwood / western cedar'
 };
 
+const sortedKeysCache = new WeakMap<object, number[]>();
+function sortedKeys(tab: object): number[] {
+  let ks = sortedKeysCache.get(tab);
+  if (!ks) { ks = Object.keys(tab).map(Number).sort((a, b) => a - b); sortedKeysCache.set(tab, ks); }
+  return ks;
+}
 function lerp(tab: Table, x: number): number | null {
-  const ks = Object.keys(tab).map(Number).sort((a, b) => a - b);
+  const ks = sortedKeys(tab);
   if (x <= ks[0]) return tab[ks[0]];
   for (let i = 1; i < ks.length; i++) {
     if (x <= ks[i] + 1e-9) {
@@ -105,12 +111,13 @@ function lerp(tab: Table, x: number): number | null {
   return null;
 }
 function ceilKey<T>(tab: Record<string, T>, x: number): T | null {
-  const ks = Object.keys(tab).map(Number).sort((a, b) => a - b);
+  const ks = sortedKeys(tab);
   for (const k of ks) if (x <= k + 1e-9) return tab[k];
   return null;
 }
+const EFF_FACTOR: Record<string, number> = { 0: 0.66, [1 / 12]: 0.72, [1 / 10]: 0.8, [1 / 8]: 0.84, [1 / 6]: 0.9, [1 / 4]: 1 };
 function effFactor(ratio: number): number | null {
-  const t: Record<string, number> = { 0: 0.66, [1 / 12]: 0.72, [1 / 10]: 0.8, [1 / 8]: 0.84, [1 / 6]: 0.9, [1 / 4]: 1 };
+  const t = EFF_FACTOR;
   if (ratio > 0.25 + 1e-9) return null;
   return ceilKey(t, ratio);
 }
