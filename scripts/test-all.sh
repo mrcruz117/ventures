@@ -46,4 +46,8 @@ step "squire-labs: typecheck, tests, build"
 npx tsc -p squire-labs
 node --test squire-labs/test/*.test.ts
 node squire-labs/build.ts
+step "romp: typecheck, engine + phone tests (Chromium, WebKit), build"
+npx tsc -p romp
+node --test romp/test/*.test.ts
+node romp/build.ts
 printf '\nall green\n'
