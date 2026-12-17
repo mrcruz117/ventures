@@ -7,6 +7,7 @@ import type { DatabaseSync, SQLInputValue, StatementResultingChanges } from 'nod
 import Stripe from 'stripe';
 import { backupStatus, startBackupScheduler } from './backup.ts';
 import { config } from './config.ts';
+import type { Config } from './config.ts';
 import type {
   BuilderRecord,
   LoginRecord,
@@ -19,6 +20,8 @@ import type {
 } from './db.ts';
 import * as mail from './email.ts';
 import * as fl from './florida.ts';
+import { assertLegalFinal, LegalNotFinalError } from './legal.ts';
+import type { LegalSlug } from './legal.ts';
 import * as pages from './pages.ts';
 import * as render from './render.ts';
 import type { CleanDesign } from './render.ts';
@@ -78,16 +81,16 @@ const rid = (n = 24): string => crypto.randomBytes(n).toString('base64url');
 const orderId = (kind: PlanKind): string => (kind === 'shed' ? 'DS-' : 'DW-') + crypto.randomBytes(4).toString('hex').toUpperCase().slice(0, 6);
 const DAY = 86400000;
 
-function makeStripe(): Stripe | null {
-  if (!config.stripeKey) return null;
+function makeStripe(cfg: Config = config): Stripe | null {
+  if (!cfg.stripeKey) return null;
   const opts: Stripe.StripeConfig = { maxNetworkRetries: 2 };
-  if (config.stripeApiBase) {
-    const u = new URL(config.stripeApiBase);
+  if (cfg.stripeApiBase) {
+    const u = new URL(cfg.stripeApiBase);
     opts.host = u.hostname;
     opts.port = +u.port || (u.protocol === 'https:' ? 443 : 80);
     opts.protocol = u.protocol === 'http:' ? 'http' : 'https';
   }
-  return new Stripe(config.stripeKey, opts);
+  return new Stripe(cfg.stripeKey, opts);
 }
 
 type RouteHandler = (
@@ -123,6 +126,7 @@ function isOutcomeAnswer(v: string | null): v is OutcomeAnswer {
 export interface CreateServerOptions {
   db: DatabaseSync;
   stripe?: Stripe | null;
+  config?: Config;
   dataDir?: string;
   backupDir?: string;
   offsiteBackup?: boolean;
@@ -131,13 +135,15 @@ export interface CreateServerOptions {
 
 export async function create({
   db,
-  stripe = makeStripe(),
-  dataDir = config.dataDir,
-  backupDir = config.backup.dir,
-  offsiteBackup = config.backup.offsite !== null,
+  config: cfg = config,
+  stripe = makeStripe(cfg),
+  dataDir = cfg.dataDir,
+  backupDir = cfg.backup.dir,
+  offsiteBackup = cfg.backup.offsite !== null,
   now: clock = now,
 }: CreateServerOptions) {
-  await render.load(config.srcDir);
+  assertLegalFinal(cfg);
+  await render.load(cfg.srcDir);
 
   const send = (res: ServerResponse, code: number, body: string | Buffer, headers: OutgoingHttpHeaders = {}): void => {
     res.writeHead(code, { 'Cache-Control': 'no-store', ...headers });
@@ -625,7 +631,7 @@ export async function create({
 
   on('POST', '/api/stripe/webhook', handleWebhook);
 
-  for (const [slug, file] of Object.entries(pages.LEGAL)) on('GET', '/' + slug, (_req, res) => html(res, 200, pages.legal(slug, file)));
+  for (const [slug, file] of Object.entries(pages.LEGAL) as [LegalSlug, string][]) on('GET', '/' + slug, (_req, res) => html(res, 200, pages.legal(slug, file, cfg)));
 
   const server = http.createServer(async (req, res) => {
     const url = new URL(req.url ?? '/', 'http://x');
@@ -649,7 +655,14 @@ export async function create({
 if (process.argv[1] && path.resolve(process.argv[1]) === import.meta.filename) {
   const { open } = await import('./db.ts');
   const db = open(config.dataDir);
-  const { server, stripe } = await create({ db });
+  let created: Awaited<ReturnType<typeof create>>;
+  try {
+    created = await create({ db });
+  } catch (e: unknown) {
+    if (e instanceof LegalNotFinalError) process.exit(1);
+    throw e;
+  }
+  const { server, stripe } = created;
   if (config.backup.enabled) {
     startBackupScheduler(db, { backup: config.backup });
   }
@@ -659,5 +672,5 @@ if (process.argv[1] && path.resolve(process.argv[1]) === import.meta.filename) {
     setTimeout(tick, 60000).unref();
     setInterval(tick, 86400000).unref();
   }
-  server.listen(config.port, () => console.log(`Deckwright on ${config.publicUrl} (port ${config.port}); stripe ${stripe ? 'on' : 'off'}; mail ${config.resendKey ? 'resend' : 'outbox'}; backup ${config.backup.enabled ? (config.backup.offsite ? 'local+offsite' : 'local') : 'off'}`));
+  server.listen(config.port, () => console.log(`Deckwright on ${config.publicUrl} (port ${config.port}); stripe ${stripe ? 'on' : 'off'}; mail ${config.resendKey ? 'resend' : 'outbox'}; legal ${config.legalFinal ? 'final' : 'draft'}; backup ${config.backup.enabled ? (config.backup.offsite ? 'local+offsite' : 'local') : 'off'}`));
 }
