@@ -15,6 +15,17 @@ interface EdgeMap {
 interface HoughLine extends Line {
   votes: number;
   virtual: boolean;
+  track?: Track;
+}
+
+interface Track {
+  hits: Int32Array;
+  seen: Int32Array;
+  diag: number;
+  x0: number;
+  y0: number;
+  dx: number;
+  dy: number;
 }
 
 export interface Detection {
@@ -31,7 +42,7 @@ const ACCEPT_CROPPED = 0.6;
 
 export function detectCard(img: Rgb): Detection | null {
   const edges = edgeMap(smooth(smooth(img)));
-  const lines = houghLines(edges);
+  const lines = houghLines(edges, img);
   if ((globalThis as { DBG?: boolean }).DBG) console.log('lines', lines.map((l) => `${(Math.atan2(l.ny, l.nx) * 180 / Math.PI).toFixed(0)}/${l.c.toFixed(0)}/${l.votes}`).join(' '));
   const { width: W, height: H } = img;
   lines.push(
@@ -40,6 +51,7 @@ export function detectCard(img: Rgb): Detection | null {
     { nx: 0, ny: 1, c: 0, votes: 0, virtual: true },
     { nx: 0, ny: 1, c: H - 1, votes: 0, virtual: true },
   );
+  for (const l of lines) if (!l.virtual) l.track = track(edges, l);
   const minDim = Math.min(W, H);
   const pairs: [HoughLine, HoughLine][] = [];
   for (let i = 0; i < lines.length; i++) {
@@ -53,6 +65,7 @@ export function detectCard(img: Rgb): Detection | null {
     }
   }
   const fulls: Detection[] = [];
+  let nq = 0, ns = 0, nu = 0;
   let partial: Detection | null = null;
   for (let i = 0; i < pairs.length; i++) {
     for (let j = i + 1; j < pairs.length; j++) {
@@ -62,6 +75,7 @@ export function detectCard(img: Rgb): Detection | null {
       const nVirtual = +a1.virtual + +a2.virtual + +b1.virtual + +b2.virtual;
       if (nVirtual > 2) continue;
       const sides: HoughLine[] = [a1, b1, a2, b2];
+      nq++;
       const quad = corners(sides);
       if (!quad) continue;
       const area = Math.abs(quadArea(quad));
@@ -75,7 +89,9 @@ export function detectCard(img: Rgb): Detection | null {
         const ratio = firstVertical ? b / a : a / b;
         if (ratio < 0.58 || ratio > 0.86) continue;
       } else if (area < 0.1 * W * H || !quad.every((p) => p.x >= -0.35 * W && p.y >= -0.35 * H && p.x <= 1.35 * W && p.y <= 1.35 * H)) continue;
-      const q = scoreQuad(img, edges, quad, [1, 2, 3, 0].map((k) => sides[k]!.virtual));
+      ns++;
+      const q = scoreQuad(img, quad, [1, 2, 3, 0].map((k) => sides[k]!));
+      if (q) nu++;
       if ((globalThis as { DBG?: boolean }).DBG && nVirtual > 0) console.log('pq', nVirtual, q ? `${q.support.toFixed(2)} ${q.uniform.toFixed(2)}` : 'null', quad.map((p) => `${p.x.toFixed(0)},${p.y.toFixed(0)}`).join(' '));
       if (!q) continue;
       const score = q.support * q.uniform * q.uniform;
@@ -87,6 +103,7 @@ export function detectCard(img: Rgb): Detection | null {
     }
   }
   if ((globalThis as { DBG?: boolean }).DBG) for (const f of [...fulls].sort((a, b) => b.score - a.score).slice(0, 12)) console.log(f.score.toFixed(2), f.uniform.toFixed(2), f.agree, Math.round(Math.abs(quadArea(f.quad))), f.quad.map((p) => `${p.x.toFixed(0)},${p.y.toFixed(0)}`).join(' '));
+  if ((globalThis as { DBG?: boolean }).DBG) console.log('counts', lines.length, pairs.length, nq, ns, nu);
   const full = outermost(fulls);
   if (full) return full;
   if ((globalThis as { DBG?: boolean }).DBG) console.log('partial', partial?.score, partial?.quad);
@@ -154,8 +171,9 @@ function edgeMap(img: Rgb): EdgeMap {
 }
 
 const N_THETA = 180;
+const MAX_LINES = 48;
 
-function houghLines(e: EdgeMap): HoughLine[] {
+function houghLines(e: EdgeMap, img: Rgb): HoughLine[] {
   const { width: W, height: H } = e;
   const diag = Math.ceil(Math.hypot(W, H));
   const nRho = 2 * diag + 1;
@@ -195,7 +213,16 @@ function houghLines(e: EdgeMap): HoughLine[] {
     }
   }
   peaks.sort((a, b) => b.v - a.v);
-  return peaks.slice(0, 48).map((p) => refineLine(e, { nx: cos[p.t]!, ny: sin[p.t]!, c: p.r - diag, votes: p.v, virtual: false }));
+  const out: HoughLine[] = [];
+  const minRun = 0.18 * Math.min(W, H);
+  for (const p of peaks) {
+    if (out.length >= MAX_LINES) break;
+    const l = refineLine(e, { nx: cos[p.t]!, ny: sin[p.t]!, c: p.r - diag, votes: p.v, virtual: false });
+    if (uniformRun(img, l) < minRun) continue;
+    if (out.some((o) => angleBetween(o, l) < 0.015 && Math.abs(o.c - l.c * Math.sign(o.nx * l.nx + o.ny * l.ny)) < 1.5)) continue;
+    out.push(l);
+  }
+  return out;
 }
 
 function refineLine(e: EdgeMap, l: HoughLine): HoughLine {
@@ -249,89 +276,127 @@ function sampleChannel(c: Float32Array, W: number, H: number, x: number, y: numb
   return (c[i]! * (1 - fx) + c[i + 1]! * fx) * (1 - fy) + (c[i + W]! * (1 - fx) + c[i + W + 1]! * fx) * fy;
 }
 
-function scoreQuad(img: Rgb, e: EdgeMap, q: Quad, virtual: boolean[]): { support: number; uniform: number; agree: boolean; strict: number } | null {
+interface Band {
+  n: number;
+  r: Float64Array;
+  g: Float64Array;
+  b: Float64Array;
+  side: Int8Array;
+}
+
+const N_SUPPORT = 8;
+
+function aligned(e: EdgeMap, px: number, py: number, nx: number, ny: number): boolean {
+  const W = e.width;
+  for (let d = -2; d <= 2; d++) {
+    const i = Math.round(py + ny * d) * W + Math.round(px + nx * d);
+    if (e.edge[i] && Math.abs(Math.cos(e.angle[i]!) * nx + Math.sin(e.angle[i]!) * ny) > 0.9) return true;
+  }
+  return false;
+}
+
+function track(e: EdgeMap, l: Line): Track {
+  const { width: W, height: H } = e;
+  const diag = Math.ceil(Math.hypot(W, H));
+  const n = 2 * diag + 1;
+  const hits = new Int32Array(n + 1), seen = new Int32Array(n + 1);
+  const dx = -l.ny, dy = l.nx, x0 = l.nx * l.c, y0 = l.ny * l.c;
+  for (let i = 0; i < n; i++) {
+    const t = i - diag;
+    const px = x0 + dx * t, py = y0 + dy * t;
+    const inside = px >= 2 && py >= 2 && px <= W - 3 && py <= H - 3;
+    seen[i + 1] = seen[i]! + (inside ? 1 : 0);
+    hits[i + 1] = hits[i]! + (inside && aligned(e, px, py, l.nx, l.ny) ? 1 : 0);
+  }
+  return { hits, seen, diag, x0, y0, dx, dy };
+}
+
+function along(tr: Track, a: Point, b: Point, flo: number, fhi: number): { hit: number; seen: number } {
+  const ta = (a.x - tr.x0) * tr.dx + (a.y - tr.y0) * tr.dy, tb = (b.x - tr.x0) * tr.dx + (b.y - tr.y0) * tr.dy;
+  let lo = ta + (tb - ta) * flo, hi = ta + (tb - ta) * fhi;
+  if (lo > hi) [lo, hi] = [hi, lo];
+  const n = tr.hits.length - 1;
+  const i0 = Math.max(0, Math.min(n, Math.round(lo) + tr.diag)), i1 = Math.max(0, Math.min(n, Math.round(hi) + tr.diag));
+  return { hit: tr.hits[i1]! - tr.hits[i0]!, seen: tr.seen[i1]! - tr.seen[i0]! };
+}
+
+function scoreQuad(img: Rgb, q: Quad, edgeLines: HoughLine[]): { support: number; uniform: number; agree: boolean; strict: number } | null {
   const { width: W, height: H } = img;
+  let supportSum = 0, real = 0;
+  for (let k = 0; k < 4; k++) {
+    const tr = edgeLines[k]!.track;
+    if (!tr) continue;
+    const a = q[k]!, b = q[(k + 1) % 4]!;
+    const main = along(tr, a, b, 0.12, 0.88);
+    const span = Math.hypot(b.x - a.x, b.y - a.y) * 0.76;
+    if (main.seen < span / 3 || main.hit / main.seen < 0.35) return null;
+    for (const [lo, hi, adjacent] of [[0.06, 0.18, edgeLines[(k + 3) % 4]!.virtual], [0.82, 0.94, edgeLines[(k + 1) % 4]!.virtual]] as const) {
+      if (!adjacent) continue;
+      const end = along(tr, a, b, lo, hi);
+      if (end.seen >= 3 && end.hit / end.seen < 0.6) return null;
+    }
+    supportSum += main.hit / main.seen;
+    real++;
+  }
+  if (real < 2) return null;
+  const support = supportSum / real;
+  if (support < 0.5) return null;
   const cx = (q[0].x + q[1].x + q[2].x + q[3].x) / 4, cy = (q[0].y + q[1].y + q[2].y + q[3].y) / 4;
   const short = Math.min(sideLen(q, 0), sideLen(q, 1), sideLen(q, 2), sideLen(q, 3));
   const depth = Math.max(2, Math.min(3.5, 0.009 * short));
-  const supports: number[] = [];
-  const band: { r: number; g: number; b: number; side: number }[] = [];
-  const N = 32;
+  const cap = real * N_SUPPORT;
+  const band: Band = { n: 0, r: new Float64Array(cap), g: new Float64Array(cap), b: new Float64Array(cap), side: new Int8Array(cap) };
   for (let k = 0; k < 4; k++) {
-    if (virtual[k]) continue;
+    if (edgeLines[k]!.virtual) continue;
     const a = q[k]!, b = q[(k + 1) % 4]!;
     const len = Math.hypot(b.x - a.x, b.y - a.y);
-    const tx = (b.x - a.x) / len, ty = (b.y - a.y) / len;
-    let nx = -ty, ny = tx;
-    const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
-    if ((cx - mx) * nx + (cy - my) * ny < 0) { nx = -nx; ny = -ny; }
-    let hit = 0, seen = 0;
-    for (let s = 0; s < N; s++) {
-      const f = 0.12 + (0.76 * (s + 0.5)) / N;
+    let nx = -(b.y - a.y) / len, ny = (b.x - a.x) / len;
+    if ((cx - (a.x + b.x) / 2) * nx + (cy - (a.y + b.y) / 2) * ny < 0) { nx = -nx; ny = -ny; }
+    for (let s = 0; s < N_SUPPORT; s++) {
+      const f = 0.12 + (0.76 * (s + 0.5)) / N_SUPPORT;
       const px = a.x + (b.x - a.x) * f, py = a.y + (b.y - a.y) * f;
       if (px < 2 || py < 2 || px > W - 3 || py > H - 3) continue;
-      seen++;
-      let ok = false;
-      for (let d = -2; d <= 2 && !ok; d++) {
-        const x = Math.round(px + nx * d), y = Math.round(py + ny * d);
-        const i = y * W + x;
-        if (!e.edge[i]) continue;
-        const ang = e.angle[i]!;
-        if (Math.abs(Math.cos(ang) * nx + Math.sin(ang) * ny) > 0.9) ok = true;
-      }
-      if (ok) hit++;
       const bx = px + nx * depth, by = py + ny * depth;
-      band.push({ r: sampleChannel(img.r, W, H, bx, by), g: sampleChannel(img.g, W, H, bx, by), b: sampleChannel(img.b, W, H, bx, by), side: k });
-    }
-    if (seen < N / 3) { if ((globalThis as { DBG?: boolean }).DBG) console.log('seenfail', k, seen); return null; }
-    supports.push(hit / seen);
-    for (const [lo, hi, adjacent] of [[0.06, 0.18, virtual[(k + 3) % 4]], [0.82, 0.94, virtual[(k + 1) % 4]]] as const) {
-      if (!adjacent) continue;
-      let endHit = 0, endSeen = 0;
-      for (let s = 0; s < 8; s++) {
-        const f = lo + ((hi - lo) * (s + 0.5)) / 8;
-        const px = a.x + (b.x - a.x) * f, py = a.y + (b.y - a.y) * f;
-        if (px < 2 || py < 2 || px > W - 3 || py > H - 3) continue;
-        endSeen++;
-        for (let d = -2; d <= 2; d++) {
-          const i = Math.round(py + ny * d) * W + Math.round(px + nx * d);
-          if (e.edge[i] && Math.abs(Math.cos(e.angle[i]!) * nx + Math.sin(e.angle[i]!) * ny) > 0.9) { endHit++; break; }
-        }
-      }
-      if (endSeen >= 3 && endHit / endSeen < 0.6) { if ((globalThis as { DBG?: boolean }).DBG) console.log('endfail', k, endSeen, endHit); return null; }
+      const i = band.n++;
+      band.r[i] = sampleChannel(img.r, W, H, bx, by); band.g[i] = sampleChannel(img.g, W, H, bx, by); band.b[i] = sampleChannel(img.b, W, H, bx, by);
+      band.side[i] = k;
     }
   }
-  if (supports.length < 2) return null;
-  const support = supports.reduce((s, v) => s + v, 0) / supports.length;
-  if ((globalThis as { DBG?: boolean }).DBG && virtual.filter(Boolean).length === 2) console.log('sup', supports.map((v) => v.toFixed(2)).join(','));
-  if (Math.min(...supports) < 0.35) return null;
-  const ar = Math.abs(quadArea(q));
-  if ((globalThis as { DBG?: boolean }).DBG && ar > 50600 && ar < 50700) for (let k = 0; k < 4; k++) { const m = band.filter((b) => b.side === k); console.log('side', k, m.length, m.slice(0, 6).map((b) => `${b.r.toFixed(0)}/${b.g.toFixed(0)}/${b.b.toFixed(0)}`).join(' ')); }
-  return { support, ...uniformity(band), strict: uniformity(band, { chroma: 0.035, lum: 1.25 }).uniform };
+  return { support, ...uniformity(band) };
 }
 
-function uniformity(band: { r: number; g: number; b: number; side: number }[], tol = { chroma: 0.05, lum: 1.65 }): { uniform: number; agree: boolean } {
-  if (band.length === 0) return { uniform: 0, agree: false };
-  const ch = band.map((p) => {
-    const s = p.r + p.g + p.b + 30;
-    return { cr: p.r / s, cg: p.g / s, l: s, side: p.side };
-  });
-  const med = (xs: number[]): number => { const a = [...xs].sort((x, y) => x - y); return a[a.length >> 1]!; };
-  const mr = med(ch.map((c) => c.cr)), mg = med(ch.map((c) => c.cg)), ml = med(ch.map((c) => c.l));
-  let ok = 0;
-  for (const c of ch) {
-    const dc = Math.abs(c.cr - mr) + Math.abs(c.cg - mg);
-    const lr = c.l / ml;
-    if (dc < tol.chroma && lr > 1 / tol.lum && lr < tol.lum) ok++;
+function median(xs: Float64Array): number {
+  const a = xs.slice().sort();
+  return a[a.length >> 1]!;
+}
+
+function uniformity(band: Band): { uniform: number; strict: number; agree: boolean } {
+  const n = band.n;
+  if (n === 0) return { uniform: 0, strict: 0, agree: false };
+  const cr = new Float64Array(n), cg = new Float64Array(n), l = new Float64Array(n);
+  for (let i = 0; i < n; i++) {
+    const s = band.r[i]! + band.g[i]! + band.b[i]! + 30;
+    cr[i] = band.r[i]! / s; cg[i] = band.g[i]! / s; l[i] = s;
   }
-  let agree = true;
-  for (const side of new Set(ch.map((c) => c.side))) {
-    const mine = ch.filter((c) => c.side === side);
-    const dc = Math.abs(med(mine.map((c) => c.cr)) - mr) + Math.abs(med(mine.map((c) => c.cg)) - mg);
-    const lr = med(mine.map((c) => c.l)) / ml;
+  const mr = median(cr), mg = median(cg), ml = median(l);
+  let ok = 0, strict = 0;
+  for (let i = 0; i < n; i++) {
+    const dc = Math.abs(cr[i]! - mr) + Math.abs(cg[i]! - mg);
+    const lr = l[i]! / ml;
+    if (dc < 0.05 && lr > 1 / 1.65 && lr < 1.65) ok++;
+    if (dc < 0.035 && lr > 1 / 1.25 && lr < 1.25) strict++;
+  }
+  let agree = ok / n >= 0.5;
+  for (let k = 0; k < 4 && agree; k++) {
+    const idx: number[] = [];
+    for (let i = 0; i < n; i++) if (band.side[i] === k) idx.push(i);
+    if (idx.length === 0) continue;
+    const pick = (src: Float64Array): Float64Array => Float64Array.from(idx, (i) => src[i]!);
+    const dc = Math.abs(median(pick(cr)) - mr) + Math.abs(median(pick(cg)) - mg);
+    const lr = median(pick(l)) / ml;
     if (dc > 0.05 || lr < 0.65 || lr > 1.55) agree = false;
   }
-  return { uniform: ok / ch.length, agree };
+  return { uniform: ok / n, strict: strict / n, agree };
 }
 
 function contains(outer: Quad, p: Point): boolean {
@@ -362,4 +427,28 @@ function outermost(cands: Detection[]): Detection | null {
     cur = next;
   }
   return null;
+}
+
+function uniformRun(img: Rgb, l: Line): number {
+  const { width: W, height: H } = img;
+  const diag = Math.ceil(Math.hypot(W, H));
+  const dx = -l.ny, dy = l.nx, x0 = l.nx * l.c, y0 = l.ny * l.c;
+  let best = 0;
+  for (const side of [-1.5, 1.5]) {
+    let run = 0, rr = 0, rg = 0, rl = 0;
+    for (let t = -diag; t <= diag; t++) {
+      const x = x0 + dx * t + l.nx * side, y = y0 + dy * t + l.ny * side;
+      if (x < 1 || y < 1 || x > W - 2 || y > H - 2) { run = 0; continue; }
+      const r = sampleChannel(img.r, W, H, x, y), g = sampleChannel(img.g, W, H, x, y), b = sampleChannel(img.b, W, H, x, y);
+      const sum = r + g + b + 30, cr = r / sum, cg = g / sum;
+      if (run > 0 && Math.abs(cr - rr) + Math.abs(cg - rg) < 0.04 && sum / rl > 0.8 && sum / rl < 1.25) {
+        run++;
+        rr += (cr - rr) * 0.05; rg += (cg - rg) * 0.05; rl += (sum - rl) * 0.05;
+      } else {
+        run = 1; rr = cr; rg = cg; rl = sum;
+      }
+      if (run > best) best = run;
+    }
+  }
+  return best;
 }
