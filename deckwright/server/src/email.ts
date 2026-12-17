@@ -1,9 +1,20 @@
-'use strict';
-const fs = require('fs');
-const path = require('path');
-const config = require('./config');
+import fs from 'node:fs';
+import path from 'node:path';
+import { config } from './config.ts';
 
-async function send({ to, subject, text, html }) {
+export interface EmailMessage {
+  to: string;
+  subject: string;
+  text: string;
+  html?: string;
+}
+
+export interface SendResult {
+  ok: boolean;
+  outbox?: string;
+}
+
+export async function send({ to, subject, text, html }: EmailMessage): Promise<SendResult> {
   if (!to) return { ok: false };
   if (!config.resendKey) {
     const dir = path.join(config.dataDir, 'outbox');
@@ -21,4 +32,3 @@ async function send({ to, subject, text, html }) {
   if (!res.ok) console.error('[mail] resend failed', res.status, await res.text().catch(() => ''));
   return { ok: res.ok };
 }
-module.exports = { send };
