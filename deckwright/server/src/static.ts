@@ -1,15 +1,31 @@
-'use strict';
-const fs = require('fs');
-const path = require('path');
-const config = require('./config');
+import fs from 'node:fs';
+import type { IncomingMessage, OutgoingHttpHeaders, ServerResponse } from 'node:http';
+import path from 'node:path';
+import { config } from './config.ts';
 
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.xml': 'application/xml', '.txt': 'text/plain; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.ico': 'image/x-icon', '.pdf': 'application/pdf', '.mp4': 'video/mp4', '.woff2': 'font/woff2' };
+const TYPES: Record<string, string> = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.json': 'application/json',
+  '.xml': 'application/xml',
+  '.txt': 'text/plain; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.webp': 'image/webp',
+  '.ico': 'image/x-icon',
+  '.pdf': 'application/pdf',
+  '.mp4': 'video/mp4',
+  '.woff2': 'font/woff2',
+};
 const TEXT = new Set(['.html', '.xml', '.txt']);
-const cache = new Map();
+const cache = new Map<string, Buffer>();
 
 const LEGAL_LINKS = `<p class="dw-legal" style="font-size:14px;margin-top:10px"><a href="/terms">Terms of sale</a> · <a href="/refunds">Refunds and redraws</a> · <a href="/plan-disclaimer">What the plans are not</a> · <a href="/privacy">Privacy</a> · <a href="/pro">For deck builders</a> · <a href="mailto:${config.supportEmail}">${config.supportEmail}</a></p>`;
 
-function rewrite(s) {
+export function rewrite(s: string): string {
   s = s.split('https://YOUR-DOMAIN.example').join(config.publicUrl);
   if (/<\/footer>/.test(s) && !s.includes('dw-legal')) s = s.replace(/<\/footer>(?![\s\S]*<\/footer>)/, LEGAL_LINKS + '</footer>');
   s = s.replace(/<p class="small">Pays for itself at the second deck in a month\. Monthly billing opens at launch\.<\/p>/, '<p class="small">Pays for itself at the second deck in a month.</p>');
@@ -17,8 +33,8 @@ function rewrite(s) {
   return s;
 }
 
-function resolve(urlPath) {
-  let p;
+function resolve(urlPath: string): { f: string; st: fs.Stats } | null {
+  let p: string;
   try { p = decodeURIComponent(urlPath); } catch { return null; }
   if (p.includes('\0')) return null;
   const root = config.publicDir;
@@ -33,16 +49,21 @@ function resolve(urlPath) {
   return null;
 }
 
-function serveStatic(req, res, url) {
+export function serveStatic(req: IncomingMessage, res: ServerResponse, url: URL): void {
   const hit = resolve(url.pathname);
   if (!hit || path.basename(hit.f).startsWith('.')) {
     const nf = resolve('/404.html');
     res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8' });
-    return res.end(nf ? fs.readFileSync(nf.f) : '<h1>Not found</h1><p><a href="/">Deckwright home</a></p>');
+    res.end(nf ? fs.readFileSync(nf.f) : '<h1>Not found</h1><p><a href="/">Deckwright home</a></p>');
+    return;
   }
   const ext = path.extname(hit.f).toLowerCase();
-  const headers = { 'Content-Type': TYPES[ext] || 'application/octet-stream', 'X-Content-Type-Options': 'nosniff', 'Cache-Control': ext === '.html' ? 'no-cache' : 'public, max-age=3600' };
-  let body;
+  const headers: OutgoingHttpHeaders = {
+    'Content-Type': TYPES[ext] || 'application/octet-stream',
+    'X-Content-Type-Options': 'nosniff',
+    'Cache-Control': ext === '.html' ? 'no-cache' : 'public, max-age=3600',
+  };
+  let body: Buffer | undefined;
   if (TEXT.has(ext)) {
     const k = hit.f + ':' + hit.st.mtimeMs;
     body = cache.get(k);
@@ -52,4 +73,3 @@ function serveStatic(req, res, url) {
   res.writeHead(200, headers);
   res.end(req.method === 'HEAD' ? undefined : body);
 }
-module.exports = { serveStatic, rewrite };
