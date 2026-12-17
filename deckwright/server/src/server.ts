@@ -8,7 +8,6 @@ import Stripe from 'stripe';
 import { config } from './config.ts';
 import type {
   BuilderRecord,
-  EventRecord,
   LoginRecord,
   OrderRecord,
   OrderStatus,
@@ -116,6 +115,10 @@ type OrderInputResult = { error: string; florida?: boolean } | ValidOrderInput;
 
 type OutcomeAnswer = 'approved' | 'changes' | 'denied' | 'notyet';
 
+function isOutcomeAnswer(v: string | null): v is OutcomeAnswer {
+  return v === 'approved' || v === 'changes' || v === 'denied' || v === 'notyet';
+}
+
 export interface CreateServerOptions {
   db: DatabaseSync;
   stripe?: Stripe | null;
@@ -150,7 +153,8 @@ export async function create({ db, stripe = makeStripe() }: CreateServerOptions)
     if (t.includes('application/json')) {
       try {
         const v: unknown = JSON.parse(s || '{}');
-        return v !== null && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : null;
+        if (!v) return null;
+        return typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : {};
       } catch {
         return null;
       }
@@ -212,7 +216,7 @@ export async function create({ db, stripe = makeStripe() }: CreateServerOptions)
     dropSession: runStmt<[string]>(db, 'DELETE FROM sessions WHERE sid = ?'),
     insertRedraw: runStmt<[string, string, number]>(db, 'INSERT INTO redraws (order_id, note, created) VALUES (?,?,?)'),
     redraws: rowsStmt<RedrawRecord, [string]>(db, 'SELECT * FROM redraws WHERE order_id = ? ORDER BY created'),
-    seenEvent: rowStmt<Pick<EventRecord, 'id'>, [string]>(db, 'SELECT 1 FROM events WHERE id = ?'),
+    seenEvent: rowStmt<{ '1': number }, [string]>(db, 'SELECT 1 FROM events WHERE id = ?'),
     addEvent: runStmt<[string, string, number]>(db, 'INSERT OR IGNORE INTO events (id, type, created) VALUES (?,?,?)'),
   };
 
@@ -492,11 +496,10 @@ export async function create({ db, stripe = makeStripe() }: CreateServerOptions)
   on('GET', '/order/:token/outcome', (_req, res, p, url) => {
     const o = q.order.get(p.token);
     const r = url.searchParams.get('r');
-    if (!o || !r || !(r in OUTCOME_MSGS)) return html(res, 404, pages.notFound());
-    const answer = r as OutcomeAnswer;
-    db.prepare('INSERT INTO outcomes (order_id, answer, answered) VALUES (?,?,?) ON CONFLICT(order_id) DO UPDATE SET answer = excluded.answer, answered = excluded.answered').run(o.id, answer, now());
-    const msg = OUTCOME_MSGS[answer];
-    return answer === 'changes' ? redirect(res, `/order/${o.token}#redraw`) : html(res, 200, pages.message(msg[0], msg[1]));
+    if (!o || !isOutcomeAnswer(r)) return html(res, 404, pages.notFound());
+    db.prepare('INSERT INTO outcomes (order_id, answer, answered) VALUES (?,?,?) ON CONFLICT(order_id) DO UPDATE SET answer = excluded.answer, answered = excluded.answered').run(o.id, r, now());
+    const msg = OUTCOME_MSGS[r];
+    return r === 'changes' ? redirect(res, `/order/${o.token}#redraw`) : html(res, 200, pages.message(msg[0], msg[1]));
   });
 
   on('GET', '/pro', (req, res) => {
@@ -635,7 +638,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === import.meta.filename) {
   const { open } = await import('./db.ts');
   const db = open(config.dataDir);
   const { server, stripe } = await create({ db });
-  if (process.env.PERMIT_CHECKS !== '0') {
+  if (config.permitChecks) {
     const permits = await import('../scripts/permit-check.ts');
     const tick = () => permits.run(db).then((n) => n && console.log(`[permits] checked ${n} orders`)).catch((e: unknown) => console.error('[permits]', errMsg(e)));
     setTimeout(tick, 60000).unref();

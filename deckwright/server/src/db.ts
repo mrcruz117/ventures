@@ -23,7 +23,7 @@ export interface OrderRecord {
   created: number;
   paid_at: number | null;
   edit_until: number | null;
-  emailed: number;
+  emailed: number | null;
 }
 
 export interface BuilderRecord {
@@ -48,7 +48,7 @@ export interface LoginRecord {
   token: string;
   pro_id: string;
   expires: number;
-  used: number;
+  used: number | null;
 }
 
 export interface SessionRecord {

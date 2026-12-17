@@ -26,6 +26,7 @@ export interface Config {
   supportEmail: string;
   ownerEmail: string;
   legalFinal: boolean;
+  permitChecks: boolean;
   business: BusinessConfig;
   prices: PriceConfig;
   editDays: number;
@@ -48,6 +49,7 @@ export function readConfig(env: NodeJS.ProcessEnv = process.env): Config {
     supportEmail: env.SUPPORT_EMAIL || 'help@localhost',
     ownerEmail: env.OWNER_EMAIL || '',
     legalFinal: env.LEGAL_FINAL === '1',
+    permitChecks: env.PERMIT_CHECKS !== '0',
     business: {
       name: env.BUSINESS_NAME || '[Squire Labs LLC]',
       state: env.BUSINESS_STATE || 'Florida',

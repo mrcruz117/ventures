@@ -6,10 +6,11 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { bundle } from '../../../shared/build.ts';
+import { config } from '../src/config.ts';
 
 const HERE = path.join(import.meta.dirname, '..');
 const DW = path.join(HERE, '..');
-const OUT = process.env.PUBLIC_DIR || path.join(HERE, 'public');
+const OUT = config.publicDir;
 
 execFileSync(process.execPath, [path.join(DW, 'site/build.ts')], { cwd: path.join(DW, '..'), stdio: ['ignore', 'inherit', 'inherit'] });
 fs.rmSync(OUT, { recursive: true, force: true });
