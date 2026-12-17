@@ -1,10 +1,10 @@
 import { detectCard, type Detection } from './detect.ts';
 import { distance, fitLine, homographyFrom, intersect, project, quadArea, type Homography, type Line, type Point, type Quad } from './geometry.ts';
-import { downscale, sampleRgb, type Photo } from './image.ts';
+import { blurryPhoto, downscale, sampleRgb, type Photo } from './image.ts';
 
 export const CARD_MM = { width: 63, height: 88 } as const;
 
-export type FailureReason = 'no-card' | 'cropped' | 'blurred' | 'no-frame';
+export type FailureReason = 'no-card' | 'cropped' | 'blurred' | 'low-contrast' | 'no-frame';
 
 export interface Borders {
   left: number;
@@ -35,11 +35,13 @@ export type Centering = CenteringResult | CenteringFailure;
 const WORK_SIDE = 360;
 const BLUR_LIMIT_MM = 0.3;
 const AGREE_MM = 0.15;
+const MIN_EDGE_CONTRAST = 32;
 
 export const FAILURE_MESSAGES: Record<FailureReason, string> = {
   'no-card': 'No card found. Lay the card flat with some table showing around it.',
   cropped: 'Part of the card is outside the photo. Step back so all four edges show.',
   blurred: 'The photo is too blurry to measure. Hold still and let the camera focus.',
+  'low-contrast': 'The card edge blends into the table. Put the card on a darker surface.',
   'no-frame': 'The printed frame inside the border could not be found.',
 };
 
@@ -50,24 +52,26 @@ function fail(reason: FailureReason, outline?: Quad): CenteringFailure {
 export function measureCentering(photo: Photo): Centering {
   const { img, scale } = downscale(photo, WORK_SIDE);
   const det: Detection | null = detectCard(img);
-  if (!det) return fail('no-card');
-  const coarse = det.quad.map((p) => ({ x: (p.x + 0.5) * scale - 0.5, y: (p.y + 0.5) * scale - 0.5 })) as Quad;
+  if (!det) return fail(blurryPhoto(photo) ? 'blurred' : 'no-card');
+  const coarse = toPhoto(det.quad, scale);
   if (det.cropped) return fail('cropped', coarse);
   const margin = 0.004 * Math.min(photo.width, photo.height);
   if (coarse.some((p) => p.x < margin || p.y < margin || p.x > photo.width - 1 - margin || p.y > photo.height - 1 - margin)) return fail('cropped', coarse);
 
-  let refined = refineOutline(photo, coarse, { out: 12, in: 4 });
-  for (let it = 0; it < 3 && refined; it++) {
+  const first = refineOutline(photo, coarse, { out: 12, in: 4 });
+  if (!first) return fail(blurryPhoto(photo) ? 'blurred' : 'low-contrast', coarse);
+  let refined: Refined = first;
+  for (let it = 0; it < 3; it++) {
     const again = refineOutline(photo, refined.quad, { out: 2, in: 1.5 });
     if (!again) break;
-    const moved = Math.max(...again.quad.map((p, i) => distance(p, refined!.quad[i]!)));
+    const moved = Math.max(...again.quad.map((p, i) => distance(p, refined.quad[i]!)));
     refined = again;
     if (moved < 0.5) break;
   }
-  if (!refined) return fail('no-card', coarse);
   const outline = upright(refined.quad);
   const pxPerMm = (distance(outline[0], outline[1]) + distance(outline[3], outline[2])) / 2 / CARD_MM.width;
   if (refined.blurPx / pxPerMm > BLUR_LIMIT_MM) return fail('blurred', outline);
+  if (refined.minContrast < MIN_EDGE_CONTRAST) return fail('low-contrast', outline);
 
   const H = homographyFrom(
     [{ x: 0, y: 0 }, { x: CARD_MM.width, y: 0 }, { x: CARD_MM.width, y: CARD_MM.height }, { x: 0, y: CARD_MM.height }],
@@ -99,6 +103,10 @@ export function measureCentering(photo: Photo): Centering {
   };
 }
 
+function toPhoto(q: Quad, scale: number): Quad {
+  return q.map((p) => ({ x: (p.x + 0.5) * scale - 0.5, y: (p.y + 0.5) * scale - 0.5 })) as Quad;
+}
+
 function round1(x: number): number {
   return Math.round(x * 10) / 10;
 }
@@ -107,6 +115,7 @@ interface Refined {
   quad: Quad;
   rms: number;
   blurPx: number;
+  minContrast: number;
 }
 
 type Rgb3 = [number, number, number];
@@ -179,11 +188,14 @@ function refineOutline(photo: Photo, q: Quad, reachMm: { out: number; in: number
   }
   const border = borderColor(scans.map((s) => s.whole.candidates));
   if (!border) return null;
+  let minContrast = Infinity;
   const lines: Line[] = [];
   const widths: number[] = [];
   let sq = 0, cnt = 0;
   for (const s of scans) {
-    const sideLock = pick(s.whole.candidates, border)?.i ?? nearest(s.whole.candidates, out / step).i;
+    const lockCand = pick(s.whole.candidates, border) ?? nearest(s.whole.candidates, out / step);
+    const sideLock = lockCand.i;
+    minContrast = Math.min(minContrast, contrast(lockCand));
     const meanEdge = edgeNear(s.whole.mean, n, sideLock, 0);
     if (meanEdge) widths.push(meanEdge.fwhm * step);
     const xs: number[] = [], ys: number[] = [];
@@ -225,7 +237,7 @@ function refineOutline(photo: Photo, q: Quad, reachMm: { out: number; in: number
   }
   widths.sort((u, v) => u - v);
   const blurPx = (widths[widths.length >> 1] ?? 0) / 2.355;
-  return { quad: pts as Quad, rms: cnt ? Math.sqrt(sq / cnt) : 0, blurPx };
+  return { quad: pts as Quad, rms: cnt ? Math.sqrt(sq / cnt) : 0, blurPx, minContrast };
 }
 
 function strip(profiles: Profile[], n: number, near: number, far: number): Strip | null {
@@ -252,19 +264,27 @@ function strip(profiles: Profile[], n: number, near: number, far: number): Strip
   for (let i = first + far + 1; i < last - far; i++) {
     if (g[i]! < Math.max(5, 0.12 * top) || g[i]! < g[i - 1]! || g[i]! < g[i + 1]!) continue;
     const inside = avg(mean, i + near, i + far), outside = avg(mean, i - far, i - near);
-    if (contrast({ inside, outside }) < 12 || sameColor(inside, outside, 0.025, 1.1)) continue;
+    if (contrast({ inside, outside }) < 12) continue;
     candidates.push({ i, g: g[i]!, inside, outside });
   }
-  return { profiles, mean, candidates: cluster(candidates, far) };
+  return { profiles, mean, candidates: cluster(candidates, far, mean) };
 }
 
-function cluster(cands: Candidate[], gap: number): Candidate[] {
+function cluster(cands: Candidate[], gap: number, mean: Float64Array): Candidate[] {
   const out: Candidate[] = [];
   let run: Candidate[] = [];
   const flush = (): void => {
     if (run.length === 0) return;
-    const peak = run.reduce((p, x) => (x.g > p.g ? x : p));
-    out.push({ i: peak.i, g: peak.g, inside: run[run.length - 1]!.inside, outside: run[0]!.outside });
+    const strongest = run.reduce((p, x) => (x.g > p.g ? x : p));
+    const lum = (v: Rgb3): number => v[0] + v[1] + v[2];
+    const ringLum = (from: number, to: number): number => {
+      let m = Infinity;
+      for (let i = from; i <= to; i++) m = Math.min(m, mean[i * 3]! + mean[i * 3 + 1]! + mean[i * 3 + 2]!);
+      return m;
+    };
+    const pastRing = run.findLast((x) => x.i > strongest.i && x.g >= 0.35 * strongest.g && ringLum(strongest.i, x.i) < 0.97 * Math.min(lum(x.inside), lum(strongest.outside)));
+    const peak = pastRing ?? strongest;
+    out.push({ i: peak.i, g: strongest.g, inside: run[run.length - 1]!.inside, outside: run[0]!.outside });
     run = [];
   };
   for (const c of cands) {
@@ -272,7 +292,7 @@ function cluster(cands: Candidate[], gap: number): Candidate[] {
     run.push(c);
   }
   flush();
-  return out.filter((c) => !sameColor(c.inside, c.outside, 0.025, 1.1));
+  return out;
 }
 
 function contrast(c: { inside: Rgb3; outside: Rgb3 }): number {
@@ -294,7 +314,13 @@ function nearest(all: Candidate[], at: number): Candidate {
   return all.reduce((p, x) => (Math.abs(x.i - at) < Math.abs(p.i - at) ? x : p));
 }
 
-function borderColor(sides: Candidate[][]): Rgb3 | null {
+function significant(side: Candidate[]): Candidate[] {
+  const strongest = Math.max(0, ...side.map(contrast));
+  return side.filter((x) => contrast(x) >= 0.25 * strongest);
+}
+
+function borderColor(all: Candidate[][]): Rgb3 | null {
+  const sides = all.map(significant);
   let border: Rgb3 | null = null;
   let bestVotes = -1, bestStrength = -Infinity;
   for (const side of sides) {

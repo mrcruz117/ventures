@@ -6,7 +6,8 @@ import type { Background, FixtureSpec, Light } from './types.ts';
 const BACKGROUNDS: readonly Background[] = ['wood', 'felt', 'paper', 'playmat', 'granite', 'gingham', 'gradient', 'desk'];
 const SIZES = [{ width: 960, height: 1280 }, { width: 960, height: 1280 }, { width: 1080, height: 1440 }, { width: 1280, height: 960 }];
 
-export const FRONT_COUNT = 50;
+export const FRONT_COUNT = 64;
+const FIRST_FRONTS = 50;
 export const BACK_COUNT = 16;
 
 function light(r: Rng, size: { width: number; height: number }, glare: boolean): Light {
@@ -64,12 +65,13 @@ function base(r: Rng, id: string, seed: number): Omit<FixtureSpec, 'expect' | 'f
 export function fixtureSpecs(): FixtureSpec[] {
   const specs: FixtureSpec[] = [];
   const r = rng(114);
-  for (let i = 0; i < FRONT_COUNT; i++) {
+  const front = (i: number): void => {
     const scan = SCANS[i % SCANS.length]!;
     const b = base(r, `front-${String(i + 1).padStart(2, '0')}-${scan.id}`, 1000 + i);
     if (scan.border === 'silver' && b.background === 'paper') b.background = 'desk';
     specs.push({ ...b, expect: 'measure', face: { kind: 'front', scan: scan.id }, ratio: { leftRight: r.range(30, 70), topBottom: r.range(30, 70) }, pose: pose(r, b.size, 'inside') });
-  }
+  };
+  for (let i = 0; i < FIRST_FRONTS; i++) front(i);
   for (let i = 0; i < BACK_COUNT; i++) {
     const b = base(r, `back-${String(i + 1).padStart(2, '0')}`, 2000 + i);
     specs.push({ ...b, expect: 'measure', face: { kind: 'back' }, ratio: { leftRight: r.range(15, 85), topBottom: r.range(15, 85) }, pose: pose(r, b.size, 'inside') });
@@ -88,6 +90,12 @@ export function fixtureSpecs(): FixtureSpec[] {
     const decoy = decoys[i];
     const p = { cx: b.size.width / 2, cy: b.size.height / 2, heightPx: Math.min(b.size.width, b.size.height) * 0.45, roll: r.range(-15, 15), tiltX: 5, tiltY: -4 };
     specs.push({ ...b, expect: 'no-card', face: null, ...(decoy ? { decoy } : {}), ratio: { leftRight: 50, topBottom: 50 }, pose: p });
+  }
+  for (let i = FIRST_FRONTS; i < FRONT_COUNT; i++) front(i);
+  const silver = SCANS.filter((s) => s.border === 'silver');
+  for (let i = 0; i < 4; i++) {
+    const b = base(r, `low-contrast-${i + 1}`, 6000 + i);
+    specs.push({ ...b, background: 'paper', expect: 'low-contrast', face: { kind: 'front', scan: silver[i % silver.length]!.id }, ratio: { leftRight: r.range(30, 70), topBottom: r.range(30, 70) }, pose: pose(r, b.size, 'inside') });
   }
   return specs;
 }

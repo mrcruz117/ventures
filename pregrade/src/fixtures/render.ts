@@ -240,7 +240,7 @@ export function renderFixture(spec: FixtureSpec, scans: ReadonlyMap<string, Card
         const u = (inv[0] * x + inv[1] * y + inv[2]) / w0, v = (inv[3] * x + inv[4] * y + inv[5]) / w0;
         const sd = roundedSd(u, v, body.w, body.h, body.radius);
         const sh = roundedSd(u - 0.3, v - 0.5, body.w, body.h, body.radius);
-        const shade = 1 - 0.28 * (1 - smoothstep(-0.6, 1.2, sh));
+        const shade = 1 - 0.28 * (1 - smoothstep(-0.5, 0.5, sh));
         r *= shade; g *= shade; b *= shade;
         if (sd < 1.5) {
           let sr = 0, sg = 0, sb = 0;

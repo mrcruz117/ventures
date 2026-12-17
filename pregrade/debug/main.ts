@@ -1,4 +1,4 @@
-import { CARD_MM, measureCentering, type Centering } from '../src/engine/centering.ts';
+import { CARD_MM, measureCentering, type Centering, type FailureReason } from '../src/engine/centering.ts';
 import { homographyFrom, project, type Quad } from '../src/engine/geometry.ts';
 import { sampleRgb, type Photo } from '../src/engine/image.ts';
 import { renderFixture } from '../src/fixtures/render.ts';
@@ -154,7 +154,7 @@ function drawFlat(photo: Photo, r: Centering): void {
   label(b.bottom.toFixed(2), midX, c.height - pad / 2, midX, pad + H, midX, fb);
 }
 
-const REASON_LABEL = { 'no-card': 'No card', cropped: 'Cropped', blurred: 'Too blurry', 'no-frame': 'No frame' } as const;
+const REASON_LABEL: Record<FailureReason, string> = { 'no-card': 'No card', cropped: 'Cropped', blurred: 'Too blurry', 'low-contrast': 'Edge too faint', 'no-frame': 'No frame' };
 
 function showResult(s: Shown, r: Centering, ms: number): void {
   const el = $('result');

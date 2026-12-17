@@ -53,3 +53,30 @@ export function sampleRgb(photo: Photo, x: number, y: number, out: Float64Array)
   for (let c = 0; c < 3; c++) out[c] = d[i00 + c]! * w00 + d[i10 + c]! * w10 + d[i01 + c]! * w01 + d[i11 + c]! * w11;
   return true;
 }
+
+const SHARP_FINE_SIDE = 640;
+const SHARP_COARSE_SIDE = 160;
+const MIN_STEP = 15;
+const BLURRY_RATIO = 0.42;
+
+export function blurryPhoto(photo: Photo): boolean {
+  const coarse = strongestGradient(downscale(photo, SHARP_COARSE_SIDE).img);
+  if (coarse < MIN_STEP) return false;
+  return strongestGradient(downscale(photo, SHARP_FINE_SIDE).img) < BLURRY_RATIO * coarse;
+}
+
+function strongestGradient(img: Rgb): number {
+  const { width: W, height: H, r, g, b } = img;
+  const vals = new Float32Array(Math.max(0, (W - 2) * (H - 2)));
+  let k = 0;
+  for (let y = 1; y < H - 1; y++) {
+    for (let x = 1; x < W - 1; x++) {
+      const i = y * W + x;
+      const gx = r[i + 1]! + g[i + 1]! + b[i + 1]! - r[i - 1]! - g[i - 1]! - b[i - 1]!;
+      const gy = r[i + W]! + g[i + W]! + b[i + W]! - r[i - W]! - g[i - W]! - b[i - W]!;
+      vals[k++] = Math.hypot(gx, gy) / 6;
+    }
+  }
+  vals.sort();
+  return vals[Math.floor(k * 0.995)] ?? 0;
+}

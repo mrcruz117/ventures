@@ -91,8 +91,8 @@ export function detectCard(img: Rgb): Detection | null {
       const score = q.support * q.uniform * q.uniform;
       if (nVirtual === 0 && inside) {
         if (score >= ACCEPT * 0.6) fulls.push({ quad, score, uniform: q.uniform, agree: q.agree, cropped: false });
-      } else if (!partial || q.support * q.strict * q.strict > partial.score) {
-        partial = { quad, score: q.support * q.strict * q.strict, uniform: q.strict, agree: q.agree, cropped: true };
+      } else if (!partial || q.support * q.uniform * q.strict > partial.score) {
+        partial = { quad, score: q.support * q.uniform * q.strict, uniform: q.strict, agree: q.agree, cropped: true };
       }
     }
   }
@@ -343,8 +343,8 @@ function scoreQuad(img: Rgb, q: Quad, edgeLines: HoughLine[]): { support: number
     const main = along(tr, a, b, 0.12, 0.88);
     const span = Math.hypot(b.x - a.x, b.y - a.y) * 0.76;
     if (main.seen < span / 3 || main.hit / main.seen < 0.35) return null;
-    if (edgeLines[(k + 3) % 4]!.virtual && !endHolds(tr, a, b, 0.06, 0.18)) return null;
-    if (edgeLines[(k + 1) % 4]!.virtual && !endHolds(tr, a, b, 0.82, 0.94)) return null;
+    if (edgeLines[(k + 3) % 4]!.virtual && !endHolds(tr, a, b, 0.12, 0.3)) return null;
+    if (edgeLines[(k + 1) % 4]!.virtual && !endHolds(tr, a, b, 0.7, 0.88)) return null;
     supportSum += main.hit / main.seen;
     real++;
   }
