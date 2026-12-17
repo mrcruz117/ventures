@@ -13,7 +13,9 @@
     "fake-stripe": "node test/fake-stripe.ts",
     "build:static": "node scripts/build.ts && node scripts/build-static.ts",
     "legal:check": "node scripts/legal-check.ts",
-    "legal:list": "node scripts/legal-check.ts --list"
+    "legal:list": "node scripts/legal-check.ts --list",
+    "backup": "node --no-warnings scripts/backup.ts",
+    "restore": "node --no-warnings scripts/restore.ts"
   },
   "dependencies": {
     "pdfkit": "^0.21.0",

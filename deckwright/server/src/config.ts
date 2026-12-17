@@ -14,6 +14,24 @@ export interface PriceConfig {
   pro: number;
 }
 
+export interface OffsiteBackupConfig {
+  endpoint: string;
+  bucket: string;
+  region: string;
+  accessKeyId: string;
+  secretAccessKey: string;
+  prefix: string;
+}
+
+export interface BackupConfig {
+  enabled: boolean;
+  dir: string;
+  intervalMs: number;
+  keepDaily: number;
+  keepWeekly: number;
+  offsite: OffsiteBackupConfig | null;
+}
+
 export interface Config {
   port: number;
   publicUrl: string;
@@ -33,15 +51,53 @@ export interface Config {
   business: BusinessConfig;
   prices: PriceConfig;
   editDays: number;
+  backup: BackupConfig;
 }
 
 const root = path.join(import.meta.dirname, '..');
+const HOUR = 3600000;
+
+function positiveNumber(raw: string | undefined, fallback: number, name: string): number {
+  if (raw === undefined || raw === '') return fallback;
+  const n = Number(raw);
+  if (!Number.isFinite(n) || n <= 0) throw new Error(`${name} must be a positive number`);
+  return n;
+}
+
+function nonNegativeInt(raw: string | undefined, fallback: number, name: string): number {
+  if (raw === undefined || raw === '') return fallback;
+  const n = Number(raw);
+  if (!Number.isInteger(n) || n < 0) throw new Error(`${name} must be a non-negative integer`);
+  return n;
+}
+
+function readOffsiteConfig(env: NodeJS.ProcessEnv): OffsiteBackupConfig | null {
+  const endpoint = (env.BACKUP_OFFSITE_ENDPOINT || '').trim().replace(/\/+$/, '');
+  const bucket = (env.BACKUP_OFFSITE_BUCKET || '').trim();
+  const accessKeyId = (env.BACKUP_OFFSITE_ACCESS_KEY_ID || '').trim();
+  const secretAccessKey = (env.BACKUP_OFFSITE_SECRET_ACCESS_KEY || '').trim();
+  const anySet = Boolean(endpoint || bucket || accessKeyId || secretAccessKey);
+  if (!anySet) return null;
+  const missing: string[] = [];
+  if (!endpoint) missing.push('BACKUP_OFFSITE_ENDPOINT');
+  if (!bucket) missing.push('BACKUP_OFFSITE_BUCKET');
+  if (!accessKeyId) missing.push('BACKUP_OFFSITE_ACCESS_KEY_ID');
+  if (!secretAccessKey) missing.push('BACKUP_OFFSITE_SECRET_ACCESS_KEY');
+  if (missing.length > 0) throw new Error(`Incomplete offsite backup config; missing: ${missing.join(', ')}`);
+  new URL(endpoint);
+  const region = (env.BACKUP_OFFSITE_REGION || 'auto').trim() || 'auto';
+  const prefix = (env.BACKUP_OFFSITE_PREFIX ?? 'deckwright').trim().replace(/^\/+|\/+$/g, '');
+  return { endpoint, bucket, region, accessKeyId, secretAccessKey, prefix };
+}
 
 export function readConfig(env: NodeJS.ProcessEnv = process.env): Config {
+  const dataDir = env.DATA_DIR || path.join(root, 'data');
+  const backupDir = env.BACKUP_DIR || (env.DATA_DIR ? `${path.resolve(env.DATA_DIR)}-backups` : path.join(root, 'backups'));
+  const intervalHours = positiveNumber(env.BACKUP_INTERVAL_HOURS, 24, 'BACKUP_INTERVAL_HOURS');
   return {
     port: +(env.PORT || 8080),
     publicUrl: (env.PUBLIC_URL || `http://localhost:${env.PORT || 8080}`).replace(/\/$/, ''),
-    dataDir: env.DATA_DIR || path.join(root, 'data'),
+    dataDir,
     publicDir: env.PUBLIC_DIR || path.join(root, 'public'),
     srcDir: env.DECKWRIGHT_SRC || path.join(root, '..'),
     legalDir: env.LEGAL_DIR || path.join(root, 'legal'),
@@ -63,6 +119,14 @@ export function readConfig(env: NodeJS.ProcessEnv = process.env): Config {
     },
     prices: { deck: 7900, shed: 4900, pro: 14900 },
     editDays: 30,
+    backup: {
+      enabled: env.BACKUP_ENABLED !== '0',
+      dir: backupDir,
+      intervalMs: Math.round(intervalHours * HOUR),
+      keepDaily: nonNegativeInt(env.BACKUP_KEEP_DAILY, 14, 'BACKUP_KEEP_DAILY'),
+      keepWeekly: nonNegativeInt(env.BACKUP_KEEP_WEEKLY, 8, 'BACKUP_KEEP_WEEKLY'),
+      offsite: readOffsiteConfig(env),
+    },
   };
 }
 

@@ -9,9 +9,11 @@ services:
     env_file: .env
     environment:
       DATA_DIR: /data
+      BACKUP_DIR: /backups
       PORT: "8080"
     volumes:
       - ./data:/data
+      - ./backups:/backups
     mem_limit: 512m
     cpus: 1
     logging: { driver: json-file, options: { max-size: 10m, max-file: "3" } }

@@ -26,6 +26,8 @@ npm run build        # builds public/ from ../site, ../app, ../sheds/app
 npm test             # 18 end-to-end and unit tests against a Stripe stand-in
 scripts/demo.sh      # full local demo at http://localhost:8095 with a fake Stripe page
 npm start            # real server; settings in .env.example
+npm run backup       # take a consistent SQLite snapshot now
+npm run restore -- <snapshot|backup-dir|latest> <target-data-dir>   # restore into a fresh data folder
 ```
 Deploy, two halves:
 - **Cloudflare** (`wrangler.toml`, `worker/index.ts`): Workers Builds runs `npm run build:static` and serves `static/` (site, city pages, tools) from the edge; the Worker forwards `/api/*`, `/order/*`, `/pro*`, the legal pages and `/healthz` to `ORIGIN`. Domain lives in `deploy/site.json` and `wrangler.toml`.
@@ -35,6 +37,7 @@ Deploy, two halves:
 - `src/server.ts` routes, checkout, webhook, orders, builder plan
 - `src/render.ts` loads the tool's engines in a sandbox, cleans inputs, draws PDFs
 - `src/pages.ts` order, builder, legal pages and emails
+- `src/backup.ts` daily SQLite snapshots (14 daily, 8 weekly), optional off-site S3 upload, restore, and `/healthz` age
 - `src/florida.ts`, `src/permits.ts`, `src/email.ts` (Resend, or an on-disk outbox when no key)
 - `src/legal.ts` business-fact substitution, `[[...]]` reviewer notes, final-mode startup gate and open-item listing (`npm run legal:list`, `npm run legal:check`)
 - `legal/` drafts for the attorney (shown with a "Draft" banner and highlighted notes until `LEGAL_FINAL=1`; server refuses `LEGAL_FINAL=1` while any note or empty business fact remains)
