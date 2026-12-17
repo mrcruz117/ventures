@@ -46,4 +46,8 @@ step "squire-labs: typecheck, tests, build"
 npx tsc -p squire-labs
 node --test squire-labs/test/*.test.ts
 node squire-labs/build.ts
+step "spry: typecheck, tests, build"
+npx tsc -p spry
+node --test spry/test/*.test.ts
+node spry/build.ts
 printf '\nall green\n'
