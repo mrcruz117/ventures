@@ -47,4 +47,7 @@ step "squire-labs: typecheck, tests, build"
 npx tsc -p squire-labs
 node --test squire-labs/test/*.test.ts
 node squire-labs/build.ts
+step "earshot: typecheck, tests"
+npx tsc -p earshot
+node --test earshot/test/*.test.ts
 printf '\nall green\n'
