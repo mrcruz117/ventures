@@ -46,4 +46,6 @@ step "squire-labs: typecheck, tests, build"
 npx tsc -p squire-labs
 node --test squire-labs/test/*.test.ts
 node squire-labs/build.ts
+step "partbook: typecheck, tests, build"
+(cd partbook && { [ -d node_modules ] || npm ci --silent; } && npx tsc -p . && npx vitest run && npx vite build --logLevel warn)
 printf '\nall green\n'
