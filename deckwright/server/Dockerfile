@@ -9,7 +9,7 @@ COPY server/package.json server/package-lock.json ./server/
 RUN cd server && npm ci --omit=dev
 COPY server ./server
 RUN test -f server/public/app/main.js
-ENV NODE_ENV=production PORT=8080 DATA_DIR=/data
+ENV NODE_ENV=production PORT=8080 DATA_DIR=/data BACKUP_DIR=/backups
 EXPOSE 8080
 WORKDIR /srv/deckwright/server
 CMD ["node", "--no-warnings", "src/server.ts"]

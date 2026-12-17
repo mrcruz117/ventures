@@ -96,6 +96,7 @@ export function open(dir: string): DatabaseSync {
   const db = new DatabaseSync(path.join(dir, 'deckwright.db'));
   db.exec(`
     PRAGMA journal_mode = WAL;
+    PRAGMA busy_timeout = 5000;
     CREATE TABLE IF NOT EXISTS orders (
       id TEXT PRIMARY KEY, token TEXT UNIQUE NOT NULL, kind TEXT NOT NULL, status TEXT NOT NULL,
       email TEXT, name TEXT NOT NULL, addr TEXT NOT NULL, zip TEXT NOT NULL, design TEXT NOT NULL,
