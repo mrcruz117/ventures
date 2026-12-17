@@ -86,3 +86,58 @@ test('refused setting is shown, and fixing it brings the plans back', { skip: !c
   assert.ok(await p.locator('#plans').isVisible());
   await p.close();
 });
+
+test('home page fits 390px viewport and site footer legal row matches footer padding', { skip: !chromium && 'playwright not installed' }, async () => {
+  assert.ok(browser);
+  for (const width of [390, 320]) {
+    for (const url of ['/', '/plans', '/builders', '/permits/minneapolis-mn']) {
+      const p = await browser.newPage({ viewport: { width, height: 844 } });
+      await p.goto(base + url);
+      await p.evaluate(() => document.fonts.ready);
+      const checkWide = url === '/' && width === 390;
+      const r = await p.evaluate((inspectWide: boolean) => {
+        const vw = window.innerWidth;
+        const wide: { tag: string; cls: string; width: number }[] = [];
+        if (inspectWide) {
+          for (const el of document.querySelectorAll('*')) {
+            const b = el.getBoundingClientRect();
+            if (b.width > vw + 0.5) wide.push({ tag: el.tagName, cls: String(el.className), width: Math.round(b.width * 10) / 10 });
+          }
+        }
+        const firstP = document.querySelector('footer .wrap > p');
+        const legal = document.querySelector('footer .dw-legal');
+        if (!firstP || !legal) return null;
+        const fp = firstP.getBoundingClientRect();
+        const lg = legal.getBoundingClientRect();
+        const range = document.createRange();
+        range.selectNodeContents(legal);
+        const rects = [...range.getClientRects()].map((x) => ({ left: x.left, right: x.right }));
+        return {
+          scrollWidth: document.documentElement.scrollWidth,
+          wide,
+          inWrap: Boolean(legal.closest('footer .wrap')),
+          fpLeft: fp.left,
+          fpRight: fp.right,
+          lgLeft: lg.left,
+          lgRight: lg.right,
+          lgScrollWidth: legal.scrollWidth,
+          lgClientWidth: legal.clientWidth,
+          rects,
+        };
+      }, checkWide);
+      await p.close();
+      assert.ok(r, `${url} at ${width}px: footer .wrap > p and .dw-legal exist`);
+      assert.ok(r.scrollWidth <= width, `${url} at ${width}px: horizontal scroll ${r.scrollWidth} > ${width}`);
+      if (checkWide) assert.deepEqual(r.wide, [], `${url} at ${width}px: element wider than viewport`);
+      assert.equal(r.inWrap, true, `${url} at ${width}px: .dw-legal is inside footer .wrap`);
+      assert.ok(Math.abs(r.lgLeft - r.fpLeft) <= 0.5, `${url} at ${width}px: legal left ${r.lgLeft} != footer text left ${r.fpLeft}`);
+      assert.ok(Math.abs(r.lgRight - r.fpRight) <= 0.5, `${url} at ${width}px: legal right ${r.lgRight} != footer text right ${r.fpRight}`);
+      assert.ok(r.lgLeft >= 16, `${url} at ${width}px: legal left ${r.lgLeft} lacks side padding`);
+      assert.ok(r.lgRight <= width - 16, `${url} at ${width}px: legal right ${r.lgRight} lacks side padding`);
+      assert.ok(r.lgScrollWidth <= r.lgClientWidth + 0.5, `${url} at ${width}px: legal row overflows its box`);
+      for (const rect of r.rects) {
+        assert.ok(rect.left >= r.fpLeft - 0.5 && rect.right <= r.fpRight + 0.5, `${url} at ${width}px: legal text rect [${rect.left}, ${rect.right}] outside [${r.fpLeft}, ${r.fpRight}]`);
+      }
+    }
+  }
+});
