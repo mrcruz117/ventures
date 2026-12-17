@@ -47,4 +47,7 @@ step "squire-labs: typecheck, tests, build"
 npx tsc -p squire-labs
 node --test squire-labs/test/*.test.ts
 node squire-labs/build.ts
+step "rostergap: typecheck, tests"
+npx tsc -p rostergap
+node --test rostergap/test/*.test.ts
 printf '\nall green\n'
