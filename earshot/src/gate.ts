@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import type { Episode } from './episode.ts';
-import { lemmatize, loadLexicon, type Lexicon } from './lemmatize.ts';
+import { lemmatize, loadLexicon, type Lexicon, type Token } from './lemmatize.ts';
 
 export const RULES = { minCoverage: 0.95, maxNewLemmas: 8, minUses: 3 } as const;
 
@@ -28,9 +28,20 @@ export function episodeTexts(episode: Episode): string[] {
   return texts;
 }
 
-function nameWords(episode: Episode): Set<string> {
-  const names = [...episode.cast.map((m) => m.name), ...episode.properNouns];
-  return new Set(names.flatMap((name) => name.match(WORD) ?? []));
+function nameParts(episode: Episode): string[][] {
+  return [...episode.cast.map((m) => m.name), ...episode.properNouns].map((name) => name.match(WORD) ?? []);
+}
+
+function nameMask(tokens: readonly Token[], names: readonly string[][]): boolean[] {
+  const capitalizedParts = new Set(names.flat().filter((part) => part[0] !== part[0]?.toLowerCase()));
+  const mask = tokens.map((t) => capitalizedParts.has(t.form) || (t.capitalized && !t.sentenceStart));
+  for (const parts of names) {
+    for (let i = 0; i + parts.length <= tokens.length; i++) {
+      if (!parts.every((part, j) => tokens[i + j]?.form === part)) continue;
+      for (let j = 0; j < parts.length; j++) mask[i + j] = true;
+    }
+  }
+  return mask;
 }
 
 export function readKnownWords(file: string): Set<string> {
@@ -43,14 +54,16 @@ export function readKnownWords(file: string): Set<string> {
 }
 
 export function gate(episode: Episode, known: ReadonlySet<string>, lex: Lexicon = loadLexicon()): GateReport {
-  const names = nameWords(episode);
+  const names = nameParts(episode);
   const counts = new Map<string, NewLemma>();
   let tokens = 0;
   let knownTokens = 0;
   let properNouns = 0;
   for (const text of episodeTexts(episode)) {
-    for (const token of lemmatize(text, lex)) {
-      if (names.has(token.form) || (token.capitalized && !token.sentenceStart)) {
+    const textTokens = lemmatize(text, lex);
+    const isName = nameMask(textTokens, names);
+    for (const [i, token] of textTokens.entries()) {
+      if (isName[i]) {
         properNouns++;
         continue;
       }

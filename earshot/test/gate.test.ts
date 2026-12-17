@@ -8,12 +8,12 @@ const fixture = (name: string) => new URL(`fixtures/${name}`, import.meta.url).p
 const known = readKnownWords(fixture('known-beginner.txt'));
 const CLI = new URL('../src/cli.ts', import.meta.url).pathname;
 
-function oneLiner(lines: string[], properNouns: string[] = []): Episode {
+function oneLiner(lines: string[], properNouns: string[] = [], castName = 'Inés'): Episode {
   return parseEpisode({
     format: 'earshot.episode/1',
     id: 'test',
     title: 'test',
-    cast: [{ id: 'ines', name: 'Inés' }],
+    cast: [{ id: 'ines', name: castName }],
     properNouns,
     start: 'a',
     scenes: [{ id: 'a', lines: lines.map((text) => ({ speaker: 'ines', text, meaning: '-' })), then: { end: true } }],
@@ -50,6 +50,16 @@ test('character names and proper nouns do not count against coverage', () => {
   assert.equal(report.coverage, 1);
 });
 
+test('lowercase words inside a name count everywhere except inside that name', () => {
+  const tiny = new Set(['venir', 'casa']);
+  const apart = gate(oneLiner(['Vengo de la casa.'], [], 'María de la Cruz'), tiny);
+  assert.equal(apart.coverage, 0.5);
+  assert.equal(apart.pass, false);
+  const named = gate(oneLiner(['María de la Cruz viene. Cruz viene.'], [], 'María de la Cruz'), tiny);
+  assert.equal(named.properNouns, 5);
+  assert.equal(named.coverage, 1);
+});
+
 test('a known lemma covers every inflection of it', () => {
   const report = gate(oneLiner(['Fuimos, iremos, tendríamos, hicieron, pudiste, dijeron.']), known);
   assert.equal(report.coverage, 1);
@@ -79,6 +89,18 @@ test('the command line prints the report and exits by verdict', () => {
   assert.match(fail.stdout, /sustraer/);
   const json = spawnSync('node', [CLI, fixture('episode-draft.json'), fixture('known-beginner.txt'), '--json'], { encoding: 'utf8' });
   assert.equal(JSON.parse(json.stdout).pass, false);
+  const big = spawnSync('node', ['-e', `
+    const { execFileSync } = require('node:child_process');
+    const fs = require('node:fs');
+    const e = JSON.parse(fs.readFileSync(${JSON.stringify(fixture('episode-repaired.json'))}, 'utf8'));
+    e.scenes[0].lines[0].text = Array.from({ length: 3000 }, (_, i) => 'zz' + i.toString(36).replace(/[0-9]/g, (d) => 'abcdefghij'[d])).join(' ') + '.';
+    fs.writeFileSync('/tmp/earshot-big-episode.json', JSON.stringify(e));
+    fs.writeFileSync('/tmp/earshot-empty-known.txt', '');
+  `], { encoding: 'utf8' });
+  assert.equal(big.status, 0, big.stderr);
+  const piped = spawnSync('bash', ['-c', `node ${CLI} /tmp/earshot-big-episode.json /tmp/earshot-empty-known.txt --json | cat`], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+  assert.ok(piped.stdout.length > 65536, `${piped.stdout.length} bytes`);
+  assert.ok(JSON.parse(piped.stdout).newLemmas.length > 1000);
   const broken = spawnSync('node', [CLI, fixture('broken-no-right-reply.json'), fixture('known-beginner.txt')], { encoding: 'utf8' });
   assert.equal(broken.status, 2);
   assert.match(broken.stderr, /scenes\[0\]\.then\.choice\.replies: no reply is marked right/);

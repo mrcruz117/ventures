@@ -13,9 +13,9 @@ if (!episodeFile || !knownFile) {
 try {
   const report = gate(loadEpisode(episodeFile), readKnownWords(knownFile));
   console.log(json ? JSON.stringify(report, null, 2) : formatReport(report));
-  process.exit(report.pass ? 0 : 1);
+  process.exitCode = report.pass ? 0 : 1;
 } catch (err) {
   if (!(err instanceof EpisodeError) && !(err instanceof Error && 'code' in err)) throw err;
   console.error(err.message);
-  process.exit(2);
+  process.exitCode = 2;
 }
