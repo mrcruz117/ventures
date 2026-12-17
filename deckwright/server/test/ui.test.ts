@@ -87,33 +87,23 @@ test('refused setting is shown, and fixing it brings the plans back', { skip: !c
   await p.close();
 });
 
-test('home page has no element wider than the viewport at 390px', { skip: !chromium && 'playwright not installed' }, async () => {
-  assert.ok(browser);
-  const p = await browser.newPage({ viewport: { width: 390, height: 844 } });
-  await p.goto(base + '/');
-  await p.evaluate(() => document.fonts.ready);
-  const r = await p.evaluate(() => {
-    const vw = window.innerWidth;
-    const wide: { tag: string; cls: string; width: number }[] = [];
-    for (const el of document.querySelectorAll('*')) {
-      const b = el.getBoundingClientRect();
-      if (b.width > vw + 0.5) wide.push({ tag: el.tagName, cls: String(el.className), width: Math.round(b.width * 10) / 10 });
-    }
-    return { scrollWidth: document.documentElement.scrollWidth, wide };
-  });
-  await p.close();
-  assert.ok(r.scrollWidth <= 390, `horizontal scroll: scrollWidth=${r.scrollWidth}`);
-  assert.deepEqual(r.wide, []);
-});
-
-test('site footer legal row matches footer padding and wraps inside the screen', { skip: !chromium && 'playwright not installed' }, async () => {
+test('home page fits 390px viewport and site footer legal row matches footer padding', { skip: !chromium && 'playwright not installed' }, async () => {
   assert.ok(browser);
   for (const width of [390, 320]) {
     for (const url of ['/', '/plans', '/builders', '/permits/minneapolis-mn']) {
       const p = await browser.newPage({ viewport: { width, height: 844 } });
       await p.goto(base + url);
       await p.evaluate(() => document.fonts.ready);
-      const r = await p.evaluate(() => {
+      const checkWide = url === '/' && width === 390;
+      const r = await p.evaluate((inspectWide: boolean) => {
+        const vw = window.innerWidth;
+        const wide: { tag: string; cls: string; width: number }[] = [];
+        if (inspectWide) {
+          for (const el of document.querySelectorAll('*')) {
+            const b = el.getBoundingClientRect();
+            if (b.width > vw + 0.5) wide.push({ tag: el.tagName, cls: String(el.className), width: Math.round(b.width * 10) / 10 });
+          }
+        }
         const firstP = document.querySelector('footer .wrap > p');
         const legal = document.querySelector('footer .dw-legal');
         if (!firstP || !legal) return null;
@@ -124,6 +114,7 @@ test('site footer legal row matches footer padding and wraps inside the screen',
         const rects = [...range.getClientRects()].map((x) => ({ left: x.left, right: x.right }));
         return {
           scrollWidth: document.documentElement.scrollWidth,
+          wide,
           inWrap: Boolean(legal.closest('footer .wrap')),
           fpLeft: fp.left,
           fpRight: fp.right,
@@ -133,10 +124,11 @@ test('site footer legal row matches footer padding and wraps inside the screen',
           lgClientWidth: legal.clientWidth,
           rects,
         };
-      });
+      }, checkWide);
       await p.close();
       assert.ok(r, `${url} at ${width}px: footer .wrap > p and .dw-legal exist`);
       assert.ok(r.scrollWidth <= width, `${url} at ${width}px: horizontal scroll ${r.scrollWidth} > ${width}`);
+      if (checkWide) assert.deepEqual(r.wide, [], `${url} at ${width}px: element wider than viewport`);
       assert.equal(r.inWrap, true, `${url} at ${width}px: .dw-legal is inside footer .wrap`);
       assert.ok(Math.abs(r.lgLeft - r.fpLeft) <= 0.5, `${url} at ${width}px: legal left ${r.lgLeft} != footer text left ${r.fpLeft}`);
       assert.ok(Math.abs(r.lgRight - r.fpRight) <= 0.5, `${url} at ${width}px: legal right ${r.lgRight} != footer text right ${r.fpRight}`);
