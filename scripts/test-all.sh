@@ -47,4 +47,7 @@ step "squire-labs: typecheck, tests, build"
 npx tsc -p squire-labs
 node --test squire-labs/test/*.test.ts
 node squire-labs/build.ts
+step "isostress: typecheck, tests"
+npx tsc -p isostress
+node --test isostress/test/*.test.ts
 printf '\nall green\n'
