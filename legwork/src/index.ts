@@ -1,5 +1,11 @@
 export { AIRCRAFT_TYPES, lookupAircraftType } from './data/aircraft.ts';
-export { AIRPORT_DATASET_SOURCE, AIRPORTS, lookupAirport } from './data/airports.ts';
+export {
+  AIRPORT_DATASET_SOURCE,
+  AIRPORTS,
+  lookupAirport,
+  lookupAirports,
+  resolveAirport,
+} from './data/airports.ts';
 export {
   SEASONAL_WIND_TABLE,
   directionBandForBearing,
@@ -19,8 +25,13 @@ export type {
   AircraftCategory,
   AircraftType,
   Airport,
+  AirportCodeMatch,
+  AirportCodeSystem,
   AirportCodes,
+  AirportLookupResult,
+  AirportMatchKind,
   AirportUse,
+  AmbiguousAirportCode,
   DirectionBand,
   FuelStopSuggestion,
   LegComponent,

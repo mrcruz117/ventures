@@ -1,9 +1,10 @@
-import { AIRPORTS, lookupAirport } from './data/airports.ts';
+import { AIRPORTS, resolveAirport } from './data/airports.ts';
 import { SEASONAL_WIND_TABLE, lookupSeasonalWind } from './data/winds.ts';
 import { greatCircleDistanceNm, midpointBearingDeg, sphericalDistanceNm } from './geo.ts';
 import type {
   AircraftType,
   Airport,
+  AmbiguousAirportCode,
   FuelStopSuggestion,
   LegComponent,
   LegEstimateInput,
@@ -209,13 +210,13 @@ export function estimateLeg(input: LegEstimateInput): LegResult {
     };
   }
 
-  const fromAirport = lookupAirport(from);
-  const toAirport = lookupAirport(to);
+  const fromResult = resolveAirport(from);
+  const toResult = resolveAirport(to);
   const unknownCodes: string[] = [];
-  if (!fromAirport) unknownCodes.push(from.trim() || '(empty)');
-  if (!toAirport) unknownCodes.push(to.trim() || '(empty)');
+  if (!fromResult.ok && fromResult.kind === 'not_found') unknownCodes.push(fromResult.code);
+  if (!toResult.ok && toResult.kind === 'not_found') unknownCodes.push(toResult.code);
 
-  if (unknownCodes.length > 0 || !fromAirport || !toAirport) {
+  if (unknownCodes.length > 0) {
     const label = unknownCodes.length === 1 ? 'Unknown airport code' : 'Unknown airport codes';
     return {
       ok: false,
@@ -224,6 +225,31 @@ export function estimateLeg(input: LegEstimateInput): LegResult {
       unknownCodes,
     };
   }
+
+  const ambiguousCodes: AmbiguousAirportCode[] = [];
+  const ambiguousReasons: string[] = [];
+  if (!fromResult.ok && fromResult.kind === 'ambiguous') {
+    ambiguousCodes.push({ code: fromResult.code, matches: fromResult.matches });
+    ambiguousReasons.push(fromResult.reason);
+  }
+  if (!toResult.ok && toResult.kind === 'ambiguous') {
+    if (!ambiguousCodes.some(c => c.code === toResult.code)) {
+      ambiguousCodes.push({ code: toResult.code, matches: toResult.matches });
+      ambiguousReasons.push(toResult.reason);
+    }
+  }
+
+  if (ambiguousCodes.length > 0 || !fromResult.ok || !toResult.ok) {
+    return {
+      ok: false,
+      kind: 'ambiguous_airport',
+      reason: ambiguousReasons.join(' '),
+      ambiguousCodes,
+    };
+  }
+
+  const fromAirport = fromResult.airport;
+  const toAirport = toResult.airport;
 
   if (fromAirport.codes.ident === toAirport.codes.ident) {
     const code = airportCodeLabel(fromAirport);

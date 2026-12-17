@@ -1,6 +1,12 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { AIRPORT_DATASET_SOURCE, AIRPORTS, lookupAirport } from '../src/index.ts';
+import {
+  AIRPORT_DATASET_SOURCE,
+  AIRPORTS,
+  lookupAirport,
+  lookupAirports,
+  resolveAirport,
+} from '../src/index.ts';
 
 describe('OurAirports trimmed dataset and lookup', () => {
   it('loads thousands of charter-capable airports with source metadata and >= 3,500 ft paved runways', () => {
@@ -15,7 +21,7 @@ describe('OurAirports trimmed dataset and lookup', () => {
     }
   });
 
-  it('resolves airports by ICAO, IATA, and FAA codes case-insensitively with whitespace', () => {
+  it('resolves unambiguous airports by ICAO, IATA, and FAA codes case-insensitively with whitespace', () => {
     const tebIcao = lookupAirport('KTEB');
     const tebFaa = lookupAirport('teb');
     const tebTrim = lookupAirport('  Kteb  ');
@@ -30,11 +36,9 @@ describe('OurAirports trimmed dataset and lookup', () => {
     assert.ok(tebIcao.longestRunwayFt >= 6900);
     assert.equal(tebIcao.elevationFt, 9);
 
-    const sdlByFaa = lookupAirport('SDL');
     const sdlByIata = lookupAirport('SCF');
     const sdlByIcao = lookupAirport('KSDL');
     assert.ok(sdlByIcao);
-    assert.deepEqual(sdlByFaa, sdlByIcao);
     assert.deepEqual(sdlByIata, sdlByIcao);
     assert.equal(sdlByIcao.codes.icao, 'KSDL');
     assert.equal(sdlByIcao.codes.faa, 'SDL');
@@ -57,9 +61,9 @@ describe('OurAirports trimmed dataset and lookup', () => {
     assert.ok(dublinByIcao);
     assert.equal(dublinByIcao.codes.icao, 'EIDW');
 
-    const duboisByFaa = lookupAirport('DUB');
-    assert.ok(duboisByFaa);
-    assert.equal(duboisByFaa.codes.icao, 'KDUB');
+    const duboisByIcao = lookupAirport('KDUB');
+    assert.ok(duboisByIcao);
+    assert.equal(duboisByIcao.codes.icao, 'KDUB');
 
     const pbi = lookupAirport('PBI');
     const kpbi = lookupAirport('KPBI');
@@ -68,32 +72,101 @@ describe('OurAirports trimmed dataset and lookup', () => {
     assert.equal(pbi.city, 'West Palm Beach');
   });
 
-  it('resolves every US airport by its FAA code ahead of colliding foreign IATA codes', () => {
-    const sdl = lookupAirport('SDL');
-    assert.ok(sdl);
-    assert.equal(sdl.codes.icao, 'KSDL');
+  it('reports colliding IATA/FAA codes as ambiguous instead of silently picking the wrong airport', () => {
+    const dubRes = resolveAirport('DUB');
+    assert.equal(dubRes.ok, false);
+    if (!dubRes.ok) {
+      assert.equal(dubRes.kind, 'ambiguous');
+      if (dubRes.kind === 'ambiguous') {
+        assert.deepEqual(
+          dubRes.matches.map(m => m.airport.codes.icao),
+          ['EIDW', 'KDUB'],
+        );
+        assert.ok(dubRes.reason.includes('EIDW'));
+        assert.ok(dubRes.reason.includes('KDUB'));
+      }
+    }
+    assert.equal(lookupAirport('DUB'), null);
+    assert.equal(lookupAirport('DUB', 'iata')?.codes.icao, 'EIDW');
+    assert.equal(lookupAirport('DUB', 'faa')?.codes.icao, 'KDUB');
+    assert.deepEqual(
+      lookupAirports('DUB').map(a => a.codes.icao),
+      ['EIDW', 'KDUB'],
+    );
 
-    const hnd = lookupAirport('HND');
-    assert.ok(hnd);
-    assert.equal(hnd.codes.icao, 'KHND');
-
-    const trk = lookupAirport('TRK');
-    assert.ok(trk);
-    assert.equal(trk.codes.icao, 'KTRK');
-
-    let checked = 0;
-    for (const a of AIRPORTS) {
-      if (a.country === 'US' && a.codes.faa) {
-        checked++;
-        const resolved = lookupAirport(a.codes.faa);
-        assert.equal(
-          resolved?.codes.ident,
-          a.codes.ident,
-          `FAA code ${a.codes.faa} resolved to ${resolved?.codes.ident} instead of ${a.codes.ident}`,
+    const sdlRes = resolveAirport('SDL');
+    assert.equal(sdlRes.ok, false);
+    if (!sdlRes.ok) {
+      assert.equal(sdlRes.kind, 'ambiguous');
+      if (sdlRes.kind === 'ambiguous') {
+        assert.deepEqual(
+          sdlRes.matches.map(m => m.airport.codes.icao),
+          ['ESNN', 'KSDL'],
         );
       }
     }
-    assert.ok(checked > 3000);
+    assert.equal(lookupAirport('SDL'), null);
+    assert.equal(lookupAirport('SDL', 'faa')?.codes.icao, 'KSDL');
+    assert.equal(lookupAirport('SDL', 'iata')?.codes.icao, 'ESNN');
+
+    for (const code of ['HND', 'TRK', 'MAN', 'CPT', 'BFK']) {
+      const res = resolveAirport(code);
+      assert.equal(res.ok, false, `expected ${code} to be ambiguous`);
+      if (!res.ok) assert.equal(res.kind, 'ambiguous');
+      assert.equal(lookupAirport(code), null);
+      assert.equal(lookupAirports(code).length, 2);
+    }
+  });
+
+  it('enforces dataset-wide IATA and FAA lookup invariants without silent shadowing', () => {
+    const byIata = new Map<string, string>();
+    const byFaa = new Map<string, string>();
+    for (const a of AIRPORTS) {
+      if (a.codes.iata) {
+        byIata.set(a.codes.iata, a.codes.ident);
+        assert.equal(lookupAirport(a.codes.iata, 'iata')?.codes.ident, a.codes.ident);
+      }
+      if (a.codes.faa) {
+        byFaa.set(a.codes.faa, a.codes.ident);
+        assert.equal(lookupAirport(a.codes.faa, 'faa')?.codes.ident, a.codes.ident);
+      }
+    }
+
+    let ambiguousCount = 0;
+    let unambiguousCount = 0;
+    const allCodes = new Set([...byIata.keys(), ...byFaa.keys()]);
+    for (const code of allCodes) {
+      const iataIdent = byIata.get(code);
+      const faaIdent = byFaa.get(code);
+      const res = resolveAirport(code);
+      if (iataIdent && faaIdent && iataIdent !== faaIdent) {
+        ambiguousCount++;
+        assert.equal(res.ok, false, `expected colliding code ${code} to be ambiguous`);
+        if (!res.ok) {
+          assert.equal(res.kind, 'ambiguous');
+          if (res.kind === 'ambiguous') {
+            assert.equal(res.matches.length, 2);
+            for (const m of res.matches) {
+              const id = m.airport.codes.icao ?? m.airport.codes.ident;
+              assert.equal(
+                lookupAirport(id)?.codes.ident,
+                m.airport.codes.ident,
+                `expected disambiguated identifier ${id} to resolve back to ${m.airport.codes.ident}`,
+              );
+            }
+          }
+        }
+        assert.equal(lookupAirport(code), null);
+      } else {
+        unambiguousCount++;
+        const expectedIdent = iataIdent ?? faaIdent;
+        assert.equal(res.ok, true, `expected non-colliding code ${code} to resolve`);
+        if (res.ok) assert.equal(res.airport.codes.ident, expectedIdent);
+        assert.equal(lookupAirport(code)?.codes.ident, expectedIdent);
+      }
+    }
+    assert.ok(ambiguousCount > 200);
+    assert.ok(unambiguousCount > 7000);
   });
 
   it('flags private-use and military-only airports separately from public-use airports', () => {
@@ -126,15 +199,24 @@ describe('OurAirports trimmed dataset and lookup', () => {
     assert.equal(lookupAirport('ZZZZ'), null);
     assert.equal(lookupAirport(''), null);
     assert.equal(lookupAirport('   '), null);
+    const missing = resolveAirport('ZZZZ');
+    assert.equal(missing.ok, false);
+    if (!missing.ok) assert.equal(missing.kind, 'not_found');
   });
 
-  it('prefers US public airports over colliding foreign local codes', () => {
-    const bwi = lookupAirport('BWI');
-    assert.ok(bwi);
-    assert.equal(bwi.codes.icao, 'KBWI');
-
-    const bdr = lookupAirport('BDR');
-    assert.ok(bdr);
-    assert.equal(bdr.codes.icao, 'KBDR');
+  it('resolves IATA and FAA codes without interference from foreign local codes', () => {
+    for (const [code, expectedIcao] of [
+      ['BWI', 'KBWI'],
+      ['BDR', 'KBDR'],
+      ['SJU', 'TJSJ'],
+      ['SIN', 'WSSS'],
+      ['FCO', 'LIRF'],
+      ['PSP', 'KPSP'],
+      ['SAN', 'KSAN'],
+    ] as const) {
+      const hit = lookupAirport(code);
+      assert.ok(hit, `expected ${code} to resolve`);
+      assert.equal(hit.codes.icao, expectedIcao);
+    }
   });
 });

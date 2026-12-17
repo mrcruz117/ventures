@@ -604,6 +604,49 @@ describe('Error handling, seasonal winds, billing increments, warnings, and puri
     if (!badAircraft.ok) assert.equal(badAircraft.kind, 'invalid_aircraft');
   });
 
+  it('returns a plain-language ambiguous_airport error on colliding IATA/FAA codes instead of quoting the wrong continent', () => {
+    const m2 = requireAircraft('citation-m2');
+
+    const lhrDub = estimateLeg({ from: 'LHR', to: 'DUB', aircraft: m2, month: 7 });
+    assert.equal(lhrDub.ok, false);
+    if (!lhrDub.ok) {
+      assert.equal(lhrDub.kind, 'ambiguous_airport');
+      assert.ok(lhrDub.reason.includes('EIDW'));
+      assert.ok(lhrDub.reason.includes('KDUB'));
+      assert.equal(lhrDub.ambiguousCodes?.length, 1);
+      assert.equal(lhrDub.ambiguousCodes?.[0]?.code, 'DUB');
+    }
+
+    const lhrEidw = estimateLeg({ from: 'LHR', to: 'EIDW', aircraft: m2, month: 7 });
+    assert.equal(lhrEidw.ok, true, lhrEidw.ok ? '' : lhrEidw.reason);
+    if (lhrEidw.ok) {
+      assert.equal(lhrEidw.from.codes.icao, 'EGLL');
+      assert.equal(lhrEidw.to.codes.icao, 'EIDW');
+      assert.ok(Math.abs(lhrEidw.distanceNm - 243.2) <= 0.5);
+    }
+
+    const tebSdl = estimateLeg({ from: 'KTEB', to: 'SDL', aircraft: m2, month: 7 });
+    assert.equal(tebSdl.ok, false);
+    if (!tebSdl.ok) {
+      assert.equal(tebSdl.kind, 'ambiguous_airport');
+      assert.ok(tebSdl.reason.includes('KSDL'));
+      assert.ok(tebSdl.reason.includes('ESNN'));
+    }
+
+    const tebKsdl = estimateLeg({ from: 'KTEB', to: 'KSDL', aircraft: requireAircraft('challenger-350'), month: 7 });
+    const tebScf = estimateLeg({ from: 'KTEB', to: 'SCF', aircraft: requireAircraft('challenger-350'), month: 7 });
+    assert.equal(tebKsdl.ok, true);
+    assert.equal(tebScf.ok, true);
+    assert.deepEqual(tebKsdl, tebScf);
+
+    const bothAmbiguous = estimateLeg({ from: 'SDL', to: 'DUB', aircraft: m2, month: 7 });
+    assert.equal(bothAmbiguous.ok, false);
+    if (!bothAmbiguous.ok) {
+      assert.equal(bothAmbiguous.kind, 'ambiguous_airport');
+      assert.deepEqual(bothAmbiguous.ambiguousCodes?.map(c => c.code), ['SDL', 'DUB']);
+    }
+  });
+
   it('uses a single seasonal wind table covering all 12 months and 4 direction bands with source metadata', () => {
     assert.ok(SEASONAL_WIND_TABLE.source.length > 20);
     const coveredMonths = new Set<Month>();

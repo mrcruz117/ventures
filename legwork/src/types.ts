@@ -1,5 +1,9 @@
 export type AirportUse = 'public' | 'private';
 
+export type AirportCodeSystem = 'icao' | 'iata' | 'faa';
+
+export type AirportMatchKind = AirportCodeSystem | 'ident' | 'local';
+
 export interface AirportCodes {
   readonly ident: string;
   readonly icao: string | null;
@@ -18,6 +22,31 @@ export interface Airport {
   readonly elevationFt: number;
   readonly use: AirportUse;
 }
+
+export interface AirportCodeMatch {
+  readonly airport: Airport;
+  readonly matchedBy: readonly AirportMatchKind[];
+}
+
+export type AirportLookupResult =
+  | {
+      readonly ok: true;
+      readonly airport: Airport;
+      readonly matchedBy: readonly AirportMatchKind[];
+    }
+  | {
+      readonly ok: false;
+      readonly kind: 'not_found';
+      readonly code: string;
+      readonly reason: string;
+    }
+  | {
+      readonly ok: false;
+      readonly kind: 'ambiguous';
+      readonly code: string;
+      readonly matches: readonly AirportCodeMatch[];
+      readonly reason: string;
+    };
 
 export type AircraftCategory =
   | 'turboprop'
@@ -117,11 +146,17 @@ export interface LegEstimate {
 
 export type LegErrorKind =
   | 'unknown_airport'
+  | 'ambiguous_airport'
   | 'same_airport'
   | 'invalid_month'
   | 'invalid_billing_increment'
   | 'invalid_aircraft'
   | 'over_range';
+
+export interface AmbiguousAirportCode {
+  readonly code: string;
+  readonly matches: readonly AirportCodeMatch[];
+}
 
 export interface FuelStopSuggestion {
   readonly airport: Airport;
@@ -137,6 +172,7 @@ export interface LegError {
   readonly kind: LegErrorKind;
   readonly reason: string;
   readonly unknownCodes?: readonly string[];
+  readonly ambiguousCodes?: readonly AmbiguousAirportCode[];
   readonly fuelStop?: FuelStopSuggestion;
 }
 
