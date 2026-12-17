@@ -312,32 +312,178 @@ test('placeholder scanner skips binary files while scanning all non-binary exten
 test('droplet deploy script and build --deploy reject missing domain before shipping', () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'dw-ship-guard-'));
   const publicDir = path.join(tmp, 'public');
+  const siteOut = path.join(tmp, 'site.json');
   const sshLog = path.join(tmp, 'ssh.log');
   const mockSsh = path.join(tmp, 'mock-ssh.sh');
   fs.mkdirSync(publicDir, { recursive: true });
   fs.writeFileSync(path.join(publicDir, 'stale.txt'), 'stale');
+  fs.writeFileSync(siteOut, 'stale');
   fs.writeFileSync(mockSsh, `#!/bin/sh\necho called >> "${sshLog}"\nexit 0\n`, { mode: 0o755 });
 
-  let failed = false;
+  let buildFailed = false;
+  let buildStderr = '';
+  try {
+    execFileSync(process.execPath, [path.join(SERVER_DIR, 'scripts/build.ts'), '--deploy', '--site-out', siteOut], {
+      cwd: REPO_DIR,
+      env: { ...process.env, DECKWRIGHT_DOMAIN: '', PUBLIC_DIR: publicDir },
+      stdio: 'pipe',
+    });
+  } catch (err) {
+    buildFailed = true;
+    const e = err as { stderr?: Buffer };
+    buildStderr = e.stderr?.toString('utf8') ?? '';
+  }
+  assert.equal(buildFailed, true, 'build --deploy should fail when no domain is set');
+  assert.match(buildStderr, /Deploy build requires a domain/);
+  assert.equal(fs.existsSync(publicDir), false, 'stale public dir should be removed on failed deploy build');
+  assert.equal(fs.existsSync(siteOut), false, 'stale siteOut should be removed on failed deploy build');
+
+  let shipFailed = false;
   let stderr = '';
   let stdout = '';
   try {
     execFileSync('sh', [path.join(SERVER_DIR, 'deploy/ship.sh')], {
       cwd: REPO_DIR,
-      env: { ...process.env, DECKWRIGHT_DOMAIN: '', PUBLIC_DIR: publicDir, SSH: mockSsh },
+      env: { ...process.env, DECKWRIGHT_DOMAIN: '', SSH: mockSsh },
       stdio: 'pipe',
     });
   } catch (err) {
-    failed = true;
+    shipFailed = true;
     const e = err as { stderr?: Buffer; stdout?: Buffer };
     stderr = e.stderr?.toString('utf8') ?? '';
     stdout = e.stdout?.toString('utf8') ?? '';
   }
-  assert.equal(failed, true, 'ship.sh should fail when no domain is set');
+  assert.equal(shipFailed, true, 'ship.sh should fail when no domain is set');
   assert.match(stderr, /Deploy build requires a domain/);
   assert.ok(!stdout.includes('shipped'));
   assert.equal(fs.existsSync(sshLog), false, 'SSH must not be invoked when deploy build fails');
-  assert.equal(fs.existsSync(publicDir), false, 'stale public dir should be removed on failed deploy build');
+});
+
+test('droplet ship.sh archives resolved site.json so archived server serves one domain without runtime env', async () => {
+  const domain = 'pinekit.test';
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'dw-ship-domain-'));
+  const archive = path.join(tmp, 'bundle.tar.gz');
+  const extracted = path.join(tmp, 'extracted');
+  const dataDir = path.join(tmp, 'data');
+  const mockSsh = path.join(tmp, 'mock-ssh.sh');
+  const origSiteJson = fs.readFileSync(path.join(DW_DIR, 'site.json'), 'utf8');
+  fs.writeFileSync(
+    mockSsh,
+    `#!/bin/sh\ncase "$*" in\n  *"tar -xzf"*) cat > "${archive}" ;;\nesac\nexit 0\n`,
+    { mode: 0o755 },
+  );
+
+  const stdout = execFileSync('sh', [path.join(SERVER_DIR, 'deploy/ship.sh')], {
+    cwd: REPO_DIR,
+    env: { ...process.env, DECKWRIGHT_DOMAIN: domain, SSH: mockSsh },
+    encoding: 'utf8',
+  });
+  assert.match(stdout, /shipped/);
+  assert.equal(fs.readFileSync(path.join(DW_DIR, 'site.json'), 'utf8'), origSiteJson, 'ship.sh must not mutate checkout site.json');
+
+  fs.mkdirSync(extracted, { recursive: true });
+  execFileSync('tar', ['-xzf', archive, '-C', extracted], { stdio: 'pipe' });
+
+  const archivedSite = JSON.parse(fs.readFileSync(path.join(extracted, 'site.json'), 'utf8')) as { domain: string; checked: string };
+  assert.equal(archivedSite.domain, domain, 'archived site.json must carry the deployed domain');
+  assert.deepEqual(scanDeployOutputs([path.join(extracted, 'server/public'), path.join(extracted, 'site.json')], extracted), []);
+
+  fs.writeFileSync(path.join(extracted, 'package.json'), '{"type":"module"}\n');
+  fs.symlinkSync(path.join(SERVER_DIR, 'node_modules'), path.join(extracted, 'server/node_modules'));
+
+  const port = await freePort();
+  const base = `http://localhost:${port}`;
+  const runEnv: NodeJS.ProcessEnv = { ...process.env, PORT: String(port), DATA_DIR: dataDir, PERMIT_CHECKS: '0', STRIPE_SECRET_KEY: '' };
+  delete runEnv.DECKWRIGHT_DOMAIN;
+  delete runEnv.PUBLIC_DIR;
+  const srv = spawn(process.execPath, ['--no-warnings', 'src/server.ts'], {
+    cwd: path.join(extracted, 'server'),
+    env: runEnv,
+    stdio: 'ignore',
+  });
+
+  try {
+    let ready = false;
+    for (let i = 0; i < 60; i++) {
+      try {
+        if ((await fetch(base + '/healthz')).ok) { ready = true; break; }
+      } catch {}
+      await new Promise((r) => setTimeout(r, 100));
+    }
+    assert.ok(ready, 'archived server failed to start');
+
+    const home = await (await fetch(base + '/')).text();
+    assert.ok(home.includes(`<link rel="canonical" href="https://${domain}/">`), '/ missing deployed canonical URL');
+    assert.ok(home.includes(`mailto:help@${domain}`), '/ missing deployed support email');
+    assert.deepEqual(findPlaceholdersInText('/', home), []);
+
+    for (const route of ['/terms', '/refunds', '/plan-disclaimer', '/privacy', '/robots.txt', '/sitemap.xml', '/pro', '/pro/login']) {
+      const res = await fetch(base + route);
+      assert.equal(res.status, 200, `${route} returned ${res.status}`);
+      const body = await res.text();
+      assert.ok(body.includes(domain), `${route} missing domain ${domain}`);
+      assert.deepEqual(findPlaceholdersInText(route, body), [], `${route} contained placeholder text`);
+    }
+  } finally {
+    srv.kill();
+  }
+});
+
+test('droplet ship.sh ignores caller PUBLIC_DIR and never ships unscanned server/public files', () => {
+  const domain = 'pinekit.test';
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'dw-ship-publicdir-'));
+  const altDir = path.join(tmp, 'alt');
+  const archive = path.join(tmp, 'bundle.tar.gz');
+  const extracted = path.join(tmp, 'extracted');
+  const mockSsh = path.join(tmp, 'mock-ssh.sh');
+  const serverPublic = path.join(SERVER_DIR, 'public');
+  const poison = path.join(serverPublic, 'extra.webmanifest');
+  const existedPublic = fs.existsSync(serverPublic);
+
+  fs.writeFileSync(
+    mockSsh,
+    `#!/bin/sh\ncase "$*" in\n  *"tar -xzf"*) cat > "${archive}" ;;\nesac\nexit 0\n`,
+    { mode: 0o755 },
+  );
+
+  try {
+    fs.mkdirSync(serverPublic, { recursive: true });
+    fs.writeFileSync(poison, '{"start_url":"https://YOUR-DOMAIN.example/"}\n');
+
+    const stdout = execFileSync('sh', [path.join(SERVER_DIR, 'deploy/ship.sh')], {
+      cwd: REPO_DIR,
+      env: { ...process.env, PUBLIC_DIR: altDir, DECKWRIGHT_DOMAIN: domain, SSH: mockSsh },
+      encoding: 'utf8',
+    });
+    assert.match(stdout, /shipped/);
+    assert.equal(fs.existsSync(altDir), false, 'ship.sh should build into its own staging dir, not caller PUBLIC_DIR');
+
+    fs.mkdirSync(extracted, { recursive: true });
+    execFileSync('tar', ['-xzf', archive, '-C', extracted], { stdio: 'pipe' });
+
+    assert.equal(fs.existsSync(path.join(extracted, 'server/public/extra.webmanifest')), false, 'unscanned server/public file must not be archived');
+    assert.ok(fs.readFileSync(path.join(extracted, 'server/public/robots.txt'), 'utf8').includes(`Sitemap: https://${domain}/sitemap.xml`));
+    assert.deepEqual(scanDeployOutputs([path.join(extracted, 'server/public'), path.join(extracted, 'site.json')], extracted), []);
+  } finally {
+    fs.rmSync(poison, { force: true });
+    if (!existedPublic) fs.rmSync(serverPublic, { recursive: true, force: true });
+  }
+});
+
+test('buildStatic honors PUBLIC_DIR from env when srcDir is omitted', async () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'dw-static-publicdir-'));
+  const altPublic = path.join(tmp, 'alt-public');
+  const outDir = path.join(tmp, 'static');
+  const wranglerPath = path.join(tmp, 'wrangler.toml');
+  fs.mkdirSync(altPublic, { recursive: true });
+  fs.writeFileSync(path.join(altPublic, 'extra.webmanifest'), '{"start_url":"https://YOUR-DOMAIN.example/"}\n');
+
+  await assert.rejects(
+    () => buildStatic({ outDir, wranglerPath, baseDir: tmp, env: { DECKWRIGHT_DOMAIN: 'pinekit.test', PUBLIC_DIR: altPublic } }),
+    /extra.webmanifest.*YOUR-DOMAIN.example/,
+  );
+  assert.equal(fs.existsSync(outDir), false);
+  assert.equal(fs.existsSync(wranglerPath), false);
 });
 
 test('demo.sh rebuilds for localhost even after a deployment build', async () => {

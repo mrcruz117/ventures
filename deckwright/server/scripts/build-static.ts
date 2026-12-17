@@ -29,7 +29,8 @@ export interface BuildStaticResult {
 const HERE = path.join(import.meta.dirname, '..');
 
 export async function buildStatic(opts: BuildStaticOptions = {}): Promise<BuildStaticResult> {
-  const srcDir = opts.srcDir ?? path.join(HERE, 'public');
+  const env = opts.env ?? process.env;
+  const srcDir = opts.srcDir ?? (env.PUBLIC_DIR || path.join(HERE, 'public'));
   const outDir = opts.outDir ?? path.join(HERE, 'static');
   const wranglerPath = opts.wranglerPath ?? path.join(HERE, 'wrangler.toml');
   const baseDir = opts.baseDir ?? HERE;
