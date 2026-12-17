@@ -1,7 +1,8 @@
-import fs from 'node:fs';
-import path from 'node:path';
 import { config } from './config.ts';
+import type { Config } from './config.ts';
 import type { BuilderRecord, OrderRecord, RedrawRecord } from './db.ts';
+import { LEGAL_PAGES, readLegalPage } from './legal.ts';
+import type { LegalSlug } from './legal.ts';
 import * as render from './render.ts';
 import type { CleanDeckDesign, CleanDesign, CleanShedDesign } from './render.ts';
 
@@ -43,7 +44,9 @@ const CSS = `
 .price-big{font:800 clamp(48px,10vw,72px)/1 Archivo;font-stretch:112%}
 .ticks{padding-left:20px;margin:10px 0}.ticks li{margin:4px 0}
 .draft{background:#fff3c4;color:#111;border:3px solid #111;padding:12px 14px;font-weight:700;margin:0 0 18px}
-.legal-doc{max-width:72ch}.legal-doc h2{font-size:24px;margin-top:28px}.legal-doc h3{font-size:19px;margin:20px 0 8px}
+.review-note{background:#fff3c4;color:#111;border-bottom:2px solid #b8860b;padding:1px 5px;font-weight:600;border-radius:2px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.review-note.review-missing{background:#ffe0e5;border-bottom-color:var(--red)}
+.legal-doc{max-width:72ch;overflow-wrap:anywhere}.legal-doc h2{font-size:24px;margin-top:28px}.legal-doc h3{font-size:19px;margin:20px 0 8px}
 .legal-doc li{margin:6px 0}
 .note{font-size:14px;color:var(--mut)}
 @media(max-width:520px){.dw-two{grid-template-columns:1fr}}
@@ -53,7 +56,9 @@ const CSS = `
 :root:not([data-theme=light]) .dw-card{background:#141414;border:1px solid #333}
 :root:not([data-theme=light]) .dw-sheet{border:8px solid #1e1e1e;outline:1px solid #3a3a3a}
 :root:not([data-theme=light]) .btn:not(.red),:root:not([data-theme=light]) .form input,:root:not([data-theme=light]) .form textarea{border-color:#4a4a4a}
-:root:not([data-theme=light]) .draft{background:#3a3000;color:#ffe9a6;border-color:#6b5a00}}
+:root:not([data-theme=light]) .draft{background:#3a3000;color:#ffe9a6;border-color:#6b5a00}
+:root:not([data-theme=light]) .review-note{background:#3a3000;color:#ffe9a6;border-bottom-color:#c9a227}
+:root:not([data-theme=light]) .review-note.review-missing{background:#4a121b;color:#ffd0d7;border-bottom-color:#ff4865}}
 `;
 
 interface ShellOptions {
@@ -62,9 +67,10 @@ interface ShellOptions {
   head?: string;
   desc?: string;
   keepRevise?: boolean;
+  cfg?: Config;
 }
 
-function shell({ title, body, head = '', desc = '', keepRevise = false }: ShellOptions): string {
+function shell({ title, body, head = '', desc = '', keepRevise = false, cfg = config }: ShellOptions): string {
   return `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>${desc ? `<meta name="description" content="${esc(desc)}">` : ''}<meta name="robots" content="noindex">
@@ -73,7 +79,7 @@ ${FONTS}<link rel="stylesheet" href="/assets/site.css"><style>${CSS}</style>${he
 ${body}
 ${keepRevise ? '' : "<script>try{sessionStorage.removeItem('dw-revise')}catch(e){}</script>"}
 <footer><div class="wrap"><p><b>Deckwright</b> draws deck and shed plan sets from the prescriptive tables in the 2021 International Residential Code. They are drawn to the code tables, not engineered, and not sealed by an engineer or architect. Your building department decides whether to approve them.</p>
-<p class="dw-legal" style="font-size:14px"><a href="/terms">Terms of sale</a> · <a href="/refunds">Refunds and redraws</a> · <a href="/plan-disclaimer">What the plans are not</a> · <a href="/privacy">Privacy</a> · <a href="mailto:${esc(config.supportEmail)}">${esc(config.supportEmail)}</a></p></div></footer>
+<p class="dw-legal" style="font-size:14px"><a href="/terms">Terms of sale</a> · <a href="/refunds">Refunds and redraws</a> · <a href="/plan-disclaimer">What the plans are not</a> · <a href="/privacy">Privacy</a> · <a href="mailto:${esc(cfg.supportEmail)}">${esc(cfg.supportEmail)}</a></p></div></footer>
 </body></html>`;
 }
 
@@ -221,50 +227,12 @@ export function message(title: string, text: string): string {
 
 export const notFound = (): string => message('Not found', 'That link doesn’t match an order. Check the link in your email.');
 
-export const LEGAL = {
-  terms: 'terms-of-sale.md',
-  refunds: 'refund-and-redraw-policy.md',
-  'plan-disclaimer': 'plan-disclaimer.md',
-  privacy: 'privacy-policy.md',
-} as const;
+export const LEGAL = LEGAL_PAGES;
 
-function md(src: string): string {
-  const inline = (s: string) => esc(s).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, '<a href="$2">$1</a>');
-  const out: string[] = [];
-  let list: { t: 'ol' | 'ul'; items: string[] } | null = null;
-  let para: string[] = [];
-  const flush = () => {
-    if (para.length) { out.push(`<p>${inline(para.join(' '))}</p>`); para = []; }
-    if (list) { out.push(`<${list.t}>${list.items.map((i) => `<li>${inline(i)}</li>`).join('')}</${list.t}>`); list = null; }
-  };
-  for (const line of src.split('\n')) {
-    let m: RegExpMatchArray | null;
-    if (/^<!--/.test(line)) continue;
-    if (!line.trim()) { flush(); continue; }
-    if ((m = line.match(/^(#{1,3})\s+(.*)/))) { flush(); const n = m[1].length; out.push(n === 1 ? `<h1>${inline(m[2])}</h1>` : `<h${n}>${inline(m[2])}</h${n}>`); continue; }
-    if ((m = line.match(/^\s*[-*]\s+(.*)/)) || (m = line.match(/^\s*\d+\.\s+(.*)/))) {
-      const t = /^\s*\d/.test(line) ? 'ol' : 'ul';
-      if (para.length) { out.push(`<p>${inline(para.join(' '))}</p>`); para = []; }
-      if (!list || list.t !== t) { flush(); list = { t, items: [] }; }
-      list.items.push(m[1]);
-      continue;
-    }
-    if (list && /^\s{2,}/.test(line)) { list.items[list.items.length - 1] += ' ' + line.trim(); continue; }
-    if (list) flush();
-    para.push(line.trim());
-  }
-  flush();
-  return out.join('\n');
-}
-
-export function legal(_slug: string, file: string): string {
-  const b = config.business;
-  const src = fs.readFileSync(path.join(import.meta.dirname, '..', 'legal', file), 'utf8')
-    .replace(/\{\{COMPANY\}\}/g, b.name).replace(/\{\{STATE\}\}/g, b.state).replace(/\{\{ADDRESS\}\}/g, b.address)
-    .replace(/\{\{EMAIL\}\}/g, config.supportEmail).replace(/\{\{SITE\}\}/g, config.publicUrl);
-  const title = (src.match(/^#\s+(.*)/m) || [, 'Deckwright'])[1] ?? 'Deckwright';
-  const banner = config.legalFinal ? '' : '<p class="draft">Draft for attorney review. Not yet final.</p>';
-  return shell({ title: `${title}: Deckwright`, body: `<section class="wrap pg legal-doc">${banner}${md(src)}</section>` });
+export function legal(slug: LegalSlug, _file?: string, cfg: Config = config): string {
+  const { title, html } = readLegalPage(slug, cfg);
+  const banner = cfg.legalFinal ? '' : '<p class="draft">Draft for attorney review. Not yet final.</p>';
+  return shell({ title: `${title}: Deckwright`, body: `<section class="wrap pg legal-doc">${banner}${html}</section>`, cfg });
 }
 
 export interface RenderedEmail {

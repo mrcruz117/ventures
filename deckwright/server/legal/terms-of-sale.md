@@ -1,9 +1,9 @@
 <!-- DRAFT FOR ATTORNEY REVIEW. Written by Deckwright staff, not a lawyer. Bracketed items need the owner's or lawyer's answer. See ../GO-LIVE.md for the open questions. -->
 # Terms of Sale
 
-Last updated: [date of launch]
+Last updated: {{LAUNCH_DATE}}
 
-These terms are an agreement between you and {{COMPANY}} ("Deckwright", "we", "us"), a {{STATE}} limited liability company that sells plan sets under the registered fictitious name Deckwright, [Lawyer/owner: confirm the final LLC name and the Florida fictitious-name registration number], for plan sets you buy or make on {{SITE}}. By paying, subscribing or downloading a plan set, you agree to them. If you don't agree, don't buy.
+These terms are an agreement between you and {{COMPANY}} ("Deckwright", "we", "us"), a {{STATE}} limited liability company that sells plan sets under the registered fictitious name Deckwright (registration no. {{FICTITIOUS_NAME_REG}}) [[Lawyer/owner: confirm the final LLC name and the Florida fictitious-name registration number]], for plan sets you buy or make on {{SITE}}. By paying, subscribing or downloading a plan set, you agree to them. If you don't agree, don't buy.
 
 ## 1. What you are buying
 
@@ -25,13 +25,13 @@ Your building department decides whether to approve a permit. Local codes add to
 ## 4. Where we sell
 
 - **Florida:** we do not sell plan sets for sites in Florida, because Florida requires a licensed professional's seal for this kind of design. Our checkout refuses Florida sites. If you buy for a Florida site anyway by giving a wrong address, the set is not licensed for that use and we will refund it on request.
-- [Lawyer: list any other excluded states or areas, e.g. Texas windstorm counties, high-velocity hurricane zones, places requiring a professional's review.]
+- [[Lawyer: list any other excluded states or areas, e.g. Texas windstorm counties, high-velocity hurricane zones, places requiring a professional's review.]]
 - US sites only.
 
 ## 5. Prices and payment
 
 - Deck plan set: $79 per deck. Shed plan set: $49 per shed. Builder plan: $149 per month (section 8).
-- Prices are in US dollars. [Sales tax: to be decided with the accountant.] Payment is processed by Stripe; we never see or store your full card number.
+- Prices are in US dollars. [[Sales tax: to be decided with the accountant.]] Payment is processed by Stripe; we never see or store your full card number.
 - Each set is for **one structure at one site address**, shown on every sheet. Building the same design at another address needs another set.
 
 ## 6. Redraws, edits and refunds
@@ -46,14 +46,14 @@ We grant you a personal, non-transferable license to use the plan set to apply f
 
 ## 8. Builder plan (subscription)
 
-- $149 per month, billed monthly in advance by Stripe until you cancel. Cancel any time from your dashboard; you keep access to the end of the paid month. No refunds for partial months [lawyer: check state auto-renewal laws, e.g. California, New York, for required disclosures and cancellation flow].
-- "Unlimited" means one set per real client project, made by you or your staff for structures you are bidding on or building. It does not allow reselling plan sets or making sets for other contractors. We may limit unusual volume (more than [30] sets in a day) and will contact you first.
+- $149 per month, billed monthly in advance by Stripe until you cancel. Cancel any time from your dashboard; you keep access to the end of the paid month. No refunds for partial months [[lawyer: check state auto-renewal laws, e.g. California, New York, for required disclosures and cancellation flow]].
+- "Unlimited" means one set per real client project, made by you or your staff for structures you are bidding on or building. It does not allow reselling plan sets or making sets for other contractors. We may limit unusual volume (more than [[30]] sets in a day) and will contact you first.
 - You are responsible for confirming each client's site information and for your own work. Your clients are not parties to these terms, but the disclaimers in sections 1–3 apply to every set you make, and you agree to pass them on.
 - Sets made under the plan can be edited for 30 days and qualify for free redraws while your plan is active.
 
 ## 9. Public permit records
 
-To learn whether plans like ours get approved, we may look up **public** building-permit records (for example, a city's open-data portal) for the site address on your order, for up to [18] months after purchase. We use what we find only in aggregate, such as "approval rate in a city", to improve the product. We never publish your name or address, never contact your building department about your permit, and never sell this information. See the [privacy policy]({{SITE}}/privacy). [Lawyer: confirm this is acceptable notice, and whether an opt-out is required or advisable.]
+To learn whether plans like ours get approved, we may look up **public** building-permit records (for example, a city's open-data portal) for the site address on your order, for up to [[18]] months after purchase. We use what we find only in aggregate, such as "approval rate in a city", to improve the product. We never publish your name or address, never contact your building department about your permit, and never sell this information. See the [privacy policy]({{SITE}}/privacy). [[Lawyer: confirm this is acceptable notice, and whether an opt-out is required or advisable.]]
 
 ## 10. Disclaimer of warranties
 
@@ -61,11 +61,11 @@ EXCEPT AS STATED IN THESE TERMS, PLAN SETS AND THE SITE ARE PROVIDED "AS IS". TO
 
 ## 11. Limitation of liability
 
-TO THE EXTENT THE LAW ALLOWS, OUR TOTAL LIABILITY FOR ANY CLAIM ABOUT A PLAN SET OR THE SITE IS LIMITED TO THE AMOUNT YOU PAID FOR THAT PLAN SET (OR, FOR THE BUILDER PLAN, THE LAST [THREE] MONTHS OF FEES), AND WE ARE NOT LIABLE FOR INDIRECT, INCIDENTAL, SPECIAL OR CONSEQUENTIAL DAMAGES. Some states don't allow these limits, so they may not apply to you. Nothing here limits liability that the law does not allow to be limited. [Lawyer: confirm enforceability for consumers and for personal injury claims.]
+TO THE EXTENT THE LAW ALLOWS, OUR TOTAL LIABILITY FOR ANY CLAIM ABOUT A PLAN SET OR THE SITE IS LIMITED TO THE AMOUNT YOU PAID FOR THAT PLAN SET (OR, FOR THE BUILDER PLAN, THE LAST [[THREE]] MONTHS OF FEES), AND WE ARE NOT LIABLE FOR INDIRECT, INCIDENTAL, SPECIAL OR CONSEQUENTIAL DAMAGES. Some states don't allow these limits, so they may not apply to you. Nothing here limits liability that the law does not allow to be limited. [[Lawyer: confirm enforceability for consumers and for personal injury claims.]]
 
 ## 12. Disputes
 
-[Lawyer to choose: governing law ({{STATE}}), venue, small-claims carve-out, and whether to use arbitration with a class-action waiver.] Before filing any claim, email {{EMAIL}} and give us 30 days to resolve it.
+[[Lawyer to choose: governing law ({{STATE}}), venue, small-claims carve-out, and whether to use arbitration with a class-action waiver.]] Before filing any claim, email {{EMAIL}} and give us 30 days to resolve it.
 
 ## 13. Changes and contact
 
