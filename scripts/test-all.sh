@@ -46,4 +46,7 @@ step "squire-labs: typecheck, tests, build"
 npx tsc -p squire-labs
 node --test squire-labs/test/*.test.ts
 node squire-labs/build.ts
+step "legwork: typecheck, tests"
+npx tsc -p legwork
+node --test --no-warnings legwork/test/*.test.ts
 printf '\nall green\n'
