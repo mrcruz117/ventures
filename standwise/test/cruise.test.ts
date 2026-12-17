@@ -307,6 +307,7 @@ test('hand-worked 3-point mixed-tree cruise matches engine to rounding', () => {
 test('extension-published BAF 10 example (MSU Extension Bulletin E-1757, Marty 1999, Table 1) reproduces TPA and basal area', () => {
   const citation = {
     source: 'Marty, Robert (1999). Point Sampling. Michigan State University Extension Bulletin E-1757, Revised August 1999, Figure 1 (p. 1) & Table 1 (p. 4).',
+    url: 'https://msaf.forest.mtu.edu/ForestInfo/MSUElibrary/E1757_PointSampling.PDF',
     baf: 10 as const,
     samplePoints: 48,
     talliesByDbh: [
@@ -349,12 +350,17 @@ test('extension-published BAF 10 example (MSU Extension Bulletin E-1757, Marty 1
   const summary = summarizeCruise(cruise);
   assertNoNaN(summary);
   assert.equal(summary.treeCount, citation.publishedTotalTrees);
+  assert.ok(citation.url.startsWith('https://'));
+  for (const row of citation.talliesByDbh) {
+    const classTpa = (row.count / citation.samplePoints) * treeExpansionFactor(citation.baf, row.dbh);
+    assertClose(classTpa, row.publishedTpa, 0.15, `E-1757 Table 1 ${row.dbh}" TPA`);
+  }
   assertClose(summary.perAcre.basalArea, citation.publishedBasalAreaPerAcre, 0.05, 'E-1757 Table 1 BA/ac');
   assertClose(summary.perAcre.trees, citation.publishedTreesPerAcre, 0.1, 'E-1757 Table 1 TPA');
 });
 
 test('extension-published BAF 10 example (Clemson Cooperative Extension LGP 1193, 2024) reproduces basal area', () => {
-  const citation = 'Timilsina N, Hiesl P, Awasthi K (2024). How to Conduct a Timber Cruise. Clemson Cooperative Extension, LGP 1193.';
+  const citation = 'Timilsina N, Hiesl P, Awasthi K (2024). How to Conduct a Timber Cruise. Clemson Cooperative Extension, LGP 1193 (https://lgpress.clemson.edu/journal/how-to-conduct-a-timber-cruise/).';
   const treesPerPoint = [8, 8, 8, 8, 8];
   const cruise: Cruise = {
     baf: 10,
@@ -588,12 +594,30 @@ test('stand totals, species/product rollups, sample-size exactness, table monoto
       const cords = VOLUME_WEIGHT_TABLE.pulpwoodCordsByDbhAndLogs[dbh][logs];
       assert.ok(bf >= 0 && cords > 0);
       if (prevLogs !== undefined) {
-        assert.ok(bf >= VOLUME_WEIGHT_TABLE.boardFeetByDbhAndLogs[dbh][prevLogs]);
-        assert.ok(cords >= VOLUME_WEIGHT_TABLE.pulpwoodCordsByDbhAndLogs[dbh][prevLogs]);
+        if (dbh >= 10) {
+          assert.ok(
+            bf > VOLUME_WEIGHT_TABLE.boardFeetByDbhAndLogs[dbh][prevLogs],
+            `board feet must strictly increase for dbh=${dbh} from ${prevLogs} to ${logs} logs`,
+          );
+        } else {
+          assert.equal(bf, 0);
+        }
+        assert.ok(
+          cords > VOLUME_WEIGHT_TABLE.pulpwoodCordsByDbhAndLogs[dbh][prevLogs],
+          `pulpwood cords must strictly increase for dbh=${dbh} from ${prevLogs} to ${logs} logs`,
+        );
       }
       if (prevDbh !== undefined) {
-        assert.ok(bf >= VOLUME_WEIGHT_TABLE.boardFeetByDbhAndLogs[prevDbh][logs]);
-        assert.ok(cords >= VOLUME_WEIGHT_TABLE.pulpwoodCordsByDbhAndLogs[prevDbh][logs]);
+        if (dbh >= 10) {
+          assert.ok(
+            bf > VOLUME_WEIGHT_TABLE.boardFeetByDbhAndLogs[prevDbh][logs],
+            `board feet must strictly increase from dbh=${prevDbh} to ${dbh} at ${logs} logs`,
+          );
+        }
+        assert.ok(
+          cords > VOLUME_WEIGHT_TABLE.pulpwoodCordsByDbhAndLogs[prevDbh][logs],
+          `pulpwood cords must strictly increase from dbh=${prevDbh} to ${dbh} at ${logs} logs`,
+        );
       }
     }
   }
@@ -612,6 +636,40 @@ test('stand totals, species/product rollups, sample-size exactness, table monoto
   assert.equal(isDbhClass(13), false);
   assert.equal(isMerchantableLogs(2.5), true);
   assert.equal(isMerchantableLogs(2.25), false);
+});
+
+test('every additional merchantable half-log strictly increases treeVolume across all species and DBH classes', () => {
+  const pine18At4 = treeVolume({ species: 'pine', dbh: 18, logs: 4 });
+  const pine18At45 = treeVolume({ species: 'pine', dbh: 18, logs: 4.5 });
+  const pine18At5 = treeVolume({ species: 'pine', dbh: 18, logs: 5 });
+  assert.equal(pine18At4.boardFeet, 374);
+  assert.equal(pine18At45.boardFeet, 402);
+  assert.equal(pine18At5.boardFeet, 427);
+  assertClose(pine18At4.tons, 2.057, 1e-6, '18" pine 4 logs tons');
+  assertClose(pine18At45.tons, 2.211, 1e-6, '18" pine 4.5 logs tons');
+  assertClose(pine18At5.tons, 2.3485, 1e-6, '18" pine 5 logs tons');
+
+  for (const species of SPECIES_GROUPS) {
+    for (const dbh of DBH_CLASSES) {
+      let prev = treeVolume({ species, dbh, logs: LOG_STEPS[0] });
+      for (let i = 1; i < LOG_STEPS.length; i += 1) {
+        const logs = LOG_STEPS[i];
+        assert.ok(logs !== undefined);
+        const current = treeVolume({ species, dbh, logs });
+        assert.ok(
+          current.tons > prev.tons,
+          `${species} ${dbh}" tons must strictly increase at ${logs} logs (${prev.tons} -> ${current.tons})`,
+        );
+        if (current.product !== 'pulpwood') {
+          assert.ok(
+            current.boardFeet > prev.boardFeet,
+            `${species} ${dbh}" board feet must strictly increase at ${logs} logs (${prev.boardFeet} -> ${current.boardFeet})`,
+          );
+        }
+        prev = current;
+      }
+    }
+  }
 });
 
 test('illegal cruise states are rejected at compile time by TypeScript', () => {
