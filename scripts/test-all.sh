@@ -47,4 +47,6 @@ step "squire-labs: typecheck, tests, build"
 npx tsc -p squire-labs
 node --test squire-labs/test/*.test.ts
 node squire-labs/build.ts
+step "busbar: tests"
+node --test busbar/test/*.test.ts
 printf '\nall green\n'
