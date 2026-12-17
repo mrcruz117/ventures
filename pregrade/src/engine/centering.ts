@@ -106,16 +106,36 @@ interface Refined {
   blurPx: number;
 }
 
-interface SideScan {
-  a: Point;
-  nx: number;
-  ny: number;
-  profiles: { px: number; py: number; prof: Float64Array }[];
-  mean: Float64Array;
-  candidates: { i: number; g: number; inside: Rgb3; outside: Rgb3 }[];
+type Rgb3 = [number, number, number];
+
+interface Candidate {
+  i: number;
+  g: number;
+  inside: Rgb3;
+  outside: Rgb3;
 }
 
-type Rgb3 = [number, number, number];
+interface Profile {
+  px: number;
+  py: number;
+  prof: Float64Array;
+}
+
+interface Strip {
+  profiles: Profile[];
+  mean: Float64Array;
+  candidates: Candidate[];
+}
+
+interface SideScan {
+  nx: number;
+  ny: number;
+  whole: Strip;
+  parts: Strip[];
+}
+
+const SEGMENTS = 3;
+const PER_SEGMENT = 16;
 
 function refineOutline(photo: Photo, q: Quad): Refined | null {
   const cx = (q[0].x + q[1].x + q[2].x + q[3].x) / 4, cy = (q[0].y + q[1].y + q[2].y + q[3].y) / 4;
@@ -132,10 +152,8 @@ function refineOutline(photo: Photo, q: Quad): Refined | null {
     const tx = (b.x - a.x) / len, ty = (b.y - a.y) / len;
     let nx = -ty, ny = tx;
     if ((cx - (a.x + b.x) / 2) * nx + (cy - (a.y + b.y) / 2) * ny < 0) { nx = -nx; ny = -ny; }
-    const M = 48;
-    const profiles: SideScan['profiles'] = [];
-    const sum = new Float64Array(n * 3);
-    const counts = new Int32Array(n);
+    const M = SEGMENTS * PER_SEGMENT;
+    const profiles: Profile[] = [];
     for (let s = 0; s < M; s++) {
       const f = 0.16 + (0.68 * (s + 0.5)) / M;
       const px = a.x + (b.x - a.x) * f, py = a.y + (b.y - a.y) * f;
@@ -144,87 +162,44 @@ function refineOutline(photo: Photo, q: Quad): Refined | null {
         const t = -out + i * step;
         if (!sampleRgb(photo, px + nx * t, py + ny * t, c)) continue;
         prof[i * 3] = c[0]!; prof[i * 3 + 1] = c[1]!; prof[i * 3 + 2] = c[2]!;
-        sum[i * 3]! += c[0]!; sum[i * 3 + 1]! += c[1]!; sum[i * 3 + 2]! += c[2]!; counts[i]!++;
       }
       profiles.push({ px, py, prof });
     }
-    const minCount = Math.max(12, M / 3);
-    let first = 0;
-    while (first < n && counts[first]! < minCount) first++;
-    let last = n - 1;
-    while (last > first && counts[last]! < minCount) last--;
-    if (last - first < 2 * far + 4) return null;
-    const mean = new Float64Array(n * 3).fill(NaN);
-    for (let i = first; i <= last; i++) for (let ch = 0; ch < 3; ch++) mean[i * 3 + ch] = sum[i * 3 + ch]! / counts[i]!;
-    const g = gradient(mean, n);
-    let top = 0;
-    for (let i = 1; i < n - 1; i++) if (g[i]! > top) top = g[i]!;
-    const candidates: SideScan['candidates'] = [];
-    for (let i = first + far + 1; i < last - far; i++) {
-      if (g[i]! < Math.max(5, 0.12 * top) || g[i]! < g[i - 1]! || g[i]! < g[i + 1]!) continue;
-      const inside = avg(mean, i + near, i + far), outside = avg(mean, i - far, i - near);
-      if (Math.hypot(inside[0] - outside[0], inside[1] - outside[1], inside[2] - outside[2]) < 12 || sameColor(inside, outside, 0.025, 1.1)) continue;
-      candidates.push({ i, g: g[i]!, inside, outside });
+    const whole = strip(profiles, n, near, far);
+    if (!whole || whole.candidates.length === 0) return null;
+    const parts: Strip[] = [];
+    for (let g = 0; g < SEGMENTS; g++) {
+      const part = strip(profiles.slice(g * PER_SEGMENT, (g + 1) * PER_SEGMENT), n, near, far);
+      if (part) parts.push(part);
     }
-    if ((globalThis as { DBG?: boolean }).DBG && k === 2) console.log('gz', Array.from(g.slice(Math.round(out / step) - 12, Math.round(out / step) + 12)).map((v) => v.toFixed(0)).join(','), 'top', top.toFixed(0));
-    if ((globalThis as { DBG?: boolean }).DBG) console.log('side', k, 'first', first, 'last', last, 'zero', Math.round(out / step), candidates.map((x) => `${x.i}:${g[x.i]!.toFixed(0)}:${x.inside.map((v) => v.toFixed(0)).join('/')}`).join(' '));
-    if (candidates.length === 0) return null;
-    scans.push({ a, nx, ny, profiles, mean, candidates });
+    scans.push({ nx, ny, whole, parts });
   }
-  const contrast = (c: { inside: Rgb3; outside: Rgb3 }): number => Math.hypot(c.inside[0] - c.outside[0], c.inside[1] - c.outside[1], c.inside[2] - c.outside[2]);
-  const real = (s: SideScan, c: SideScan['candidates'][number]): boolean => contrast(c) >= 0.3 * Math.max(...s.candidates.map(contrast));
-  const exposed = (s: SideScan, c: SideScan['candidates'][number]): boolean => s.candidates.every((x) => x.i >= c.i || x.g < 0.35 * c.g || !real(s, x));
-  let border: Rgb3 | null = null;
-  let bestVotes = -1, bestStrength = -Infinity;
-  for (const s of scans) {
-    for (const cand of s.candidates) {
-      if (!exposed(s, cand)) continue;
-      let votes = 0, strength = 0;
-      for (const o of scans) {
-        const m = o.candidates.find((x) => sameColor(x.inside, cand.inside) && exposed(o, x));
-        if (m) { votes++; strength += m.g; }
-      }
-      if (votes > bestVotes || (votes === bestVotes && strength > bestStrength)) { bestVotes = votes; bestStrength = strength; border = cand.inside; }
-    }
-  }
-  if (!border || bestVotes < 3) return null;
-  for (let hop = 0; hop < 2; hop++) {
-    const b: Rgb3 = border;
-    let votes = 0;
-    let ring: Rgb3 | null = null;
-    for (const s of scans) {
-      const mine = s.candidates.find((x) => sameColor(x.inside, b));
-      if (!mine) continue;
-      const outer = s.candidates.find((x) => x.i < mine.i && x.g >= 0.3 * mine.g && contrast(x) >= 0.4 * contrast(mine) && sameColor(x.inside, mine.outside) && !sameColor(x.outside, x.inside));
-      if (outer) { votes++; ring ??= outer.inside; }
-    }
-    if (!ring || votes < 3) break;
-    border = ring;
-  }
+  const border = borderColor(scans.map((s) => s.whole.candidates));
+  if (!border) return null;
   const lines: Line[] = [];
   const widths: number[] = [];
   let sq = 0, cnt = 0;
   for (const s of scans) {
-    const matches = s.candidates.filter((x) => sameColor(x.inside, border!) && exposed(s, x));
-    const strongest = Math.max(0, ...matches.map((x) => x.g));
-    const pick = matches.find((x) => x.g >= 0.5 * strongest) ?? s.candidates.find((x) => sameColor(x.inside, border!)) ?? s.candidates.reduce((p, x) => (Math.abs(x.i * step - out) < Math.abs(p.i * step - out) ? x : p));
-    const lock = pick.i;
-    const meanEdge = edgeNear(s.mean, n, lock, 0);
+    const sideLock = pick(s.whole.candidates, border)?.i ?? nearest(s.whole.candidates, out / step).i;
+    const meanEdge = edgeNear(s.whole.mean, n, sideLock, 0);
     if (meanEdge) widths.push(meanEdge.fwhm * step);
     const xs: number[] = [], ys: number[] = [];
-    const G = 4;
-    for (let g0 = 0; g0 + G <= s.profiles.length; g0 += G) {
-      const grp = s.profiles.slice(g0, g0 + G);
-      const prof = new Float64Array(n * 3);
-      for (const p of grp) for (let i = 0; i < n * 3; i++) prof[i]! += p.prof[i]! / G;
-      const edge = edgeNear(prof, n, lock, 5);
-      if (!edge) continue;
-      const t = -out + edge.at * step;
-      const px = grp.reduce((v, p) => v + p.px, 0) / G, py = grp.reduce((v, p) => v + p.py, 0) / G;
-      xs.push(px + s.nx * t); ys.push(py + s.ny * t);
+    for (const part of s.parts) {
+      const own = pick(part.candidates, border);
+      const lock = own && Math.abs(own.i - sideLock) * step < 1.5 * pxPerMm ? own.i : sideLock;
+      const G = 4;
+      for (let g0 = 0; g0 + G <= part.profiles.length; g0 += G) {
+        const grp = part.profiles.slice(g0, g0 + G);
+        const prof = new Float64Array(n * 3);
+        for (const p of grp) for (let i = 0; i < n * 3; i++) prof[i]! += p.prof[i]! / G;
+        const edge = edgeNear(prof, n, lock, 5);
+        if (!edge) continue;
+        const t = -out + edge.at * step;
+        const px = grp.reduce((v, p) => v + p.px, 0) / G, py = grp.reduce((v, p) => v + p.py, 0) / G;
+        xs.push(px + s.nx * t); ys.push(py + s.ny * t);
+      }
     }
     if (xs.length < 6) return null;
-    if ((globalThis as { DBG?: boolean }).DBG) console.log('lock', lock, xs.map((x, i) => `${x.toFixed(0)},${ys[i]!.toFixed(0)}`).join(' '));
     let line = fitLine(xs, ys);
     for (let round = 0; round < 2; round++) {
       const res = xs.map((x, i) => Math.abs(line.nx * x + line.ny * ys[i]! - line.c));
@@ -248,6 +223,86 @@ function refineOutline(photo: Photo, q: Quad): Refined | null {
   widths.sort((u, v) => u - v);
   const blurPx = (widths[widths.length >> 1] ?? 0) / 2.355;
   return { quad: pts as Quad, rms: cnt ? Math.sqrt(sq / cnt) : 0, blurPx };
+}
+
+function strip(profiles: Profile[], n: number, near: number, far: number): Strip | null {
+  const sum = new Float64Array(n * 3);
+  const counts = new Int32Array(n);
+  for (const { prof } of profiles) {
+    for (let i = 0; i < n; i++) {
+      if (Number.isNaN(prof[i * 3]!)) continue;
+      sum[i * 3]! += prof[i * 3]!; sum[i * 3 + 1]! += prof[i * 3 + 1]!; sum[i * 3 + 2]! += prof[i * 3 + 2]!; counts[i]!++;
+    }
+  }
+  const minCount = Math.max(4, profiles.length / 3);
+  let first = 0;
+  while (first < n && counts[first]! < minCount) first++;
+  let last = n - 1;
+  while (last > first && counts[last]! < minCount) last--;
+  if (last - first < 2 * far + 4) return null;
+  const mean = new Float64Array(n * 3).fill(NaN);
+  for (let i = first; i <= last; i++) for (let ch = 0; ch < 3; ch++) mean[i * 3 + ch] = sum[i * 3 + ch]! / counts[i]!;
+  const g = gradient(mean, n);
+  let top = 0;
+  for (let i = 1; i < n - 1; i++) if (g[i]! > top) top = g[i]!;
+  const candidates: Candidate[] = [];
+  for (let i = first + far + 1; i < last - far; i++) {
+    if (g[i]! < Math.max(5, 0.12 * top) || g[i]! < g[i - 1]! || g[i]! < g[i + 1]!) continue;
+    const inside = avg(mean, i + near, i + far), outside = avg(mean, i - far, i - near);
+    if (contrast({ inside, outside }) < 12 || sameColor(inside, outside, 0.025, 1.1)) continue;
+    candidates.push({ i, g: g[i]!, inside, outside });
+  }
+  return { profiles, mean, candidates };
+}
+
+function contrast(c: { inside: Rgb3; outside: Rgb3 }): number {
+  return Math.hypot(c.inside[0] - c.outside[0], c.inside[1] - c.outside[1], c.inside[2] - c.outside[2]);
+}
+
+function exposed(all: Candidate[], c: Candidate): boolean {
+  const strongest = Math.max(...all.map(contrast));
+  return all.every((x) => x.i >= c.i || x.g < 0.35 * c.g || contrast(x) < 0.3 * strongest);
+}
+
+function pick(all: Candidate[], border: Rgb3): Candidate | undefined {
+  const matches = all.filter((x) => sameColor(x.inside, border) && exposed(all, x));
+  const strongest = Math.max(0, ...matches.map((x) => x.g));
+  return matches.find((x) => x.g >= 0.5 * strongest) ?? all.find((x) => sameColor(x.inside, border));
+}
+
+function nearest(all: Candidate[], at: number): Candidate {
+  return all.reduce((p, x) => (Math.abs(x.i - at) < Math.abs(p.i - at) ? x : p));
+}
+
+function borderColor(sides: Candidate[][]): Rgb3 | null {
+  let border: Rgb3 | null = null;
+  let bestVotes = -1, bestStrength = -Infinity;
+  for (const side of sides) {
+    for (const cand of side) {
+      if (!exposed(side, cand)) continue;
+      let votes = 0, strength = 0;
+      for (const other of sides) {
+        const m = other.find((x) => sameColor(x.inside, cand.inside) && exposed(other, x));
+        if (m) { votes++; strength += m.g; }
+      }
+      if (votes > bestVotes || (votes === bestVotes && strength > bestStrength)) { bestVotes = votes; bestStrength = strength; border = cand.inside; }
+    }
+  }
+  if (!border || bestVotes < 3) return null;
+  for (let hop = 0; hop < 2; hop++) {
+    const b: Rgb3 = border;
+    let votes = 0;
+    let ring: Rgb3 | null = null;
+    for (const side of sides) {
+      const mine = side.find((x) => sameColor(x.inside, b));
+      if (!mine) continue;
+      const outer = side.find((x) => x.i < mine.i && x.g >= 0.3 * mine.g && contrast(x) >= 0.4 * contrast(mine) && sameColor(x.inside, mine.outside) && !sameColor(x.outside, x.inside));
+      if (outer) { votes++; ring ??= outer.inside; }
+    }
+    if (!ring || votes < 3) break;
+    border = ring;
+  }
+  return border;
 }
 
 function avg(prof: Float64Array, from: number, to: number): Rgb3 {
