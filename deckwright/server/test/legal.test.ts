@@ -6,7 +6,7 @@ import type { AddressInfo } from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
-import type { BrowserType } from 'playwright';
+import type { Browser, BrowserType } from 'playwright';
 import { readConfig } from '../src/config.ts';
 import { open } from '../src/db.ts';
 import {
@@ -32,7 +32,7 @@ const FULL_FACTS: Record<string, string> = {
   BUSINESS_NAME: 'Squire Labs LLC',
   BUSINESS_FICTITIOUS_NAME_REG: 'G26000012345',
   BUSINESS_ADDRESS: '123 Main St, Tampa, FL 33602',
-  BUSINESS_STATE: 'Florida',
+  BUSINESS_STATE: 'Delaware',
   BUSINESS_LAUNCH_DATE: 'June 1, 2026',
   SUPPORT_EMAIL: 'help@deckwright.example',
   PUBLIC_URL: 'https://deckwright.example',
@@ -184,10 +184,10 @@ test('business facts fill in everywhere they appear and escape HTML safely', () 
 
     assert.match(termsHtml, /Last updated: June 1, 2026/);
     assert.match(termsHtml, /Squire Labs LLC/);
-    assert.match(termsHtml, /Florida LLC/);
+    assert.match(termsHtml, /Delaware LLC/);
     assert.match(termsHtml, /G26000012345/);
     assert.match(termsHtml, /123 Main St, Tampa, FL 33602/);
-    assert.match(termsHtml, /confirm venue for Florida\./);
+    assert.match(termsHtml, /confirm venue for Delaware\./);
     assert.match(termsHtml, /<a href="https:\/\/deckwright\.example\/refunds">refund policy<\/a>/);
     assert.doesNotMatch(termsHtml, /\{\{[A-Z_]+\}\}/);
 
@@ -219,7 +219,7 @@ test('draft mode highlights single, legacy, and multi-paragraph notes and missin
     assert.match(termsDraft, /class="draft"/);
     assert.match(termsDraft, /<mark class="review-note">Lawyer: confirm entity name<\/mark>/);
     assert.match(termsDraft, /<mark class="review-note">30<\/mark>/);
-    assert.match(termsDraft, /<p><mark class="review-note">Lawyer: confirm venue for Florida\.<\/mark><\/p>/);
+    assert.match(termsDraft, /<p><mark class="review-note">Lawyer: confirm venue for Delaware\.<\/mark><\/p>/);
     assert.match(termsDraft, /<p><mark class="review-note">Owner: check small-claims carve-out\.<\/mark><\/p>/);
     assert.doesNotMatch(stripTags(termsDraft), /[\[\]]/);
 
@@ -289,7 +289,7 @@ test('final mode refuses to start while any reviewer note remains and names page
     const listing = formatOpenItems(check.items);
     assert.match(listing, /^terms:\d+ .*Lawyer: confirm entity name/m);
     assert.match(listing, /^terms:\d+ .*note: 30$/m);
-    assert.match(listing, /^terms:\d+ .*Lawyer: confirm venue for Florida\. Owner: check small-claims carve-out\./m);
+    assert.match(listing, /^terms:\d+ .*Lawyer: confirm venue for Delaware\. Owner: check small-claims carve-out\./m);
     assert.match(listing, /^refunds:\d+ .*Owner: decide on 7-day grace window\./m);
     assert.match(listing, /^privacy:\d+ .*Lawyer: confirm state privacy thresholds\./m);
 
@@ -465,7 +465,12 @@ test('final mode with resolved notes and all business facts serves clean pages w
     assert.match(termsHtml, /Squire Labs LLC/);
     assert.match(termsHtml, /G26000012345/);
     assert.match(termsHtml, /123 Main St, Tampa, FL 33602/);
-    assert.match(termsHtml, /Florida/);
+    assert.match(termsHtml, /Delaware/);
+
+    const privacyHtml = await (await fetch(`${base}/privacy`)).text();
+    assert.match(privacyHtml, /June 1, 2026/);
+    assert.match(privacyHtml, /Squire Labs LLC/);
+    assert.match(privacyHtml, /123 Main St, Tampa, FL 33602/);
   } finally {
     srv.kill();
     fs.rmSync(resolvedDir, { recursive: true, force: true });
@@ -521,8 +526,9 @@ test('draft mode at 390px renders highlighted notes and filled business facts wi
     },
     stdio: 'ignore',
   });
-  const browser = await chromium.launch();
+  let browser: Browser | null = null;
   try {
+    browser = await chromium.launch();
     for (let i = 0; i < 60; i++) {
       try { if ((await fetch(base + '/healthz')).ok) break; } catch {}
       await new Promise((r) => setTimeout(r, 100));
@@ -543,7 +549,7 @@ test('draft mode at 390px renders highlighted notes and filled business facts wi
     });
     assert.equal(info.draftVisible, true);
     assert.equal(info.noteCount, 5);
-    assert.ok(info.noteTexts.some((t) => t.includes('confirm venue for Florida.')));
+    assert.ok(info.noteTexts.some((t) => t.includes('confirm venue for Delaware.')));
     assert.ok(info.noteTexts.some((t) => t.includes('check small-claims carve-out.')));
     assert.ok(info.firstBg && info.firstBg !== 'rgba(0, 0, 0, 0)', `expected highlighted background, got ${info.firstBg}`);
     assert.match(info.text, /June 1, 2026/);
@@ -554,7 +560,7 @@ test('draft mode at 390px renders highlighted notes and filled business facts wi
     assert.equal(info.overflow, false, 'terms page should not overflow horizontally at 390px');
     await page.close();
   } finally {
-    await browser.close();
+    if (browser) await browser.close();
     srv.kill();
     fs.rmSync(dir, { recursive: true, force: true });
     fs.rmSync(dataDir, { recursive: true, force: true });
