@@ -14,10 +14,10 @@ The sellable Deckwright: marketing site, deck and shed tools, Stripe checkout, s
 
 Builder plan: `/pro` → Stripe subscription → signed in (cookie; later sign-ins by emailed one-time link). In the tools, Buy becomes "Make client set", no charge, stored under the builder. Billing and cancel via the Stripe customer portal. Lapsed subscriptions can't make new sets.
 
-The tools themselves are not edited: `scripts/build.js` builds `../site` with `../app` and `../sheds/app`, then patches four anchors per tool (payment hook, checkout call, error/redirect, no client-side unlock) and adds `client/shop.js`. If someone changes those lines the build fails loudly.
+The tools themselves are not edited: `scripts/build.ts` builds `../site` with `../app` and `../sheds/app`, then patches four anchors per tool (payment hook, checkout call, error/redirect, no client-side unlock) and adds `client/shop.ts`. If someone changes those lines the build fails loudly.
 
 ## Permit outcomes without asking buyers
-`src/permits.js` reads public permit open data for Seattle, Chicago, Austin, San Francisco and Montgomery County MD. A daily in-process job checks paid orders 3 weeks to 18 months old in those areas, stores what it finds, and reports **city-level counts only**. Elsewhere, at 6 weeks a one-tap email asks "Did your permit go through?". Proof run on real permits: [PERMIT-LOOKUP-PROOF.md](PERMIT-LOOKUP-PROOF.md).
+`src/permits.ts` reads public permit open data for Seattle, Chicago, Austin, San Francisco and Montgomery County MD. A daily in-process job checks paid orders 3 weeks to 18 months old in those areas, stores what it finds, and reports **city-level counts only**. Elsewhere, at 6 weeks a one-tap email asks "Did your permit go through?". Proof run on real permits: [PERMIT-LOOKUP-PROOF.md](PERMIT-LOOKUP-PROOF.md).
 
 ## Run
 ```
@@ -28,13 +28,13 @@ scripts/demo.sh      # full local demo at http://localhost:8095 with a fake Stri
 npm start            # real server; settings in .env.example
 ```
 Deploy, two halves:
-- **Cloudflare** (`wrangler.toml`, `worker/index.js`): Workers Builds runs `npm run build:static` and serves `static/` (site, city pages, tools) from the edge; the Worker forwards `/api/*`, `/order/*`, `/pro*`, the legal pages and `/healthz` to `ORIGIN`. Domain lives in `deploy/site.json` and `wrangler.toml`.
+- **Cloudflare** (`wrangler.toml`, `worker/index.ts`): Workers Builds runs `npm run build:static` and serves `static/` (site, city pages, tools) from the edge; the Worker forwards `/api/*`, `/order/*`, `/pro*`, the legal pages and `/healthz` to `ORIGIN`. Domain lives in `deploy/site.json` and `wrangler.toml`.
 - **Droplet** (`deploy/compose.yaml`): the server plus `cloudflared`, in `/srv/deckwright`, no open ports, separate from Scout. `deploy/env.sh` writes the secrets once; `deploy/ship.sh` sends the source, builds on the droplet, restarts and checks `/healthz`.
 
 ## Files
-- `src/server.js` routes, checkout, webhook, orders, builder plan
-- `src/render.js` loads the tool's engines in a sandbox, cleans inputs, draws PDFs
-- `src/pages.js` order, builder, legal pages and emails
-- `src/florida.js`, `src/permits.js`, `src/email.js` (Resend, or an on-disk outbox when no key)
+- `src/server.ts` routes, checkout, webhook, orders, builder plan
+- `src/render.ts` loads the tool's engines in a sandbox, cleans inputs, draws PDFs
+- `src/pages.ts` order, builder, legal pages and emails
+- `src/florida.ts`, `src/permits.ts`, `src/email.ts` (Resend, or an on-disk outbox when no key)
 - `legal/` drafts for the attorney (shown with a "Draft" banner until `LEGAL_FINAL=1`)
-- `test/fake-stripe.js` Stripe API + hosted page + signed webhooks, used by tests and the demo
+- `test/fake-stripe.ts` Stripe API + hosted page + signed webhooks, used by tests and the demo

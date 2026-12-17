@@ -1,7 +1,7 @@
 # Cloudflare Workers Builds: root directory deckwright/server,
 # build command "cd ../.. && npm ci && cd deckwright/server && npm ci && npm run build:static", deploy command "npx wrangler deploy".
 name = "deckwright"
-main = "worker/index.js"
+main = "worker/index.ts"
 compatibility_date = "2026-12-01"
 workers_dev = true
 
