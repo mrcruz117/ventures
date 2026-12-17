@@ -1,0 +1,136 @@
+import type { AircraftType } from '../types.ts';
+
+export const AIRCRAFT_TYPES: readonly AircraftType[] = [
+  {
+    id: 'pc12',
+    icaoType: 'PC12',
+    name: 'Pilatus PC-12 NGX',
+    category: 'turboprop',
+    cruiseSpeedKt: 270,
+    rangeNm: 1550,
+    taxiOutMin: 8,
+    taxiInMin: 5,
+    climbDescentAllowanceMin: 8,
+    minRunwayFt: 3500,
+  },
+  {
+    id: 'king-air-350',
+    icaoType: 'B350',
+    name: 'Beechcraft King Air 350i',
+    category: 'turboprop',
+    cruiseSpeedKt: 295,
+    rangeNm: 1500,
+    taxiOutMin: 10,
+    taxiInMin: 6,
+    climbDescentAllowanceMin: 10,
+    minRunwayFt: 3500,
+  },
+  {
+    id: 'citation-m2',
+    icaoType: 'C25M',
+    name: 'Cessna Citation M2',
+    category: 'very_light_jet',
+    cruiseSpeedKt: 385,
+    rangeNm: 1300,
+    taxiOutMin: 10,
+    taxiInMin: 6,
+    climbDescentAllowanceMin: 12,
+    minRunwayFt: 3500,
+  },
+  {
+    id: 'citation-cj3',
+    icaoType: 'C25B',
+    name: 'Cessna Citation CJ3+',
+    category: 'light_jet',
+    cruiseSpeedKt: 400,
+    rangeNm: 1750,
+    taxiOutMin: 12,
+    taxiInMin: 7,
+    climbDescentAllowanceMin: 14,
+    minRunwayFt: 3800,
+  },
+  {
+    id: 'phenom-300',
+    icaoType: 'E55P',
+    name: 'Embraer Phenom 300',
+    category: 'light_jet',
+    cruiseSpeedKt: 430,
+    rangeNm: 1800,
+    taxiOutMin: 12,
+    taxiInMin: 8,
+    climbDescentAllowanceMin: 14,
+    minRunwayFt: 4000,
+  },
+  {
+    id: 'citation-xls',
+    icaoType: 'C56X',
+    name: 'Cessna Citation XLS+',
+    category: 'midsize_jet',
+    cruiseSpeedKt: 425,
+    rangeNm: 1850,
+    taxiOutMin: 14,
+    taxiInMin: 8,
+    climbDescentAllowanceMin: 15,
+    minRunwayFt: 4200,
+  },
+  {
+    id: 'hawker-850xp',
+    icaoType: 'H25B',
+    name: 'Hawker 850XP',
+    category: 'midsize_jet',
+    cruiseSpeedKt: 430,
+    rangeNm: 2350,
+    taxiOutMin: 14,
+    taxiInMin: 8,
+    climbDescentAllowanceMin: 16,
+    minRunwayFt: 5000,
+  },
+  {
+    id: 'challenger-350',
+    icaoType: 'CL35',
+    name: 'Bombardier Challenger 350',
+    category: 'super_midsize_jet',
+    cruiseSpeedKt: 455,
+    rangeNm: 3100,
+    taxiOutMin: 15,
+    taxiInMin: 10,
+    climbDescentAllowanceMin: 18,
+    minRunwayFt: 5000,
+  },
+  {
+    id: 'gulfstream-g450',
+    icaoType: 'GLF4',
+    name: 'Gulfstream G450',
+    category: 'heavy_jet',
+    cruiseSpeedKt: 475,
+    rangeNm: 4200,
+    taxiOutMin: 16,
+    taxiInMin: 10,
+    climbDescentAllowanceMin: 20,
+    minRunwayFt: 5500,
+  },
+  {
+    id: 'global-6500',
+    icaoType: 'GLEX',
+    name: 'Bombardier Global 6500',
+    category: 'ultra_long_range',
+    cruiseSpeedKt: 490,
+    rangeNm: 6300,
+    taxiOutMin: 18,
+    taxiInMin: 12,
+    climbDescentAllowanceMin: 22,
+    minRunwayFt: 6000,
+  },
+];
+
+const byIdOrIcao = new Map<string, AircraftType>();
+for (const type of AIRCRAFT_TYPES) {
+  byIdOrIcao.set(type.id.toUpperCase(), type);
+  byIdOrIcao.set(type.icaoType.toUpperCase(), type);
+}
+
+export function lookupAircraftType(idOrIcao: string): AircraftType | null {
+  const key = idOrIcao.trim().toUpperCase();
+  if (!key) return null;
+  return byIdOrIcao.get(key) ?? null;
+}
