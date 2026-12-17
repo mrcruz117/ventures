@@ -140,7 +140,7 @@ function sprites(o: Obj, colors: number): Record<string, Sprite> {
 
 function spriteRef(o: Obj, path: string, known: Record<string, Sprite>): string {
   const id = str(o, path, 'sprite', 1, 24);
-  if (!(id in known)) throw new DefinitionError(at(path, 'sprite'), `names a sprite "${id}" that is not in sprites`);
+  if (!Object.hasOwn(known, id)) throw new DefinitionError(at(path, 'sprite'), `names a sprite "${id}" that is not in sprites`);
   return id;
 }
 

@@ -1,4 +1,9 @@
+import { FIELD_W } from './schema.ts';
+
 export type Input = number | null;
+
+export const normalizeInput = (x: Input): Input =>
+  x === null || !Number.isFinite(x) ? null : Math.min(FIELD_W, Math.max(0, Math.round(x)));
 
 export interface Recording {
   v: 1;
@@ -19,7 +24,8 @@ export class Recorder {
     this.seed = seed;
   }
 
-  push(x: Input): void {
+  push(raw: Input): void {
+    const x = normalizeInput(raw);
     if (x !== this.last) {
       this.moves.push([this.tick, x]);
       this.last = x;

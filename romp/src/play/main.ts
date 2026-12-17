@@ -55,6 +55,23 @@ function css(name: string): string {
   return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 }
 
+function readBest(key: string): number {
+  try {
+    return Number(localStorage.getItem(key) ?? '0') || 0;
+  } catch {
+    log('storage.unavailable', { op: 'read' });
+    return 0;
+  }
+}
+
+function writeBest(key: string, score: number): void {
+  try {
+    localStorage.setItem(key, String(score));
+  } catch {
+    log('storage.unavailable', { op: 'write' });
+  }
+}
+
 interface Popup { text: string; x: number; y: number; age: number }
 
 function boot(def: DodgeGame): void {
@@ -233,9 +250,9 @@ function boot(def: DodgeGame): void {
     const s = game.state;
     const rec = recorder.finish();
     const encoded = encodeRecording(rec);
-    const prev = Number(localStorage.getItem(bestKey) ?? '0') || 0;
+    const prev = readBest(bestKey);
     const isBest = s.score > prev;
-    if (isBest) localStorage.setItem(bestKey, String(s.score));
+    if (isBest) writeBest(bestKey, s.score);
     log('play.end', { game: id, seed: game.seed, score: s.score, ticks: s.tick, reason: s.over, recordingBytes: encoded.length });
     $('end-reason').textContent = s.over === 'lives' ? 'Out of lives' : "Time's up";
     $('end-score').textContent = String(s.score);
@@ -303,24 +320,30 @@ function boot(def: DodgeGame): void {
   log('game.loaded', { game: id, title: def.title, type: def.type });
 }
 
+function broken(why: string, detail: Record<string, unknown>): void {
+  $('broken-why').textContent = why;
+  show('broken');
+  console.warn('[romp] game.invalid', JSON.stringify(detail));
+}
+
 function main(): void {
   let raw: unknown;
   try {
     raw = JSON.parse($('romp-game').textContent ?? '');
   } catch {
-    $('broken-why').textContent = 'The game file is not valid JSON.';
-    show('broken');
-    console.warn('[romp] game.invalid', 'not json');
+    broken('The game file is not valid JSON.', { reason: 'not json' });
     return;
   }
   const r = loadGame(raw);
   if (!r.ok) {
-    $('broken-why').textContent = r.error.message;
-    show('broken');
-    console.warn('[romp] game.invalid', JSON.stringify({ field: r.error.field, message: r.error.message }));
+    broken(r.error.message, { field: r.error.field, message: r.error.message });
     return;
   }
-  boot(r.game);
+  try {
+    boot(r.game);
+  } catch (e) {
+    broken('This game could not start.', { reason: 'boot failed', error: String(e) });
+  }
 }
 
 main();

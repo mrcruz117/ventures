@@ -24,4 +24,4 @@ node romp/build.ts            # romp/dist/index.html
 node romp/scripts/record-plays.ts
 ```
 
-The page tests run on Chromium and WebKit. A browser Playwright cannot launch is skipped with its reason.
+The page tests need Chromium and WebKit; a browser that cannot launch fails the run with the install command.

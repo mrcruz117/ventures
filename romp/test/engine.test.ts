@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
-import { FIELD_W, FP, createGame, decodeRecording, encodeRecording, gameId, parseGame, replay } from '../src/engine/index.ts';
+import { FIELD_W, FP, Recorder, createGame, decodeRecording, encodeRecording, gameId, parseGame, replay } from '../src/engine/index.ts';
 import { pigeonPanic } from '../src/games/pigeon-panic.ts';
 import { botPlay, type Play } from './bot.ts';
 
@@ -65,6 +65,19 @@ test('dragging moves the hero toward the finger, never off the field', () => {
   assert.ok(g.state.heroX > start);
   for (let i = 0; i < 120; i++) g.step(FIELD_W + 500);
   assert.equal(g.state.heroX, FIELD_W * FP - (def.hero.size * FP) / 2);
+});
+
+test('fractional or out-of-range drag input records and replays exactly', () => {
+  const g = createGame(def, 34);
+  const rec = new Recorder(gameId(def), 34);
+  for (let t = 0; !g.state.over; t++) {
+    const x = [180.5, 12.4999, -40, 9999, Number.NaN, null][t % 6]!;
+    rec.push(x);
+    g.step(x);
+  }
+  const r = replay(def, decodeRecording(encodeRecording(rec.finish())));
+  assert.ok(r.ok, r.ok ? '' : r.problem);
+  assert.deepEqual({ score: r.score, trace: r.trace }, { score: g.state.score, trace: g.trace });
 });
 
 test('a tampered recording does not reproduce the claimed score', () => {

@@ -45,6 +45,12 @@ after(async () => {
   fs.rmSync(TMP, { recursive: true, force: true });
 });
 
+function need(kind: string): Browser {
+  const b = browsers.get(kind);
+  if (typeof b !== 'object') assert.fail(`${kind} could not launch (${b}). Install it: npx playwright install-deps ${kind} && npx playwright install ${kind}`);
+  return b;
+}
+
 async function phone(b: Browser, scheme: 'light' | 'dark'): Promise<{ page: Page; errors: string[] }> {
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, colorScheme: scheme, hasTouch: true, isMobile: b.browserType().name() === 'chromium' });
   const page = await ctx.newPage();
@@ -80,9 +86,8 @@ async function touchDrag(page: Page, kind: string, fromX: number, toX: number, y
 }
 
 for (const kind of ['chromium', 'webkit']) {
-  test(`${kind}: a phone player drags the hero, plays to the end, and the score replays exactly`, async (t) => {
-    const b = browsers.get(kind);
-    if (typeof b !== 'object') return t.skip(`${kind} not available: ${b}`);
+  test(`${kind}: a phone player drags the hero, plays to the end, and the score replays exactly`, async () => {
+    const b = need(kind);
     for (const scheme of ['light', 'dark'] as const) {
       const { page, errors } = await phone(b, scheme);
       await page.goto(pageWith(`quick-${kind}-${scheme}`, JSON.stringify(quick)));
@@ -124,9 +129,8 @@ for (const kind of ['chromium', 'webkit']) {
     }
   });
 
-  test(`${kind}: replaying the 100 recorded plays in the browser reproduces every score`, async (t) => {
-    const b = browsers.get(kind);
-    if (typeof b !== 'object') return t.skip(`${kind} not available: ${b}`);
+  test(`${kind}: replaying the 100 recorded plays in the browser reproduces every score`, async () => {
+    const b = need(kind);
     const page = await b.newPage();
     await page.addScriptTag({ content: replayer });
     const results = await page.evaluate(([d, recs]) => (globalThis as unknown as { rompReplay: (d: DodgeGame, r: string[]) => Array<{ ok: boolean; score?: number; trace?: number; ticks?: number }> }).rompReplay(d, recs), [def, fixture.plays.map((p) => p.recording)] as const);
@@ -138,9 +142,8 @@ for (const kind of ['chromium', 'webkit']) {
     await page.close();
   });
 
-  test(`${kind}: a broken game shows a clear message naming the field`, async (t) => {
-    const b = browsers.get(kind);
-    if (typeof b !== 'object') return t.skip(`${kind} not available: ${b}`);
+  test(`${kind}: a broken game shows a clear message naming the field`, async () => {
+    const b = need(kind);
     const { page } = await phone(b, 'light');
     await page.goto(pageWith(`broken-${kind}`, JSON.stringify({ ...pigeonPanic, rules: { ...pigeonPanic.rules, lives: 99 } })));
     await page.waitForSelector('#broken.on');
@@ -148,6 +151,27 @@ for (const kind of ['chromium', 'webkit']) {
     assert.equal(await page.isVisible('#play'), false);
     await page.goto(pageWith(`notjson-${kind}`, '{oops'));
     await page.waitForSelector('#broken.on');
+    await page.goto(pageWith(`inherited-${kind}`, JSON.stringify({ ...pigeonPanic, hero: { ...pigeonPanic.hero, sprite: 'constructor' } })));
+    await page.waitForSelector('#broken.on');
+    assert.match((await page.textContent('#broken-why')) ?? '', /^hero\.sprite: /);
+    await page.context().close();
+  });
+}
+
+for (const kind of ['chromium', 'webkit']) {
+  test(`${kind}: a play still ends on the score screen when storage is blocked`, async () => {
+    const b = need(kind);
+    const { page, errors } = await phone(b, 'light');
+    await page.addInitScript(() => {
+      Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('denied', 'SecurityError'); } });
+    });
+    await page.goto(pageWith(`nostorage-${kind}`, JSON.stringify({ ...quick, rules: { ...quick.rules, seconds: 5 } })));
+    await page.tap('#play');
+    await page.waitForSelector('#end.on', { timeout: 15000 });
+    const rec = decodeRecording((await page.getAttribute('#end', 'data-recording'))!);
+    assert.equal(rec.ticks > 0, true);
+    assert.equal(await page.textContent('#end-best'), 'First score on the board');
+    assert.deepEqual(errors, []);
     await page.context().close();
   });
 }

@@ -1,5 +1,5 @@
 import { FP, Hash, Rng, idiv, perTick, toFixed } from './det.ts';
-import type { Input } from './recording.ts';
+import { normalizeInput, type Input } from './recording.ts';
 import { FIELD_H, FIELD_W, TICKS_PER_SECOND, type DodgeGame } from './schema.ts';
 
 export const HERO_FLOOR = 64;
@@ -95,14 +95,15 @@ export function createDodge(def: DodgeGame, seed: number): Game {
     hash.add(rng.state);
   };
 
-  const step = (input: Input): GameEvent[] => {
+  const step = (raw: Input): GameEvent[] => {
+    const input = normalizeInput(raw);
     if (s.over) return [];
     const events: GameEvent[] = [];
     s.tick++;
 
     const half = idiv(heroSize, 2);
     if (input !== null) {
-      const target = Math.min(W - half, Math.max(half, toFixed(Math.min(FIELD_W, Math.max(0, input)))));
+      const target = Math.min(W - half, Math.max(half, toFixed(input)));
       const d = target - s.heroX;
       s.heroX += Math.max(-heroSpeed, Math.min(heroSpeed, d));
     }

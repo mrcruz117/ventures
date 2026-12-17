@@ -43,6 +43,10 @@ test('a wrong field is rejected with a message naming it', () => {
   rejects((g) => { (g['hero'] as Json)['speed'] = -5; }, 'hero.speed', /whole number/);
   rejects((g) => { sprites(g)['kid']!.rows[3] = 'short'; }, 'sprites.kid.rows[3]', /16 pixels wide/);
   rejects((g) => { sprites(g)['bread']!.rows[2] = '...0bbbbbbbbz...'; }, 'sprites.bread.rows[2]', /"z"/);
+  for (const name of ['constructor', 'toString', '__proto__', 'hasOwnProperty']) {
+    rejects((g) => { (g['hero'] as Json)['sprite'] = name; }, 'hero.sprite', /is not in sprites/);
+    rejects((g) => { things(g)[0]!['sprite'] = name; }, 'things[0].sprite', /is not in sprites/);
+  }
   rejects((g) => { (g['palette'] as string[])[4] = 'purple'; }, 'palette[4]', /colour/);
   rejects((g) => { g['title'] = ''; }, 'title', /1 to 40/);
   rejects((g) => { g['type'] = 'maze'; }, 'type', /"dodge"/);
