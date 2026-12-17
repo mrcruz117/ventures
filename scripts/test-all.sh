@@ -46,4 +46,8 @@ step "squire-labs: typecheck, tests, build"
 npx tsc -p squire-labs
 node --test squire-labs/test/*.test.ts
 node squire-labs/build.ts
+step "pregrade: typecheck, fixture suite, phone speed check, debug page build"
+npx tsc -p pregrade
+node --test pregrade/test/*.test.ts
+node pregrade/build.ts
 printf '\nall green\n'

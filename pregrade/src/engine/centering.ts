@@ -32,7 +32,7 @@ export interface CenteringFailure {
 
 export type Centering = CenteringResult | CenteringFailure;
 
-const WORK_SIDE = 480;
+const WORK_SIDE = 360;
 const BLUR_LIMIT_MM = 0.3;
 
 export const FAILURE_MESSAGES: Record<FailureReason, string> = {
