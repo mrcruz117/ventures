@@ -12,4 +12,4 @@ RUN test -f server/public/app/main.js
 ENV NODE_ENV=production PORT=8080 DATA_DIR=/data
 EXPOSE 8080
 WORKDIR /srv/deckwright/server
-CMD ["node", "--no-warnings", "src/server.js"]
+CMD ["node", "--no-warnings", "src/server.ts"]
