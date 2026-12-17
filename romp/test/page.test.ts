@@ -164,13 +164,19 @@ for (const kind of ['chromium', 'webkit']) {
     const { page, errors } = await phone(b, 'light');
     await page.addInitScript(() => {
       Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('denied', 'SecurityError'); } });
+      crypto.getRandomValues = <T extends ArrayBufferView | null>(a: T): T => { if (a instanceof Uint32Array) a[0] = 143; return a; };
     });
     await page.goto(pageWith(`nostorage-${kind}`, JSON.stringify({ ...quick, rules: { ...quick.rules, seconds: 5 } })));
     await page.tap('#play');
     await page.waitForSelector('#end.on', { timeout: 15000 });
     const rec = decodeRecording((await page.getAttribute('#end', 'data-recording'))!);
     assert.equal(rec.ticks > 0, true);
-    assert.equal(await page.textContent('#end-best'), 'First score on the board');
+    const shown = Number(await page.textContent('#end-score'));
+    assert.equal(rec.seed, 143);
+    const r = replay(parseGame({ ...quick, rules: { ...quick.rules, seconds: 5 } }), rec);
+    assert.ok(r.ok && r.score === shown);
+    assert.equal(shown, 0, 'seed 143 with no input scores 0, the case that once showed "Best 0"');
+    assert.equal(await page.textContent('#end-best'), shown > 0 ? 'First score on the board' : '');
     assert.deepEqual(errors, []);
     await page.context().close();
   });

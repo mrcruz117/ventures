@@ -257,7 +257,7 @@ function boot(def: DodgeGame): void {
     $('end-reason').textContent = s.over === 'lives' ? 'Out of lives' : "Time's up";
     $('end-score').textContent = String(s.score);
     const best = $('end-best');
-    best.textContent = isBest ? (prev > 0 ? 'New best!' : 'First score on the board') : `Best ${prev}`;
+    best.textContent = isBest ? (prev > 0 ? 'New best!' : 'First score on the board') : prev > 0 ? `Best ${prev}` : '';
     best.classList.toggle('new', isBest);
     const end = $('end');
     end.dataset['score'] = String(s.score);
