@@ -5,6 +5,7 @@ import {
   AIRPORTS,
   lookupAirport,
   lookupAirports,
+  primaryAirportCode,
   resolveAirport,
 } from '../src/index.ts';
 
@@ -202,6 +203,27 @@ describe('OurAirports trimmed dataset and lookup', () => {
     const missing = resolveAirport('ZZZZ');
     assert.equal(missing.ok, false);
     if (!missing.ok) assert.equal(missing.kind, 'not_found');
+  });
+
+  it('round-trips primaryAirportCode back to the exact airport for every dataset row', () => {
+    for (const a of AIRPORTS) {
+      const code = primaryAirportCode(a);
+      const res = resolveAirport(code);
+      assert.equal(res.ok, true, `expected primary code ${code} for ${a.codes.ident} to resolve`);
+      if (res.ok) {
+        assert.equal(
+          res.airport.codes.ident,
+          a.codes.ident,
+          `primary code ${code} resolved to ${res.airport.codes.ident} instead of ${a.codes.ident}`,
+        );
+      }
+    }
+    const bahregan = lookupAirport('OI20');
+    assert.ok(bahregan);
+    assert.equal(primaryAirportCode(bahregan), 'OI20');
+    const bastak = lookupAirport('OIBH');
+    assert.ok(bastak);
+    assert.equal(primaryAirportCode(bastak), 'OIBH');
   });
 
   it('resolves IATA and FAA codes without interference from foreign local codes', () => {

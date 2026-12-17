@@ -85,19 +85,22 @@ for (let i = 0; i < AIRPORTS.length; i++) {
   }
 }
 
-function airportIdentifier(airport: Airport): string {
-  return airport.codes.icao ?? airport.codes.ident;
+export function primaryAirportCode(airport: Airport): string {
+  if (airport.codes.icao && byIcao.get(airport.codes.icao)?.codes.ident === airport.codes.ident) {
+    return airport.codes.icao;
+  }
+  return airport.codes.ident;
 }
 
 function formatMatchSummary(code: string, match: AirportCodeMatch): string {
-  const id = airportIdentifier(match.airport);
+  const id = primaryAirportCode(match.airport);
   const systems = match.matchedBy.map(m => m.toUpperCase()).join('/');
   return `${id} (${match.airport.name}, ${match.airport.city}, ${match.airport.country}; ${systems} ${code})`;
 }
 
 function formatAmbiguousReason(code: string, matches: readonly AirportCodeMatch[]): string {
   const summaries = matches.map(m => formatMatchSummary(code, m)).join(' and ');
-  const identifiers = matches.map(m => airportIdentifier(m.airport)).join(' or ');
+  const identifiers = matches.map(m => primaryAirportCode(m.airport)).join(' or ');
   return `Ambiguous airport code "${code}": matches ${summaries}. Specify an unambiguous airport identifier (${identifiers}).`;
 }
 

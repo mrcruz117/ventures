@@ -1,4 +1,4 @@
-import { AIRPORTS, resolveAirport } from './data/airports.ts';
+import { AIRPORTS, primaryAirportCode, resolveAirport } from './data/airports.ts';
 import { SEASONAL_WIND_TABLE, lookupSeasonalWind } from './data/winds.ts';
 import { greatCircleDistanceNm, midpointBearingDeg, sphericalDistanceNm } from './geo.ts';
 import type {
@@ -26,10 +26,6 @@ function round2(value: number): number {
 function roundToIncrement(hours: number, increment: number): number {
   const steps = Math.max(1, Math.round(hours / increment));
   return Number((steps * increment).toFixed(6));
-}
-
-function airportCodeLabel(airport: Airport): string {
-  return airport.codes.icao ?? airport.codes.ident;
 }
 
 function formatNm(nm: number): string {
@@ -93,7 +89,7 @@ function findFuelStopPass(
 
   for (const candidate of AIRPORTS) {
     if (candidate.use !== 'public') continue;
-    if (!candidate.codes.icao) continue;
+    if (!candidate.codes.icao || primaryAirportCode(candidate) !== candidate.codes.icao) continue;
     if (candidate.longestRunwayFt < minRunwayFt) continue;
     if (
       candidate.codes.ident === from.codes.ident ||
@@ -139,7 +135,7 @@ function findFuelStopPass(
   const leg2DistanceNm = round1(best.leg2);
   const totalDistanceNm = round1(best.leg1 + best.leg2);
   const detourNm = round1(best.detour);
-  const code = airportCodeLabel(best.airport);
+  const code = primaryAirportCode(best.airport);
 
   return {
     airport: best.airport,
@@ -252,7 +248,7 @@ export function estimateLeg(input: LegEstimateInput): LegResult {
   const toAirport = toResult.airport;
 
   if (fromAirport.codes.ident === toAirport.codes.ident) {
-    const code = airportCodeLabel(fromAirport);
+    const code = primaryAirportCode(fromAirport);
     return {
       ok: false,
       kind: 'same_airport',
@@ -281,8 +277,8 @@ export function estimateLeg(input: LegEstimateInput): LegResult {
   );
 
   if (airDistanceNm > aircraft.rangeNm) {
-    const fromCode = airportCodeLabel(fromAirport);
-    const toCode = airportCodeLabel(toAirport);
+    const fromCode = primaryAirportCode(fromAirport);
+    const toCode = primaryAirportCode(toAirport);
     const fuelStop = suggestFuelStop(fromAirport, toAirport, aircraft, month, rawDistanceNm);
     const rangeClause =
       rawDistanceNm > aircraft.rangeNm
@@ -290,7 +286,7 @@ export function estimateLeg(input: LegEstimateInput): LegResult {
         : `${fromCode} to ${toCode} is ${formatNm(rawDistanceNm)} nm (${formatNm(airDistanceNm)} nm equivalent air distance against a ${Math.abs(windEntry.windComponentKt)} kt ${windEntry.season} ${windEntry.directionBand} headwind), which exceeds the ${aircraft.name} planning range of ${aircraft.rangeNm.toLocaleString('en-US')} nm.`;
 
     const stopClause = fuelStop
-      ? ` Suggested fuel stop: ${airportCodeLabel(fuelStop.airport)} (${fuelStop.airport.name}, ${fuelStop.airport.city}) — ${formatNm(fuelStop.leg1DistanceNm)} nm + ${formatNm(fuelStop.leg2DistanceNm)} nm (${formatNm(fuelStop.detourNm)} nm detour).`
+      ? ` Suggested fuel stop: ${primaryAirportCode(fuelStop.airport)} (${fuelStop.airport.name}, ${fuelStop.airport.city}) — ${formatNm(fuelStop.leg1DistanceNm)} nm + ${formatNm(fuelStop.leg2DistanceNm)} nm (${formatNm(fuelStop.detourNm)} nm detour).`
       : ` No single en-route public fuel stop keeps both sub-legs within the ${aircraft.rangeNm.toLocaleString('en-US')} nm planning range; plan multiple stops or a longer-range aircraft.`;
 
     return fuelStop
@@ -357,22 +353,22 @@ export function estimateLeg(input: LegEstimateInput): LegResult {
   const warnings: string[] = [];
   if (fromAirport.use === 'private') {
     warnings.push(
-      `${airportCodeLabel(fromAirport)} (${fromAirport.name}) is flagged as a private-use airport; prior permission required (PPR).`,
+      `${primaryAirportCode(fromAirport)} (${fromAirport.name}) is flagged as a private-use airport; prior permission required (PPR).`,
     );
   }
   if (toAirport.use === 'private') {
     warnings.push(
-      `${airportCodeLabel(toAirport)} (${toAirport.name}) is flagged as a private-use airport; prior permission required (PPR).`,
+      `${primaryAirportCode(toAirport)} (${toAirport.name}) is flagged as a private-use airport; prior permission required (PPR).`,
     );
   }
   if (fromAirport.longestRunwayFt < aircraft.minRunwayFt) {
     warnings.push(
-      `${airportCodeLabel(fromAirport)} longest paved runway (${fromAirport.longestRunwayFt.toLocaleString('en-US')} ft) is below the ${aircraft.name} planning minimum (${aircraft.minRunwayFt.toLocaleString('en-US')} ft); verify runway performance.`,
+      `${primaryAirportCode(fromAirport)} longest paved runway (${fromAirport.longestRunwayFt.toLocaleString('en-US')} ft) is below the ${aircraft.name} planning minimum (${aircraft.minRunwayFt.toLocaleString('en-US')} ft); verify runway performance.`,
     );
   }
   if (toAirport.longestRunwayFt < aircraft.minRunwayFt) {
     warnings.push(
-      `${airportCodeLabel(toAirport)} longest paved runway (${toAirport.longestRunwayFt.toLocaleString('en-US')} ft) is below the ${aircraft.name} planning minimum (${aircraft.minRunwayFt.toLocaleString('en-US')} ft); verify runway performance.`,
+      `${primaryAirportCode(toAirport)} longest paved runway (${toAirport.longestRunwayFt.toLocaleString('en-US')} ft) is below the ${aircraft.name} planning minimum (${aircraft.minRunwayFt.toLocaleString('en-US')} ft); verify runway performance.`,
     );
   }
   if (airDistanceNm >= aircraft.rangeNm * 0.85) {

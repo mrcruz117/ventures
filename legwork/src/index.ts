@@ -4,6 +4,7 @@ export {
   AIRPORTS,
   lookupAirport,
   lookupAirports,
+  primaryAirportCode,
   resolveAirport,
 } from './data/airports.ts';
 export {
