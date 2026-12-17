@@ -3,8 +3,10 @@ import { resolveSite } from '../../domain.ts';
 
 export interface BusinessConfig {
   name: string;
-  state: string;
+  fictitiousNameReg: string;
   address: string;
+  state: string;
+  launchDate: string;
 }
 
 export interface PriceConfig {
@@ -38,6 +40,7 @@ export interface Config {
   dataDir: string;
   publicDir: string;
   srcDir: string;
+  legalDir: string;
   stripeKey: string;
   stripeWebhookSecret: string;
   stripeApiBase: string;
@@ -102,6 +105,7 @@ export function readConfig(env: NodeJS.ProcessEnv = process.env): Config {
     dataDir,
     publicDir: env.PUBLIC_DIR || path.join(root, 'public'),
     srcDir: env.DECKWRIGHT_SRC || path.join(root, '..'),
+    legalDir: env.LEGAL_DIR || path.join(root, 'legal'),
     stripeKey: env.STRIPE_SECRET_KEY || '',
     stripeWebhookSecret: env.STRIPE_WEBHOOK_SECRET || '',
     stripeApiBase: env.STRIPE_API_BASE || '',
@@ -112,9 +116,11 @@ export function readConfig(env: NodeJS.ProcessEnv = process.env): Config {
     legalFinal: env.LEGAL_FINAL === '1',
     permitChecks: env.PERMIT_CHECKS !== '0',
     business: {
-      name: env.BUSINESS_NAME || '[Squire Labs LLC]',
-      state: env.BUSINESS_STATE || 'Florida',
-      address: env.BUSINESS_ADDRESS || '[Mailing address]',
+      name: (env.BUSINESS_NAME ?? '').trim(),
+      fictitiousNameReg: (env.BUSINESS_FICTITIOUS_NAME_REG ?? '').trim(),
+      address: (env.BUSINESS_ADDRESS ?? '').trim(),
+      state: (env.BUSINESS_STATE ?? '').trim(),
+      launchDate: (env.BUSINESS_LAUNCH_DATE ?? '').trim(),
     },
     prices: { deck: 7900, shed: 4900, pro: 14900 },
     editDays: 30,

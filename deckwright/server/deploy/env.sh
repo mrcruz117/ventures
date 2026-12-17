@@ -13,7 +13,9 @@ ask_opt() { printf '%s: ' "$1" >&2; read -r v </dev/tty; [ -z "$v" ] || printf '
   ask "Resend API key (blank = save emails on the server)" RESEND_API_KEY
   ask "Your email for new orders and redraws" OWNER_EMAIL
   printf 'BUSINESS_NAME=Squire Labs LLC\nBUSINESS_STATE=Florida\n'
+  ask "Fictitious-name registration number" BUSINESS_FICTITIOUS_NAME_REG
   ask "Business mailing address" BUSINESS_ADDRESS
+  ask "Launch date for legal pages (e.g. June 1, 2026)" BUSINESS_LAUNCH_DATE
   printf 'LEGAL_FINAL=0\n'
 } | $SSH "mkdir -p /srv/deckwright && umask 077 && cat > /srv/deckwright/.env"
 echo "written to /srv/deckwright/.env"
