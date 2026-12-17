@@ -13,7 +13,7 @@ dw=$(CDPATH= cd -- "$here/../.." && pwd)
 SSH=${SSH:?set SSH to the command that reaches the droplet, e.g. SSH="ssh root@HOST"}
 root=${DW_ROOT:-/srv/deckwright}
 
-(cd "$dw/server" && { [ -d node_modules ] || npm ci --silent; } && node scripts/build.js > /dev/null)
+(cd "$dw/server" && { [ -d node_modules ] || npm ci --silent; } && node scripts/build.ts > /dev/null)
 $SSH "mkdir -p $root/data && test -f $root/.env" || { echo "no $root/.env on the droplet: run deploy/env.sh first" >&2; exit 1; }
 tar -C "$dw" --exclude=node_modules --exclude=server/static --exclude=server/data --exclude=dist \
   --exclude='*.mp4' --exclude=video-src -czf - app sheds server \
