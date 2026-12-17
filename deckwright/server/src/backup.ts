@@ -61,7 +61,6 @@ export interface TakeSnapshotOptions {
 
 export interface RestoreOptions {
   backupDir?: string;
-  force?: boolean;
 }
 
 export interface BackupSchedulerOptions {
@@ -369,9 +368,16 @@ export function restoreSnapshot(source: string, targetDataDir: string, opts: Res
   const snapshotPath = path.resolve(resolveSnapshotSource(source, opts.backupDir ?? config.backup.dir));
   const targetDir = path.resolve(targetDataDir);
   const destDb = path.join(targetDir, 'deckwright.db');
+  const existed = fs.existsSync(targetDir);
 
-  if (!opts.force && fs.existsSync(destDb)) {
-    throw new Error(`Target already contains deckwright.db: ${destDb} (pass --force to overwrite)`);
+  if (existed) {
+    const st = fs.statSync(targetDir);
+    if (!st.isDirectory()) {
+      throw new Error(`Target data path is not a directory: ${targetDir}`);
+    }
+    if (fs.readdirSync(targetDir).length > 0) {
+      throw new Error(`Target data folder must be empty: ${targetDir}`);
+    }
   }
 
   fs.mkdirSync(targetDir, { recursive: true });
@@ -382,9 +388,8 @@ export function restoreSnapshot(source: string, targetDataDir: string, opts: Res
     const counts = verifySnapshotFile(tmpDb);
     rmIfExists(tmpDb + '-wal');
     rmIfExists(tmpDb + '-shm');
-    rmIfExists(destDb + '-wal');
-    rmIfExists(destDb + '-shm');
-    fs.renameSync(tmpDb, destDb);
+    fs.linkSync(tmpDb, destDb);
+    rmIfExists(tmpDb);
     console.log(`[backup] restored ${snapshotPath} -> ${destDb} (orders=${counts.orders}, pros=${counts.pros}, redraws=${counts.redraws})`);
     return {
       snapshotPath,
@@ -398,6 +403,12 @@ export function restoreSnapshot(source: string, targetDataDir: string, opts: Res
     rmIfExists(tmpDb);
     rmIfExists(tmpDb + '-wal');
     rmIfExists(tmpDb + '-shm');
+    if (!existed) {
+      try {
+        fs.rmdirSync(targetDir);
+      } catch {
+      }
+    }
     throw e;
   }
 }

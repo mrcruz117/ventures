@@ -3,16 +3,14 @@ import path from 'node:path';
 import { restoreSnapshot } from '../src/backup.ts';
 
 function usage(): never {
-  console.error('Usage: node --no-warnings scripts/restore.ts <snapshot-file|backup-dir|latest> <target-data-dir> [--force]');
+  console.error('Usage: node --no-warnings scripts/restore.ts <snapshot-file|backup-dir|latest> <target-data-dir>');
   process.exit(2);
 }
 
 export function runCli(argv: string[]): void {
-  const args = argv.filter((a) => a !== '--force');
-  const force = argv.includes('--force');
-  if (args.length !== 2) usage();
-  const [source, targetDir] = args;
-  restoreSnapshot(source, targetDir, { force });
+  if (argv.length !== 2 || argv[0].startsWith('-') || argv[1].startsWith('-')) usage();
+  const [source, targetDir] = argv;
+  restoreSnapshot(source, targetDir);
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === import.meta.filename) {

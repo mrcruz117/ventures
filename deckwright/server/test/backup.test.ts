@@ -1,5 +1,5 @@
 import assert from 'node:assert';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import http from 'node:http';
@@ -246,37 +246,122 @@ test('snapshot taken during live writes restores into empty folder with working 
     assert.equal(pdfPages(liveShedPdf), 9);
 
     const liveDbPath = path.join(liveDataDir, 'deckwright.db');
+    const SNAP_ACTIVE = 0;
+    const STOP = 1;
+    const COMMITTED_BATCHES = 2;
+    const OVERLAP_COMMITS = 3;
+    const BATCH_SIZE = 5;
+    const PRE_BATCHES = 2;
+    const sab = new SharedArrayBuffer(16);
+    const ctrl = new Int32Array(sab);
     const writer = new Worker(
       `
       const { parentPort, workerData } = require('node:worker_threads');
       const { DatabaseSync } = require('node:sqlite');
+      const ctrl = new Int32Array(workerData.sab);
       const db = new DatabaseSync(workerData.dbPath);
-      db.exec('PRAGMA busy_timeout = 5000;');
-      const ins = db.prepare('INSERT INTO orders (id, token, kind, status, email, name, addr, zip, design, amount, created) VALUES (?,?,?,?,?,?,?,?,?,?,?)');
-      let count = 0;
-      const stopAt = Date.now() + 250;
-      while (Date.now() < stopAt) {
+      try {
+        db.exec('PRAGMA busy_timeout = 5000;');
+        const ins = db.prepare('INSERT INTO orders (id, token, kind, status, email, name, addr, zip, design, amount, created) VALUES (?,?,?,?,?,?,?,?,?,?,?)');
+        const padDesign = JSON.stringify({ pad: 'x'.repeat(4096) });
         db.exec('BEGIN IMMEDIATE');
-        for (let i = 0; i < 5; i++) {
-          count++;
-          ins.run('DW-W' + count, 'tok-w-' + count, 'deck', 'pending', 'w@example.com', 'Writer ' + count, '1 Main St', '43004', '{}', 7900, Date.now());
+        for (let i = 0; i < 500; i++) {
+          ins.run('DW-SEED-' + i, 'tok-seed-' + i, 'deck', 'pending', 'w@example.com', 'Seed ' + i, '1 Main St', '43004', padDesign, 7900, Date.now());
         }
         db.exec('COMMIT');
+
+        let batch = 0;
+        const insertRow = (b, i) => {
+          ins.run('DW-W-' + b + '-' + i, 'tok-w-' + b + '-' + i, 'deck', 'pending', 'w@example.com', 'Writer ' + b + '-' + i, '1 Main St', '43004', '{}', 7900, Date.now());
+        };
+
+        for (let b = 0; b < workerData.preBatches; b++) {
+          batch++;
+          db.exec('BEGIN IMMEDIATE');
+          for (let i = 0; i < workerData.batchSize; i++) insertRow(batch, i);
+          db.exec('COMMIT');
+          Atomics.store(ctrl, 2, batch);
+        }
+
+        batch++;
+        db.exec('BEGIN IMMEDIATE');
+        for (let i = 0; i < 3; i++) insertRow(batch, i);
+        parentPort.postMessage({ type: 'ready' });
+
+        Atomics.wait(ctrl, 0, 0);
+
+        for (let i = 3; i < workerData.batchSize; i++) insertRow(batch, i);
+        db.exec('COMMIT');
+        Atomics.add(ctrl, 3, 1);
+        Atomics.store(ctrl, 2, batch);
+
+        while (Atomics.load(ctrl, 1) === 0) {
+          batch++;
+          const activeBefore = Atomics.load(ctrl, 0) === 1;
+          db.exec('BEGIN IMMEDIATE');
+          for (let i = 0; i < workerData.batchSize; i++) insertRow(batch, i);
+          db.exec('COMMIT');
+          if (activeBefore || Atomics.load(ctrl, 0) === 1) Atomics.add(ctrl, 3, 1);
+          Atomics.store(ctrl, 2, batch);
+        }
+
+        parentPort.postMessage({ type: 'done', batches: batch });
+      } finally {
+        db.close();
       }
-      db.close();
-      parentPort.postMessage(count);
       `,
-      { eval: true, workerData: { dbPath: liveDbPath } },
+      { eval: true, workerData: { dbPath: liveDbPath, sab, preBatches: PRE_BATCHES, batchSize: BATCH_SIZE } },
     );
+
+    const writerReady = new Promise<void>((resolve, reject) => {
+      const onMessage = (msg: { type?: string }) => {
+        if (msg?.type === 'ready') {
+          writer.off('message', onMessage);
+          resolve();
+        }
+      };
+      writer.on('message', onMessage);
+      writer.on('error', reject);
+    });
     const writerDone = new Promise<number>((resolve, reject) => {
-      writer.on('message', resolve);
+      writer.on('message', (msg: { type?: string; batches?: number }) => {
+        if (msg?.type === 'done') resolve(msg.batches ?? 0);
+      });
       writer.on('error', reject);
     });
 
-    await new Promise((r) => setTimeout(r, 40));
-    const snap = await backupMod.takeSnapshot(liveDb, { dir: backupDir, offsite: null, now: clockMs });
-    const concurrentWrites = await writerDone;
-    assert.ok(concurrentWrites > 0, 'concurrent writer inserted orders while snapshot ran');
+    let totalBatches = 0;
+    let beforeBatches = 0;
+    let afterBatches = 0;
+    let overlapCommits = 0;
+    let snap: Awaited<ReturnType<typeof backupMod.takeSnapshot>>;
+    try {
+      await writerReady;
+      beforeBatches = Atomics.load(ctrl, COMMITTED_BATCHES);
+      Atomics.store(ctrl, SNAP_ACTIVE, 1);
+      Atomics.notify(ctrl, SNAP_ACTIVE);
+      snap = await backupMod.takeSnapshot(liveDb, { dir: backupDir, offsite: null, now: clockMs });
+      Atomics.store(ctrl, SNAP_ACTIVE, 0);
+      afterBatches = Atomics.load(ctrl, COMMITTED_BATCHES);
+      overlapCommits = Atomics.load(ctrl, OVERLAP_COMMITS);
+
+      const postTarget = afterBatches + 1;
+      for (let i = 0; i < 200 && Atomics.load(ctrl, COMMITTED_BATCHES) < postTarget; i++) {
+        await new Promise((r) => setTimeout(r, 5));
+      }
+      Atomics.store(ctrl, STOP, 1);
+      totalBatches = await writerDone;
+    } finally {
+      Atomics.store(ctrl, SNAP_ACTIVE, 1);
+      Atomics.notify(ctrl, SNAP_ACTIVE);
+      Atomics.store(ctrl, STOP, 1);
+      await writer.terminate();
+    }
+
+    assert.equal(beforeBatches, PRE_BATCHES, 'writer committed pre-snapshot batches before snapshot began');
+    assert.ok(afterBatches > beforeBatches, 'writer committed transactions while snapshot ran');
+    assert.ok(overlapCommits > 0, 'write transactions overlapped snapshot execution');
+    assert.ok(totalBatches > afterBatches, 'writer kept committing after snapshot finished');
     assert.ok(snap.dailyPath && fs.existsSync(snap.dailyPath));
     assert.ok(snap.weeklyPath && fs.existsSync(snap.weeklyPath));
 
@@ -298,6 +383,10 @@ test('snapshot taken during live writes restores into empty folder with working 
     assert.equal(fs.existsSync(path.join(restoredDataDir, 'pdf')), false, 'restored folder starts with no cached PDFs');
 
     restoredDb = dbMod.open(restoredDataDir);
+    const restoredWriterRows = (restoredDb.prepare("SELECT COUNT(*) AS n FROM orders WHERE id LIKE 'DW-W-%'").get() as { n: number }).n;
+    assert.ok(restoredWriterRows >= beforeBatches * BATCH_SIZE, 'restored snapshot contains writer orders committed before snapshot');
+    assert.equal(restoredWriterRows % BATCH_SIZE, 0, 'restored snapshot contains only complete atomic write batches');
+    assert.ok(restoredWriterRows < totalBatches * BATCH_SIZE, 'restored snapshot is a consistent cut before later writes');
     const restoredPort = await freePort();
     const restoredBase = `http://localhost:${restoredPort}`;
     restoredApp = await serverMod.create({ db: restoredDb, stripe: null, dataDir: restoredDataDir, backupDir: restoredBackupDir });
@@ -411,19 +500,49 @@ test('offsite target is off by default and signs S3 PUT uploads when configured'
   }
 });
 
-test('restore refuses to overwrite existing db without force and rejects corrupt files', async () => {
+test('restore requires an empty target folder and rejects --force and corrupt files', async () => {
   const dataDir = mkTmp('dw-safe-data-');
   const backupDir = mkTmp('dw-safe-bak-');
   const targetDir = mkTmp('dw-safe-dst-');
+  const freshNewDir = path.join(mkTmp('dw-safe-new-'), 'fresh-data');
+  const nonEmptyDir = mkTmp('dw-safe-nonempty-');
+  const restoreScript = path.join(import.meta.dirname, '..', 'scripts', 'restore.ts');
   const db = dbMod.open(dataDir);
   try {
     const snap = await backupMod.takeSnapshot(db, { dir: backupDir, offsite: null });
     assert.ok(snap.dailyPath);
 
-    backupMod.restoreSnapshot(snap.dailyPath, targetDir);
-    assert.throws(() => backupMod.restoreSnapshot(snap.dailyPath!, targetDir), /already contains deckwright\.db/);
-    const forced = backupMod.restoreSnapshot('latest', targetDir, { backupDir, force: true });
-    assert.equal(forced.snapshotPath, path.resolve(snap.dailyPath));
+    db.prepare('INSERT INTO redraws (order_id, note, created) VALUES (?,?,?)').run('DW-NEW1', 'Post-backup redraw', Date.now());
+
+    const restoredEmpty = backupMod.restoreSnapshot(snap.dailyPath, targetDir);
+    assert.equal(restoredEmpty.snapshotPath, path.resolve(snap.dailyPath));
+    const restoredNew = backupMod.restoreSnapshot('latest', freshNewDir, { backupDir });
+    assert.equal(restoredNew.snapshotPath, path.resolve(snap.dailyPath));
+
+    assert.throws(() => backupMod.restoreSnapshot(snap.dailyPath!, targetDir), /Target data folder must be empty/);
+    assert.throws(() => backupMod.restoreSnapshot('latest', dataDir, { backupDir }), /Target data folder must be empty/);
+
+    const cliForce = spawnSync(process.execPath, ['--no-warnings', restoreScript, 'latest', dataDir, '--force'], {
+      cwd: path.join(import.meta.dirname, '..'),
+      env: { ...process.env, BACKUP_DIR: backupDir },
+      encoding: 'utf8',
+    });
+    assert.equal(cliForce.status, 2);
+
+    const cliExisting = spawnSync(process.execPath, ['--no-warnings', restoreScript, 'latest', dataDir], {
+      cwd: path.join(import.meta.dirname, '..'),
+      env: { ...process.env, BACKUP_DIR: backupDir },
+      encoding: 'utf8',
+    });
+    assert.equal(cliExisting.status, 1);
+    assert.match(cliExisting.stderr, /Target data folder must be empty/);
+
+    const redrawCount = (db.prepare('SELECT COUNT(*) AS n FROM redraws').get() as { n: number }).n;
+    assert.equal(redrawCount, 1, 'newer record in existing data folder is preserved');
+
+    fs.writeFileSync(path.join(nonEmptyDir, 'stale.txt'), 'existing');
+    assert.throws(() => backupMod.restoreSnapshot(snap.dailyPath!, nonEmptyDir), /Target data folder must be empty/);
+    assert.equal(fs.existsSync(path.join(nonEmptyDir, 'deckwright.db')), false);
 
     const corruptFile = path.join(mkTmp('dw-corrupt-'), 'bad.db');
     fs.writeFileSync(corruptFile, 'not a sqlite file');
