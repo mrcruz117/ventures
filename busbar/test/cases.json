@@ -1,0 +1,1120 @@
+{
+  "schemaVersion": 1,
+  "description": "Shared DC single-circuit wire and fuse sizing cases hand-checked against Ancor Wire & Cable Technical Data and Blue Sea Systems public tables, shared by TypeScript tests and the Go check.",
+  "cases": [
+    {
+      "id": "12v-3pct-ancor-worked-bilge-pump",
+      "description": "12 V critical 10 A bilge pump, 10.5 ft one-way (21 ft round trip)",
+      "checkedAgainst": "Ancor Wire & Cable Technical Data p. 5 worked example: CM = 10.75*10*21/0.36 = 6270.8 -> 12 AWG (6500 CM, 45 A); drop = 10.75*10*21/6500 = 0.3473 V (2.8942%); Blue Sea Part 2: 125% of 10 A = 12.5 A -> 15 A fuse <= 45 A.",
+      "input": {
+        "voltage": 12,
+        "currentA": 10,
+        "oneWayLengthFt": 10.5,
+        "critical": true,
+        "engineRoom": false,
+        "conductorsInBundle": 2
+      },
+      "expected": {
+        "ok": true,
+        "wireGauge": "12",
+        "limitingFactor": "voltage_drop",
+        "voltageDropV": 0.3473,
+        "voltageDropPercent": 2.8942,
+        "deratedAmpacityA": 45,
+        "fuseRatingA": 15
+      }
+    },
+    {
+      "id": "12v-3pct-bluesea-chartplotter",
+      "description": "12 V critical 7 A chartplotter, 10 ft one-way (20 ft round trip)",
+      "checkedAgainst": "Blue Sea Circuit Wizard / BoatTEST published example (7 A, 20 ft round trip, 12 V, 3% -> 12 AWG); Ancor Table C: CM = 10.75*7*20/0.36 = 4180.6 > 4100 (14 AWG) -> 12 AWG (6500 CM, 45 A); Blue Sea Part 2: 125% of 7 A = 8.75 A -> 10 A fuse.",
+      "input": {
+        "voltage": 12,
+        "currentA": 7,
+        "oneWayLengthFt": 10,
+        "critical": true,
+        "engineRoom": false,
+        "conductorsInBundle": 2
+      },
+      "expected": {
+        "ok": true,
+        "wireGauge": "12",
+        "limitingFactor": "voltage_drop",
+        "voltageDropV": 0.2315,
+        "voltageDropPercent": 1.9295,
+        "deratedAmpacityA": 45,
+        "fuseRatingA": 10
+      }
+    },
+    {
+      "id": "12v-10pct-bluesea-part1-windlass",
+      "description": "12 V non-critical 80 A windlass, 25 ft one-way (50 ft round trip)",
+      "checkedAgainst": "Blue Sea Part 1 published example (80 A, 50 ft round trip, 12 V, 10% -> 4 AWG) & Ancor 10% 12 V chart (80 A, 50 ft = 4 AWG); CM = 10.75*80*50/1.2 = 35833.3 -> 4 AWG (42000 CM, 160 A); Blue Sea Part 2: 125% of 80 A = 100 A -> 100 A fuse <= 160 A.",
+      "input": {
+        "voltage": 12,
+        "currentA": 80,
+        "oneWayLengthFt": 25,
+        "critical": false,
+        "engineRoom": false,
+        "conductorsInBundle": 2
+      },
+      "expected": {
+        "ok": true,
+        "wireGauge": "4",
+        "limitingFactor": "voltage_drop",
+        "voltageDropV": 1.0238,
+        "voltageDropPercent": 8.5317,
+        "deratedAmpacityA": 160,
+        "fuseRatingA": 100
+      }
+    },
+    {
+      "id": "12v-10pct-bluesea-ref535-ex-a",
+      "description": "12 V non-critical 45 A load, 20 ft one-way (40 ft round trip)",
+      "checkedAgainst": "Blue Sea Reference 535 Example a (12 V, 10%, 40 ft x 45 A = 1800 Famps -> 8 AWG); Ancor Table C: CM = 10.75*45*40/1.2 = 16125 -> 8 AWG (16800 CM, 80 A); Blue Sea Part 2: 125% of 45 A = 56.25 A -> 60 A fuse <= 80 A.",
+      "input": {
+        "voltage": 12,
+        "currentA": 45,
+        "oneWayLengthFt": 20,
+        "critical": false,
+        "engineRoom": false,
+        "conductorsInBundle": 2
+      },
+      "expected": {
+        "ok": true,
+        "wireGauge": "8",
+        "limitingFactor": "voltage_drop",
+        "voltageDropV": 1.1518,
+        "voltageDropPercent": 9.5982,
+        "deratedAmpacityA": 80,
+        "fuseRatingA": 60
+      }
+    },
+    {
+      "id": "24v-3pct-bluesea-ref535-ex-b-ampacity",
+      "description": "24 V critical 100 A short feeder, 5 ft one-way (10 ft round trip) — ampacity decides",
+      "checkedAgainst": "Blue Sea Reference 535 Example b (24 V, 3%, 10 ft x 100 A = 1000 Famps -> 6 AWG); drop CM = 14930.6 needs 8 AWG (80 A < 100 A), so Ancor Table C ampacity forces 6 AWG (120 A); 125% target 125 A > 120 A, so largest standard fuse <= 120 A is 110 A.",
+      "input": {
+        "voltage": 24,
+        "currentA": 100,
+        "oneWayLengthFt": 5,
+        "critical": true,
+        "engineRoom": false,
+        "conductorsInBundle": 2
+      },
+      "expected": {
+        "ok": true,
+        "wireGauge": "6",
+        "limitingFactor": "ampacity",
+        "voltageDropV": 0.4041,
+        "voltageDropPercent": 1.6839,
+        "deratedAmpacityA": 120,
+        "fuseRatingA": 110
+      }
+    },
+    {
+      "id": "12v-3pct-ancor-5a-10ft-rt",
+      "description": "12 V critical 5 A instrument circuit, 5 ft one-way (10 ft round trip)",
+      "checkedAgainst": "Ancor 3% 12 V chart (5 A, 10 ft RT = 18 AWG); CM = 10.75*5*10/0.36 = 1493.1 <= 1600 (18 AWG, 20 A); drop = 0.3359 V (2.7995%); Blue Sea Part 2: 125% of 5 A = 6.25 A -> 7.5 A fuse.",
+      "input": {
+        "voltage": 12,
+        "currentA": 5,
+        "oneWayLengthFt": 5,
+        "critical": true,
+        "engineRoom": false,
+        "conductorsInBundle": 2
+      },
+      "expected": {
+        "ok": true,
+        "wireGauge": "18",
+        "limitingFactor": "voltage_drop",
+        "voltageDropV": 0.3359,
+        "voltageDropPercent": 2.7995,
+        "deratedAmpacityA": 20,
+        "fuseRatingA": 7.5
+      }
+    },
+    {
+      "id": "12v-3pct-ancor-10a-10ft-rt",
+      "description": "12 V critical 10 A navigation lights, 5 ft one-way (10 ft round trip)",
+      "checkedAgainst": "Ancor 3% 12 V chart (10 A, 10 ft RT = 14 AWG); CM = 10.75*10*10/0.36 = 2986.1 -> 14 AWG (4100 CM, 35 A); Blue Sea Part 2: 125% of 10 A = 12.5 A -> 15 A fuse.",
+      "input": {
+        "voltage": 12,
+        "currentA": 10,
+        "oneWayLengthFt": 5,
+        "critical": true,
+        "engineRoom": false,
+        "conductorsInBundle": 2
+      },
+      "expected": {
+        "ok": true,
+        "wireGauge": "14",
+        "limitingFactor": "voltage_drop",
+        "voltageDropV": 0.2622,
+        "voltageDropPercent": 2.185,
+        "deratedAmpacityA": 35,
+        "fuseRatingA": 15
+      }
+    },
+    {
+      "id": "12v-3pct-ancor-15a-20ft-rt",
+      "description": "12 V critical 15 A autopilot, 10 ft one-way (20 ft round trip)",
+      "checkedAgainst": "Ancor 3% 12 V chart (15 A, 20 ft RT = 10 AWG); CM = 10.75*15*20/0.36 = 8958.3 -> 10 AWG (10500 CM, 60 A); Blue Sea Part 2: 125% of 15 A = 18.75 A -> 20 A fuse.",
+      "input": {
+        "voltage": 12,
+        "currentA": 15,
+        "oneWayLengthFt": 10,
+        "critical": true,
+        "engineRoom": false,
+        "conductorsInBundle": 2
+      },
+      "expected": {
+        "ok": true,
+        "wireGauge": "10",
+        "limitingFactor": "voltage_drop",
+        "voltageDropV": 0.3071,
+        "voltageDropPercent": 2.5595,
+        "deratedAmpacityA": 60,
+        "fuseRatingA": 20
+      }
+    },
+    {
+      "id": "12v-3pct-ancor-20a-30ft-rt",
+      "description": "12 V critical 20 A helm panel feeder, 15 ft one-way (30 ft round trip)",
+      "checkedAgainst": "Ancor 3% 12 V chart (20 A, 30 ft RT = 6 AWG); CM = 10.75*20*30/0.36 = 17916.7 -> 6 AWG (26600 CM, 120 A); Blue Sea Part 2: 125% of 20 A = 25 A -> 25 A fuse.",
+      "input": {
+        "voltage": 12,
+        "currentA": 20,
+        "oneWayLengthFt": 15,
+        "critical": true,
+        "engineRoom": false,
+        "conductorsInBundle": 2
+      },
+      "expected": {
+        "ok": true,
+        "wireGauge": "6",
+        "limitingFactor": "voltage_drop",
+        "voltageDropV": 0.2425,
+        "voltageDropPercent": 2.0207,
+        "deratedAmpacityA": 120,
+        "fuseRatingA": 25
+      }
+    },
+    {
+      "id": "12v-3pct-ancor-30a-40ft-rt",
+      "description": "12 V critical 30 A subpanel feeder, 20 ft one-way (40 ft round trip)",
+      "checkedAgainst": "Ancor 3% 12 V chart (30 A, 40 ft RT = 4 AWG); CM = 10.75*30*40/0.36 = 35833.3 -> 4 AWG (42000 CM, 160 A); Blue Sea Part 2: 125% of 30 A = 37.5 A -> 40 A fuse.",
+      "input": {
+        "voltage": 12,
+        "currentA": 30,
+        "oneWayLengthFt": 20,
+        "critical": true,
+        "engineRoom": false,
+        "conductorsInBundle": 2
+      },
+      "expected": {
+        "ok": true,
+        "wireGauge": "4",
+        "limitingFactor": "voltage_drop",
+        "voltageDropV": 0.3071,
+        "voltageDropPercent": 2.5595,
+        "deratedAmpacityA": 160,
+        "fuseRatingA": 40
+      }
+    },
+    {
+      "id": "12v-3pct-ancor-50a-30ft-rt",
+      "description": "12 V critical 50 A distribution feeder, 15 ft one-way (30 ft round trip)",
+      "checkedAgainst": "Ancor 3% 12 V chart (50 A, 30 ft RT = 2 AWG); CM = 10.75*50*30/0.36 = 44791.7 -> 2 AWG (66500 CM, 210 A); Blue Sea Part 2: 125% of 50 A = 62.5 A -> 70 A fuse.",
+      "input": {
+        "voltage": 12,
+        "currentA": 50,
+        "oneWayLengthFt": 15,
+        "critical": true,
+        "engineRoom": false,
+        "conductorsInBundle": 2
+      },
+      "expected": {
+        "ok": true,
+        "wireGauge": "2",
+        "limitingFactor": "voltage_drop",
+        "voltageDropV": 0.2425,
+        "voltageDropPercent": 2.0207,
+        "deratedAmpacityA": 210,
+        "fuseRatingA": 70
+      }
+    },
+    {
+      "id": "12v-3pct-ancor-60a-40ft-rt",
+      "description": "12 V critical 60 A main feeder, 20 ft one-way (40 ft round trip)",
+      "checkedAgainst": "Ancor 3% 12 V chart (60 A, 40 ft RT = 1 AWG); CM = 10.75*60*40/0.36 = 71666.7 -> 1 AWG (83690 CM, 245 A); Blue Sea Part 2: 125% of 60 A = 75 A -> 80 A fuse.",
+      "input": {
+        "voltage": 12,
+        "currentA": 60,
+        "oneWayLengthFt": 20,
+        "critical": true,
+        "engineRoom": false,
+        "conductorsInBundle": 2
+      },
+      "expected": {
+        "ok": true,
+        "wireGauge": "1",
+        "limitingFactor": "voltage_drop",
+        "voltageDropV": 0.3083,
+        "voltageDropPercent": 2.569,
+        "deratedAmpacityA": 245,
+        "fuseRatingA": 80
+      }
+    },
+    {
+      "id": "12v-3pct-ancor-80a-40ft-rt",
+      "description": "12 V critical 80 A DC-DC charger feeder, 20 ft one-way (40 ft round trip)",
+      "checkedAgainst": "Ancor 3% 12 V chart (80 A, 40 ft RT = 1/0 AWG); CM = 10.75*80*40/0.36 = 95555.6 -> 1/0 AWG (105600 CM, 285 A); Blue Sea Part 2: 125% of 80 A = 100 A -> 100 A fuse.",
+      "input": {
+        "voltage": 12,
+        "currentA": 80,
+        "oneWayLengthFt": 20,
+        "critical": true,
+        "engineRoom": false,
+        "conductorsInBundle": 2
+      },
+      "expected": {
+        "ok": true,
+        "wireGauge": "1/0",
+        "limitingFactor": "voltage_drop",
+        "voltageDropV": 0.3258,
+        "voltageDropPercent": 2.7146,
+        "deratedAmpacityA": 285,
+        "fuseRatingA": 100
+      }
+    },
+    {
+      "id": "12v-3pct-ancor-90a-40ft-rt",
+      "description": "12 V critical 90 A house panel main, 20 ft one-way (40 ft round trip)",
+      "checkedAgainst": "Ancor 3% 12 V chart (90 A, 40 ft RT = 2/0 AWG); CM = 10.75*90*40/0.36 = 107500 -> 2/0 AWG (133100 CM, 330 A); Blue Sea Part 2: 125% of 90 A = 112.5 A -> 125 A fuse.",
+      "input": {
+        "voltage": 12,
+        "currentA": 90,
+        "oneWayLengthFt": 20,
+        "critical": true,
+        "engineRoom": false,
+        "conductorsInBundle": 2
+      },
+      "expected": {
+        "ok": true,
+        "wireGauge": "2/0",
+        "limitingFactor": "voltage_drop",
+        "voltageDropV": 0.2908,
+        "voltageDropPercent": 2.423,
+        "deratedAmpacityA": 330,
+        "fuseRatingA": 125
+      }
+    },
+    {
+      "id": "12v-3pct-ancor-80a-60ft-rt",
+      "description": "12 V critical 80 A long run, 30 ft one-way (60 ft round trip)",
+      "checkedAgainst": "Ancor 3% 12 V chart (80 A, 60 ft RT = 3/0 AWG); CM = 10.75*80*60/0.36 = 143333.3 -> 3/0 AWG (167800 CM, 385 A); Blue Sea Part 2: 125% of 80 A = 100 A -> 100 A fuse.",
+      "input": {
+        "voltage": 12,
+        "currentA": 80,
+        "oneWayLengthFt": 30,
+        "critical": true,
+        "engineRoom": false,
+        "conductorsInBundle": 2
+      },
+      "expected": {
+        "ok": true,
+        "wireGauge": "3/0",
+        "limitingFactor": "voltage_drop",
+        "voltageDropV": 0.3075,
+        "voltageDropPercent": 2.5626,
+        "deratedAmpacityA": 385,
+        "fuseRatingA": 100
+      }
+    },
+    {
+      "id": "12v-3pct-ancor-100a-60ft-rt",
+      "description": "12 V critical 100 A long inverter/feeder run, 30 ft one-way (60 ft round trip)",
+      "checkedAgainst": "Ancor 3% 12 V chart (100 A, 60 ft RT = 4/0 AWG); CM = 10.75*100*60/0.36 = 179166.7 -> 4/0 AWG (211600 CM, 445 A); Blue Sea Part 2: 125% of 100 A = 125 A -> 125 A fuse.",
+      "input": {
+        "voltage": 12,
+        "currentA": 100,
+        "oneWayLengthFt": 30,
+        "critical": true,
+        "engineRoom": false,
+        "conductorsInBundle": 2
+      },
+      "expected": {
+        "ok": true,
+        "wireGauge": "4/0",
+        "limitingFactor": "voltage_drop",
+        "voltageDropV": 0.3048,
+        "voltageDropPercent": 2.5402,
+        "deratedAmpacityA": 445,
+        "fuseRatingA": 125
+      }
+    },
+    {
+      "id": "12v-10pct-ancor-5a-30ft-rt",
+      "description": "12 V non-critical 5 A cabin lights, 15 ft one-way (30 ft round trip)",
+      "checkedAgainst": "Ancor 10% 12 V chart (5 A, 30 ft RT = 18 AWG); CM = 10.75*5*30/1.2 = 1343.8 <= 1600 (18 AWG, 20 A); drop = 8.3984% (84% of 10% limit) vs ampacity 25% -> voltage_drop decides; Blue Sea Part 2: 125% of 5 A = 6.25 A -> 7.5 A fuse.",
+      "input": {
+        "voltage": 12,
+        "currentA": 5,
+        "oneWayLengthFt": 15,
+        "critical": false,
+        "engineRoom": false,
+        "conductorsInBundle": 2
+      },
+      "expected": {
+        "ok": true,
+        "wireGauge": "18",
+        "limitingFactor": "voltage_drop",
+        "voltageDropV": 1.0078,
+        "voltageDropPercent": 8.3984,
+        "deratedAmpacityA": 20,
+        "fuseRatingA": 7.5
+      }
+    },
+    {
+      "id": "12v-10pct-ancor-20a-10ft-rt",
+      "description": "12 V non-critical 20 A washdown pump, 5 ft one-way (10 ft round trip)",
+      "checkedAgainst": "Ancor 10% 12 V chart (20 A, 10 ft RT = 16 AWG); CM = 10.75*20*10/1.2 = 1791.7 -> 16 AWG (2600 CM, 25 A); ampacity needs 18 AWG (20 A), so voltage_drop decides; Blue Sea Part 2: 125% of 20 A = 25 A -> 25 A fuse <= 25 A.",
+      "input": {
+        "voltage": 12,
+        "currentA": 20,
+        "oneWayLengthFt": 5,
+        "critical": false,
+        "engineRoom": false,
+        "conductorsInBundle": 2
+      },
+      "expected": {
+        "ok": true,
+        "wireGauge": "16",
+        "limitingFactor": "voltage_drop",
+        "voltageDropV": 0.8269,
+        "voltageDropPercent": 6.891,
+        "deratedAmpacityA": 25,
+        "fuseRatingA": 25
+      }
+    },
+    {
+      "id": "12v-10pct-ancor-100a-80ft-rt",
+      "description": "12 V non-critical 100 A bow thruster, 40 ft one-way (80 ft round trip)",
+      "checkedAgainst": "Ancor 10% 12 V chart (100 A, 80 ft RT = 1 AWG); CM = 10.75*100*80/1.2 = 71666.7 -> 1 AWG (83690 CM, 245 A); Blue Sea Part 2: 125% of 100 A = 125 A -> 125 A fuse.",
+      "input": {
+        "voltage": 12,
+        "currentA": 100,
+        "oneWayLengthFt": 40,
+        "critical": false,
+        "engineRoom": false,
+        "conductorsInBundle": 2
+      },
+      "expected": {
+        "ok": true,
+        "wireGauge": "1",
+        "limitingFactor": "voltage_drop",
+        "voltageDropV": 1.0276,
+        "voltageDropPercent": 8.5633,
+        "deratedAmpacityA": 245,
+        "fuseRatingA": 125
+      }
+    },
+    {
+      "id": "12v-10pct-ancor-90a-150ft-rt",
+      "description": "12 V non-critical 90 A long windlass run, 75 ft one-way (150 ft round trip)",
+      "checkedAgainst": "Ancor 10% 12 V chart (90 A, 150 ft RT = 2/0 AWG); CM = 10.75*90*150/1.2 = 120937.5 -> 2/0 AWG (133100 CM, 330 A); Blue Sea Part 2: 125% of 90 A = 112.5 A -> 125 A fuse.",
+      "input": {
+        "voltage": 12,
+        "currentA": 90,
+        "oneWayLengthFt": 75,
+        "critical": false,
+        "engineRoom": false,
+        "conductorsInBundle": 2
+      },
+      "expected": {
+        "ok": true,
+        "wireGauge": "2/0",
+        "limitingFactor": "voltage_drop",
+        "voltageDropV": 1.0903,
+        "voltageDropPercent": 9.0862,
+        "deratedAmpacityA": 330,
+        "fuseRatingA": 125
+      }
+    },
+    {
+      "id": "24v-3pct-ancor-10a-20ft-rt",
+      "description": "24 V critical 10 A radar circuit, 10 ft one-way (20 ft round trip)",
+      "checkedAgainst": "Ancor 3% 24 V chart (10 A, 20 ft RT = 14 AWG); CM = 10.75*10*20/0.72 = 2986.1 -> 14 AWG (4100 CM, 35 A); Blue Sea Part 2: 125% of 10 A = 12.5 A -> 15 A fuse.",
+      "input": {
+        "voltage": 24,
+        "currentA": 10,
+        "oneWayLengthFt": 10,
+        "critical": true,
+        "engineRoom": false,
+        "conductorsInBundle": 2
+      },
+      "expected": {
+        "ok": true,
+        "wireGauge": "14",
+        "limitingFactor": "voltage_drop",
+        "voltageDropV": 0.5244,
+        "voltageDropPercent": 2.185,
+        "deratedAmpacityA": 35,
+        "fuseRatingA": 15
+      }
+    },
+    {
+      "id": "24v-3pct-ancor-20a-30ft-rt",
+      "description": "24 V critical 20 A electronics feeder, 15 ft one-way (30 ft round trip)",
+      "checkedAgainst": "Ancor 3% 24 V chart (20 A, 30 ft RT = 10 AWG); CM = 10.75*20*30/0.72 = 8958.3 -> 10 AWG (10500 CM, 60 A); Blue Sea Part 2: 125% of 20 A = 25 A -> 25 A fuse.",
+      "input": {
+        "voltage": 24,
+        "currentA": 20,
+        "oneWayLengthFt": 15,
+        "critical": true,
+        "engineRoom": false,
+        "conductorsInBundle": 2
+      },
+      "expected": {
+        "ok": true,
+        "wireGauge": "10",
+        "limitingFactor": "voltage_drop",
+        "voltageDropV": 0.6143,
+        "voltageDropPercent": 2.5595,
+        "deratedAmpacityA": 60,
+        "fuseRatingA": 25
+      }
+    },
+    {
+      "id": "24v-3pct-ancor-40a-50ft-rt",
+      "description": "24 V critical 40 A main panel feeder, 25 ft one-way (50 ft round trip)",
+      "checkedAgainst": "Ancor 3% 24 V chart (40 A, 50 ft RT = 4 AWG); CM = 10.75*40*50/0.72 = 29861.1 -> 4 AWG (42000 CM, 160 A); Blue Sea Part 2: 125% of 40 A = 50 A -> 50 A fuse.",
+      "input": {
+        "voltage": 24,
+        "currentA": 40,
+        "oneWayLengthFt": 25,
+        "critical": true,
+        "engineRoom": false,
+        "conductorsInBundle": 2
+      },
+      "expected": {
+        "ok": true,
+        "wireGauge": "4",
+        "limitingFactor": "voltage_drop",
+        "voltageDropV": 0.5119,
+        "voltageDropPercent": 2.1329,
+        "deratedAmpacityA": 160,
+        "fuseRatingA": 50
+      }
+    },
+    {
+      "id": "24v-3pct-ancor-80a-80ft-rt",
+      "description": "24 V critical 80 A long feeder, 40 ft one-way (80 ft round trip)",
+      "checkedAgainst": "Ancor 3% 24 V chart (80 A, 80 ft RT = 1/0 AWG); CM = 10.75*80*80/0.72 = 95555.6 -> 1/0 AWG (105600 CM, 285 A); Blue Sea Part 2: 125% of 80 A = 100 A -> 100 A fuse.",
+      "input": {
+        "voltage": 24,
+        "currentA": 80,
+        "oneWayLengthFt": 40,
+        "critical": true,
+        "engineRoom": false,
+        "conductorsInBundle": 2
+      },
+      "expected": {
+        "ok": true,
+        "wireGauge": "1/0",
+        "limitingFactor": "voltage_drop",
+        "voltageDropV": 0.6515,
+        "voltageDropPercent": 2.7146,
+        "deratedAmpacityA": 285,
+        "fuseRatingA": 100
+      }
+    },
+    {
+      "id": "24v-3pct-ancor-100a-120ft-rt",
+      "description": "24 V critical 100 A long yacht main, 60 ft one-way (120 ft round trip)",
+      "checkedAgainst": "Ancor 3% 24 V chart (100 A, 120 ft RT = 4/0 AWG); CM = 10.75*100*120/0.72 = 179166.7 -> 4/0 AWG (211600 CM, 445 A); Blue Sea Part 2: 125% of 100 A = 125 A -> 125 A fuse.",
+      "input": {
+        "voltage": 24,
+        "currentA": 100,
+        "oneWayLengthFt": 60,
+        "critical": true,
+        "engineRoom": false,
+        "conductorsInBundle": 2
+      },
+      "expected": {
+        "ok": true,
+        "wireGauge": "4/0",
+        "limitingFactor": "voltage_drop",
+        "voltageDropV": 0.6096,
+        "voltageDropPercent": 2.5402,
+        "deratedAmpacityA": 445,
+        "fuseRatingA": 125
+      }
+    },
+    {
+      "id": "24v-10pct-ancor-10a-40ft-rt",
+      "description": "24 V non-critical 10 A cabin lighting run, 20 ft one-way (40 ft round trip)",
+      "checkedAgainst": "Ancor 10% 24 V chart (10 A, 40 ft RT = 16 AWG); CM = 10.75*10*40/2.4 = 1791.7 -> 16 AWG (2600 CM, 25 A); Blue Sea Part 2: 125% of 10 A = 12.5 A -> 15 A fuse.",
+      "input": {
+        "voltage": 24,
+        "currentA": 10,
+        "oneWayLengthFt": 20,
+        "critical": false,
+        "engineRoom": false,
+        "conductorsInBundle": 2
+      },
+      "expected": {
+        "ok": true,
+        "wireGauge": "16",
+        "limitingFactor": "voltage_drop",
+        "voltageDropV": 1.6538,
+        "voltageDropPercent": 6.891,
+        "deratedAmpacityA": 25,
+        "fuseRatingA": 15
+      }
+    },
+    {
+      "id": "24v-10pct-ancor-60a-100ft-rt",
+      "description": "24 V non-critical 60 A windlass, 50 ft one-way (100 ft round trip)",
+      "checkedAgainst": "Ancor 10% 24 V chart (60 A, 100 ft RT = 4 AWG); CM = 10.75*60*100/2.4 = 26875 -> 4 AWG (42000 CM, 160 A); Blue Sea Part 2: 125% of 60 A = 75 A -> 80 A fuse.",
+      "input": {
+        "voltage": 24,
+        "currentA": 60,
+        "oneWayLengthFt": 50,
+        "critical": false,
+        "engineRoom": false,
+        "conductorsInBundle": 2
+      },
+      "expected": {
+        "ok": true,
+        "wireGauge": "4",
+        "limitingFactor": "voltage_drop",
+        "voltageDropV": 1.5357,
+        "voltageDropPercent": 6.3988,
+        "deratedAmpacityA": 160,
+        "fuseRatingA": 80
+      }
+    },
+    {
+      "id": "24v-10pct-ancor-100a-150ft-rt",
+      "description": "24 V non-critical 100 A long bow thruster run, 75 ft one-way (150 ft round trip)",
+      "checkedAgainst": "Ancor 10% 24 V chart (100 A, 150 ft RT = 1 AWG); CM = 10.75*100*150/2.4 = 67187.5 -> 1 AWG (83690 CM, 245 A); Blue Sea Part 2: 125% of 100 A = 125 A -> 125 A fuse.",
+      "input": {
+        "voltage": 24,
+        "currentA": 100,
+        "oneWayLengthFt": 75,
+        "critical": false,
+        "engineRoom": false,
+        "conductorsInBundle": 2
+      },
+      "expected": {
+        "ok": true,
+        "wireGauge": "1",
+        "limitingFactor": "voltage_drop",
+        "voltageDropV": 1.9268,
+        "voltageDropPercent": 8.0281,
+        "deratedAmpacityA": 245,
+        "fuseRatingA": 125
+      }
+    },
+    {
+      "id": "24v-10pct-short-ampacity-30a",
+      "description": "24 V non-critical 30 A short run, 5 ft one-way — ampacity decides over 18 AWG drop",
+      "checkedAgainst": "Ancor Table C: drop CM = 10.75*30*10/2.4 = 1343.8 (18 AWG), ampacity requires 14 AWG (35 A >= 30 A); 125% target 37.5 A > 35 A, so largest standard fuse <= 35 A is 35 A.",
+      "input": {
+        "voltage": 24,
+        "currentA": 30,
+        "oneWayLengthFt": 5,
+        "critical": false,
+        "engineRoom": false,
+        "conductorsInBundle": 2
+      },
+      "expected": {
+        "ok": true,
+        "wireGauge": "14",
+        "limitingFactor": "ampacity",
+        "voltageDropV": 0.7866,
+        "voltageDropPercent": 3.2774,
+        "deratedAmpacityA": 35,
+        "fuseRatingA": 35
+      }
+    },
+    {
+      "id": "24v-10pct-short-ampacity-150a-single-conductor",
+      "description": "24 V non-critical 150 A short inverter lead, 3 ft one-way, 1 unbundled conductor",
+      "checkedAgainst": "Ancor Table C: drop CM = 10.75*150*6/2.4 = 4031.3 (14 AWG), ampacity requires 4 AWG (160 A >= 150 A, 1 conductor factor = 1.0); 125% target 187.5 A > 160 A -> 150 A fuse <= 160 A.",
+      "input": {
+        "voltage": 24,
+        "currentA": 150,
+        "oneWayLengthFt": 3,
+        "critical": false,
+        "engineRoom": false,
+        "conductorsInBundle": 1
+      },
+      "expected": {
+        "ok": true,
+        "wireGauge": "4",
+        "limitingFactor": "ampacity",
+        "voltageDropV": 0.2304,
+        "voltageDropPercent": 0.9598,
+        "deratedAmpacityA": 160,
+        "fuseRatingA": 150
+      }
+    },
+    {
+      "id": "24v-10pct-short-ampacity-350a",
+      "description": "24 V non-critical 350 A short battery jumper, 4 ft one-way — 3/0 AWG ampacity decides",
+      "checkedAgainst": "Ancor Table C: drop CM = 10.75*350*8/2.4 = 12541.7 (8 AWG), ampacity requires 3/0 AWG (385 A >= 350 A); 125% target 437.5 A > 385 A -> 350 A fuse <= 385 A.",
+      "input": {
+        "voltage": 24,
+        "currentA": 350,
+        "oneWayLengthFt": 4,
+        "critical": false,
+        "engineRoom": false,
+        "conductorsInBundle": 2
+      },
+      "expected": {
+        "ok": true,
+        "wireGauge": "3/0",
+        "limitingFactor": "ampacity",
+        "voltageDropV": 0.1794,
+        "voltageDropPercent": 0.7474,
+        "deratedAmpacityA": 385,
+        "fuseRatingA": 350
+      }
+    },
+    {
+      "id": "24v-10pct-short-ampacity-400a",
+      "description": "24 V non-critical 400 A main battery feed, 3 ft one-way — 4/0 AWG ampacity decides",
+      "checkedAgainst": "Ancor Table C: drop CM = 10.75*400*6/2.4 = 10750 (8 AWG), ampacity requires 4/0 AWG (445 A >= 400 A); 125% target 500 A > 445 A -> 400 A fuse <= 445 A.",
+      "input": {
+        "voltage": 24,
+        "currentA": 400,
+        "oneWayLengthFt": 3,
+        "critical": false,
+        "engineRoom": false,
+        "conductorsInBundle": 2
+      },
+      "expected": {
+        "ok": true,
+        "wireGauge": "4/0",
+        "limitingFactor": "ampacity",
+        "voltageDropV": 0.1219,
+        "voltageDropPercent": 0.508,
+        "deratedAmpacityA": 445,
+        "fuseRatingA": 400
+      }
+    },
+    {
+      "id": "24v-10pct-engine-room-55a",
+      "description": "24 V non-critical 55 A engine-room run, 5 ft one-way — engine room upsizes 10 AWG to 8 AWG",
+      "checkedAgainst": "Ancor Table E (2 conductors, inside engine space x0.85): 10 AWG derates to 51.0 A (< 55 A), so 8 AWG (68.0 A) is required; drop CM = 2463.5 (16 AWG); 125% target 68.75 A > 68 A -> 60 A fuse.",
+      "input": {
+        "voltage": 24,
+        "currentA": 55,
+        "oneWayLengthFt": 5,
+        "critical": false,
+        "engineRoom": true,
+        "conductorsInBundle": 2
+      },
+      "expected": {
+        "ok": true,
+        "wireGauge": "8",
+        "limitingFactor": "ampacity",
+        "voltageDropV": 0.3519,
+        "voltageDropPercent": 1.4664,
+        "deratedAmpacityA": 68,
+        "fuseRatingA": 60
+      }
+    },
+    {
+      "id": "24v-3pct-engine-room-105a",
+      "description": "24 V critical 105 A engine-room alternator lead, 5 ft one-way — engine room upsizes 6 AWG to 4 AWG",
+      "checkedAgainst": "Ancor Table E (2 conductors, inside engine space x0.85): 6 AWG derates to 102.0 A (< 105 A), so 4 AWG (136.0 A) is required; drop CM = 15677.1 (8 AWG); 125% target 131.25 A -> largest standard fuse <= 136 A is 125 A.",
+      "input": {
+        "voltage": 24,
+        "currentA": 105,
+        "oneWayLengthFt": 5,
+        "critical": true,
+        "engineRoom": true,
+        "conductorsInBundle": 2
+      },
+      "expected": {
+        "ok": true,
+        "wireGauge": "4",
+        "limitingFactor": "ampacity",
+        "voltageDropV": 0.2688,
+        "voltageDropPercent": 1.1198,
+        "deratedAmpacityA": 136,
+        "fuseRatingA": 125
+      }
+    },
+    {
+      "id": "12v-10pct-engine-room-185a",
+      "description": "12 V non-critical 185 A engine-room thruster lead, 4 ft one-way — engine room upsizes 2 AWG to 1 AWG",
+      "checkedAgainst": "Ancor Table E (2 conductors, inside engine space x0.85): 2 AWG derates to 178.5 A (< 185 A), so 1 AWG (208.25 A, Table E 208.3 A) is required; drop CM = 13258.3 (8 AWG); 125% target 231.25 A > 208.25 A -> 200 A fuse.",
+      "input": {
+        "voltage": 12,
+        "currentA": 185,
+        "oneWayLengthFt": 4,
+        "critical": false,
+        "engineRoom": true,
+        "conductorsInBundle": 2
+      },
+      "expected": {
+        "ok": true,
+        "wireGauge": "1",
+        "limitingFactor": "ampacity",
+        "voltageDropV": 0.1901,
+        "voltageDropPercent": 1.5842,
+        "deratedAmpacityA": 208.25,
+        "fuseRatingA": 200
+      }
+    },
+    {
+      "id": "24v-10pct-bundle-3-outside-er",
+      "description": "24 V non-critical 40 A short run, 3 conductors bundled outside engine room",
+      "checkedAgainst": "Ancor Table E (3 conductors x0.70, outside engine space): 12 AWG = 31.5 A (< 40 A), 10 AWG = 42.0 A (>= 40 A); drop CM = 1791.7 (16 AWG); 125% target 50 A > 42 A -> 40 A fuse.",
+      "input": {
+        "voltage": 24,
+        "currentA": 40,
+        "oneWayLengthFt": 5,
+        "critical": false,
+        "engineRoom": false,
+        "conductorsInBundle": 3
+      },
+      "expected": {
+        "ok": true,
+        "wireGauge": "10",
+        "limitingFactor": "ampacity",
+        "voltageDropV": 0.4095,
+        "voltageDropPercent": 1.7063,
+        "deratedAmpacityA": 42,
+        "fuseRatingA": 40
+      }
+    },
+    {
+      "id": "24v-10pct-bundle-3-inside-er",
+      "description": "24 V non-critical 40 A short run, 3 conductors bundled inside engine room",
+      "checkedAgainst": "Ancor Table E (3 conductors x0.70, inside engine space x0.85): 10 AWG = 35.7 A (< 40 A), 8 AWG = 47.6 A (>= 40 A); drop CM = 1791.7 (16 AWG); 125% target 50 A > 47.6 A -> 40 A fuse.",
+      "input": {
+        "voltage": 24,
+        "currentA": 40,
+        "oneWayLengthFt": 5,
+        "critical": false,
+        "engineRoom": true,
+        "conductorsInBundle": 3
+      },
+      "expected": {
+        "ok": true,
+        "wireGauge": "8",
+        "limitingFactor": "ampacity",
+        "voltageDropV": 0.256,
+        "voltageDropPercent": 1.0665,
+        "deratedAmpacityA": 47.6,
+        "fuseRatingA": 40
+      }
+    },
+    {
+      "id": "24v-10pct-bundle-5-outside-er",
+      "description": "24 V non-critical 70 A short run, 5 conductors bundled outside engine room",
+      "checkedAgainst": "Ancor Table E (4-6 conductors x0.60, outside engine space): 8 AWG = 48.0 A (< 70 A), 6 AWG = 72.0 A (>= 70 A); drop CM = 3135.4 (14 AWG); 125% target 87.5 A > 72 A -> 70 A fuse.",
+      "input": {
+        "voltage": 24,
+        "currentA": 70,
+        "oneWayLengthFt": 5,
+        "critical": false,
+        "engineRoom": false,
+        "conductorsInBundle": 5
+      },
+      "expected": {
+        "ok": true,
+        "wireGauge": "6",
+        "limitingFactor": "ampacity",
+        "voltageDropV": 0.2829,
+        "voltageDropPercent": 1.1787,
+        "deratedAmpacityA": 72,
+        "fuseRatingA": 70
+      }
+    },
+    {
+      "id": "24v-10pct-bundle-6-inside-er",
+      "description": "24 V non-critical 50 A short run, 6 conductors bundled inside engine room",
+      "checkedAgainst": "Ancor Table E (4-6 conductors x0.60, inside engine space x0.85): 8 AWG = 40.8 A (< 50 A), 6 AWG = 61.2 A (>= 50 A); drop CM = 1343.8 (18 AWG); 125% target 62.5 A > 61.2 A -> 60 A fuse.",
+      "input": {
+        "voltage": 24,
+        "currentA": 50,
+        "oneWayLengthFt": 3,
+        "critical": false,
+        "engineRoom": true,
+        "conductorsInBundle": 6
+      },
+      "expected": {
+        "ok": true,
+        "wireGauge": "6",
+        "limitingFactor": "ampacity",
+        "voltageDropV": 0.1212,
+        "voltageDropPercent": 0.5052,
+        "deratedAmpacityA": 61.2,
+        "fuseRatingA": 60
+      }
+    },
+    {
+      "id": "12v-10pct-bundle-10-outside-er",
+      "description": "12 V non-critical 30 A run, 10 conductors bundled outside engine room",
+      "checkedAgainst": "Ancor Table E (7-24 conductors x0.50, outside engine space): 12 AWG = 22.5 A (< 30 A), 10 AWG = 30.0 A (>= 30 A); drop CM = 3225 (14 AWG); 125% target 37.5 A > 30 A -> 30 A fuse.",
+      "input": {
+        "voltage": 12,
+        "currentA": 30,
+        "oneWayLengthFt": 6,
+        "critical": false,
+        "engineRoom": false,
+        "conductorsInBundle": 10
+      },
+      "expected": {
+        "ok": true,
+        "wireGauge": "10",
+        "limitingFactor": "ampacity",
+        "voltageDropV": 0.3686,
+        "voltageDropPercent": 3.0714,
+        "deratedAmpacityA": 30,
+        "fuseRatingA": 30
+      }
+    },
+    {
+      "id": "24v-3pct-bundle-12-inside-er",
+      "description": "24 V critical 150 A short run, 12 conductors bundled inside engine room",
+      "checkedAgainst": "Ancor Table E (7-24 conductors x0.50, inside engine space x0.85): 2/0 AWG = 140.25 A (< 150 A), 3/0 AWG = 163.625 A (Table E 163.6 A >= 150 A); drop CM = 22395.8 (6 AWG); 125% target 187.5 A > 163.625 A -> 150 A fuse.",
+      "input": {
+        "voltage": 24,
+        "currentA": 150,
+        "oneWayLengthFt": 5,
+        "critical": true,
+        "engineRoom": true,
+        "conductorsInBundle": 12
+      },
+      "expected": {
+        "ok": true,
+        "wireGauge": "3/0",
+        "limitingFactor": "ampacity",
+        "voltageDropV": 0.0961,
+        "voltageDropPercent": 0.4004,
+        "deratedAmpacityA": 163.625,
+        "fuseRatingA": 150
+      }
+    },
+    {
+      "id": "12v-10pct-bundle-25-outside-er",
+      "description": "12 V non-critical 25 A run, 25 conductors bundled outside engine room",
+      "checkedAgainst": "Ancor Table E (25+ conductors x0.40, outside engine space): 10 AWG = 24.0 A (< 25 A), 8 AWG = 32.0 A (>= 25 A); drop CM = 1791.7 (16 AWG); 125% target 31.25 A > 30 A and 35 A > 32 A -> 30 A fuse.",
+      "input": {
+        "voltage": 12,
+        "currentA": 25,
+        "oneWayLengthFt": 4,
+        "critical": false,
+        "engineRoom": false,
+        "conductorsInBundle": 25
+      },
+      "expected": {
+        "ok": true,
+        "wireGauge": "8",
+        "limitingFactor": "ampacity",
+        "voltageDropV": 0.128,
+        "voltageDropPercent": 1.0665,
+        "deratedAmpacityA": 32,
+        "fuseRatingA": 30
+      }
+    },
+    {
+      "id": "24v-10pct-bundle-30-inside-er",
+      "description": "24 V non-critical 140 A run, 30 conductors bundled inside engine room",
+      "checkedAgainst": "Ancor Table E (25+ conductors x0.40, inside engine space x0.85 -> x0.34): 3/0 AWG = 130.9 A (< 140 A), 4/0 AWG = 151.3 A (>= 140 A); drop CM = 5016.7 (12 AWG); 125% target 175 A > 151.3 A -> 150 A fuse.",
+      "input": {
+        "voltage": 24,
+        "currentA": 140,
+        "oneWayLengthFt": 4,
+        "critical": false,
+        "engineRoom": true,
+        "conductorsInBundle": 30
+      },
+      "expected": {
+        "ok": true,
+        "wireGauge": "4/0",
+        "limitingFactor": "ampacity",
+        "voltageDropV": 0.0569,
+        "voltageDropPercent": 0.2371,
+        "deratedAmpacityA": 151.3,
+        "fuseRatingA": 150
+      }
+    },
+    {
+      "id": "12v-3pct-er-bundle-drop-still-wins",
+      "description": "12 V critical 15 A long run through engine room in a 4-wire bundle — voltage drop still decides",
+      "checkedAgainst": "Ancor Table E (4-6 conductors x0.60, inside ER x0.85): ampacity needs 14 AWG (17.85 A >= 15 A), but 3% drop over 50 ft RT needs CM = 22395.8 -> 6 AWG (26600 CM, derated 61.2 A); Blue Sea Part 2: 125% of 15 A = 18.75 A -> 20 A fuse.",
+      "input": {
+        "voltage": 12,
+        "currentA": 15,
+        "oneWayLengthFt": 25,
+        "critical": true,
+        "engineRoom": true,
+        "conductorsInBundle": 4
+      },
+      "expected": {
+        "ok": true,
+        "wireGauge": "6",
+        "limitingFactor": "voltage_drop",
+        "voltageDropV": 0.3031,
+        "voltageDropPercent": 2.5258,
+        "deratedAmpacityA": 61.2,
+        "fuseRatingA": 20
+      }
+    },
+    {
+      "id": "24v-10pct-fuse-gap-upsize-42a",
+      "description": "24 V non-critical 42 A short run — upsizes 12 AWG (45 A) to 10 AWG (60 A) so a standard fuse fits",
+      "checkedAgainst": "Ancor Table C: 12 AWG is 45 A (>= 42 A), but Blue Sea standard fuse ratings jump from 40 A to 50 A with no rating in [42, 45]; per Blue Sea Part 2 wire upsizes to 10 AWG (60 A) and 125% target 52.5 A picks 60 A fuse <= 60 A.",
+      "input": {
+        "voltage": 24,
+        "currentA": 42,
+        "oneWayLengthFt": 2,
+        "critical": false,
+        "engineRoom": false,
+        "conductorsInBundle": 2
+      },
+      "expected": {
+        "ok": true,
+        "wireGauge": "10",
+        "limitingFactor": "ampacity",
+        "voltageDropV": 0.172,
+        "voltageDropPercent": 0.7167,
+        "deratedAmpacityA": 60,
+        "fuseRatingA": 60
+      }
+    },
+    {
+      "id": "12v-3pct-small-fractional-load",
+      "description": "12 V critical 0.5 A LED anchor light, 15 ft one-way (30 ft round trip)",
+      "checkedAgainst": "Ancor Table C: CM = 10.75*0.5*30/0.36 = 447.9 <= 1600 (18 AWG, 20 A); drop = 0.8398% (28% of 3% limit) vs ampacity 2.5% -> voltage_drop has tighter margin; Blue Sea ATO/ATC catalog: smallest standard fuse >= 0.625 A is 1 A.",
+      "input": {
+        "voltage": 12,
+        "currentA": 0.5,
+        "oneWayLengthFt": 15,
+        "critical": true,
+        "engineRoom": false,
+        "conductorsInBundle": 2
+      },
+      "expected": {
+        "ok": true,
+        "wireGauge": "18",
+        "limitingFactor": "voltage_drop",
+        "voltageDropV": 0.1008,
+        "voltageDropPercent": 0.8398,
+        "deratedAmpacityA": 20,
+        "fuseRatingA": 1
+      }
+    },
+    {
+      "id": "error-negative-current",
+      "description": "Rejects negative load current",
+      "checkedAgainst": "Input validation bound: load current must be > 0 A.",
+      "input": {
+        "voltage": 12,
+        "currentA": -10,
+        "oneWayLengthFt": 10,
+        "critical": true,
+        "engineRoom": false,
+        "conductorsInBundle": 2
+      },
+      "expected": {
+        "ok": false,
+        "errorContains": "positive"
+      }
+    },
+    {
+      "id": "error-zero-length",
+      "description": "Rejects zero one-way run length",
+      "checkedAgainst": "Input validation bound: one-way length must be > 0 ft.",
+      "input": {
+        "voltage": 12,
+        "currentA": 10,
+        "oneWayLengthFt": 0,
+        "critical": true,
+        "engineRoom": false,
+        "conductorsInBundle": 2
+      },
+      "expected": {
+        "ok": false,
+        "errorContains": "length"
+      }
+    },
+    {
+      "id": "error-over-500a",
+      "description": "Rejects load current above 500 A",
+      "checkedAgainst": "Input validation bound: load current must be <= 500 A.",
+      "input": {
+        "voltage": 24,
+        "currentA": 501,
+        "oneWayLengthFt": 5,
+        "critical": false,
+        "engineRoom": false,
+        "conductorsInBundle": 2
+      },
+      "expected": {
+        "ok": false,
+        "errorContains": "500 A"
+      }
+    },
+    {
+      "id": "error-zero-bundled-conductors",
+      "description": "Rejects zero conductors in bundle",
+      "checkedAgainst": "Input validation bound: conductorsInBundle must be a whole number >= 1.",
+      "input": {
+        "voltage": 12,
+        "currentA": 10,
+        "oneWayLengthFt": 10,
+        "critical": false,
+        "engineRoom": false,
+        "conductorsInBundle": 0
+      },
+      "expected": {
+        "ok": false,
+        "errorContains": "bundle"
+      }
+    },
+    {
+      "id": "error-exceeds-4-0-ampacity",
+      "description": "Rejects 460 A circuit exceeding 4/0 AWG 445 A ampacity",
+      "checkedAgainst": "Ancor Table C: 4/0 AWG maximum 105°C ampacity is 445 A (< 460 A).",
+      "input": {
+        "voltage": 24,
+        "currentA": 460,
+        "oneWayLengthFt": 3,
+        "critical": false,
+        "engineRoom": false,
+        "conductorsInBundle": 2
+      },
+      "expected": {
+        "ok": false,
+        "errorContains": "4/0 AWG"
+      }
+    },
+    {
+      "id": "error-exceeds-4-0-voltage-drop",
+      "description": "Rejects 12 V 3% circuit requiring more circular mils than 4/0 AWG",
+      "checkedAgainst": "Ancor 3% 12 V chart (100 A, 100 ft RT is blank beyond 4/0): CM = 10.75*100*100/0.36 = 298611 > 211600 (4/0 AWG).",
+      "input": {
+        "voltage": 12,
+        "currentA": 100,
+        "oneWayLengthFt": 50,
+        "critical": true,
+        "engineRoom": false,
+        "conductorsInBundle": 2
+      },
+      "expected": {
+        "ok": false,
+        "errorContains": "4/0 AWG"
+      }
+    }
+  ]
+}
