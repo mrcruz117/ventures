@@ -21,14 +21,14 @@ If a plan reviewer marks up your set or asks for more information:
 
 ## Refunds
 
-You get a full refund if, within **[90] days** of purchase:
+You get a full refund if, within **[[90]] days** of purchase:
 
 - your building department refuses the set because it requires an engineer's or architect's seal or an engineered design, and you send us the refusal or the reviewer's comment; or
 - we can't redraw the set to answer a department's comments within the IRC tables; or
 - you were charged twice, or you bought by mistake and haven't downloaded the paid set; or
 - the site turns out to be in Florida or another place we don't sell to.
 
-We don't refund because a permit was delayed, because you changed your mind after downloading the paid set, or because you decided not to build. [Owner: decide whether to offer a no-questions refund within 7 days; it costs little and reduces chargebacks.]
+We don't refund because a permit was delayed, because you changed your mind after downloading the paid set, or because you decided not to build. [[Owner: decide whether to offer a no-questions refund within 7 days; it costs little and reduces chargebacks.]]
 
 Refunds go back to the original card through Stripe within 5–10 business days. A refunded set's download link stops working, and the license to use it ends.
 
