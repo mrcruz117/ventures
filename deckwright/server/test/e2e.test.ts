@@ -262,6 +262,7 @@ test('site pages get the real domain and legal links; apps are wired to the serv
   assert.ok(!home.includes('YOUR-DOMAIN'));
   assert.ok(home.includes(base + '/'));
   assert.match(home, /href="\/terms"/);
+  assert.match(home, /<footer><div class="wrap">[\s\S]*class="dw-legal"[\s\S]*<\/div><\/footer>/);
   const sitemap = await (await fetch(base + '/sitemap.xml')).text();
   assert.ok(!sitemap.includes('YOUR-DOMAIN'));
   assert.ok(sitemap.includes(`<loc>${base}/</loc>`));
@@ -270,6 +271,7 @@ test('site pages get the real domain and legal links; apps are wired to the serv
   assert.ok(robots.includes(`Sitemap: ${base}/sitemap.xml`));
   const appHtml = await (await fetch(base + '/app/index.html')).text();
   assert.match(appHtml, /<script src="shop.js"><\/script>/);
+  assert.match(appHtml, /<footer>[\s\S]*class="dw-legal"[\s\S]*<\/footer>/);
   assert.ok(!/Prototype/.test(appHtml));
   assert.match(await (await fetch(base + '/app/sheds.html')).text(), /<script src="shop.js"><\/script>/);
   assert.match(await (await fetch(base + '/app/main.js')).text(), /DeckwrightPayments/);
