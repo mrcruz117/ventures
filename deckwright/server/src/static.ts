@@ -23,11 +23,16 @@ const TYPES: Record<string, string> = {
 const TEXT = new Set(['.html', '.xml', '.txt']);
 const cache = new Map<string, Buffer>();
 
-const LEGAL_LINKS = `<p class="dw-legal" style="font-size:14px;margin-top:10px"><a href="/terms">Terms of sale</a> · <a href="/refunds">Refunds and redraws</a> · <a href="/plan-disclaimer">What the plans are not</a> · <a href="/privacy">Privacy</a> · <a href="/pro">For deck builders</a> · <a href="mailto:${config.supportEmail}">${config.supportEmail}</a></p>`;
+const LEGAL_LINKS = `<p class="dw-legal" style="font-size:14px;margin-top:10px;overflow-wrap:anywhere"><a href="/terms">Terms of sale</a> · <a href="/refunds">Refunds and redraws</a> · <a href="/plan-disclaimer">What the plans are not</a> · <a href="/privacy">Privacy</a> · <a href="/pro">For deck builders</a> · <a href="mailto:${config.supportEmail}">${config.supportEmail}</a></p>`;
 
 export function rewrite(s: string): string {
   s = s.split('https://YOUR-DOMAIN.example').join(config.publicUrl);
-  if (/<\/footer>/.test(s) && !s.includes('dw-legal')) s = s.replace(/<\/footer>(?![\s\S]*<\/footer>)/, LEGAL_LINKS + '</footer>');
+  if (/<\/footer>/.test(s) && !s.includes('dw-legal')) {
+    const i = s.lastIndexOf('<footer');
+    const tail = i >= 0 ? s.slice(i) : s;
+    const anchor = /^<footer\b[^>]*>\s*<div class="wrap">/.test(tail) ? /<\/div>\s*<\/footer>/ : /<\/footer>/;
+    s = (i >= 0 ? s.slice(0, i) : '') + tail.replace(anchor, (m) => LEGAL_LINKS + m);
+  }
   s = s.replace(/<p class="small">Pays for itself at the second deck in a month\. Monthly billing opens at launch\.<\/p>/, '<p class="small">Pays for itself at the second deck in a month.</p>');
   s = s.replace(/<a class="btn red" href="[^"]*">Try a set free<\/a>/, '<a class="btn red" href="/pro">Start the builder plan</a>');
   return s;
