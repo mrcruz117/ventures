@@ -16,7 +16,7 @@ Pose tracking is MediaPipe Pose Landmarker (lite, one pose, VIDEO mode), run on 
 - `src/chair/`: rep counter, framing check, norm tables (each with its citation)
 - `src/figure.ts`, `src/illustration.ts`: side-on figure model, used for the how-to animation, the camera guide and the synthetic fixtures
 - `src/main.ts`: the phone UI
-- `test/fixtures/`: recorded landmark sequences with expected counts. `real-*` are MediaPipe output on free stock clips (counted by eye); `synthetic-*` come from `scripts/synth.ts`
+- `test/fixtures/`: recorded landmark sequences with expected counts. `real-*` (5) are MediaPipe output on free stock clips of real people, stands counted by eye; `synthetic-*` (7) come from `scripts/synth.ts`. Each records the counted stands and the expected verdict
 - `scripts/extract.ts`: run real MediaPipe on a video in headless Chromium and save a fixture
 
 ## Commands

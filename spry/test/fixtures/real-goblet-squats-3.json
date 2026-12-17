@@ -3,6 +3,7 @@
 "about": "Real person, front view: 3 deep squats from standing, then a kettlebell swing that must not count.",
 "source": "MediaPipe Pose Landmarker lite (VIDEO mode) run on Mixkit free stock clip 52106 (woman doing goblet squats, front view, Mixkit License), sampled at 15 fps by spry/scripts/extract.ts.",
 "countedBy": "Counted by eye from the video.",
+"counted": 3,
 "expect": {"verdict":"clear","reps":3},
 "window": {"start":0,"end":12200},
 "aspect": 1.778,

@@ -1,8 +1,9 @@
 {
 "name": "real-armchair-feet-cropped",
-"about": "Real person rising from a soft armchair while the camera pans and crops his feet out: feet unseen, so no number.",
+"about": "Real person rises once from a soft armchair and sits back while the camera pans and crops his feet out: feet unseen, so no number.",
 "source": "MediaPipe Pose Landmarker lite (VIDEO mode) run on Mixkit free stock clip 12866 (older man getting up from an armchair, Mixkit License), sampled at 15 fps by spry/scripts/extract.ts.",
 "countedBy": "Counted by eye from the video.",
+"counted": 1,
 "expect": {"verdict":"unclear"},
 "window": {"start":0,"end":8667},
 "aspect": 1.778,

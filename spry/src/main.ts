@@ -1,5 +1,5 @@
 import type { PoseLandmarker } from '@mediapipe/tasks-vision';
-import { finish, startCounter, step, type ChairStandResult, type CounterState } from './chair/counter.ts';
+import { alreadyLost, finish, startCounter, step, type ChairStandResult, type CounterState } from './chair/counter.ts';
 import { unsteady, watchFraming, type Framing, type Steadiness } from './chair/framing.ts';
 import { AGES, bandFor, rate, type Band, type Rating, type Sex } from './chair/norms.ts';
 import { chairStandFigure } from './figure.ts';
@@ -402,7 +402,7 @@ const RENDER: Record<Screen['name'], () => void> = {
 
   test() {
     const start = performance.now();
-    counter = startCounter(start);
+    counter = startCounter({ start, end: start + TEST_MS });
     log('test.started');
     panel.innerHTML = `
       <div class="hud test">
@@ -427,7 +427,7 @@ const RENDER: Record<Screen['name'], () => void> = {
       left.textContent = String(Math.max(0, Math.ceil((TEST_MS - ms) / 1000)));
       const unseen = counter ? now - counter.lastSeen : 0;
       lost.hidden = unseen < LOST_AFTER_MS;
-      if (counter && finish(counter, now).verdict === 'unclear') {
+      if (counter && alreadyLost(counter, now)) {
         clearInterval(id);
         log('test.abandoned', { atMs: Math.round(ms), maxGapMs: Math.round(Math.max(counter.maxGapMs, unseen)) });
         counter = null;
@@ -441,8 +441,7 @@ const RENDER: Record<Screen['name'], () => void> = {
       }
       if (ms >= TEST_MS && counter) {
         clearInterval(id);
-        const end = start + TEST_MS;
-        const result = finish(counter, end);
+        const result = finish(counter);
         log('test.finished', { ...result, maxGapMs: Math.round(counter.maxGapMs), lostMs: Math.round(counter.lostMs) });
         counter = null;
         beep(660, 400);

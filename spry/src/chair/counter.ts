@@ -11,8 +11,14 @@ export const LIMITS = {
 
 export type Phase = 'unknown' | 'down' | 'up';
 
+export interface Window {
+  start: number;
+  end: number;
+}
+
 export interface CounterState {
   start: number;
+  end: number;
   phase: Phase;
   reps: number;
   height: number | null;
@@ -25,8 +31,8 @@ export interface CounterState {
 
 export type ChairStandResult = { verdict: 'clear'; reps: number } | { verdict: 'unclear' };
 
-export function startCounter(start: number): CounterState {
-  return { start, phase: 'unknown', reps: 0, height: null, shins: [], heights: [], lastSeen: start, maxGapMs: 0, lostMs: 0 };
+export function startCounter({ start, end }: Window): CounterState {
+  return { start, end, phase: 'unknown', reps: 0, height: null, shins: [], heights: [], lastSeen: start, maxGapMs: 0, lostMs: 0 };
 }
 
 const median = (xs: readonly number[]): number => {
@@ -52,6 +58,7 @@ export function hipHeight(frame: PoseFrame): { height: number; shin: number } | 
 }
 
 export function step(s: CounterState, frame: PoseFrame): CounterState {
+  if (frame.t < s.start || frame.t > s.end) return s;
   const m = hipHeight(frame);
   if (!m) return s;
   const shins = keepLast(s.shins, m.shin, 15);
@@ -64,14 +71,19 @@ export function step(s: CounterState, frame: PoseFrame): CounterState {
   return base;
 }
 
-export function finish(s: CounterState, end: number): ChairStandResult {
-  const { maxGapMs, lostMs } = seen(s, end);
-  const span = Math.max(1, end - s.start);
-  const clear = maxGapMs <= LIMITS.maxGapMs && lostMs / span <= LIMITS.maxLostShare;
-  return clear ? { verdict: 'clear', reps: s.reps } : { verdict: 'unclear' };
+const tooMuchLost = (s: CounterState, at: number): boolean => {
+  const { maxGapMs, lostMs } = seen(s, at);
+  return maxGapMs > LIMITS.maxGapMs || lostMs > LIMITS.maxLostShare * Math.max(1, s.end - s.start);
+};
+
+export function alreadyLost(s: CounterState, now: number): boolean {
+  return tooMuchLost(s, Math.min(now, s.end));
 }
 
-export function countChairStands(frames: readonly PoseFrame[], window: { start: number; end: number }): ChairStandResult {
-  const inside = frames.filter((f) => f.t >= window.start && f.t <= window.end);
-  return finish(inside.reduce(step, startCounter(window.start)), window.end);
+export function finish(s: CounterState): ChairStandResult {
+  return tooMuchLost(s, s.end) ? { verdict: 'unclear' } : { verdict: 'clear', reps: s.reps };
+}
+
+export function countChairStands(frames: readonly PoseFrame[], window: Window): ChairStandResult {
+  return finish(frames.reduce(step, startCounter(window)));
 }

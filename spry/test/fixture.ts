@@ -8,6 +8,7 @@ export interface Fixture {
   about: string;
   source: string;
   countedBy: string;
+  counted: number;
   expect: ChairStandResult;
   window: { start: number; end: number };
   aspect: number;

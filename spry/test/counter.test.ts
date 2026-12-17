@@ -1,15 +1,14 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { countChairStands, LIMITS } from '../src/chair/counter.ts';
+import { alreadyLost, countChairStands, LIMITS, startCounter, step } from '../src/chair/counter.ts';
 import type { PoseFrame } from '../src/pose/pose.ts';
 import { fixtureNames, readFixture } from './fixture.ts';
 
 const names = fixtureNames();
 
-test('there are at least 5 fixtures, real ones among them, and a messy one', () => {
-  assert.ok(names.length >= 5);
-  assert.ok(names.some((n) => n.startsWith('real-')));
-  assert.ok(names.some((n) => n.includes('messy')));
+test('at least 5 real recordings with counted stands, and messy ones among the fixtures', () => {
+  assert.ok(names.filter((n) => n.startsWith('real-')).length >= 5);
+  assert.ok(names.filter((n) => n.includes('messy')).length >= 2);
 });
 
 for (const name of names) {
@@ -17,7 +16,7 @@ for (const name of names) {
     const f = readFixture(name);
     const got = countChairStands(f.frames, f.window);
     assert.equal(got.verdict, f.expect.verdict);
-    if (got.verdict === 'clear' && f.expect.verdict === 'clear') assert.ok(Math.abs(got.reps - f.expect.reps) <= 1, `counted ${got.reps}, expected ${f.expect.reps}`);
+    if (got.verdict === 'clear') assert.ok(Math.abs(got.reps - f.counted) <= 1, `counted ${got.reps}, a person counted ${f.counted}`);
   });
 }
 
@@ -49,4 +48,35 @@ test('frames outside the 30-second window are ignored', () => {
   const late = f.frames.map((fr) => ({ ...fr, t: fr.t + 30000 }));
   const got = countChairStands([...f.frames, ...late], f.window);
   assert.deepEqual(got, countChairStands(f.frames, f.window));
+});
+
+test('a short blind spot at the start never stops the live test early', () => {
+  const f = readFixture('synthetic-steady-14');
+  const late = f.frames.filter((fr) => fr.t >= 400);
+  let s = startCounter(f.window);
+  for (const fr of late) {
+    s = step(s, fr);
+    assert.equal(alreadyLost(s, fr.t), false, `stopped at ${fr.t} ms`);
+  }
+  assert.deepEqual(countChairStands(late, f.window), { verdict: 'clear', reps: 14 });
+});
+
+test('the live test stops as soon as the run can no longer count', () => {
+  const f = readFixture('synthetic-walked-out');
+  let s = startCounter(f.window);
+  let stoppedAt: number | null = null;
+  for (const fr of f.frames) {
+    s = step(s, fr);
+    if (stoppedAt === null && alreadyLost(s, fr.t)) stoppedAt = fr.t;
+  }
+  assert.ok(stoppedAt !== null && stoppedAt > 15000 + LIMITS.maxGapMs - 100 && stoppedAt < 15000 + LIMITS.maxGapMs + 300, `stopped at ${stoppedAt}`);
+});
+
+test('a stand that finishes after the 30-second mark does not count, live or after', () => {
+  const f = readFixture('synthetic-steady-14');
+  const window = { start: 0, end: 27700 };
+  const live = f.frames.reduce(step, startCounter(window));
+  const after = countChairStands(f.frames, window);
+  assert.equal(live.reps, 13);
+  assert.deepEqual(after, { verdict: 'clear', reps: 13 });
 });

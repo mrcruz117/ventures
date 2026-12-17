@@ -8,9 +8,9 @@ import { MEDIAPIPE } from '../src/pose/mediapipe.ts';
 import type { PoseFrame } from '../src/pose/pose.ts';
 import { writeFixture } from '../test/fixture.ts';
 
-const [video, name, expected, source, about] = process.argv.slice(2);
-if (!video || !name || !expected || !source || !about) {
-  console.error('usage: node spry/scripts/extract.ts <video> <fixture-name> <reps|unclear> <source> <about>');
+const [video, name, counted, verdict, source, about] = process.argv.slice(2);
+if (!video || !name || !counted || (verdict !== 'clear' && verdict !== 'unclear') || !source || !about) {
+  console.error('usage: node spry/scripts/extract.ts <video> <fixture-name> <stands counted by eye> <clear|unclear> <source> <about>');
   process.exit(1);
 }
 const fps = 15;
@@ -46,7 +46,8 @@ writeFixture({
   about,
   source: `MediaPipe Pose Landmarker lite (VIDEO mode) run on ${source}, sampled at ${fps} fps by spry/scripts/extract.ts.`,
   countedBy: 'Counted by eye from the video.',
-  expect: expected === 'unclear' ? { verdict: 'unclear' } : { verdict: 'clear', reps: Number(expected) },
+  counted: Number(counted),
+  expect: verdict === 'unclear' ? { verdict: 'unclear' } : { verdict: 'clear', reps: Number(counted) },
   window: { start: 0, end },
   aspect: Math.round((frames[0]?.aspect ?? 1) * 1000) / 1000,
   frames
