@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
 import { chromium } from 'playwright';
@@ -13,7 +14,7 @@ test('measures each photo in under 500 ms on a mid-range phone CPU profile', { t
   const browser = await chromium.launch();
   try {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
-    await page.goto('file://' + path.join(ROOT, 'dist/index.html'));
+    await page.setContent(fs.readFileSync(path.join(ROOT, 'dist/index.html'), 'utf8'));
     const n = await page.evaluate(() => (window as unknown as { pregradeBench: { prepare(n: number): Promise<number> } }).pregradeBench.prepare(1000));
     assert.ok(n >= 60);
     const cdp = await page.context().newCDPSession(page);

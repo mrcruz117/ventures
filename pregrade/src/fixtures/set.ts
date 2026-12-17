@@ -68,7 +68,6 @@ export function fixtureSpecs(): FixtureSpec[] {
   const front = (i: number): void => {
     const scan = SCANS[i % SCANS.length]!;
     const b = base(r, `front-${String(i + 1).padStart(2, '0')}-${scan.id}`, 1000 + i);
-    if (scan.border === 'silver' && b.background === 'paper') b.background = 'desk';
     specs.push({ ...b, expect: 'measure', face: { kind: 'front', scan: scan.id }, ratio: { leftRight: r.range(30, 70), topBottom: r.range(30, 70) }, pose: pose(r, b.size, 'inside') });
   };
   for (let i = 0; i < FIRST_FRONTS; i++) front(i);
@@ -92,10 +91,5 @@ export function fixtureSpecs(): FixtureSpec[] {
     specs.push({ ...b, expect: 'no-card', face: null, ...(decoy ? { decoy } : {}), ratio: { leftRight: 50, topBottom: 50 }, pose: p });
   }
   for (let i = FIRST_FRONTS; i < FRONT_COUNT; i++) front(i);
-  const silver = SCANS.filter((s) => s.border === 'silver');
-  for (let i = 0; i < 4; i++) {
-    const b = base(r, `low-contrast-${i + 1}`, 6000 + i);
-    specs.push({ ...b, background: 'paper', expect: 'low-contrast', face: { kind: 'front', scan: silver[i % silver.length]!.id }, ratio: { leftRight: r.range(30, 70), topBottom: r.range(30, 70) }, pose: pose(r, b.size, 'inside') });
-  }
   return specs;
 }

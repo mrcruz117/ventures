@@ -38,7 +38,7 @@ export interface Detection {
 
 const MIN_EDGE = 6;
 const ACCEPT = 0.42;
-const ACCEPT_CROPPED = 0.6;
+const ACCEPT_CROPPED = 0.4;
 
 export function detectCard(img: Rgb): Detection | null {
   const edges = edgeMap(smooth(img));

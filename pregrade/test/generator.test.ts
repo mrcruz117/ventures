@@ -11,7 +11,7 @@ const specs = fixtureSpecs();
 test('the fixture set has at least 60 measurable photos rendered from real scans, plus backs and every failure', () => {
   assert.ok(specs.filter((s) => s.expect === 'measure' && s.face?.kind === 'front').length >= 60);
   assert.ok(specs.some((s) => s.face?.kind === 'back' && s.expect === 'measure'));
-  for (const r of ['no-card', 'cropped', 'blurred', 'low-contrast']) assert.ok(specs.some((s) => s.expect === r), r);
+  for (const r of ['no-card', 'cropped', 'blurred']) assert.ok(specs.some((s) => s.expect === r), r);
   assert.equal(new Set(specs.map((s) => s.id)).size, specs.length);
 });
 

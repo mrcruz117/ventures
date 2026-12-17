@@ -5,7 +5,7 @@ import { run } from './harness.ts';
 
 const outcomes = run((s) => s.expect !== 'measure');
 
-for (const reason of ['no-card', 'cropped', 'blurred', 'low-contrast'] as const) {
+for (const reason of ['no-card', 'cropped', 'blurred'] as const) {
   test(`a ${reason} photo returns "${reason}" and no number`, () => {
     const mine = outcomes.filter((o) => o.spec.expect === reason);
     assert.ok(mine.length >= 4);

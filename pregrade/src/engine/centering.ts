@@ -35,7 +35,6 @@ export type Centering = CenteringResult | CenteringFailure;
 const WORK_SIDE = 360;
 const BLUR_LIMIT_MM = 0.3;
 const AGREE_MM = 0.15;
-const MIN_EDGE_CONTRAST = 32;
 
 export const FAILURE_MESSAGES: Record<FailureReason, string> = {
   'no-card': 'No card found. Lay the card flat with some table showing around it.',
@@ -68,10 +67,12 @@ export function measureCentering(photo: Photo): Centering {
     refined = again;
     if (moved < 0.5) break;
   }
+  const polished = refineOutline(photo, refined.quad, { out: 2, in: 1.5 }, true);
+  if (polished) refined = polished;
   const outline = upright(refined.quad);
   const pxPerMm = (distance(outline[0], outline[1]) + distance(outline[3], outline[2])) / 2 / CARD_MM.width;
   if (refined.blurPx / pxPerMm > BLUR_LIMIT_MM) return fail('blurred', outline);
-  if (refined.minContrast < MIN_EDGE_CONTRAST) return fail('low-contrast', outline);
+  if (!refined.matched) return fail('low-contrast', outline);
 
   const H = homographyFrom(
     [{ x: 0, y: 0 }, { x: CARD_MM.width, y: 0 }, { x: CARD_MM.width, y: CARD_MM.height }, { x: 0, y: CARD_MM.height }],
@@ -115,7 +116,7 @@ interface Refined {
   quad: Quad;
   rms: number;
   blurPx: number;
-  minContrast: number;
+  matched: boolean;
 }
 
 type Rgb3 = [number, number, number];
@@ -149,7 +150,7 @@ interface SideScan {
 const SEGMENTS = 3;
 const PER_SEGMENT = 16;
 
-function refineOutline(photo: Photo, q: Quad, reachMm: { out: number; in: number }): Refined | null {
+function refineOutline(photo: Photo, q: Quad, reachMm: { out: number; in: number }, polish = false): Refined | null {
   const cx = (q[0].x + q[1].x + q[2].x + q[3].x) / 4, cy = (q[0].y + q[1].y + q[2].y + q[3].y) / 4;
   const pxPerMm = Math.sqrt(Math.abs(quadArea(q)) / (CARD_MM.width * CARD_MM.height));
   const out = Math.max(10, reachMm.out * pxPerMm), inn = Math.max(10, reachMm.in * pxPerMm);
@@ -188,14 +189,14 @@ function refineOutline(photo: Photo, q: Quad, reachMm: { out: number; in: number
   }
   const border = borderColor(scans.map((s) => s.whole.candidates));
   if (!border) return null;
-  let minContrast = Infinity;
+  let matched = true;
   const lines: Line[] = [];
   const widths: number[] = [];
   let sq = 0, cnt = 0;
   for (const s of scans) {
-    const lockCand = pick(s.whole.candidates, border) ?? nearest(s.whole.candidates, out / step);
-    const sideLock = lockCand.i;
-    minContrast = Math.min(minContrast, contrast(lockCand));
+    const found = pick(s.whole.candidates, border);
+    if (!found && !s.whole.candidates.some((c) => sameColor(c.inside, border, 0.1, 2))) matched = false;
+    const sideLock = (found ?? nearest(s.whole.candidates, out / step)).i;
     const meanEdge = edgeNear(s.whole.mean, n, sideLock, 0);
     if (meanEdge) widths.push(meanEdge.fwhm * step);
     const xs: number[] = [], ys: number[] = [];
@@ -207,8 +208,10 @@ function refineOutline(photo: Photo, q: Quad, reachMm: { out: number; in: number
         const grp = part.profiles.slice(g0, g0 + G);
         const prof = new Float64Array(n * 3);
         for (const p of grp) for (let i = 0; i < n * 3; i++) prof[i]! += p.prof[i]! / G;
-        const edge = edgeNear(prof, n, lock, 5);
-        if (!edge) continue;
+        const peak = edgeNear(prof, n, lock, 5);
+        if (!peak) continue;
+        const cross = polish && edgeCross(prof, n, Math.round(peak.at), 0, near, far, border);
+        const edge = polish && cross && Math.abs(cross.at - peak.at) * step <= 0.8 * pxPerMm ? cross : peak;
         const t = -out + edge.at * step;
         const px = grp.reduce((v, p) => v + p.px, 0) / G, py = grp.reduce((v, p) => v + p.py, 0) / G;
         xs.push(px + s.nx * t); ys.push(py + s.ny * t);
@@ -237,7 +240,7 @@ function refineOutline(photo: Photo, q: Quad, reachMm: { out: number; in: number
   }
   widths.sort((u, v) => u - v);
   const blurPx = (widths[widths.length >> 1] ?? 0) / 2.355;
-  return { quad: pts as Quad, rms: cnt ? Math.sqrt(sq / cnt) : 0, blurPx, minContrast };
+  return { quad: pts as Quad, rms: cnt ? Math.sqrt(sq / cnt) : 0, blurPx, matched };
 }
 
 function strip(profiles: Profile[], n: number, near: number, far: number): Strip | null {
@@ -262,7 +265,7 @@ function strip(profiles: Profile[], n: number, near: number, far: number): Strip
   for (let i = 1; i < n - 1; i++) if (g[i]! > top) top = g[i]!;
   const candidates: Candidate[] = [];
   for (let i = first + far + 1; i < last - far; i++) {
-    if (g[i]! < Math.max(5, 0.12 * top) || g[i]! < g[i - 1]! || g[i]! < g[i + 1]!) continue;
+    if (g[i]! < Math.max(5, 0.06 * top) || g[i]! < g[i - 1]! || g[i]! < g[i + 1]!) continue;
     const inside = avg(mean, i + near, i + far), outside = avg(mean, i - far, i - near);
     if (contrast({ inside, outside }) < 12) continue;
     candidates.push({ i, g: g[i]!, inside, outside });
@@ -310,17 +313,7 @@ function pick(all: Candidate[], border: Rgb3): Candidate | undefined {
   return matches.find((x) => x.g >= 0.5 * strongest) ?? all.find((x) => sameColor(x.inside, border));
 }
 
-function nearest(all: Candidate[], at: number): Candidate {
-  return all.reduce((p, x) => (Math.abs(x.i - at) < Math.abs(p.i - at) ? x : p));
-}
-
-function significant(side: Candidate[]): Candidate[] {
-  const strongest = Math.max(0, ...side.map(contrast));
-  return side.filter((x) => contrast(x) >= 0.25 * strongest);
-}
-
-function borderColor(all: Candidate[][]): Rgb3 | null {
-  const sides = all.map(significant);
+function borderColor(sides: Candidate[][]): Rgb3 | null {
   let border: Rgb3 | null = null;
   let bestVotes = -1, bestStrength = -Infinity;
   for (const side of sides) {
@@ -375,6 +368,21 @@ function gradient(prof: Float64Array, n: number): Float64Array {
 }
 
 
+function edgeCross(prof: Float64Array, n: number, centre: number, radius: number, near: number, far: number, border: Rgb3): { at: number } | null {
+  const from = Math.min(n - 1, centre + far), to = Math.min(n - 1, centre + 2 * far);
+  if (to <= from) return null;
+  const ref = avg(prof, from, to);
+  if (!sameColor(ref, border)) return null;
+  const d = (i: number): number => Math.hypot(prof[i * 3]! - ref[0], prof[i * 3 + 1]! - ref[1], prof[i * 3 + 2]! - ref[2]);
+  const f = (i: number): number => d(i) - 0.5 * d(i - near);
+  const lo = Math.max(near + 1, centre - radius - far);
+  for (let i = from - 1; i >= lo; i--) {
+    const fi = f(i), fn = f(i + 1);
+    if (fi >= 0 && fn < 0 && d(i - near) >= 8) return { at: i + fi / (fi - fn) };
+  }
+  return null;
+}
+
 function edgeNear(prof: Float64Array, n: number, centre: number, radius: number): { at: number; fwhm: number } | null {
   const g = gradient(prof, n);
   let at = -1, max = 0;
@@ -386,6 +394,10 @@ function edgeNear(prof: Float64Array, n: number, centre: number, radius: number)
   while (lo > 0 && g[lo]! > max / 2) lo--;
   while (hi < n - 1 && g[hi]! > max / 2) hi++;
   return { at: at + Math.max(-0.5, Math.min(0.5, off)), fwhm: hi - lo };
+}
+
+function nearest(all: Candidate[], at: number): Candidate {
+  return all.reduce((p, x) => (Math.abs(x.i - at) < Math.abs(p.i - at) ? x : p));
 }
 
 function upright(q: Quad): Quad {
