@@ -5,6 +5,7 @@ import type { IncomingMessage, OutgoingHttpHeaders, ServerResponse } from 'node:
 import path from 'node:path';
 import type { DatabaseSync, SQLInputValue, StatementResultingChanges } from 'node:sqlite';
 import Stripe from 'stripe';
+import { backupStatus, startBackupScheduler } from './backup.ts';
 import { config } from './config.ts';
 import type {
   BuilderRecord,
@@ -122,9 +123,20 @@ function isOutcomeAnswer(v: string | null): v is OutcomeAnswer {
 export interface CreateServerOptions {
   db: DatabaseSync;
   stripe?: Stripe | null;
+  dataDir?: string;
+  backupDir?: string;
+  offsiteBackup?: boolean;
+  now?: () => number;
 }
 
-export async function create({ db, stripe = makeStripe() }: CreateServerOptions) {
+export async function create({
+  db,
+  stripe = makeStripe(),
+  dataDir = config.dataDir,
+  backupDir = config.backup.dir,
+  offsiteBackup = config.backup.offsite !== null,
+  now: clock = now,
+}: CreateServerOptions) {
   await render.load(config.srcDir);
 
   const send = (res: ServerResponse, code: number, body: string | Buffer, headers: OutgoingHttpHeaders = {}): void => {
@@ -266,7 +278,7 @@ export async function create({ db, stripe = makeStripe() }: CreateServerOptions)
   const pdfName = (o: OrderRecord): string => `${o.kind === 'shed' ? 'shed' : 'deck'}-plans-${o.id}${o.revision > 1 ? '-r' + o.revision : ''}.pdf`;
 
   async function orderPdf(o: OrderRecord): Promise<Buffer> {
-    const dir = path.join(config.dataDir, 'pdf');
+    const dir = path.join(dataDir, 'pdf');
     fs.mkdirSync(dir, { recursive: true });
     const f = path.join(dir, `${o.id}-r${o.revision}.pdf`);
     if (fs.existsSync(f)) return fs.readFileSync(f);
@@ -386,7 +398,7 @@ export async function create({ db, stripe = makeStripe() }: CreateServerOptions)
     routes.push({ method, re: new RegExp('^' + pattern.replace(/:(\w+)/g, '(?<$1>[^/]+)') + '$'), fn });
   };
 
-  on('GET', '/healthz', (_req, res) => json(res, 200, { ok: true, stripe: !!stripe, mail: !!config.resendKey }));
+  on('GET', '/healthz', (_req, res) => json(res, 200, { ok: true, stripe: !!stripe, mail: !!config.resendKey, backup: backupStatus(backupDir, { nowMs: clock(), offsite: offsiteBackup }) }));
 
   on('POST', '/api/checkout', async (req, res) => {
     if (!sameOrigin(req)) return json(res, 403, { error: 'Bad origin.' });
@@ -638,11 +650,14 @@ if (process.argv[1] && path.resolve(process.argv[1]) === import.meta.filename) {
   const { open } = await import('./db.ts');
   const db = open(config.dataDir);
   const { server, stripe } = await create({ db });
+  if (config.backup.enabled) {
+    startBackupScheduler(db, { backup: config.backup });
+  }
   if (config.permitChecks) {
     const permits = await import('../scripts/permit-check.ts');
     const tick = () => permits.run(db).then((n) => n && console.log(`[permits] checked ${n} orders`)).catch((e: unknown) => console.error('[permits]', errMsg(e)));
     setTimeout(tick, 60000).unref();
     setInterval(tick, 86400000).unref();
   }
-  server.listen(config.port, () => console.log(`Deckwright on ${config.publicUrl} (port ${config.port}); stripe ${stripe ? 'on' : 'off'}; mail ${config.resendKey ? 'resend' : 'outbox'}`));
+  server.listen(config.port, () => console.log(`Deckwright on ${config.publicUrl} (port ${config.port}); stripe ${stripe ? 'on' : 'off'}; mail ${config.resendKey ? 'resend' : 'outbox'}; backup ${config.backup.enabled ? (config.backup.offsite ? 'local+offsite' : 'local') : 'off'}`));
 }
