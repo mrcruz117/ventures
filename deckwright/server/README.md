@@ -36,5 +36,6 @@ Deploy, two halves:
 - `src/render.ts` loads the tool's engines in a sandbox, cleans inputs, draws PDFs
 - `src/pages.ts` order, builder, legal pages and emails
 - `src/florida.ts`, `src/permits.ts`, `src/email.ts` (Resend, or an on-disk outbox when no key)
-- `legal/` drafts for the attorney (shown with a "Draft" banner until `LEGAL_FINAL=1`)
+- `src/legal.ts` business-fact substitution, `[[...]]` reviewer notes, final-mode startup gate and open-item listing (`npm run legal:list`, `npm run legal:check`)
+- `legal/` drafts for the attorney (shown with a "Draft" banner and highlighted notes until `LEGAL_FINAL=1`; server refuses `LEGAL_FINAL=1` while any note or empty business fact remains)
 - `test/fake-stripe.ts` Stripe API + hosted page + signed webhooks, used by tests and the demo

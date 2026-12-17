@@ -1,7 +1,7 @@
 <!-- DRAFT FOR ATTORNEY REVIEW. Not final. -->
 # Privacy policy
 
-Last updated: [date of launch]
+Last updated: {{LAUNCH_DATE}}
 
 {{COMPANY}} ("Deckwright") runs {{SITE}}. This says what we collect and why.
 
@@ -17,7 +17,7 @@ Last updated: [date of launch]
 
 - To make, deliver and redraw your plan set, and to answer you.
 - To prevent fraud and enforce where we sell (for example, refusing Florida sites).
-- **Public permit records.** For up to [18] months after a purchase, we may look up the site address in **public** building-permit records (such as a city's open-data portal) to see whether a permit was issued. We use the results only in aggregate, for example "share of sets approved in a city", to improve the product and describe it honestly. We don't publish names or addresses, don't contact building departments about your permit, and don't sell this information. To opt out, email {{EMAIL}} with your order number.
+- **Public permit records.** For up to [[18]] months after a purchase, we may look up the site address in **public** building-permit records (such as a city's open-data portal) to see whether a permit was issued. We use the results only in aggregate, for example "share of sets approved in a city", to improve the product and describe it honestly. We don't publish names or addresses, don't contact building departments about your permit, and don't sell this information. To opt out, email {{EMAIL}} with your order number.
 
 ## Who we share it with
 
@@ -25,11 +25,11 @@ Only the services that run the site for us: Stripe (payments), Resend (email), C
 
 ## How long we keep it
 
-Orders and plan sets: [7] years, for tax records and so you can re-download. Logs: [30] days. Ask us to delete your data at {{EMAIL}}; we'll delete what we're not required to keep.
+Orders and plan sets: [[7]] years, for tax records and so you can re-download. Logs: [[30]] days. Ask us to delete your data at {{EMAIL}}; we'll delete what we're not required to keep.
 
 ## Your rights
 
-Depending on your state (for example California, Virginia, Colorado), you may have rights to access, correct or delete your information. Email {{EMAIL}}. [Lawyer: confirm which state laws apply at launch volume.]
+Depending on your state (for example California, Virginia, Colorado), you may have rights to access, correct or delete your information. Email {{EMAIL}}. [[Lawyer: confirm which state laws apply at launch volume.]]
 
 ## Cookies
 

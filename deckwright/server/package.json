@@ -11,7 +11,9 @@
     "permits:check": "node --no-warnings scripts/permit-check.ts",
     "permits:demo": "node scripts/permit-demo.ts",
     "fake-stripe": "node test/fake-stripe.ts",
-    "build:static": "node scripts/build.ts && node scripts/build-static.ts"
+    "build:static": "node scripts/build.ts && node scripts/build-static.ts",
+    "legal:check": "node scripts/legal-check.ts",
+    "legal:list": "node scripts/legal-check.ts --list"
   },
   "dependencies": {
     "pdfkit": "^0.21.0",
