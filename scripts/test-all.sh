@@ -47,4 +47,6 @@ step "squire-labs: typecheck, tests, build"
 npx tsc -p squire-labs
 node --test squire-labs/test/*.test.ts
 node squire-labs/build.ts
+step "crowdcut: Go sync engine + CLI tests"
+(cd crowdcut && go vet ./... && go test ./...)
 printf '\nall green\n'
