@@ -170,7 +170,7 @@ function showResult(s: Shown, r: Centering, ms: number): void {
     `<div><small>${label}</small><div class="big">${a.toFixed(1)}/${(100 - a).toFixed(1)}</div>${t === undefined ? '' : `<div class="truth">true ${t.toFixed(1)}/${(100 - t).toFixed(1)}</div>`}</div>`;
   el.innerHTML = `<div class="status${pass ? '' : ' bad'}"><i></i>${s.expect && s.expect !== 'measure' ? `Measured, expected ${REASON_LABEL[s.expect]}` : 'Measured'}</div>
 <div class="pair">${side('Left / right', r.leftRight, s.truth?.leftRight)}${side('Top / bottom', r.topBottom, s.truth?.topBottom)}</div>
-<div class="facts"><div><b>${err === null ? '–' : `±${err.toFixed(1)}`}</b><small>off by</small></div><div><b>${Math.round(r.confidence * 100)}%</b><small>confidence</small></div>${speed}</div>`;
+<div class="facts"><div><b>${err === null ? '–' : err.toFixed(1)}</b><small>points off</small></div><div><b>${Math.round(r.confidence * 100)}%</b><small>confidence</small></div>${speed}</div>`;
 }
 
 function show(s: Shown): void {
@@ -180,6 +180,8 @@ function show(s: Shown): void {
   const r = measureCentering(s.photo);
   const ms = performance.now() - t;
   console.log(JSON.stringify({ event: 'pregrade.debug.measure', title: s.title, outcome: r.ok ? 'measured' : r.reason, ms: Math.round(ms) }));
+  $('legend').hidden = !r.ok;
+  $('scene').hidden = !r.ok && r.reason === 'no-card' && s.expect !== null;
   drawPhoto(s.photo, r);
   drawFlat(s.photo, r);
   showResult(s, r, ms);
@@ -211,7 +213,7 @@ async function openFile(f: File): Promise<void> {
   await busy(true);
   const photo = await decode(f, 2400);
   GROUPS.forEach((_, gi) => $(`g${gi}`).setAttribute('aria-pressed', 'false'));
-  $('pos').textContent = 'Yours';
+  $('pos').textContent = 'Your photo';
   show({ title: 'Your photo', scene: `${photo.width}×${photo.height}`, photo, truth: null, expect: null });
   await busy(false);
 }
