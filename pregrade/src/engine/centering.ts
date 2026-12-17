@@ -166,6 +166,7 @@ function refineOutline(photo: Photo, q: Quad): Refined | null {
       profiles.push({ px, py, prof });
     }
     const whole = strip(profiles, n, near, far);
+    if ((globalThis as { DBG?: boolean }).DBG) console.log('scan', k, whole?.candidates.length);
     if (!whole || whole.candidates.length === 0) return null;
     const parts: Strip[] = [];
     for (let g = 0; g < SEGMENTS; g++) {
@@ -174,6 +175,7 @@ function refineOutline(photo: Photo, q: Quad): Refined | null {
     }
     scans.push({ nx, ny, whole, parts });
   }
+  if ((globalThis as { DBG?: boolean }).DBG) scans.forEach((s, k) => console.log('side', k, 'zero', Math.round(out / step), s.whole.candidates.map((x) => `${x.i}:${x.g.toFixed(0)}:${x.inside.map((v) => v.toFixed(0)).join('/')}<${x.outside.map((v) => v.toFixed(0)).join('/')}`).join(' ')));
   const border = borderColor(scans.map((s) => s.whole.candidates));
   if (!border) return null;
   const lines: Line[] = [];

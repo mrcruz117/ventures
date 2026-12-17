@@ -67,6 +67,7 @@ export function fixtureSpecs(): FixtureSpec[] {
   for (let i = 0; i < FRONT_COUNT; i++) {
     const scan = SCANS[i % SCANS.length]!;
     const b = base(r, `front-${String(i + 1).padStart(2, '0')}-${scan.id}`, 1000 + i);
+    if (scan.border === 'silver' && b.background === 'paper') b.background = 'desk';
     specs.push({ ...b, expect: 'measure', face: { kind: 'front', scan: scan.id }, ratio: { leftRight: r.range(30, 70), topBottom: r.range(30, 70) }, pose: pose(r, b.size, 'inside') });
   }
   for (let i = 0; i < BACK_COUNT; i++) {

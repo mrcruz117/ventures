@@ -74,20 +74,22 @@ export function detectCard(img: Rgb): Detection | null {
         const firstVertical = Math.abs(quad[1].y - quad[0].y) > Math.abs(quad[1].x - quad[0].x);
         const ratio = firstVertical ? b / a : a / b;
         if (ratio < 0.58 || ratio > 0.86) continue;
-      } else if (!inside) continue;
-      const q = scoreQuad(img, edges, quad, sides.map((l) => l.virtual));
+      } else if (area < 0.1 * W * H || !quad.every((p) => p.x >= -0.35 * W && p.y >= -0.35 * H && p.x <= 1.35 * W && p.y <= 1.35 * H)) continue;
+      const q = scoreQuad(img, edges, quad, [1, 2, 3, 0].map((k) => sides[k]!.virtual));
+      if ((globalThis as { DBG?: boolean }).DBG && nVirtual > 0) console.log('pq', nVirtual, q ? `${q.support.toFixed(2)} ${q.uniform.toFixed(2)}` : 'null', quad.map((p) => `${p.x.toFixed(0)},${p.y.toFixed(0)}`).join(' '));
       if (!q) continue;
       const score = q.support * q.uniform * q.uniform;
       if (nVirtual === 0 && inside) {
         if (score >= ACCEPT * 0.6) fulls.push({ quad, score, uniform: q.uniform, agree: q.agree, cropped: false });
-      } else if (!partial || score > partial.score) {
-        partial = { quad, score, uniform: q.uniform, agree: q.agree, cropped: true };
+      } else if (!partial || q.support * q.strict * q.strict > partial.score) {
+        partial = { quad, score: q.support * q.strict * q.strict, uniform: q.strict, agree: q.agree, cropped: true };
       }
     }
   }
   if ((globalThis as { DBG?: boolean }).DBG) for (const f of [...fulls].sort((a, b) => b.score - a.score).slice(0, 12)) console.log(f.score.toFixed(2), f.uniform.toFixed(2), f.agree, Math.round(Math.abs(quadArea(f.quad))), f.quad.map((p) => `${p.x.toFixed(0)},${p.y.toFixed(0)}`).join(' '));
   const full = outermost(fulls);
   if (full) return full;
+  if ((globalThis as { DBG?: boolean }).DBG) console.log('partial', partial?.score, partial?.quad);
   if (partial && partial.score >= ACCEPT_CROPPED) return partial;
   return null;
 }
@@ -247,7 +249,7 @@ function sampleChannel(c: Float32Array, W: number, H: number, x: number, y: numb
   return (c[i]! * (1 - fx) + c[i + 1]! * fx) * (1 - fy) + (c[i + W]! * (1 - fx) + c[i + W + 1]! * fx) * fy;
 }
 
-function scoreQuad(img: Rgb, e: EdgeMap, q: Quad, virtual: boolean[]): { support: number; uniform: number; agree: boolean } | null {
+function scoreQuad(img: Rgb, e: EdgeMap, q: Quad, virtual: boolean[]): { support: number; uniform: number; agree: boolean; strict: number } | null {
   const { width: W, height: H } = img;
   const cx = (q[0].x + q[1].x + q[2].x + q[3].x) / 4, cy = (q[0].y + q[1].y + q[2].y + q[3].y) / 4;
   const short = Math.min(sideLen(q, 0), sideLen(q, 1), sideLen(q, 2), sideLen(q, 3));
@@ -281,18 +283,34 @@ function scoreQuad(img: Rgb, e: EdgeMap, q: Quad, virtual: boolean[]): { support
       const bx = px + nx * depth, by = py + ny * depth;
       band.push({ r: sampleChannel(img.r, W, H, bx, by), g: sampleChannel(img.g, W, H, bx, by), b: sampleChannel(img.b, W, H, bx, by), side: k });
     }
-    if (seen < N / 3) return null;
+    if (seen < N / 3) { if ((globalThis as { DBG?: boolean }).DBG) console.log('seenfail', k, seen); return null; }
     supports.push(hit / seen);
+    for (const [lo, hi, adjacent] of [[0.06, 0.18, virtual[(k + 3) % 4]], [0.82, 0.94, virtual[(k + 1) % 4]]] as const) {
+      if (!adjacent) continue;
+      let endHit = 0, endSeen = 0;
+      for (let s = 0; s < 8; s++) {
+        const f = lo + ((hi - lo) * (s + 0.5)) / 8;
+        const px = a.x + (b.x - a.x) * f, py = a.y + (b.y - a.y) * f;
+        if (px < 2 || py < 2 || px > W - 3 || py > H - 3) continue;
+        endSeen++;
+        for (let d = -2; d <= 2; d++) {
+          const i = Math.round(py + ny * d) * W + Math.round(px + nx * d);
+          if (e.edge[i] && Math.abs(Math.cos(e.angle[i]!) * nx + Math.sin(e.angle[i]!) * ny) > 0.9) { endHit++; break; }
+        }
+      }
+      if (endSeen >= 3 && endHit / endSeen < 0.6) { if ((globalThis as { DBG?: boolean }).DBG) console.log('endfail', k, endSeen, endHit); return null; }
+    }
   }
   if (supports.length < 2) return null;
   const support = supports.reduce((s, v) => s + v, 0) / supports.length;
+  if ((globalThis as { DBG?: boolean }).DBG && virtual.filter(Boolean).length === 2) console.log('sup', supports.map((v) => v.toFixed(2)).join(','));
   if (Math.min(...supports) < 0.35) return null;
   const ar = Math.abs(quadArea(q));
   if ((globalThis as { DBG?: boolean }).DBG && ar > 50600 && ar < 50700) for (let k = 0; k < 4; k++) { const m = band.filter((b) => b.side === k); console.log('side', k, m.length, m.slice(0, 6).map((b) => `${b.r.toFixed(0)}/${b.g.toFixed(0)}/${b.b.toFixed(0)}`).join(' ')); }
-  return { support, ...uniformity(band) };
+  return { support, ...uniformity(band), strict: uniformity(band, { chroma: 0.035, lum: 1.25 }).uniform };
 }
 
-function uniformity(band: { r: number; g: number; b: number; side: number }[]): { uniform: number; agree: boolean } {
+function uniformity(band: { r: number; g: number; b: number; side: number }[], tol = { chroma: 0.05, lum: 1.65 }): { uniform: number; agree: boolean } {
   if (band.length === 0) return { uniform: 0, agree: false };
   const ch = band.map((p) => {
     const s = p.r + p.g + p.b + 30;
@@ -304,7 +322,7 @@ function uniformity(band: { r: number; g: number; b: number; side: number }[]): 
   for (const c of ch) {
     const dc = Math.abs(c.cr - mr) + Math.abs(c.cg - mg);
     const lr = c.l / ml;
-    if (dc < 0.05 && lr > 0.6 && lr < 1.65) ok++;
+    if (dc < tol.chroma && lr > 1 / tol.lum && lr < tol.lum) ok++;
   }
   let agree = true;
   for (const side of new Set(ch.map((c) => c.side))) {
