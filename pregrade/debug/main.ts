@@ -93,8 +93,9 @@ function drawPhoto(photo: Photo, r: Centering): void {
   if (!ctx) return;
   ctx.putImageData(new ImageData(new Uint8ClampedArray(photo.data), photo.width, photo.height), 0, 0);
   const w = Math.max(3, photo.width / 200);
-  if (r.outline) strokeQuad(ctx, r.outline, r.ok ? EDGE : '#ff9a5c', w);
-  if (r.ok) strokeQuad(ctx, r.frame, FRAME, w * 0.8);
+  if (!r.ok) return;
+  strokeQuad(ctx, r.outline, EDGE, w);
+  strokeQuad(ctx, r.frame, FRAME, w * 0.8);
 }
 
 function drawFlat(photo: Photo, r: Centering): void {
@@ -104,11 +105,11 @@ function drawFlat(photo: Photo, r: Centering): void {
     return;
   }
   box.hidden = false;
-  const k = 6;
+  const k = 6, pad = 64;
   const W = CARD_MM.width * k, H = CARD_MM.height * k;
   const c = $<HTMLCanvasElement>('flat');
-  c.width = W;
-  c.height = H;
+  c.width = W + 2 * pad;
+  c.height = H + 2 * pad;
   const ctx = c.getContext('2d');
   if (!ctx) return;
   const h = homographyFrom([{ x: 0, y: 0 }, { x: CARD_MM.width, y: 0 }, { x: CARD_MM.width, y: CARD_MM.height }, { x: 0, y: CARD_MM.height }], r.outline);
@@ -126,27 +127,31 @@ function drawFlat(photo: Photo, r: Centering): void {
       img.data[o + 3] = 255;
     }
   }
-  ctx.putImageData(img, 0, 0);
+  ctx.putImageData(img, pad, pad);
   const b = r.bordersMm;
+  const fl = pad + b.left * k, fr = pad + W - b.right * k, ft = pad + b.top * k, fb = pad + H - b.bottom * k;
   ctx.strokeStyle = FRAME;
-  ctx.lineWidth = 2;
-  ctx.strokeRect(b.left * k, b.top * k, W - (b.left + b.right) * k, H - (b.top + b.bottom) * k);
-  ctx.font = '600 15px system-ui,sans-serif';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(fl, ft, fr - fl, fb - ft);
+  ctx.font = '700 24px system-ui,sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  const label = (t: string, x: number, y: number): void => {
-    const w = ctx.measureText(t).width + 12;
-    ctx.fillStyle = 'rgba(0,0,0,.72)';
+  const ink = getComputedStyle(document.body).color;
+  const label = (t: string, x: number, y: number, x1: number, y1: number, x2: number, y2: number): void => {
+    ctx.strokeStyle = FRAME;
+    ctx.lineWidth = 3;
     ctx.beginPath();
-    ctx.roundRect(x - w / 2, y - 12, w, 24, 12);
-    ctx.fill();
-    ctx.fillStyle = '#fff';
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+    ctx.fillStyle = ink;
     ctx.fillText(t, x, y);
   };
-  label(b.left.toFixed(2), b.left * k + 28, H / 2);
-  label(b.right.toFixed(2), W - b.right * k - 28, H / 2);
-  label(b.top.toFixed(2), W / 2, b.top * k + 22);
-  label(b.bottom.toFixed(2), W / 2, H - b.bottom * k - 22);
+  const midY = pad + H / 2, midX = pad + W / 2;
+  label(b.left.toFixed(2), pad / 2, midY - 26, pad, midY, fl, midY);
+  label(b.right.toFixed(2), c.width - pad / 2, midY - 26, pad + W, midY, fr, midY);
+  label(b.top.toFixed(2), midX, pad / 2, midX, pad, midX, ft);
+  label(b.bottom.toFixed(2), midX, c.height - pad / 2, midX, pad + H, midX, fb);
 }
 
 const REASON_LABEL = { 'no-card': 'No card', cropped: 'Cropped', blurred: 'Too blurry', 'no-frame': 'No frame' } as const;
@@ -155,9 +160,8 @@ function showResult(s: Shown, r: Centering, ms: number): void {
   const el = $('result');
   const speed = `<div><b>${Math.round(ms)} ms</b><small>time</small></div>`;
   if (!r.ok) {
-    const right = s.expect === r.reason;
-    const verdict = s.expect === null ? '–' : right ? 'Right' : s.expect === 'measure' ? 'Reading' : REASON_LABEL[s.expect];
-    el.innerHTML = `<div class="status${right || s.expect === null ? '' : ' bad'}"><i></i>Can't measure: ${REASON_LABEL[r.reason]}</div><p class="msg">${r.message}</p><div class="facts"><div><b>${verdict}</b><small>${right ? 'reason' : 'expected'}</small></div>${speed}</div>`;
+    const check = s.expect === null ? '' : s.expect === r.reason ? '<p class="check ok">✓ Correct: this test photo should fail this way</p>' : `<p class="check">✗ Wrong: this test photo should ${s.expect === 'measure' ? 'measure' : `fail as ${REASON_LABEL[s.expect]}`}</p>`;
+    el.innerHTML = `<div class="status bad"><i></i>Can't measure: ${REASON_LABEL[r.reason]}</div><p class="msg">${r.message}</p>${check}<div class="facts">${speed}</div>`;
     return;
   }
   const err = s.truth ? Math.max(Math.abs(r.leftRight - s.truth.leftRight), Math.abs(r.topBottom - s.truth.topBottom)) : null;
@@ -193,7 +197,9 @@ async function open(i: number): Promise<void> {
   GROUPS.forEach((g, gi) => {
     const chip = $(`g${gi}`);
     chip.setAttribute('aria-pressed', String(g.test(spec)));
-    if (g.test(spec)) chip.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    if (!g.test(spec)) return;
+    chip.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    if (gi === GROUPS.length - 1) $('groups').scrollLeft = $('groups').scrollWidth;
   });
   await busy(true);
   const { photo, truth } = renderFixture(spec, await loadScans());
@@ -213,6 +219,8 @@ async function openFile(f: File): Promise<void> {
 function setup(): void {
   $('groups').innerHTML = GROUPS.map((g, i) => `<button class="chip" id="g${i}" aria-pressed="false">${g.label} · ${specs.filter(g.test).length}</button>`).join('');
   GROUPS.forEach((g, i) => $(`g${i}`).addEventListener('click', () => void open(specs.findIndex(g.test))));
+  const chips = $('groups');
+  chips.addEventListener('scroll', () => chips.classList.toggle('end', chips.scrollLeft + chips.clientWidth >= chips.scrollWidth - 2), { passive: true });
   $('prev').addEventListener('click', () => void open(index - 1));
   $('next').addEventListener('click', () => void open(index + 1));
   $<HTMLInputElement>('file').addEventListener('change', (e) => {

@@ -34,6 +34,7 @@ export type Centering = CenteringResult | CenteringFailure;
 
 const WORK_SIDE = 360;
 const BLUR_LIMIT_MM = 0.3;
+const AGREE_MM = 0.15;
 
 export const FAILURE_MESSAGES: Record<FailureReason, string> = {
   'no-card': 'No card found. Lay the card flat with some table showing around it.',
@@ -76,8 +77,11 @@ export function measureCentering(photo: Photo): Centering {
   const [l, r, t, b] = sides;
   if (!l || !r || !t || !b) return fail('no-frame', outline);
   const bordersMm: Borders = { left: l.mm, right: r.mm, top: t.mm, bottom: b.mm };
-  const spread = Math.max(...sides.map((s) => s!.spread));
-  const confidence = det.score * Math.exp(-refined.rms / 1.5) * Math.exp(-spread / 0.2);
+  const devs = sides.flatMap((s) => s!.devs);
+  const agreeing = devs.filter((d) => d <= AGREE_MM);
+  const agreement = devs.length ? agreeing.length / devs.length : 0;
+  const meanDev = agreeing.length ? agreeing.reduce((a, d) => a + d, 0) / agreeing.length : AGREE_MM;
+  const confidence = det.score * Math.exp(-refined.rms / 1.5) * agreement * agreement * Math.exp(-meanDev / 0.1);
   const frame: Quad = [
     project(H, l.mm, t.mm),
     project(H, CARD_MM.width - r.mm, t.mm),
@@ -376,7 +380,7 @@ function upright(q: Quad): Quad {
 
 interface BorderMeasure {
   mm: number;
-  spread: number;
+  devs: number[];
 }
 
 const STEP_MM = 0.04;
@@ -423,8 +427,7 @@ function measureBorder(photo: Photo, H: Homography, side: 'left' | 'right' | 'to
     const e = frameEdge(sums[gi]!, counts[gi]!, n);
     parts.push(e === null ? Infinity : e);
   }
-  const spread = parts.length ? Math.max(...parts.map((p) => Math.abs(p - main))) : Infinity;
-  return { mm: main, spread: Number.isFinite(spread) ? spread : 1 };
+  return { mm: main, devs: parts.map((p) => Math.abs(p - main)) };
 }
 
 function frameEdge(sum: Float64Array, count: number, n: number): number | null {
