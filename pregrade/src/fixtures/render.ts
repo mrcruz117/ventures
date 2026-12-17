@@ -14,6 +14,7 @@ interface Body {
   h: number;
   radius: number;
   face: Face;
+  seam?: (u: number, v: number) => number;
 }
 
 export function poseHomography(spec: Pick<FixtureSpec, 'size' | 'pose'>, objW = CARD_W, objH = CARD_H): Homography {
@@ -195,7 +196,10 @@ export function renderFixture(spec: FixtureSpec, scans: ReadonlyMap<string, Card
       if (!scan) throw new Error(`missing scan ${spec.face.scan}`);
       face = frontFace(scan, b, spec.seed);
     } else face = backFace(b, spec.seed);
-    body = { w: CARD_W, h: CARD_H, radius: RADIUS, face };
+    body = {
+      w: CARD_W, h: CARD_H, radius: RADIUS, face,
+      seam: (u, v) => Math.min(Math.abs(u - b.left), Math.abs(u - CARD_W + b.right), Math.abs(v - b.top), Math.abs(v - CARD_H + b.bottom)),
+    };
     Hm = poseHomography(spec);
     truth = {
       leftRight: (100 * b.left) / (b.left + b.right),
@@ -215,10 +219,23 @@ export function renderFixture(spec: FixtureSpec, scans: ReadonlyMap<string, Card
   const sub = [-1 / 3, 0, 1 / 3];
   for (let y = 0; y < H; y++) {
     for (let x = 0; x < W; x++) {
-      bg(x, y, bgc);
-      let r = bgc[0]!, g = bgc[1]!, b = bgc[2]!;
+      let r = 0, g = 0, b = 0;
       let cover = 0;
+      let done = false;
       if (inv && body) {
+        const w0 = inv[6] * x + inv[7] * y + inv[8];
+        const u = (inv[0] * x + inv[1] * y + inv[2]) / w0, v = (inv[3] * x + inv[4] * y + inv[5]) / w0;
+        const sd = roundedSd(u, v, body.w, body.h, body.radius);
+        if (sd < -0.6 && (!body.seam || body.seam(u, v) > 0.4)) {
+          body.face(u, v, fc);
+          r = fc[0]!; g = fc[1]!; b = fc[2]!; cover = 9; done = true;
+        }
+      }
+      if (!done) {
+        bg(x, y, bgc);
+        r = bgc[0]!; g = bgc[1]!; b = bgc[2]!;
+      }
+      if (!done && inv && body) {
         const w0 = inv[6] * x + inv[7] * y + inv[8];
         const u = (inv[0] * x + inv[1] * y + inv[2]) / w0, v = (inv[3] * x + inv[4] * y + inv[5]) / w0;
         const sd = roundedSd(u, v, body.w, body.h, body.radius);
@@ -254,11 +271,15 @@ export function renderFixture(spec: FixtureSpec, scans: ReadonlyMap<string, Card
   }
   if (spec.blurSigma > 0) for (const ch of [red, grn, blu]) gaussian(ch, W, H, spec.blurSigma);
   const noise = rng(spec.seed ^ 0x9e3779b9);
+  const table = new Float32Array(8192);
+  for (let i = 0; i < table.length; i++) table[i] = noise.normal() * spec.noise;
   const data = new Uint8ClampedArray(W * H * 4);
+  let k = (noise.next() * 8192) | 0;
+  const hop = 1 + 2 * ((noise.next() * 2000) | 0);
   for (let o = 0; o < W * H; o++) {
-    data[o * 4] = red[o]! + noise.normal() * spec.noise;
-    data[o * 4 + 1] = grn[o]! + noise.normal() * spec.noise;
-    data[o * 4 + 2] = blu[o]! + noise.normal() * spec.noise;
+    data[o * 4] = red[o]! + table[k]!; k = (k + hop) & 8191;
+    data[o * 4 + 1] = grn[o]! + table[k]!; k = (k + hop) & 8191;
+    data[o * 4 + 2] = blu[o]! + table[(k ^ (o & 4095))]!; k = (k + hop) & 8191;
     data[o * 4 + 3] = 255;
   }
   return { photo: { width: W, height: H, data }, truth };
@@ -270,25 +291,48 @@ function smoothstep(a: number, b: number, x: number): number {
 }
 
 function gaussian(ch: Float32Array, W: number, H: number, sigma: number): void {
+  if (sigma > 2) {
+    const r = Math.round((Math.sqrt(4 * sigma * sigma + 1) - 1) / 2);
+    for (let pass = 0; pass < 3; pass++) boxBlur(ch, W, H, r);
+    return;
+  }
   const rad = Math.ceil(sigma * 3);
   const k = new Float64Array(2 * rad + 1);
   let s = 0;
   for (let i = -rad; i <= rad; i++) { k[i + rad] = Math.exp(-(i * i) / (2 * sigma * sigma)); s += k[i + rad]!; }
   for (let i = 0; i < k.length; i++) k[i]! /= s;
-  const tmp = new Float32Array(W * H);
+  const line = new Float32Array(W + 2 * rad);
   for (let y = 0; y < H; y++) {
-    const row = y * W;
-    for (let x = 0; x < W; x++) {
+    const o = y * W;
+    for (let i = 0; i < W + 2 * rad; i++) line[i] = ch[o + Math.max(0, Math.min(W - 1, i - rad))]!;
+    for (let i = 0; i < W; i++) {
       let a = 0;
-      for (let i = -rad; i <= rad; i++) a += ch[row + Math.max(0, Math.min(W - 1, x + i))]! * k[i + rad]!;
-      tmp[row + x] = a;
+      for (let j = 0; j < k.length; j++) a += line[i + j]! * k[j]!;
+      ch[o + i] = a;
     }
   }
+  const src = ch.slice();
   for (let y = 0; y < H; y++) {
-    for (let x = 0; x < W; x++) {
-      let a = 0;
-      for (let i = -rad; i <= rad; i++) a += tmp[Math.max(0, Math.min(H - 1, y + i)) * W + x]! * k[i + rad]!;
-      ch[y * W + x] = a;
+    const o = y * W;
+    for (let x = 0; x < W; x++) ch[o + x] = 0;
+    for (let j = 0; j < k.length; j++) {
+      const r = Math.max(0, Math.min(H - 1, y + j - rad)) * W, w = k[j]!;
+      for (let x = 0; x < W; x++) ch[o + x]! += src[r + x]! * w;
     }
   }
+}
+
+function boxBlur(ch: Float32Array, W: number, H: number, r: number): void {
+  const line = new Float32Array(Math.max(W, H));
+  const pass = (n: number, get: (i: number) => number, set: (i: number, v: number) => void): void => {
+    for (let i = 0; i < n; i++) line[i] = get(i);
+    let acc = 0;
+    for (let i = -r; i <= r; i++) acc += line[Math.max(0, Math.min(n - 1, i))]!;
+    for (let i = 0; i < n; i++) {
+      set(i, acc / (2 * r + 1));
+      acc += line[Math.min(n - 1, i + r + 1)]! - line[Math.max(0, i - r)]!;
+    }
+  };
+  for (let y = 0; y < H; y++) pass(W, (i) => ch[y * W + i]!, (i, v) => { ch[y * W + i] = v; });
+  for (let x = 0; x < W; x++) pass(H, (i) => ch[i * W + x]!, (i, v) => { ch[i * W + x] = v; });
 }

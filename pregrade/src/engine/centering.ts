@@ -55,9 +55,9 @@ export function measureCentering(photo: Photo): Centering {
   const margin = 0.004 * Math.min(photo.width, photo.height);
   if (coarse.some((p) => p.x < margin || p.y < margin || p.x > photo.width - 1 - margin || p.y > photo.height - 1 - margin)) return fail('cropped', coarse);
 
-  let refined = refineOutline(photo, coarse);
+  let refined = refineOutline(photo, coarse, { out: 12, in: 4 });
   for (let it = 0; it < 3 && refined; it++) {
-    const again = refineOutline(photo, refined.quad);
+    const again = refineOutline(photo, refined.quad, { out: 2, in: 1.5 });
     if (!again) break;
     const moved = Math.max(...again.quad.map((p, i) => distance(p, refined!.quad[i]!)));
     refined = again;
@@ -65,7 +65,6 @@ export function measureCentering(photo: Photo): Centering {
   }
   if (!refined) return fail('no-card', coarse);
   const outline = upright(refined.quad);
-  if ((globalThis as { DBG?: boolean }).DBG) console.log('coarse', JSON.stringify(coarse), 'refined', JSON.stringify(refined.quad));
   const pxPerMm = (distance(outline[0], outline[1]) + distance(outline[3], outline[2])) / 2 / CARD_MM.width;
   if (refined.blurPx / pxPerMm > BLUR_LIMIT_MM) return fail('blurred', outline);
 
@@ -137,10 +136,10 @@ interface SideScan {
 const SEGMENTS = 3;
 const PER_SEGMENT = 16;
 
-function refineOutline(photo: Photo, q: Quad): Refined | null {
+function refineOutline(photo: Photo, q: Quad, reachMm: { out: number; in: number }): Refined | null {
   const cx = (q[0].x + q[1].x + q[2].x + q[3].x) / 4, cy = (q[0].y + q[1].y + q[2].y + q[3].y) / 4;
   const pxPerMm = Math.sqrt(Math.abs(quadArea(q)) / (CARD_MM.width * CARD_MM.height));
-  const out = Math.max(10, 12 * pxPerMm), inn = Math.max(10, 4 * pxPerMm);
+  const out = Math.max(10, reachMm.out * pxPerMm), inn = Math.max(10, reachMm.in * pxPerMm);
   const step = 0.5;
   const n = Math.round((out + inn) / step) + 1;
   const near = Math.round((0.25 * pxPerMm) / step), far = Math.max(near + 1, Math.round((0.6 * pxPerMm) / step));
@@ -166,7 +165,6 @@ function refineOutline(photo: Photo, q: Quad): Refined | null {
       profiles.push({ px, py, prof });
     }
     const whole = strip(profiles, n, near, far);
-    if ((globalThis as { DBG?: boolean }).DBG) console.log('scan', k, whole?.candidates.length);
     if (!whole || whole.candidates.length === 0) return null;
     const parts: Strip[] = [];
     for (let g = 0; g < SEGMENTS; g++) {
@@ -175,7 +173,6 @@ function refineOutline(photo: Photo, q: Quad): Refined | null {
     }
     scans.push({ nx, ny, whole, parts });
   }
-  if ((globalThis as { DBG?: boolean }).DBG) scans.forEach((s, k) => console.log('side', k, 'zero', Math.round(out / step), s.whole.candidates.map((x) => `${x.i}:${x.g.toFixed(0)}:${x.inside.map((v) => v.toFixed(0)).join('/')}<${x.outside.map((v) => v.toFixed(0)).join('/')}`).join(' ')));
   const border = borderColor(scans.map((s) => s.whole.candidates));
   if (!border) return null;
   const lines: Line[] = [];
@@ -254,7 +251,24 @@ function strip(profiles: Profile[], n: number, near: number, far: number): Strip
     if (contrast({ inside, outside }) < 12 || sameColor(inside, outside, 0.025, 1.1)) continue;
     candidates.push({ i, g: g[i]!, inside, outside });
   }
-  return { profiles, mean, candidates };
+  return { profiles, mean, candidates: cluster(candidates, far) };
+}
+
+function cluster(cands: Candidate[], gap: number): Candidate[] {
+  const out: Candidate[] = [];
+  let run: Candidate[] = [];
+  const flush = (): void => {
+    if (run.length === 0) return;
+    const peak = run.reduce((p, x) => (x.g > p.g ? x : p));
+    out.push({ i: peak.i, g: peak.g, inside: run[run.length - 1]!.inside, outside: run[0]!.outside });
+    run = [];
+  };
+  for (const c of cands) {
+    if (run.length > 0 && c.i - run[run.length - 1]!.i > gap) flush();
+    run.push(c);
+  }
+  flush();
+  return out.filter((c) => !sameColor(c.inside, c.outside, 0.025, 1.1));
 }
 
 function contrast(c: { inside: Rgb3; outside: Rgb3 }): number {
@@ -402,7 +416,6 @@ function measureBorder(photo: Photo, H: Homography, side: 'left' | 'right' | 'to
   for (let gi = 0; gi < groups; gi++) { for (let i = 0; i < n * 3; i++) total[i]! += sums[gi]![i]!; tc += counts[gi]!; }
   if (tc < L / 2) return null;
   const main = frameEdge(total, tc, n);
-  if ((globalThis as { DBG?: boolean }).DBG) { const g: string[] = []; for (let i = 8; i < Math.min(n - 2, 110); i += 1) { const d = [0, 1, 2].map((c) => (total[(i + 2) * 3 + c]! - total[(i - 2) * 3 + c]!) / tc); g.push(`${(i * STEP_MM).toFixed(2)}:${Math.hypot(...d).toFixed(0)}`); } console.log(side, main?.toFixed(2), g.join(' ')); }
   if (main === null) return null;
   const parts: number[] = [];
   for (let gi = 0; gi < groups; gi++) {

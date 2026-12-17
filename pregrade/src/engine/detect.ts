@@ -43,7 +43,6 @@ const ACCEPT_CROPPED = 0.6;
 export function detectCard(img: Rgb): Detection | null {
   const edges = edgeMap(smooth(smooth(img)));
   const lines = houghLines(edges, img);
-  if ((globalThis as { DBG?: boolean }).DBG) console.log('lines', lines.map((l) => `${(Math.atan2(l.ny, l.nx) * 180 / Math.PI).toFixed(0)}/${l.c.toFixed(0)}/${l.votes}`).join(' '));
   const { width: W, height: H } = img;
   lines.push(
     { nx: 1, ny: 0, c: 0, votes: 0, virtual: true },
@@ -65,7 +64,6 @@ export function detectCard(img: Rgb): Detection | null {
     }
   }
   const fulls: Detection[] = [];
-  let nq = 0, ns = 0, nu = 0;
   let partial: Detection | null = null;
   for (let i = 0; i < pairs.length; i++) {
     for (let j = i + 1; j < pairs.length; j++) {
@@ -75,7 +73,6 @@ export function detectCard(img: Rgb): Detection | null {
       const nVirtual = +a1.virtual + +a2.virtual + +b1.virtual + +b2.virtual;
       if (nVirtual > 2) continue;
       const sides: HoughLine[] = [a1, b1, a2, b2];
-      nq++;
       const quad = corners(sides);
       if (!quad) continue;
       const area = Math.abs(quadArea(quad));
@@ -89,10 +86,7 @@ export function detectCard(img: Rgb): Detection | null {
         const ratio = firstVertical ? b / a : a / b;
         if (ratio < 0.58 || ratio > 0.86) continue;
       } else if (area < 0.1 * W * H || !quad.every((p) => p.x >= -0.35 * W && p.y >= -0.35 * H && p.x <= 1.35 * W && p.y <= 1.35 * H)) continue;
-      ns++;
       const q = scoreQuad(img, quad, [1, 2, 3, 0].map((k) => sides[k]!));
-      if (q) nu++;
-      if ((globalThis as { DBG?: boolean }).DBG && nVirtual > 0) console.log('pq', nVirtual, q ? `${q.support.toFixed(2)} ${q.uniform.toFixed(2)}` : 'null', quad.map((p) => `${p.x.toFixed(0)},${p.y.toFixed(0)}`).join(' '));
       if (!q) continue;
       const score = q.support * q.uniform * q.uniform;
       if (nVirtual === 0 && inside) {
@@ -102,11 +96,8 @@ export function detectCard(img: Rgb): Detection | null {
       }
     }
   }
-  if ((globalThis as { DBG?: boolean }).DBG) for (const f of [...fulls].sort((a, b) => b.score - a.score).slice(0, 12)) console.log(f.score.toFixed(2), f.uniform.toFixed(2), f.agree, Math.round(Math.abs(quadArea(f.quad))), f.quad.map((p) => `${p.x.toFixed(0)},${p.y.toFixed(0)}`).join(' '));
-  if ((globalThis as { DBG?: boolean }).DBG) console.log('counts', lines.length, pairs.length, nq, ns, nu);
   const full = outermost(fulls);
   if (full) return full;
-  if ((globalThis as { DBG?: boolean }).DBG) console.log('partial', partial?.score, partial?.quad);
   if (partial && partial.score >= ACCEPT_CROPPED) return partial;
   return null;
 }
@@ -192,7 +183,6 @@ function houghLines(e: EdgeMap, img: Rgb): HoughLine[] {
     }
   }
   const minVotes = Math.max(20, 0.12 * Math.min(W, H));
-  if ((globalThis as { DBG?: boolean }).DBG) for (let t = 88; t <= 92; t++) console.log('acc', t, Array.from({ length: 12 }, (_, k) => acc[t * nRho + 150 + k + diag]).join(','));
   const peaks: { t: number; r: number; v: number }[] = [];
   for (let t = 0; t < N_THETA; t++) {
     for (let r = 0; r < nRho; r++) {

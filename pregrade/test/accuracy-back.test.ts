@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { run } from './harness.ts';
+
+test('backs: measured within 1 point on at least 90% of photos and within 2 points on all', () => {
+  const outcomes = run((s) => s.expect === 'measure' && s.face?.kind === 'back');
+  assert.ok(outcomes.length >= 15);
+  for (const o of outcomes) {
+    assert.ok(o.result.ok, `${o.spec.id}: ${o.result.ok ? '' : o.result.reason}`);
+    assert.ok(o.error !== null && o.error <= 2, `${o.spec.id}: off by ${o.error}`);
+  }
+  const within1 = outcomes.filter((o) => o.error !== null && o.error <= 1).length;
+  assert.ok(within1 >= 0.9 * outcomes.length, `${within1}/${outcomes.length} within 1 point`);
+});
