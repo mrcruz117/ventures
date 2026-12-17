@@ -1,0 +1,382 @@
+import { detectCard, type Detection } from './detect.ts';
+import { distance, fitLine, homographyFrom, intersect, project, quadArea, type Homography, type Line, type Point, type Quad } from './geometry.ts';
+import { downscale, sampleRgb, type Photo } from './image.ts';
+
+export const CARD_MM = { width: 63, height: 88 } as const;
+
+export type FailureReason = 'no-card' | 'cropped' | 'blurred' | 'no-frame';
+
+export interface Borders {
+  left: number;
+  right: number;
+  top: number;
+  bottom: number;
+}
+
+export interface CenteringResult {
+  ok: true;
+  leftRight: number;
+  topBottom: number;
+  confidence: number;
+  outline: Quad;
+  frame: Quad;
+  bordersMm: Borders;
+}
+
+export interface CenteringFailure {
+  ok: false;
+  reason: FailureReason;
+  message: string;
+  outline?: Quad;
+}
+
+export type Centering = CenteringResult | CenteringFailure;
+
+const WORK_SIDE = 480;
+const BLUR_LIMIT_MM = 0.3;
+
+export const FAILURE_MESSAGES: Record<FailureReason, string> = {
+  'no-card': 'No card found. Lay the card flat with some table showing around it.',
+  cropped: 'Part of the card is outside the photo. Step back so all four edges show.',
+  blurred: 'The photo is too blurry to measure. Hold still and let the camera focus.',
+  'no-frame': 'The printed frame inside the border could not be found.',
+};
+
+function fail(reason: FailureReason, outline?: Quad): CenteringFailure {
+  return outline ? { ok: false, reason, message: FAILURE_MESSAGES[reason], outline } : { ok: false, reason, message: FAILURE_MESSAGES[reason] };
+}
+
+export function measureCentering(photo: Photo): Centering {
+  const { img, scale } = downscale(photo, WORK_SIDE);
+  const det: Detection | null = detectCard(img);
+  if (!det) return fail('no-card');
+  const coarse = det.quad.map((p) => ({ x: (p.x + 0.5) * scale - 0.5, y: (p.y + 0.5) * scale - 0.5 })) as Quad;
+  if (det.cropped) return fail('cropped', coarse);
+  const margin = 0.004 * Math.min(photo.width, photo.height);
+  if (coarse.some((p) => p.x < margin || p.y < margin || p.x > photo.width - 1 - margin || p.y > photo.height - 1 - margin)) return fail('cropped', coarse);
+
+  let refined = refineOutline(photo, coarse);
+  for (let it = 0; it < 3 && refined; it++) {
+    const again = refineOutline(photo, refined.quad);
+    if (!again) break;
+    const moved = Math.max(...again.quad.map((p, i) => distance(p, refined!.quad[i]!)));
+    refined = again;
+    if (moved < 0.5) break;
+  }
+  if (!refined) return fail('no-card', coarse);
+  const outline = upright(refined.quad);
+  if ((globalThis as { DBG?: boolean }).DBG) console.log('coarse', JSON.stringify(coarse), 'refined', JSON.stringify(refined.quad));
+  const pxPerMm = (distance(outline[0], outline[1]) + distance(outline[3], outline[2])) / 2 / CARD_MM.width;
+  if (refined.blurPx / pxPerMm > BLUR_LIMIT_MM) return fail('blurred', outline);
+
+  const H = homographyFrom(
+    [{ x: 0, y: 0 }, { x: CARD_MM.width, y: 0 }, { x: CARD_MM.width, y: CARD_MM.height }, { x: 0, y: CARD_MM.height }],
+    outline,
+  );
+  const sides = (['left', 'right', 'top', 'bottom'] as const).map((s) => measureBorder(photo, H, s));
+  const [l, r, t, b] = sides;
+  if (!l || !r || !t || !b) return fail('no-frame', outline);
+  const bordersMm: Borders = { left: l.mm, right: r.mm, top: t.mm, bottom: b.mm };
+  const spread = Math.max(...sides.map((s) => s!.spread));
+  const confidence = det.score * Math.exp(-refined.rms / 1.5) * Math.exp(-spread / 0.2);
+  const frame: Quad = [
+    project(H, l.mm, t.mm),
+    project(H, CARD_MM.width - r.mm, t.mm),
+    project(H, CARD_MM.width - r.mm, CARD_MM.height - b.mm),
+    project(H, l.mm, CARD_MM.height - b.mm),
+  ];
+  return {
+    ok: true,
+    leftRight: round1((100 * l.mm) / (l.mm + r.mm)),
+    topBottom: round1((100 * t.mm) / (t.mm + b.mm)),
+    confidence: Math.round(Math.max(0, Math.min(1, confidence)) * 100) / 100,
+    outline,
+    frame,
+    bordersMm,
+  };
+}
+
+function round1(x: number): number {
+  return Math.round(x * 10) / 10;
+}
+
+interface Refined {
+  quad: Quad;
+  rms: number;
+  blurPx: number;
+}
+
+interface SideScan {
+  a: Point;
+  nx: number;
+  ny: number;
+  profiles: { px: number; py: number; prof: Float64Array }[];
+  mean: Float64Array;
+  candidates: { i: number; g: number; inside: Rgb3; outside: Rgb3 }[];
+}
+
+type Rgb3 = [number, number, number];
+
+function refineOutline(photo: Photo, q: Quad): Refined | null {
+  const cx = (q[0].x + q[1].x + q[2].x + q[3].x) / 4, cy = (q[0].y + q[1].y + q[2].y + q[3].y) / 4;
+  const pxPerMm = Math.sqrt(Math.abs(quadArea(q)) / (CARD_MM.width * CARD_MM.height));
+  const out = Math.max(10, 12 * pxPerMm), inn = Math.max(10, 4 * pxPerMm);
+  const step = 0.5;
+  const n = Math.round((out + inn) / step) + 1;
+  const near = Math.round((0.25 * pxPerMm) / step), far = Math.max(near + 1, Math.round((0.6 * pxPerMm) / step));
+  const c = new Float64Array(3);
+  const scans: SideScan[] = [];
+  for (let k = 0; k < 4; k++) {
+    const a = q[k]!, b = q[(k + 1) % 4]!;
+    const len = distance(a, b);
+    const tx = (b.x - a.x) / len, ty = (b.y - a.y) / len;
+    let nx = -ty, ny = tx;
+    if ((cx - (a.x + b.x) / 2) * nx + (cy - (a.y + b.y) / 2) * ny < 0) { nx = -nx; ny = -ny; }
+    const M = 48;
+    const profiles: SideScan['profiles'] = [];
+    const sum = new Float64Array(n * 3);
+    const counts = new Int32Array(n);
+    for (let s = 0; s < M; s++) {
+      const f = 0.16 + (0.68 * (s + 0.5)) / M;
+      const px = a.x + (b.x - a.x) * f, py = a.y + (b.y - a.y) * f;
+      const prof = new Float64Array(n * 3).fill(NaN);
+      for (let i = 0; i < n; i++) {
+        const t = -out + i * step;
+        if (!sampleRgb(photo, px + nx * t, py + ny * t, c)) continue;
+        prof[i * 3] = c[0]!; prof[i * 3 + 1] = c[1]!; prof[i * 3 + 2] = c[2]!;
+        sum[i * 3]! += c[0]!; sum[i * 3 + 1]! += c[1]!; sum[i * 3 + 2]! += c[2]!; counts[i]!++;
+      }
+      profiles.push({ px, py, prof });
+    }
+    const minCount = Math.max(12, M / 3);
+    let first = 0;
+    while (first < n && counts[first]! < minCount) first++;
+    let last = n - 1;
+    while (last > first && counts[last]! < minCount) last--;
+    if (last - first < 2 * far + 4) return null;
+    const mean = new Float64Array(n * 3).fill(NaN);
+    for (let i = first; i <= last; i++) for (let ch = 0; ch < 3; ch++) mean[i * 3 + ch] = sum[i * 3 + ch]! / counts[i]!;
+    const g = gradient(mean, n);
+    let top = 0;
+    for (let i = 1; i < n - 1; i++) if (g[i]! > top) top = g[i]!;
+    const candidates: SideScan['candidates'] = [];
+    for (let i = first + far + 1; i < last - far; i++) {
+      if (g[i]! < Math.max(5, 0.12 * top) || g[i]! < g[i - 1]! || g[i]! < g[i + 1]!) continue;
+      const inside = avg(mean, i + near, i + far), outside = avg(mean, i - far, i - near);
+      if (Math.hypot(inside[0] - outside[0], inside[1] - outside[1], inside[2] - outside[2]) < 12 || sameColor(inside, outside, 0.025, 1.1)) continue;
+      candidates.push({ i, g: g[i]!, inside, outside });
+    }
+    if ((globalThis as { DBG?: boolean }).DBG && k === 2) console.log('gz', Array.from(g.slice(Math.round(out / step) - 12, Math.round(out / step) + 12)).map((v) => v.toFixed(0)).join(','), 'top', top.toFixed(0));
+    if ((globalThis as { DBG?: boolean }).DBG) console.log('side', k, 'first', first, 'last', last, 'zero', Math.round(out / step), candidates.map((x) => `${x.i}:${g[x.i]!.toFixed(0)}:${x.inside.map((v) => v.toFixed(0)).join('/')}`).join(' '));
+    if (candidates.length === 0) return null;
+    scans.push({ a, nx, ny, profiles, mean, candidates });
+  }
+  const contrast = (c: { inside: Rgb3; outside: Rgb3 }): number => Math.hypot(c.inside[0] - c.outside[0], c.inside[1] - c.outside[1], c.inside[2] - c.outside[2]);
+  const real = (s: SideScan, c: SideScan['candidates'][number]): boolean => contrast(c) >= 0.3 * Math.max(...s.candidates.map(contrast));
+  const exposed = (s: SideScan, c: SideScan['candidates'][number]): boolean => s.candidates.every((x) => x.i >= c.i || x.g < 0.35 * c.g || !real(s, x));
+  let border: Rgb3 | null = null;
+  let bestVotes = -1, bestStrength = -Infinity;
+  for (const s of scans) {
+    for (const cand of s.candidates) {
+      if (!exposed(s, cand)) continue;
+      let votes = 0, strength = 0;
+      for (const o of scans) {
+        const m = o.candidates.find((x) => sameColor(x.inside, cand.inside) && exposed(o, x));
+        if (m) { votes++; strength += m.g; }
+      }
+      if (votes > bestVotes || (votes === bestVotes && strength > bestStrength)) { bestVotes = votes; bestStrength = strength; border = cand.inside; }
+    }
+  }
+  if (!border || bestVotes < 3) return null;
+  for (let hop = 0; hop < 2; hop++) {
+    const b: Rgb3 = border;
+    let votes = 0;
+    let ring: Rgb3 | null = null;
+    for (const s of scans) {
+      const mine = s.candidates.find((x) => sameColor(x.inside, b));
+      if (!mine) continue;
+      const outer = s.candidates.find((x) => x.i < mine.i && x.g >= 0.3 * mine.g && contrast(x) >= 0.4 * contrast(mine) && sameColor(x.inside, mine.outside) && !sameColor(x.outside, x.inside));
+      if (outer) { votes++; ring ??= outer.inside; }
+    }
+    if (!ring || votes < 3) break;
+    border = ring;
+  }
+  const lines: Line[] = [];
+  const widths: number[] = [];
+  let sq = 0, cnt = 0;
+  for (const s of scans) {
+    const matches = s.candidates.filter((x) => sameColor(x.inside, border!) && exposed(s, x));
+    const strongest = Math.max(0, ...matches.map((x) => x.g));
+    const pick = matches.find((x) => x.g >= 0.5 * strongest) ?? s.candidates.find((x) => sameColor(x.inside, border!)) ?? s.candidates.reduce((p, x) => (Math.abs(x.i * step - out) < Math.abs(p.i * step - out) ? x : p));
+    const lock = pick.i;
+    const meanEdge = edgeNear(s.mean, n, lock, 0);
+    if (meanEdge) widths.push(meanEdge.fwhm * step);
+    const xs: number[] = [], ys: number[] = [];
+    const G = 4;
+    for (let g0 = 0; g0 + G <= s.profiles.length; g0 += G) {
+      const grp = s.profiles.slice(g0, g0 + G);
+      const prof = new Float64Array(n * 3);
+      for (const p of grp) for (let i = 0; i < n * 3; i++) prof[i]! += p.prof[i]! / G;
+      const edge = edgeNear(prof, n, lock, 5);
+      if (!edge) continue;
+      const t = -out + edge.at * step;
+      const px = grp.reduce((v, p) => v + p.px, 0) / G, py = grp.reduce((v, p) => v + p.py, 0) / G;
+      xs.push(px + s.nx * t); ys.push(py + s.ny * t);
+    }
+    if (xs.length < 6) return null;
+    if ((globalThis as { DBG?: boolean }).DBG) console.log('lock', lock, xs.map((x, i) => `${x.toFixed(0)},${ys[i]!.toFixed(0)}`).join(' '));
+    let line = fitLine(xs, ys);
+    for (let round = 0; round < 2; round++) {
+      const res = xs.map((x, i) => Math.abs(line.nx * x + line.ny * ys[i]! - line.c));
+      const sorted = [...res].sort((u, v) => u - v);
+      const mad = sorted[sorted.length >> 1]!;
+      const lim = Math.max(0.75, 3 * mad);
+      const kx: number[] = [], ky: number[] = [];
+      res.forEach((r, i) => { if (r <= lim) { kx.push(xs[i]!); ky.push(ys[i]!); } });
+      if (kx.length < 5) break;
+      line = fitLine(kx, ky);
+      if (round === 1) for (let i = 0; i < kx.length; i++) { const r = line.nx * kx[i]! + line.ny * ky[i]! - line.c; sq += r * r; cnt++; }
+    }
+    lines.push(line);
+  }
+  const pts: Point[] = [];
+  for (let k = 0; k < 4; k++) {
+    const p = intersect(lines[(k + 3) % 4]!, lines[k]!);
+    if (!p) return null;
+    pts.push(p);
+  }
+  widths.sort((u, v) => u - v);
+  const blurPx = (widths[widths.length >> 1] ?? 0) / 2.355;
+  return { quad: pts as Quad, rms: cnt ? Math.sqrt(sq / cnt) : 0, blurPx };
+}
+
+function avg(prof: Float64Array, from: number, to: number): Rgb3 {
+  const o: Rgb3 = [0, 0, 0];
+  for (let i = from; i <= to; i++) { o[0] += prof[i * 3]!; o[1] += prof[i * 3 + 1]!; o[2] += prof[i * 3 + 2]!; }
+  const k = to - from + 1;
+  return [o[0] / k, o[1] / k, o[2] / k];
+}
+
+function sameColor(a: Rgb3, b: Rgb3, chroma = 0.06, lum = 1.55): boolean {
+  const sa = a[0] + a[1] + a[2] + 30, sb = b[0] + b[1] + b[2] + 30;
+  const dc = Math.abs(a[0] / sa - b[0] / sb) + Math.abs(a[1] / sa - b[1] / sb) + Math.abs(a[2] / sa - b[2] / sb);
+  const lr = sa / sb;
+  return dc < chroma && lr > 1 / lum && lr < lum;
+}
+
+function gradient(prof: Float64Array, n: number): Float64Array {
+  const g = new Float64Array(n);
+  for (let i = 1; i < n - 1; i++) {
+    if (Number.isNaN(prof[(i - 1) * 3]!) || Number.isNaN(prof[(i + 1) * 3]!)) continue;
+    g[i] = Math.hypot(prof[(i + 1) * 3]! - prof[(i - 1) * 3]!, prof[(i + 1) * 3 + 1]! - prof[(i - 1) * 3 + 1]!, prof[(i + 1) * 3 + 2]! - prof[(i - 1) * 3 + 2]!);
+  }
+  return g;
+}
+
+
+function edgeNear(prof: Float64Array, n: number, centre: number, radius: number): { at: number; fwhm: number } | null {
+  const g = gradient(prof, n);
+  let at = -1, max = 0;
+  for (let i = Math.max(1, centre - radius); i <= Math.min(n - 2, centre + radius); i++) if (g[i]! > max) { max = g[i]!; at = i; }
+  if (at < 1 || max < 4) return null;
+  const den = g[at - 1]! - 2 * max + g[at + 1]!;
+  const off = den < 0 ? (0.5 * (g[at - 1]! - g[at + 1]!)) / den : 0;
+  let lo = at, hi = at;
+  while (lo > 0 && g[lo]! > max / 2) lo--;
+  while (hi < n - 1 && g[hi]! > max / 2) hi++;
+  return { at: at + Math.max(-0.5, Math.min(0.5, off)), fwhm: hi - lo };
+}
+
+function upright(q: Quad): Quad {
+  const cx = (q[0].x + q[1].x + q[2].x + q[3].x) / 4, cy = (q[0].y + q[1].y + q[2].y + q[3].y) / 4;
+  const sorted = [...q].sort((a, b) => Math.atan2(a.y - cy, a.x - cx) - Math.atan2(b.y - cy, b.x - cx));
+  let best: Quad | null = null;
+  let bestTilt = Infinity;
+  for (let s = 0; s < 4; s++) {
+    const c = [0, 1, 2, 3].map((i) => sorted[(i + s) % 4]!) as Quad;
+    const top = distance(c[0], c[1]) + distance(c[3], c[2]);
+    const side = distance(c[0], c[3]) + distance(c[1], c[2]);
+    if (top > side) continue;
+    const tilt = Math.abs(Math.atan2(c[1].y - c[0].y, c[1].x - c[0].x));
+    if (tilt < bestTilt) { bestTilt = tilt; best = c; }
+  }
+  return best ?? (sorted as Quad);
+}
+
+interface BorderMeasure {
+  mm: number;
+  spread: number;
+}
+
+const STEP_MM = 0.04;
+const START_MM = 0.4;
+
+function measureBorder(photo: Photo, H: Homography, side: 'left' | 'right' | 'top' | 'bottom'): BorderMeasure | null {
+  const vertical = side === 'left' || side === 'right';
+  const along = vertical ? CARD_MM.height : CARD_MM.width;
+  const across = vertical ? CARD_MM.width : CARD_MM.height;
+  const maxDepth = 0.17 * across;
+  const n = Math.floor(maxDepth / STEP_MM);
+  const L = 96;
+  const groups = 4;
+  const sums = Array.from({ length: groups }, () => new Float64Array(n * 3));
+  const counts = new Int32Array(groups);
+  const c = new Float64Array(3);
+  for (let j = 0; j < L; j++) {
+    const a = along * (0.15 + (0.7 * (j + 0.5)) / L);
+    const grp = Math.floor((j * groups) / L);
+    const buf = new Float64Array(n * 3);
+    let ok = true;
+    for (let i = 0; i < n; i++) {
+      const depth = i * STEP_MM;
+      const u = side === 'left' ? depth : side === 'right' ? CARD_MM.width - depth : a;
+      const v = side === 'top' ? depth : side === 'bottom' ? CARD_MM.height - depth : a;
+      const p = project(H, u, v);
+      if (!sampleRgb(photo, p.x, p.y, c)) { ok = false; break; }
+      buf[i * 3] = c[0]!; buf[i * 3 + 1] = c[1]!; buf[i * 3 + 2] = c[2]!;
+    }
+    if (!ok) continue;
+    const s = sums[grp]!;
+    for (let i = 0; i < n * 3; i++) s[i]! += buf[i]!;
+    counts[grp]!++;
+  }
+  const total = new Float64Array(n * 3);
+  let tc = 0;
+  for (let gi = 0; gi < groups; gi++) { for (let i = 0; i < n * 3; i++) total[i]! += sums[gi]![i]!; tc += counts[gi]!; }
+  if (tc < L / 2) return null;
+  const main = frameEdge(total, tc, n);
+  if ((globalThis as { DBG?: boolean }).DBG) { const g: string[] = []; for (let i = 8; i < Math.min(n - 2, 110); i += 1) { const d = [0, 1, 2].map((c) => (total[(i + 2) * 3 + c]! - total[(i - 2) * 3 + c]!) / tc); g.push(`${(i * STEP_MM).toFixed(2)}:${Math.hypot(...d).toFixed(0)}`); } console.log(side, main?.toFixed(2), g.join(' ')); }
+  if (main === null) return null;
+  const parts: number[] = [];
+  for (let gi = 0; gi < groups; gi++) {
+    if (counts[gi]! < 4) continue;
+    const e = frameEdge(sums[gi]!, counts[gi]!, n);
+    parts.push(e === null ? Infinity : e);
+  }
+  const spread = parts.length ? Math.max(...parts.map((p) => Math.abs(p - main))) : Infinity;
+  return { mm: main, spread: Number.isFinite(spread) ? spread : 1 };
+}
+
+function frameEdge(sum: Float64Array, count: number, n: number): number | null {
+  const h = 2;
+  const g = new Float64Array(n);
+  let max = 0;
+  const start = Math.ceil(START_MM / STEP_MM);
+  for (let i = Math.max(h, start - 1); i < n - h; i++) {
+    const dr = (sum[(i + h) * 3]! - sum[(i - h) * 3]!) / count;
+    const dg = (sum[(i + h) * 3 + 1]! - sum[(i - h) * 3 + 1]!) / count;
+    const db = (sum[(i + h) * 3 + 2]! - sum[(i - h) * 3 + 2]!) / count;
+    g[i] = Math.hypot(dr, dg, db);
+    if (i >= start && g[i]! > max) max = g[i]!;
+  }
+  if (max < 10) return null;
+  const thr = Math.max(8, 0.25 * max);
+  for (let i = start; i < n - h - 1; i++) {
+    const v = g[i]!;
+    if (v < thr || v < g[i - 1]! || v < g[i + 1]!) continue;
+    const den = g[i - 1]! - 2 * v + g[i + 1]!;
+    const off = den < 0 ? (0.5 * (g[i - 1]! - g[i + 1]!)) / den : 0;
+    return (i + Math.max(-0.5, Math.min(0.5, off))) * STEP_MM;
+  }
+  return null;
+}

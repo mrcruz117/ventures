@@ -9,6 +9,7 @@
     "@types/node": "^26.6.12",
     "@types/three": "0.128.0",
     "esbuild": "^0.28.2",
+    "jpeg-js": "^0.4.4",
     "jspdf": "2.5.1",
     "playwright": "1.63.0",
     "typescript": "^7.0.2"
