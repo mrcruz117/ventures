@@ -3,6 +3,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 [ -d node_modules ] || npm ci
+[ -d deckwright/server/node_modules ] || (cd deckwright/server && npm ci --silent)
 step() { printf '\n== %s\n' "$1"; }
 
 step "typecheck"
@@ -14,7 +15,7 @@ node -e 'const s=require("/tmp/deckwright-sweep.json"),t=s.stats,bad=t.throws+t.
 step "deckwright/site: build"
 node deckwright/site/build.ts
 step "deckwright/server: build + tests"
-(cd deckwright/server && { [ -d node_modules ] || npm ci --silent; } && node scripts/build.js > /dev/null && node --test test/*.test.js)
+(cd deckwright/server && { [ -d node_modules ] || npm ci --silent; } && node scripts/build.ts > /dev/null && node --test test/*.test.ts)
 step "scout: tests + demo build"
 node --test scout/test/*.test.ts
 node scout/demo/build.ts
