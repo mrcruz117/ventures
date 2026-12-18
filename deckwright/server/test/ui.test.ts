@@ -5,6 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { after, before, test } from 'node:test';
 import type { Browser, BrowserType } from 'playwright';
+import { launchChromiumWith } from '../../../shared/browser.ts';
 
 let chromium: BrowserType | null = null;
 try { ({ chromium } = await import('playwright')); } catch { chromium = null; }
@@ -26,7 +27,7 @@ before(async () => {
     try { if ((await fetch(base + '/healthz')).ok) break; } catch {}
     await new Promise((r) => setTimeout(r, 100));
   }
-  browser = await chromium.launch();
+  browser = await launchChromiumWith(chromium);
 });
 after(async () => { if (browser) await browser.close(); if (srv) srv.kill(); });
 

@@ -6,7 +6,8 @@ import type { AddressInfo } from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 import { after, before, test } from 'node:test';
-import { chromium, type Browser, type Page } from 'playwright';
+import type { Browser, Page } from 'playwright';
+import { launchChromium } from '../../shared/browser.ts';
 import { localToday, sampleReports, scanFiles, money } from '../src/engine/index.ts';
 
 const ROOT = path.join(import.meta.dirname, '..');
@@ -31,7 +32,7 @@ async function noSideScroll(page: Page): Promise<void> {
   assert.ok(w <= 390, `page is ${w}px wide`);
 }
 
-before(async () => { browser = await chromium.launch(); });
+before(async () => { browser = await launchChromium(); });
 after(async () => { await browser.close(); fs.rmSync(TMP, { recursive: true, force: true }); });
 
 test('a seller adds their own report files and works through the claims', async () => {

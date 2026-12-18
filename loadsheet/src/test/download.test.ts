@@ -3,7 +3,8 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { after, before, test } from 'node:test';
-import { chromium, type Browser, type Page } from 'playwright';
+import type { Browser, Page } from 'playwright';
+import { launchChromium } from '../../../shared/browser.ts';
 
 const ROOT = path.join(import.meta.dirname, '..', '..');
 const PAGE = 'file://' + path.join(ROOT, 'dist', 'index.html');
@@ -11,7 +12,7 @@ let browser: Browser;
 
 before(async () => {
   execFileSync(process.execPath, [path.join(ROOT, 'build.ts')], { stdio: 'ignore' });
-  browser = await chromium.launch();
+  browser = await launchChromium();
 });
 after(async () => { await browser.close(); });
 
