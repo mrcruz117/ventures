@@ -1,5 +1,5 @@
 import * as E from './engine.ts';
-import type { Mode, Money, NumKey, ReturnPatch, Response, Status, Cp2000 } from './engine.ts';
+import type { Money, NumKey, ReturnPatch, Response, Status, Cp2000 } from './engine.ts';
 import * as PR from './parse.ts';
 import type { Parsed, ParsedItem, PdfTextItem, VisionNotice } from './parse.ts';
 import * as PK from './packet.ts';

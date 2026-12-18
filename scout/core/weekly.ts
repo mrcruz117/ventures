@@ -1,7 +1,7 @@
 import { report } from './report.ts';
 import type { Report } from './report.ts';
 import type { LogEntry } from './sim.ts';
-import type { Brief, ReportBrief, TrackEvent } from './types.ts';
+import type { ReportBrief, TrackEvent } from './types.ts';
 
 const DAY = 864e5;
 const money = (n: number): string => '$' + Math.round(n).toLocaleString('en-US');
