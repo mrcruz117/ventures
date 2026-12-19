@@ -4,21 +4,28 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { after, before, test } from 'node:test';
 import type { Browser, Page } from 'playwright';
-import { launchChromium } from '../../../shared/browser.ts';
+import { launchChromium, serveDir, stubExternalAssets } from '../../../shared/browser.ts';
 
 const ROOT = path.join(import.meta.dirname, '..', '..');
-const PAGE = 'file://' + path.join(ROOT, 'dist', 'index.html');
 let browser: Browser;
+let staticSrv: { url: string; close(): Promise<void> };
+let pageUrl: string;
 
 before(async () => {
   execFileSync(process.execPath, [path.join(ROOT, 'build.ts')], { stdio: 'ignore' });
+  staticSrv = await serveDir(path.join(ROOT, 'dist'));
+  pageUrl = staticSrv.url + '/index.html';
   browser = await launchChromium();
 });
-after(async () => { await browser.close(); });
+after(async () => {
+  await browser.close();
+  await staticSrv.close();
+});
 
 async function phone(): Promise<{ page: Page; errors: string[] }> {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, acceptDownloads: true });
   const page = await ctx.newPage();
+  await stubExternalAssets(page);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
@@ -31,7 +38,7 @@ async function tap(page: Page, text: string): Promise<void> {
 }
 
 async function homeownerToPermitSheet(page: Page): Promise<void> {
-  await page.goto(PAGE);
+  await page.goto(pageUrl);
   await tap(page, "I'm the homeowner");
   await tap(page, 'EV charger');
   await tap(page, '32 A');
