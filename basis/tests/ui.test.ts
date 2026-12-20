@@ -9,20 +9,25 @@ import { JSPDF_CDN } from '../../shared/jspdf-cdn.ts';
 
 const ROOT = path.join(import.meta.dirname, '..');
 const JSPDF = path.join(ROOT, '../node_modules/jspdf/dist/jspdf.umd.min.js');
-let browser: Browser;
-let staticSrv: { url: string; close(): Promise<void> };
+let browser: Browser | undefined;
+let staticSrv: { url: string; close(): Promise<void> } | undefined;
 
 before(async () => {
   execFileSync(process.execPath, [path.join(ROOT, 'build.ts')], { stdio: 'ignore' });
-  staticSrv = await serveDir(path.join(ROOT, 'dist'));
   browser = await launchChromium();
+  staticSrv = await serveDir(path.join(ROOT, 'dist'));
 });
 after(async () => {
-  await browser.close();
-  await staticSrv.close();
+  try {
+    await browser?.close();
+  } finally {
+    await staticSrv?.close();
+  }
 });
 
 async function toDone(mobile: boolean): Promise<{ page: Page; errors: string[] }> {
+  assert.ok(browser);
+  assert.ok(staticSrv);
   const ctx = await browser.newContext({ viewport: { width: mobile ? 390 : 1280, height: 844 }, isMobile: mobile, hasTouch: mobile, acceptDownloads: true });
   const page = await ctx.newPage();
   const errors: string[] = [];

@@ -41,6 +41,8 @@ const MIME: Record<string, string> = {
   '.woff2': 'font/woff2',
 };
 
+const THREE_CDN = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
+
 const THREE_STUB = `window.THREE=(()=>{
 const vec=(x=0,y=0,z=0)=>({x,y,z,set(a,b,c){this.x=a;this.y=b;this.z=c;return this;}});
 const noop=()=>{};
@@ -172,7 +174,10 @@ export async function serveDir(root: string): Promise<{ url: string; close(): Pr
   const { port } = srv.address() as AddressInfo;
   return {
     url: `http://127.0.0.1:${port}`,
-    close: () => new Promise<void>((resolve) => srv.close(() => resolve())),
+    close: () => new Promise<void>((resolve) => {
+      srv.closeAllConnections();
+      srv.close(() => resolve());
+    }),
   };
 }
 
@@ -184,7 +189,7 @@ export async function stubExternalAssets(
     route.fulfill({ status: 200, contentType: 'text/css', body: '' }),
   );
   if (opts.three) {
-    await target.route(/^https:\/\/cdnjs\.cloudflare\.com\/ajax\/libs\/three\.js\//, (route) =>
+    await target.route((url) => url.href === THREE_CDN, (route) =>
       route.fulfill({ status: 200, contentType: 'application/javascript', body: THREE_STUB }),
     );
   }

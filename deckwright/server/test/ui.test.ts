@@ -29,7 +29,13 @@ before(async () => {
   }
   browser = await launchChromiumWith(chromium);
 });
-after(async () => { if (browser) await browser.close(); if (srv) srv.kill(); });
+after(async () => {
+  try {
+    await browser?.close();
+  } finally {
+    srv?.kill();
+  }
+});
 
 interface RefusedResult {
   res: string;

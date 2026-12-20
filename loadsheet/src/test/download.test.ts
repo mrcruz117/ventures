@@ -7,22 +7,26 @@ import type { Browser, Page } from 'playwright';
 import { launchChromium, serveDir, stubExternalAssets } from '../../../shared/browser.ts';
 
 const ROOT = path.join(import.meta.dirname, '..', '..');
-let browser: Browser;
-let staticSrv: { url: string; close(): Promise<void> };
+let browser: Browser | undefined;
+let staticSrv: { url: string; close(): Promise<void> } | undefined;
 let pageUrl: string;
 
 before(async () => {
   execFileSync(process.execPath, [path.join(ROOT, 'build.ts')], { stdio: 'ignore' });
+  browser = await launchChromium();
   staticSrv = await serveDir(path.join(ROOT, 'dist'));
   pageUrl = staticSrv.url + '/index.html';
-  browser = await launchChromium();
 });
 after(async () => {
-  await browser.close();
-  await staticSrv.close();
+  try {
+    await browser?.close();
+  } finally {
+    await staticSrv?.close();
+  }
 });
 
 async function phone(): Promise<{ page: Page; errors: string[] }> {
+  assert.ok(browser);
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, acceptDownloads: true });
   const page = await ctx.newPage();
   await stubExternalAssets(page);

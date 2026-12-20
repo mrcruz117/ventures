@@ -12,7 +12,7 @@ import { localToday, sampleReports, scanFiles, money } from '../src/engine/index
 
 const ROOT = path.join(import.meta.dirname, '..');
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'claimback-ui-'));
-let browser: Browser;
+let browser: Browser | undefined;
 
 function build(out: string, api: string): string {
   execFileSync(process.execPath, [path.join(ROOT, 'build.ts')], { env: { ...process.env, CLAIMBACK_OUT: out, CLAIMBACK_API: api }, stdio: 'ignore' });
@@ -20,6 +20,7 @@ function build(out: string, api: string): string {
 }
 
 async function phone(scheme: 'light' | 'dark' = 'light'): Promise<{ page: Page; errors: string[] }> {
+  assert.ok(browser);
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, colorScheme: scheme });
   await stubExternalAssets(page);
   const errors: string[] = [];
@@ -34,7 +35,13 @@ async function noSideScroll(page: Page): Promise<void> {
 }
 
 before(async () => { browser = await launchChromium(); });
-after(async () => { await browser.close(); fs.rmSync(TMP, { recursive: true, force: true }); });
+after(async () => {
+  try {
+    await browser?.close();
+  } finally {
+    fs.rmSync(TMP, { recursive: true, force: true });
+  }
+});
 
 test('a seller adds their own report files and works through the claims', async () => {
   const localDir = path.join(TMP, 'local');
