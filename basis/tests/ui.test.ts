@@ -3,26 +3,38 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { after, before, test } from 'node:test';
-import { chromium, type Browser, type Page } from 'playwright';
+import type { Browser, Page } from 'playwright';
+import { launchChromium, serveDir, stubExternalAssets } from '../../shared/browser.ts';
 import { JSPDF_CDN } from '../../shared/jspdf-cdn.ts';
 
 const ROOT = path.join(import.meta.dirname, '..');
 const JSPDF = path.join(ROOT, '../node_modules/jspdf/dist/jspdf.umd.min.js');
-let browser: Browser;
+let browser: Browser | undefined;
+let staticSrv: { url: string; close(): Promise<void> } | undefined;
 
 before(async () => {
   execFileSync(process.execPath, [path.join(ROOT, 'build.ts')], { stdio: 'ignore' });
-  browser = await chromium.launch();
+  browser = await launchChromium();
+  staticSrv = await serveDir(path.join(ROOT, 'dist'));
 });
-after(async () => { await browser.close(); });
+after(async () => {
+  try {
+    await browser?.close();
+  } finally {
+    await staticSrv?.close();
+  }
+});
 
 async function toDone(mobile: boolean): Promise<{ page: Page; errors: string[] }> {
+  assert.ok(browser);
+  assert.ok(staticSrv);
   const ctx = await browser.newContext({ viewport: { width: mobile ? 390 : 1280, height: 844 }, isMobile: mobile, hasTouch: mobile, acceptDownloads: true });
   const page = await ctx.newPage();
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
+  await stubExternalAssets(page);
   await page.route(JSPDF_CDN, (r) => r.fulfill({ path: JSPDF, contentType: 'text/javascript' }));
-  await page.goto('file://' + path.join(ROOT, 'dist/index.html'));
+  await page.goto(staticSrv.url + '/index.html');
   await page.evaluate(() => localStorage.clear());
   await page.reload();
   await page.click('[data-go=sample]');
