@@ -1,4 +1,4 @@
-import type { Brief, ReportBrief, FunnelStep, Spend, Touch, TrackEvent } from './types.ts';
+import type { ReportBrief, FunnelStep, Spend, Touch, TrackEvent } from './types.ts';
 
 const DAY = 864e5;
 const PAID = /^(paid|cpc|ppc|paid[-_]social|paidsocial|cpm)$/i;
@@ -41,7 +41,6 @@ export function report(events: TrackEvent[], brief: ReportBrief, opts: ReportOpt
   const spend: Spend = opts.spend || {};
   const steps = brief.funnel;
   const goal = steps[steps.length - 1]?.event;
-  const stepIx = new Map(steps.map((s, i) => [s.event, i]));
   const visitors = new Map<string, Visitor>();
   const sessions = new Map<string, SessionRow>();
   const daily = new Map<string, DayRow>();

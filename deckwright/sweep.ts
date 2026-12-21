@@ -36,10 +36,6 @@ function interp(tab: Table, x: number, { clampLow = false } = {}): number | null
 }
 function ceilRow<V>(tab: Record<string, V>, x: number): V | undefined { for (const k of keys(tab)) if (x <= k + EPS) return tab[k]; return undefined; }
 const FACT = [[0, 0.66], [1 / 12, 0.72], [1 / 10, 0.80], [1 / 8, 0.84], [1 / 6, 0.90], [1 / 4, 1.0]];
-function factorInterp(r: number): number | undefined {
-  if (r > 0.25 + EPS) return undefined;
-  for (let i = 1; i < FACT.length; i++) if (r <= FACT[i][0] + EPS) { const [x0, y0] = FACT[i - 1], [x1, y1] = FACT[i]; return y0 + (y1 - y0) * (r - x0) / (x1 - x0); }
-}
 function factorStep(r: number): number | undefined { for (const [x, y] of FACT) if (r <= x + EPS) return y; return undefined; }
 
 function beamTable(LK: string): Record<string, Record<string, Table>> {
@@ -95,7 +91,6 @@ function check(inp: DeckInput, r: Design): { v: Finding[]; warn: Finding[] } {
     const bs = `${q.plies}-${q.size}`;
     if (q.plies < 2) w('singlePly', bs);
     let JeffFt: number, depthTrib: number;
-    const JeffAlt = null as { ft: number; label: string; ftInterp?: number | null } | null;
     if (b.kind === 'front') {
       const ratio = c / J;
       JeffFt = J * factorStep(ratio)! / 12;
@@ -119,14 +114,6 @@ function check(inp: DeckInput, r: Design): { v: Finding[]; warn: Finding[] } {
     const allowB = beamAllow(LK, sp, bs, JeffFt);
     if (allowB == null) bad('R507.5', `${b.id} ${bs} Jeff ${JeffFt.toFixed(2)} ft outside table/NP`);
     else if (q.s > allowB + 0.01) bad('R507.5', `${b.id} ${b.kind} ${bs} s=${q.s.toFixed(1)} > ${allowB.toFixed(1)} at Jeff ${JeffFt.toFixed(2)}`);
-    if (JeffAlt) {
-      const a2 = beamAllow(LK, sp, bs, JeffAlt.ft);
-      if (a2 == null || q.s > a2 + 0.01) w(b.kind === 'front' ? 'R507.5-steppedFactor' : 'R507.5-backOverhang', `${b.id} ${bs} s=${q.s.toFixed(1)} > ${a2 == null ? 'NP' : a2.toFixed(1)} at Jeff ${JeffAlt.ft.toFixed(2)} (${JeffAlt.label})`, a2 == null ? Infinity : q.s / a2);
-      if (JeffAlt.ftInterp != null) {
-        const a3 = beamAllow(LK, sp, bs, JeffAlt.ftInterp);
-        if (a3 == null || q.s > a3 + 0.01) w('R507.5-backOverhangInterp', `${b.id} ${bs} s=${q.s.toFixed(1)} > ${a3 == null ? 'NP' : a3.toFixed(1)} at Jeff ${JeffAlt.ftInterp.toFixed(2)}`, a3 == null ? Infinity : q.s / a3);
-      }
-    }
     // overhang
     if (q.e > q.s / 4 + 0.01) bad('R507.5 fn f', `${b.id} overhang ${q.e.toFixed(1)} > s/4 ${(q.s / 4).toFixed(1)}`);
     { const right = W - q.e - (q.n - 1) * q.s; if (right > q.s / 4 + 0.01) bad('R507.5 fn f (right end)', `${b.id} right-end overhang ${right.toFixed(2)} > s/4 ${(q.s / 4).toFixed(2)}`, right - q.s / 4); }
