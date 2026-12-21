@@ -1,6 +1,5 @@
 import { chromium } from 'playwright';
 import fs from 'node:fs';
-import type { Frame, FrameLocator } from 'playwright';
 import type { Segment } from './stage.ts';
 const T: Segment[] = JSON.parse(fs.readFileSync('/tmp/tour/timing.json', 'utf8'));
 const seg = Object.fromEntries(T.map(s => [s.id, s]));

@@ -21,7 +21,7 @@ export function load(dir: string, { today = '2026-12-14' } = {}) {
   return { app, spec, problems, reports, setup };
 }
 if (process.argv[1] === import.meta.filename && process.argv[2]) {
-  const { app, problems, reports } = load(process.argv[2]);
+  const { problems, reports } = load(process.argv[2]);
   console.log('spec problems:', problems.length); problems.forEach((p) => console.log('  ', p.where, '-', p.message));
   for (const r of reports) {
     console.log(`import ${r.id}: ${r.total} rows → +${r.created} new, ${r.updated} merged, ${r.skipped} skipped, ${r.duplicates} dup`);

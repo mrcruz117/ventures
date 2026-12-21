@@ -5,7 +5,7 @@ import { MemoryStore } from '../engine/store.ts';
 import { runImport } from '../engine/importer.ts';
 import { runSetup } from '../engine/testkit.ts';
 import type { ImportReport } from '../engine/importer.ts';
-import type { RecordView, TransitionView, WidgetView, ScheduleView, AuditEntry, Notification, Vars } from '../engine/runtime.ts';
+import type { TransitionView, WidgetView, ScheduleView, AuditEntry, Notification } from '../engine/runtime.ts';
 import type { Entity, Field, Option, SpecInput } from '../engine/types.ts';
 import type { Snapshot } from '../engine/store.ts';
 
