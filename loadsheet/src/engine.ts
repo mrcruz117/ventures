@@ -270,15 +270,25 @@ export function calc(input: Input): Result {
   const cap = inp.service;
   const fits = (a: number): boolean => core(inp, a, { mode: 'none' }).amps <= cap + 1e-9;
   const pass = c.amps <= cap + 1e-9;
-  const r: Calculated = { ...c, ok: true, service: cap, pass, spare: cap - c.amps, maxCharger: EV_SIZES.filter(fits).pop() || 0, upgradeTo: null };
+  let maxCharger = 0;
+  for (let lo = 0, hi = EV_SIZES.length - 1; lo <= hi;) {
+    const mid = (lo + hi) >> 1;
+    if (fits(EV_SIZES[mid])) { maxCharger = EV_SIZES[mid]; lo = mid + 1; }
+    else hi = mid - 1;
+  }
+  const r: Calculated = { ...c, ok: true, service: cap, pass, spare: cap - c.amps, maxCharger, upgradeTo: null };
   const ev = inp.ev;
   if (ev && ev.amps) {
     const bcA = ev.mode === 'setting' && ev.limitA !== undefined && ev.limitA < ev.amps ? ev.limitA : ev.amps;
     const ocpd = breakerFor(bcA);
     r.branch = { amps: bcA, ocpd, thhn: conductorFor(CU75, bcA, ocpd), nm: conductorFor(CU60, bcA, ocpd) };
     if (!pass && ev.mode !== 'ems') {
-      let best = 0;
-      for (let a = 6; a <= ev.amps; a++) if (core(inp, ev.amps, { mode: 'ems', limitA: a }).amps <= cap + 1e-9) best = a;
+      let lo = 6, hi = Math.floor(ev.amps), best = 0;
+      while (lo <= hi) {
+        const mid = (lo + hi) >> 1;
+        if (core(inp, ev.amps, { mode: 'ems', limitA: mid }).amps <= cap + 1e-9) { best = mid; lo = mid + 1; }
+        else hi = mid - 1;
+      }
       r.emsMax = best;
     }
   }
