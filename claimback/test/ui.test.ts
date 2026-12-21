@@ -6,12 +6,13 @@ import type { AddressInfo } from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 import { after, before, test } from 'node:test';
-import { chromium, type Browser, type Page } from 'playwright';
+import type { Browser, Page } from 'playwright';
+import { launchChromium, serveDir, stubExternalAssets } from '../../shared/browser.ts';
 import { localToday, sampleReports, scanFiles, money } from '../src/engine/index.ts';
 
 const ROOT = path.join(import.meta.dirname, '..');
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'claimback-ui-'));
-let browser: Browser;
+let browser: Browser | undefined;
 
 function build(out: string, api: string): string {
   execFileSync(process.execPath, [path.join(ROOT, 'build.ts')], { env: { ...process.env, CLAIMBACK_OUT: out, CLAIMBACK_API: api }, stdio: 'ignore' });
@@ -19,7 +20,9 @@ function build(out: string, api: string): string {
 }
 
 async function phone(scheme: 'light' | 'dark' = 'light'): Promise<{ page: Page; errors: string[] }> {
+  assert.ok(browser);
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, colorScheme: scheme });
+  await stubExternalAssets(page);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (msg) => { if (msg.type() === 'error') errors.push(msg.text()); });
@@ -31,11 +34,18 @@ async function noSideScroll(page: Page): Promise<void> {
   assert.ok(w <= 390, `page is ${w}px wide`);
 }
 
-before(async () => { browser = await chromium.launch(); });
-after(async () => { await browser.close(); fs.rmSync(TMP, { recursive: true, force: true }); });
+before(async () => { browser = await launchChromium(); });
+after(async () => {
+  try {
+    await browser?.close();
+  } finally {
+    fs.rmSync(TMP, { recursive: true, force: true });
+  }
+});
 
 test('a seller adds their own report files and works through the claims', async () => {
-  const file = build(path.join(TMP, 'local'), '');
+  const localDir = path.join(TMP, 'local');
+  build(localDir, '');
   const dir = path.join(TMP, 'reports');
   fs.mkdirSync(dir, { recursive: true });
   const today = localToday();
@@ -43,41 +53,46 @@ test('a seller adds their own report files and works through the claims', async 
   for (const r of reports) fs.writeFileSync(path.join(dir, r.name), r.text);
   fs.writeFileSync(path.join(dir, 'notes.csv'), 'name,email\nA,b');
   const expected = scanFiles(reports, today).scan;
+  const staticSrv = await serveDir(localDir);
 
-  for (const scheme of ['light', 'dark'] as const) {
-    const { page, errors } = await phone(scheme);
-    await page.goto('file://' + file);
-    assert.match((await page.textContent('#hero-total')) ?? '', /^\$[\d,]+\.\d\d$/);
-    await page.click('#go-files');
-    assert.equal(await page.isDisabled('#run'), true);
-    await page.setInputFiles('#file', [...reports.map((r) => path.join(dir, r.name)), path.join(dir, 'notes.csv')]);
-    await page.waitForSelector('.rep.got >> nth=5');
-    assert.match((await page.textContent('#err')) ?? '', /notes\.csv/);
-    await page.click('#run');
-    await page.waitForSelector('#v-res.on', { timeout: 5000 });
-    assert.equal(await page.textContent('#res-total'), money(expected.totals.open));
-    assert.equal(await page.locator('#list .claim').count(), 6);
-    await page.click('#more');
-    assert.equal(await page.locator('#list .claim').count(), expected.open.length);
-    await page.click('#mline');
-    assert.equal(await page.locator('#gone .claim').count(), expected.expired.length);
-    await noSideScroll(page);
+  try {
+    for (const scheme of ['light', 'dark'] as const) {
+      const { page, errors } = await phone(scheme);
+      await page.goto(staticSrv.url + '/index.html');
+      assert.match((await page.textContent('#hero-total')) ?? '', /^\$[\d,]+\.\d\d$/);
+      await page.click('#go-files');
+      assert.equal(await page.isDisabled('#run'), true);
+      await page.setInputFiles('#file', [...reports.map((r) => path.join(dir, r.name)), path.join(dir, 'notes.csv')]);
+      await page.waitForSelector('.rep.got >> nth=5');
+      assert.match((await page.textContent('#err')) ?? '', /notes\.csv/);
+      await page.click('#run');
+      await page.waitForSelector('#v-res.on', { timeout: 5000 });
+      assert.equal(await page.textContent('#res-total'), money(expected.totals.open));
+      assert.equal(await page.locator('#list .claim').count(), 6);
+      await page.click('#more');
+      assert.equal(await page.locator('#list .claim').count(), expected.open.length);
+      await page.click('#mline');
+      assert.equal(await page.locator('#gone .claim').count(), expected.expired.length);
+      await noSideScroll(page);
 
-    await page.locator('#list .claim').first().click();
-    assert.ok(await page.isVisible('#copy'));
-    assert.match((await page.textContent('.letter .lt')) ?? '', /^Hello,/);
-    await page.click('#filed');
-    assert.equal((await page.textContent('#filed'))?.trim(), 'Filed ✓');
-    await page.click('#close');
+      await page.locator('#list .claim').first().click();
+      assert.ok(await page.isVisible('#copy'));
+      assert.match((await page.textContent('.letter .lt')) ?? '', /^Hello,/);
+      await page.click('#filed');
+      assert.equal((await page.textContent('#filed'))?.trim(), 'Filed ✓');
+      await page.click('#close');
 
-    await page.locator('#list .claim').nth(1).click();
-    assert.ok(await page.isVisible('#unlock2'));
-    await page.click('#unlock2');
-    assert.ok(await page.isVisible('#copy'));
-    await page.click('#close');
-    assert.equal(await page.isHidden('#upsell'), true);
-    assert.deepEqual(errors, []);
-    await page.close();
+      await page.locator('#list .claim').nth(1).click();
+      assert.ok(await page.isVisible('#unlock2'));
+      await page.click('#unlock2');
+      assert.ok(await page.isVisible('#copy'));
+      await page.click('#close');
+      assert.equal(await page.isHidden('#upsell'), true);
+      assert.deepEqual(errors, []);
+      await page.close();
+    }
+  } finally {
+    await staticSrv.close();
   }
 });
 
