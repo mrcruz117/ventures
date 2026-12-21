@@ -92,34 +92,46 @@ export const SPECIES: Record<string, string> = {
   redwood_westernCedars_ponderosaPine_redPine: 'Redwood / western cedar'
 };
 
-const sortedKeysCache = new WeakMap<object, number[]>();
-function sortedKeys(tab: object): number[] {
-  let ks = sortedKeysCache.get(tab);
-  if (!ks) { ks = Object.keys(tab).map(Number).sort((a, b) => a - b); sortedKeysCache.set(tab, ks); }
-  return ks;
+interface SortedTable<T> { ks: number[]; vals: T[] }
+const sortedTableCache = new WeakMap<object, SortedTable<unknown>>();
+function sortedTable<T>(tab: Record<string, T>): SortedTable<T> {
+  let st = sortedTableCache.get(tab) as SortedTable<T> | undefined;
+  if (!st) {
+    const ks = Object.keys(tab).map(Number).sort((a, b) => a - b);
+    const vals = ks.map((k) => tab[k]);
+    st = { ks, vals };
+    sortedTableCache.set(tab, st);
+  }
+  return st;
 }
-function lerp(tab: Table, x: number): number | null {
-  const ks = sortedKeys(tab);
-  if (x <= ks[0]) return tab[ks[0]];
+function lerpSorted(st: SortedTable<number | null>, x: number): number | null {
+  const { ks, vals } = st;
+  if (x <= ks[0]) return vals[0];
   for (let i = 1; i < ks.length; i++) {
     if (x <= ks[i] + 1e-9) {
-      const a = tab[ks[i - 1]], b = tab[ks[i]];
+      const a = vals[i - 1], b = vals[i];
       if (a == null || b == null) return null;
       return a + (b - a) * (x - ks[i - 1]) / (ks[i] - ks[i - 1]);
     }
   }
   return null;
 }
-function ceilKey<T>(tab: Record<string, T>, x: number): T | null {
-  const ks = sortedKeys(tab);
-  for (const k of ks) if (x <= k + 1e-9) return tab[k];
+function lerp(tab: Table, x: number): number | null {
+  return lerpSorted(sortedTable(tab), x);
+}
+function ceilSorted<T>(st: SortedTable<T>, x: number): T | null {
+  const { ks, vals } = st;
+  for (let i = 0; i < ks.length; i++) if (x <= ks[i] + 1e-9) return vals[i];
   return null;
 }
+function ceilKey<T>(tab: Record<string, T>, x: number): T | null {
+  return ceilSorted(sortedTable(tab), x);
+}
 const EFF_FACTOR: Record<string, number> = { 0: 0.66, [1 / 12]: 0.72, [1 / 10]: 0.8, [1 / 8]: 0.84, [1 / 6]: 0.9, [1 / 4]: 1 };
+const EFF_FACTOR_SORTED = sortedTable(EFF_FACTOR);
 function effFactor(ratio: number): number | null {
-  const t = EFF_FACTOR;
   if (ratio > 0.25 + 1e-9) return null;
-  return ceilKey(t, ratio);
+  return ceilSorted(EFF_FACTOR_SORTED, ratio);
 }
 export function stockFor(len: number): number | null { for (const s of STOCK) if (s >= len) return s; return null; }
 export const ftin = (inch: number): string => { const r = Math.round(inch); const f = Math.floor(r / 12), i = r % 12; return i ? `${f}'-${i}"` : `${f}'-0"`; };
@@ -146,6 +158,31 @@ function packCuts(pieces: Piece[], kerf = 0.125): Bin[] {
   return bins;
 }
 
+interface BeamEntry { bs: string; plies: number; size: Lumber; depth: number; price: number; table: SortedTable<number | null> }
+function buildBeamEntries(LK: LoadKey): Record<string, BeamEntry[]> {
+  const BT = JSON.parse(JSON.stringify(IRC.beamSpans.byLoad[LK])) as Record<string, Record<string, Table>>;
+  if (LK === '40') for (const sx of IRC.beamSpans.suspect || []) if (sx.corrected && BT[sx.species] && BT[sx.species][sx.beam]) Object.assign(BT[sx.species][sx.beam], sx.corrected);
+  for (const il of IRC.beamSpans.illegible || []) if (il.load === LK) { const row = BT[il.species][il.beam]; const nk = String(+il.effectiveJoistSpanFt + 2); if (row[nk] != null) row[il.effectiveJoistSpanFt] = row[nk]; }
+  const out: Record<string, BeamEntry[]> = {};
+  for (const sp of Object.keys(BT)) {
+    const entries: BeamEntry[] = [];
+    for (const bs of Object.keys(BT[sp])) {
+      const [pliesStr, bsz] = bs.split('-') as [string, Lumber];
+      const plies = +pliesStr;
+      if (plies < 2) continue;
+      entries.push({ bs, plies, size: bsz, depth: DEPTH[bsz], price: PRICE[bsz], table: sortedTable(BT[sp][bs]) });
+    }
+    out[sp] = entries;
+  }
+  return out;
+}
+const BEAM_ENTRIES: Record<LoadKey, Record<string, BeamEntry[]>> = {
+  '40': buildBeamEntries('40'),
+  '50': buildBeamEntries('50'),
+  '60': buildBeamEntries('60'),
+  '70': buildBeamEntries('70'),
+};
+
 function designRect(inp: DeckInput): Zone | Refusal {
   const irc = IRC;
   const sp = inp.species;
@@ -154,9 +191,8 @@ function designRect(inp: DeckInput): Zone | Refusal {
   if (!LK0) return { ok: false, reason: 'Ground snow load over 70 psf is outside the prescriptive deck tables. This deck needs an engineer.' };
   const LK: LoadKey = LK0;
   const JT = irc.joistSpans.byLoad[LK], PT = irc.postHeights.byLoad[LK];
-  const BT = JSON.parse(JSON.stringify(irc.beamSpans.byLoad[LK])) as Record<string, Record<string, Table>>;
-  if (LK === '40') for (const sx of irc.beamSpans.suspect || []) if (sx.corrected && BT[sx.species] && BT[sx.species][sx.beam]) Object.assign(BT[sx.species][sx.beam], sx.corrected);
-  for (const il of irc.beamSpans.illegible || []) if (il.load === LK) { const row = BT[il.species][il.beam]; const nk = String(+il.effectiveJoistSpanFt + 2); if (row[nk] != null) row[il.effectiveJoistSpanFt] = row[nk]; }
+  const beamEntries = BEAM_ENTRIES[LK][sp];
+  const postSorted = sortedTable(PT[sp]['6x6']);
   const W = inp.width * 12, D = inp.depth * 12, H = inp.height;
   const dk = DECKING[inp.decking];
   const spacing = Math.min(dk.max, inp.spacing || 16);
@@ -165,21 +201,22 @@ function designRect(inp: DeckInput): Zone | Refusal {
   const sv = Number(inp.soil) || 2000;
   if (sv < 1500) return { ok: false, reason: 'Soil bearing under 1,500 psf is outside the prescriptive footing tables. This site needs a soils report and an engineer.' };
   const soil = sv >= 3000 ? '3000' : sv >= 2000 ? '2000' : '1500';
+  const footingSorted = sortedTable(irc.footings.data[LK][soil]);
   const pierTop = 2;
   const frost = Math.max(12, inp.frost || 12);
   let best: Cand | null = null;
   const ftCost = PRICE.digPerFooting + 8 * PRICE.bag + PRICE.base + PRICE.cap;
   function pickBeam(Jeff: number, tribDepth: number, js: Lumber, canFlush: boolean): BeamSpec | null {
     let bb: BeamSpec | null = null;
-    for (const bs of Object.keys(BT[sp])) {
-      const [plies, bsz] = bs.split('-') as [string, Lumber];
-      if (+plies < 2) continue;
-      const allowB = lerp(BT[sp][bs], Math.max(6, Jeff / 12));
+    const jsDepth = DEPTH[js];
+    const jeffFt = Math.max(6, Jeff / 12);
+    for (const entry of beamEntries) {
+      const allowB = lerpSorted(entry.table, jeffFt);
       if (!allowB) continue;
-      let flush = false, postH = H - dk.t - DEPTH[js] - DEPTH[bsz] - pierTop;
+      let flush = false, postH = H - dk.t - jsDepth - entry.depth - pierTop;
       if (postH < 6) {
-        if (!canFlush || DEPTH[bsz] < DEPTH[js]) continue;
-        flush = true; postH = H - dk.t - DEPTH[bsz] - pierTop;
+        if (!canFlush || entry.depth < jsDepth) continue;
+        flush = true; postH = H - dk.t - entry.depth - pierTop;
         if (postH < 6) continue;
       }
       for (let n = 2; n <= 12; n++) {
@@ -189,25 +226,27 @@ function designRect(inp: DeckInput): Zone | Refusal {
         const tribEnd = (s2 / 2 + e) * tribDepth / 144, tribMid = s2 * tribDepth / 144;
         const tribMax = n > 2 ? Math.max(tribMid, tribEnd) : tribEnd;
         if (tribMax > 160) break;
-        const allowP = lerp(PT[sp]['6x6'], tribMax);
+        const allowP = lerpSorted(postSorted, tribMax);
         if (!allowP || postH > allowP) break;
-        const cost = +plies * W / 12 * PRICE[bsz] * 1.1 + n * (ftCost + Math.max(postH, 12) / 12 * PRICE['6x6']) + (flush ? W / 16 * PRICE.hanger : 0);
-        const ft = irc.footings.data[LK][soil], fdia = ceilKey(ft, tribMax)!.roundDiameter_in;
-        const c: BeamSpec = { flush, fdia, bs, plies: +plies, size: bsz, allow: allowB, Jeff: Jeff / 12, n, e, s: s2, postH, post: { size: '6x6', allow: allowP }, tribEnd, tribMid, tribMax, cost };
+        const cost = entry.plies * W / 12 * entry.price * 1.1 + n * (ftCost + Math.max(postH, 12) / 12 * PRICE['6x6']) + (flush ? W / 16 * PRICE.hanger : 0);
+        const fdia = ceilSorted(footingSorted, tribMax)!.roundDiameter_in;
+        const c: BeamSpec = { flush, fdia, bs: entry.bs, plies: entry.plies, size: entry.size, allow: allowB, Jeff: Jeff / 12, n, e, s: s2, postH, post: { size: '6x6', allow: allowP }, tribEnd, tribMid, tribMax, cost };
         if (!bb || c.cost < bb.cost) bb = c;
         break;
       }
     }
     return bb;
   }
-  for (const spc of [12, spacing].filter((v, i, a) => a.indexOf(v) === i)) for (const js of SIZES) {
+  const spacings = spacing === 12 ? [12] : [12, spacing];
+  for (const spc of spacings) for (const js of SIZES) {
     const allowJ = JT[sp][js].span_in[String(spc)];
+    const cantSorted = sortedTable(JT[sp][js].maxCantilever_in_byBackspanFt);
     for (const nSpan of [1, 2, 3]) for (let c = 0; c <= 48; c += 6) {
       const tot = D - backGap - c;
       const Jn = tot / nSpan;
       if (Jn < 36 || Jn > allowJ) continue;
       if (c > 0) {
-        const mc = lerp(JT[sp][js].maxCantilever_in_byBackspanFt, Jn / 12);
+        const mc = lerpSorted(cantSorted, Jn / 12);
         if (mc == null || c > mc) continue;
       }
       const f = effFactor(c / Jn);
@@ -216,21 +255,30 @@ function designRect(inp: DeckInput): Zone | Refusal {
       let ok = true, cost = 0;
       const place = (ln: Line, canFlush: boolean): boolean => { const spec = pickBeam(ln.Jeff, ln.trib, js, canFlush); if (!spec) { ok = false; return false; } const placed = Object.assign(ln, { spec }); cost += spec.cost; lines.push(placed); return true; };
       if (!attached) { const fb = effFactor(backGap / Jn); if (fb == null || !place({ y: backGap, Jeff: Jn * fb, trib: Jn / 2 + backGap, kind: 'back' }, nSpan === 1 && Jn + backGap <= allowJ)) continue; if (lines[0].spec.flush) lines[0].y = lines[0].spec.plies * 0.75; }
-      for (let i = 1; i < nSpan && ok; i++) {
-        const Y = backGap + i * Jn;
-        let done = false;
-        for (let ov = 6; ov <= 24 && !done; ov += 6) {
-          const mc = lerp(JT[sp][js].maxCantilever_in_byBackspanFt, Math.max(4, (Jn - ov) / 12));
+      if (nSpan > 1 && ok) {
+        let mid: { ov: number; Jeff: number; trib: number; spec: BeamSpec } | null = null;
+        for (let ov = 6; ov <= 24; ov += 6) {
+          const mc = lerpSorted(cantSorted, Math.max(4, (Jn - ov) / 12));
           const fm = effFactor(ov / Jn);
           if (mc == null || ov > mc || fm == null) break;
-          const a: Line = { y: Y - ov, Jeff: Jn * fm, trib: Jn / 2 + ov, kind: 'mid', pair: i, ov };
-          const sA = pickBeam(a.Jeff, a.trib, js, false);
+          const Jeff = Jn * fm, trib = Jn / 2 + ov;
+          const sA = pickBeam(Jeff, trib, js, false);
           if (!sA || sA.fdia + 3 > 2 * ov) continue;
-          const aa = Object.assign(a, { spec: sA });
-          const bq = { ...aa, y: Y + ov, spec: sA };
-          lines.push(aa, bq); cost += 2 * sA.cost; done = true;
+          mid = { ov, Jeff, trib, spec: sA };
+          break;
         }
-        if (!done) ok = false;
+        if (!mid) {
+          ok = false;
+        } else {
+          for (let i = 1; i < nSpan; i++) {
+            const Y = backGap + i * Jn;
+            lines.push(
+              { y: Y - mid.ov, Jeff: mid.Jeff, trib: mid.trib, kind: 'mid', pair: i, ov: mid.ov, spec: mid.spec },
+              { y: Y + mid.ov, Jeff: mid.Jeff, trib: mid.trib, kind: 'mid', pair: i, ov: mid.ov, spec: mid.spec }
+            );
+            cost += 2 * mid.spec.cost;
+          }
+        }
       }
       if (!ok) continue;
       if (!place({ y: D - c, Jeff: Jn * f, trib: Jn / 2 + c, kind: 'front' }, c === 0)) continue;
