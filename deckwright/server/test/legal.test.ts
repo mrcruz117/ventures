@@ -7,6 +7,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
 import type { Browser, BrowserType } from 'playwright';
+import { launchChromiumWith, stubExternalAssets } from '../../../shared/browser.ts';
 import { readConfig } from '../src/config.ts';
 import { open } from '../src/db.ts';
 import {
@@ -528,12 +529,13 @@ test('draft mode at 390px renders highlighted notes and filled business facts wi
   });
   let browser: Browser | null = null;
   try {
-    browser = await chromium.launch();
+    browser = await launchChromiumWith(chromium);
     for (let i = 0; i < 60; i++) {
       try { if ((await fetch(base + '/healthz')).ok) break; } catch {}
       await new Promise((r) => setTimeout(r, 100));
     }
     const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    await stubExternalAssets(page);
     await page.goto(base + '/terms');
     const info = await page.evaluate(() => {
       const notes = [...document.querySelectorAll('.review-note')];

@@ -3,8 +3,8 @@
 // Usage: node scripts/compare-ui.ts <old index.html> <new index.html> [--steps N] [--runs N] [--seed N] [--wait ms]
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { chromium } from 'playwright';
 import type { Page } from 'playwright';
+import { launchChromium } from '../shared/browser.ts';
 
 const args = process.argv.slice(2);
 const [oldPath, newPath] = args;
@@ -55,7 +55,7 @@ async function act(page: Page, n: number, choice: number, text: string): Promise
   await page.waitForTimeout(WAIT);
 }
 
-const browser = await chromium.launch();
+const browser = await launchChromium();
 let rnd = SEED;
 const next = (): number => (rnd = (rnd * 1103515245 + 12345) % 2147483648);
 let failed = 0;
