@@ -5,6 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { after, before, test } from 'node:test';
 import type { Browser, BrowserType } from 'playwright';
+import { launchChromiumWith, stubExternalAssets } from '../../../shared/browser.ts';
 
 let chromium: BrowserType | null = null;
 try { ({ chromium } = await import('playwright')); } catch { chromium = null; }
@@ -26,9 +27,15 @@ before(async () => {
     try { if ((await fetch(base + '/healthz')).ok) break; } catch {}
     await new Promise((r) => setTimeout(r, 100));
   }
-  browser = await chromium.launch();
+  browser = await launchChromiumWith(chromium);
 });
-after(async () => { if (browser) await browser.close(); if (srv) srv.kill(); });
+after(async () => {
+  try {
+    await browser?.close();
+  } finally {
+    srv?.kill();
+  }
+});
 
 interface RefusedResult {
   res: string;
@@ -40,6 +47,7 @@ interface RefusedResult {
 async function refusedPage(file: string, key: string, state: Record<string, unknown>): Promise<RefusedResult> {
   assert.ok(browser);
   const p = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  await stubExternalAssets(p, { three: true });
   await p.addInitScript(([k, v]: [string, string]) => localStorage.setItem(k, v), [key, JSON.stringify(state)] as [string, string]);
   await p.goto(base + '/app/' + file);
   await p.waitForSelector('#res .no');
@@ -72,6 +80,7 @@ for (const [name, file, key, state] of CASES) {
 test('refused setting is shown, and fixing it brings the plans back', { skip: !chromium && 'playwright not installed' }, async () => {
   assert.ok(browser);
   const p = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  await stubExternalAssets(p, { three: true });
   await p.addInitScript(() => localStorage.setItem('deckwright-shed', JSON.stringify({ exposure: 'D' })));
   await p.goto(base + '/app/sheds.html');
   await p.waitForSelector('#res .no');
@@ -92,6 +101,7 @@ test('home page fits 390px viewport and site footer legal row matches footer pad
   for (const width of [390, 320]) {
     for (const url of ['/', '/plans', '/builders', '/permits/minneapolis-mn']) {
       const p = await browser.newPage({ viewport: { width, height: 844 } });
+      await stubExternalAssets(p);
       await p.goto(base + url);
       await p.evaluate(() => document.fonts.ready);
       const checkWide = url === '/' && width === 390;
