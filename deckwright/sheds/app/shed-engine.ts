@@ -68,7 +68,6 @@ export function design(inp: ShedInput) {
   const checks: ShedCheck[] = [];
   const chk = (ok: unknown, label: string, ref: string, val: string, lim: string) => checks.push({ ok: !!ok, label, ref, val, lim });
 
-  const sp_ = 16;
   const run = W / 2 - 0.75;
   const tab = J.rafters.tables[load]['16'][sp].dl10;
   const rSize = RSIZES.find((s) => ft(tab[s]) >= run);

@@ -1,7 +1,7 @@
 import { ftin, DEPTH } from './shed-engine.ts';
 import type { ShedDesign, WallSeg } from './shed-engine.ts';
-import { T, L, R, TW, frame, callout, dim, dimChain, textW, pickScale, SCALES, SITE_SCALES, hatch, scaleBar, north, stackDown, setObst, setLegs, getObst, getLegs } from './shed-core.ts';
-import type { Box, Item, LOpt, ShedMeta, ShedSheetOpts, XY } from './shed-core.ts';
+import { T, L, R, TW, frame, callout, dim, dimChain, textW, pickScale, SCALES, SITE_SCALES, hatch, scaleBar, north, stackDown, setObst, setLegs } from './shed-core.ts';
+import type { LOpt, ShedMeta, ShedSheetOpts, XY } from './shed-core.ts';
 import * as B from './shed-sheets-b.ts';
 const WOOD = '#e9dcc0', WOOD2 = '#d8c29a', PT = '#cfd8c4', CONC = '#ececec', RED = '#e4002b', ROOF = '#9aa3ab';
 const poly = (pts: XY[], o: LOpt = {}) => `<path d="M${pts.map((p: XY) => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' L')} Z" fill="${o.f || 'none'}" stroke="${o.c || '#111'}" stroke-width="${o.w || 1.2}"${o.d ? ` stroke-dasharray="${o.d}"` : ''}/>`;
@@ -216,7 +216,7 @@ function wallFrame(d: ShedDesign, wall: string, x0: number, y0: number, k: numbe
     const kings = isDoor ? d.door.kings : d.win.kings, jacks = isDoor ? (d.door.side ? d.door.jacks : 1) : d.win.jacks;
     const hdrD = isDoor ? (d.door.side ? DEPTH['2x' + d.door.hdr.split('x')[1]] : 5.5) : DEPTH['2x' + d.win.hdr!.split('x')[1]];
     const headZ = isDoor ? o.h : d.win.head;
-    for (let i = 0; i < jacks; i++) for (const [xx, sg] of [[a - 0.75 - i * 1.5, -1], [b + 0.75 + i * 1.5, 1]]) s += R(X(xx - 0.75), Y(headZ), 1.5 * k, (headZ - PLATE) * k, { f: WOOD2, w: 0.6 });
+    for (let i = 0; i < jacks; i++) for (const xx of [a - 0.75 - i * 1.5, b + 0.75 + i * 1.5]) s += R(X(xx - 0.75), Y(headZ), 1.5 * k, (headZ - PLATE) * k, { f: WOOD2, w: 0.6 });
     for (let i = 0; i < kings; i++) for (const xx of [a - 0.75 - (jacks + i) * 1.5, b + 0.75 + (jacks + i) * 1.5]) s += R(X(xx - 0.75), Y(top(xx) - (isGable ? 0 : 3)), 1.5 * k, (top(xx) - (isGable ? 0 : 3) - PLATE) * k, { f: WOOD, w: 0.6 });
     const ha = a - jacks * 1.5, hb = b + jacks * 1.5;
     s += R(X(ha), Y(headZ + hdrD), (hb - ha) * k, hdrD * k, { f: WOOD2, w: 1 });

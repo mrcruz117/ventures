@@ -177,13 +177,6 @@ function resize() { const el = $('#view'); renderer.setSize(el.clientWidth, el.c
 const MAT: Record<string, Three.MeshLambertMaterial> = {}; const mat = (c: number, o?: boolean) => MAT[c + (o ? 'd' : '')] ||= (() => { const m = new THREE.MeshLambertMaterial({ color: c, side: o ? THREE.DoubleSide : THREE.FrontSide }); m.color.convertSRGBToLinear(); return m; })();
 function put(step: number, m: Three.Mesh) { m.castShadow = true; m.receiveShadow = true; m.userData.z = m.position.y; (byStep[step] ||= []).push(m); group!.add(m); return m; }
 function box(step: number, x0: number, y0: number, z0: number, x1: number, y1: number, z1: number, c: number) { const m = new THREE.Mesh(new THREE.BoxGeometry(Math.abs(x1 - x0) / 12, Math.abs(z1 - z0) / 12, Math.abs(y1 - y0) / 12), mat(c)); m.position.set((x0 + x1) / 24, (z0 + z1) / 24, (y0 + y1) / 24); return put(step, m); }
-function slabShape(step: number, pts: XY[], depth: number, c: number, plane: string, at: number) {
-  const sh = new THREE.Shape(pts.map(([a, b]) => new THREE.Vector2(a / 12, b / 12)));
-  const g = new THREE.ExtrudeGeometry(sh, { depth: depth / 12, bevelEnabled: false });
-  const m = new THREE.Mesh(g, mat(c, true));
-  if (plane === 'xz') { m.position.set(0, 0, at / 12); } else { m.rotation.y = -Math.PI / 2; m.position.set(at / 12, 0, 0); }
-  return put(step, m);
-}
 function build3d(d: ShedDesign) {
   if (group) scene.remove(group);
   const grp = new THREE.Group(); group = grp; byStep = [];
@@ -230,7 +223,6 @@ function build3d(d: ShedDesign) {
   const ang = Math.atan(p), rlen = (W / 2 + ov) / Math.cos(ang);
   for (const y of d.rafter.ys) for (const sgn of [-1, 1]) {
     const g = new THREE.BoxGeometry(rlen / 12, rd / 12, 1.5 / 12), m = new THREE.Mesh(g, mat(lum));
-    const cx = sgn < 0 ? (W / 2 - ov) / 2 - ov / 2 + ov / 2 : 0;
     const mx = sgn < 0 ? (-ov + W / 2) / 2 : (W / 2 + W + ov) / 2, mz = H + (W / 2 - Math.abs(mx - W / 2)) * p + rd / 2 / Math.cos(ang);
     m.position.set(mx / 12, Z(mz) / 12, y / 12); m.rotation.z = sgn < 0 ? ang : -ang; put(3, m);
     box(3, 0, y - 0.75, Z(H), W, y + 0.75, Z(H + 3.5), lumDk);

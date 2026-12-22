@@ -34,7 +34,6 @@ export function dimChain(pts: number[], base: number | number[], off: number, la
   const clr = (c: number, wl: number) => { const [x, y] = P(c, at - sz * 0.6), hw = v ? sz * 0.575 : wl / 2, hh = v ? wl / 2 : sz * 0.575; if (LEGS && LEGS.some((l) => segHits(l[0], l[1], l[2], l[3], [x - hw, y - hh, x + hw, y + hh], 3))) return false; if (!OBST) return true; return OBST.every((b) => x + hw + 3 < b[0] || x - hw - 3 > b[2] || y + hh + 3 < b[1] || y - hh - 3 > b[3]); };
   for (let i = 0; i < pts.length - 1; i++) { const lab = labels[i]; if (lab == null || lab === '') continue; const a = Math.min(pts[i], pts[i + 1]), b = Math.max(pts[i], pts[i + 1]); segs.push({ lab, a, b, m: (a + b) / 2, w: textW(lab, sz), i }); }
   for (const g of segs) if (g.b - g.a >= g.w + 8) { g.t = 0; tiers[0].push([g.m - g.w / 2, g.m + g.w / 2]); }
-  const last = segs.length - 1;
   for (const g of segs) { if (g.t != null) continue; const ends: ('a' | 'b')[] = []; if (g.i === 0) ends.push(pts[0] <= pts[1] ? 'a' : 'b'); if (g.i === pts.length - 2) ends.push(pts[pts.length - 1] >= pts[pts.length - 2] ? 'b' : 'a'); for (const e of ends) { const out = e === 'b' ? g.b + 10 : g.a - 10 - g.w; if (free(0, out, out + g.w) && clr(out + g.w / 2, g.w)) { g.t = 0; g.out = out; tiers[0].push([out, out + g.w]); break; } } }
   for (const g of segs) if (g.t == null) { let t = 1, lo = g.m - g.w / 2, hi = g.m + g.w / 2; while (!free(t, lo, hi)) t++; g.t = t; (tiers[t] = tiers[t] || []).push([lo, hi]); }
   for (const g of segs) {

@@ -1,6 +1,6 @@
 import { ftin, DEPTH, SPECIES } from './shed-engine.ts';
-import type { ShedDesign, WallSeg } from './shed-engine.ts';
-import { T, L, R, TW, panel, frame, callout, dim, textW, esc, setObst, setLegs } from './shed-core.ts';
+import type { ShedDesign } from './shed-engine.ts';
+import { T, L, R, panel, frame, dim, textW, setObst, setLegs } from './shed-core.ts';
 import type { LOpt, ShedMeta, XY } from './shed-core.ts';
 const WOOD = '#e9dcc0', WOOD2 = '#d8c29a', PT = '#cfd8c4', CONC = '#ececec', RED = '#e4002b';
 const fit = (t: string, sz: number, w: number) => Math.max(12, Math.min(sz, sz * w / textW(t, sz)));
@@ -139,7 +139,7 @@ function sheetDetails(d: ShedDesign, meta: ShedMeta): string {
       o += R(jl, hy, xk + jacks * 1.5 * k - jl, hdrD * k, { f: '#c9a978', w: 1.2 });
       const top = base - (H - 3) * k;
       for (let cxp = rx + 12 * k; cxp < rx + ro * k - 6; cxp += 16 * k) if (hy - top > 4) o += R(cxp, top, 1.5 * k, hy - top, { f: WOOD, w: 0.6 });
-      if (sill) { const sy = base - (roh - sill + 1.5) * k - (roh - sill) * 0; const syy = base - (sill + 1.5) * k; o += R(rx, syy, ro * k, 1.5 * k, { f: WOOD2, w: 0.8 }); for (let cxp = rx + 12 * k; cxp < rx + ro * k - 6; cxp += 16 * k) o += R(cxp, base - (sill) * k, 1.5 * k, (sill - 1.5) * k, { f: WOOD, w: 0.6 }); }
+      if (sill) { const syy = base - (sill + 1.5) * k; o += R(rx, syy, ro * k, 1.5 * k, { f: WOOD2, w: 0.8 }); for (let cxp = rx + 12 * k; cxp < rx + ro * k - 6; cxp += 16 * k) o += R(cxp, base - (sill) * k, 1.5 * k, (sill - 1.5) * k, { f: WOOD, w: 0.6 }); }
       return { o, w, hy, jl, xr2 };
     };
     const dH = d.door.side ? DEPTH['2x' + d.door.hdr.split('x')[1]] : 5.5;
