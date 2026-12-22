@@ -141,9 +141,11 @@ function packCuts(pieces: Piece[], kerf = 0.125): Bin[] {
   const bins: Bin[] = [];
   for (const p of ps) {
     let best: Bin | null = null;
-    for (const b of bins) {
-      const rem = b.stock - b.used - (b.cuts.length ? kerf : 0);
-      if (rem >= p.len && (!best || rem < best.stock - best.used)) best = b;
+    if (p.len * 2 + kerf <= 240) {
+      for (const b of bins) {
+        const rem = b.stock - b.used - (b.cuts.length ? kerf : 0);
+        if (rem >= p.len && (!best || rem < best.stock - best.used)) best = b;
+      }
     }
     if (!best) {
       const s = stockFor(p.len);
@@ -210,86 +212,151 @@ function designRect(inp: DeckInput): Zone | Refusal {
     let bb: BeamSpec | null = null;
     const jsDepth = DEPTH[js];
     const jeffFt = Math.max(6, Jeff / 12);
+    const basePostH = H - dk.t - jsDepth - pierTop;
+    const flushBasePostH = H - dk.t - pierTop;
+    const hangerCost = W / 16 * PRICE.hanger;
     for (const entry of beamEntries) {
-      const allowB = lerpSorted(entry.table, jeffFt);
-      if (!allowB) continue;
-      let flush = false, postH = H - dk.t - jsDepth - entry.depth - pierTop;
+      let flush = false, postH = basePostH - entry.depth;
       if (postH < 6) {
         if (!canFlush || entry.depth < jsDepth) continue;
-        flush = true; postH = H - dk.t - entry.depth - pierTop;
+        flush = true; postH = flushBasePostH - entry.depth;
         if (postH < 6) continue;
       }
-      for (let n = 2; n <= 12; n++) {
+      const allowB = lerpSorted(entry.table, jeffFt);
+      if (!allowB) continue;
+      const allowB1 = allowB + 1e-6;
+      let n = allowB1 <= 96 ? Math.floor(W / allowB1 + 0.5) : Math.floor((W - 48) / allowB1 + 1);
+      if (n < 2) n = 2;
+      for (; n <= 12; n++) {
         let s2 = W / (n - 0.5), e = s2 / 4;
         if (e > 24) { e = 24; s2 = (W - 48) / (n - 1); }
-        if (s2 > allowB + 1e-6) continue;
+        if (s2 > allowB1) continue;
         const tribEnd = (s2 / 2 + e) * tribDepth / 144, tribMid = s2 * tribDepth / 144;
         const tribMax = n > 2 ? Math.max(tribMid, tribEnd) : tribEnd;
         if (tribMax > 160) break;
+        const cost = entry.plies * W / 12 * entry.price * 1.1 + n * (ftCost + Math.max(postH, 12) / 12 * PRICE['6x6']) + (flush ? hangerCost : 0);
+        if (bb && cost >= bb.cost) break;
         const allowP = lerpSorted(postSorted, tribMax);
         if (!allowP || postH > allowP) break;
-        const cost = entry.plies * W / 12 * entry.price * 1.1 + n * (ftCost + Math.max(postH, 12) / 12 * PRICE['6x6']) + (flush ? W / 16 * PRICE.hanger : 0);
         const fdia = ceilSorted(footingSorted, tribMax)!.roundDiameter_in;
-        const c: BeamSpec = { flush, fdia, bs: entry.bs, plies: entry.plies, size: entry.size, allow: allowB, Jeff: Jeff / 12, n, e, s: s2, postH, post: { size: '6x6', allow: allowP }, tribEnd, tribMid, tribMax, cost };
-        if (!bb || c.cost < bb.cost) bb = c;
+        bb = { flush, fdia, bs: entry.bs, plies: entry.plies, size: entry.size, allow: allowB, Jeff: Jeff / 12, n, e, s: s2, postH, post: { size: '6x6', allow: allowP }, tribEnd, tribMid, tribMax, cost };
         break;
       }
     }
     return bb;
   }
   const spacings = spacing === 12 ? [12] : [12, spacing];
-  for (const spc of spacings) for (const js of SIZES) {
-    const allowJ = JT[sp][js].span_in[String(spc)];
-    const cantSorted = sortedTable(JT[sp][js].maxCantilever_in_byBackspanFt);
-    for (const nSpan of [1, 2, 3]) for (let c = 0; c <= 48; c += 6) {
-      const tot = D - backGap - c;
-      const Jn = tot / nSpan;
-      if (Jn < 36 || Jn > allowJ) continue;
-      if (c > 0) {
-        const mc = lerpSorted(cantSorted, Jn / 12);
-        if (mc == null || c > mc) continue;
-      }
-      const f = effFactor(c / Jn);
-      if (f == null) continue;
-      const lines: (Line & { spec: BeamSpec })[] = [];
-      let ok = true, cost = 0;
-      const place = (ln: Line, canFlush: boolean): boolean => { const spec = pickBeam(ln.Jeff, ln.trib, js, canFlush); if (!spec) { ok = false; return false; } const placed = Object.assign(ln, { spec }); cost += spec.cost; lines.push(placed); return true; };
-      if (!attached) { const fb = effFactor(backGap / Jn); if (fb == null || !place({ y: backGap, Jeff: Jn * fb, trib: Jn / 2 + backGap, kind: 'back' }, nSpan === 1 && Jn + backGap <= allowJ)) continue; if (lines[0].spec.flush) lines[0].y = lines[0].spec.plies * 0.75; }
-      if (nSpan > 1 && ok) {
-        let mid: { ov: number; Jeff: number; trib: number; spec: BeamSpec } | null = null;
-        for (let ov = 6; ov <= 24; ov += 6) {
-          const mc = lerpSorted(cantSorted, Math.max(4, (Jn - ov) / 12));
-          const fm = effFactor(ov / Jn);
-          if (mc == null || ov > mc || fm == null) break;
-          const Jeff = Jn * fm, trib = Jn / 2 + ov;
-          const sA = pickBeam(Jeff, trib, js, false);
-          if (!sA || sA.fdia + 3 > 2 * ov) continue;
-          mid = { ov, Jeff, trib, spec: sA };
-          break;
-        }
-        if (!mid) {
-          ok = false;
+  const bests: (Cand | null)[] = spacings.map(() => null);
+  const njs = spacings.map((spc) => Math.ceil(W / spc) + 1);
+  for (const js of SIZES) {
+    const jRow = JT[sp][js];
+    const allowJs = spacings.map((spc) => jRow.span_in[String(spc)]);
+    const maxAllowJ = spacings.length === 1 ? allowJs[0] : Math.max(allowJs[0], allowJs[1]);
+    const cantSorted = sortedTable(jRow.maxCantilever_in_byBackspanFt);
+    const jsPrice = PRICE[js];
+    for (const nSpan of [1, 2, 3]) {
+      const midPenalty = (nSpan - 1) * 60;
+      for (let c = 0; c <= 48; c += 6) {
+        const tot = D - backGap - c;
+        const Jn = tot / nSpan;
+        if (Jn < 36 || Jn > maxAllowJ) continue;
+        let stockSum = 0;
+        let pieceLens: number[];
+        if (nSpan === 1) {
+          const l0 = tot + c + (attached ? 0 : 6);
+          const s0 = stockFor(l0);
+          if (!s0) continue;
+          stockSum = s0;
+          pieceLens = [l0];
         } else {
-          for (let i = 1; i < nSpan; i++) {
-            const Y = backGap + i * Jn;
-            lines.push(
-              { y: Y - mid.ov, Jeff: mid.Jeff, trib: mid.trib, kind: 'mid', pair: i, ov: mid.ov, spec: mid.spec },
-              { y: Y + mid.ov, Jeff: mid.Jeff, trib: mid.trib, kind: 'mid', pair: i, ov: mid.ov, spec: mid.spec }
-            );
-            cost += 2 * mid.spec.cost;
+          const lFirst = Jn - 0.25 + (attached ? 0 : 6);
+          const lMid = Jn - 0.25;
+          const lLast = Jn - 0.25 + c;
+          const sFirst = stockFor(lFirst);
+          const sMid = nSpan > 2 ? stockFor(lMid) : 0;
+          const sLast = stockFor(lLast);
+          if (!sFirst || !sLast || (nSpan > 2 && !sMid)) continue;
+          stockSum = sFirst + (nSpan > 2 ? sMid! : 0) + sLast;
+          pieceLens = nSpan === 2 ? [lFirst, lLast] : [lFirst, lMid, lLast];
+        }
+        if (c > 0) {
+          const mc = lerpSorted(cantSorted, Jn / 12);
+          if (mc == null || c > mc) continue;
+        }
+        const f = effFactor(c / Jn);
+        if (f == null) continue;
+        let fb: number | null = null;
+        if (!attached) {
+          fb = effFactor(backGap / Jn);
+          if (fb == null) continue;
+        }
+        let anyAlive = false;
+        for (let si = 0; si < spacings.length; si++) {
+          if (Jn <= allowJs[si]) {
+            const jCost = njs[si] * stockSum / 12 * jsPrice + midPenalty;
+            if (!bests[si] || jCost < bests[si]!.cost) { anyAlive = true; break; }
           }
         }
+        if (!anyAlive) continue;
+        let mid: { ov: number; Jeff: number; trib: number; spec: BeamSpec } | null = null;
+        if (nSpan > 1) {
+          for (let ov = 6; ov <= 24; ov += 6) {
+            const mc = lerpSorted(cantSorted, Math.max(4, (Jn - ov) / 12));
+            const fm = effFactor(ov / Jn);
+            if (mc == null || ov > mc || fm == null) break;
+            const Jeff = Jn * fm, trib = Jn / 2 + ov;
+            const sA = pickBeam(Jeff, trib, js, false);
+            if (!sA || sA.fdia + 3 > 2 * ov) continue;
+            mid = { ov, Jeff, trib, spec: sA };
+            break;
+          }
+          if (!mid) continue;
+        }
+        const frontSpec = pickBeam(Jn * f, Jn / 2 + c, js, c === 0);
+        if (!frontSpec) continue;
+        let backSpecNoFlush: BeamSpec | null | undefined;
+        let backSpecFlush: BeamSpec | null | undefined;
+        for (let si = 0; si < spacings.length; si++) {
+          const allowJ = allowJs[si];
+          if (Jn > allowJ) continue;
+          let backSpec: BeamSpec | null = null;
+          if (!attached) {
+            const canFlush = nSpan === 1 && Jn + backGap <= allowJ;
+            if (canFlush) {
+              if (backSpecFlush === undefined) backSpecFlush = pickBeam(Jn * fb!, Jn / 2 + backGap, js, true);
+              backSpec = backSpecFlush;
+            } else {
+              if (backSpecNoFlush === undefined) backSpecNoFlush = pickBeam(Jn * fb!, Jn / 2 + backGap, js, false);
+              backSpec = backSpecNoFlush;
+            }
+            if (!backSpec) continue;
+          }
+          let cost = backSpec ? backSpec.cost : 0;
+          if (mid) for (let i = 1; i < nSpan; i++) cost += 2 * mid.spec.cost;
+          cost += frontSpec.cost;
+          cost += njs[si] * stockSum / 12 * jsPrice + midPenalty;
+          const prevBest = bests[si];
+          if (prevBest && cost >= prevBest.cost) continue;
+          const lines: (Line & { spec: BeamSpec })[] = [];
+          if (backSpec) {
+            lines.push({ y: backSpec.flush ? backSpec.plies * 0.75 : backGap, Jeff: Jn * fb!, trib: Jn / 2 + backGap, kind: 'back', spec: backSpec });
+          }
+          if (mid) {
+            for (let i = 1; i < nSpan; i++) {
+              const Y = backGap + i * Jn;
+              lines.push(
+                { y: Y - mid.ov, Jeff: mid.Jeff, trib: mid.trib, kind: 'mid', pair: i, ov: mid.ov, spec: mid.spec },
+                { y: Y + mid.ov, Jeff: mid.Jeff, trib: mid.trib, kind: 'mid', pair: i, ov: mid.ov, spec: mid.spec }
+              );
+            }
+          }
+          lines.push({ y: D - c, Jeff: Jn * f, trib: Jn / 2 + c, kind: 'front', spec: frontSpec });
+          bests[si] = { spc: spacings[si], js, c, J: Jn, nSpan, allowJ, f, lines, pieceLens, cost };
+        }
       }
-      if (!ok) continue;
-      if (!place({ y: D - c, Jeff: Jn * f, trib: Jn / 2 + c, kind: 'front' }, c === 0)) continue;
-      const nj = Math.ceil(W / spc) + 1;
-      const pieceLens = nSpan === 1 ? [tot + c + (attached ? 0 : 6)] : Array.from({ length: nSpan }, (_, i) => Jn - 0.25 + (i === nSpan - 1 ? c : 0) + (i === 0 && !attached ? 6 : 0));
-      if (pieceLens.some((l) => !stockFor(l))) continue;
-      cost += nj * pieceLens.reduce((a2, l) => a2 + stockFor(l)!, 0) / 12 * PRICE[js] + (nSpan - 1) * 60;
-      const cand: Cand = { spc, js, c, J: Jn, nSpan, allowJ, f, lines, pieceLens, cost };
-      if (!best || cand.cost < best.cost) best = cand;
     }
   }
+  for (const b of bests) if (b && (!best || b.cost < best.cost)) best = b;
   if (!best && H < 30) return { ok: false, reason: `At ${H}" high there is no room for a beam under the joists, and a deck this deep needs one. Try 30" or higher, or a shallower deck.` };
   if (!best) return { ok: false, reason: 'No prescriptive design fits this size, height and load. Try a lower deck, a lighter load or southern pine.' };
   const b0 = best.lines[0];
