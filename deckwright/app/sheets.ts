@@ -223,7 +223,7 @@ function sheetSection(d0: Design, meta: Meta): string {
   s += L(60, gy, 760, gy, { w: 2 });
   for (let x = 60; x < 760; x += 18) s += L(x, gy, x - 10, gy + 10, { w: 0.6 });
   s += hatch(X(-30), Y(d.H + 60), 30 * k, (d.H + 60) * k);
-  const top = d.H, jTop = top - d.dk.t, jBot = jTop - jd, bTop = jBot, bBot = bTop - bd;
+  const top = d.H, jTop = top - d.dk.t, jBot = jTop - jd, bTop = jBot;
   s += R(X(0), Y(top), d.D * k, d.dk.t * k, { f: '#c9a978' });
   s += R(X(d.attached ? 1.5 : 0), Y(jTop), (d.D - (d.attached ? 3 : 1.5)) * k, jd * k, { f: '#f4ead8' });
   s += R(X(d.D - 1.5), Y(jTop), 1.5 * k, jd * k, { f: '#e2d3b5' });
@@ -365,7 +365,7 @@ function sheetSite(d: Design, meta: Meta): string {
 }
 function sheetElev(d: Design, meta: Meta): string {
   const jd = DEPTH[d.joist.size], bd = DEPTH[d.beam.size];
-  const gH = d.guardReq ? 38 : 0, hh = d.H + 110;
+  const hh = d.H + 110;
   const st = d.stairs;
   const sc = pickScale(Math.max(d.W + (st && st.side !== 'front' ? st.totalRun : 0), d.D + (st && st.side === 'front' ? st.totalRun : 0)) + 120, hh, 1200, 360);
   const k = sc.k;
@@ -419,7 +419,7 @@ function sheetDetails(d: Design, meta: Meta): string {
   const k = 5.2;
   { // 1 ledger
     const [x, y] = P(0); let b = '';
-    const lx = x + 160, ly = y + 70, lh = 7.25 * k * 1.3;
+    const ly = y + 70, lh = 7.25 * k * 1.3;
     b += hatch(x + 40, y + 40, 60, 300) + T(x + 70, y + 360, 'HOUSE', { a: 'middle', s: 12, w: 700 });
     b += R(x + 100, ly - 10, 1.5 * k * 1.3, (jd + 1) * k * 1.3 + 20, { f: '#e2d3b5' }) + R(x + 100 + 1.5 * k * 1.3, ly, 1.5 * k * 1.3, lh, { f: '#c9a978' });
     b += `<path d="M${x + 96} ${ly - 30} L${x + 96} ${ly - 4} L${x + 100 + 3 * k * 1.3 + 6} ${ly - 4} L${x + 100 + 3 * k * 1.3 + 6} ${ly + 8}" fill="none" stroke="#e4002b" stroke-width="2.4"/>`;

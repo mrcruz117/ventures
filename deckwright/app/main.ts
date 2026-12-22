@@ -3,7 +3,7 @@ import type { jsPDF as JsPDF } from 'jspdf';
 import { design, ftin, DEPTH } from './engine.ts';
 import type { Design, DeckInput, Lot, Result } from './engine.ts';
 import { sheets } from './sheets.ts';
-import type { Meta, SheetOpts } from './sheets.ts';
+import type { SheetOpts } from './sheets.ts';
 import { loadJsPDF } from '../../shared/jspdf-cdn.ts';
 import { loadScript } from '../../shared/dom.ts';
 import { downloads, errorCode } from '../../shared/claude.ts';
@@ -167,7 +167,7 @@ async function makePdf() {
   return doc.output('blob') as Blob;
 }
 async function downloadPdf() {
-  const b = $('#pdf'), msg = $('#pdfmsg');
+  const msg = $('#pdfmsg');
   const prev = msg.textContent; msg.textContent = 'Drawing PDF…';
   try {
     const blob = await makePdf();
@@ -227,7 +227,7 @@ function box(step: number, x0: number, y0: number, z0: number, x1: number, y1: n
 function build3d(d: Design) {
   if (group) scene.remove(group);
   const grp = new THREE.Group(); group = grp; meshesByStep = [];
-  const W = d.W, Dp = d.D, H = d.H, jd = DEPTH[d.joist.size], bd = DEPTH[d.beam.size], t = d.dk.t;
+  const W = d.W, Dp = d.D, H = d.H, jd = DEPTH[d.joist.size], t = d.dk.t;
   const lum = 0xc9b07e, lumDk = 0xb39a68, deckC = d.inp.decking === 'composite' ? 0x7a6450 : 0xc4a874, conc = 0xb8b8b8;
   const hw = W + 240, hh = Math.max(H + 110, 150);
   const house = new THREE.Mesh(new THREE.BoxGeometry(hw / 12, hh / 12, 20 / 12), mat(0xe8e2d6));
@@ -243,7 +243,6 @@ function build3d(d: Design) {
     ring.position.set(f.x / 12, 0.02, f.y / 12); (meshesByStep[0]).push(ring); ring.userData.z = 0; grp.add(ring);
   }
   const ps = d.post.size === '6x6' ? 5.5 : 3.5;
-  const bBot = H - t - jd - bd;
   for (const p of d.posts) { const bm = d.beams.find((q) => q.y === p.y)!; box(1, p.x - ps / 2, p.y - ps / 2, 2, p.x + ps / 2, p.y + ps / 2, H - t - (bm.spec.flush ? 0 : jd) - DEPTH[bm.spec.size], lumDk); }
   for (const bm of d.beams) { const bdd = DEPTH[bm.spec.size], bb = H - t - (bm.spec.flush ? 0 : jd) - bdd; for (let i = 0; i < bm.spec.plies; i++) { const y0 = bm.y - bm.spec.plies * 0.75 + i * 1.5; box(2, bm.x0 ?? 0, y0, bb, bm.x1 ?? W, y0 + 1.5, bb + bdd, i % 2 ? lum : lumDk); } }
   const jBot = H - t - jd, y0 = d.attached ? 1.5 : 0;

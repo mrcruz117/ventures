@@ -35,7 +35,6 @@ const cards = {
   const w = (ms: number) => p.waitForTimeout(ms);
   const scene = async (k: string, fn: () => Promise<void>) => { const s = Date.now(); marks.push([k, (s - t0) / 1000]); await fn(); const left = dur[k] * 1000 + 450 - (Date.now() - s); if (left > 0) await w(left); };
   const tap = async (sel: string, n = 1, gap = 420) => { for (let i = 0; i < n; i++) { const bb = (await p.locator(sel).first().boundingBox())!; await p.mouse.click(bb.x + bb.width / 2, bb.y + bb.height / 2); await w(gap); } };
-  const scrollTo = (sel: string, block: ScrollLogicalPosition = 'start') => p.evaluate(([s, b]) => document.querySelector(s)!.scrollIntoView({ behavior: 'smooth', block: b as ScrollLogicalPosition }), [sel, block]);
   const card = (html: string) => p.evaluate((h) => { let d = document.getElementById('storycard'); if (!d) { d = document.createElement('div'); d.id = 'storycard'; d.style.cssText = 'position:fixed;inset:0;z-index:300'; document.body.appendChild(d); } d.innerHTML = h; }, html);
   const uncard = () => p.evaluate(() => { const d = document.getElementById('storycard'); if (d) d.remove(); });
   const cap = (t: string) => p.evaluate((t) => { let d = document.getElementById('cap'); if (!d) { d = document.createElement('div'); d.id = 'cap'; d.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:250;background:#111;color:#fff;border-top:6px solid #e4002b;padding:18px 20px 26px;font:800 30px/1.1 Archivo;font-stretch:112%'; document.body.appendChild(d); } d.style.display = t ? 'block' : 'none'; d.textContent = t || ''; }, t);
