@@ -20,7 +20,15 @@ const STAIRS: StairSide[] = ['none', 'front', 'left', 'right'];
 const EPS = 1e-6;
 
 function loadKey(snow: DeckInput['snow']): string | null { const s = Number(snow) || 40; return s <= 40 ? '40' : s <= 50 ? '50' : s <= 60 ? '60' : s <= 70 ? '70' : null; }
-function keys(tab: Record<string, unknown>): number[] { return Object.keys(tab).map(Number).sort((a, b) => a - b); }
+const keysCache = new WeakMap<Record<string, unknown>, number[]>();
+function keys(tab: Record<string, unknown>): number[] {
+  let ks = keysCache.get(tab);
+  if (!ks) {
+    ks = Object.keys(tab).map(Number).sort((a, b) => a - b);
+    keysCache.set(tab, ks);
+  }
+  return ks;
+}
 function interp(tab: Table, x: number, { clampLow = false } = {}): number | null | undefined {
   const ks = keys(tab);
   if (x < ks[0] - EPS) return clampLow ? tab[ks[0]] : undefined;
