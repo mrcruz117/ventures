@@ -21,17 +21,6 @@ async function build(out: string, api: string): Promise<string> {
   return path.join(out, 'index.html');
 }
 
-async function freePort(): Promise<number> {
-  return new Promise((resolve, reject) => {
-    const srv = http.createServer();
-    srv.on('error', reject);
-    srv.listen(0, '127.0.0.1', () => {
-      const port = (srv.address() as AddressInfo).port;
-      srv.close(() => resolve(port));
-    });
-  });
-}
-
 async function phone(scheme: 'light' | 'dark' = 'light'): Promise<{ page: Page; errors: string[] }> {
   assert.ok(browser);
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, colorScheme: scheme });
@@ -136,15 +125,16 @@ describe('claimback UI', { concurrency: true }, () => {
         }
       });
     });
-    const [, , port] = await Promise.all([
+    await Promise.all([
       build(dist, 'self'),
       execFileAsync('go', ['build', '-o', bin, '.'], { cwd: path.join(ROOT, 'server') }),
-      freePort(),
     ]);
     await new Promise<void>((r) => fake.listen(0, '127.0.0.1', r));
     let srv: ChildProcess | undefined;
     try {
       const fakePort = (fake.address() as AddressInfo).port;
+      let port = 18000 + Math.floor(Math.random() * 1000);
+      while (port === fakePort) port = 18000 + Math.floor(Math.random() * 1000);
       srv = spawn(bin, [], {
         env: { ...process.env, PORT: String(port), STRIPE_SECRET_KEY: 'sk_test_x', STRIPE_PRICE_ID: 'price_1', TOKEN_SECRET: 't', STRIPE_API_BASE: `http://127.0.0.1:${fakePort}`, PUBLIC_URL: `http://127.0.0.1:${port}`, STATIC_DIR: dist, DATA_DIR: path.join(TMP, 'data') },
         stdio: 'ignore',
