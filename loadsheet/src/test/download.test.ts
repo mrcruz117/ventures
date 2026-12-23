@@ -44,12 +44,24 @@ async function homeownerToPermitSheet(page: Page): Promise<void> {
 
 describe('loadsheet PDF download', { concurrency: true }, () => {
   before(async () => {
-    const [, launched] = await Promise.all([
+    const [buildRes, browserRes] = await Promise.allSettled([
       execFileAsync(process.execPath, [path.join(ROOT, 'build.ts')]),
       launchChromium(),
     ]);
-    browser = launched;
-    staticSrv = await serveDir(path.join(ROOT, 'dist'));
+    if (browserRes.status === 'fulfilled') browser = browserRes.value;
+    if (buildRes.status === 'rejected') {
+      await browser?.close();
+      browser = undefined;
+      throw buildRes.reason;
+    }
+    if (browserRes.status === 'rejected') throw browserRes.reason;
+    try {
+      staticSrv = await serveDir(path.join(ROOT, 'dist'));
+    } catch (err) {
+      await browser?.close();
+      browser = undefined;
+      throw err;
+    }
     pageUrl = staticSrv.url + '/index.html';
   });
   after(async () => {
