@@ -1,29 +1,17 @@
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { execFile } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import { after, before, test } from 'node:test';
+import { after, before, describe, test } from 'node:test';
+import { promisify } from 'node:util';
 import type { Browser, Page } from 'playwright';
 import { launchChromium, serveDir, stubExternalAssets } from '../../../shared/browser.ts';
 
+const execFileAsync = promisify(execFile);
 const ROOT = path.join(import.meta.dirname, '..', '..');
 let browser: Browser | undefined;
 let staticSrv: { url: string; close(): Promise<void> } | undefined;
 let pageUrl: string;
-
-before(async () => {
-  execFileSync(process.execPath, [path.join(ROOT, 'build.ts')], { stdio: 'ignore' });
-  browser = await launchChromium();
-  staticSrv = await serveDir(path.join(ROOT, 'dist'));
-  pageUrl = staticSrv.url + '/index.html';
-});
-after(async () => {
-  try {
-    await browser?.close();
-  } finally {
-    await staticSrv?.close();
-  }
-});
 
 async function phone(): Promise<{ page: Page; errors: string[] }> {
   assert.ok(browser);
@@ -54,46 +42,89 @@ async function homeownerToPermitSheet(page: Page): Promise<void> {
   await page.fill('#j_address', '1418 Alder St.');
 }
 
-test('Make PDF downloads a real PDF in an ordinary browser', async () => {
-  const { page, errors } = await phone();
-  await homeownerToPermitSheet(page);
-  const amps = (await page.textContent('.big'))?.match(/[\d.]+/)?.[0];
-  const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 5000 }), page.click('#mkpdf')]);
-  assert.equal(dl.suggestedFilename(), 'load-calc-1418-alder-st.pdf');
-  const file = await dl.path();
-  const bytes = fs.readFileSync(file);
-  assert.equal(bytes.subarray(0, 5).toString('latin1'), '%PDF-');
-  const text = bytes.toString('latin1');
-  assert.match(text, /\/Type \/Page\b/);
-  assert.ok(amps && text.includes(`${amps} A`), `PDF shows the calculated ${amps} A`);
-  assert.ok(text.includes('1418 Alder St.'), 'PDF carries the site address');
-  assert.equal(await page.textContent('#jobmsg'), 'PDF downloaded.');
-  assert.deepEqual(errors, []);
-});
-
-test('inside the Claude viewer the PDF goes through the downloads capability', async () => {
-  const { page, errors } = await phone();
-  await page.addInitScript(() => {
-    const saved: { filename: string; type: string; size: number }[] = [];
-    Object.assign(window, { __saved: saved, claude: { use: async () => ({ save: async (f: { filename: string; data: Blob }) => { saved.push({ filename: f.filename, type: f.data.type, size: f.data.size }); return { status: 'saved' }; } }) } });
+describe('loadsheet PDF download', { concurrency: true }, () => {
+  before(async () => {
+    const [buildRes, browserRes] = await Promise.allSettled([
+      execFileAsync(process.execPath, [path.join(ROOT, 'build.ts')]),
+      launchChromium(),
+    ]);
+    if (browserRes.status === 'fulfilled') browser = browserRes.value;
+    if (buildRes.status === 'rejected') {
+      await browser?.close();
+      browser = undefined;
+      throw buildRes.reason;
+    }
+    if (browserRes.status === 'rejected') throw browserRes.reason;
+    try {
+      staticSrv = await serveDir(path.join(ROOT, 'dist'));
+    } catch (err) {
+      await browser?.close();
+      browser = undefined;
+      throw err;
+    }
+    pageUrl = staticSrv.url + '/index.html';
   });
-  let browserDownloads = 0;
-  page.on('download', () => { browserDownloads++; });
-  await homeownerToPermitSheet(page);
-  await page.click('#mkpdf');
-  await page.waitForFunction(() => document.getElementById('jobmsg')?.textContent === 'PDF saved.');
-  const saved = await page.evaluate(() => (window as unknown as { __saved: { filename: string; type: string; size: number }[] }).__saved);
-  assert.equal(saved.length, 1);
-  assert.equal(saved[0]?.filename, 'load-calc-1418-alder-st.pdf');
-  assert.ok((saved[0]?.size ?? 0) > 2000);
-  assert.equal(browserDownloads, 0);
-  assert.deepEqual(errors, []);
-});
+  after(async () => {
+    try {
+      await browser?.close();
+    } finally {
+      await staticSrv?.close();
+    }
+  });
 
-test('a viewer without the downloads capability says so instead of claiming a download', async () => {
-  const { page } = await phone();
-  await page.addInitScript(() => { Object.assign(window, { claude: { use: async () => { throw new Error('unavailable'); } } }); });
-  await homeownerToPermitSheet(page);
-  await page.click('#mkpdf');
-  await page.waitForFunction(() => /isn't available in this view/.test(document.getElementById('jobmsg')?.textContent ?? ''));
+  test('Make PDF downloads a real PDF in an ordinary browser', async () => {
+    const { page, errors } = await phone();
+    try {
+      await homeownerToPermitSheet(page);
+      const amps = (await page.textContent('.big'))?.match(/[\d.]+/)?.[0];
+      const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 5000 }), page.click('#mkpdf')]);
+      assert.equal(dl.suggestedFilename(), 'load-calc-1418-alder-st.pdf');
+      const file = await dl.path();
+      const bytes = fs.readFileSync(file);
+      assert.equal(bytes.subarray(0, 5).toString('latin1'), '%PDF-');
+      const text = bytes.toString('latin1');
+      assert.match(text, /\/Type \/Page\b/);
+      assert.ok(amps && text.includes(`${amps} A`), `PDF shows the calculated ${amps} A`);
+      assert.ok(text.includes('1418 Alder St.'), 'PDF carries the site address');
+      assert.equal(await page.textContent('#jobmsg'), 'PDF downloaded.');
+      assert.deepEqual(errors, []);
+    } finally {
+      await page.context().close();
+    }
+  });
+
+  test('inside the Claude viewer the PDF goes through the downloads capability', async () => {
+    const { page, errors } = await phone();
+    try {
+      await page.addInitScript(() => {
+        const saved: { filename: string; type: string; size: number }[] = [];
+        Object.assign(window, { __saved: saved, claude: { use: async () => ({ save: async (f: { filename: string; data: Blob }) => { saved.push({ filename: f.filename, type: f.data.type, size: f.data.size }); return { status: 'saved' }; } }) } });
+      });
+      let browserDownloads = 0;
+      page.on('download', () => { browserDownloads++; });
+      await homeownerToPermitSheet(page);
+      await page.click('#mkpdf');
+      await page.waitForFunction(() => document.getElementById('jobmsg')?.textContent === 'PDF saved.');
+      const saved = await page.evaluate(() => (window as unknown as { __saved: { filename: string; type: string; size: number }[] }).__saved);
+      assert.equal(saved.length, 1);
+      assert.equal(saved[0]?.filename, 'load-calc-1418-alder-st.pdf');
+      assert.ok((saved[0]?.size ?? 0) > 2000);
+      assert.equal(browserDownloads, 0);
+      assert.deepEqual(errors, []);
+    } finally {
+      await page.context().close();
+    }
+  });
+
+  test('a viewer without the downloads capability says so instead of claiming a download', async () => {
+    const { page } = await phone();
+    try {
+      await page.addInitScript(() => { Object.assign(window, { claude: { use: async () => { throw new Error('unavailable'); } } }); });
+      await homeownerToPermitSheet(page);
+      await page.click('#mkpdf');
+      await page.waitForFunction(() => /isn't available in this view/.test(document.getElementById('jobmsg')?.textContent ?? ''));
+    } finally {
+      await page.context().close();
+    }
+  });
 });
