@@ -35,8 +35,7 @@ const FULL_FACTS: Record<string, string> = {
   BUSINESS_ADDRESS: '123 Main St, Tampa, FL 33602',
   BUSINESS_STATE: 'Delaware',
   BUSINESS_LAUNCH_DATE: 'June 1, 2026',
-  SUPPORT_EMAIL: 'help@deckwright.example',
-  PUBLIC_URL: 'https://deckwright.example',
+  DECKWRIGHT_DOMAIN: 'pinekit.test',
 };
 
 const CLEAN_FIXTURE: Record<LegalSlug, string> = {
@@ -189,7 +188,7 @@ test('business facts fill in everywhere they appear and escape HTML safely', () 
     assert.match(termsHtml, /G26000012345/);
     assert.match(termsHtml, /123 Main St, Tampa, FL 33602/);
     assert.match(termsHtml, /confirm venue for Delaware\./);
-    assert.match(termsHtml, /<a href="https:\/\/deckwright\.example\/refunds">refund policy<\/a>/);
+    assert.match(termsHtml, /<a href="https:\/\/pinekit\.test\/refunds">refund policy<\/a>/);
     assert.doesNotMatch(termsHtml, /\{\{[A-Z_]+\}\}/);
 
     assert.match(privacyHtml, /Last updated: June 1, 2026/);
@@ -273,7 +272,7 @@ test('draft mode highlights single, legacy, and multi-paragraph notes and missin
     assert.doesNotMatch(renderedFinal.html, /Multi-para note/);
     assert.doesNotMatch(renderedFinal.html, /<li>\s*<\/li>/);
     assert.match(renderedFinal.html, /No refunds\./);
-    assert.match(renderedFinal.html, /<a href="https:\/\/deckwright\.example\/refunds">refunds<\/a>/);
+    assert.match(renderedFinal.html, /<a href="https:\/\/pinekit\.test\/refunds">refunds<\/a>/);
     assert.doesNotMatch(stripTags(renderedFinal.html), /[\[\]]/);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
@@ -416,7 +415,7 @@ test('final mode with resolved notes and all business facts serves clean pages w
     LEGAL_DIR: resolvedDir,
     LEGAL_FINAL: '1',
     PORT: String(port),
-    PUBLIC_URL: base,
+    DECKWRIGHT_DOMAIN: '',
     DATA_DIR: dataDir,
     PERMIT_CHECKS: '0',
     STRIPE_SECRET_KEY: '',
@@ -519,7 +518,7 @@ test('draft mode at 390px renders highlighted notes and filled business facts wi
       ...FULL_FACTS,
       LEGAL_DIR: dir,
       PORT: String(port),
-      PUBLIC_URL: base,
+      DECKWRIGHT_DOMAIN: '',
       DATA_DIR: dataDir,
       PERMIT_CHECKS: '0',
       STRIPE_SECRET_KEY: '',

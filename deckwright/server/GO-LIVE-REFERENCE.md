@@ -16,7 +16,7 @@ Setup: Cloudflare serves the site, the city pages and the tools. The existing dr
 ## 3. Cloudflare (about 10 minutes, all in the dashboard)
 - [ ] **Domain:** Domain Registration → Register → buy it. Tell an agent the name.
 - [ ] **Tunnel:** Zero Trust → Networks → Tunnels → Create → Cloudflared → name it `deckwright` → copy the token. On the next screen add public hostname `origin` + your domain, service `http://app:8080` → Save.
-- [ ] **Site:** Workers & Pages → Create → Import a repository → `ventures` → root directory `deckwright/server`, build command `cd ../.. && npm ci && cd deckwright/server && npm ci && npm run build:static` → Deploy. (Agents put the domain and routes in `wrangler.toml` first, so it serves on your domain.)
+- [ ] **Site:** Workers & Pages → Create → Import a repository → `ventures` → root directory `deckwright/server`, build command `cd ../.. && npm ci && cd deckwright/server && npm ci && npm run build:static` → Deploy. (Agents set `"domain"` in `deckwright/site.json` first; `npm run build:static` generates `static/` and `wrangler.toml` from it.)
 
 ## 4. Stripe (about 20 minutes)
 - [ ] Create the account as Squire Labs LLC, doing business as Deckwright. Finish identity and bank verification.

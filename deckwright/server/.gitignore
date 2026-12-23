@@ -2,4 +2,5 @@ public/
 static/
 data/
 .wrangler/
+wrangler.toml
 backups/
