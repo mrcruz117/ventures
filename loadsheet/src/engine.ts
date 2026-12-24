@@ -102,6 +102,21 @@ export function conductorFor(table: [number, number][], contA: number, ocpd: num
   return null;
 }
 
+function evLoadVa(inp: Input, amps: number, limitOverride?: EvLimit): number {
+  if (!amps) return 0;
+  const v = inp.volts || 240;
+  const lim = limitOverride !== undefined ? limitOverride : inp.ev;
+  const limitA = lim?.limitA;
+  const below = limitA !== undefined && limitA < amps;
+  const emsLimited = !!lim && lim.mode === 'ems' && below;
+  let a = amps;
+  if (lim && lim.mode === 'setting' && limitA !== undefined && below) a = limitA;
+  if (emsLimited && limitA !== undefined) a = limitA;
+  let va = a * v;
+  if ((inp.nec === '2020' || inp.nec === '2023') && !emsLimited && va < 7200) va = 7200;
+  return va;
+}
+
 export function evLoad(inp: Input, amps: number, limitOverride?: EvLimit): EvLoad {
   const v = inp.volts || 240;
   const lim = limitOverride !== undefined ? limitOverride : inp.ev;
@@ -119,7 +134,15 @@ export function evLoad(inp: Input, amps: number, limitOverride?: EvLimit): EvLoa
   return { va, basis, amps: a };
 }
 
-export function refusals(inp: Input): string[] {
+interface HeatFields { newHeat: number; newHP: number; newRes: number }
+
+function resolveHeat(inp: Input): HeatFields {
+  const newHeat = inp.newHeat === undefined || inp.newHeat === null ? num(inp.newHP) + num(inp.newRes) : inp.newHeat;
+  if (inp.newHP === undefined && inp.newRes === undefined) return { newHeat, newHP: 0, newRes: newHeat || 0 };
+  return { newHeat, newHP: num(inp.newHP), newRes: num(inp.newRes) };
+}
+
+function checkRefusals(inp: Input, newHeat: number): string[] {
   const r: string[] = [];
   if (inp.nec === '2026' && inp.method === '87') r.push('The 2026 measured-demand method (120.87) isn\'t supported yet. Use the 120.83 calculation.');
   if (!EDITIONS.includes(inp.nec)) r.push('Pick the NEC edition your inspector enforces.');
@@ -138,11 +161,15 @@ export function refusals(inp: Input): string[] {
   } else {
     if (!(inp.sqft > 0)) r.push('Enter the living area.');
     if (inp.sac < 2) r.push('A dwelling needs at least two small-appliance circuits (210.11(C)(1)).');
-    const newHvac = pos(inp.newHeat) || pos(inp.newCool);
+    const newHvac = newHeat > 0 || pos(inp.newCool);
     const heatUnits = num(inp.existHeatUnits) + num(inp.newHeatUnits);
-    if (inp.nec !== '2026' && newHvac && heatUnits >= 4 && (pos(inp.existHeat) || pos(inp.newHeat))) r.push('Four or more separately controlled electric heating units: 220.83(B) gives no factor for that case. Use the standard calculation.');
+    if (inp.nec !== '2026' && newHvac && heatUnits >= 4 && (pos(inp.existHeat) || newHeat > 0)) r.push('Four or more separately controlled electric heating units: 220.83(B) gives no factor for that case. Use the standard calculation.');
   }
   return r;
+}
+
+export function refusals(inp: Input): string[] {
+  return checkRefusals(inp, num(inp.newHeat));
 }
 
 export function norm(inp: Input): Norm {
@@ -153,9 +180,8 @@ export function norm(inp: Input): Norm {
   return o;
 }
 
-export function core(input: Input, evAmps: number, limitOverride?: EvLimit): CoreResult {
-  const inp = norm(input);
-  if (inp.nec === '2026' && inp.method !== '87') return core26(inp, evAmps, limitOverride);
+function coreWithHeat(inp: Input, heat: HeatFields, evAmps: number, limitOverride?: EvLimit): CoreResult {
+  if (inp.nec === '2026' && inp.method !== '87') return core26(inp, heat, evAmps, limitOverride);
   const V = inp.volts || 240;
   const rules: Rules = inp.rules || { ev: 'pool', hvac100: false };
   const ev = evLoad(inp, evAmps, limitOverride);
@@ -171,14 +197,14 @@ export function core(input: Input, evAmps: number, limitOverride?: EvLimit): Cor
     L.push({ t: 'sec', label: 'New load' });
     let neu = 0;
     if (ev.va) { const v = ev.va * evFac; neu += v; L.push({ label: 'EV charger', basis: ev.basis + (evFac > 1 ? ', × 125% per inspector' : ''), va: v, ref: '220.57', isNew: 1 }); }
-    const hv = Math.max(inp.newHeat || 0, num(inp.newCool));
+    const hv = Math.max(heat.newHeat || 0, num(inp.newCool));
     if (hv) { neu += hv; L.push({ label: 'New heating or cooling', basis: 'larger of the two (220.60)', va: hv, ref: '220.60', isNew: 1 }); }
     for (const o of inp.newOther || []) if (o.va > 0) { neu += o.va; L.push({ label: o.name || 'Other new load', basis: 'nameplate', va: o.va, ref: '220.87', isNew: 1 }); }
     const before = base + add;
     const total = before + neu;
     return { L, total, before, amps: total / V, V, ev, section: '220.87' };
   }
-  const newHvac = inp.newHeat > 0 || pos(inp.newCool);
+  const newHvac = heat.newHeat > 0 || pos(inp.newCool);
   const pool: Row[] = [];
   pool.push({ label: 'General lighting and receptacles', basis: `${fmt0(inp.sqft)} sq ft × 3 VA`, va: inp.sqft * 3, ref: '220.83' });
   pool.push({ label: 'Small-appliance circuits', basis: `${inp.sac} × 1,500 VA`, va: inp.sac * 1500, ref: '220.83' });
@@ -187,7 +213,7 @@ export function core(input: Input, evAmps: number, limitOverride?: EvLimit): Cor
   const exH = num(inp.existHeat), exC = num(inp.existCool);
   let hvac100 = 0, hvLine: Row | null = null;
   if (newHvac) {
-    const h = exH + (inp.newHeat || 0), c = exC + num(inp.newCool);
+    const h = exH + (heat.newHeat || 0), c = exC + num(inp.newCool);
     hvac100 = Math.max(h, c);
     hvLine = { label: h >= c ? 'Electric space heating, existing and new' : 'Air conditioning, existing and new', basis: `larger of heating ${fmt0(h)} or cooling ${fmt0(c)} VA, at 100%`, va: hvac100, ref: '220.83(B)', isNew: 1 };
   } else if (exH || exC) {
@@ -202,24 +228,33 @@ export function core(input: Input, evAmps: number, limitOverride?: EvLimit): Cor
     if (rules.ev === 'pool') pool.push({ label: 'EV charger', basis: ev.basis, va: ev.va, ref: '220.57', isNew: 1 });
     else evOut = ev.va * evFac;
   }
-  const sum = pool.reduce((t, x) => t + x.va, 0);
+  let sum = 0, newInPool = 0;
+  for (let i = 0; i < pool.length; i++) {
+    const x = pool[i];
+    sum += x.va;
+    if (x.isNew) newInPool += x.va;
+  }
   const first = Math.min(sum, 8000), rest = Math.max(sum - 8000, 0) * 0.4;
   L.push({ t: 'sec', label: newHvac ? '220.83(B): heating or air conditioning being added' : '220.83(A): no heating or air conditioning added' });
-  pool.forEach((x) => L.push(x));
+  for (let i = 0; i < pool.length; i++) L.push(pool[i]);
   L.push({ t: 'sub', label: 'All other loads', va: sum });
   L.push({ label: 'First 8,000 VA', basis: 'at 100%', va: first, ref: newHvac ? '220.83(B)' : '220.83(A)' });
   L.push({ label: 'Remainder', basis: `${fmt0(sum - first)} VA × 40%`, va: rest, ref: newHvac ? '220.83(B)' : '220.83(A)' });
   if (hvLine) L.push(hvLine);
   if (evOut) L.push({ label: 'EV charger, outside demand factor', basis: `${ev.basis}, at ${rules.ev}% per inspector`, va: evOut, ref: '220.57', isNew: 1 });
   const total = first + rest + hvac100 + evOut;
-  const sumOld = sum - pool.filter((x) => x.isNew).reduce((t, x) => t + x.va, 0);
+  const sumOld = sum - newInPool;
   const before = Math.min(sumOld, 8000) + Math.max(sumOld - 8000, 0) * 0.4 + (newHvac ? Math.max(exH, exC) : (rules.hvac100 ? Math.max(exH, exC) : 0));
   return { L, total, before: Math.min(before, total), amps: total / V, V, ev, section: newHvac ? '220.83(B)' : '220.83(A)', poolSum: sum };
 }
 
+export function core(input: Input, evAmps: number, limitOverride?: EvLimit): CoreResult {
+  return coreWithHeat(input, resolveHeat(input), evAmps, limitOverride);
+}
+
 interface NewLoad { label: string; basis: string; va: number; f: number; hv?: number; first?: number }
 
-function core26(inp: Norm, evAmps: number, lim?: EvLimit): CoreResult {
+function core26(inp: Input, heat: HeatFields, evAmps: number, lim?: EvLimit): CoreResult {
   const V = inp.volts || 240, L: Line[] = [];
   const ev = evLoad(inp, evAmps, lim);
   const ex: Row[] = [];
@@ -229,22 +264,25 @@ function core26(inp: Norm, evAmps: number, lim?: EvLimit): CoreResult {
   for (const a of inp.appliances || []) if (a.va > 0) ex.push({ label: a.name, basis: 'nameplate', va: a.va, ref: '120.83' });
   const exH = num(inp.existHeat), exC = num(inp.existCool);
   if (exH || exC) ex.push({ label: exH >= exC ? 'Existing electric heat' : 'Existing air conditioning', basis: 'nameplate, larger of heating or cooling (120.60)', va: Math.max(exH, exC), ref: '120.83' });
-  const E = ex.reduce((t, x) => t + x.va, 0);
+  let E = 0;
+  for (let i = 0; i < ex.length; i++) E += ex[i].va;
   const nw: NewLoad[] = [];
   if (ev.va) nw.push({ label: 'EV charger', basis: ev.basis, va: ev.va, f: 0.8 });
-  const heatSide = num(inp.newHP) * 0.5 + num(inp.newRes) * 0.8, coolSide = num(inp.newCool) * 0.5;
+  const heatSide = heat.newHP * 0.5 + heat.newRes * 0.8, coolSide = num(inp.newCool) * 0.5;
   if (heatSide || coolSide) {
     if (heatSide >= coolSide) {
-      if (pos(inp.newHP)) nw.push({ label: 'Heat pump', basis: 'nameplate', va: num(inp.newHP), f: 0.5, hv: 1 });
-      if (pos(inp.newRes)) nw.push({ label: 'Electric resistance heat', basis: 'nameplate', va: num(inp.newRes), f: 0.8, hv: 1 });
+      if (heat.newHP > 0) nw.push({ label: 'Heat pump', basis: 'nameplate', va: heat.newHP, f: 0.5, hv: 1 });
+      if (heat.newRes > 0) nw.push({ label: 'Electric resistance heat', basis: 'nameplate', va: heat.newRes, f: 0.8, hv: 1 });
     } else nw.push({ label: 'Air conditioning', basis: 'nameplate', va: num(inp.newCool), f: 0.5, hv: 1 });
   }
   for (const o of inp.newOther || []) if (o.va > 0) nw.push({ label: o.name || 'Other new load', basis: 'nameplate', va: o.va, f: 0.5 });
   L.push({ t: 'sec', label: 'Existing load (120.83)' });
-  ex.forEach((x) => L.push(x));
+  for (let i = 0; i < ex.length; i++) L.push(ex[i]);
   L.push({ t: 'sub', label: 'Existing load', va: E });
   let gap = Math.max(8000 - E, 0);
-  for (const n of [...nw].sort((a, b) => a.f - b.f)) { const take = Math.min(gap, n.va); n.first = take; gap -= take; }
+  if (gap > 0 && nw.length > 0) {
+    for (const n of [...nw].sort((a, b) => a.f - b.f)) { const take = Math.min(gap, n.va); n.first = take; gap -= take; }
+  }
   const firstNew = nw.reduce((t, n) => t + (n.first || 0), 0);
   L.push({ label: 'First 8,000 VA', basis: firstNew ? `existing ${fmt0(Math.min(E, 8000))} + new ${fmt0(firstNew)} VA, at 100%` : 'at 100%', va: Math.min(E, 8000) + firstNew, ref: 'Table 120.83' });
   const rest = Math.max(E - 8000, 0) * 0.4;
@@ -262,13 +300,93 @@ function core26(inp: Norm, evAmps: number, lim?: EvLimit): CoreResult {
   return { L, total, before, amps: total / V, V, ev, section: '120.83', poolSum: E };
 }
 
+function makeAmpsEval(inp: Input, heat: HeatFields): (evAmps: number, limitOverride?: EvLimit) => number {
+  const V = inp.volts || 240;
+  if (inp.method === '87') {
+    const p: Measured = inp.p87 || { source: '12mo', kw: 0 };
+    const rules: Rules = inp.rules || { ev: 'pool', hvac100: false };
+    const evFac = rules.ev === '125' ? 1.25 : 1;
+    const base = p.kw * 1000 * 1.25;
+    const add = p.source === '30day' && pos(p.hvacAdd) ? num(p.hvacAdd) : 0;
+    let otherNew = Math.max(heat.newHeat || 0, num(inp.newCool));
+    for (const o of inp.newOther || []) if (o.va > 0) otherNew += o.va;
+    const before = base + add;
+    return (evAmps, limitOverride) => {
+      const evVa = evLoadVa(inp, evAmps, limitOverride);
+      const neu = (evVa ? evVa * evFac : 0) + otherNew;
+      return (before + neu) / V;
+    };
+  }
+  if (inp.nec === '2026') {
+    let E = inp.sqft * 2 + inp.sac * 1500 + (inp.laundry > 0 ? inp.laundry * 1500 : 0);
+    for (const a of inp.appliances || []) if (a.va > 0) E += a.va;
+    const exH = num(inp.existHeat), exC = num(inp.existCool);
+    if (exH || exC) E += Math.max(exH, exC);
+    const before = Math.min(E, 8000) + Math.max(E - 8000, 0) * 0.4;
+    const nwBase: { va: number; f: number }[] = [];
+    const heatSide = heat.newHP * 0.5 + heat.newRes * 0.8, coolSide = num(inp.newCool) * 0.5;
+    if (heatSide || coolSide) {
+      if (heatSide >= coolSide) {
+        if (heat.newHP > 0) nwBase.push({ va: heat.newHP, f: 0.5 });
+        if (heat.newRes > 0) nwBase.push({ va: heat.newRes, f: 0.8 });
+      } else nwBase.push({ va: num(inp.newCool), f: 0.5 });
+    }
+    for (const o of inp.newOther || []) if (o.va > 0) nwBase.push({ va: o.va, f: 0.5 });
+    const baseGap = Math.max(8000 - E, 0);
+    if (baseGap === 0) {
+      let baseNewD = 0;
+      for (let i = 0; i < nwBase.length; i++) baseNewD += nwBase[i].va * nwBase[i].f;
+      return (evAmps, limitOverride) => {
+        const evVa = evLoadVa(inp, evAmps, limitOverride);
+        const newD = (evVa ? evVa * 0.8 : 0) + baseNewD;
+        return (before + newD) / V;
+      };
+    }
+    return (evAmps, limitOverride) => {
+      const evVa = evLoadVa(inp, evAmps, limitOverride);
+      const nw = evVa ? [{ va: evVa, f: 0.8, first: 0 }, ...nwBase.map((n) => ({ va: n.va, f: n.f, first: 0 }))] : nwBase.map((n) => ({ va: n.va, f: n.f, first: 0 }));
+      let gap = baseGap;
+      for (const n of [...nw].sort((a, b) => a.f - b.f)) { const take = Math.min(gap, n.va); n.first = take; gap -= take; }
+      let firstNew = 0, newD = 0;
+      for (let i = 0; i < nw.length; i++) {
+        firstNew += nw[i].first;
+        newD += (nw[i].va - nw[i].first) * nw[i].f;
+      }
+      return (before + firstNew + newD) / V;
+    };
+  }
+  const rules: Rules = inp.rules || { ev: 'pool', hvac100: false };
+  const evFac = rules.ev === '125' ? 1.25 : 1;
+  const evInPool = rules.ev === 'pool';
+  const newHvac = heat.newHeat > 0 || pos(inp.newCool);
+  let poolBase = inp.sqft * 3 + inp.sac * 1500 + (inp.laundry > 0 ? inp.laundry * 1500 : 0);
+  for (const a of inp.appliances || []) if (a.va > 0) poolBase += a.va;
+  const exH = num(inp.existHeat), exC = num(inp.existCool);
+  let hvac100 = 0;
+  if (newHvac) hvac100 = Math.max(exH + (heat.newHeat || 0), exC + num(inp.newCool));
+  else if (exH || exC) {
+    const x = Math.max(exH, exC);
+    if (rules.hvac100) hvac100 = x;
+    else poolBase += x;
+  }
+  for (const o of inp.newOther || []) if (o.va > 0) poolBase += o.va;
+  return (evAmps, limitOverride) => {
+    const evVa = evLoadVa(inp, evAmps, limitOverride);
+    const sum = evInPool ? poolBase + evVa : poolBase;
+    const evOut = evInPool ? 0 : evVa * evFac;
+    const first = Math.min(sum, 8000), rest = Math.max(sum - 8000, 0) * 0.4;
+    return (first + rest + hvac100 + evOut) / V;
+  };
+}
+
 export function calc(input: Input): Result {
-  const inp = norm(input);
-  const ref = refusals(inp);
+  const heat = resolveHeat(input);
+  const ref = checkRefusals(input, heat.newHeat);
   if (ref.length) return { ok: false, refusals: ref };
-  const c = core(inp, inp.ev ? inp.ev.amps : 0);
-  const cap = inp.service;
-  const fits = (a: number): boolean => core(inp, a, { mode: 'none' }).amps <= cap + 1e-9;
+  const c = coreWithHeat(input, heat, input.ev ? input.ev.amps : 0);
+  const cap = input.service;
+  const evalAmps = makeAmpsEval(input, heat);
+  const fits = (a: number): boolean => evalAmps(a, { mode: 'none' }) <= cap + 1e-9;
   const pass = c.amps <= cap + 1e-9;
   let maxCharger = 0;
   for (let lo = 0, hi = EV_SIZES.length - 1; lo <= hi;) {
@@ -277,7 +395,7 @@ export function calc(input: Input): Result {
     else hi = mid - 1;
   }
   const r: Calculated = { ...c, ok: true, service: cap, pass, spare: cap - c.amps, maxCharger, upgradeTo: null };
-  const ev = inp.ev;
+  const ev = input.ev;
   if (ev && ev.amps) {
     const bcA = ev.mode === 'setting' && ev.limitA !== undefined && ev.limitA < ev.amps ? ev.limitA : ev.amps;
     const ocpd = breakerFor(bcA);
@@ -286,7 +404,7 @@ export function calc(input: Input): Result {
       let lo = 6, hi = Math.floor(ev.amps), best = 0;
       while (lo <= hi) {
         const mid = (lo + hi) >> 1;
-        if (core(inp, ev.amps, { mode: 'ems', limitA: mid }).amps <= cap + 1e-9) { best = mid; lo = mid + 1; }
+        if (evalAmps(ev.amps, { mode: 'ems', limitA: mid }) <= cap + 1e-9) { best = mid; lo = mid + 1; }
         else hi = mid - 1;
       }
       r.emsMax = best;
@@ -296,5 +414,16 @@ export function calc(input: Input): Result {
   return r;
 }
 
-export function fmt0(n: number): string { return Math.round(n).toLocaleString('en-US'); }
+export function fmt0(n: number): string {
+  const r = Math.round(n);
+  if (!Number.isFinite(r) || r >= 1e15 || r <= -1e15) return r.toLocaleString('en-US');
+  if (r === 0) return Object.is(r, -0) ? '-0' : '0';
+  if (r > -1000 && r < 1000) return String(r);
+  const neg = r < 0;
+  const s = String(neg ? -r : r);
+  let i = s.length % 3 || 3;
+  let out = s.slice(0, i);
+  for (; i < s.length; i += 3) out += ',' + s.slice(i, i + 3);
+  return neg ? '-' + out : out;
+}
 export function fmt1(n: number): string { return (Math.round(n * 10) / 10).toFixed(1); }
