@@ -133,30 +133,71 @@ function effFactor(ratio: number): number | null {
   if (ratio > 0.25 + 1e-9) return null;
   return ceilSorted(EFF_FACTOR_SORTED, ratio);
 }
-export function stockFor(len: number): number | null { for (const s of STOCK) if (s >= len) return s; return null; }
+export function stockFor(len: number): number | null {
+  return len <= 96 ? 96 : len <= 120 ? 120 : len <= 144 ? 144 : len <= 168 ? 168 : len <= 192 ? 192 : len <= 240 ? 240 : null;
+}
 export const ftin = (inch: number): string => { const r = Math.round(inch); const f = Math.floor(r / 12), i = r % 12; return i ? `${f}'-${i}"` : `${f}'-0"`; };
 
 function packCuts(pieces: Piece[], kerf = 0.125): Bin[] {
-  const ps = pieces.slice().sort((a, b) => b.len - a.len);
+  const n = pieces.length;
+  if (n === 0) return [];
+  const firstLen = pieces[0].len;
+  let sorted = true;
+  let uniform = true;
+  for (let i = 1; i < n; i++) {
+    const cur = pieces[i].len;
+    if (cur > pieces[i - 1].len) sorted = false;
+    if (cur !== firstLen) uniform = false;
+  }
+  if (uniform && firstLen > 0) {
+    if (!(firstLen <= 240)) throw new Error('piece too long: ' + pieces[0].label);
+    const bins: Bin[] = [];
+    if (firstLen * 2 + kerf > 240) {
+      const stock = stockFor(firstLen)!;
+      for (let i = 0; i < n; i++) bins.push({ stock, used: firstLen, cuts: [pieces[i]] });
+      return bins;
+    }
+    let perBin = 1;
+    let fullUsed = firstLen;
+    while (240 - fullUsed - kerf >= firstLen) {
+      fullUsed += kerf + firstLen;
+      perBin++;
+    }
+    const fullStock = stockFor(fullUsed)!;
+    for (let i = 0; i < n; i += perBin) {
+      const end = Math.min(i + perBin, n);
+      const cuts = pieces.slice(i, end);
+      if (end - i === perBin) {
+        bins.push({ stock: fullStock, used: fullUsed, cuts });
+      } else {
+        let used = firstLen;
+        for (let j = 1; j < cuts.length; j++) used += kerf + firstLen;
+        bins.push({ stock: stockFor(used)!, used, cuts });
+      }
+    }
+    return bins;
+  }
+  const ps = sorted ? pieces : pieces.slice().sort((a, b) => b.len - a.len);
   const bins: Bin[] = [];
-  for (const p of ps) {
+  for (let i = 0; i < ps.length; i++) {
+    const p = ps[i];
     let best: Bin | null = null;
     if (p.len * 2 + kerf <= 240) {
-      for (const b of bins) {
-        const rem = b.stock - b.used - (b.cuts.length ? kerf : 0);
-        if (rem >= p.len && (!best || rem < best.stock - best.used)) best = b;
+      for (let j = 0; j < bins.length; j++) {
+        const b = bins[j];
+        const rem = 240 - b.used - kerf;
+        if (rem >= p.len && (!best || rem < 240 - best.used)) best = b;
       }
     }
     if (!best) {
-      const s = stockFor(p.len);
-      if (!s) throw new Error('piece too long: ' + p.label);
-      best = { stock: 240, used: 0, cuts: [] };
-      bins.push(best);
+      if (!(p.len <= 240)) throw new Error('piece too long: ' + p.label);
+      bins.push({ stock: 240, used: p.len, cuts: [p] });
+    } else {
+      best.used += kerf + p.len;
+      best.cuts.push(p);
     }
-    best.used += (best.cuts.length ? kerf : 0) + p.len;
-    best.cuts.push(p);
   }
-  for (const b of bins) b.stock = stockFor(b.used)!;
+  for (let i = 0; i < bins.length; i++) bins[i].stock = stockFor(bins[i].used)!;
   return bins;
 }
 
@@ -208,25 +249,31 @@ function designRect(inp: DeckInput): Zone | Refusal {
   const frost = Math.max(12, inp.frost || 12);
   let best: Cand | null = null;
   const ftCost = PRICE.digPerFooting + 8 * PRICE.bag + PRICE.base + PRICE.cap;
+  const hangerCost = W / 16 * PRICE.hanger;
   function pickBeam(Jeff: number, tribDepth: number, js: Lumber, canFlush: boolean): BeamSpec | null {
     let bb: BeamSpec | null = null;
     const jsDepth = DEPTH[js];
     const jeffFt = Math.max(6, Jeff / 12);
     const basePostH = H - dk.t - jsDepth - pierTop;
     const flushBasePostH = H - dk.t - pierTop;
-    const hangerCost = W / 16 * PRICE.hanger;
-    for (const entry of beamEntries) {
+    for (let ei = 0; ei < beamEntries.length; ei++) {
+      const entry = beamEntries[ei];
       let flush = false, postH = basePostH - entry.depth;
       if (postH < 6) {
         if (!canFlush || entry.depth < jsDepth) continue;
         flush = true; postH = flushBasePostH - entry.depth;
         if (postH < 6) continue;
       }
+      const lumberCost = entry.plies * W / 12 * entry.price * 1.1;
+      const postUnit = ftCost + Math.max(postH, 12) / 12 * PRICE['6x6'];
+      const flushCost = flush ? hangerCost : 0;
+      if (bb && lumberCost + 2 * postUnit + flushCost >= bb.cost) continue;
       const allowB = lerpSorted(entry.table, jeffFt);
       if (!allowB) continue;
       const allowB1 = allowB + 1e-6;
       let n = allowB1 <= 96 ? Math.floor(W / allowB1 + 0.5) : Math.floor((W - 48) / allowB1 + 1);
       if (n < 2) n = 2;
+      if (bb && lumberCost + n * postUnit + flushCost >= bb.cost) continue;
       for (; n <= 12; n++) {
         let s2 = W / (n - 0.5), e = s2 / 4;
         if (e > 24) { e = 24; s2 = (W - 48) / (n - 1); }
@@ -234,7 +281,7 @@ function designRect(inp: DeckInput): Zone | Refusal {
         const tribEnd = (s2 / 2 + e) * tribDepth / 144, tribMid = s2 * tribDepth / 144;
         const tribMax = n > 2 ? Math.max(tribMid, tribEnd) : tribEnd;
         if (tribMax > 160) break;
-        const cost = entry.plies * W / 12 * entry.price * 1.1 + n * (ftCost + Math.max(postH, 12) / 12 * PRICE['6x6']) + (flush ? hangerCost : 0);
+        const cost = lumberCost + n * postUnit + flushCost;
         if (bb && cost >= bb.cost) break;
         const allowP = lerpSorted(postSorted, tribMax);
         if (!allowP || postH > allowP) break;
@@ -316,9 +363,13 @@ function designRect(inp: DeckInput): Zone | Refusal {
         if (!frontSpec) continue;
         let backSpecNoFlush: BeamSpec | null | undefined;
         let backSpecFlush: BeamSpec | null | undefined;
+        const midCost = mid ? (nSpan - 1) * 2 * mid.spec.cost : 0;
         for (let si = 0; si < spacings.length; si++) {
           const allowJ = allowJs[si];
           if (Jn > allowJ) continue;
+          const prevBest = bests[si];
+          const jCost = njs[si] * stockSum / 12 * jsPrice + midPenalty;
+          if (prevBest && midCost + frontSpec.cost + jCost >= prevBest.cost) continue;
           let backSpec: BeamSpec | null = null;
           if (!attached) {
             const canFlush = nSpan === 1 && Jn + backGap <= allowJ;
@@ -334,8 +385,7 @@ function designRect(inp: DeckInput): Zone | Refusal {
           let cost = backSpec ? backSpec.cost : 0;
           if (mid) for (let i = 1; i < nSpan; i++) cost += 2 * mid.spec.cost;
           cost += frontSpec.cost;
-          cost += njs[si] * stockSum / 12 * jsPrice + midPenalty;
-          const prevBest = bests[si];
+          cost += jCost;
           if (prevBest && cost >= prevBest.cost) continue;
           const lines: (Line & { spec: BeamSpec })[] = [];
           if (backSpec) {
@@ -450,24 +500,58 @@ function build(b: Best, inp: DeckInput, g: Geo): Zone {
   const deckPieces: Piece[] = [];
   const segN = Math.ceil((deckLen + 2.5 * spacing + 2) / 240);
   const breaksPerRow: number[][] = [];
-  for (let r = 0; r < rows; r++) {
-    const br: number[] = [];
-    if (segN > 1) {
-      const shift = [0, -2, 2][r % 3] * spacing;
-      for (let k = 1; k < segN; k++) {
-        const t = k * deckLen / segN + shift;
-        let jx = joistXs.reduce((p, x) => Math.abs(x - t) < Math.abs(p - t) ? x : p, joistXs[0]);
-        br.push(jx + 1);
-      }
+  if (segN === 1) {
+    for (let r = 0; r < rows; r++) {
+      deckPieces.push({ len: deckLen, label: `D${r + 1}`, row: r, x0: -1 });
+      breaksPerRow.push([]);
     }
-    let pts = [0, ...br, deckLen];
-    if (pts.some((p, i) => i && p - pts[i - 1] > 240)) { br.length = 0; for (let k = 1; k < segN; k++) { const t = k * deckLen / segN; br.push(joistXs.reduce((p, x) => Math.abs(x - t) < Math.abs(p - t) ? x : p, joistXs[0]) + 1); } pts = [0, ...br, deckLen]; }
-    for (let i = 0; i < pts.length - 1; i++) deckPieces.push({ len: pts[i + 1] - pts[i], label: `D${r + 1}${segN > 1 ? String.fromCharCode(97 + i) : ''}`, row: r, x0: pts[i] - 1 });
-    breaksPerRow.push(br);
+  } else {
+    const nearestJoist = (t: number): number => {
+      let bestX = joistXs[0], bestD = Math.abs(bestX - t);
+      for (let i = 1; i < joistXs.length; i++) {
+        const d = Math.abs(joistXs[i] - t);
+        if (d < bestD) { bestD = d; bestX = joistXs[i]; }
+      }
+      return bestX;
+    };
+    const shifts = [0, -2, 2];
+    const patterns: { br: number[]; lens: number[]; x0s: number[] }[] = [];
+    for (let m = 0; m < 3; m++) {
+      const br: number[] = [];
+      const shift = shifts[m] * spacing;
+      for (let k = 1; k < segN; k++) br.push(nearestJoist(k * deckLen / segN + shift) + 1);
+      let pts = [0, ...br, deckLen];
+      if (pts.some((p, i) => i && p - pts[i - 1] > 240)) {
+        br.length = 0;
+        for (let k = 1; k < segN; k++) br.push(nearestJoist(k * deckLen / segN) + 1);
+        pts = [0, ...br, deckLen];
+      }
+      const lens: number[] = [];
+      const x0s: number[] = [];
+      for (let i = 0; i < pts.length - 1; i++) {
+        lens.push(pts[i + 1] - pts[i]);
+        x0s.push(pts[i] - 1);
+      }
+      patterns.push({ br, lens, x0s });
+    }
+    for (let r = 0; r < rows; r++) {
+      const pat = patterns[r % 3];
+      for (let i = 0; i < pat.lens.length; i++) {
+        deckPieces.push({ len: pat.lens[i], label: `D${r + 1}${String.fromCharCode(97 + i)}`, row: r, x0: pat.x0s[i] });
+      }
+      breaksPerRow.push(pat.br.slice());
+    }
   }
   const jLen = b.pieceLens[b.pieceLens.length - 1];
+  const joistPieces: Piece[] = [];
+  const multiJoist = b.pieceLens.length > 1;
+  for (let i = 0; i < joistXs.length; i++) {
+    for (let k = 0; k < b.pieceLens.length; k++) {
+      joistPieces.push({ len: b.pieceLens[k], label: `J${i + 1}${multiJoist ? String.fromCharCode(97 + k) : ''}` });
+    }
+  }
   const pieces = {
-    joist: joistXs.flatMap((x, i) => b.pieceLens.map((L, k) => ({ len: L, label: `J${i + 1}${b.pieceLens.length > 1 ? String.fromCharCode(97 + k) : ''}` }))),
+    joist: joistPieces,
     rim: [], beam: [], post: [], deck: deckPieces, guard: [], stair: [], ledger: []
   } as Pieces;
   const frontFlush = beams.some((bm) => bm.kind === 'front' && bm.spec.flush);
@@ -516,19 +600,46 @@ function build(b: Best, inp: DeckInput, g: Geo): Zone {
   };
   const area = W * D / 144;
   const mats: Mat[] = [];
-  const add = (cat: string, item: string, qty: number, unit: number, note?: string) => { if (!(qty > 0)) return; const m = mats.find(m => m.item === item); if (m) { m.qty += qty; m.cost += qty * unit; return; } mats.push({ cat, item, qty, unit, cost: qty * unit, note: note || '' }); };
+  const matByItem = new Map<string, Mat>();
+  const add = (cat: string, item: string, qty: number, unit: number, note?: string) => {
+    if (!(qty > 0)) return;
+    const m = matByItem.get(item);
+    if (m) { m.qty += qty; m.cost += qty * unit; return; }
+    const entry: Mat = { cat, item, qty, unit, cost: qty * unit, note: note || '' };
+    matByItem.set(item, entry);
+    mats.push(entry);
+  };
+  const countStocks = (bins: Bin[]): number[] => {
+    const counts = [0, 0, 0, 0, 0, 0];
+    for (let i = 0; i < bins.length; i++) {
+      const s = bins[i].stock;
+      const idx = s === 96 ? 0 : s === 120 ? 1 : s === 144 ? 2 : s === 168 ? 3 : s === 192 ? 4 : 5;
+      counts[idx]++;
+    }
+    return counts;
+  };
   const groupStock = (bins: Bin[], size: string, cat: string, note: string) => {
-    const m: Record<number, number> = {};
-    for (const x of bins) m[x.stock] = (m[x.stock] || 0) + 1;
-    for (const [L, q] of Object.entries(m).sort((a, c) => Number(a[0]) - Number(c[0]))) add(cat, `${size.replace('x', '×')} × ${Number(L) / 12}' PT`, q, PRICE[size] * Number(L) / 12, note);
+    const counts = countStocks(bins);
+    const labelSize = size.replace('x', '×');
+    const unitPrice = PRICE[size];
+    for (let i = 0; i < STOCK.length; i++) {
+      const q = counts[i];
+      if (!q) continue;
+      const L = STOCK[i];
+      add(cat, `${labelSize} × ${L / 12}' PT`, q, unitPrice * L / 12, note);
+    }
   };
   groupStock(cut.joist, b.js, 'Framing', ledgerSize === b.js && attached ? 'joists, rim, ledger' : 'joists, rim');
   if (cut.ledger.length) groupStock(cut.ledger, ledgerSize, 'Framing', 'ledger (2×8 minimum)');
   for (const sz of [...new Set(cut.beam.map((q) => q.size))]) groupStock(cut.beam.filter((q) => q.size === sz), sz!, 'Framing', 'beams');
-  const postBins = cut.post;
-  const pm: Record<number, number> = {};
-  for (const x of postBins) pm[x.stock] = (pm[x.stock] || 0) + 1;
-  for (const [L, q] of Object.entries(pm)) add('Foundation', `${b.post.size.replace('x', '×')} × ${Number(L) / 12}' PT post`, q, PRICE[b.post.size] * Number(L) / 12);
+  const postCounts = countStocks(cut.post);
+  const postLabelSize = b.post.size.replace('x', '×');
+  for (let i = 0; i < STOCK.length; i++) {
+    const q = postCounts[i];
+    if (!q) continue;
+    const L = STOCK[i];
+    add('Foundation', `${postLabelSize} × ${L / 12}' PT post`, q, PRICE[b.post.size] * L / 12);
+  }
   let bags = 0;
   for (const f of footings) {
     const pad = Math.PI * (f.dia / 2) ** 2 * f.thick;
@@ -547,9 +658,13 @@ function build(b: Best, inp: DeckInput, g: Geo): Zone {
     add('Hardware', '½" × 4" HDG lag screw + washer', Math.ceil(W / ledgerSpacing!) + 1, PRICE.lag);
     add('Hardware', 'Ledger flashing, 20\'', Math.ceil(W / 240), PRICE.flashing);
   }
-  const dm: Record<number, number> = {};
-  for (const x of cut.deck) dm[x.stock] = (dm[x.stock] || 0) + 1;
-  for (const [L, q] of Object.entries(dm)) add('Decking', `${dk.name}, ${Number(L) / 12}'`, q, PRICE[inp.decking] * Number(L) / 12);
+  const deckCounts = countStocks(cut.deck);
+  for (let i = 0; i < STOCK.length; i++) {
+    const q = deckCounts[i];
+    if (!q) continue;
+    const L = STOCK[i];
+    add('Decking', `${dk.name}, ${L / 12}'`, q, PRICE[inp.decking] * L / 12);
+  }
   add('Decking', 'Deck screws / hidden fasteners, per 100 sf', Math.ceil(area / 100), PRICE.screwsPer100sf);
   if (guards.length) {
     add('Guards', `4×4 × ${Math.ceil(guardPostLen / 12)}' guard post`, gp.posts, PRICE['4x4'] * Math.ceil(guardPostLen / 12));
