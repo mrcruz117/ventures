@@ -1,14 +1,13 @@
 // Independent invariant sweep for Deckwright app/engine.ts against irc.json (own lookups only).
 // Usage: node deckwright/sweep.ts [--random N] [--out file.json]
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
+import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 import { design, IRC } from './app/engine.ts';
 import type { DeckInput, Design, Table, Decking, StairSide } from './app/engine.ts';
 
 const T = IRC;
-const args = process.argv.slice(2);
-const RANDOM_N = +(args[args.indexOf('--random') + 1] || 20000) || 0;
-const OUT = args.includes('--out') ? args[args.indexOf('--out') + 1] : path.join(import.meta.dirname, 'qc/sweep-results.json');
 
 const DEPTH: Record<string, number> = { '2x6': 5.5, '2x8': 7.25, '2x10': 9.25, '2x12': 11.25 };
 const DECK_T: Record<Decking, number> = { wood54: 1, wood2x: 1.5, composite: 0.94 };
@@ -204,59 +203,220 @@ function randomCases(n: number): DeckInput[] {
   return out;
 }
 
-const cases = gridCases().concat(randomCases(RANDOM_N));
-const stats: { cases: number; designs: number; refusals: number; throws: number; casesWithViolations: number; violationsByCode: Record<string, number>; warningsByCode: Record<string, number>; refusalReasons: Record<string, number>; throwMsgs: Record<string, number>; seconds?: number } = { cases: 0, designs: 0, refusals: 0, throws: 0, casesWithViolations: 0, violationsByCode: {}, warningsByCode: {}, refusalReasons: {}, throwMsgs: {} };
+interface Stats {
+  cases: number;
+  designs: number;
+  refusals: number;
+  throws: number;
+  casesWithViolations: number;
+  violationsByCode: Record<string, number>;
+  warningsByCode: Record<string, number>;
+  refusalReasons: Record<string, number>;
+  throwMsgs: Record<string, number>;
+  seconds?: number;
+}
 type Example = { inp: DeckInput; msg: string };
-const examples: Record<string, Example[]> = {}, warnExamples: Record<string, Example[]> = {}, throwExamples: { inp: DeckInput; err: string }[] = [], worst: Record<string, { ratio: number; msg: string; inp: DeckInput }> = {};
-const errMsg = (e: unknown) => e instanceof Error ? e.message : String(e);
-const track = (k: string, x: Finding, inp: DeckInput) => { if (x.ratio != null && (!worst[k] || x.ratio > worst[k].ratio)) worst[k] = { ratio: x.ratio, msg: x.msg, inp }; };
-const t0 = Date.now();
-for (const inp of cases) {
-  stats.cases++;
-  let r;
-  try { r = design(inp); } catch (e) {
-    stats.throws++;
-    const m = errMsg(e).replace(/: \w+$/, '');
-    stats.throwMsgs[m] = (stats.throwMsgs[m] || 0) + 1;
-    if (throwExamples.length < 15) throwExamples.push({ inp, err: errMsg(e) });
-    continue;
-  }
-  if (!r.ok) {
-    stats.refusals++;
-    if (!r.reason) { stats.violationsByCode['refusalWithoutReason'] = (stats.violationsByCode['refusalWithoutReason'] || 0) + 1; }
-    stats.refusalReasons[r.reason] = (stats.refusalReasons[r.reason] || 0) + 1;
-    continue;
-  }
-  stats.designs++;
-  const { v, warn } = check(inp, r);
-  if (v.length) stats.casesWithViolations++;
-  const seen = new Set();
-  for (const x of v) { track('V ' + x.code, x, inp); if (seen.has('v' + x.code)) continue; seen.add('v' + x.code); stats.violationsByCode[x.code] = (stats.violationsByCode[x.code] || 0) + 1; (examples[x.code] = examples[x.code] || []).length < 5 && examples[x.code].push({ inp, msg: x.msg }); }
-  for (const x of warn) { track('W ' + x.code, x, inp); if (seen.has('w' + x.code)) continue; seen.add('w' + x.code); stats.warningsByCode[x.code] = (stats.warningsByCode[x.code] || 0) + 1; (warnExamples[x.code] = warnExamples[x.code] || []).length < 5 && warnExamples[x.code].push({ inp, msg: x.msg }); }
+type IndexedExample = { idx: number; inp: DeckInput; msg: string };
+type IndexedThrow = { idx: number; inp: DeckInput; err: string };
+type IndexedWorst = { idx: number; ratio: number; msg: string; inp: DeckInput };
+interface ChunkResult {
+  stats: Stats;
+  examples: Record<string, IndexedExample[]>;
+  warnExamples: Record<string, IndexedExample[]>;
+  throwExamples: IndexedThrow[];
+  worst: Record<string, IndexedWorst>;
+  firstOrder: {
+    violationsByCode: Record<string, number>;
+    warningsByCode: Record<string, number>;
+    refusalReasons: Record<string, number>;
+    throwMsgs: Record<string, number>;
+  };
 }
 
-// Out-of-table refusals
-const base: DeckInput = { width: 16, depth: 12, height: 48, attach: 'ledger', species: 'southernPine', decking: 'wood54', soil: 2000, frost: 24, stairs: 'none', snow: 40, shape: 'rect' };
-const oot: { label: string; inp: Partial<DeckInput>; result: string; pass: boolean }[] = [];
-const probe = (label: string, inp: DeckInput, expectRefuse: boolean) => {
-  let r, err: string | null = null;
-  try { r = design(inp); } catch (e) { err = errMsg(e); }
-  const ok = err || !r ? false : (expectRefuse ? (r.ok === false && !!r.reason) : r.ok === true);
-  oot.push({ label, inp: Object.fromEntries(Object.entries(inp).filter(([k, x]) => base[k] !== x)), result: err || !r ? 'THROW: ' + err : r.ok ? 'design' : 'refused: ' + r.reason, pass: ok });
-};
-for (const s of [71, 80, 100, 150]) probe(`snow ${s} psf`, { ...base, snow: s }, true);
-probe('soil 2500 psf (uses 2000 column, conservative)', { ...base, soil: 2500 }, false);
-probe('soil 1000 psf (below table)', { ...base, soil: 1000 }, true);
-probe('deck 40x32 ft at 144 in, redwood, 70 psf (legit: many posts)', { ...base, width: 40, depth: 32, height: 144, species: 'redwood_westernCedars_ponderosaPine_redPine', snow: 70 }, false);
-probe('height 200 in (posts beyond 14 ft)', { ...base, height: 200 }, true);
-probe('height 240 in', { ...base, height: 240 }, true);
-probe('depth 60 ft', { ...base, depth: 60 }, true);
-probe('width 60 ft (legit: many posts)', { ...base, width: 60 }, false);
-probe('height 12 in (framing deeper than height)', { ...base, height: 12 }, true);
+const errMsg = (e: unknown) => e instanceof Error ? e.message : String(e);
 
-stats.seconds = (Date.now() - t0) / 1000;
-const out = { stats, worst, violationExamples: examples, warningExamples: warnExamples, throwExamples, outOfTable: oot };
-fs.writeFileSync(OUT, JSON.stringify(out, null, 1));
-console.log(JSON.stringify(stats, null, 1));
-console.log('worst:', JSON.stringify(worst, null, 1));
-console.log('out-of-table probes:'); for (const p of oot) console.log(p.pass ? 'PASS' : 'FAIL', p.label, '->', p.result);
+function runSlice(cases: DeckInput[], workerIndex: number, workerCount: number): ChunkResult {
+  const stats: Stats = { cases: 0, designs: 0, refusals: 0, throws: 0, casesWithViolations: 0, violationsByCode: {}, warningsByCode: {}, refusalReasons: {}, throwMsgs: {} };
+  const examples: Record<string, IndexedExample[]> = {}, warnExamples: Record<string, IndexedExample[]> = {}, throwExamples: IndexedThrow[] = [], worst: Record<string, IndexedWorst> = {};
+  const firstOrder = {
+    violationsByCode: {} as Record<string, number>,
+    warningsByCode: {} as Record<string, number>,
+    refusalReasons: {} as Record<string, number>,
+    throwMsgs: {} as Record<string, number>,
+  };
+  const bump = (counts: Record<string, number>, order: Record<string, number>, key: string, idx: number) => {
+    if (order[key] === undefined) order[key] = idx;
+    counts[key] = (counts[key] || 0) + 1;
+  };
+  const track = (k: string, x: Finding, inp: DeckInput, idx: number) => {
+    if (x.ratio != null && (!worst[k] || x.ratio > worst[k].ratio)) worst[k] = { idx, ratio: x.ratio, msg: x.msg, inp };
+  };
+  for (let idx = workerIndex; idx < cases.length; idx += workerCount) {
+    const inp = cases[idx];
+    stats.cases++;
+    let r;
+    try { r = design(inp); } catch (e) {
+      stats.throws++;
+      const m = errMsg(e).replace(/: \w+$/, '');
+      bump(stats.throwMsgs, firstOrder.throwMsgs, m, idx);
+      if (throwExamples.length < 15) throwExamples.push({ idx, inp, err: errMsg(e) });
+      continue;
+    }
+    if (!r.ok) {
+      stats.refusals++;
+      if (!r.reason) bump(stats.violationsByCode, firstOrder.violationsByCode, 'refusalWithoutReason', idx);
+      bump(stats.refusalReasons, firstOrder.refusalReasons, r.reason, idx);
+      continue;
+    }
+    stats.designs++;
+    const { v, warn } = check(inp, r);
+    if (v.length) stats.casesWithViolations++;
+    if (v.length || warn.length) {
+      const seen = new Set<string>();
+      for (const x of v) {
+        track('V ' + x.code, x, inp, idx);
+        if (seen.has('v' + x.code)) continue;
+        seen.add('v' + x.code);
+        bump(stats.violationsByCode, firstOrder.violationsByCode, x.code, idx);
+        const arr = examples[x.code] || (examples[x.code] = []);
+        if (arr.length < 5) arr.push({ idx, inp, msg: x.msg });
+      }
+      for (const x of warn) {
+        track('W ' + x.code, x, inp, idx);
+        if (seen.has('w' + x.code)) continue;
+        seen.add('w' + x.code);
+        bump(stats.warningsByCode, firstOrder.warningsByCode, x.code, idx);
+        const arr = warnExamples[x.code] || (warnExamples[x.code] = []);
+        if (arr.length < 5) arr.push({ idx, inp, msg: x.msg });
+      }
+    }
+  }
+  return { stats, examples, warnExamples, throwExamples, worst, firstOrder };
+}
+
+function mergeSlices(chunks: ChunkResult[]) {
+  const mergeCountMap = (field: 'violationsByCode' | 'warningsByCode' | 'refusalReasons' | 'throwMsgs'): Record<string, number> => {
+    const totals = new Map<string, number>();
+    const first = new Map<string, number>();
+    for (const ch of chunks) {
+      for (const [k, v] of Object.entries(ch.stats[field])) totals.set(k, (totals.get(k) || 0) + v);
+      for (const [k, idx] of Object.entries(ch.firstOrder[field])) {
+        const prev = first.get(k);
+        if (prev === undefined || idx < prev) first.set(k, idx);
+      }
+    }
+    const out: Record<string, number> = {};
+    for (const [k] of [...first.entries()].sort((a, b) => a[1] - b[1])) out[k] = totals.get(k)!;
+    return out;
+  };
+  const mergeExampleMap = (field: 'examples' | 'warnExamples', limit: number): Record<string, Example[]> => {
+    const grouped = new Map<string, IndexedExample[]>();
+    for (const ch of chunks) {
+      for (const [k, list] of Object.entries(ch[field])) {
+        const arr = grouped.get(k) || [];
+        arr.push(...list);
+        grouped.set(k, arr);
+      }
+    }
+    const out: Record<string, Example[]> = {};
+    for (const [k, list] of [...grouped.entries()].sort((a, b) => Math.min(...a[1].map((x) => x.idx)) - Math.min(...b[1].map((x) => x.idx)))) {
+      list.sort((a, b) => a.idx - b.idx);
+      out[k] = list.slice(0, limit).map(({ inp, msg }) => ({ inp, msg }));
+    }
+    return out;
+  };
+  const stats: Stats = {
+    cases: 0, designs: 0, refusals: 0, throws: 0, casesWithViolations: 0,
+    violationsByCode: mergeCountMap('violationsByCode'),
+    warningsByCode: mergeCountMap('warningsByCode'),
+    refusalReasons: mergeCountMap('refusalReasons'),
+    throwMsgs: mergeCountMap('throwMsgs'),
+  };
+  const allThrows: IndexedThrow[] = [];
+  const worstIdx: Record<string, IndexedWorst> = {};
+  const worstFirst: Record<string, number> = {};
+  for (const ch of chunks) {
+    stats.cases += ch.stats.cases;
+    stats.designs += ch.stats.designs;
+    stats.refusals += ch.stats.refusals;
+    stats.throws += ch.stats.throws;
+    stats.casesWithViolations += ch.stats.casesWithViolations;
+    allThrows.push(...ch.throwExamples);
+    for (const [k, w] of Object.entries(ch.worst)) {
+      if (worstFirst[k] === undefined || w.idx < worstFirst[k]) worstFirst[k] = w.idx;
+      const cur = worstIdx[k];
+      if (!cur || w.ratio > cur.ratio || (w.ratio === cur.ratio && w.idx < cur.idx)) worstIdx[k] = w;
+    }
+  }
+  allThrows.sort((a, b) => a.idx - b.idx);
+  const throwExamples = allThrows.slice(0, 15).map(({ inp, err }) => ({ inp, err }));
+  const worst: Record<string, { ratio: number; msg: string; inp: DeckInput }> = {};
+  for (const [k, w] of Object.entries(worstIdx).sort((a, b) => worstFirst[a[0]] - worstFirst[b[0]])) worst[k] = { ratio: w.ratio, msg: w.msg, inp: w.inp };
+  return { stats, examples: mergeExampleMap('examples', 5), warnExamples: mergeExampleMap('warnExamples', 5), throwExamples, worst };
+}
+
+interface WorkerPayload { randomN: number; workerIndex: number; workerCount: number }
+
+async function runAll(randomN: number) {
+  const cases = gridCases().concat(randomCases(randomN));
+  const workerCount = cases.length >= 2000 ? Math.min(4, Math.max(1, Math.ceil(os.availableParallelism() / 2))) : 1;
+  if (workerCount <= 1) return mergeSlices([runSlice(cases, 0, 1)]);
+  const scriptUrl = new URL(import.meta.url);
+  const workers: Worker[] = [];
+  try {
+    const promises: Promise<ChunkResult>[] = [];
+    for (let wi = 1; wi < workerCount; wi++) {
+      promises.push(new Promise<ChunkResult>((resolve, reject) => {
+        const w = new Worker(scriptUrl, { workerData: { randomN, workerIndex: wi, workerCount } satisfies WorkerPayload });
+        workers.push(w);
+        let settled = false;
+        w.on('message', (msg: ChunkResult) => { settled = true; resolve(msg); });
+        w.on('error', (err) => { if (!settled) { settled = true; reject(err); } });
+        w.on('exit', (code) => { if (!settled) { settled = true; reject(new Error(`sweep worker exited with code ${code}`)); } });
+      }));
+    }
+    const first = runSlice(cases, 0, workerCount);
+    const rest = await Promise.all(promises);
+    return mergeSlices([first, ...rest]);
+  } finally {
+    await Promise.allSettled(workers.map((w) => w.terminate()));
+  }
+}
+
+if (!isMainThread) {
+  const { randomN, workerIndex, workerCount } = workerData as WorkerPayload;
+  const cases = gridCases().concat(randomCases(randomN));
+  parentPort!.postMessage(runSlice(cases, workerIndex, workerCount));
+} else {
+  const args = process.argv.slice(2);
+  const RANDOM_N = +(args[args.indexOf('--random') + 1] || 20000) || 0;
+  const OUT = args.includes('--out') ? args[args.indexOf('--out') + 1] : path.join(import.meta.dirname, 'qc/sweep-results.json');
+  const t0 = Date.now();
+  const { stats, examples, warnExamples, throwExamples, worst } = await runAll(RANDOM_N);
+
+  // Out-of-table refusals
+  const base: DeckInput = { width: 16, depth: 12, height: 48, attach: 'ledger', species: 'southernPine', decking: 'wood54', soil: 2000, frost: 24, stairs: 'none', snow: 40, shape: 'rect' };
+  const oot: { label: string; inp: Partial<DeckInput>; result: string; pass: boolean }[] = [];
+  const probe = (label: string, inp: DeckInput, expectRefuse: boolean) => {
+    let r, err: string | null = null;
+    try { r = design(inp); } catch (e) { err = errMsg(e); }
+    const ok = err || !r ? false : (expectRefuse ? (r.ok === false && !!r.reason) : r.ok === true);
+    oot.push({ label, inp: Object.fromEntries(Object.entries(inp).filter(([k, x]) => base[k] !== x)), result: err || !r ? 'THROW: ' + err : r.ok ? 'design' : 'refused: ' + r.reason, pass: ok });
+  };
+  for (const s of [71, 80, 100, 150]) probe(`snow ${s} psf`, { ...base, snow: s }, true);
+  probe('soil 2500 psf (uses 2000 column, conservative)', { ...base, soil: 2500 }, false);
+  probe('soil 1000 psf (below table)', { ...base, soil: 1000 }, true);
+  probe('deck 40x32 ft at 144 in, redwood, 70 psf (legit: many posts)', { ...base, width: 40, depth: 32, height: 144, species: 'redwood_westernCedars_ponderosaPine_redPine', snow: 70 }, false);
+  probe('height 200 in (posts beyond 14 ft)', { ...base, height: 200 }, true);
+  probe('height 240 in', { ...base, height: 240 }, true);
+  probe('depth 60 ft', { ...base, depth: 60 }, true);
+  probe('width 60 ft (legit: many posts)', { ...base, width: 60 }, false);
+  probe('height 12 in (framing deeper than height)', { ...base, height: 12 }, true);
+
+  stats.seconds = (Date.now() - t0) / 1000;
+  const out = { stats, worst, violationExamples: examples, warningExamples: warnExamples, throwExamples, outOfTable: oot };
+  fs.writeFileSync(OUT, JSON.stringify(out, null, 1));
+  console.log(JSON.stringify(stats, null, 1));
+  console.log('worst:', JSON.stringify(worst, null, 1));
+  console.log('out-of-table probes:'); for (const p of oot) console.log(p.pass ? 'PASS' : 'FAIL', p.label, '->', p.result);
+}
