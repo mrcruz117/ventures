@@ -20,31 +20,41 @@ const STAIRS: StairSide[] = ['none', 'front', 'left', 'right'];
 const EPS = 1e-6;
 
 function loadKey(snow: DeckInput['snow']): string | null { const s = Number(snow) || 40; return s <= 40 ? '40' : s <= 50 ? '50' : s <= 60 ? '60' : s <= 70 ? '70' : null; }
-const keysCache = new WeakMap<Record<string, unknown>, number[]>();
-function keys(tab: Record<string, unknown>): number[] {
-  let ks = keysCache.get(tab);
-  if (!ks) {
-    ks = Object.keys(tab).map(Number).sort((a, b) => a - b);
-    keysCache.set(tab, ks);
+interface CachedTable<V> { ks: number[]; vals: V[] }
+const tableCache = new WeakMap<Record<string, unknown>, CachedTable<unknown>>();
+function cachedTable<V>(tab: Record<string, V>): CachedTable<V> {
+  let ct = tableCache.get(tab) as CachedTable<V> | undefined;
+  if (!ct) {
+    const ks = Object.keys(tab).map(Number).sort((a, b) => a - b);
+    const vals = ks.map((k) => tab[k]);
+    ct = { ks, vals };
+    tableCache.set(tab, ct);
   }
-  return ks;
+  return ct;
 }
-function interp(tab: Table, x: number, { clampLow = false } = {}): number | null | undefined {
-  const ks = keys(tab);
-  if (x < ks[0] - EPS) return clampLow ? tab[ks[0]] : undefined;
+function interp(tab: Table, x: number, clampLow = false): number | null | undefined {
+  const { ks, vals } = cachedTable(tab);
+  if (x < ks[0] - EPS) return clampLow ? vals[0] : undefined;
   for (let i = 0; i < ks.length; i++) {
-    if (Math.abs(x - ks[i]) < EPS) return tab[ks[i]];
+    if (Math.abs(x - ks[i]) < EPS) return vals[i];
     if (i > 0 && x < ks[i]) {
-      const a = tab[ks[i - 1]], b = tab[ks[i]];
+      const a = vals[i - 1], b = vals[i];
       if (a == null || b == null) return null;
       return a + (b - a) * (x - ks[i - 1]) / (ks[i] - ks[i - 1]);
     }
   }
   return undefined;
 }
-function ceilRow<V>(tab: Record<string, V>, x: number): V | undefined { for (const k of keys(tab)) if (x <= k + EPS) return tab[k]; return undefined; }
+function ceilRow<V>(tab: Record<string, V>, x: number): V | undefined {
+  const { ks, vals } = cachedTable(tab);
+  for (let i = 0; i < ks.length; i++) if (x <= ks[i] + EPS) return vals[i];
+  return undefined;
+}
 const FACT = [[0, 0.66], [1 / 12, 0.72], [1 / 10, 0.80], [1 / 8, 0.84], [1 / 6, 0.90], [1 / 4, 1.0]];
-function factorStep(r: number): number | undefined { for (const [x, y] of FACT) if (r <= x + EPS) return y; return undefined; }
+function factorStep(r: number): number | undefined {
+  for (let i = 0; i < FACT.length; i++) if (r <= FACT[i][0] + EPS) return FACT[i][1];
+  return undefined;
+}
 
 function beamTable(LK: string): Record<string, Record<string, Table>> {
   const BT: Record<string, Record<string, Table>> = JSON.parse(JSON.stringify(T.beamSpans.byLoad[LK]));
@@ -79,7 +89,13 @@ function check(inp: DeckInput, r: Design): { v: Finding[]; warn: Finding[] } {
   const allowJ = jt.span_in[String(spc)];
   if (allowJ == null) bad('R507.6', `no span for spacing ${spc}`);
   else if (J > allowJ + EPS) bad('R507.6', `joist ${js}@${spc} J=${J.toFixed(1)} > ${allowJ}`);
-  if (r.beams.some((q) => q.kind === 'back' && q.spec.flush) && allowJ != null && J + backGap > allowJ + EPS) bad('R507.6', `flush back beam: span ${J + backGap} > ${allowJ}`);
+  for (let bi = 0; bi < r.beams.length; bi++) {
+    const q = r.beams[bi];
+    if (q.kind === 'back' && q.spec.flush && allowJ != null && J + backGap > allowJ + EPS) {
+      bad('R507.6', `flush back beam: span ${J + backGap} > ${allowJ}`);
+      break;
+    }
+  }
   if (Math.abs(backGap + nSpan * J + c - D) > 0.01) bad('geom', `backGap+nSpan*J+c=${backGap + nSpan * J + c} != D=${D}`);
   // cantilever
   if (c > 0) {
@@ -92,9 +108,18 @@ function check(inp: DeckInput, r: Design): { v: Finding[]; warn: Finding[] } {
     if (c / J > 0.25 + EPS) bad('R507.5(5)', `C/J ${(c / J).toFixed(3)} > 1/4`);
   }
   // beams
-  const beamsByKind: Record<string, number> = { back: 0, mid: 0, front: 0 };
-  for (const b of r.beams) {
-    beamsByKind[b.kind]++;
+  let nBack = 0, nMid = 0, nFront = 0;
+  const footingTab = T.footings.data[LK][String(inp.soil)];
+  const postTabBySize = T.postHeights.byLoad[LK][sp];
+  const frostMin = Math.max(12, inp.frost || 0);
+  const allPosts = r.posts;
+  const allFootings = r.footings;
+  const sortedXs: number[] = [];
+  for (let bi = 0; bi < r.beams.length; bi++) {
+    const b = r.beams[bi];
+    if (b.kind === 'back') nBack++;
+    else if (b.kind === 'mid') nMid++;
+    else nFront++;
     const q = b.spec;
     const bs = `${q.plies}-${q.size}`;
     if (q.plies < 2) w('singlePly', bs);
@@ -113,9 +138,17 @@ function check(inp: DeckInput, r: Design): { v: Finding[]; warn: Finding[] } {
       depthTrib = J / 2 + ov;
       const mc = interp(jt.maxCantilever_in_byBackspanFt, Math.max(4, (J - ov) / 12));
       if (mc == null || ov > mc + EPS) bad('R507.6cant', `mid overhang ${ov} > ${mc}`);
-      const twin = r.beams.filter((q2) => q2.kind === 'mid' && q2.pair === b.pair);
-      if (twin.length !== 2) bad('midBeam', 'mid beams not paired');
-      const fd = Math.max(...r.footings.filter((f) => Math.abs(f.y - b.y) < 0.01).map((f) => f.dia));
+      let twinCount = 0;
+      for (let ti = 0; ti < r.beams.length; ti++) {
+        const q2 = r.beams[ti];
+        if (q2.kind === 'mid' && q2.pair === b.pair) twinCount++;
+      }
+      if (twinCount !== 2) bad('midBeam', 'mid beams not paired');
+      let fd = -Infinity;
+      for (let fi = 0; fi < allFootings.length; fi++) {
+        const f = allFootings[fi];
+        if (Math.abs(f.y - b.y) < 0.01 && f.dia > fd) fd = f.dia;
+      }
       if (fd > 2 * ov) bad('footingClash', `mid pair footings ${fd}" dia, beams ${2 * ov}" apart`);
     }
     if (Math.abs(JeffFt - q.Jeff) > 0.01) bad('Jeff', `${b.id} ${b.kind} engine Jeff ${q.Jeff.toFixed(2)} vs mine ${JeffFt.toFixed(2)}`);
@@ -130,32 +163,53 @@ function check(inp: DeckInput, r: Design): { v: Finding[]; warn: Finding[] } {
     const postH = H - DECK_T[inp.decking] - (q.flush ? 0 : DEPTH[js]) - DEPTH[q.size] - 2;
     if (Math.abs(postH - q.postH) > 0.01) bad('postH', `${b.id} engine postH ${q.postH} vs mine ${postH}`);
     if (postH < 6) bad('postH<=0', `${b.id} post height ${postH.toFixed(2)} in: joist+beam deeper than deck height`, -postH);
-    const posts = r.posts.filter((p) => Math.abs(p.y - b.y) < 0.01);
-    if (posts.length !== q.n) bad('posts', `${b.id} ${posts.length} posts vs n=${q.n}`);
-    const sorted = posts.map((p) => p.x).sort((a, z) => a - z);
-    sorted.forEach((x, i) => {
-      const left = i === 0 ? x : x - sorted[i - 1];
-      const right = i === sorted.length - 1 ? W - x : sorted[i + 1] - x;
-      const tw = (i === 0 ? left : left / 2) + (i === sorted.length - 1 ? right : right / 2);
+    sortedXs.length = 0;
+    let firstPostIdx = -1;
+    let inOrder = true;
+    for (let pi = 0; pi < allPosts.length; pi++) {
+      const p = allPosts[pi];
+      if (Math.abs(p.y - b.y) < 0.01) {
+        if (firstPostIdx === -1) firstPostIdx = pi;
+        const len = sortedXs.length;
+        if (len > 0 && p.x < sortedXs[len - 1]) inOrder = false;
+        sortedXs.push(p.x);
+      }
+    }
+    const postCount = sortedXs.length;
+    if (postCount !== q.n) bad('posts', `${b.id} ${postCount} posts vs n=${q.n}`);
+    if (!inOrder) sortedXs.sort((a, z) => a - z);
+    const postTab = postTabBySize[q.post.size];
+    for (let i = 0; i < postCount; i++) {
+      const x = sortedXs[i];
+      const left = i === 0 ? x : x - sortedXs[i - 1];
+      const right = i === postCount - 1 ? W - x : sortedXs[i + 1] - x;
+      const tw = (i === 0 ? left : left / 2) + (i === postCount - 1 ? right : right / 2);
       const area = tw * depthTrib / 144;
       if (area > 160 + EPS) bad('trib>160', `${b.id} post ${i} trib ${area.toFixed(1)} sf`);
-      const allowP = interp(T.postHeights.byLoad[LK][sp][q.post.size], area, { clampLow: true });
+      const allowP = interp(postTab, area, true);
       if (allowP == null || postH > allowP + 0.01) bad('R507.4', `${b.id} post ${i} ${q.post.size} h=${postH.toFixed(1)} > ${allowP} at ${area.toFixed(1)} sf`);
-      const f = r.footings.find((ff) => Math.abs(ff.x - x) < 0.01 && Math.abs(ff.y - b.y) < 0.01);
-      if (!f) { bad('footing', `${b.id} post ${i} no footing`); return; }
-      const row = ceilRow(T.footings.data[LK][String(inp.soil)], area);
+      let f = firstPostIdx >= 0 && firstPostIdx + i < allFootings.length ? allFootings[firstPostIdx + i] : undefined;
+      if (!f || Math.abs(f.x - x) >= 0.01 || Math.abs(f.y - b.y) >= 0.01) {
+        f = undefined;
+        for (let fi = 0; fi < allFootings.length; fi++) {
+          const ff = allFootings[fi];
+          if (Math.abs(ff.x - x) < 0.01 && Math.abs(ff.y - b.y) < 0.01) { f = ff; break; }
+        }
+      }
+      if (!f) { bad('footing', `${b.id} post ${i} no footing`); continue; }
+      const row = ceilRow(footingTab, area);
       if (!row) bad('R507.3.1', `trib ${area.toFixed(1)} beyond table`);
       else {
         if (f.dia < row.roundDiameter_in) bad('R507.3.1', `${b.id} post ${i} dia ${f.dia} < ${row.roundDiameter_in} at ${area.toFixed(1)} sf/${inp.soil} (engine trib ${f.trib.toFixed(1)})`, row.roundDiameter_in / f.dia);
         if (f.thick < row.thickness_in) bad('R507.3.1', `${b.id} post ${i} thick ${f.thick} < ${row.thickness_in}`);
       }
-      if (f.depth < Math.max(12, inp.frost || 0)) bad('R507.3.2', `footing depth ${f.depth}`);
-    });
+      if (f.depth < frostMin) bad('R507.3.2', `footing depth ${f.depth}`);
+    }
   }
-  if (attached && beamsByKind.back) bad('beams', 'attached deck with back beam');
-  if (!attached && !beamsByKind.back) bad('beams', 'free deck without back beam');
-  if (beamsByKind.front !== 1) bad('beams', 'front beam count');
-  if (beamsByKind.mid !== 2 * (nSpan - 1)) bad('beams', 'mid beam count');
+  if (attached && nBack) bad('beams', 'attached deck with back beam');
+  if (!attached && !nBack) bad('beams', 'free deck without back beam');
+  if (nFront !== 1) bad('beams', 'front beam count');
+  if (nMid !== 2 * (nSpan - 1)) bad('beams', 'mid beam count');
   // ledger
   if (attached) {
     const row = ceilRow(T.ledger.data[LK]['lag_0.5in_max0.5inSheathing'], J / 12);
@@ -179,7 +233,11 @@ function check(inp: DeckInput, r: Design): { v: Finding[]; warn: Finding[] } {
   if (H > 30) {
     if (!r.guardReq || !r.guards.length) bad('R312.1.1', 'no guard above 30 in');
     else {
-      const glen = r.guards.reduce((a, g) => a + Math.hypot(g.b[0] - g.a[0], g.b[1] - g.a[1]), 0);
+      let glen = 0;
+      for (let gi = 0; gi < r.guards.length; gi++) {
+        const g = r.guards[gi];
+        glen += Math.hypot(g.b[0] - g.a[0], g.b[1] - g.a[1]);
+      }
       const perim = (attached ? W + 2 * D : 2 * W + 2 * D) - (r.stairs ? r.stairs.width : 0);
       if (glen < perim - 12.01) bad('R312.1.1', `guard length ${glen.toFixed(0)} < open perimeter ${perim.toFixed(0)} (allowing 6in end gaps)`);
     }
@@ -211,7 +269,8 @@ const examples: Record<string, Example[]> = {}, warnExamples: Record<string, Exa
 const errMsg = (e: unknown) => e instanceof Error ? e.message : String(e);
 const track = (k: string, x: Finding, inp: DeckInput) => { if (x.ratio != null && (!worst[k] || x.ratio > worst[k].ratio)) worst[k] = { ratio: x.ratio, msg: x.msg, inp }; };
 const t0 = Date.now();
-for (const inp of cases) {
+for (let ci = 0; ci < cases.length; ci++) {
+  const inp = cases[ci];
   stats.cases++;
   let r;
   try { r = design(inp); } catch (e) {
@@ -230,9 +289,11 @@ for (const inp of cases) {
   stats.designs++;
   const { v, warn } = check(inp, r);
   if (v.length) stats.casesWithViolations++;
-  const seen = new Set();
-  for (const x of v) { track('V ' + x.code, x, inp); if (seen.has('v' + x.code)) continue; seen.add('v' + x.code); stats.violationsByCode[x.code] = (stats.violationsByCode[x.code] || 0) + 1; (examples[x.code] = examples[x.code] || []).length < 5 && examples[x.code].push({ inp, msg: x.msg }); }
-  for (const x of warn) { track('W ' + x.code, x, inp); if (seen.has('w' + x.code)) continue; seen.add('w' + x.code); stats.warningsByCode[x.code] = (stats.warningsByCode[x.code] || 0) + 1; (warnExamples[x.code] = warnExamples[x.code] || []).length < 5 && warnExamples[x.code].push({ inp, msg: x.msg }); }
+  if (v.length || warn.length) {
+    const seen = new Set<string>();
+    for (const x of v) { track('V ' + x.code, x, inp); if (seen.has('v' + x.code)) continue; seen.add('v' + x.code); stats.violationsByCode[x.code] = (stats.violationsByCode[x.code] || 0) + 1; (examples[x.code] = examples[x.code] || []).length < 5 && examples[x.code].push({ inp, msg: x.msg }); }
+    for (const x of warn) { track('W ' + x.code, x, inp); if (seen.has('w' + x.code)) continue; seen.add('w' + x.code); stats.warningsByCode[x.code] = (stats.warningsByCode[x.code] || 0) + 1; (warnExamples[x.code] = warnExamples[x.code] || []).length < 5 && warnExamples[x.code].push({ inp, msg: x.msg }); }
+  }
 }
 
 // Out-of-table refusals
