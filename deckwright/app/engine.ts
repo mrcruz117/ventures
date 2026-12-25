@@ -791,12 +791,12 @@ function build(b: Best, inp: DeckInput, g: Geo): Zone {
   }
   if (!frontFlush) {
     const n = Math.ceil(W / 240);
-    for (let i = 0; i < n; i++) pieces.rim.push({ len: W / n, label: n > 1 ? `R1${LETTERS[i]}` : 'R1' });
+    for (let i = 0; i < n; i++) pieces.rim.push({ len: W / n, label: n > 1 ? `R1${LETTERS[i] ?? String.fromCharCode(97 + i)}` : 'R1' });
   }
   const ledgerSize = DEPTH[b.js] < DEPTH['2x8'] ? '2x8' : b.js;
   if (attached) {
     const n = Math.ceil(W / 240);
-    for (let i = 0; i < n; i++) pieces.ledger.push({ len: W / n, label: n > 1 ? `L1${LETTERS[i]}` : 'L1', ledger: true, size: ledgerSize });
+    for (let i = 0; i < n; i++) pieces.ledger.push({ len: W / n, label: n > 1 ? `L1${LETTERS[i] ?? String.fromCharCode(97 + i)}` : 'L1', ledger: true, size: ledgerSize });
   }
   for (let bi = 0; bi < beams.length; bi++) {
     const bm = beams[bi];
