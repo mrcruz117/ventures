@@ -29,6 +29,7 @@ export function rehearse(brief: Brief, world: World, { days = 28, seed = 7, end 
   const log: LogEntry[] = [];
   const monthSpend: Record<number, number> = {};
   const paidVisitors: PaidVisitor[] = [];
+  const running = new Map<string, { visitors: number; goals: number }>();
   let head = 0;
   let stopped: string | null = null;
   let vid = 0;
@@ -60,21 +61,30 @@ export function rehearse(brief: Brief, world: World, { days = 28, seed = 7, end 
     }
     if (firstT !== null && touch && isPaid(touch) && touch.ad) {
       paidVisitors.push({ ad: touch.ad, day, firstT, lastT, goalFirstT, goalLastT });
+      let c = running.get(touch.ad);
+      if (!c) { c = { visitors: 0, goals: 0 }; running.set(touch.ad, c); }
+      c.visitors++;
+      if (goalFirstT !== null) c.goals++;
     }
   }
 
   for (let d = 0; d < days; d++) {
     const t0 = start + d * DAY;
-    const from = t0 - WINDOW_DAYS * DAY;
-    while (head < paidVisitors.length && paidVisitors[head]!.day < d - WINDOW_DAYS - 1) head++;
-    const counts = new Map<string, { visitors: number; goals: number }>();
-    for (let i = head; i < paidVisitors.length; i++) {
-      const pv = paidVisitors[i]!;
-      if (pv.firstT > t0 || pv.lastT < from) continue;
-      let c = counts.get(pv.ad);
-      if (!c) { c = { visitors: 0, goals: 0 }; counts.set(pv.ad, c); }
-      c.visitors++;
-      if (pv.goalFirstT !== null && pv.goalFirstT <= t0 && pv.goalLastT! >= from) c.goals++;
+    let counts: Map<string, { visitors: number; goals: number }>;
+    if (d <= WINDOW_DAYS && steps.length <= 30) {
+      counts = running;
+    } else {
+      const from = t0 - WINDOW_DAYS * DAY;
+      while (head < paidVisitors.length && paidVisitors[head]!.day < d - WINDOW_DAYS - 1) head++;
+      counts = new Map<string, { visitors: number; goals: number }>();
+      for (let i = head; i < paidVisitors.length; i++) {
+        const pv = paidVisitors[i]!;
+        if (pv.firstT > t0 || pv.lastT < from) continue;
+        let c = counts.get(pv.ad);
+        if (!c) { c = { visitors: 0, goals: 0 }; counts.set(pv.ad, c); }
+        c.visitors++;
+        if (pv.goalFirstT !== null && pv.goalFirstT <= t0 && pv.goalLastT! >= from) c.goals++;
+      }
     }
     const stats = brief.ads.map((a) => {
       const x = counts.get(a.id);

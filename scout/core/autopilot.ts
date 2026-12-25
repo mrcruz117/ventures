@@ -16,22 +16,27 @@ export function rng(seed: number): Rand {
   };
 }
 
-function gamma(k: number, r: Rand): number {
-  if (k < 1) return gamma(k + 1, r) * r() ** (1 / k);
-  const d = k - 1 / 3, c = 1 / Math.sqrt(9 * d);
+const TWO_PI = 2 * Math.PI;
+
+function gammaCore(d: number, c: number, r: Rand): number {
   for (;;) {
     let x: number, v: number;
     do {
       const u1 = r(), u2 = r();
-      x = Math.sqrt(-2 * Math.log(u1 || 1e-12)) * Math.cos(2 * Math.PI * u2);
+      x = Math.sqrt(-2 * Math.log(u1 || 1e-12)) * Math.cos(TWO_PI * u2);
       v = 1 + c * x;
     } while (v <= 0);
     v = v * v * v;
     const u = r();
-    if (u < 1 - 0.0331 * x ** 4 || Math.log(u) < 0.5 * x * x + d * (1 - v + Math.log(v))) return d * v;
+    const x2 = x * x;
+    if (u < 1 - 0.0331 * x2 * x2 || Math.log(u) < 0.5 * x2 + d * (1 - v + Math.log(v))) return d * v;
   }
 }
-const beta = (a: number, b: number, r: Rand): number => { const x = gamma(a, r); return x / (x + gamma(b, r)); };
+
+function gammaDraw(d: number, c: number, invK: number, r: Rand): number {
+  const g = gammaCore(d, c, r);
+  return invK ? g * r() ** invK : g;
+}
 
 export const LEARNING_CLICKS = 150;
 const graduated = (s: AdStats, target: number): boolean => s.visitors >= LEARNING_CLICKS || s.spend >= target * 3;
@@ -78,22 +83,39 @@ export function plan(stats: AdStats[], cfg: PlanConfig, r: Rand = Math.random): 
   }
 
   const N = 400;
-  const wins = new Map<string, number>(live.map((s) => [s.ad, 0]));
+  const m = live.length;
+  const wins = new Int32Array(m);
   const prior = 20;
+  const da = new Float64Array(m), ca = new Float64Array(m), invA = new Float64Array(m);
+  const db = new Float64Array(m), cb = new Float64Array(m), invB = new Float64Array(m);
+  const cpcArr = new Float64Array(m);
+  for (let j = 0; j < m; j++) {
+    const s = live[j]!;
+    const a = s.goals + cr0 * prior;
+    const b = Math.max(0.5, s.visitors - s.goals) + (1 - cr0) * prior;
+    const ka = a < 1 ? a + 1 : a;
+    da[j] = ka - 1 / 3;
+    ca[j] = 1 / Math.sqrt(9 * da[j]!);
+    invA[j] = a < 1 ? 1 / a : 0;
+    const kb = b < 1 ? b + 1 : b;
+    db[j] = kb - 1 / 3;
+    cb[j] = 1 / Math.sqrt(9 * db[j]!);
+    invB[j] = b < 1 ? 1 / b : 0;
+    cpcArr[j] = (s.spend + cpc0 * 10) / (s.visitors + 10);
+  }
   for (let i = 0; i < N; i++) {
-    let best: string | null = null, bestV = -1;
-    for (const s of live) {
-      const a = s.goals + cr0 * prior, b = Math.max(0.5, s.visitors - s.goals) + (1 - cr0) * prior;
-      const cr = beta(a, b, r);
-      const cpc = (s.spend + cpc0 * 10) / (s.visitors + 10);
-      const v = (cr * price) / cpc;
-      if (v > bestV) { bestV = v; best = s.ad; }
+    let bestIdx = -1, bestV = -1;
+    for (let j = 0; j < m; j++) {
+      const x = gammaDraw(da[j]!, ca[j]!, invA[j]!, r);
+      const y = gammaDraw(db[j]!, cb[j]!, invB[j]!, r);
+      const v = ((x / (x + y)) * price) / cpcArr[j]!;
+      if (v > bestV) { bestV = v; bestIdx = j; }
     }
-    if (best !== null) wins.set(best, (wins.get(best) ?? 0) + 1);
+    if (bestIdx >= 0) wins[bestIdx] = wins[bestIdx]! + 1;
   }
   const learning = live.filter((s) => !graduated(s, targetCpa || price));
   const floor = learning.length ? Math.min(0.15, 0.5 / live.length) : 0;
-  let raw = live.map((s) => ({ s, w: (wins.get(s.ad) ?? 0) / N }));
+  let raw = live.map((s, j) => ({ s, w: (wins[j] ?? 0) / N }));
   raw = raw.map((x) => ({ ...x, w: !graduated(x.s, targetCpa || price) ? Math.max(x.w, floor) : x.w }));
   const sum = raw.reduce((a, x) => a + x.w, 0) || 1;
   for (const { s, w } of raw) {
@@ -112,9 +134,16 @@ export function statsFromReport(rep: { ads: { ad: string; visitors: number; goal
 
 function probCpaUnder(s: AdStats, cpa: number, cr0: number, cpc0: number, r: Rand, n = 300, prior = 20): number {
   const cpc = (s.spend + cpc0 * 10) / (s.visitors + 10);
+  const a = s.goals + cr0 * prior;
+  const b = Math.max(0.5, s.visitors - s.goals) + (1 - cr0) * prior;
+  const ka = a < 1 ? a + 1 : a;
+  const da = ka - 1 / 3, ca = 1 / Math.sqrt(9 * da), invA = a < 1 ? 1 / a : 0;
+  const kb = b < 1 ? b + 1 : b;
+  const db = kb - 1 / 3, cb = 1 / Math.sqrt(9 * db), invB = b < 1 ? 1 / b : 0;
   let hit = 0;
   for (let i = 0; i < n; i++) {
-    const cr = beta(s.goals + cr0 * prior, Math.max(0.5, s.visitors - s.goals) + (1 - cr0) * prior, r);
+    const x = gammaDraw(da, ca, invA, r);
+    const cr = x / (x + gammaDraw(db, cb, invB, r));
     if (cpc / cr <= cpa) hit++;
   }
   return hit / n;
