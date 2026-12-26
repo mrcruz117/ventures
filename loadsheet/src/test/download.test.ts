@@ -26,7 +26,6 @@ async function phone(): Promise<{ page: Page; errors: string[] }> {
 
 async function tap(page: Page, text: string): Promise<void> {
   await page.locator('.tile', { hasText: text }).first().click();
-  await page.waitForTimeout(260);
 }
 
 async function homeownerToPermitSheet(page: Page): Promise<void> {
@@ -36,7 +35,7 @@ async function homeownerToPermitSheet(page: Page): Promise<void> {
   await tap(page, '32 A');
   await tap(page, '200');
   await tap(page, '1,500–2,000');
-  await page.click('#go');
+  await page.locator('#go', { hasText: 'See result' }).click();
   await page.click('#topro');
   await page.click('#pdf');
   await page.fill('#j_address', '1418 Alder St.');
