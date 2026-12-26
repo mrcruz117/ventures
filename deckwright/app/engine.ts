@@ -42,10 +42,7 @@ export interface BeamSpec {
 interface Line { y: number; Jeff: number; trib: number; kind: 'back' | 'mid' | 'front'; pair?: number; ov?: number; spec?: BeamSpec }
 interface Cand {
   spc: number; js: Lumber; c: number; J: number; nSpan: number; allowJ: number; f: number; lines: (Line & { spec: BeamSpec })[]; pieceLens: number[]; cost: number;
-  Jeff?: number; bs?: string; plies?: number; bsz?: Lumber; allowB?: number; n?: number; e?: number; s?: number; postH?: number;
-  post?: { size: string; allow: number }; tribEnd?: number; tribMid?: number; tribMax?: number;
 }
-type Best = Cand & Required<Pick<Cand, 'Jeff' | 'bs' | 'plies' | 'bsz' | 'allowB' | 'n' | 'e' | 's' | 'postH' | 'post' | 'tribEnd' | 'tribMid' | 'tribMax'>>;
 export interface Beam { y: number; id: string; kind: Line['kind']; spec: BeamSpec; trib: number; pair?: number; ov?: number; x0?: number; x1?: number }
 export interface Post { x: number; y: number; size: string; h: number; fid: string }
 export interface Footing { id: string; x: number; y: number; trib: number; dia: number; sq: number; thick: number; depth: number; bags?: number }
@@ -93,7 +90,9 @@ export const SPECIES: Record<string, string> = {
 };
 
 interface SortedTable<T> { ks: number[]; vals: T[]; step: number; invStep: number }
+interface NumericTable { ks: Float64Array; vals: Float64Array; k0: number; kLast: number; step: number; invStep: number; len: number }
 const sortedTableCache = new WeakMap<object, SortedTable<unknown>>();
+const numericTableCache = new WeakMap<object, NumericTable>();
 function sortedTable<T>(tab: Record<string, T>): SortedTable<T> {
   let st = sortedTableCache.get(tab) as SortedTable<T> | undefined;
   if (!st) {
@@ -115,33 +114,44 @@ function sortedTable<T>(tab: Record<string, T>): SortedTable<T> {
   }
   return st;
 }
-function lerpSorted(st: SortedTable<number | null>, x: number): number | null {
-  const { ks, vals, step, invStep } = st;
-  const len = ks.length;
-  if (x <= ks[0]) return vals[0];
+function numericTable(tab: Table): NumericTable {
+  let nt = numericTableCache.get(tab);
+  if (!nt) {
+    const st = sortedTable(tab);
+    const len = st.ks.length;
+    const ks = new Float64Array(len);
+    const vals = new Float64Array(len);
+    for (let i = 0; i < len; i++) {
+      ks[i] = st.ks[i];
+      const v = st.vals[i];
+      vals[i] = v == null ? NaN : v;
+    }
+    nt = { ks, vals, k0: ks[0], kLast: ks[len - 1], step: st.step, invStep: st.invStep, len };
+    numericTableCache.set(tab, nt);
+  }
+  return nt;
+}
+function lerpNum(nt: NumericTable, x: number): number {
+  const { ks, vals, k0, kLast, step, invStep, len } = nt;
+  if (x <= k0) return vals[0];
   if (step) {
-    if (x > ks[len - 1] + 1e-9) return null;
-    let i = Math.ceil((x - ks[0] - 1e-9) * invStep);
+    if (x > kLast + 1e-9) return NaN;
+    let i = Math.ceil((x - k0 - 1e-9) * invStep);
     if (i < 1) i = 1;
     else if (i >= len) i = len - 1;
     while (i > 1 && x <= ks[i - 1] + 1e-9) i--;
     while (i < len && x > ks[i] + 1e-9) i++;
-    if (i >= len) return null;
+    if (i >= len) return NaN;
     const a = vals[i - 1], b = vals[i];
-    if (a == null || b == null) return null;
     return a + (b - a) * (x - ks[i - 1]) / (ks[i] - ks[i - 1]);
   }
   for (let i = 1; i < len; i++) {
     if (x <= ks[i] + 1e-9) {
       const a = vals[i - 1], b = vals[i];
-      if (a == null || b == null) return null;
       return a + (b - a) * (x - ks[i - 1]) / (ks[i] - ks[i - 1]);
     }
   }
-  return null;
-}
-function lerp(tab: Table, x: number): number | null {
-  return lerpSorted(sortedTable(tab), x);
+  return NaN;
 }
 function ceilSorted<T>(st: SortedTable<T>, x: number): T | null {
   const { ks, vals, step, invStep } = st;
@@ -159,45 +169,67 @@ function ceilSorted<T>(st: SortedTable<T>, x: number): T | null {
   for (let i = 0; i < len; i++) if (x <= ks[i] + 1e-9) return vals[i];
   return null;
 }
-function ceilKey<T>(tab: Record<string, T>, x: number): T | null {
-  return ceilSorted(sortedTable(tab), x);
-}
-const EFF_FACTOR: Record<string, number> = { 0: 0.66, [1 / 12]: 0.72, [1 / 10]: 0.8, [1 / 8]: 0.84, [1 / 6]: 0.9, [1 / 4]: 1 };
-const EFF_FACTOR_SORTED = sortedTable(EFF_FACTOR);
-function effFactor(ratio: number): number | null {
-  if (ratio > 0.25 + 1e-9) return null;
-  return ceilSorted(EFF_FACTOR_SORTED, ratio);
+const EF_1_12 = 1 / 12 + 1e-9;
+const EF_1_10 = 1 / 10 + 1e-9;
+const EF_1_8 = 1 / 8 + 1e-9;
+const EF_1_6 = 1 / 6 + 1e-9;
+const EF_1_4 = 1 / 4 + 1e-9;
+function effFactor(ratio: number): number {
+  if (ratio <= 1e-9) return 0.66;
+  if (ratio <= EF_1_12) return 0.72;
+  if (ratio <= EF_1_10) return 0.8;
+  if (ratio <= EF_1_8) return 0.84;
+  if (ratio <= EF_1_6) return 0.9;
+  if (ratio <= EF_1_4) return 1;
+  return NaN;
 }
 export function stockFor(len: number): number | null {
   return len <= 96 ? 96 : len <= 120 ? 120 : len <= 144 ? 144 : len <= 168 ? 168 : len <= 192 ? 192 : len <= 240 ? 240 : null;
 }
 export const ftin = (inch: number): string => { const r = Math.round(inch); const f = Math.floor(r / 12), i = r % 12; return i ? `${f}'-${i}"` : `${f}'-0"`; };
 
+const SORT_UNIQ = new Float64Array(16);
+const SORT_CNT = new Int32Array(16);
+const SORT_OFF = new Int32Array(16);
 function sortPiecesDesc(pieces: Piece[]): Piece[] {
   const n = pieces.length;
-  const uniqLens: number[] = [];
-  const buckets: Piece[][] = [];
+  let u = 0;
+  for (let i = 0; i < n; i++) {
+    const len = pieces[i].len;
+    let idx = -1;
+    for (let j = 0; j < u; j++) {
+      if (SORT_UNIQ[j] === len) { idx = j; break; }
+    }
+    if (idx === -1) {
+      if (u >= 16) return pieces.slice().sort((a, b) => b.len - a.len);
+      let pos = u;
+      while (pos > 0 && SORT_UNIQ[pos - 1] < len) {
+        SORT_UNIQ[pos] = SORT_UNIQ[pos - 1];
+        SORT_CNT[pos] = SORT_CNT[pos - 1];
+        pos--;
+      }
+      SORT_UNIQ[pos] = len;
+      SORT_CNT[pos] = 1;
+      u++;
+    } else {
+      SORT_CNT[idx]++;
+    }
+  }
+  let off = 0;
+  for (let j = 0; j < u; j++) {
+    SORT_OFF[j] = off;
+    off += SORT_CNT[j];
+  }
+  const out: Piece[] = new Array(n);
   for (let i = 0; i < n; i++) {
     const p = pieces[i];
     const len = p.len;
-    let idx = -1;
-    for (let j = 0; j < uniqLens.length; j++) {
-      if (uniqLens[j] === len) { idx = j; break; }
+    for (let j = 0; j < u; j++) {
+      if (SORT_UNIQ[j] === len) {
+        out[SORT_OFF[j]++] = p;
+        break;
+      }
     }
-    if (idx === -1) {
-      if (uniqLens.length >= 16) return pieces.slice().sort((a, b) => b.len - a.len);
-      uniqLens.push(len);
-      buckets.push([p]);
-    } else {
-      buckets[idx].push(p);
-    }
-  }
-  const order = uniqLens.map((_, i) => i).sort((a, b) => uniqLens[b] - uniqLens[a]);
-  const out: Piece[] = new Array(n);
-  let k = 0;
-  for (let oi = 0; oi < order.length; oi++) {
-    const b = buckets[order[oi]];
-    for (let j = 0; j < b.length; j++) out[k++] = b[j];
   }
   return out;
 }
@@ -251,13 +283,18 @@ function packCuts(pieces: Piece[], kerf = 0.125): Bin[] {
     const plen = p.len;
     let best: Bin | null = null;
     let bestOpenIdx = -1;
+    let bestRem = Infinity;
     if (plen * 2 + kerf <= 240 && plen <= maxOpenRem) {
+      const maxUsed = 240 - kerf - plen;
       for (let j = 0; j < openBins.length; j++) {
         const b = openBins[j];
-        const rem = 240 - b.used - kerf;
-        if (rem >= plen && (!best || rem < 240 - best.used)) {
-          best = b;
-          bestOpenIdx = j;
+        if (b.used <= maxUsed) {
+          const rem = 240 - b.used - kerf;
+          if (!best || rem < bestRem) {
+            best = b;
+            bestOpenIdx = j;
+            bestRem = 240 - b.used;
+          }
         }
       }
     }
@@ -291,7 +328,7 @@ function packCuts(pieces: Piece[], kerf = 0.125): Bin[] {
   return bins;
 }
 
-interface BeamEntry { bs: string; plies: number; size: Lumber; depth: number; price: number; table: SortedTable<number | null> }
+interface BeamEntry { bs: string; plies: number; size: Lumber; depth: number; price: number; table: NumericTable }
 function buildBeamEntries(LK: LoadKey): Record<string, BeamEntry[]> {
   const BT = JSON.parse(JSON.stringify(IRC.beamSpans.byLoad[LK])) as Record<string, Record<string, Table>>;
   if (LK === '40') for (const sx of IRC.beamSpans.suspect || []) if (sx.corrected && BT[sx.species] && BT[sx.species][sx.beam]) Object.assign(BT[sx.species][sx.beam], sx.corrected);
@@ -303,21 +340,46 @@ function buildBeamEntries(LK: LoadKey): Record<string, BeamEntry[]> {
       const [pliesStr, bsz] = bs.split('-') as [string, Lumber];
       const plies = +pliesStr;
       if (plies < 2) continue;
-      entries.push({ bs, plies, size: bsz, depth: DEPTH[bsz], price: PRICE[bsz], table: sortedTable(BT[sp][bs]) });
+      entries.push({ bs, plies, size: bsz, depth: DEPTH[bsz], price: PRICE[bsz], table: numericTable(BT[sp][bs]) });
     }
     out[sp] = entries;
   }
   return out;
 }
+const LOAD_KEYS: LoadKey[] = ['40', '50', '60', '70'];
 const BEAM_ENTRIES: Record<LoadKey, Record<string, BeamEntry[]>> = {
   '40': buildBeamEntries('40'),
   '50': buildBeamEntries('50'),
   '60': buildBeamEntries('60'),
   '70': buildBeamEntries('70'),
 };
+const POST_TABLES = {} as Record<LoadKey, Record<string, NumericTable>>;
+const FOOTING_TABLES = {} as Record<LoadKey, Record<string, SortedTable<FootingRow>>>;
+const CANT_TABLES = {} as Record<LoadKey, Record<string, Record<Lumber, NumericTable>>>;
+const LEDGER_TABLES = {} as Record<LoadKey, SortedTable<number | null>>;
+const LEDGER_KEY = 'lag_0.5in_max0.5inSheathing';
+for (const LK of LOAD_KEYS) {
+  POST_TABLES[LK] = {};
+  for (const sp of Object.keys(IRC.postHeights.byLoad[LK])) {
+    POST_TABLES[LK][sp] = numericTable(IRC.postHeights.byLoad[LK][sp]['6x6']);
+  }
+  FOOTING_TABLES[LK] = {};
+  for (const soil of Object.keys(IRC.footings.data[LK])) {
+    FOOTING_TABLES[LK][soil] = sortedTable(IRC.footings.data[LK][soil]);
+  }
+  CANT_TABLES[LK] = {};
+  for (const sp of Object.keys(IRC.joistSpans.byLoad[LK])) {
+    CANT_TABLES[LK][sp] = {} as Record<Lumber, NumericTable>;
+    for (const js of SIZES) {
+      CANT_TABLES[LK][sp][js] = numericTable(IRC.joistSpans.byLoad[LK][sp][js].maxCantilever_in_byBackspanFt);
+    }
+  }
+  LEDGER_TABLES[LK] = sortedTable(IRC.ledger.data[LK][LEDGER_KEY]);
+}
 
 interface PreparedBeamEntry {
   entry: BeamEntry;
+  order: number;
   flush: boolean;
   postH: number;
   lumberCost: number;
@@ -326,16 +388,27 @@ interface PreparedBeamEntry {
   min2Cost: number;
 }
 
+function insertPreparedByMinCost(arr: PreparedBeamEntry[], item: PreparedBeamEntry): void {
+  let i = arr.length;
+  arr.push(item);
+  while (i > 0) {
+    const prev = arr[i - 1];
+    if (prev.min2Cost < item.min2Cost || (prev.min2Cost === item.min2Cost && prev.order < item.order)) break;
+    arr[i] = prev;
+    i--;
+  }
+  arr[i] = item;
+}
+
 function designRect(inp: DeckInput): Zone | Refusal {
-  const irc = IRC;
   const sp = inp.species;
   const snow = Number(inp.snow) || 40;
   const LK0: LoadKey | null = snow <= 40 ? '40' : snow <= 50 ? '50' : snow <= 60 ? '60' : snow <= 70 ? '70' : null;
   if (!LK0) return { ok: false, reason: 'Ground snow load over 70 psf is outside the prescriptive deck tables. This deck needs an engineer.' };
   const LK: LoadKey = LK0;
-  const JT = irc.joistSpans.byLoad[LK], PT = irc.postHeights.byLoad[LK];
+  const JT = IRC.joistSpans.byLoad[LK];
   const beamEntries = BEAM_ENTRIES[LK][sp];
-  const postSorted = sortedTable(PT[sp]['6x6']);
+  const postTable = POST_TABLES[LK][sp];
   const W = inp.width * 12, D = inp.depth * 12, H = inp.height;
   const dk = DECKING[inp.decking];
   const spacing = Math.min(dk.max, inp.spacing || 16);
@@ -344,7 +417,8 @@ function designRect(inp: DeckInput): Zone | Refusal {
   const sv = Number(inp.soil) || 2000;
   if (sv < 1500) return { ok: false, reason: 'Soil bearing under 1,500 psf is outside the prescriptive footing tables. This site needs a soils report and an engineer.' };
   const soil = sv >= 3000 ? '3000' : sv >= 2000 ? '2000' : '1500';
-  const footingSorted = sortedTable(irc.footings.data[LK][soil]);
+  const footingSorted = FOOTING_TABLES[LK][soil];
+  const cantByJs = CANT_TABLES[LK][sp];
   const pierTop = 2;
   const frost = Math.max(12, inp.frost || 12);
   let best: Cand | null = null;
@@ -360,29 +434,33 @@ function designRect(inp: DeckInput): Zone | Refusal {
   function pickBeamPrepared(Jeff: number, tribDepth: number, prepared: PreparedBeamEntry[], costLimit: number): BeamSpec | null {
     const jeffFt = Math.max(6, Jeff / 12);
     let bestCost = costLimit;
+    let bestOrder = 1e9;
     let bestPrepared: PreparedBeamEntry | null = null;
     let bestAllowB = 0, bestN = 0, bestE = 0, bestS = 0, bestAllowP = 0, bestTribEnd = 0, bestTribMid = 0, bestTribMax = 0;
     for (let ei = 0; ei < prepared.length; ei++) {
       const p = prepared[ei];
-      if (p.min2Cost >= bestCost) continue;
-      const allowB = lerpSorted(p.entry.table, jeffFt);
-      if (!allowB) continue;
+      if (p.min2Cost > bestCost || (p.min2Cost === bestCost && p.order >= bestOrder)) break;
+      const allowB = lerpNum(p.entry.table, jeffFt);
+      if (!(allowB > 0)) continue;
       const allowB1 = allowB + 1e-6;
-      let n = allowB1 <= 96 ? Math.floor(W / allowB1 + 0.5) : Math.floor((W - 48) / allowB1 + 1);
+      let n = Math.ceil((allowB1 <= 96 ? W / allowB1 + 0.5 : (W - 48) / allowB1 + 1) - 1e-12);
       if (n < 2) n = 2;
-      if (p.lumberCost + n * p.postUnit + p.flushCost >= bestCost) continue;
+      if (n > 12) continue;
+      const minCost = p.lumberCost + n * p.postUnit + p.flushCost;
+      if (minCost > bestCost || (minCost === bestCost && p.order >= bestOrder)) continue;
       for (; n <= 12; n++) {
         let s2 = W / (n - 0.5), e = s2 / 4;
         if (e > 24) { e = 24; s2 = (W - 48) / (n - 1); }
         if (s2 > allowB1) continue;
         const tribEnd = (s2 / 2 + e) * tribDepth / 144, tribMid = s2 * tribDepth / 144;
-        const tribMax = n > 2 ? Math.max(tribMid, tribEnd) : tribEnd;
+        const tribMax = n > 2 && tribMid > tribEnd ? tribMid : tribEnd;
         if (tribMax > 160) break;
         const cost = p.lumberCost + n * p.postUnit + p.flushCost;
-        if (cost >= bestCost) break;
-        const allowP = lerpSorted(postSorted, tribMax);
-        if (!allowP || p.postH > allowP) break;
+        if (cost > bestCost || (cost === bestCost && p.order >= bestOrder)) break;
+        const allowP = lerpNum(postTable, tribMax);
+        if (!(allowP > 0) || p.postH > allowP) break;
         bestCost = cost;
+        bestOrder = p.order;
         bestPrepared = p;
         bestAllowB = allowB;
         bestN = n;
@@ -406,19 +484,18 @@ function designRect(inp: DeckInput): Zone | Refusal {
   }
 
   const spacings = spacing === 12 ? [12] : [12, spacing];
-  const bests: (Cand | null)[] = spacings.map(() => null);
-  const njs = spacings.map((spc) => Math.ceil(W / spc) + 1);
+  const bests: (Cand | null)[] = spacings.length === 1 ? [null] : [null, null];
+  const njs = spacings.length === 1 ? [Math.ceil(W / 12) + 1] : [Math.ceil(W / 12) + 1, Math.ceil(W / spacing) + 1];
   const l0Single = D - backGap + (attached ? 0 : 6);
   const s0Single = stockFor(l0Single);
   const pieceLensSingle = [l0Single];
 
-  for (const js of SIZES) {
+  for (let jsi = 0; jsi < SIZES.length; jsi++) {
+    const js = SIZES[jsi];
     const jsDepth = DEPTH[js];
     const basePostH = H - dk.t - jsDepth - pierTop;
     const prepNoFlush: PreparedBeamEntry[] = [];
-    const prepFlush: PreparedBeamEntry[] = [];
-    let minNoFlushCost = Infinity;
-    let minFlushCost = Infinity;
+    let prepFlush: PreparedBeamEntry[] | null = null;
     for (let ei = 0; ei < beamEntries.length; ei++) {
       const entry = beamEntries[ei];
       const lumberCost = lumberCosts[ei];
@@ -426,29 +503,31 @@ function designRect(inp: DeckInput): Zone | Refusal {
       if (postH >= 6) {
         const postUnit = ftCost + Math.max(postH, 12) / 12 * PRICE['6x6'];
         const min2Cost = lumberCost + 2 * postUnit;
-        const item: PreparedBeamEntry = { entry, flush: false, postH, lumberCost, postUnit, flushCost: 0, min2Cost };
-        prepNoFlush.push(item);
-        prepFlush.push(item);
-        if (min2Cost < minNoFlushCost) minNoFlushCost = min2Cost;
-        if (min2Cost < minFlushCost) minFlushCost = min2Cost;
+        const item: PreparedBeamEntry = { entry, order: ei, flush: false, postH, lumberCost, postUnit, flushCost: 0, min2Cost };
+        insertPreparedByMinCost(prepNoFlush, item);
+        if (prepFlush) insertPreparedByMinCost(prepFlush, item);
       } else if (entry.depth >= jsDepth) {
         const fPostH = flushBasePostH - entry.depth;
         if (fPostH >= 6) {
+          if (!prepFlush) prepFlush = prepNoFlush.slice();
           const postUnit = ftCost + Math.max(fPostH, 12) / 12 * PRICE['6x6'];
           const min2Cost = lumberCost + 2 * postUnit + hangerCost;
-          prepFlush.push({ entry, flush: true, postH: fPostH, lumberCost, postUnit, flushCost: hangerCost, min2Cost });
-          if (min2Cost < minFlushCost) minFlushCost = min2Cost;
+          insertPreparedByMinCost(prepFlush, { entry, order: ei, flush: true, postH: fPostH, lumberCost, postUnit, flushCost: hangerCost, min2Cost });
         }
       }
     }
-    if (prepFlush.length === 0) continue;
+    const prepFlushUse = prepFlush ?? prepNoFlush;
+    if (prepFlushUse.length === 0) continue;
+    const minNoFlushCost = prepNoFlush.length > 0 ? prepNoFlush[0].min2Cost : Infinity;
+    const minFlushCost = prepFlushUse[0].min2Cost;
 
     const jRow = JT[sp][js];
-    const allowJs = spacings.map((spc) => jRow.span_in[String(spc)]);
-    const maxAllowJ = spacings.length === 1 ? allowJs[0] : Math.max(allowJs[0], allowJs[1]);
-    const cantSorted = sortedTable(jRow.maxCantilever_in_byBackspanFt);
+    const allowJ0 = jRow.span_in[String(spacings[0])];
+    const allowJ1 = spacings.length > 1 ? jRow.span_in[String(spacings[1])] : 0;
+    const maxAllowJ = spacings.length === 1 || allowJ0 >= allowJ1 ? allowJ0 : allowJ1;
+    const cantTable = cantByJs[js];
     const jsPrice = PRICE[js];
-    for (const nSpan of [1, 2, 3]) {
+    for (let nSpan = 1; nSpan <= 3; nSpan++) {
       if (nSpan === 1 && !s0Single) continue;
       if (nSpan > 1 && prepNoFlush.length === 0) continue;
       const midPenalty = (nSpan - 1) * 60;
@@ -475,21 +554,21 @@ function designRect(inp: DeckInput): Zone | Refusal {
           pieceLens = nSpan === 2 ? [lFirst, lLast] : [lFirst, lMid, lLast];
         }
         if (c > 0) {
-          const mc = lerpSorted(cantSorted, Jn / 12);
-          if (mc == null || c > mc) continue;
+          const mc = lerpNum(cantTable, Jn / 12);
+          if (!(c <= mc)) continue;
         }
         const f = effFactor(c / Jn);
-        if (f == null) continue;
-        let fb: number | null = null;
+        if (!(f > 0)) continue;
+        let fb = 0;
         if (!attached) {
           fb = effFactor(backGap / Jn);
-          if (fb == null) continue;
+          if (!(fb > 0)) continue;
         }
         const minFrontCost = c === 0 ? minFlushCost : minNoFlushCost;
         let anyAlive = false;
         let maxRemAfterJ = -Infinity;
         for (let si = 0; si < spacings.length; si++) {
-          const allowJ = allowJs[si];
+          const allowJ = si === 0 ? allowJ0 : allowJ1;
           if (Jn <= allowJ) {
             const jCost = njs[si] * stockSum / 12 * jsPrice + midPenalty;
             const minBackCost = attached ? 0 : ((nSpan === 1 && Jn + backGap <= allowJ) ? minFlushCost : minNoFlushCost);
@@ -508,13 +587,16 @@ function designRect(inp: DeckInput): Zone | Refusal {
         if (!anyAlive) continue;
         let mid: { ov: number; Jeff: number; trib: number; spec: BeamSpec } | null = null;
         if (nSpan > 1) {
+          const midLimit = isFinite(maxRemAfterJ) ? (maxRemAfterJ - minFrontCost) / (2 * (nSpan - 1)) + 1e-9 : Infinity;
+          if (midLimit <= minNoFlushCost - 1e-9) continue;
           for (let ov = 6; ov <= 24; ov += 6) {
-            const mc = lerpSorted(cantSorted, Math.max(4, (Jn - ov) / 12));
+            const mc = lerpNum(cantTable, Math.max(4, (Jn - ov) / 12));
             const fm = effFactor(ov / Jn);
-            if (mc == null || ov > mc || fm == null) break;
+            if (!(ov <= mc) || !(fm > 0)) break;
             const Jeff = Jn * fm, trib = Jn / 2 + ov;
-            const sA = pickBeamPrepared(Jeff, trib, prepNoFlush, Infinity);
-            if (!sA || sA.fdia + 3 > 2 * ov) continue;
+            const sA = pickBeamPrepared(Jeff, trib, prepNoFlush, midLimit);
+            if (!sA) break;
+            if (sA.fdia + 3 > 2 * ov) continue;
             mid = { ov, Jeff, trib, spec: sA };
             break;
           }
@@ -523,14 +605,15 @@ function designRect(inp: DeckInput): Zone | Refusal {
         const midCost = mid ? (nSpan - 1) * 2 * mid.spec.cost : 0;
         const frontLimit = isFinite(maxRemAfterJ) ? maxRemAfterJ - midCost + 1e-9 : Infinity;
         if (frontLimit <= minFrontCost - 1e-9) continue;
-        const frontSpec = pickBeamPrepared(Jn * f, Jn / 2 + c, c === 0 ? prepFlush : prepNoFlush, frontLimit);
+        const frontSpec = pickBeamPrepared(Jn * f, Jn / 2 + c, c === 0 ? prepFlushUse : prepNoFlush, frontLimit);
         if (!frontSpec) continue;
         let backSpecNoFlush: BeamSpec | null | undefined;
         let backSpecFlush: BeamSpec | null | undefined;
         let maxBackRem = -Infinity;
         if (!attached) {
           for (let si = 0; si < spacings.length; si++) {
-            if (Jn > allowJs[si]) continue;
+            const allowJ = si === 0 ? allowJ0 : allowJ1;
+            if (Jn > allowJ) continue;
             const prevBest = bests[si];
             if (!prevBest) { maxBackRem = Infinity; break; }
             const jCost = njs[si] * stockSum / 12 * jsPrice + midPenalty;
@@ -541,7 +624,7 @@ function designRect(inp: DeckInput): Zone | Refusal {
         }
         const backLimit = isFinite(maxBackRem) ? maxBackRem + 1e-9 : Infinity;
         for (let si = 0; si < spacings.length; si++) {
-          const allowJ = allowJs[si];
+          const allowJ = si === 0 ? allowJ0 : allowJ1;
           if (Jn > allowJ) continue;
           const prevBest = bests[si];
           const jCost = njs[si] * stockSum / 12 * jsPrice + midPenalty;
@@ -550,10 +633,10 @@ function designRect(inp: DeckInput): Zone | Refusal {
           if (!attached) {
             const canFlush = nSpan === 1 && Jn + backGap <= allowJ;
             if (canFlush) {
-              if (backSpecFlush === undefined) backSpecFlush = pickBeamPrepared(Jn * fb!, Jn / 2 + backGap, prepFlush, backLimit);
+              if (backSpecFlush === undefined) backSpecFlush = pickBeamPrepared(Jn * fb, Jn / 2 + backGap, prepFlushUse, backLimit);
               backSpec = backSpecFlush;
             } else {
-              if (backSpecNoFlush === undefined) backSpecNoFlush = pickBeamPrepared(Jn * fb!, Jn / 2 + backGap, prepNoFlush, backLimit);
+              if (backSpecNoFlush === undefined) backSpecNoFlush = pickBeamPrepared(Jn * fb, Jn / 2 + backGap, prepNoFlush, backLimit);
               backSpec = backSpecNoFlush;
             }
             if (!backSpec) continue;
@@ -565,7 +648,7 @@ function designRect(inp: DeckInput): Zone | Refusal {
           if (prevBest && cost >= prevBest.cost) continue;
           const lines: (Line & { spec: BeamSpec })[] = [];
           if (backSpec) {
-            lines.push({ y: backSpec.flush ? backSpec.plies * 0.75 : backGap, Jeff: Jn * fb!, trib: Jn / 2 + backGap, kind: 'back', spec: backSpec });
+            lines.push({ y: backSpec.flush ? backSpec.plies * 0.75 : backGap, Jeff: Jn * fb, trib: Jn / 2 + backGap, kind: 'back', spec: backSpec });
           }
           if (mid) {
             for (let i = 1; i < nSpan; i++) {
@@ -582,18 +665,30 @@ function designRect(inp: DeckInput): Zone | Refusal {
       }
     }
   }
-  for (const b of bests) if (b && (!best || b.cost < best.cost)) best = b;
+  for (let si = 0; si < bests.length; si++) {
+    const b = bests[si];
+    if (b && (!best || b.cost < best.cost)) best = b;
+  }
   if (!best && H < 30) return { ok: false, reason: `At ${H}" high there is no room for a beam under the joists, and a deck this deep needs one. Try 30" or higher, or a shallower deck.` };
   if (!best) return { ok: false, reason: 'No prescriptive design fits this size, height and load. Try a lower deck, a lighter load or southern pine.' };
   const b0 = best.lines[0];
   if (b0.kind === 'back' && b0.spec.flush) best.pieceLens = best.pieceLens.map((l, i) => i === 0 ? l - 6 + b0.spec.plies * 1.5 : l);
   const fl = best.lines[best.lines.length - 1].spec;
-  const done: Best = Object.assign(best, { Jeff: fl.Jeff, bs: fl.bs, plies: fl.plies, bsz: fl.size, allowB: fl.allow, n: fl.n, e: fl.e, s: fl.s, postH: fl.postH, post: fl.post, tribEnd: fl.tribEnd, tribMid: fl.tribMid, tribMax: fl.tribMax });
-  return build(done, inp, { W, D, H, dk, spacing: done.spc, attached, soil, pierTop, frost, backGap, irc, sp, LK, JT });
+  return build(best, fl, inp, W, D, H, dk, best.spc, attached, soil, pierTop, frost, backGap, sp, LK, footingSorted, cantByJs[best.js]);
 }
 
 export function design(inp: DeckInput): Result {
-  if (inp.shape !== 'L') { const r = designRect(inp); if (!r.ok) return r; const d: Design = Object.assign(r, { zones: [r] }); for (const b of d.beams) { b.x0 = 0; b.x1 = d.W; } return d; }
+  if (inp.shape !== 'L') {
+    const r = designRect(inp);
+    if (!r.ok) return r;
+    const d = r as Design;
+    d.zones = [r];
+    for (let i = 0; i < d.beams.length; i++) {
+      d.beams[i].x0 = 0;
+      d.beams[i].x1 = d.W;
+    }
+    return d;
+  }
   const side = inp.wingSide === 'left' ? 'left' : 'right';
   const wW = Math.max(4, Number(inp.wingW) || 10), wD = Math.max(4, Number(inp.wingD) || 8);
   const main: DeckInput = { ...inp, shape: 'rect', noGuard: { [side]: true } };
@@ -633,8 +728,6 @@ export function design(inp: DeckInput): Result {
   return r;
 }
 
-interface Geo { W: number; D: number; H: number; dk: typeof DECKING[Decking]; spacing: number; attached: boolean; soil: string; pierTop: number; frost: number; backGap: number; irc: Irc; sp: string; LK: LoadKey; JT: Record<string, Record<string, JoistRow>> }
-
 const LETTERS = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
 const BEAM_KIND_NAME: Record<Line['kind'], string> = { back: 'House-side beam', mid: 'Middle beam', front: 'Outer beam' };
 const LOAD_TABLE_NUM: Record<LoadKey, number> = { '40': 1, '50': 2, '60': 3, '70': 4 };
@@ -651,6 +744,18 @@ const STOCK_DECK_LABELS: Record<Decking, string[]> = {
   wood2x: STOCK.map((L) => `${DECKING.wood2x.name}, ${L / 12}'`),
   composite: STOCK.map((L) => `${DECKING.composite.name}, ${L / 12}'`),
 };
+const LABEL_CAP = 128;
+const B_LABELS: string[] = Array.from({ length: 16 }, (_, i) => `B${i + 1}`);
+const F_LABELS: string[] = Array.from({ length: LABEL_CAP }, (_, i) => `F${i + 1}`);
+const P_LABELS: string[] = Array.from({ length: LABEL_CAP }, (_, i) => `P${i + 1}`);
+const D_LABELS: string[] = Array.from({ length: LABEL_CAP }, (_, i) => `D${i + 1}`);
+const D_SEG_LABELS: string[][] = Array.from({ length: LABEL_CAP }, (_, r) => LETTERS.map((l) => `D${r + 1}${l}`));
+const J_LABELS: string[] = Array.from({ length: LABEL_CAP }, (_, i) => `J${i + 1}`);
+const J_SEG_LABELS: string[][] = Array.from({ length: LABEL_CAP }, (_, i) => LETTERS.slice(0, 4).map((l) => `J${i + 1}${l}`));
+const GP_LABELS: string[] = Array.from({ length: LABEL_CAP }, (_, i) => `GP${i + 1}`);
+const TR_LABELS: string[] = Array.from({ length: LABEL_CAP }, (_, i) => `TR${i + 1}`);
+const BR_LABELS: string[] = Array.from({ length: LABEL_CAP }, (_, i) => `BR${i + 1}`);
+const C_LABELS: string[] = Array.from({ length: LABEL_CAP }, (_, i) => `C${i + 1}`);
 
 function countStocks(bins: Bin[]): number[] {
   const counts = [0, 0, 0, 0, 0, 0];
@@ -662,12 +767,29 @@ function countStocks(bins: Bin[]): number[] {
   return counts;
 }
 
-function build(b: Best, inp: DeckInput, g: Geo): Zone {
-  const { W, D, H, dk, spacing, attached, irc, sp, LK, JT } = g;
+function build(
+  b: Cand,
+  fl: BeamSpec,
+  inp: DeckInput,
+  W: number,
+  D: number,
+  H: number,
+  dk: typeof DECKING[Decking],
+  spacing: number,
+  attached: boolean,
+  soil: string,
+  pierTop: number,
+  frost: number,
+  backGap: number,
+  sp: string,
+  LK: LoadKey,
+  footingSorted: SortedTable<FootingRow>,
+  cantTable: NumericTable,
+): Zone {
   const beams: Beam[] = new Array(b.lines.length);
   for (let i = 0; i < b.lines.length; i++) {
     const ln = b.lines[i];
-    beams[i] = { y: ln.y, id: `B${i + 1}`, kind: ln.kind, spec: ln.spec, trib: ln.trib, pair: ln.pair, ov: ln.ov };
+    beams[i] = { y: ln.y, id: i < B_LABELS.length ? B_LABELS[i] : `B${i + 1}`, kind: ln.kind, spec: ln.spec, trib: ln.trib, pair: ln.pair, ov: ln.ov };
   }
   const joistXs: number[] = [];
   for (let x = 0.75; x < W - 0.75 - 0.01; x += spacing) joistXs.push(x);
@@ -675,7 +797,6 @@ function build(b: Best, inp: DeckInput, g: Geo): Zone {
   const posts: Post[] = [];
   const footings: Footing[] = [];
   const postPieces: Piece[] = [];
-  const footingSorted = sortedTable(irc.footings.data[LK][g.soil]);
   let fmax: Footing | null = null;
   for (let bi = 0; bi < beams.length; bi++) {
     const bm = beams[bi];
@@ -688,17 +809,16 @@ function build(b: Best, inp: DeckInput, g: Geo): Zone {
       const isEnd = i === 0 || i === sp2.n - 1;
       const tribUse = isEnd ? sp2.tribEnd : sp2.tribMid;
       const fk = isEnd ? fkEnd : fkMid;
-      const idx = footings.length + 1;
-      const id = `F${idx}`;
-      const f: Footing = { id, x, y: bm.y, trib: tribUse, dia: fk.roundDiameter_in, sq: fk.squareSide_in, thick: fk.thickness_in, depth: g.frost };
+      const fIdx = footings.length;
+      const id = fIdx < LABEL_CAP ? F_LABELS[fIdx] : `F${fIdx + 1}`;
+      const f: Footing = { id, x, y: bm.y, trib: tribUse, dia: fk.roundDiameter_in, sq: fk.squareSide_in, thick: fk.thickness_in, depth: frost };
       footings.push(f);
       if (!fmax || f.trib > fmax.trib) fmax = f;
       posts.push({ x, y: bm.y, size: sp2.post.size, h: sp2.postH, fid: id });
-      postPieces.push({ len: postLen, label: `P${idx}` });
+      postPieces.push({ len: postLen, label: fIdx < LABEL_CAP ? P_LABELS[fIdx] : `P${fIdx + 1}` });
     }
   }
-  const ledgerKey = 'lag_0.5in_max0.5inSheathing';
-  const ledgerSpacing = attached ? ceilKey(irc.ledger.data[LK][ledgerKey], b.J / 12) : null;
+  const ledgerSpacing = attached ? ceilSorted(LEDGER_TABLES[LK], b.J / 12) : null;
 
   const guardReq = H > 30;
   const stairs = makeStairs(inp, W, D, H, dk);
@@ -718,12 +838,13 @@ function build(b: Best, inp: DeckInput, g: Geo): Zone {
   const dkW = 5.5, gap = 0.1875, pitch = dkW + gap;
   const rows = Math.ceil((D + 1) / pitch);
   const deckLen = W + 2;
-  const deckPieces: Piece[] = [];
   const segN = Math.ceil((deckLen + 2.5 * spacing + 2) / 240);
   const breaksPerRow: number[][] = new Array(rows);
+  let deckPieces: Piece[];
   if (segN === 1) {
+    deckPieces = new Array(rows);
     for (let r = 0; r < rows; r++) {
-      deckPieces.push({ len: deckLen, label: `D${r + 1}`, row: r, x0: -1 });
+      deckPieces[r] = { len: deckLen, label: r < LABEL_CAP ? D_LABELS[r] : `D${r + 1}`, row: r, x0: -1 };
       breaksPerRow[r] = [];
     }
   } else {
@@ -755,23 +876,35 @@ function build(b: Best, inp: DeckInput, g: Geo): Zone {
       }
       patterns.push({ br, lens, x0s });
     }
+    deckPieces = new Array(rows * segN);
+    let dpi = 0;
     for (let r = 0; r < rows; r++) {
       const pat = patterns[r % 3];
-      const prefix = `D${r + 1}`;
-      for (let i = 0; i < pat.lens.length; i++) {
-        deckPieces.push({ len: pat.lens[i], label: prefix + (LETTERS[i] ?? String.fromCharCode(97 + i)), row: r, x0: pat.x0s[i] });
+      const segLabels = r < LABEL_CAP ? D_SEG_LABELS[r] : null;
+      const plen = pat.lens.length;
+      for (let i = 0; i < plen; i++) {
+        const label = segLabels && i < LETTERS.length
+          ? segLabels[i]
+          : `D${r + 1}${LETTERS[i] ?? String.fromCharCode(97 + i)}`;
+        deckPieces[dpi++] = { len: pat.lens[i], label, row: r, x0: pat.x0s[i] };
       }
       breaksPerRow[r] = pat.br.slice();
     }
+    if (dpi !== deckPieces.length) deckPieces.length = dpi;
   }
   const jLen = b.pieceLens[b.pieceLens.length - 1];
-  const joistPieces: Piece[] = new Array(joistXs.length * b.pieceLens.length);
-  const multiJoist = b.pieceLens.length > 1;
+  const jpCount = b.pieceLens.length;
+  const joistPieces: Piece[] = new Array(joistXs.length * jpCount);
+  const multiJoist = jpCount > 1;
   let jpi = 0;
   for (let i = 0; i < joistXs.length; i++) {
-    const jPrefix = `J${i + 1}`;
-    for (let k = 0; k < b.pieceLens.length; k++) {
-      joistPieces[jpi++] = { len: b.pieceLens[k], label: multiJoist ? jPrefix + LETTERS[k] : jPrefix };
+    if (!multiJoist) {
+      joistPieces[jpi++] = { len: b.pieceLens[0], label: i < LABEL_CAP ? J_LABELS[i] : `J${i + 1}` };
+    } else {
+      const jSeg = i < LABEL_CAP ? J_SEG_LABELS[i] : null;
+      for (let k = 0; k < jpCount; k++) {
+        joistPieces[jpi++] = { len: b.pieceLens[k], label: jSeg && k < 4 ? jSeg[k] : `J${i + 1}${LETTERS[k]}` };
+      }
     }
   }
   const pieces = {
@@ -838,10 +971,14 @@ function build(b: Best, inp: DeckInput, g: Geo): Zone {
     gp.bal += Math.ceil(L / 5.375);
   }
   const guardPostLen = 36 + DEPTH[b.js] + dk.t;
-  for (let i = 0; i < gp.posts; i++) pieces.guard.push({ len: guardPostLen, label: `GP${i + 1}`, kind: '4x4' });
+  for (let i = 0; i < gp.posts; i++) pieces.guard.push({ len: guardPostLen, label: i < LABEL_CAP ? GP_LABELS[i] : `GP${i + 1}`, kind: '4x4' });
   for (let i = 0; i < gp.rail.length; i++) {
     const L = gp.rail[i];
-    pieces.guard.push({ len: L, label: `TR${i + 1}`, kind: '2x4' }, { len: L, label: `BR${i + 1}`, kind: '2x4' }, { len: L, label: `C${i + 1}`, kind: '2x6' });
+    pieces.guard.push(
+      { len: L, label: i < LABEL_CAP ? TR_LABELS[i] : `TR${i + 1}`, kind: '2x4' },
+      { len: L, label: i < LABEL_CAP ? BR_LABELS[i] : `BR${i + 1}`, kind: '2x4' },
+      { len: L, label: i < LABEL_CAP ? C_LABELS[i] : `C${i + 1}`, kind: '2x6' }
+    );
   }
   if (stairs) for (let i = 0; i < stairs.stringers; i++) pieces.stair.push({ len: stairs.stringerLen, label: `S${i + 1}`, kind: '2x12' });
 
@@ -875,9 +1012,18 @@ function build(b: Best, inp: DeckInput, g: Geo): Zone {
   }
   const fitPosts: Piece[] = [];
   for (let i = 0; i < pieces.post.length; i++) if (pieces.post[i].len <= 240) fitPosts.push(pieces.post[i]);
-  const joistAll = pieces.rim.length === 0 && (ledgerSize !== b.js || pieces.ledger.length === 0)
-    ? pieces.joist
-    : pieces.joist.concat(pieces.rim, ledgerSize === b.js ? pieces.ledger : []);
+  const addLedger = ledgerSize === b.js ? pieces.ledger : null;
+  let joistAll: Piece[];
+  if (pieces.rim.length === 0 && (!addLedger || addLedger.length === 0)) {
+    joistAll = pieces.joist;
+  } else {
+    const totalJ = pieces.joist.length + pieces.rim.length + (addLedger ? addLedger.length : 0);
+    joistAll = new Array(totalJ);
+    let ji = 0;
+    for (let i = 0; i < pieces.joist.length; i++) joistAll[ji++] = pieces.joist[i];
+    for (let i = 0; i < pieces.rim.length; i++) joistAll[ji++] = pieces.rim[i];
+    if (addLedger) for (let i = 0; i < addLedger.length; i++) joistAll[ji++] = addLedger[i];
+  }
   const cut: Cut = {
     joist: packCuts(joistAll),
     ledger: ledgerSize === b.js ? [] : packCuts(pieces.ledger),
@@ -919,26 +1065,26 @@ function build(b: Best, inp: DeckInput, g: Geo): Zone {
   if (cut.ledger.length) groupStock(cut.ledger, ledgerSize, 'Framing', 'ledger (2×8 minimum)', false);
   for (let si = 0; si < beamSizes.length; si++) groupStock(beamCutBySize[si], beamSizes[si], 'Framing', 'beams', true);
   const postCounts = countStocks(cut.post);
-  const postLabels = STOCK_POST_LABELS[b.post.size];
-  const postUnitPrice = PRICE[b.post.size];
+  const postLabels = STOCK_POST_LABELS[fl.post.size];
+  const postUnitPrice = PRICE[fl.post.size];
   for (let i = 0; i < STOCK.length; i++) {
     const q = postCounts[i];
     if (!q) continue;
     const L = STOCK[i];
-    addNew('Foundation', postLabels ? postLabels[i] : `${b.post.size.replace('x', '×')} × ${L / 12}' PT post`, q, postUnitPrice * L / 12);
+    addNew('Foundation', postLabels ? postLabels[i] : `${fl.post.size.replace('x', '×')} × ${L / 12}' PT post`, q, postUnitPrice * L / 12);
   }
   let bags = 0;
   for (let i = 0; i < footings.length; i++) {
     const f = footings[i];
     const pad = Math.PI * (f.dia / 2) ** 2 * f.thick;
-    const tube = Math.PI * 25 * (f.depth - f.thick + g.pierTop);
+    const tube = Math.PI * 25 * (f.depth - f.thick + pierTop);
     f.bags = Math.ceil((pad + tube) / 1728 / 0.45);
     bags += f.bags;
   }
   addNew('Foundation', 'Concrete mix, 60 lb bag', bags, PRICE.bag);
   addNew('Foundation', '10" form tube × 4\'', footings.length, PRICE.tube);
   addNew('Foundation', 'Post base, standoff', posts.length, PRICE.base);
-  addNew('Hardware', b.post.size === '6x6' ? '6×6 post-beam cap' : 'Post cap', posts.length, PRICE.cap);
+  addNew('Hardware', fl.post.size === '6x6' ? '6×6 post-beam cap' : 'Post cap', posts.length, PRICE.cap);
   addNew('Hardware', `Joist hanger, ${X_LABEL[b.js] ?? b.js.replace('x', '×')}`, (attached ? joistXs.length : 0) + nFlush * joistXs.length, PRICE.hanger);
   addNew('Hardware', 'Hurricane tie at beam', joistXs.length * (beams.length - nFlush), 1.6);
   if (attached) {
@@ -970,14 +1116,14 @@ function build(b: Best, inp: DeckInput, g: Geo): Zone {
     addNew('Stairs', 'Stringer hanger', stairs.stringers, PRICE.stairAngle);
     addNew('Stairs', 'Concrete landing pad, 36"×' + Math.round(stairs.width) + '"', 1, 85);
   }
-  const knee = b.postH > 30;
+  const knee = fl.postH > 30;
   if (attached) addNew('Hardware', 'Lateral load hold-down, 1,500 lb (DTT2Z), with rod', 2, 34);
   if (guards.length) addNew('Hardware', 'Guard post hold-down, 1,800 lb (DTT2Z)', gp.posts * 2, 14);
   if (knee) addNew('Framing', '2×6 × 8\' PT knee brace stock', Math.ceil(posts.length / 2), PRICE['2x6'] * 8);
   let total = 0;
   for (let i = 0; i < mats.length; i++) total += mats[i].cost;
   const hs = b.js.slice(2);
-  const plies = b.plies, post = b.post.size;
+  const plies = fl.plies, post = fl.post.size;
   const connectors: Connector[] = [];
   if (attached) connectors.push(['H1', 'Joist to ledger', `LUS2${hs}Z face-mount hanger`, '10d HDG / per mfr', joistXs.length]);
   if (beams.length > nFlush) connectors.push(['H2', 'Joist to beam', 'H2.5AZ hurricane tie', '(5) 8d each side', joistXs.length * (beams.length - nFlush)]);
@@ -992,9 +1138,9 @@ function build(b: Best, inp: DeckInput, g: Geo): Zone {
 
   const checks: Check[] = [];
   const chk = (ref: string, what: string, req: string, got: string, ok: boolean) => checks.push({ ref, what, req, got, ok });
-  const jChk = b.J + (backFlush ? g.backGap : 0);
+  const jChk = b.J + (backFlush ? backGap : 0);
   chk('R507.6', `Joist span, ${b.js} @ ${spacing}" o.c.`, `≤ ${ftin(b.allowJ)}`, ftin(jChk), jChk <= b.allowJ);
-  if (b.c) chk('R507.6', 'Joist cantilever', `≤ ${ftin(lerp(JT[sp][b.js].maxCantilever_in_byBackspanFt, b.J / 12)!)}`, ftin(b.c), true);
+  if (b.c) chk('R507.6', 'Joist cantilever', `≤ ${ftin(lerpNum(cantTable, b.J / 12))}`, ftin(b.c), true);
   chk('R507.7', `Joist spacing for ${dk.name}`, `≤ ${dk.max}" o.c.`, `${spacing}" o.c.`, spacing <= dk.max);
   if (b.nSpan > 1) chk('R507.6', `Joists over ${b.nSpan} spans, each ${ftin(b.J)}`, `≤ ${ftin(b.allowJ)} each`, `${b.nSpan} × ${ftin(b.J)}`, b.J <= b.allowJ);
   const beamRef = `R507.5(${LOAD_TABLE_NUM[LK]})`;
@@ -1007,10 +1153,20 @@ function build(b: Best, inp: DeckInput, g: Geo): Zone {
     chk(beamRef, `${nm} ${bm.id}, ${q.plies}-${q.size}, eff. span ${q.Jeff.toFixed(1)}'`, `≤ ${ftin(q.allow)}`, ftin(q.s), q.s <= q.allow);
     chk('R507.4', `${bm.id} posts, 6x6 at ${Math.round(q.tribMax)} sf`, `≤ ${ftin(q.post.allow)}`, ftin(q.postH), q.postH <= q.post.allow);
   }
-  chk('R507.5', 'Beam end overhang', `≤ ¼ span`, ftin(b.e), overhangOk);
-  chk('R507.3.1', `Footing, ${Math.round(fmax!.trib)} sf on ${g.soil} psf soil`, `≥ ${fmax!.dia}" round × ${fmax!.thick}"`, `${fmax!.dia}" × ${fmax!.thick}"`, true);
-  chk('R403.1.4', 'Footing depth below grade', `≥ 12" and frost line`, `${g.frost}"`, true);
-  if (b.nSpan > 1) chk('R507.5', 'Middle beam pairs, one span each', 'single-span joists', `${b.lines.filter((l) => l.kind === 'mid').map((l) => l.ov + '"').filter((v, i, a) => a.indexOf(v) === i).join(', ')} overhang`, true);
+  chk('R507.5', 'Beam end overhang', `≤ ¼ span`, ftin(fl.e), overhangOk);
+  chk('R507.3.1', `Footing, ${Math.round(fmax!.trib)} sf on ${soil} psf soil`, `≥ ${fmax!.dia}" round × ${fmax!.thick}"`, `${fmax!.dia}" × ${fmax!.thick}"`, true);
+  chk('R403.1.4', 'Footing depth below grade', `≥ 12" and frost line`, `${frost}"`, true);
+  if (b.nSpan > 1) {
+    const midOvs: string[] = [];
+    for (let i = 0; i < b.lines.length; i++) {
+      const l = b.lines[i];
+      if (l.kind === 'mid') {
+        const s = `${l.ov}"`;
+        if (!midOvs.includes(s)) midOvs.push(s);
+      }
+    }
+    chk('R507.5', 'Middle beam pairs, one span each', 'single-span joists', `${midOvs.join(', ')} overhang`, true);
+  }
   if (attached) chk('R507.9.1.1', 'Ledger size', '≥ 2×8, ≥ joist depth', X_LABEL[ledgerSize] ?? ledgerSize.replace('x', '×'), DEPTH[ledgerSize] >= DEPTH[b.js] && DEPTH[ledgerSize] >= DEPTH['2x8']);
   if (attached) chk('R507.9.1.3', `Ledger: ½" lags for ${ftin(b.J)} joists`, `≤ ${ledgerSpacing}" o.c.`, `${ledgerSpacing}" o.c., staggered`, true);
   chk('R312.1.1', `Guard (deck ${H}" above grade)`, H > 30 ? 'required, 36" min' : 'not required ≤ 30"', H > 30 ? '36" guard, 2×2 @ 5⅜" o.c.' : 'none', true);
@@ -1025,8 +1181,8 @@ function build(b: Best, inp: DeckInput, g: Geo): Zone {
     ok: true, ox: 0, inp, W, D, H, dk, spacing, attached, beams, joistXs, posts, footings, guards, stairs, rows, pitch, breaksPerRow, deckLen,
     ledgerSize: attached ? ledgerSize : null,
     joist: { size: b.js, len: jLen, J: b.J, c: b.c, allow: b.allowJ, nSpan: b.nSpan },
-    beam: { plies: b.plies, size: b.bsz, s: b.s, e: b.e, n: b.n, allow: b.allowB, Jeff: b.Jeff },
-    post: { size: b.post.size, h: b.postH, allow: b.post.allow }, ledgerSpacing, pieces, cut, mats, total, checks, area, guardReq,
+    beam: { plies: fl.plies, size: fl.size, s: fl.s, e: fl.e, n: fl.n, allow: fl.allow, Jeff: fl.Jeff },
+    post: { size: fl.post.size, h: fl.postH, allow: fl.post.allow }, ledgerSpacing, pieces, cut, mats, total, checks, area, guardReq,
     species: SPECIES[sp], load: LK, connectors, knee, gpPosts: gp.posts, snow: Number(inp.snow) || 40
   };
 }
