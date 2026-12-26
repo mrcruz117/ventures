@@ -6,6 +6,7 @@
     "test": "bash scripts/test-all.sh"
   },
   "devDependencies": {
+    "@mediapipe/tasks-vision": "^1.4.0",
     "@types/node": "^26.6.12",
     "@types/three": "0.128.0",
     "esbuild": "^0.28.2",
