@@ -88,7 +88,7 @@ describe('claimback UI', { concurrency: true }, () => {
           assert.match((await page.textContent('#err')) ?? '', /notes\.csv/);
           await page.click('#run');
           await page.clock.runFor(2000);
-          await page.waitForSelector('#v-res.on', { timeout: 5000 });
+          await page.waitForSelector('#v-res.on', { timeout: 3000 });
           assert.equal(await page.textContent('#res-total'), money(expected.totals.open));
           assert.equal(await page.locator('#list .claim').count(), 6);
           await page.click('#more');
@@ -160,7 +160,7 @@ describe('claimback UI', { concurrency: true }, () => {
         await page.goto(`http://127.0.0.1:${port}/`);
         await page.click('#go-sample');
         await page.clock.runFor(2000);
-        await page.waitForSelector('#v-res.on', { timeout: 5000 });
+        await page.waitForSelector('#v-res.on', { timeout: 3000 });
         const total = await page.textContent('#res-total');
         await page.locator('#list .claim').nth(1).click();
         await page.evaluate(() => document.documentElement.setAttribute('data-before', '1'));
