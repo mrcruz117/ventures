@@ -40,6 +40,27 @@ async function noSideScroll(page: Page): Promise<void> {
   assert.ok(w <= 390, `page is ${w}px wide`);
 }
 
+async function waitForScanResult(page: Page): Promise<void> {
+  const budgetMs = 3000;
+  const deadline = performance.now() + budgetMs;
+  const run = page.clock.runFor(2000);
+  run.catch(() => {});
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    await Promise.race([
+      run,
+      new Promise<never>((_, reject) => {
+        timer = setTimeout(() => reject(new Error(`scan exceeded 5000ms total budget (2000ms clock advance + ${budgetMs}ms wall time)`)), budgetMs);
+      }),
+    ]);
+  } finally {
+    if (timer !== undefined) clearTimeout(timer);
+  }
+  const remaining = deadline - performance.now();
+  assert.ok(remaining > 0, `scan exceeded 5000ms total budget (2000ms clock advance + ${Math.round(budgetMs - remaining)}ms wall time)`);
+  await page.waitForSelector('#v-res.on', { timeout: remaining });
+}
+
 describe('claimback UI', { concurrency: true }, () => {
   before(async () => {
     const [browserRes, localRes, liveRes, goRes] = await Promise.allSettled([
@@ -87,8 +108,7 @@ describe('claimback UI', { concurrency: true }, () => {
           await page.waitForSelector('.rep.got >> nth=5');
           assert.match((await page.textContent('#err')) ?? '', /notes\.csv/);
           await page.click('#run');
-          await page.clock.runFor(2000);
-          await page.waitForSelector('#v-res.on', { timeout: 3000 });
+          await waitForScanResult(page);
           assert.equal(await page.textContent('#res-total'), money(expected.totals.open));
           assert.equal(await page.locator('#list .claim').count(), 6);
           await page.click('#more');
@@ -159,8 +179,7 @@ describe('claimback UI', { concurrency: true }, () => {
       try {
         await page.goto(`http://127.0.0.1:${port}/`);
         await page.click('#go-sample');
-        await page.clock.runFor(2000);
-        await page.waitForSelector('#v-res.on', { timeout: 3000 });
+        await waitForScanResult(page);
         const total = await page.textContent('#res-total');
         await page.locator('#list .claim').nth(1).click();
         await page.evaluate(() => document.documentElement.setAttribute('data-before', '1'));
