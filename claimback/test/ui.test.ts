@@ -14,6 +14,9 @@ import { localToday, sampleReports, scanFiles, money } from '../src/engine/index
 const execFileAsync = promisify(execFile);
 const ROOT = path.join(import.meta.dirname, '..');
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'claimback-ui-'));
+const LOCAL_DIR = path.join(TMP, 'local');
+const LIVE_DIR = path.join(TMP, 'live');
+const SERVER_BIN = path.join(TMP, 'claimback-server');
 let browser: Browser | undefined;
 
 async function build(out: string, api: string): Promise<string> {
@@ -24,6 +27,7 @@ async function build(out: string, api: string): Promise<string> {
 async function phone(scheme: 'light' | 'dark' = 'light'): Promise<{ page: Page; errors: string[] }> {
   assert.ok(browser);
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, colorScheme: scheme });
+  await page.clock.install();
   await stubExternalAssets(page);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
@@ -36,8 +40,44 @@ async function noSideScroll(page: Page): Promise<void> {
   assert.ok(w <= 390, `page is ${w}px wide`);
 }
 
+async function waitForScanResult(page: Page): Promise<void> {
+  const budgetMs = 3000;
+  const deadline = performance.now() + budgetMs;
+  const run = page.clock.runFor(2000);
+  run.catch(() => {});
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    await Promise.race([
+      run,
+      new Promise<never>((_, reject) => {
+        timer = setTimeout(() => reject(new Error(`scan exceeded 5000ms total budget (2000ms clock advance + ${budgetMs}ms wall time)`)), budgetMs);
+      }),
+    ]);
+  } finally {
+    if (timer !== undefined) clearTimeout(timer);
+  }
+  const remaining = deadline - performance.now();
+  assert.ok(remaining > 0, `scan exceeded 5000ms total budget (2000ms clock advance + ${Math.round(budgetMs - remaining)}ms wall time)`);
+  await page.waitForSelector('#v-res.on', { timeout: remaining });
+}
+
 describe('claimback UI', { concurrency: true }, () => {
-  before(async () => { browser = await launchChromium(); });
+  before(async () => {
+    const [browserRes, localRes, liveRes, goRes] = await Promise.allSettled([
+      launchChromium(),
+      build(LOCAL_DIR, ''),
+      build(LIVE_DIR, 'self'),
+      execFileAsync('go', ['build', '-o', SERVER_BIN, '.'], { cwd: path.join(ROOT, 'server') }),
+    ]);
+    if (browserRes.status === 'fulfilled') browser = browserRes.value;
+    for (const res of [localRes, liveRes, goRes, browserRes]) {
+      if (res.status === 'rejected') {
+        await browser?.close();
+        browser = undefined;
+        throw res.reason;
+      }
+    }
+  });
   after(async () => {
     try {
       await browser?.close();
@@ -47,8 +87,6 @@ describe('claimback UI', { concurrency: true }, () => {
   });
 
   test('a seller adds their own report files and works through the claims', async () => {
-    const localDir = path.join(TMP, 'local');
-    await build(localDir, '');
     const dir = path.join(TMP, 'reports');
     fs.mkdirSync(dir, { recursive: true });
     const today = localToday();
@@ -56,7 +94,7 @@ describe('claimback UI', { concurrency: true }, () => {
     for (const r of reports) fs.writeFileSync(path.join(dir, r.name), r.text);
     fs.writeFileSync(path.join(dir, 'notes.csv'), 'name,email\nA,b');
     const expected = scanFiles(reports, today).scan;
-    const staticSrv = await serveDir(localDir);
+    const staticSrv = await serveDir(LOCAL_DIR);
 
     try {
       await Promise.all((['light', 'dark'] as const).map(async (scheme) => {
@@ -70,7 +108,7 @@ describe('claimback UI', { concurrency: true }, () => {
           await page.waitForSelector('.rep.got >> nth=5');
           assert.match((await page.textContent('#err')) ?? '', /notes\.csv/);
           await page.click('#run');
-          await page.waitForSelector('#v-res.on', { timeout: 5000 });
+          await waitForScanResult(page);
           assert.equal(await page.textContent('#res-total'), money(expected.totals.open));
           assert.equal(await page.locator('#list .claim').count(), 6);
           await page.click('#more');
@@ -103,8 +141,6 @@ describe('claimback UI', { concurrency: true }, () => {
   });
 
   test('checkout round trip: pay, come back, letters unlocked and the scan restored', async () => {
-    const dist = path.join(TMP, 'live');
-    const bin = path.join(TMP, 'claimback-server');
     const fake = http.createServer((req, res) => {
       const u = new URL(req.url ?? '/', 'http://x');
       let body = '';
@@ -125,18 +161,14 @@ describe('claimback UI', { concurrency: true }, () => {
         }
       });
     });
-    await Promise.all([
-      build(dist, 'self'),
-      execFileAsync('go', ['build', '-o', bin, '.'], { cwd: path.join(ROOT, 'server') }),
-    ]);
     await new Promise<void>((r) => fake.listen(0, '127.0.0.1', r));
     let srv: ChildProcess | undefined;
     try {
       const fakePort = (fake.address() as AddressInfo).port;
       let port = 18000 + Math.floor(Math.random() * 1000);
       while (port === fakePort) port = 18000 + Math.floor(Math.random() * 1000);
-      srv = spawn(bin, [], {
-        env: { ...process.env, PORT: String(port), STRIPE_SECRET_KEY: 'sk_test_x', STRIPE_PRICE_ID: 'price_1', TOKEN_SECRET: 't', STRIPE_API_BASE: `http://127.0.0.1:${fakePort}`, PUBLIC_URL: `http://127.0.0.1:${port}`, STATIC_DIR: dist, DATA_DIR: path.join(TMP, 'data') },
+      srv = spawn(SERVER_BIN, [], {
+        env: { ...process.env, PORT: String(port), STRIPE_SECRET_KEY: 'sk_test_x', STRIPE_PRICE_ID: 'price_1', TOKEN_SECRET: 't', STRIPE_API_BASE: `http://127.0.0.1:${fakePort}`, PUBLIC_URL: `http://127.0.0.1:${port}`, STATIC_DIR: LIVE_DIR, DATA_DIR: path.join(TMP, 'data') },
         stdio: 'ignore',
       });
       for (let i = 0; i < 200; i++) {
@@ -147,7 +179,7 @@ describe('claimback UI', { concurrency: true }, () => {
       try {
         await page.goto(`http://127.0.0.1:${port}/`);
         await page.click('#go-sample');
-        await page.waitForSelector('#v-res.on', { timeout: 5000 });
+        await waitForScanResult(page);
         const total = await page.textContent('#res-total');
         await page.locator('#list .claim').nth(1).click();
         await page.evaluate(() => document.documentElement.setAttribute('data-before', '1'));
