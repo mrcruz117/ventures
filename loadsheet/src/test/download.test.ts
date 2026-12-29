@@ -17,6 +17,7 @@ async function phone(): Promise<{ page: Page; errors: string[] }> {
   assert.ok(browser);
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, acceptDownloads: true });
   const page = await ctx.newPage();
+  await page.clock.install();
   await stubExternalAssets(page);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
@@ -26,6 +27,7 @@ async function phone(): Promise<{ page: Page; errors: string[] }> {
 
 async function tap(page: Page, text: string): Promise<void> {
   await page.locator('.tile', { hasText: text }).first().click();
+  await page.clock.runFor(200);
 }
 
 async function homeownerToPermitSheet(page: Page): Promise<void> {
