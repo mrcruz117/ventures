@@ -191,14 +191,15 @@ interface AmpsMeta {
   evInPool: boolean;
   baseA: number;
   baseB: number;
-  gapAfter50: number;
-  resVa: number;
+  baseGap: number;
+  nwBase: { va: number; f: number }[];
 }
 
 function evalAmpsMeta(m: AmpsMeta, evAmps: number, isEms: boolean, limitA: number): number {
   const evVa = evLoadVaDirect(m.V, m.hasFloor, evAmps, isEms, limitA);
   if (m.kind === 0) {
-    return (m.baseA + (evVa ? evVa * m.evFac : 0) + m.baseB) / m.V;
+    const neu = (evVa ? evVa * m.evFac : 0) + m.baseB;
+    return (m.baseA + neu) / m.V;
   }
   if (m.kind === 1) {
     const sum = m.evInPool ? m.baseA + evVa : m.baseA;
@@ -206,18 +207,40 @@ function evalAmpsMeta(m: AmpsMeta, evAmps: number, isEms: boolean, limitA: numbe
     const first = Math.min(sum, 8000), rest = Math.max(sum - 8000, 0) * 0.4;
     return (first + rest + m.baseB + evOut) / m.V;
   }
-  let gap = m.gapAfter50;
-  let extra = 0;
+  if (m.baseGap === 0) {
+    const newD = (evVa ? evVa * 0.8 : 0) + m.baseB;
+    return (m.baseA + newD) / m.V;
+  }
+  const nwBase = m.nwBase;
+  let gap = m.baseGap;
+  let firstNew = 0;
+  let newD = 0;
+  let gapAfter50 = gap;
+  for (let i = 0; i < nwBase.length; i++) {
+    const n = nwBase[i];
+    if (n.f === 0.5) gapAfter50 -= Math.min(gapAfter50, n.va);
+  }
+  let gap80 = gapAfter50;
   if (evVa) {
-    const takeEv = Math.min(gap, evVa);
-    gap -= takeEv;
-    extra += takeEv + (evVa - takeEv) * 0.8;
+    const takeEv = Math.min(gap80, evVa);
+    gap80 -= takeEv;
+    firstNew += takeEv;
+    newD += (evVa - takeEv) * 0.8;
   }
-  if (m.resVa) {
-    const takeRes = Math.min(gap, m.resVa);
-    extra += takeRes + (m.resVa - takeRes) * 0.8;
+  for (let i = 0; i < nwBase.length; i++) {
+    const n = nwBase[i];
+    let take: number;
+    if (n.f === 0.5) {
+      take = Math.min(gap, n.va);
+      gap -= take;
+    } else {
+      take = Math.min(gap80, n.va);
+      gap80 -= take;
+    }
+    firstNew += take;
+    newD += (n.va - take) * n.f;
   }
-  return (m.baseA + m.baseB + extra) / m.V;
+  return (m.baseA + firstNew + newD) / m.V;
 }
 
 function coreWithHeat(inp: Input, heat: HeatFields, evAmps: number, limitOverride?: EvLimit, metaOut?: AmpsMeta): CoreResult {
@@ -252,7 +275,7 @@ function coreWithHeat(inp: Input, heat: HeatFields, evAmps: number, limitOverrid
     if (metaOut) {
       metaOut.kind = 0; metaOut.V = V; metaOut.hasFloor = inp.nec === '2020' || inp.nec === '2023';
       metaOut.evFac = evFac; metaOut.evInPool = false; metaOut.baseA = before; metaOut.baseB = otherNew;
-      metaOut.gapAfter50 = 0; metaOut.resVa = 0;
+      metaOut.baseGap = 0; metaOut.nwBase.length = 0;
     }
     return { L, total, before, amps: total / V, V, ev, section: '220.87' };
   }
@@ -315,7 +338,7 @@ function coreWithHeat(inp: Input, heat: HeatFields, evAmps: number, limitOverrid
   if (metaOut) {
     metaOut.kind = 1; metaOut.V = V; metaOut.hasFloor = inp.nec === '2020' || inp.nec === '2023';
     metaOut.evFac = evFac; metaOut.evInPool = evInPool; metaOut.baseA = poolBase; metaOut.baseB = hvac100;
-    metaOut.gapAfter50 = 0; metaOut.resVa = 0;
+    metaOut.baseGap = 0; metaOut.nwBase.length = 0;
   }
   return { L, total, before: Math.min(before, total), amps: total / V, V, ev, section: secRef, poolSum: sum };
 }
@@ -354,13 +377,13 @@ function core26(inp: Input, heat: HeatFields, evAmps: number, lim?: EvLimit, met
     L.push({ label: exH >= exC ? 'Existing electric heat' : 'Existing air conditioning', basis: 'nameplate, larger of heating or cooling (120.60)', va: x, ref: '120.83' });
   }
   const nw: NewLoad[] = [];
-  if (ev.va) nw.push({ label: 'EV charger', basis: ev.basis, va: ev.va, f: 0.8 });
+  const hasEv = ev.va > 0;
+  if (hasEv) nw.push({ label: 'EV charger', basis: ev.basis, va: ev.va, f: 0.8 });
   const heatSide = heat.newHP * 0.5 + heat.newRes * 0.8, coolSide = num(inp.newCool) * 0.5;
-  let resVa = 0;
   if (heatSide || coolSide) {
     if (heatSide >= coolSide) {
       if (heat.newHP > 0) nw.push({ label: 'Heat pump', basis: 'nameplate', va: heat.newHP, f: 0.5, hv: 1 });
-      if (heat.newRes > 0) { resVa = heat.newRes; nw.push({ label: 'Electric resistance heat', basis: 'nameplate', va: heat.newRes, f: 0.8, hv: 1 }); }
+      if (heat.newRes > 0) nw.push({ label: 'Electric resistance heat', basis: 'nameplate', va: heat.newRes, f: 0.8, hv: 1 });
     } else nw.push({ label: 'Air conditioning', basis: 'nameplate', va: num(inp.newCool), f: 0.5, hv: 1 });
   }
   const newOther = inp.newOther;
@@ -373,19 +396,6 @@ function core26(inp: Input, heat: HeatFields, evAmps: number, lim?: EvLimit, met
   L.push({ t: 'sub', label: 'Existing load', va: E });
   const baseGap = Math.max(8000 - E, 0);
   let gap = baseGap;
-  let firstNew = 0;
-  let gapAfter50 = baseGap;
-  let base50Total = 0;
-  if (metaOut) {
-    for (let i = 0; i < nw.length; i++) {
-      const n = nw[i];
-      if (n.f === 0.5) {
-        const take = Math.min(gapAfter50, n.va);
-        gapAfter50 -= take;
-        base50Total += take + (n.va - take) * 0.5;
-      }
-    }
-  }
   if (gap > 0 && nw.length > 0) {
     for (let i = 0; i < nw.length; i++) {
       const n = nw[i];
@@ -393,7 +403,6 @@ function core26(inp: Input, heat: HeatFields, evAmps: number, lim?: EvLimit, met
         const take = Math.min(gap, n.va);
         n.first = take;
         gap -= take;
-        firstNew += take;
       }
     }
     if (gap > 0) {
@@ -403,11 +412,12 @@ function core26(inp: Input, heat: HeatFields, evAmps: number, lim?: EvLimit, met
           const take = Math.min(gap, n.va);
           n.first = take;
           gap -= take;
-          firstNew += take;
         }
       }
     }
   }
+  let firstNew = 0;
+  for (let i = 0; i < nw.length; i++) firstNew += nw[i].first || 0;
   L.push({ label: 'First 8,000 VA', basis: firstNew ? `existing ${fmt0(Math.min(E, 8000))} + new ${fmt0(firstNew)} VA, at 100%` : 'at 100%', va: Math.min(E, 8000) + firstNew, ref: 'Table 120.83' });
   const rest = Math.max(E - 8000, 0) * 0.4;
   L.push({ label: 'Existing load, remainder', basis: `${fmt0(Math.max(E - 8000, 0))} VA × 40%`, va: rest, ref: 'Table 120.83' });
@@ -424,13 +434,22 @@ function core26(inp: Input, heat: HeatFields, evAmps: number, lim?: EvLimit, met
   const total = before + firstNew + newD;
   if (metaOut) {
     metaOut.kind = 2; metaOut.V = V; metaOut.hasFloor = false;
-    metaOut.evFac = 0.8; metaOut.evInPool = false; metaOut.baseA = before; metaOut.baseB = base50Total;
-    metaOut.gapAfter50 = gapAfter50; metaOut.resVa = resVa;
+    metaOut.evFac = 0.8; metaOut.evInPool = false; metaOut.baseA = before; metaOut.baseGap = baseGap;
+    metaOut.nwBase.length = 0;
+    const startIdx = hasEv ? 1 : 0;
+    if (baseGap === 0) {
+      let baseNewD = 0;
+      for (let i = startIdx; i < nw.length; i++) baseNewD += nw[i].va * nw[i].f;
+      metaOut.baseB = baseNewD;
+    } else {
+      metaOut.baseB = 0;
+      for (let i = startIdx; i < nw.length; i++) metaOut.nwBase.push({ va: nw[i].va, f: nw[i].f });
+    }
   }
   return { L, total, before, amps: total / V, V, ev, section: '120.83', poolSum: E };
 }
 
-const META_SCRATCH: AmpsMeta = { kind: 0, V: 240, hasFloor: false, evFac: 1, evInPool: false, baseA: 0, baseB: 0, gapAfter50: 0, resVa: 0 };
+const META_SCRATCH: AmpsMeta = { kind: 0, V: 240, hasFloor: false, evFac: 1, evInPool: false, baseA: 0, baseB: 0, baseGap: 0, nwBase: [] };
 
 export function calc(input: Input): Result {
   const heat = resolveHeat(input);
