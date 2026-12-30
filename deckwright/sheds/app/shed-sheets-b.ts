@@ -18,7 +18,7 @@ function gravel(x: number, y: number, w: number, h: number) {
   for (let i = 0; i < w * h / 70; i++) o += `<circle cx="${(x + 2 + rnd() * (w - 4)).toFixed(1)}" cy="${(y + 2 + rnd() * (h - 4)).toFixed(1)}" r="${(0.8 + rnd() * 1.4).toFixed(1)}" fill="none" stroke="#888" stroke-width="0.6"/>`;
   return o;
 }
-function earth(x1: number, y: number, x2: number, h: number) {
+function earth(x1: number, y: number, x2: number) {
   let o = ''; for (let x = x1; x < x2 - 6; x += 14) o += L(x, y + 2, x + 8, y + 10, { w: 0.6, c: '#777' });
   return o + L(x1, y, x2, y, { w: 1.6 });
 }
@@ -34,7 +34,7 @@ function sheetDetails(d: ShedDesign, meta: ShedMeta): string {
     const [x, y] = P(0); let b = ''; const k = 6.2;
     const fw = d.footW, xo = x + 112, grade = y + 250, top = grade - 6 * k, bot = grade + 12 * k, sb = top + 4 * k;
     const xr = x + 286;
-    b += earth(x + 18, grade, xo, 0) + T(x + 22, grade + 26, 'GRADE', { s: 12, w: 700 });
+    b += earth(x + 18, grade, xo) + T(x + 22, grade + 26, 'GRADE', { s: 12, w: 700 });
     b += gravel(xo + (fw + 4) * k, sb, xr - xo - (fw + 4) * k, 4 * k);
     b += poly([[xo, top], [xr, top], [xr, sb], [xo + (fw + 4) * k, sb], [xo + fw * k, sb + 4 * k], [xo + fw * k, bot], [xo, bot]], { f: CONC, w: 1.6 });
     b += L(xr, top - 4, xr, sb + 4 * k + 4, { w: 1, d: '6 4' });
@@ -124,7 +124,7 @@ function sheetDetails(d: ShedDesign, meta: ShedMeta): string {
   { // 5 openings
     const [x, y] = P(4); let b = ''; const k = 2.45;
     const H = d.wallH || 97.125, base = y + 330;
-    const frameE = (x0: number, ro: number, roh: number, sill: number, hdrD: number, jacks: number, kings: number, nb?: number) => {
+    const frameE = (x0: number, ro: number, roh: number, sill: number, hdrD: number, jacks: number, kings: number) => {
       let o = '', w = ro + 2 * 1.5 * (jacks + kings);
       o += R(x0, base - 1.5 * k, w * k, 1.5 * k, { f: PT, w: 0.8 });
       o += R(x0, base - H * k, w * k, 1.5 * k, { f: WOOD2, w: 0.8 }) + R(x0, base - (H - 1.5) * k, w * k, 1.5 * k, { f: WOOD2, w: 0.8 });
