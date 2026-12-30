@@ -122,7 +122,7 @@ function elevation(d: ShedDesign, view: string, x0: number, y0: number, k: numbe
     const eaveZ = d.wallH - ov * d.pitch / 12;
     s += poly([[X(0), Y(0)], [X(0), Y(d.wallH)], [X(d.W / 2), Y(roofY(d, d.W / 2))], [X(d.W), Y(d.wallH)], [X(d.W), Y(0)]], { f: '#f7f4ee', w: 2 });
     for (let x = 16; x < d.W; x += 16) { const top = roofY(d, x); s += L(X(x), Y(0), X(x), Y(top), { w: 0.4, c: '#bbb' }); }
-    s += poly([[X(-ov), Y(eaveZ)], [X(d.W / 2), Y(d.ridgeTop)], [X(d.W + ov), Y(eaveZ)], [X(d.W + ov), Y(eaveZ + hh * 0.75)], [X(d.W / 2), Y(d.ridgeTop + hh * 0.75)], [X(-ov), Y(eaveZ + hh * 0.75)]].map((p, i): XY => p as XY), { f: ROOF, w: 1.6 });
+    s += poly([[X(-ov), Y(eaveZ)], [X(d.W / 2), Y(d.ridgeTop)], [X(d.W + ov), Y(eaveZ)], [X(d.W + ov), Y(eaveZ + hh * 0.75)], [X(d.W / 2), Y(d.ridgeTop + hh * 0.75)], [X(-ov), Y(eaveZ + hh * 0.75)]], { f: ROOF, w: 1.6 });
   } else {
     const eaveZ = d.wallH - ov * d.pitch / 12;
     s += R(X(0), Y(d.wallH), len * k, d.wallH * k, { f: '#f7f4ee', w: 2 });
