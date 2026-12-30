@@ -66,7 +66,7 @@ const short$ = (v: number | null | undefined): string => v == null ? '' : Math.a
 const ini = (n: unknown): string => String(n || '?').split(/\s+/).map((x) => x[0]).slice(0, 2).join('').toUpperCase();
 const AV = ['#0d5c63', '#e07a2f', '#5b5ea6', '#c2185b', '#2e7d32', '#8d6e63', '#00838f', '#6d4c41'];
 const avc = (s: unknown): string => AV[[...String(s)].reduce((a, c) => a + c.charCodeAt(0), 0) % AV.length];
-function fmt(ent: Entity | null, f: FieldLike | undefined, v: unknown, { cents = false } = {}): string {
+function fmt(f: FieldLike | undefined, v: unknown, { cents = false } = {}): string {
   if (v == null || v === '') return '';
   switch (f?.type) {
     case 'money': return money(v as number, cents);
@@ -155,7 +155,7 @@ function viewHome(T: Tabs): string {
   const nw = u.name.split(' '); const first = /\.$/.test(nw[0]) && nw.length > 1 ? `${nw[0]} ${nw[nw.length - 1]}` : nw[0];
   const metrics = db.widgets.filter((w) => w.type === 'metric');
   const rest = db.widgets.filter((w) => w.type !== 'metric');
-  return `<section class="hero"><p class="date">${fdate(BOOT.today, true)}</p><h1>${greet()}, ${esc(first)}</h1>${u.subtitle ? `<p class="loc">${esc(u.subtitle)}</p>` : u.location && app.spec.entityMap.location ? `<p class="loc">${esc(fmt(null, { type: 'ref', ref: 'location' }, u.location))}</p>` : `<p class="loc">${esc(app.role(u).label)}</p>`}</section>
+  return `<section class="hero"><p class="date">${fdate(BOOT.today, true)}</p><h1>${greet()}, ${esc(first)}</h1>${u.subtitle ? `<p class="loc">${esc(u.subtitle)}</p>` : u.location && app.spec.entityMap.location ? `<p class="loc">${esc(fmt({ type: 'ref', ref: 'location' }, u.location))}</p>` : `<p class="loc">${esc(app.role(u).label)}</p>`}</section>
     ${metrics.length ? `<div class="metrics n${Math.min(metrics.length, 3)}">${metrics.map(wMetric).join('')}</div>` : ''}
     ${rest.map((w) => w.type === 'bar' ? wBar(w) : w.type === 'schedule' ? wSchedule(w) : wQueue(w)).join('')}`;
 }
@@ -169,7 +169,7 @@ function wQueue(w: WidgetView): string {
   const wRows = w.rows || [], wTotal = w.total || 0;
   return `<section class="card"><header><h2>${esc(w.label)}</h2><span class="count ${w.total ? '' : 'zero'}">${w.total}</span></header>
     ${wRows.length ? wRows.map((r) => {
-      const cols = (w.columns || []).filter((c) => c !== 'status').map((c) => fmt(ent, ent.fieldMap[c], r[c])).filter(Boolean).join(' · ');
+      const cols = (w.columns || []).filter((c) => c !== 'status').map((c) => fmt(ent.fieldMap[c], r[c])).filter(Boolean).join(' · ');
       const acts = (r._actions || []).map((a) => `<button class="mini ${a.allowed ? '' : 'locked'}" data-act="${esc(a.id)}" data-e="${ent.id}" data-id="${esc(r.id)}">${a.allowed ? '' : ic('lock')}${esc(a.label)}</button>`).join('');
       return `<div class="row" data-rec="${ent.id}" data-id="${esc(r.id)}" role="button" tabindex="0"><span class="av sm" style="background:${avc(r._title)}">${ini(r._title)}</span><div class="rt"><b>${esc(r._title)}</b><small>${esc(cols)}</small>${r._alerts?.length ? `<em class="al t-${r._alerts[0].tone}">${esc(r._alerts[0].message)}</em>` : ''}</div>${acts || (ent.workflow && r.status ? pill(ent, r.status) : '')}</div>`;
     }).join('') : `<p class="none">${ic('check')}All clear</p>`}
@@ -200,8 +200,8 @@ function viewList(v: View): string {
     <div class="tools"><label class="search">${ic('search')}<input id="q" type="search" placeholder="Search ${esc(ent.plural.toLowerCase())}" value="${esc(v.q || '')}" autocomplete="off"></label></div>
     ${filters.length ? `<div class="chips" role="tablist"><button class="${!v.filter && !v.where ? 'on' : ''}" data-filter="">All</button>${filters.map((f) => `<button class="${v.filter === f.id ? 'on' : ''}" data-filter="${f.id}">${esc(f.label)}</button>`).join('')}</div>` : ''}
     <div class="list">${rows.length ? rows.map((r) => {
-      const sub = r._subtitle || detail.map((c) => fmt(ent, ent.fieldMap[c], r[c])).filter(Boolean).join(' · ');
-      const right = moneyCol && r[moneyCol] != null ? `<b class="num ${ent.fieldMap[moneyCol].type === 'percent' && (r[moneyCol] as number) > (ent.fieldMap[moneyCol].flag_above ?? (app.spec.settings.food_cost_flag as number | undefined) ?? 9) ? 'bad' : ''}">${esc(fmt(ent, ent.fieldMap[moneyCol], r[moneyCol]))}</b>` : '';
+      const sub = r._subtitle || detail.map((c) => fmt(ent.fieldMap[c], r[c])).filter(Boolean).join(' · ');
+      const right = moneyCol && r[moneyCol] != null ? `<b class="num ${ent.fieldMap[moneyCol].type === 'percent' && (r[moneyCol] as number) > (ent.fieldMap[moneyCol].flag_above ?? (app.spec.settings.food_cost_flag as number | undefined) ?? 9) ? 'bad' : ''}">${esc(fmt(ent.fieldMap[moneyCol], r[moneyCol]))}</b>` : '';
       const al = r._alerts?.find((a) => a.tone === 'bad') || r._alerts?.[0];
       return `<div class="row" data-rec="${ent.id}" data-id="${esc(r.id)}" role="button" tabindex="0"><div class="rt"><b>${esc(r._title)}</b><small>${esc(sub)}</small>${al ? `<em class="al t-${al.tone}">${esc(al.message)}</em>` : ''}</div><div class="rr">${right}${ent.workflow ? pill(ent, r[ent.workflow.field]) : ''}</div></div>`;
     }).join('') : `<div class="empty"><b>Nothing here</b><p>${v.q ? 'No matches for “' + esc(v.q) + '”.' : 'Nothing matches this filter.'}</p></div>`}</div>
@@ -269,12 +269,12 @@ function viewRecord(v: View): string {
   const sections: Record<string, typeof sch.fields> = {};
   for (const f of sch.fields) { if (f.id === wf?.field) continue; const sec = f.section || 'Details'; (sections[sec] ||= []).push(f); }
   const secHtml = Object.entries(sections).map(([name, fs]) => {
-    const rows = fs.map((f) => { const val = fmt(ent, ent.fieldMap[f.id], r[f.id], { cents: true }); if (val === '' && (f.computed || ent.hide_blank)) return ''; if (ent.hide_blank && f.type === 'bool' && !r[f.id]) return ''; return `<div class="kv ${f.computed ? 'calc' : ''}"><span>${esc(f.label)}</span><b ${f.type === 'ref' && r[f.id] ? `data-rec="${f.ref}" data-id="${esc(r[f.id])}" class="link"` : ''}>${val === '' ? '<i class="blank">—</i>' : esc(val)}</b></div>`; }).join('');
+    const rows = fs.map((f) => { const val = fmt(ent.fieldMap[f.id], r[f.id], { cents: true }); if (val === '' && (f.computed || ent.hide_blank)) return ''; if (ent.hide_blank && f.type === 'bool' && !r[f.id]) return ''; return `<div class="kv ${f.computed ? 'calc' : ''}"><span>${esc(f.label)}</span><b ${f.type === 'ref' && r[f.id] ? `data-rec="${f.ref}" data-id="${esc(r[f.id])}" class="link"` : ''}>${val === '' ? '<i class="blank">—</i>' : esc(val)}</b></div>`; }).join('');
     return rows ? `<section class="card"><header><h2>${esc(name)}</h2></header>${rows}</section>` : '';
   }).join('');
   const relHtml = (c: (typeof pg.related)[number]): string => { const ce = app.entity(c.entity); if (!c.rows.length && !c.canCreate) return ''; return `<section class="card"><header><h2>${esc(c.label)}</h2><span class="count ${c.rows.length ? '' : 'zero'}">${c.rows.length}</span></header>
-      ${c.layout === 'line' ? c.rows.map((k) => { const mc = c.columns.find((x) => ['money'].includes(ce.fieldMap[x]?.type)); const sub = c.columns.slice(1).filter((x) => x !== mc).map((x) => fmt(ce, ce.fieldMap[x], k[x])).filter(Boolean).join(' · ');
-        return `<div class="row"><div class="rt"><b>${esc(fmt(ce, ce.fieldMap[c.columns[0]], k[c.columns[0]]) || k._title)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</div><div class="rr">${mc && k[mc] != null ? `<b class="num">${esc(fmt(ce, ce.fieldMap[mc], k[mc], { cents: true }))}</b>` : ''}${ce.workflow ? pill(ce, k[ce.workflow.field]) : ''}</div></div>`; }).join('') || '<p class="none">None yet</p>' : c.rows.map((k) => `<div class="row" ${ce.hidden ? '' : `data-rec="${ce.id}" data-id="${esc(k.id)}" role="button" tabindex="0"`}><div class="rt"><b>${esc(ce.hidden ? c.columns.slice(0, 2).map((x) => fmt(ce, ce.fieldMap[x], k[x])).filter(Boolean).join(' × ') || k._title : k._title)}</b><small>${esc(c.columns.slice(ce.hidden ? 2 : 0).map((x) => fmt(ce, ce.fieldMap[x], k[x])).filter(Boolean).join(' · '))}</small></div>${ce.workflow ? pill(ce, k[ce.workflow.field]) : ''}</div>`).join('') || '<p class="none">None yet</p>'}
+      ${c.layout === 'line' ? c.rows.map((k) => { const mc = c.columns.find((x) => ['money'].includes(ce.fieldMap[x]?.type)); const sub = c.columns.slice(1).filter((x) => x !== mc).map((x) => fmt(ce.fieldMap[x], k[x])).filter(Boolean).join(' · ');
+        return `<div class="row"><div class="rt"><b>${esc(fmt(ce.fieldMap[c.columns[0]], k[c.columns[0]]) || k._title)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</div><div class="rr">${mc && k[mc] != null ? `<b class="num">${esc(fmt(ce.fieldMap[mc], k[mc], { cents: true }))}</b>` : ''}${ce.workflow ? pill(ce, k[ce.workflow.field]) : ''}</div></div>`; }).join('') || '<p class="none">None yet</p>' : c.rows.map((k) => `<div class="row" ${ce.hidden ? '' : `data-rec="${ce.id}" data-id="${esc(k.id)}" role="button" tabindex="0"`}><div class="rt"><b>${esc(ce.hidden ? c.columns.slice(0, 2).map((x) => fmt(ce.fieldMap[x], k[x])).filter(Boolean).join(' × ') || k._title : k._title)}</b><small>${esc(c.columns.slice(ce.hidden ? 2 : 0).map((x) => fmt(ce.fieldMap[x], k[x])).filter(Boolean).join(' · '))}</small></div>${ce.workflow ? pill(ce, k[ce.workflow.field]) : ''}</div>`).join('') || '<p class="none">None yet</p>'}
       ${c.canCreate && c.via ? `<button class="more-link" data-new="${ce.id}" data-via="${c.via}" data-pid="${esc(r.id)}">${ic('plus')} Add ${esc(ce.label.toLowerCase())}</button>` : ''}</section>`; };
   const relFirst = pg.related.filter((c) => c.first).map(relHtml).join('');
   const rel = pg.related.filter((c) => !c.first).map(relHtml).join('');
@@ -343,7 +343,7 @@ function renderSheet(): void {
   el.className = 'sheet on';
   let body = '';
   if (s.k === 'who') {
-    body = `<h2>Switch person</h2><p class="lead">Everyone sees a different app. Same data.</p><div class="list">${app.spec.users.map((u) => `<div class="row ${u.id === S.user ? 'sel' : ''}" data-user="${u.id}" role="button" tabindex="0"><span class="av" style="background:${avc(u.name)}">${ini(u.name)}</span><div class="rt"><b>${esc(u.name)}</b><small>${esc(app.role(u).label)}${u.subtitle ? ' · ' + esc(u.subtitle) : u.location && app.spec.entityMap.location ? ' · ' + esc(fmt(null, { type: 'ref', ref: 'location' }, u.location)) : ''}</small></div>${u.id === S.user ? ic('check', 'chev') : ''}</div>`).join('')}</div>`;
+    body = `<h2>Switch person</h2><p class="lead">Everyone sees a different app. Same data.</p><div class="list">${app.spec.users.map((u) => `<div class="row ${u.id === S.user ? 'sel' : ''}" data-user="${u.id}" role="button" tabindex="0"><span class="av" style="background:${avc(u.name)}">${ini(u.name)}</span><div class="rt"><b>${esc(u.name)}</b><small>${esc(app.role(u).label)}${u.subtitle ? ' · ' + esc(u.subtitle) : u.location && app.spec.entityMap.location ? ' · ' + esc(fmt({ type: 'ref', ref: 'location' }, u.location)) : ''}</small></div>${u.id === S.user ? ic('check', 'chev') : ''}</div>`).join('')}</div>`;
   } else if (s.k === 'inbox') {
     const items = app.inbox(S.user);
     body = `<h2>Inbox</h2>${items.length ? `<div class="list">${items.map((n) => `<div class="row" data-note="${n.id}" role="button" tabindex="0"><span class="dot t-${n.tone}"></span><div class="rt"><b>${esc(n.message)}</b><small>${esc(n.title)}</small></div></div>`).join('')}</div>` : '<p class="none">' + ic('check') + 'Nothing waiting for you</p>'}`;
@@ -357,7 +357,7 @@ function renderSheet(): void {
   }
   el.innerHTML = `<div class="scrim" data-close></div><div class="panel" role="dialog" aria-modal="true"><div class="grip"></div><button class="x" data-close aria-label="Close">${ic('x')}</button>${body}</div>`;
 }
-function inputFor(f: FieldLike & { id: string }, val: unknown, ent: Entity): string {
+function inputFor(f: FieldLike & { id: string }, val: unknown): string {
   const id = 'f_' + f.id; const v = val ?? '';
   const req = f.required === true ? 'required' : '';
   if (f.type === 'enum') {
@@ -380,7 +380,7 @@ function formHtml(s: Sheet): string {
   const ent = app.entity(s.e!);
   if (s.mode === 'act') {
     const t = s.t!;
-    return `<h2>${esc(t.label)}</h2><form id="form">${t.inputs.map((i) => `<label class="fl"><span>${esc(i.label)}</span>${inputFor({ ...i, type: i.type || 'text', id: i.id }, s.values?.[i.id] ?? (i.type === 'money' && s.suggest != null ? s.suggest : ''), ent)}</label>`).join('')}
+    return `<h2>${esc(t.label)}</h2><form id="form">${t.inputs.map((i) => `<label class="fl"><span>${esc(i.label)}</span>${inputFor({ ...i, type: i.type || 'text', id: i.id }, s.values?.[i.id] ?? (i.type === 'money' && s.suggest != null ? s.suggest : ''))}</label>`).join('')}
       ${s.error ? `<div class="alert t-bad">${esc(s.error)}</div>` : ''}<button class="btn pri wide" type="submit">${esc(t.label)}</button></form>`;
   }
   const sch = app.schemaFor(S.user, ent.id);
@@ -389,7 +389,7 @@ function formHtml(s: Sheet): string {
   const groups: Record<string, Field[]> = {};
   for (const fid of editable) { const f = ent.fieldMap[fid]; if (s.fixed && fid in s.fixed) continue; (groups[f.section || 'Details'] ||= []).push(f); }
   return `<h2>${s.mode === 'new' ? 'New ' + esc(ent.label.toLowerCase()) : 'Edit ' + esc(ent.label.toLowerCase())}</h2><form id="form">
-    ${Object.entries(groups).map(([g, fs]) => `<fieldset><legend>${esc(g)}</legend>${fs.map((f) => `<label class="fl"><span>${esc(f.label)}${f.required === true ? ' *' : ''}</span>${inputFor(f, (s.values && s.values[f.id] !== undefined) ? s.values[f.id] : cur?.[f.id], ent)}${f.help ? `<small>${esc(f.help)}</small>` : ''}</label>`).join('')}</fieldset>`).join('')}
+    ${Object.entries(groups).map(([g, fs]) => `<fieldset><legend>${esc(g)}</legend>${fs.map((f) => `<label class="fl"><span>${esc(f.label)}${f.required === true ? ' *' : ''}</span>${inputFor(f, (s.values && s.values[f.id] !== undefined) ? s.values[f.id] : cur?.[f.id])}${f.help ? `<small>${esc(f.help)}</small>` : ''}</label>`).join('')}</fieldset>`).join('')}
     ${s.error ? `<div class="alert t-bad">${esc(s.error)}</div>` : ''}<button class="btn pri wide" type="submit">${s.mode === 'new' ? 'Create' : 'Save'}</button></form>`;
 }
 function readForm(): Record<string, unknown> {
