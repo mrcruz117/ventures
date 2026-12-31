@@ -52,8 +52,9 @@ type Check =
   | { ok: false; type: 'loc'; s: Stmt | null }
   | { ok: false; type: 'key'; s: Stmt };
 
-/** Tests one hypothesis: "suspect `hyp` did it, everyone else told the truth". */
-export function check(n: number, nRooms: number, stmts: readonly Stmt[], R: number, hyp: number): Check {
+let domBuf = new Int32Array(16);
+
+function checkLarge(n: number, nRooms: number, stmts: readonly Stmt[], R: number, hyp: number): Check {
   const dom = Array.from({ length: n }, () => new Set(Array.from({ length: nRooms }, (_, i) => i)));
   const why: (Stmt | null)[] = Array(n).fill(null);
   let access: Stmt | null = null;
@@ -72,6 +73,81 @@ export function check(n: number, nRooms: number, stmts: readonly Stmt[], R: numb
   const broken = dom.findIndex(d => d.size === 0);
   if (broken >= 0) return { ok: false, type: 'contra', p: broken };
   if (!at(dom, hyp).has(R)) return { ok: false, type: 'loc', s: why[hyp] ?? null };
+  const acc = access as Stmt | null;
+  if (acc && 'S' in acc && !acc.S.includes(hyp)) return { ok: false, type: 'key', s: acc };
+  return { ok: true };
+}
+
+/** Tests one hypothesis: "suspect `hyp` did it, everyone else told the truth". */
+export function check(n: number, nRooms: number, stmts: readonly Stmt[], R: number, hyp: number): Check {
+  if (nRooms > 30 || !Number.isInteger(nRooms) || !Number.isInteger(n) || n < 0) return checkLarge(n, nRooms, stmts, R, hyp);
+  const len = n;
+  if (domBuf.length < len) domBuf = new Int32Array(len);
+  const dom = domBuf;
+  const full = nRooms > 0 ? (1 << nRooms) - 1 : 0;
+  dom.fill(full, 0, len);
+  const rBit = (R | 0) === R && R >= 0 && R < nRooms ? 1 << R : 0;
+  let whyHyp: Stmt | null = null;
+  let access: Stmt | null = null;
+  const keepOnly = (p: number, L: number, s: Stmt) => {
+    if ((p | 0) !== p || p < 0 || p >= len) throw new Error(`index ${p} out of range`);
+    const mask = (L | 0) === L && L >= 0 && L < nRooms ? 1 << L : 0;
+    const cur = dom[p]!;
+    if (p === hyp && (cur & rBit) && !(mask & rBit) && !whyHyp) whyHyp = s;
+    dom[p] = cur & mask;
+  };
+  const dropRoom = (p: number, bit: number, s: Stmt) => {
+    const cur = dom[p]!;
+    if (cur & bit) {
+      dom[p] = cur & ~bit;
+      if (p === hyp && bit === rBit && !whyHyp) whyHyp = s;
+    }
+  };
+  for (let i = 0; i < stmts.length; i++) {
+    const s = stmts[i]!;
+    if (s.by === hyp) continue;
+    if (s.k === 'self') keepOnly(s.by, s.L, s);
+    else if (s.k === 'saw') { keepOnly(s.by, s.L, s); keepOnly(s.x, s.L, s); }
+    else if (s.k === 'only') {
+      const bit = (s.L | 0) === s.L && s.L >= 0 && s.L < nRooms ? 1 << s.L : 0;
+      if (len <= 30) {
+        let sMask = 0;
+        for (let j = 0; j < s.S.length; j++) {
+          const m = s.S[j]!;
+          if ((m | 0) === m && m >= 0 && m < len) sMask |= 1 << m;
+        }
+        for (let p = 0; p < len; p++) {
+          if (sMask & (1 << p)) keepOnly(p, s.L, s);
+          else if (bit) dropRoom(p, bit, s);
+        }
+      } else {
+        for (let p = 0; p < len; p++) {
+          if (s.S.includes(p)) keepOnly(p, s.L, s);
+          else if (bit) dropRoom(p, bit, s);
+        }
+      }
+    } else if (s.k === 'guard') {
+      if (rBit) {
+        if (len <= 30) {
+          let sMask = 0;
+          for (let j = 0; j < s.S.length; j++) {
+            const m = s.S[j]!;
+            if ((m | 0) === m && m >= 0 && m < len) sMask |= 1 << m;
+          }
+          for (let p = 0; p < len; p++) {
+            if (!(sMask & (1 << p))) dropRoom(p, rBit, s);
+          }
+        } else {
+          for (let p = 0; p < len; p++) {
+            if (!s.S.includes(p)) dropRoom(p, rBit, s);
+          }
+        }
+      }
+    } else access = s;
+  }
+  for (let p = 0; p < len; p++) if (dom[p] === 0) return { ok: false, type: 'contra', p };
+  if ((hyp | 0) !== hyp || hyp < 0 || hyp >= len) throw new Error(`index ${hyp} out of range`);
+  if (!(dom[hyp]! & rBit)) return { ok: false, type: 'loc', s: whyHyp };
   const acc = access as Stmt | null;
   if (acc && 'S' in acc && !acc.S.includes(hyp)) return { ok: false, type: 'key', s: acc };
   return { ok: true };
@@ -130,22 +206,30 @@ function attempt(r: Rng, theme: ThemeKey, names: string[]): Draft | null {
   const decoy = pick(r, inn.filter(p => p !== guard));
   const stmts: Stmt[] = [];
   for (let p = 0; p < n; p++) stmts.push({ k: 'self', by: p, L: p === K ? C : at(loc, p), round: 1 });
+  const r1End = stmts.length;
   for (const p of inn) {
     const mates = occ(at(loc, p)).filter(q => q !== p && !isLate(q));
     if (mates.length) stmts.push({ k: 'saw', by: p, x: pick(r, mates), L: at(loc, p), round: 2 });
   }
   const cMates = occ(C).filter(q => !isLate(q));
   stmts.push({ k: 'saw', by: K, x: pick(r, cMates.length ? cMates : occ(C)), L: C, round: 2, lie: true });
+  const r2End = stmts.length;
   for (const rm of used) stmts.push({ k: 'only', by: tellers.get(rm) as number, L: rm, S: occ(rm), round: 3 });
   stmts.push({ k: 'key', by: keeper, S: holders, round: 3 });
   if (r() < 0.6) stmts.push({ k: 'guard', by: guard, S: shuffle(r, [K, decoy]), round: 3 });
-  const count = (rd: number) => {
-    const sub = stmts.filter(s => s.round <= rd);
-    return names.filter((_, h) => check(n, rooms.length, sub, R, h).ok).length;
-  };
-  const counts: [number, number, number] = [count(1), count(2), count(3)];
-  if (!check(n, rooms.length, stmts, R, K).ok) return null;
-  if (counts[2] !== 1 || counts[0] !== n || counts[1] < 2 || counts[1] > Math.max(3, Math.ceil(n / 2))) return null;
+  const nRooms = rooms.length;
+  if (!check(n, nRooms, stmts, R, K).ok) return null;
+  for (let h = 0; h < n; h++) if (h !== K && check(n, nRooms, stmts, R, h).ok) return null;
+  const maxR2 = Math.max(3, Math.ceil(n / 2));
+  const sub2 = stmts.slice(0, r2End);
+  let c2 = 0;
+  for (let h = 0; h < n; h++) {
+    if (check(n, nRooms, sub2, R, h).ok && ++c2 > maxR2) return null;
+  }
+  if (c2 < 2) return null;
+  const sub1 = stmts.slice(0, r1End);
+  for (let h = 0; h < n; h++) if (!check(n, nRooms, sub1, R, h).ok) return null;
+  const counts: [number, number, number] = [n, c2, 1];
   return { theme, names, R, W, K, loc, C, holders, keeper, stmts, counts };
 }
 
