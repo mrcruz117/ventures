@@ -68,9 +68,10 @@ test('rehearsal: ads that can pay keep running in 20 of 20 worlds, ads that cann
 
 test('collector stores valid events, rejects unknown products, serves a report', async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rw-'));
-  const srv = createServer({ dataDir: dir, token: 'k' }).listen(0);
-  const base = `http://127.0.0.1:${(srv.address() as AddressInfo).port}`;
+  let srv: ReturnType<typeof createServer> | undefined;
   try {
+    srv = createServer({ dataDir: dir, token: 'k' }).listen(0);
+    const base = `http://127.0.0.1:${(srv.address() as AddressInfo).port}`;
     const post = (b: object) => fetch(base + '/e', { method: 'POST', body: JSON.stringify(b) });
     assert.equal((await post({ p: 'deckwright', v: 'a', s: 'b', e: 'view', touch: ad('permit-tonight') })).status, 204);
     assert.equal((await post({ p: 'deckwright', v: 'a', s: 'b', e: 'purchase', val: 79 })).status, 204);
@@ -80,5 +81,14 @@ test('collector stores valid events, rejects unknown products, serves a report',
     const { report: r } = await (await fetch(base + '/api/report?product=deckwright&key=k')).json() as { report: { goals: number; ads: { cpa: number }[] } };
     assert.equal(r.goals, 1);
     assert.equal(r.ads[0]?.cpa, 40);
-  } finally { srv.close(); }
+  } finally {
+    if (srv) {
+      const s = srv;
+      await new Promise<void>((r) => {
+        s.close(() => r());
+        s.closeAllConnections();
+      });
+    }
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
 });
