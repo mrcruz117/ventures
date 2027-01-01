@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f6f1e7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#16141d" media="(prefers-color-scheme: dark)">
+<title>Romp</title>
+<style>/*CSS*/</style>
+</head>
+<body>
+<main id="app">
+  <section id="start" class="screen">
+    <p class="brand">romp</p>
+    <canvas id="start-hero" class="pix" width="16" height="16" aria-hidden="true"></canvas>
+    <h1 id="title"></h1>
+    <ul id="legend"></ul>
+    <p id="rules" class="rules"></p>
+    <button id="play" class="cta" type="button">Tap to play</button>
+  </section>
+  <section id="game" class="screen" aria-label="Game">
+    <header class="hud">
+      <div class="hud-score"><span id="score">0</span></div>
+      <div id="lives" class="hud-lives" aria-label="Lives"></div>
+    </header>
+    <div class="clock"><div id="clock-fill"></div></div>
+    <div id="stage"><canvas id="field"></canvas></div>
+  </section>
+  <section id="end" class="screen">
+    <p id="end-reason" class="kicker"></p>
+    <p class="big-score"><span id="end-score">0</span></p>
+    <p id="end-best" class="best"></p>
+    <button id="again" class="cta" type="button">Play again</button>
+  </section>
+  <section id="broken" class="screen">
+    <p class="kicker">Can't load this game</p>
+    <h1>Something in it is off</h1>
+    <p id="broken-why" class="why"></p>
+  </section>
+</main>
+<script type="application/json" id="romp-game">/*GAME*/</script>
+<script>/*JS*/</script>
+</body>
+</html>
