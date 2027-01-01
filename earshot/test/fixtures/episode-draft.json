@@ -1,0 +1,157 @@
+{
+  "format": "earshot.episode/1",
+  "id": "s1e01-draft",
+  "title": "La llave (borrador)",
+  "cast": [
+    {
+      "id": "ines",
+      "name": "Inés"
+    },
+    {
+      "id": "tomas",
+      "name": "Tomás"
+    }
+  ],
+  "properNouns": [
+    "Puerto Lumbre"
+  ],
+  "start": "llegada",
+  "scenes": [
+    {
+      "id": "llegada",
+      "lines": [
+        {
+          "speaker": "ines",
+          "text": "¡Hola! Tú eres la persona nueva, ¿verdad?",
+          "meaning": "Hi! You're the new person, right?"
+        },
+        {
+          "speaker": "ines",
+          "text": "Soy Inés. Esta es mi posada. Aquí descansa cada inquilino que llega a Puerto Lumbre.",
+          "meaning": "I'm Inés. This is my house. Every person who comes to Puerto Lumbre sleeps here."
+        },
+        {
+          "speaker": "ines",
+          "text": "Tu habitación está arriba. Desde la ventana puedes ver el faro.",
+          "meaning": "Your room is upstairs. From the window you can see the lighthouse."
+        },
+        {
+          "speaker": "ines",
+          "text": "Pero hay un inconveniente. La llave de tu habitación ha desaparecido.",
+          "meaning": "But there's a problem. The key to your room is gone."
+        },
+        {
+          "speaker": "ines",
+          "text": "Siempre está en la gaveta de la cocina. Esta madrugada no estaba.",
+          "meaning": "It's always on the kitchen table. This morning it wasn't there."
+        },
+        {
+          "speaker": "tomas",
+          "text": "Buenas noches. Yo soy Tomás. Trabajo en el faro.",
+          "meaning": "Good evening. I'm Tomás. I work at the lighthouse."
+        },
+        {
+          "speaker": "tomas",
+          "text": "¿Otra vez la llave? Yo la vi ayer en la gaveta. Alguien la quiere sustraer.",
+          "meaning": "The key again? I saw it on the table yesterday. Someone wants to take it."
+        },
+        {
+          "speaker": "ines",
+          "text": "Nadie quiere llevar una llave, Tomás.",
+          "meaning": "Nobody wants to take a key, Tomás."
+        },
+        {
+          "speaker": "ines",
+          "text": "Y tú, ¿viste a alguien en la calle?",
+          "meaning": "And you, did you see anyone in the street?"
+        }
+      ],
+      "then": {
+        "choice": {
+          "replies": [
+            {
+              "text": "No, no vi a nadie. Acabo de llegar.",
+              "meaning": "No, I didn't see anyone. I just arrived.",
+              "right": true,
+              "next": "habitacion"
+            },
+            {
+              "text": "Sí, me gusta mucho el faro.",
+              "meaning": "Yes, I really like the lighthouse.",
+              "consequence": "sospecha"
+            },
+            {
+              "text": "Tengo dos hermanos.",
+              "meaning": "I have two brothers.",
+              "consequence": "confusion"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "sospecha",
+      "lines": [
+        {
+          "speaker": "ines",
+          "text": "¿El faro? No te pregunté eso.",
+          "meaning": "The lighthouse? That's not what I asked."
+        },
+        {
+          "speaker": "tomas",
+          "text": "Esta persona nueva habla mucho de eso.",
+          "meaning": "This new person talks a lot about that."
+        }
+      ],
+      "then": {
+        "return": true
+      }
+    },
+    {
+      "id": "confusion",
+      "lines": [
+        {
+          "speaker": "ines",
+          "text": "¿Tus hermanos? No, no. Te pregunto si viste a alguien en la calle.",
+          "meaning": "Your brothers? No, no. I'm asking if you saw anyone in the street."
+        }
+      ],
+      "then": {
+        "return": true
+      }
+    },
+    {
+      "id": "habitacion",
+      "lines": [
+        {
+          "speaker": "ines",
+          "text": "Bueno. Esta noche puedes dormir en la habitación pequeña, cerca de la cocina.",
+          "meaning": "Okay. Tonight you can sleep in the small room, near the kitchen."
+        },
+        {
+          "speaker": "tomas",
+          "text": "Yo voy a buscar la llave en mi casa.",
+          "meaning": "I'm going to look for the key at my place."
+        },
+        {
+          "speaker": "tomas",
+          "text": "Si alguien pretende llevar algo de esta casa, yo lo voy a averiguar.",
+          "meaning": "If someone wants to take something from this house, I'll know."
+        },
+        {
+          "speaker": "ines",
+          "text": "Gracias, Tomás. Buenas noches.",
+          "meaning": "Thanks, Tomás. Good night."
+        },
+        {
+          "speaker": "ines",
+          "text": "Y tú, cierra bien la puerta.",
+          "meaning": "And you, lock the door properly."
+        }
+      ],
+      "then": {
+        "end": true
+      }
+    }
+  ]
+}
