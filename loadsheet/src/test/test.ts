@@ -58,42 +58,103 @@ ok(!R({newHeat:5000,existHeat:3000,existHeatUnits:3,newHeatUnits:1}).ok,'refuse 
 ok(!R({ev:{amps:96,mode:'none'}}).ok,'refuse >80 A charger');ok(!R({ev:{amps:48,mode:'ems'}}).ok,'ems needs limit');
 
 // Sweeps
-let seed=7;const rnd=(): number=>(seed=(seed*1103515245+12345)%2147483648)/2147483648;
-const pick=<T,>(a: T[]): T=>a[Math.floor(rnd()*a.length)];
-const cases: {o: Input; total: number}[]=[];
-for(let i=0;i<40000;i++){
-  const o=base({nec:pick(['2017','2020','2023','2026']),method:rnd()<0.2?'87':'83',volts:pick([240,240,208]),service:pick([60,100,125,150,200,225,320,400]),
-    sqft:Math.round(300+rnd()*6000),sac:2+Math.floor(rnd()*3),laundry:Math.floor(rnd()*2),
-    appliances:Array.from({length:Math.floor(rnd()*7)},(_,k)=>({name:'a'+k,va:Math.round(rnd()*12000)})),
-    existHeat:rnd()<0.3?Math.round(rnd()*15000):0,existCool:rnd()<0.6?Math.round(rnd()*7000):0,existHeatUnits:Math.floor(rnd()*3),
-    newHP:rnd()<0.2?Math.round(rnd()*8000):0,newRes:rnd()<0.15?Math.round(rnd()*15000):0,newCool:rnd()<0.2?Math.round(rnd()*7000):0,newHeatUnits:rnd()<0.5?1:0,
-    newOther:rnd()<0.2?[{name:'o',va:Math.round(rnd()*5000)}]:[],
-    ev:{amps:rnd()<0.85?pick(E.EV_SIZES):0,mode:pick(['none','none','setting','ems']),limitA:pick([12,16,24,32,40])},
-    rules:{ev:pick(['pool','100','125']),hvac100:rnd()<0.3},
-    p87:{source:pick(['12mo','30day']),kw:Math.round(rnd()*300)/10,days:30+Math.floor(rnd()*335),solar:false,hvacAdd:rnd()<0.3?Math.round(rnd()*6000):0}});
-  const r=E.calc(o);
-  if(!r.ok){ok(r.refusals.length>0,'refusal has reason');continue}
-  near(r.amps*r.V,r.total,'amps = VA / V',1e-6);
-  ok(r.L.every(x=>x.t==='sec'||Number.isFinite(x.va)&&x.va>=0),'every line finite');
-  const si=r.L.findIndex(y=>y.t==='sub');const lineSum=r.L.slice(si+1).filter(E.isRow).reduce((t,x)=>t+x.va,0);
-  const sub=r.L[si];if(sub&&sub.t==='sub')near(r.L.slice(0,si).filter(E.isRow).reduce((t,x)=>t+x.va,0),sub.va,'pool lines add to subtotal',1e-6);
-  near(lineSum,r.total,'worksheet lines add to total',1e-6);
-  ok(r.pass===(r.amps<=o.service+1e-9),'pass flag');
-  if(r.maxCharger){ok(E.core(o,r.maxCharger,{mode:'none'}).amps<=o.service+1e-9,'max charger fits');}
-  const nxt=E.EV_SIZES.find(a=>a>r.maxCharger);if(nxt)ok(E.core(o,nxt,{mode:'none'}).amps>o.service,'next charger up does not fit');
-  const ev=o.ev;
-  if(ev&&ev.amps){
-    const more=E.core(o,ev.amps,{mode:'none'}),less=E.core(o,Math.max(6,ev.amps-8),{mode:'none'});ok(more.total>=less.total-1e-9,'bigger charger never lowers load');
-    const t100=E.core(Object.assign({},o,{rules:{...o.rules,ev:'100'}}),ev.amps),t125=E.core(Object.assign({},o,{rules:{...o.rules,ev:'125'}}),ev.amps),tp=E.core(Object.assign({},o,{rules:{...o.rules,ev:'pool'}}),ev.amps);
-    ok(t125.total>=t100.total-1e-9&&t100.total>=tp.total-1e-9,'125% >= 100% >= pool');
-    const b=r.branch;assert.ok(b&&b.ocpd!==null,'branch circuit sized');const ocpd=b.ocpd;ok(ocpd>=b.amps*1.25-1e-9&&E.BRK.includes(ocpd),'breaker >= 125%');
-    const prev=E.BRK[E.BRK.indexOf(ocpd)-1];ok(!prev||prev<b.amps*1.25,'breaker is the smallest that works');
-    for(const [tbl,c] of [[E.CU75,b.thhn],[E.CU60,b.nm]] as [[number,number][],Conductor|null][]){assert.ok(c&&c.ampacity>=b.amps*1.25,'conductor >= 125%');n++;ok(c.ampacity>=ocpd||c.nextUp,'conductor protected (240.4)');
-      const i=tbl.findIndex(x=>x[0]===c.awg);if(i>0)ok(!E.conductorFor(tbl.slice(0,i),b.amps,ocpd),'conductor is the smallest that works')}
-    if(ev.mode==='none'&&!r.pass&&r.emsMax){ok(E.core(o,ev.amps,{mode:'ems',limitA:r.emsMax}).amps<=o.service+1e-9,'ems setpoint fits')}
-  }
-  const bigger=C(Object.assign({},o,{appliances:[...(o.appliances||[]),{name:'z',va:500}]}));ok(o.method==='87'||bigger.total>=r.total,'more load never lowers total');
-  if(cases.length<3000)cases.push({o,total:r.total});
+const CU75_PREFIX = E.CU75.map((_, i) => E.CU75.slice(0, i));
+const CU60_PREFIX = E.CU60.map((_, i) => E.CU60.slice(0, i));
+const EXTRA_APP = { name: 'z', va: 500 };
+
+function checkConductor(tbl: [number, number][], prefixes: [number, number][][], c: Conductor | null, amps: number, ocpd: number): void {
+  assert.ok(c && c.ampacity >= amps * 1.25, 'conductor >= 125%');
+  n++;
+  ok(c.ampacity >= ocpd || c.nextUp, 'conductor protected (240.4)');
+  let i = -1;
+  for (let k = 0; k < tbl.length; k++) if (tbl[k][0] === c.awg) { i = k; break; }
+  if (i > 0) ok(!E.conductorFor(prefixes[i], amps, ocpd), 'conductor is the smallest that works');
 }
-fs.writeFileSync(path.join(import.meta.dirname,'cases.json'),JSON.stringify(cases));
-console.log(`${n} checks passed; ${cases.length} cases written for the independent check`);
+
+function runSweep(): void {
+  let seed = 7;
+  const rnd = (): number => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
+  const pick = <T,>(a: T[]): T => a[Math.floor(rnd() * a.length)];
+  const cases: { o: Input; total: number }[] = [];
+  const NONE_LIMIT = { mode: 'none' } as const;
+  const NECS: E.Edition[] = ['2017', '2020', '2023', '2026'];
+  const VOLTS = [240, 240, 208];
+  const SERVICES = [60, 100, 125, 150, 200, 225, 320, 400];
+  const EV_MODES: ('none' | 'setting' | 'ems')[] = ['none', 'none', 'setting', 'ems'];
+  const EV_LIMITS = [12, 16, 24, 32, 40];
+  const EV_RULES: ('pool' | '100' | '125')[] = ['pool', '100', '125'];
+  const P87_SOURCES: ('12mo' | '30day')[] = ['12mo', '30day'];
+  const makeAppliances = (): { name: string; va: number }[] => {
+    const appCount = Math.floor(rnd() * 7);
+    const arr = new Array<{ name: string; va: number }>(appCount);
+    for (let k = 0; k < appCount; k++) arr[k] = { name: 'a' + k, va: Math.round(rnd() * 12000) };
+    return arr;
+  };
+  for (let i = 0; i < 40000; i++) {
+    const o = base({
+      nec: pick(NECS), method: rnd() < 0.2 ? '87' : '83', volts: pick(VOLTS), service: pick(SERVICES),
+      sqft: Math.round(300 + rnd() * 6000), sac: 2 + Math.floor(rnd() * 3), laundry: Math.floor(rnd() * 2),
+      appliances: makeAppliances(),
+      existHeat: rnd() < 0.3 ? Math.round(rnd() * 15000) : 0, existCool: rnd() < 0.6 ? Math.round(rnd() * 7000) : 0, existHeatUnits: Math.floor(rnd() * 3),
+      newHP: rnd() < 0.2 ? Math.round(rnd() * 8000) : 0, newRes: rnd() < 0.15 ? Math.round(rnd() * 15000) : 0, newCool: rnd() < 0.2 ? Math.round(rnd() * 7000) : 0, newHeatUnits: rnd() < 0.5 ? 1 : 0,
+      newOther: rnd() < 0.2 ? [{ name: 'o', va: Math.round(rnd() * 5000) }] : [],
+      ev: { amps: rnd() < 0.85 ? pick(E.EV_SIZES) : 0, mode: pick(EV_MODES), limitA: pick(EV_LIMITS) },
+      rules: { ev: pick(EV_RULES), hvac100: rnd() < 0.3 },
+      p87: { source: pick(P87_SOURCES), kw: Math.round(rnd() * 300) / 10, days: 30 + Math.floor(rnd() * 335), solar: false, hvacAdd: rnd() < 0.3 ? Math.round(rnd() * 6000) : 0 }
+    });
+    const r = E.calc(o);
+    if (!r.ok) { ok(r.refusals.length > 0, 'refusal has reason'); continue; }
+    near(r.amps * r.V, r.total, 'amps = VA / V', 1e-6);
+    let allFinite = true, si = -1, poolSum = 0, lineSum = 0;
+    for (let li = 0; li < r.L.length; li++) {
+      const x = r.L[li];
+      if (x.t === 'sec') continue;
+      if (!Number.isFinite(x.va) || x.va < 0) allFinite = false;
+      if (si === -1 && x.t === 'sub') { si = li; continue; }
+      if (E.isRow(x)) {
+        if (si === -1) poolSum += x.va;
+        else lineSum += x.va;
+      }
+    }
+    ok(allFinite, 'every line finite');
+    if (si === -1) lineSum = poolSum;
+    const sub = si >= 0 ? r.L[si] : undefined;
+    if (sub && sub.t === 'sub') near(poolSum, sub.va, 'pool lines add to subtotal', 1e-6);
+    near(lineSum, r.total, 'worksheet lines add to total', 1e-6);
+    ok(r.pass === (r.amps <= o.service + 1e-9), 'pass flag');
+    if (r.maxCharger) { ok(E.core(o, r.maxCharger, NONE_LIMIT).amps <= o.service + 1e-9, 'max charger fits'); }
+    let nxt: number | undefined;
+    for (let k = 0; k < E.EV_SIZES.length; k++) if (E.EV_SIZES[k] > r.maxCharger) { nxt = E.EV_SIZES[k]; break; }
+    if (nxt) ok(E.core(o, nxt, NONE_LIMIT).amps > o.service, 'next charger up does not fit');
+    const ev = o.ev;
+    if (ev && ev.amps) {
+      const more = E.core(o, ev.amps, NONE_LIMIT), less = E.core(o, Math.max(6, ev.amps - 8), NONE_LIMIT);
+      ok(more.total >= less.total - 1e-9, 'bigger charger never lowers load');
+      const evRules: E.Rules = { ...o.rules, ev: '100' };
+      const evInput: Input = { ...o, rules: evRules };
+      const t100 = E.core(evInput, ev.amps);
+      evRules.ev = '125';
+      const t125 = E.core(evInput, ev.amps);
+      evRules.ev = 'pool';
+      const tp = E.core(evInput, ev.amps);
+      ok(t125.total >= t100.total - 1e-9 && t100.total >= tp.total - 1e-9, '125% >= 100% >= pool');
+      const b = r.branch;
+      assert.ok(b && b.ocpd !== null, 'branch circuit sized');
+      const ocpd = b.ocpd;
+      const bi = E.BRK.indexOf(ocpd);
+      ok(ocpd >= b.amps * 1.25 - 1e-9 && bi >= 0, 'breaker >= 125%');
+      const prev = bi > 0 ? E.BRK[bi - 1] : undefined;
+      ok(!prev || prev < b.amps * 1.25, 'breaker is the smallest that works');
+      checkConductor(E.CU75, CU75_PREFIX, b.thhn, b.amps, ocpd);
+      checkConductor(E.CU60, CU60_PREFIX, b.nm, b.amps, ocpd);
+      if (ev.mode === 'none' && !r.pass && r.emsMax) { ok(E.core(o, ev.amps, { mode: 'ems', limitA: r.emsMax }).amps <= o.service + 1e-9, 'ems setpoint fits'); }
+    }
+    const bigger = C({ ...o, appliances: [...(o.appliances || []), EXTRA_APP] });
+    ok(o.method === '87' || bigger.total >= r.total, 'more load never lowers total');
+    if (cases.length < 3000) cases.push({ o, total: r.total });
+  }
+  fs.writeFileSync(path.join(import.meta.dirname, 'cases.json'), JSON.stringify(cases));
+  console.log(`${n} checks passed; ${cases.length} cases written for the independent check`);
+}
+
+runSweep();
